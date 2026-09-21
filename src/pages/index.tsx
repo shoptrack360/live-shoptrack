@@ -67,11 +67,16 @@ interface TechLogRow {
   status: string;
 }
 
+const SESSION_KEY = 'lst_portal_user';
+
 export default function HomePage() {
   const navigate = useNavigate();
-  const [username, setUsername] = useState('');
+
+  // Restore session from sessionStorage so navigating away and back doesn't
+  // force a re-login. sessionStorage clears automatically when the tab closes.
+  const [username, setUsername] = useState(() => sessionStorage.getItem(SESSION_KEY) ?? '');
   const [passcode, setPasscode] = useState('');
-  const [authorized, setAuthorized] = useState(false);
+  const [authorized, setAuthorized] = useState(() => !!sessionStorage.getItem(SESSION_KEY));
   const [reportTab, setReportTab] = useState('t1');
   const [pivotData, setPivotData] = useState<PivotData | null>(null);
   const [pivotLoading, setPivotLoading] = useState(false);
@@ -105,11 +110,13 @@ export default function HomePage() {
 
   function handleAuthorize() {
     if (username.trim()) {
+      sessionStorage.setItem(SESSION_KEY, username.trim());
       setAuthorized(true);
     }
   }
 
   function handleLock() {
+    sessionStorage.removeItem(SESSION_KEY);
     setAuthorized(false);
     setUsername('');
     setPasscode('');
