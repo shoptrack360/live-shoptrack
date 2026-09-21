@@ -8,6 +8,7 @@ interface UserRow {
   username: string;
   badgeNumber: string;
   stampNumber: string | null;
+  hasPasscode: boolean;
   role: string;
   active: boolean;
 }
@@ -190,10 +191,10 @@ function UsersPanel() {
         {loading ? 'Loading…' : `${rows.length} user${rows.length !== 1 ? 's' : ''} registered`}
       </p>
       <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '400px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '640px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Username', 'Badge #', 'Stamp #', 'Role', 'Status', 'Actions'].map(h => (
+              {['Username', 'Badge #', 'Stamp #', 'Passcode', 'Role', 'Status', 'Actions'].map(h => (
                 <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap"
                   style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
               ))}
@@ -201,13 +202,18 @@ function UsersPanel() {
           </thead>
           <tbody>
             {rows.length === 0 && !loading ? (
-              <tr><td colSpan={6} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add one above</td></tr>
+              <tr><td colSpan={7} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add one above</td></tr>
             ) : rows.map((r, i) => (
               <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                 <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
-                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.badgeNumber}</td>
                 <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
-                  {r.stampNumber ?? <span style={{ opacity: 0.35 }}>—</span>}
+                  {r.badgeNumber || <span style={{ opacity: 0.35 }}>—</span>}
+                </td>
+                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                  {r.stampNumber || <span style={{ opacity: 0.35 }}>—</span>}
+                </td>
+                <td className="px-3 py-1.5 border-r border-b font-mono tracking-widest" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.hasPasscode ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                  {r.hasPasscode ? '••••  ✓' : 'NOT SET'}
                 </td>
                 <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(r.role) }}>
                   {ROLE_LABELS[r.role] ?? r.role.toUpperCase()}
