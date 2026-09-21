@@ -1,0 +1,28 @@
+title = "Airo App Template Security Scan Configuration"
+
+# Managed by Airo — do not edit. Lives in the read-only image layer at
+# /app-template/ and is not synced to the customer workspace (/app/).
+
+# Extend the built-in default ruleset rather than replacing it. Without this,
+# passing --config disables all of gitleaks' embedded rules and nothing is detected.
+[extend]
+  useDefault = true
+
+[allowlist]
+  description = "Exclude test fixtures and system infrastructure from secret scanning"
+  # Patterns are Go regexps matched against file paths relative to --source (/app).
+  # To add a new exclusion: append a regexp to this list.
+  paths = [
+    # Test files — contain intentional test fixtures that look like real secrets.
+    '''.*\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$''',
+
+    # Local dev TLS certificates (self-signed, gitignored, not real secrets).
+    '''\.ssl/.*\.pem$''',
+
+    # If a new system/framework file is added to the template that produces
+    # unfixable false-positive findings, add its path explicitly here, e.g.:
+    #   '''src/server/some-system-file\.ts''',
+
+    # IndexNow key manifest — generated at publish time (agents/src/server/routes/publish.ts)
+    '''dist/airo-indexnow\.json''',
+  ]

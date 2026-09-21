@@ -1,0 +1,177 @@
+import { loadRuntimeRoutePaths } from './runtime-route-registry';
+import { canUseLegacyRouteRegistry } from './legacy-route-registry-eligibility';
+import * as routerContract from './router-contract';
+import type { MountedRouteRegistry } from './router-contract';
+import { loadRoutesSource, onRoutesSourceInvalidated } from './routes-source';
+import {
+  isSameDocumentTarget,
+  parseHrefTarget,
+  unbuiltPathForHref,
+  type HrefTarget,
+  type RouteAuthority,
+} from './unbuilt-link-rule';
+import type { UnbuiltPageClickDetail } from './unbuilt-page-click-detail';
+import { isInsideSiteNavigation } from './utils/element-detection';
+import { extractDevContext } from './utils/element-helpers';
+import type { BusDevContext } from './utils/eventBus';
+import { isFramedByBuilder } from './utils/postMessage';
+
+const NOOP_CLEANUP = (): void => {};
+
+interface RouteRegistry {
+  current(): RouteAuthority | null;
+  dispose(): void;
+}
+
+function createRouteRegistry(): RouteRegistry {
+  const state: { authority: RouteAuthority | null; generation: number } = {
+    authority: null,
+    generation: 0,
+  };
+
+  function refresh(): void {
+    state.generation += 1;
+    const capturedGeneration: number = state.generation;
+    const mountedRegistry: MountedRouteRegistry | null = routerContract.getMountedRouteRegistry();
+    if (mountedRegistry !== null) {
+      state.authority = {
+        kind: 'mounted',
+        routeMatcher: mountedRegistry.matches,
+        routePathMatcher: mountedRegistry.matchesRoutePath,
+      };
+      return;
+    }
+
+    state.authority = null;
+    if (!canUseLegacyRouteRegistry()) return;
+
+    void loadRoutesSource()
+      .then((source: string | null): Promise<string[] | null> => loadRuntimeRoutePaths(source))
+      .then((routePaths: string[] | null): void => {
+        if (capturedGeneration !== state.generation) return;
+        if (routePaths === null || routePaths.length === 0) return;
+
+        const latestMountedRegistry: MountedRouteRegistry | null =
+          routerContract.getMountedRouteRegistry();
+        if (latestMountedRegistry !== null) {
+          state.authority = {
+            kind: 'mounted',
+            routeMatcher: latestMountedRegistry.matches,
+            routePathMatcher: latestMountedRegistry.matchesRoutePath,
+          };
+          return;
+        }
+        if (!canUseLegacyRouteRegistry()) return;
+
+        state.authority = { kind: 'legacy', routePaths };
+      });
+  }
+
+  const unsubscribeMountedRegistry: () => void =
+    routerContract.onMountedRouteRegistryInvalidated(refresh);
+  const unsubscribeRoutesSource: () => void = onRoutesSourceInvalidated(refresh);
+
+  function current(): RouteAuthority | null {
+    return state.authority;
+  }
+
+  function dispose(): void {
+    state.generation += 1;
+    state.authority = null;
+    unsubscribeMountedRegistry();
+    unsubscribeRoutesSource();
+  }
+
+  refresh();
+
+  return { current, dispose };
+}
+
+function isModifiedClick(event: MouseEvent): boolean {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+}
+
+function opensInCurrentContext(anchor: HTMLAnchorElement): boolean {
+  const target: string = anchor.target.toLowerCase();
+  return target === '' || target === '_self';
+}
+
+function resolveAnchor(target: EventTarget | null): HTMLAnchorElement | null {
+  if (!(target instanceof Element)) return null;
+  return target.closest<HTMLAnchorElement>('a[href]');
+}
+
+function decodeFragment(fragment: string): string {
+  try {
+    return decodeURIComponent(fragment);
+  } catch {
+    return fragment;
+  }
+}
+
+// A fragment resolves against an `id` or a legacy `<a name>`.
+function hasScrollTarget(fragment: string): boolean {
+  const id: string = decodeFragment(fragment);
+  return document.getElementById(id) !== null || document.getElementsByName(id).length > 0;
+}
+
+export function registerUnbuiltLinkInterceptListener(): () => void {
+  if (!isFramedByBuilder()) return NOOP_CLEANUP;
+
+  const registry: RouteRegistry = createRouteRegistry();
+
+  const handleClick = (event: MouseEvent): void => {
+    if (event.button !== 0 || isModifiedClick(event)) return;
+
+    const anchor: HTMLAnchorElement | null = resolveAnchor(event.target);
+    if (!anchor) return;
+    if (!opensInCurrentContext(anchor)) return;
+
+    const routeAuthority: RouteAuthority | null = registry.current();
+    if (routeAuthority === null) return;
+    if (routeAuthority.kind === 'legacy' && !canUseLegacyRouteRegistry()) return;
+
+    const href: string | null = anchor.getAttribute('href');
+    if (href === null) return;
+
+    const path: string | null = unbuiltPathForHref(href, {
+      routeAuthority,
+      currentPathname: window.location.pathname,
+      hasAnchor: hasScrollTarget,
+      inSiteNavigation: isInsideSiteNavigation(anchor),
+    });
+    if (path === null) return;
+
+    // Dismissing the dialog falls back to the scroll the href itself names.
+    const target: HrefTarget = parseHrefTarget(href);
+    const fragment: string = decodeFragment(target.fragment);
+    const scrollToId: string | undefined =
+      fragment !== '' && isSameDocumentTarget(target, window.location.pathname) && hasScrollTarget(fragment)
+        ? fragment
+        : undefined;
+
+    const sourceDevContext: BusDevContext | undefined = extractDevContext(anchor);
+
+    event.preventDefault();
+    // stopPropagation needed: react-router <Link> ignores defaultPrevented
+    event.stopPropagation();
+
+    const detail: UnbuiltPageClickDetail = {
+      path,
+      scrollToId,
+      sourceHref: href,
+      ...(sourceDevContext !== undefined ? { sourceDevContext } : {}),
+    };
+
+    window.dispatchEvent(
+      new CustomEvent<UnbuiltPageClickDetail>('unbuilt-page-click', { detail }),
+    );
+  };
+
+  document.addEventListener('click', handleClick, true);
+
+  return (): void => {
+    registry.dispose();
+    document.removeEventListener('click', handleClick, true);
+  };
+}

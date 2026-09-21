@@ -1,0 +1,37 @@
+# Docker ignore for V8 App Template
+# Every depth, not just the root: source-mapper/, dev-tools/ and content-plugin/
+# each carry their own gitignored node_modules locally, and a nested one that
+# reaches the image shadows the hoisted /node_modules during resolution while
+# `**/dist` below strips each package's build output. vite.config.ts imports
+# source-mapper, so the shadowed @babel/generator resolves to a package with no
+# dist/ and the dev server dies at config load. Runtime deps resolve from
+# /node_modules instead; any nested-only packages left after hoisting are
+# dev/@types-only and unused at runtime.
+**/node_modules
+
+# Development files
+*.log
+.env.local
+.env.development
+.env.test
+
+# Test and benchmark files — validated in CI before reaching the image, not shipped to customers
+**/__tests__
+**/__benchmarks__
+**/*.test.*
+**/*.spec.*
+
+# Container management scripts are provided via --build-context container-scripts
+# (no longer needed in this directory)
+
+# Build outputs — content-plugin/package.json now has a `build` script (tsc emits
+# dist/). ProjectImportService.ts's restoreFrameworkInfra does `cp -r` of the whole
+# content-plugin/ directory into customer apps, so a developer's locally-built dist/
+# must never reach the build context. CI checkouts are clean; this only matters locally.
+**/dist
+
+# Rich content fixture for the template's own content-lib tests: sparse arrays,
+# duplicate ids, unexpressible ids. Real app content never has these shapes, and
+# its placeholder copy would be asserted by agent-written tests. vitest.config.ts
+# falls back to content-runtime-stub.ts when this file is absent.
+src/test/content-runtime-module.ts
