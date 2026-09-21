@@ -134,11 +134,11 @@ export const schemas = {
       }))
     }),
     admin_profile: z.object({
-      "pageTitle": z.string(),
-      "pageSubtitle": z.string(),
-      "sectionTitle": z.string(),
-      "sectionDescription": z.string(),
-      "footerNote": z.string()
+      "heading": z.string(),
+      "body": z.string(),
+      "ctaLabel": z.string(),
+      "seoTitle": z.string(),
+      "seoDescription": z.string()
     })
   }
 };

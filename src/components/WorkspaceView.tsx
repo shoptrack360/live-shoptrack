@@ -41,18 +41,6 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
         {/* Right-side controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* My Profile button */}
-          <button
-            type="button"
-            onClick={() => navigate('/admin-profile')}
-            className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-            style={btnBase}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-          >
-            👤 My Profile
-          </button>
-
           {/* Product Planning button */}
           <button
             type="button"

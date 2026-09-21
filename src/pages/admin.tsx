@@ -7,8 +7,31 @@ interface AircraftRow { id: number; serialNumber: string; model: string | null; 
 interface TaskRow     { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; }
 interface ModuleAccess { key: string; label: string; approved: boolean; }
 interface UserAccess  { id: number; username: string; stampNumber: string; role: string; active: boolean; modules: ModuleAccess[]; }
+interface UserRow     { id: number; username: string; badgeNumber: string; stampNumber: string | null; hasPasscode: boolean; role: string; active: boolean; }
 
-type AdminTab = 'records' | 'aircraft' | 'tasks' | 'access';
+type AdminTab = 'records' | 'aircraft' | 'tasks' | 'users';
+
+// Roles that require a stamp number
+const STAMP_ROLES = ['tech', 'inspector'];
+
+const ROLE_LABELS: Record<string, string> = {
+  tech:       'Tech',
+  inspector:  'Inspector',
+  qa:         'QA',
+  planner:    'Product Planner',
+  mrb:        'MRB Eng',
+  leadership: 'Leadership',
+  admin:      'Admin',
+};
+
+function roleColor(role: string): string {
+  if (role === 'admin')      return 'hsl(var(--primary))';
+  if (role === 'planner')    return 'hsl(var(--portal-status-green))';
+  if (role === 'mrb')        return 'hsl(var(--portal-status-amber))';
+  if (role === 'leadership') return 'hsl(var(--accent))';
+  if (role === 'qa')         return 'hsl(var(--portal-status-amber))';
+  return 'hsl(var(--muted-foreground))';
+}
 
 // ── Shared styles ──────────────────────────────────────────────────────────────
 const fieldClass = 'w-full px-3 py-2 rounded text-sm font-mono border outline-none transition-all bg-transparent';
@@ -678,19 +701,125 @@ function TasksTab({ planner }: { planner: string }) {
   );
 }
 
-// ── Tab: User Access ───────────────────────────────────────────────────────────
-function AccessTab() {
-  const [data, setData] = useState<{ users: UserAccess[]; modules: { key: string; label: string }[] } | null>(null);
-  const [loading, setLoading] = useState(true);
+// ── Passcode Reset Modal ───────────────────────────────────────────────────────
+function ResetPasscodeModal({ user, onClose, onDone }: { user: UserRow; onClose: () => void; onDone: () => void }) {
+  const [newCode, setNewCode] = useState('');
+  const [saving, setSaving]   = useState(false);
+  const [err, setErr]         = useState('');
+  const [done, setDone]       = useState(false);
+
+  async function handleSave() {
+    if (!newCode.trim()) { setErr('Enter a new passcode'); return; }
+    setSaving(true); setErr('');
+    const res = await fetch(`/api/admin/users/${user.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode: newCode.trim() }),
+    });
+    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); setSaving(false); return; }
+    setDone(true); setSaving(false); onDone();
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'hsl(var(--background) / 0.85)', backdropFilter: 'blur(4px)' }}>
+      <div className="rounded-lg border p-6 w-full max-w-sm mx-4" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.35)' }}>
+        <h3 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--primary))' }}>🔑 Reset Passcode</h3>
+        <p className="text-xs mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Set a new passcode for <span className="font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{user.username}</span>.
+          The old passcode will be replaced immediately.
+        </p>
+        {done ? (
+          <div className="text-center py-2">
+            <p className="text-sm font-semibold mb-3" style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Passcode updated</p>
+            <button onClick={onClose} className="px-4 py-2 rounded text-xs font-bold"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>Close</button>
+          </div>
+        ) : (
+          <>
+            <input
+              type="password" placeholder="New passcode" value={newCode}
+              onChange={e => { setNewCode(e.target.value); setErr(''); }}
+              autoFocus autoComplete="new-password"
+              className="w-full px-3 py-2 rounded text-sm font-mono border outline-none bg-transparent mb-3"
+              style={{ borderColor: 'hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))' }}
+            />
+            {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
+            <div className="flex gap-2 justify-end">
+              <GhostBtn onClick={onClose}>Cancel</GhostBtn>
+              <PrimaryBtn onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : '✓ Set Passcode'}</PrimaryBtn>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ── Tab: User Access (registry + module permissions) ──────────────────────────
+function UsersTab() {
+  // ── User registry ──
+  const [rows, setRows]           = useState<UserRow[]>([]);
+  const [loadingUsers, setLoadingUsers] = useState(true);
+  const [uUsername, setUUsername] = useState('');
+  const [uBadge, setUBadge]       = useState('');
+  const [uStamp, setUStamp]       = useState('');
+  const [uPasscode, setUPasscode] = useState('');
+  const [uRole, setURole]         = useState('tech');
+  const [adding, setAdding]       = useState(false);
+  const [addErr, setAddErr]       = useState('');
+  const [resetTarget, setResetTarget] = useState<UserRow | null>(null);
+
+  const needsStamp = STAMP_ROLES.includes(uRole);
+
+  const loadUsers = useCallback(() => {
+    setLoadingUsers(true);
+    fetch('/api/admin/users').then(r => r.json()).then(setRows).finally(() => setLoadingUsers(false));
+  }, []);
+  useEffect(() => { loadUsers(); }, [loadUsers]);
+
+  async function handleAddUser() {
+    if (!uUsername.trim() || !uBadge.trim() || !uPasscode.trim()) {
+      setAddErr('Username, badge number, and passcode are required'); return;
+    }
+    if (needsStamp && !uStamp.trim()) {
+      setAddErr('Stamp number is required for Tech and Inspector roles'); return;
+    }
+    setAdding(true); setAddErr('');
+    const res = await fetch('/api/admin/users', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: uUsername, badgeNumber: uBadge, stampNumber: uStamp || undefined, passcode: uPasscode, role: uRole }),
+    });
+    if (!res.ok) { const d = await res.json(); setAddErr(d.error || 'Failed'); }
+    else { setUUsername(''); setUBadge(''); setUStamp(''); setUPasscode(''); setURole('tech'); loadUsers(); }
+    setAdding(false);
+  }
+
+  async function handleToggleActive(r: UserRow) {
+    await fetch(`/api/admin/users/${r.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: !r.active }),
+    });
+    loadUsers();
+  }
+
+  async function handleDeleteUser(id: number) {
+    if (!confirm('Delete this user? This also removes their module access records.')) return;
+    await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+    loadUsers();
+  }
+
+  // ── Module access matrix ──
+  const [accessData, setAccessData] = useState<{ users: UserAccess[]; modules: { key: string; label: string }[] } | null>(null);
+  const [loadingAccess, setLoadingAccess] = useState(true);
   const [toggling, setToggling] = useState<string>('');
 
-  const load = useCallback(() => {
-    setLoading(true);
-    fetch('/api/admin/access').then(r => r.json()).then(setData).finally(() => setLoading(false));
+  const loadAccess = useCallback(() => {
+    setLoadingAccess(true);
+    fetch('/api/admin/access').then(r => r.json()).then(setAccessData).finally(() => setLoadingAccess(false));
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { loadAccess(); }, [loadAccess]);
 
-  async function handleToggle(userId: number, moduleKey: string, current: boolean) {
+  async function handleToggleModule(userId: number, moduleKey: string, current: boolean) {
     const key = `${userId}-${moduleKey}`;
     setToggling(key);
     await fetch('/api/admin/access', {
@@ -698,68 +827,154 @@ function AccessTab() {
       body: JSON.stringify({ userId, module: moduleKey, approved: !current }),
     });
     setToggling('');
-    load();
+    loadAccess();
   }
 
-  if (loading) return <p className="text-xs py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading access matrix…</p>;
-  if (!data || data.users.length === 0) return (
-    <div className="py-8 text-center">
-      <p className="text-xs mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet.</p>
-      <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>Add users in the Users tab first, then configure their module access here.</p>
-    </div>
-  );
-
   return (
-    <div>
-      <p className="text-xs mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
-        Toggle module access per user. Approved = green ✓ · Denied = red ✗. Changes save instantly.
-      </p>
-      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '460px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '600px' }}>
-          <thead>
-            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              <th className="px-3 py-2 text-left font-semibold border-b border-r sticky left-0 z-10" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.12)', minWidth: '140px' }}>User</th>
-              <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Role</th>
-              {data.modules.map(m => (
-                <th key={m.key} className="px-3 py-2 text-center font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{m.label}</th>
+    <div className="flex flex-col gap-8">
+      {resetTarget && (
+        <ResetPasscodeModal
+          user={resetTarget}
+          onClose={() => setResetTarget(null)}
+          onDone={() => { loadUsers(); setResetTarget(null); }}
+        />
+      )}
+
+      {/* ── User Registry ── */}
+      <div>
+        <p className="text-[10px] tracking-widest uppercase font-mono mb-3" style={{ color: 'hsl(var(--primary))' }}>
+          👤 User Registry
+        </p>
+        <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+          <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add User</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+            <input placeholder="Username *" value={uUsername} onChange={e => setUUsername(e.target.value)} className={fieldClass} style={inputStyle()} autoComplete="off" />
+            <input placeholder="Badge Number *" value={uBadge} onChange={e => setUBadge(e.target.value)} className={fieldClass} style={inputStyle()} />
+            <input
+              placeholder={needsStamp ? 'Stamp # *' : 'Stamp # (Tech/Inspector only)'}
+              value={uStamp} onChange={e => setUStamp(e.target.value)}
+              className={fieldClass} style={{ ...inputStyle(), opacity: needsStamp ? 1 : 0.5 }}
+            />
+            <input placeholder="Passcode *" type="password" value={uPasscode} onChange={e => setUPasscode(e.target.value)} className={fieldClass} style={inputStyle()} autoComplete="new-password" />
+            <select value={uRole} onChange={e => { setURole(e.target.value); setUStamp(''); }} className={fieldClass} style={inputStyleWithCursor()}>
+              {Object.entries(ROLE_LABELS).map(([v, l]) => (
+                <option key={v} value={v} style={{ background: 'hsl(var(--background))' }}>{l}</option>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {data.users.map((u, i) => (
-              <tr key={u.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                <td className="px-3 py-2 border-r border-b font-semibold sticky left-0" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))', background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--primary) / 0.03)' }}>
-                  <div>{u.username}</div>
-                  <div className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>#{u.stampNumber}</div>
-                </td>
-                <td className="px-3 py-2 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: u.role === 'admin' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))' }}>{u.role.toUpperCase()}</td>
-                {u.modules.map(m => {
-                  const key = `${u.id}-${m.key}`;
-                  const busy = toggling === key;
-                  return (
-                    <td key={m.key} className="px-3 py-2 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <button
-                        onClick={() => handleToggle(u.id, m.key, m.approved)}
-                        disabled={busy}
-                        className="w-8 h-8 rounded font-bold text-sm transition-all"
-                        style={{
-                          background: m.approved ? 'hsl(var(--portal-status-green) / 0.15)' : 'hsl(var(--destructive) / 0.1)',
-                          color: m.approved ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))',
-                          border: `1px solid ${m.approved ? 'hsl(var(--portal-status-green) / 0.4)' : 'hsl(var(--destructive) / 0.3)'}`,
-                          opacity: busy ? 0.5 : 1,
-                          cursor: busy ? 'wait' : 'pointer',
-                        }}
-                        title={m.approved ? `Revoke ${m.label} access` : `Grant ${m.label} access`}
-                      >
-                        {busy ? '…' : m.approved ? '✓' : '✗'}
-                      </button>
-                    </td>
-                  );
-                })}
+            </select>
+          </div>
+          {addErr && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{addErr}</p>}
+          <PrimaryBtn onClick={handleAddUser} disabled={adding}>{adding ? 'Adding…' : '+ Add User'}</PrimaryBtn>
+        </div>
+        <p className="text-xs mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {loadingUsers ? 'Loading…' : `${rows.length} user${rows.length !== 1 ? 's' : ''} registered`}
+        </p>
+        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '360px' }}>
+          <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                {['Username', 'Badge #', 'Stamp #', 'Passcode', 'Role', 'Status', 'Actions'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.length === 0 && !loadingUsers ? (
+                <tr><td colSpan={7} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add one above</td></tr>
+              ) : rows.map((r, i) => (
+                <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                  <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                    {r.badgeNumber || <span style={{ opacity: 0.35 }}>—</span>}
+                  </td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                    {r.stampNumber || <span style={{ opacity: 0.35 }}>—</span>}
+                  </td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.hasPasscode ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                    {r.hasPasscode ? '•••• ✓' : 'NOT SET'}
+                  </td>
+                  <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(r.role) }}>
+                    {ROLE_LABELS[r.role] ?? r.role.toUpperCase()}
+                  </td>
+                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                    {r.active ? 'Active' : 'Inactive'}
+                  </td>
+                  <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                    <div className="flex gap-1.5 flex-wrap">
+                      <GhostBtn onClick={() => setResetTarget(r)}>Reset Passcode</GhostBtn>
+                      <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
+                      <DangerBtn onClick={() => handleDeleteUser(r.id)}>Delete</DangerBtn>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* ── Module Access Matrix ── */}
+      <div>
+        <p className="text-[10px] tracking-widest uppercase font-mono mb-3" style={{ color: 'hsl(var(--primary))' }}>
+          🔐 Module Access Matrix
+        </p>
+        {loadingAccess ? (
+          <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading access matrix…</p>
+        ) : !accessData || accessData.users.length === 0 ? (
+          <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add users above, then configure module access here.</p>
+        ) : (
+          <>
+            <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Toggle module access per user. <span style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Approved</span> · <span style={{ color: 'hsl(var(--destructive))' }}>✗ Denied</span>. Changes save instantly.
+            </p>
+            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '360px' }}>
+              <table className="text-xs w-full border-collapse" style={{ minWidth: '600px' }}>
+                <thead>
+                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                    <th className="px-3 py-2 text-left font-semibold border-b border-r sticky left-0 z-10" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.12)', minWidth: '140px' }}>User</th>
+                    <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Role</th>
+                    {accessData.modules.map(m => (
+                      <th key={m.key} className="px-3 py-2 text-center font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{m.label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {accessData.users.map((u, i) => (
+                    <tr key={u.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                      <td className="px-3 py-2 border-r border-b font-semibold sticky left-0" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))', background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--primary) / 0.03)' }}>
+                        <div>{u.username}</div>
+                        {u.stampNumber && <div className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>#{u.stampNumber}</div>}
+                      </td>
+                      <td className="px-3 py-2 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(u.role) }}>{ROLE_LABELS[u.role] ?? u.role.toUpperCase()}</td>
+                      {u.modules.map(m => {
+                        const key = `${u.id}-${m.key}`;
+                        const busy = toggling === key;
+                        return (
+                          <td key={m.key} className="px-3 py-2 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                            <button
+                              onClick={() => handleToggleModule(u.id, m.key, m.approved)}
+                              disabled={busy}
+                              className="w-8 h-8 rounded font-bold text-sm transition-all"
+                              style={{
+                                background: m.approved ? 'hsl(var(--portal-status-green) / 0.15)' : 'hsl(var(--destructive) / 0.1)',
+                                color: m.approved ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))',
+                                border: `1px solid ${m.approved ? 'hsl(var(--portal-status-green) / 0.4)' : 'hsl(var(--destructive) / 0.3)'}`,
+                                opacity: busy ? 0.5 : 1,
+                                cursor: busy ? 'wait' : 'pointer',
+                              }}
+                              title={m.approved ? `Revoke ${m.label} access` : `Grant ${m.label} access`}
+                            >
+                              {busy ? '…' : m.approved ? '✓' : '✗'}
+                            </button>
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -894,8 +1109,13 @@ export default function AdminPage() {
 
   if (!planner) return <PinGate onUnlock={(username) => setPlanner(username)} />;
 
-  const activeTab = admin.tabs.filter(t => t.id !== 'users').find(t => t.id === tab)
-    ?? admin.tabs.filter(t => t.id !== 'users')[0];
+  const TAB_META: Record<AdminTab, { icon: string; label: string }> = {
+    records:  { icon: '📋', label: 'Records' },
+    aircraft: { icon: '✈', label: 'Aircraft' },
+    tasks:    { icon: '📝', label: 'Tasks' },
+    users:    { icon: '👥', label: 'User Access' },
+  };
+  const activeTab = TAB_META[tab];
 
   return (
     <>
@@ -915,6 +1135,7 @@ export default function AdminPage() {
           <div className="flex items-center gap-3">
             <a
               href="/"
+              onClick={e => { e.preventDefault(); window.history.back(); }}
               className="text-xs font-bold tracking-widest transition-opacity hover:opacity-70"
               style={{ color: 'hsl(var(--muted-foreground))' }}
             >
@@ -941,18 +1162,18 @@ export default function AdminPage() {
           className="flex items-center gap-1 px-4 py-2 border-b overflow-x-auto"
           style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.03)' }}
         >
-          {admin.tabs.filter(t => t.id !== 'users').map(t => (
+          {(Object.entries(TAB_META) as [AdminTab, { icon: string; label: string }][]).map(([id, meta]) => (
             <button
-              key={t.id}
-              onClick={() => setTab(t.id as AdminTab)}
+              key={id}
+              onClick={() => setTab(id)}
               className="px-4 py-2 rounded text-xs font-bold tracking-wider whitespace-nowrap transition-all"
               style={{
-                background: tab === t.id ? 'hsl(var(--primary))' : 'transparent',
-                color: tab === t.id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-                border: tab === t.id ? 'none' : '1px solid hsl(var(--primary) / 0.2)',
+                background: tab === id ? 'hsl(var(--primary))' : 'transparent',
+                color: tab === id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                border: tab === id ? 'none' : '1px solid hsl(var(--primary) / 0.2)',
               }}
             >
-              <span>{t.icon}</span> <span>{t.label}</span>
+              {meta.icon} {meta.label}
             </button>
           ))}
         </div>
@@ -962,9 +1183,9 @@ export default function AdminPage() {
           <div className="max-w-6xl mx-auto">
             {/* Section header */}
             <div className="flex items-center gap-2 mb-5">
-              <span className="text-lg">{activeTab?.icon}</span>
+              <span className="text-lg">{activeTab.icon}</span>
               <h1 className="text-sm font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                <span>{activeTab?.label}</span>
+                {activeTab.label}
               </h1>
               <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
             </div>
@@ -972,7 +1193,7 @@ export default function AdminPage() {
             {tab === 'records'  && <RecordsTab />}
             {tab === 'aircraft' && <AircraftTab planner={planner} />}
             {tab === 'tasks'    && <TasksTab planner={planner} />}
-            {tab === 'access'   && <AccessTab />}
+            {tab === 'users'    && <UsersTab />}
           </div>
         </div>
 

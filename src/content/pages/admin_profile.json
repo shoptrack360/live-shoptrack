@@ -1,7 +1,7 @@
 {
-  "pageTitle": "My Profile & Security",
-  "pageSubtitle": "ShopTrack Live",
-  "sectionTitle": "User Accounts & Security",
-  "sectionDescription": "Manage technician and admin accounts — add new users, assign roles, set passcodes, and activate or deactivate access.",
-  "footerNote": "ShopTrack Live — Personnel & Security Management"
+  "heading": "User Access Has Moved",
+  "body": "User management is now inside the Admin panel under the User Access tab.",
+  "ctaLabel": "Go to Admin Panel",
+  "seoTitle": "User Access — Live-ShopTrack",
+  "seoDescription": "User access management has moved to the Admin panel."
 }
