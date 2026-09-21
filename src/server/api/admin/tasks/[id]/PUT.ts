@@ -9,16 +9,16 @@ export default async function handler(req: Request, res: Response) {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    // Fetch before-state for diff
     const before = await db.select().from(tasks).where(eq(tasks.id, id));
     if (!before.length) return res.status(404).json({ error: 'Not found' });
     const prev = before[0];
 
-    const { taskNumber, revLevel, description, active } = req.body as {
+    const { taskNumber, revLevel, description, active, changedBy } = req.body as {
       taskNumber?: string;
       revLevel?: string;
       description?: string;
       active?: boolean;
+      changedBy?: string;
     };
 
     await db.update(tasks).set({
@@ -32,7 +32,6 @@ export default async function handler(req: Request, res: Response) {
     if (!rows.length) return res.status(404).json({ error: 'Not found' });
     const updated = rows[0];
 
-    // Write one history row per changed field
     await recordDiff(
       'task',
       id,
@@ -40,6 +39,7 @@ export default async function handler(req: Request, res: Response) {
       { taskNumber: prev.taskNumber, revLevel: prev.revLevel, description: prev.description, active: prev.active },
       { taskNumber: updated.taskNumber, revLevel: updated.revLevel, description: updated.description, active: updated.active },
       ['taskNumber', 'revLevel', 'description', 'active'],
+      changedBy ?? null,
     );
 
     res.json(updated);

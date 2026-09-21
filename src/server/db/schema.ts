@@ -73,6 +73,7 @@ export const userModuleAccess = mysqlTable('user_module_access', {
 // entityType: 'aircraft' | 'task'
 // action:     'added' | 'updated' | 'deactivated' | 'activated' | 'deleted'
 // field:      which column changed (null for add/delete events)
+// changedBy:  username of the planner who made the change
 export const planningHistory = mysqlTable('planning_history', {
   id:          int('id').primaryKey().autoincrement(),
   entityType:  varchar('entity_type', { length: 16 }).notNull(),   // 'aircraft' | 'task'
@@ -82,5 +83,6 @@ export const planningHistory = mysqlTable('planning_history', {
   field:       varchar('field', { length: 64 }),                   // null for add/delete
   oldValue:    varchar('old_value', { length: 255 }),
   newValue:    varchar('new_value', { length: 255 }),
+  changedBy:   varchar('changed_by', { length: 64 }),              // planner username
   changedAt:   timestamp('changed_at').defaultNow(),
 });

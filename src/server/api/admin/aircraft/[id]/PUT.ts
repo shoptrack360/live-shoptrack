@@ -9,16 +9,16 @@ export default async function handler(req: Request, res: Response) {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    // Fetch before-state for diff
     const before = await db.select().from(aircraft).where(eq(aircraft.id, id));
     if (!before.length) return res.status(404).json({ error: 'Not found' });
     const prev = before[0];
 
-    const { serialNumber, model, description, active } = req.body as {
+    const { serialNumber, model, description, active, changedBy } = req.body as {
       serialNumber?: string;
       model?: string;
       description?: string;
       active?: boolean;
+      changedBy?: string;
     };
 
     await db.update(aircraft).set({
@@ -32,7 +32,6 @@ export default async function handler(req: Request, res: Response) {
     if (!rows.length) return res.status(404).json({ error: 'Not found' });
     const updated = rows[0];
 
-    // Write one history row per changed field
     await recordDiff(
       'aircraft',
       id,
@@ -40,9 +39,10 @@ export default async function handler(req: Request, res: Response) {
       { serialNumber: prev.serialNumber, model: prev.model, description: prev.description, active: prev.active },
       { serialNumber: updated.serialNumber, model: updated.model, description: updated.description, active: updated.active },
       ['serialNumber', 'model', 'description', 'active'],
+      changedBy ?? null,
     );
 
-    // If S/N itself changed, also log a dedicated updated row for clarity
+    // Extra row if S/N itself changed (for clarity in the log)
     if (prev.serialNumber !== updated.serialNumber) {
       await recordHistory({
         entityType: 'aircraft',
@@ -52,6 +52,7 @@ export default async function handler(req: Request, res: Response) {
         field:      'serialNumber',
         oldValue:   prev.serialNumber,
         newValue:   updated.serialNumber,
+        changedBy:  changedBy ?? null,
       });
     }
 

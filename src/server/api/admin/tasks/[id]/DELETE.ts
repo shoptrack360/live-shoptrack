@@ -11,6 +11,7 @@ export default async function handler(req: Request, res: Response) {
 
     const rows = await db.select().from(tasks).where(eq(tasks.id, id));
     const ref = rows[0] ? `${rows[0].taskNumber} ${rows[0].revLevel}` : String(id);
+    const changedBy = (req.body as { changedBy?: string })?.changedBy ?? null;
 
     await db.delete(tasks).where(eq(tasks.id, id));
 
@@ -20,6 +21,7 @@ export default async function handler(req: Request, res: Response) {
       entityRef:  ref,
       action:     'deleted',
       oldValue:   ref,
+      changedBy,
     });
 
     res.json({ ok: true });

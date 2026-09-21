@@ -36,6 +36,8 @@ import adminPlanningReportPost from "./api/admin/planning-report/POST";
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
 // Admin — Planning History
 import adminPlanningHistoryGet from "./api/admin/planning-history/GET";
+// Admin — Planner Auth
+import adminPlannerAuthPost from "./api/admin/planner-auth/POST";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -148,6 +150,8 @@ app.post("/api/admin/planning-report", adminPlanningReportPost);
 startDailyReportScheduler();
 // Admin — Planning History
 app.get("/api/admin/planning-history", adminPlanningHistoryGet);
+// Admin — Planner Auth
+app.post("/api/admin/planner-auth", adminPlannerAuthPost);
 // </api-registrations>
 
 // Error middleware must be registered AFTER the routes it protects; Express

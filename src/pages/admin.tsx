@@ -254,6 +254,7 @@ interface HistoryRow {
   field: string | null;
   oldValue: string | null;
   newValue: string | null;
+  changedBy: string | null;
   changedAt: string;
 }
 
@@ -322,45 +323,48 @@ function RecordsTab() {
         </p>
         <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
           <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
-            <thead>
-              <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                {['When', 'Type', 'Ref', 'Action', 'Field', 'Old Value', 'New Value'].map(h => (
-                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan={7} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
-              ) : history.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  No changes recorded yet — the history log starts from the first add, edit, or delete after the baseline is set.
-                </td></tr>
-              ) : history.map((r, i) => (
-                <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                  <td className="px-3 py-1.5 border-r border-b font-mono whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
-                    {new Date(r.changedAt).toLocaleString()}
-                  </td>
-                  <td className="px-3 py-1.5 border-r border-b font-mono uppercase text-[10px] font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: entityColor(r.entityType) }}>
-                    {r.entityType}
-                  </td>
-                  <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
-                    {r.entityRef}
-                  </td>
-                  <td className="px-3 py-1.5 border-r border-b font-semibold uppercase text-[10px]" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: actionColor(r.action) }}>
-                    {r.action}
-                  </td>
-                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
-                    {r.field ?? '—'}
-                  </td>
-                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--destructive) / 0.8)' }}>
-                    {r.oldValue ?? '—'}
-                  </td>
-                  <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--portal-status-green))' }}>
-                    {r.newValue ?? '—'}
-                  </td>
+              <thead>
+                <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                  {['When', 'By', 'Type', 'Ref', 'Action', 'Field', 'Old Value', 'New Value'].map(h => (
+                    <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                  ))}
                 </tr>
-              ))}
+              </thead>
+              <tbody>
+                {loading ? (
+                  <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
+                ) : history.length === 0 ? (
+                  <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    No changes recorded yet — the history log starts from the first add, edit, or delete after the baseline is set.
+                  </td></tr>
+                ) : history.map((r, i) => (
+                  <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                    <td className="px-3 py-1.5 border-r border-b font-mono whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                      {new Date(r.changedAt).toLocaleString()}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>
+                      {r.changedBy ?? <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono uppercase text-[10px] font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: entityColor(r.entityType) }}>
+                      {r.entityType}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                      {r.entityRef}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-semibold uppercase text-[10px]" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: actionColor(r.action) }}>
+                      {r.action}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                      {r.field ?? '—'}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--destructive) / 0.8)' }}>
+                      {r.oldValue ?? '—'}
+                    </td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--portal-status-green))' }}>
+                      {r.newValue ?? '—'}
+                    </td>
+                  </tr>
+                ))}
             </tbody>
           </table>
         </div>
@@ -433,7 +437,7 @@ function RecordsTab() {
 }
 
 // ── Tab: Aircraft ──────────────────────────────────────────────────────────────
-function AircraftTab() {
+function AircraftTab({ planner }: { planner: string }) {
   const [rows, setRows] = useState<AircraftRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [sn, setSn] = useState('');
@@ -458,7 +462,7 @@ function AircraftTab() {
     setAdding(true); setErr('');
     const res = await fetch('/api/admin/aircraft', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serialNumber: sn, model, description: desc }),
+      body: JSON.stringify({ serialNumber: sn, model, description: desc, changedBy: planner }),
     });
     if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
     else { setSn(''); setModel(''); setDesc(''); load(); }
@@ -467,14 +471,17 @@ function AircraftTab() {
 
   async function handleDelete(id: number) {
     if (!confirm('Delete this aircraft?')) return;
-    await fetch(`/api/admin/aircraft/${id}`, { method: 'DELETE' });
+    await fetch(`/api/admin/aircraft/${id}`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ changedBy: planner }),
+    });
     load();
   }
 
   async function handleSaveEdit(id: number) {
     await fetch(`/api/admin/aircraft/${id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serialNumber: editSn, model: editModel, description: editDesc }),
+      body: JSON.stringify({ serialNumber: editSn, model: editModel, description: editDesc, changedBy: planner }),
     });
     setEditId(null); load();
   }
@@ -547,7 +554,7 @@ function AircraftTab() {
 }
 
 // ── Tab: Tasks ─────────────────────────────────────────────────────────────────
-function TasksTab() {
+function TasksTab({ planner }: { planner: string }) {
   const [rows, setRows] = useState<TaskRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [taskNum, setTaskNum] = useState('');
@@ -574,7 +581,7 @@ function TasksTab() {
     setAdding(true); setErr('');
     const res = await fetch('/api/admin/tasks', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: taskNum, revLevel: rev, description: desc }),
+      body: JSON.stringify({ taskNumber: taskNum, revLevel: rev, description: desc, changedBy: planner }),
     });
     if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
     else { setTaskNum(''); setRev('Rev A'); setDesc(''); load(); }
@@ -583,14 +590,17 @@ function TasksTab() {
 
   async function handleDelete(id: number) {
     if (!confirm('Delete this task?')) return;
-    await fetch(`/api/admin/tasks/${id}`, { method: 'DELETE' });
+    await fetch(`/api/admin/tasks/${id}`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ changedBy: planner }),
+    });
     load();
   }
 
   async function handleSaveEdit(id: number) {
     await fetch(`/api/admin/tasks/${id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: editTask, revLevel: editRev, description: editDesc }),
+      body: JSON.stringify({ taskNumber: editTask, revLevel: editRev, description: editDesc, changedBy: planner }),
     });
     setEditId(null); load();
   }
@@ -755,23 +765,41 @@ function AccessTab() {
   );
 }
 
-// ── PIN Gate ───────────────────────────────────────────────────────────────────
-const PLANNING_PIN = '1234'; // Admin sets this — change to your preferred PIN
+// ── Planner Login Gate ─────────────────────────────────────────────────────────
+// Validates username + passcode against the users table (role: planner or admin)
 
-function PinGate({ onUnlock }: { onUnlock: () => void }) {
+function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
+  const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
+  const [loading, setLoading] = useState(false);
   const [shaking, setShaking] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (pin === PLANNING_PIN) {
-      onUnlock();
-    } else {
-      setErr('Incorrect PIN. Try again.');
+    if (!username.trim() || !pin.trim()) { setErr('Enter your username and passcode'); return; }
+    setLoading(true); setErr('');
+    try {
+      const res = await fetch('/api/admin/planner-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), passcode: pin.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        onUnlock(data.username);
+      } else {
+        setErr(data.error || 'Invalid credentials');
+        setShaking(true);
+        setPin('');
+        setTimeout(() => setShaking(false), 500);
+      }
+    } catch {
+      setErr('Connection error — try again');
       setShaking(true);
-      setPin('');
       setTimeout(() => setShaking(false), 500);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -808,30 +836,41 @@ function PinGate({ onUnlock }: { onUnlock: () => void }) {
             ⚙ Product Planning
           </h2>
           <p className="text-[10px] font-mono mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Enter admin PIN to continue
+            Sign in with your planner credentials
           </p>
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <input
+            type="text"
+            placeholder="Username"
+            value={username}
+            onChange={e => { setUsername(e.target.value); setErr(''); }}
+            className="w-full px-4 py-3 rounded text-sm font-mono border outline-none bg-transparent"
+            style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
+            autoFocus
+            autoComplete="username"
+          />
+          <input
             type="password"
             inputMode="numeric"
-            placeholder="Admin PIN"
+            placeholder="Passcode"
             value={pin}
             onChange={e => { setPin(e.target.value); setErr(''); }}
             className="w-full px-4 py-3 rounded text-center text-lg font-mono tracking-[0.5em] border outline-none bg-transparent"
             style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
-            autoFocus
+            autoComplete="current-password"
           />
           {err && (
             <p className="text-xs text-center" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>
           )}
           <button
             type="submit"
+            disabled={loading}
             className="w-full py-3 rounded text-xs font-bold tracking-[0.2em] uppercase font-mono transition-all"
-            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+            style={{ background: loading ? 'hsl(var(--muted))' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: loading ? 'wait' : 'pointer' }}
           >
-            ⚡ Authorize
+            {loading ? '⏳ Verifying…' : '⚡ Authorize'}
           </button>
           <a
             href="/"
@@ -849,10 +888,10 @@ function PinGate({ onUnlock }: { onUnlock: () => void }) {
 
 // ── Main Admin Page ────────────────────────────────────────────────────────────
 export default function AdminPage() {
-  const [unlocked, setUnlocked] = useState(false);
+  const [planner, setPlanner] = useState<string | null>(null);
   const [tab, setTab] = useState<AdminTab>('records');
 
-  if (!unlocked) return <PinGate onUnlock={() => setUnlocked(true)} />;
+  if (!planner) return <PinGate onUnlock={(username) => setPlanner(username)} />;
 
   const activeTab = admin.tabs.filter(t => t.id !== 'users').find(t => t.id === tab)
     ?? admin.tabs.filter(t => t.id !== 'users')[0];
@@ -885,9 +924,15 @@ export default function AdminPage() {
               ⚙ <span>{admin.pageTitle}</span>
             </span>
           </div>
-          <span className="text-xs font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--foreground))' }}>
-            Live-ShopTrack
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              👤 <span className="font-semibold" style={{ color: 'hsl(var(--primary))' }}>{planner}</span>
+            </span>
+            <span style={{ color: 'hsl(var(--primary) / 0.2)' }}>|</span>
+            <span className="text-xs font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--foreground))' }}>
+              Live-ShopTrack
+            </span>
+          </div>
         </div>
 
         {/* Tab bar */}
@@ -924,8 +969,8 @@ export default function AdminPage() {
             </div>
 
             {tab === 'records'  && <RecordsTab />}
-            {tab === 'aircraft' && <AircraftTab />}
-            {tab === 'tasks'    && <TasksTab />}
+            {tab === 'aircraft' && <AircraftTab planner={planner} />}
+            {tab === 'tasks'    && <TasksTab planner={planner} />}
             {tab === 'access'   && <AccessTab />}
           </div>
         </div>

@@ -4,6 +4,8 @@
  * Call recordHistory() from any aircraft or task mutation handler to write
  * a row into planning_history.  All parameters are plain strings so callers
  * don't need to import the schema themselves.
+ *
+ * changedBy: the planner's username, passed in from the request body.
  */
 import { db } from '../../db/client.js';
 import { planningHistory } from '../../db/schema.js';
@@ -19,6 +21,7 @@ export interface HistoryEntry {
   field?: string | null;      // which field changed; null for add/delete
   oldValue?: string | null;
   newValue?: string | null;
+  changedBy?: string | null;  // planner username
 }
 
 export async function recordHistory(entry: HistoryEntry): Promise<void> {
@@ -30,6 +33,7 @@ export async function recordHistory(entry: HistoryEntry): Promise<void> {
     field:      entry.field ?? null,
     oldValue:   entry.oldValue ?? null,
     newValue:   entry.newValue ?? null,
+    changedBy:  entry.changedBy ?? null,
   });
 }
 
@@ -44,6 +48,7 @@ export async function recordDiff(
   before: Record<string, unknown>,
   after: Record<string, unknown>,
   fields: string[],
+  changedBy?: string | null,
 ): Promise<void> {
   for (const field of fields) {
     const oldVal = before[field] == null ? '' : String(before[field]);
@@ -56,6 +61,6 @@ export async function recordDiff(
       action = after[field] ? 'activated' : 'deactivated';
     }
 
-    await recordHistory({ entityType, entityId, entityRef, action, field, oldValue: oldVal, newValue: newVal });
+    await recordHistory({ entityType, entityId, entityRef, action, field, oldValue: oldVal, newValue: newVal, changedBy: changedBy ?? null });
   }
 }

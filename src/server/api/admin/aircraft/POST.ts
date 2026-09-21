@@ -5,10 +5,11 @@ import { recordHistory } from '../planning-history.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { serialNumber, model, description } = req.body as {
+    const { serialNumber, model, description, changedBy } = req.body as {
       serialNumber: string;
       model?: string;
       description?: string;
+      changedBy?: string;
     };
     if (!serialNumber?.trim()) {
       return res.status(400).json({ error: 'Serial number is required' });
@@ -24,13 +25,13 @@ export default async function handler(req: Request, res: Response) {
     const inserted = await db.select().from(aircraft).where(eq(aircraft.id, row.id));
     const record = inserted[0];
 
-    // Audit: new aircraft added to registry
     await recordHistory({
       entityType: 'aircraft',
       entityId:   record.id,
       entityRef:  record.serialNumber,
       action:     'added',
       newValue:   [record.serialNumber, record.model, record.description].filter(Boolean).join(' | '),
+      changedBy:  changedBy ?? null,
     });
 
     res.status(201).json(record);

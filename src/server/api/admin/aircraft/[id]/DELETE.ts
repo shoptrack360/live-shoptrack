@@ -9,9 +9,9 @@ export default async function handler(req: Request, res: Response) {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    // Capture before deleting so we have the label
     const rows = await db.select().from(aircraft).where(eq(aircraft.id, id));
     const ref = rows[0]?.serialNumber ?? String(id);
+    const changedBy = (req.body as { changedBy?: string })?.changedBy ?? null;
 
     await db.delete(aircraft).where(eq(aircraft.id, id));
 
@@ -21,6 +21,7 @@ export default async function handler(req: Request, res: Response) {
       entityRef:  ref,
       action:     'deleted',
       oldValue:   ref,
+      changedBy,
     });
 
     res.json({ ok: true });
