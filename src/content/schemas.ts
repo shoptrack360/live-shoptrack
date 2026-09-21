@@ -3,7 +3,6 @@ export const schemas = {
   pages: {
     home: z.object({
       "kicker": z.string(),
-      "platformName": z.string(),
       "usernamePlaceholder": z.string(),
       "passcodePlaceholder": z.string(),
       "authorizeButton": z.string(),

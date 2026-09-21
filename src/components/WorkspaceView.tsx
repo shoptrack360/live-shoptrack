@@ -16,20 +16,12 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
     >
       {/* Top bar */}
       <div className="flex items-center justify-between">
-        <div>
-          <h2
-            className="text-xs tracking-[0.3em] uppercase font-mono"
-            style={{ color: 'hsl(var(--primary))' }}
-          >
-            ShopTrack Live
-          </h2>
-          <p
-            className="text-[10px] tracking-[0.2em] uppercase font-mono mt-0.5"
-            style={{ color: 'hsl(var(--muted-foreground))' }}
-          >
-            Operations Workspace
-          </p>
-        </div>
+        <p
+          className="text-[10px] tracking-[0.2em] uppercase font-mono"
+          style={{ color: 'hsl(var(--muted-foreground))' }}
+        >
+          Operations Workspace
+        </p>
         <button
           type="button"
           onClick={onLock}

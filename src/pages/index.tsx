@@ -115,15 +115,12 @@ export default function HomePage() {
                 <Reticle corner="bl" />
                 <Reticle corner="br" />
 
-                <div className="mb-8 text-center">
-                  <h1
-                    className="text-xs tracking-[0.35em] uppercase font-mono"
-                    style={{ color: 'hsl(var(--primary))' }}
-                  >
-                    {home.platformName}
-                  </h1>
+                {/* Visually hidden h1 for SEO */}
+                <h1 className="sr-only">ShopTrack Live — Corporate Access Portal</h1>
+
+                <div className="mb-8">
                   <div
-                    className="h-px w-full mt-3"
+                    className="h-px w-full"
                     style={{ background: 'hsl(var(--primary) / 0.25)' }}
                   />
                 </div>
