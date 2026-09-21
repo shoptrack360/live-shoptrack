@@ -1,0 +1,13 @@
+{
+  "seoTitle": "Product Planning — Live-ShopTrack",
+  "gateTitle": "⚙ Product Planning",
+  "gateSubtitle": "Planner or Admin credentials required",
+  "gateBack": "← Back to Portal",
+  "gateAuthorize": "⚡ Authorize",
+  "gateVerifying": "⏳ Verifying…",
+  "moduleLabel": "Product Planning Module",
+  "workspaceTitle": "⚙ Product Planning Workspace",
+  "workspacePlaceholder": "Planning tools and modules will be built here.",
+  "backToPortal": "← Portal",
+  "lockSession": "⎋ Lock Session"
+}

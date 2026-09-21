@@ -139,6 +139,19 @@ export const schemas = {
       "ctaLabel": z.string(),
       "seoTitle": z.string(),
       "seoDescription": z.string()
+    }),
+    planning: z.object({
+      "seoTitle": z.string(),
+      "gateTitle": z.string(),
+      "gateSubtitle": z.string(),
+      "gateBack": z.string(),
+      "gateAuthorize": z.string(),
+      "gateVerifying": z.string(),
+      "moduleLabel": z.string(),
+      "workspaceTitle": z.string(),
+      "workspacePlaceholder": z.string(),
+      "backToPortal": z.string(),
+      "lockSession": z.string()
     })
   }
 };

@@ -22,6 +22,7 @@ const ROLE_LABELS: Record<string, string> = {
   mrb:        'MRB Eng',
   leadership: 'Leadership',
   admin:      'Admin',
+  portal:     'Portal',
 };
 
 function roleColor(role: string): string {
@@ -30,6 +31,7 @@ function roleColor(role: string): string {
   if (role === 'mrb')        return 'hsl(var(--portal-status-amber))';
   if (role === 'leadership') return 'hsl(var(--accent))';
   if (role === 'qa')         return 'hsl(var(--portal-status-amber))';
+  if (role === 'portal')     return 'hsl(var(--secondary))';
   return 'hsl(var(--muted-foreground))';
 }
 

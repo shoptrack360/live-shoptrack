@@ -47,7 +47,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
         {/* Right-side controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Admin shortcut — visible to all logged-in users; /admin enforces role */}
+          {/* Admin — visible to all logged-in users; /admin enforces its own login gate */}
           {isLoggedIn && (
             <button
               type="button"
@@ -58,6 +58,20 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
               onMouseLeave={handleMouseLeave}
             >
               ⚙ Admin
+            </button>
+          )}
+
+          {/* Product Planning — separate module with its own login gate at /planning */}
+          {isLoggedIn && (
+            <button
+              type="button"
+              onClick={() => navigate('/planning')}
+              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+              style={btnBase}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+            >
+              ⚙ Product Planning
             </button>
           )}
 

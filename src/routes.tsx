@@ -8,6 +8,7 @@ import AdminPage from './pages/admin';
 // variant stays lazy because it pulls in dev-only code we don't want in
 // production bundles.
 import ProdNotFoundPage from './pages/_404';
+import PlanningPage from './pages/planning';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -27,6 +28,10 @@ export const routes: RouteObject[] = [
     element: <AdminPage />,
   },
   {
+    path: '/planning',
+    element: <PlanningPage />,
+  },
+  {
     id: 'airo-not-found',
     path: '*',
     element: <NotFoundPage />,
@@ -34,6 +39,6 @@ export const routes: RouteObject[] = [
 ];
 
 // Types for type-safe navigation
-export type Path = '/' | '/timesheet' | '/admin';
+export type Path = '/' | '/timesheet' | '/admin' | '/planning';
 
 export type Params = Record<string, string | undefined>;
