@@ -132,6 +132,13 @@ export const schemas = {
         "label": z.string(),
         "icon": z.string()
       }))
+    }),
+    admin_profile: z.object({
+      "pageTitle": z.string(),
+      "pageSubtitle": z.string(),
+      "sectionTitle": z.string(),
+      "sectionDescription": z.string(),
+      "footerNote": z.string()
     })
   }
 };

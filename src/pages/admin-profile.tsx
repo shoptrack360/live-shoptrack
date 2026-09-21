@@ -1,0 +1,228 @@
+import { useState, useEffect, useCallback } from 'react';
+import { Helmet } from '@dr.pogodin/react-helmet';
+import { admin_profile } from 'virtual:content';
+
+// ── Types ──────────────────────────────────────────────────────────────────────
+interface UserRow { id: number; username: string; stampNumber: string; role: string; active: boolean; }
+
+// ── Shared styles ──────────────────────────────────────────────────────────────
+const fieldClass = 'w-full px-3 py-2 rounded text-sm font-mono border outline-none transition-all bg-transparent';
+const btnPrimary = 'px-4 py-2 rounded text-xs font-bold tracking-wider transition-all';
+const btnDanger  = 'px-3 py-1.5 rounded text-xs font-bold tracking-wider transition-all';
+
+function inputStyle() {
+  return {
+    borderColor: 'hsl(var(--primary) / 0.35)',
+    color: 'hsl(var(--foreground))',
+    background: 'hsl(var(--background) / 0.6)',
+  } as React.CSSProperties;
+}
+function inputStyleWithCursor() {
+  return { ...inputStyle(), cursor: 'pointer' } as React.CSSProperties;
+}
+
+function PrimaryBtn({ onClick, children, disabled }: { onClick?: () => void; children: React.ReactNode; disabled?: boolean }) {
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={btnPrimary}
+      style={{
+        background: disabled ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
+        color: 'hsl(var(--primary-foreground))',
+        cursor: disabled ? 'not-allowed' : 'pointer',
+        opacity: disabled ? 0.6 : 1,
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function DangerBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} className={btnDanger}
+      style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.4)' }}>
+      {children}
+    </button>
+  );
+}
+
+function GhostBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button onClick={onClick} className={btnDanger}
+      style={{ background: 'hsl(var(--muted) / 0.3)', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+      {children}
+    </button>
+  );
+}
+
+// ── Users Panel ────────────────────────────────────────────────────────────────
+function UsersPanel() {
+  const [rows, setRows] = useState<UserRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [username, setUsername] = useState('');
+  const [stamp, setStamp] = useState('');
+  const [passcode, setPasscode] = useState('');
+  const [role, setRole] = useState('tech');
+  const [adding, setAdding] = useState(false);
+  const [err, setErr] = useState('');
+
+  const load = useCallback(() => {
+    setLoading(true);
+    fetch('/api/admin/users').then(r => r.json()).then(setRows).finally(() => setLoading(false));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function handleAdd() {
+    if (!username.trim() || !stamp.trim() || !passcode.trim()) { setErr('All fields required'); return; }
+    setAdding(true); setErr('');
+    const res = await fetch('/api/admin/users', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, stampNumber: stamp, passcode, role }),
+    });
+    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
+    else { setUsername(''); setStamp(''); setPasscode(''); setRole('tech'); load(); }
+    setAdding(false);
+  }
+
+  async function handleToggleActive(r: UserRow) {
+    await fetch(`/api/admin/users/${r.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: !r.active }),
+    });
+    load();
+  }
+
+  async function handleDelete(id: number) {
+    if (!confirm('Delete this user? This also removes their module access records.')) return;
+    await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
+    load();
+  }
+
+  return (
+    <div>
+      {/* Add user form */}
+      <div className="rounded border p-4 mb-5" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+        <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add User</p>
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
+          <input placeholder="Username *" value={username} onChange={e => setUsername(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Stamp # *" value={stamp} onChange={e => setStamp(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Passcode *" type="password" value={passcode} onChange={e => setPasscode(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <select value={role} onChange={e => setRole(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
+            <option value="tech" style={{ background: 'hsl(var(--background))' }}>Tech</option>
+            <option value="qa" style={{ background: 'hsl(var(--background))' }}>QA</option>
+            <option value="admin" style={{ background: 'hsl(var(--background))' }}>Admin</option>
+          </select>
+        </div>
+        {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
+        <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add User'}</PrimaryBtn>
+      </div>
+
+      {/* User table */}
+      <p className="text-xs mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        {loading ? 'Loading…' : `${rows.length} user${rows.length !== 1 ? 's' : ''} registered`}
+      </p>
+      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '400px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
+          <thead>
+            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+              {['Username', 'Stamp #', 'Role', 'Status', 'Actions'].map(h => (
+                <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap"
+                  style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && !loading ? (
+              <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add one above</td></tr>
+            ) : rows.map((r, i) => (
+              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
+                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.stampNumber}</td>
+                <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.role === 'admin' ? 'hsl(var(--primary))' : r.role === 'qa' ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>
+                  {r.role.toUpperCase()}
+                </td>
+                <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                  {r.active ? 'Active' : 'Inactive'}
+                </td>
+                <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                  <div className="flex gap-1.5">
+                    <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
+                    <DangerBtn onClick={() => handleDelete(r.id)}>Delete</DangerBtn>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ── Main Profile Page ──────────────────────────────────────────────────────────
+export default function AdminProfilePage() {
+  return (
+    <>
+      <Helmet>
+        <title>My Profile &amp; Security — ShopTrack Live</title>
+        <meta name="description" content="Manage user accounts, roles, passcodes, and activation status." />
+        <link rel="canonical" href="/admin/profile" />
+        <meta name="robots" content="noindex,nofollow" />
+      </Helmet>
+
+      <div className="min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
+        {/* Top bar */}
+        <div
+          className="flex items-center justify-between px-4 py-3 border-b"
+          style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.06)' }}
+        >
+          <div className="flex items-center gap-3">
+            <a
+              href="/"
+              className="text-xs font-bold tracking-widest transition-opacity hover:opacity-70"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
+            >
+              ← Portal
+            </a>
+            <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
+            <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+              👤 <span>{admin_profile.pageTitle}</span>
+            </span>
+          </div>
+          <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span>{admin_profile.pageSubtitle}</span>
+          </span>
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 p-4 md:p-8 overflow-auto">
+          <div className="max-w-4xl mx-auto">
+            {/* Section header */}
+            <div className="flex items-center gap-2 mb-6">
+              <span className="text-lg">👤</span>
+              <h1 className="text-sm font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                <span>{admin_profile.sectionTitle}</span>
+              </h1>
+              <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
+            </div>
+
+            <p className="text-xs mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <span>{admin_profile.sectionDescription}</span>
+            </p>
+
+            <UsersPanel />
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-4 py-2 border-t text-center" style={{ borderColor: 'hsl(var(--primary) / 0.1)' }}>
+          <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span>{admin_profile.footerNote}</span>
+          </span>
+        </div>
+      </div>
+    </>
+  );
+}

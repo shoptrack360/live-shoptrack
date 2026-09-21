@@ -5,7 +5,6 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface AircraftRow { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; }
 interface TaskRow     { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; }
-interface UserRow     { id: number; username: string; stampNumber: string; role: string; active: boolean; }
 interface ModuleAccess { key: string; label: string; approved: boolean; }
 interface UserAccess  { id: number; username: string; stampNumber: string; role: string; active: boolean; modules: ModuleAccess[]; }
 interface TimesheetRow {
@@ -14,7 +13,7 @@ interface TimesheetRow {
   dateTimeIn: string; dateTimeOut: string | null; totalHours: string | null; status: string;
 }
 
-type AdminTab = 'records' | 'aircraft' | 'tasks' | 'users' | 'access';
+type AdminTab = 'records' | 'aircraft' | 'tasks' | 'access';
 
 // ── Shared styles ──────────────────────────────────────────────────────────────
 const fieldClass = 'w-full px-3 py-2 rounded text-sm font-mono border outline-none transition-all bg-transparent';
@@ -441,105 +440,6 @@ function TasksTab() {
   );
 }
 
-// ── Tab: Users ─────────────────────────────────────────────────────────────────
-function UsersTab() {
-  const [rows, setRows] = useState<UserRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [username, setUsername] = useState('');
-  const [stamp, setStamp] = useState('');
-  const [passcode, setPasscode] = useState('');
-  const [role, setRole] = useState('tech');
-  const [adding, setAdding] = useState(false);
-  const [err, setErr] = useState('');
-  const [showReport, setShowReport] = useState(false);
-
-  const load = useCallback(() => {
-    setLoading(true);
-    fetch('/api/admin/users').then(r => r.json()).then(setRows).finally(() => setLoading(false));
-  }, []);
-  useEffect(() => { load(); }, [load]);
-
-  async function handleAdd() {
-    if (!username.trim() || !stamp.trim() || !passcode.trim()) { setErr('All fields required'); return; }
-    setAdding(true); setErr('');
-    const res = await fetch('/api/admin/users', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, stampNumber: stamp, passcode, role }),
-    });
-    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
-    else { setUsername(''); setStamp(''); setPasscode(''); setRole('tech'); load(); }
-    setAdding(false);
-  }
-
-  async function handleToggleActive(r: UserRow) {
-    await fetch(`/api/admin/users/${r.id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ active: !r.active }),
-    });
-    load();
-  }
-
-  async function handleDelete(id: number) {
-    if (!confirm('Delete this user? This also removes their module access records.')) return;
-    await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
-    load();
-  }
-
-  return (
-    <div>
-      {showReport && <EmailReportModal tab="users" onClose={() => setShowReport(false)} />}
-      <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
-        <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add User</p>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
-          <input placeholder="Username *" value={username} onChange={e => setUsername(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <input placeholder="Stamp # *" value={stamp} onChange={e => setStamp(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <input placeholder="Passcode *" type="password" value={passcode} onChange={e => setPasscode(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <select value={role} onChange={e => setRole(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
-            <option value="tech" style={{ background: 'hsl(var(--background))' }}>Tech</option>
-            <option value="qa" style={{ background: 'hsl(var(--background))' }}>QA</option>
-            <option value="admin" style={{ background: 'hsl(var(--background))' }}>Admin</option>
-          </select>
-        </div>
-        {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
-        <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add User'}</PrimaryBtn>
-      </div>
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} user${rows.length !== 1 ? 's' : ''}`}</p>
-        <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
-      </div>
-      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '360px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
-          <thead>
-            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Username','Stamp #','Role','Status','Actions'].map(h => (
-                <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && !loading ? (
-              <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add one above</td></tr>
-            ) : rows.map((r, i) => (
-              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
-                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.stampNumber}</td>
-                <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.role === 'admin' ? 'hsl(var(--primary))' : r.role === 'qa' ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>{r.role.toUpperCase()}</td>
-                <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
-                <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                  <div className="flex gap-1.5">
-                    <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
-                    <DangerBtn onClick={() => handleDelete(r.id)}>Delete</DangerBtn>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
 // ── Tab: User Access ───────────────────────────────────────────────────────────
 function AccessTab() {
   const [data, setData] = useState<{ users: UserAccess[]; modules: { key: string; label: string }[] } | null>(null);
@@ -627,11 +527,107 @@ function AccessTab() {
   );
 }
 
+// ── PIN Gate ───────────────────────────────────────────────────────────────────
+const PLANNING_PIN = '1234'; // Admin sets this — change to your preferred PIN
+
+function PinGate({ onUnlock }: { onUnlock: () => void }) {
+  const [pin, setPin] = useState('');
+  const [err, setErr] = useState('');
+  const [shaking, setShaking] = useState(false);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (pin === PLANNING_PIN) {
+      onUnlock();
+    } else {
+      setErr('Incorrect PIN. Try again.');
+      setShaking(true);
+      setPin('');
+      setTimeout(() => setShaking(false), 500);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--background))' }}>
+      {/* Background grid */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          backgroundImage: `linear-gradient(hsl(var(--primary) / 0.04) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary) / 0.04) 1px, transparent 1px)`,
+          backgroundSize: '40px 40px',
+        }}
+      />
+      <div
+        className="relative z-10 rounded-lg border p-8 w-full max-w-sm mx-4"
+        style={{
+          background: 'hsl(var(--card))',
+          borderColor: 'hsl(var(--primary) / 0.35)',
+          boxShadow: '0 0 40px hsl(var(--primary) / 0.12)',
+          animation: shaking ? 'shake 0.4s ease' : 'none',
+        }}
+      >
+        {/* Corner reticles */}
+        <span className="absolute top-0 left-0 w-4 h-4 border-t border-l" style={{ borderColor: 'hsl(var(--primary))' }} />
+        <span className="absolute top-0 right-0 w-4 h-4 border-t border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
+        <span className="absolute bottom-0 left-0 w-4 h-4 border-b border-l" style={{ borderColor: 'hsl(var(--primary))' }} />
+        <span className="absolute bottom-0 right-0 w-4 h-4 border-b border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
+
+        <div className="text-center mb-6">
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Authorization Required
+          </p>
+          <h2 className="text-base font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            ⚙ Product Planning
+          </h2>
+          <p className="text-[10px] font-mono mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Enter admin PIN to continue
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <input
+            type="password"
+            inputMode="numeric"
+            placeholder="Admin PIN"
+            value={pin}
+            onChange={e => { setPin(e.target.value); setErr(''); }}
+            className="w-full px-4 py-3 rounded text-center text-lg font-mono tracking-[0.5em] border outline-none bg-transparent"
+            style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
+            autoFocus
+          />
+          {err && (
+            <p className="text-xs text-center" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>
+          )}
+          <button
+            type="submit"
+            className="w-full py-3 rounded text-xs font-bold tracking-[0.2em] uppercase font-mono transition-all"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+          >
+            ⚡ Authorize
+          </button>
+          <a
+            href="/"
+            className="text-center text-[10px] tracking-widest uppercase font-mono transition-opacity hover:opacity-70"
+            style={{ color: 'hsl(var(--muted-foreground))' }}
+          >
+            ← Back to Portal
+          </a>
+        </form>
+      </div>
+      <style>{`@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }`}</style>
+    </div>
+  );
+}
+
 // ── Main Admin Page ────────────────────────────────────────────────────────────
 export default function AdminPage() {
+  const [unlocked, setUnlocked] = useState(false);
   const [tab, setTab] = useState<AdminTab>('records');
 
-  const activeTab = admin.tabs.find(t => t.id === tab);
+  if (!unlocked) return <PinGate onUnlock={() => setUnlocked(true)} />;
+
+  const activeTab = admin.tabs.filter(t => t.id !== 'users').find(t => t.id === tab)
+    ?? admin.tabs.filter(t => t.id !== 'users')[0];
 
   return (
     <>
@@ -671,7 +667,7 @@ export default function AdminPage() {
           className="flex items-center gap-1 px-4 py-2 border-b overflow-x-auto"
           style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.03)' }}
         >
-          {admin.tabs.map(t => (
+          {admin.tabs.filter(t => t.id !== 'users').map(t => (
             <button
               key={t.id}
               onClick={() => setTab(t.id as AdminTab)}
@@ -702,7 +698,6 @@ export default function AdminPage() {
             {tab === 'records'  && <RecordsTab />}
             {tab === 'aircraft' && <AircraftTab />}
             {tab === 'tasks'    && <TasksTab />}
-            {tab === 'users'    && <UsersTab />}
             {tab === 'access'   && <AccessTab />}
           </div>
         </div>
