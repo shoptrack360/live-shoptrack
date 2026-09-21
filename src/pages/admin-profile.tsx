@@ -166,7 +166,7 @@ export default function AdminProfilePage() {
   return (
     <>
       <Helmet>
-        <title>My Profile &amp; Security — ShopTrack Live</title>
+        <title>Admin — Live-ShopTrack</title>
         <meta name="description" content="Manage user accounts, roles, passcodes, and activation status." />
         <link rel="canonical" href="/admin-profile" />
         <meta name="robots" content="noindex,nofollow" />
@@ -188,11 +188,11 @@ export default function AdminProfilePage() {
             </a>
             <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
             <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-              👤 <span>{admin_profile.pageTitle}</span>
+              👤 Admin
             </span>
           </div>
-          <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            <span>{admin_profile.pageSubtitle}</span>
+          <span className="text-xs font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--foreground))' }}>
+            Live-ShopTrack
           </span>
         </div>
 

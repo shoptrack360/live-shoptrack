@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 
@@ -7,11 +7,6 @@ interface AircraftRow { id: number; serialNumber: string; model: string | null; 
 interface TaskRow     { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; }
 interface ModuleAccess { key: string; label: string; approved: boolean; }
 interface UserAccess  { id: number; username: string; stampNumber: string; role: string; active: boolean; modules: ModuleAccess[]; }
-interface TimesheetRow {
-  id: number; logId: string; name: string; stampNumber: string;
-  aircraftNumber: string; taskNumber: string; rework: boolean;
-  dateTimeIn: string; dateTimeOut: string | null; totalHours: string | null; status: string;
-}
 
 type AdminTab = 'records' | 'aircraft' | 'tasks' | 'access';
 
@@ -143,62 +138,200 @@ function EmailReportModal({ tab, onClose }: { tab: AdminTab; onClose: () => void
   );
 }
 
-// ── Tab: Records ───────────────────────────────────────────────────────────────
-function RecordsTab() {
-  const [rows, setRows] = useState<TimesheetRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [showReport, setShowReport] = useState(false);
+// ── Split-button dropdown for report actions ───────────────────────────────────
+function ReportDropdown() {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
+  const [msg, setMsg] = useState('');
+  const ref = useRef<HTMLDivElement>(null);
 
+  // Close on outside click
   useEffect(() => {
-    fetch('/api/timesheet/tech-log')
-      .then(r => r.json())
-      .then(d => setRows(d))
-      .finally(() => setLoading(false));
+    function handler(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener('mousedown', handler);
+    return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const statusColor = (s: string) =>
-    s === 'COMPLETE' ? 'hsl(var(--portal-status-green))' :
-    s === 'IN PROGRESS' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))';
+  async function triggerNow() {
+    setOpen(false);
+    setStatus('running');
+    setMsg('');
+    try {
+      const res = await fetch('/api/admin/planning-report', { method: 'POST' });
+      if (!res.ok) throw new Error(await res.text());
+      // Trigger CSV download
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const cd = res.headers.get('Content-Disposition') ?? '';
+      const match = cd.match(/filename="([^"]+)"/);
+      a.href = url;
+      a.download = match ? match[1] : 'planning-report.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      setStatus('done');
+      setMsg('Report downloaded.');
+      setTimeout(() => { setStatus('idle'); setMsg(''); }, 4000);
+    } catch (err) {
+      setStatus('error');
+      setMsg(String(err));
+      setTimeout(() => { setStatus('idle'); setMsg(''); }, 5000);
+    }
+  }
+
+  const statusColor = status === 'done' ? 'hsl(var(--portal-status-green))' : status === 'error' ? 'hsl(var(--destructive))' : 'hsl(var(--muted-foreground))';
 
   return (
-    <div>
-      {showReport && <EmailReportModal tab="records" onClose={() => setShowReport(false)} />}
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          {loading ? 'Loading…' : `${rows.length} record${rows.length !== 1 ? 's' : ''}`}
-        </p>
-        <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
+    <div className="flex flex-col items-end gap-1">
+      <div ref={ref} className="relative flex">
+        {/* Main button */}
+        <button
+          onClick={triggerNow}
+          disabled={status === 'running'}
+          className="px-4 py-2 rounded-l text-xs font-bold tracking-wider transition-all"
+          style={{
+            background: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-foreground))',
+            opacity: status === 'running' ? 0.6 : 1,
+            cursor: status === 'running' ? 'wait' : 'pointer',
+            borderRight: '1px solid hsl(var(--primary-foreground) / 0.2)',
+          }}
+        >
+          {status === 'running' ? '⏳ Generating…' : '📥 Download Report'}
+        </button>
+        {/* Chevron toggle */}
+        <button
+          onClick={() => setOpen(o => !o)}
+          className="px-2 py-2 rounded-r text-xs font-bold transition-all"
+          style={{
+            background: 'hsl(var(--primary))',
+            color: 'hsl(var(--primary-foreground))',
+          }}
+          aria-label="Report options"
+        >
+          {open ? '▲' : '▼'}
+        </button>
+        {/* Dropdown */}
+        {open && (
+          <div
+            className="absolute right-0 top-full mt-1 z-50 rounded border min-w-[220px] py-1"
+            style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.3)', boxShadow: '0 4px 20px hsl(var(--primary) / 0.15)' }}
+          >
+            <p className="px-3 py-1.5 text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Manual Override
+            </p>
+            <div className="h-px mx-2 mb-1" style={{ background: 'hsl(var(--primary) / 0.15)' }} />
+            <button
+              onClick={triggerNow}
+              className="w-full text-left px-3 py-2 text-xs font-mono transition-all hover:bg-primary/10"
+              style={{ color: 'hsl(var(--foreground))' }}
+            >
+              📥 Download CSV now
+            </button>
+            <div className="h-px mx-2 my-1" style={{ background: 'hsl(var(--primary) / 0.1)' }} />
+            <p className="px-3 py-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              🕐 Auto-report runs daily at 5:00 PM MST
+            </p>
+          </div>
+        )}
       </div>
-      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '900px' }}>
-          <thead>
-            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Log ID','Name','Stamp #','Aircraft S/N','Task #','Rework','Date/Time In','Date/Time Out','Total Hrs','Status'].map(h => (
-                <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr><td colSpan={10} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading records…</td></tr>
-            ) : rows.length === 0 ? (
-              <tr><td colSpan={10} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No records yet</td></tr>
-            ) : rows.map((r, i) => (
-              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.logId}</td>
-                <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.name}</td>
-                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.stampNumber}</td>
-                <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.aircraftNumber}</td>
-                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.taskNumber}</td>
-                <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)' }}>{r.rework ? 'Yes' : '—'}</td>
-                <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-mono text-xs" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{new Date(r.dateTimeIn).toLocaleString()}</td>
-                <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-mono text-xs" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.dateTimeOut ? new Date(r.dateTimeOut).toLocaleString() : '—'}</td>
-                <td className="px-3 py-1.5 border-r border-b text-center font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.totalHours ?? '—'}</td>
-                <td className="px-3 py-1.5 border-b font-semibold text-xs" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: statusColor(r.status) }}>{r.status}</td>
+      {msg && (
+        <p className="text-[10px] font-mono" style={{ color: statusColor }}>{msg}</p>
+      )}
+    </div>
+  );
+}
+
+// ── Tab: Records (Product Planning) ───────────────────────────────────────────
+function RecordsTab() {
+  const [aircraft, setAircraft] = useState<AircraftRow[]>([]);
+  const [tasks, setTasks] = useState<TaskRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/admin/aircraft').then(r => r.json()),
+      fetch('/api/admin/tasks').then(r => r.json()),
+    ]).then(([a, t]) => {
+      setAircraft(a);
+      setTasks(t);
+    }).finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Header row */}
+      <div className="flex items-center justify-between">
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {loading ? 'Loading…' : `${aircraft.length} aircraft · ${tasks.length} tasks`}
+        </p>
+        <ReportDropdown />
+      </div>
+
+      {/* Aircraft table */}
+      <div>
+        <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
+          ✈ Aircraft S/N Registry
+        </p>
+        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '280px' }}>
+          <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                {['S/N', 'Model', 'Description', 'Status'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={4} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
+              ) : aircraft.length === 0 ? (
+                <tr><td colSpan={4} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No aircraft registered</td></tr>
+              ) : aircraft.map((r, i) => (
+                <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                  <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.serialNumber}</td>
+                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.model ?? '—'}</td>
+                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
+                  <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Tasks table */}
+      <div>
+        <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
+          📋 Task Registry
+        </p>
+        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '280px' }}>
+          <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                {['Task #', 'Rev Level', 'Description', 'Status'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={4} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
+              ) : tasks.length === 0 ? (
+                <tr><td colSpan={4} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks registered</td></tr>
+              ) : tasks.map((r, i) => (
+                <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                  <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.taskNumber}</td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.revLevel}</td>
+                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
+                  <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
@@ -632,8 +765,8 @@ export default function AdminPage() {
   return (
     <>
       <Helmet>
-        <title>Admin Panel — ShopTrack Live</title>
-        <meta name="description" content="ShopTrack Live admin control panel — manage aircraft, tasks, users, and module access." />
+        <title>Product Planning — Live-ShopTrack</title>
+        <meta name="description" content="Live-ShopTrack product planning — manage aircraft, tasks, and module access." />
         <link rel="canonical" href="/admin" />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
@@ -657,8 +790,8 @@ export default function AdminPage() {
               ⚙ <span>{admin.pageTitle}</span>
             </span>
           </div>
-          <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            <span>{admin.pageSubtitle}</span>
+          <span className="text-xs font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--foreground))' }}>
+            Live-ShopTrack
           </span>
         </div>
 
