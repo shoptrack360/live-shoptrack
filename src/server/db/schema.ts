@@ -31,7 +31,8 @@ export const taskTimesheets = mysqlTable('task_timesheets', {
 export const users = mysqlTable('users', {
   id:           int('id').primaryKey().autoincrement(),
   username:     varchar('username', { length: 64 }).notNull().unique(),
-  stampNumber:  varchar('stamp_number', { length: 32 }).notNull(),
+  badgeNumber:  varchar('badge_number', { length: 32 }).notNull(),          // every user — employee badge #
+  stampNumber:  varchar('stamp_number', { length: 32 }),                    // optional — techs & inspectors only
   passcodeHash: varchar('passcode_hash', { length: 255 }).notNull(),
   role:         varchar('role', { length: 32 }).notNull().default('tech'),
   active:       boolean('active').notNull().default(true),

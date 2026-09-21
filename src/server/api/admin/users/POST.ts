@@ -2,34 +2,51 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
 
+// Roles that require a stamp number
+const STAMP_ROLES = ['tech', 'inspector'];
+
 export default async function handler(req: Request, res: Response) {
   try {
-    const { username, stampNumber, passcode, role } = req.body as {
-      username: string;
-      stampNumber: string;
-      passcode: string;
-      role?: string;
+    const { username, badgeNumber, stampNumber, passcode, role } = req.body as {
+      username:    string;
+      badgeNumber: string;
+      stampNumber?: string;
+      passcode:    string;
+      role?:       string;
     };
-    if (!username?.trim() || !stampNumber?.trim() || !passcode?.trim()) {
-      return res.status(400).json({ error: 'Username, stamp number, and passcode are required' });
+
+    if (!username?.trim() || !badgeNumber?.trim() || !passcode?.trim()) {
+      return res.status(400).json({ error: 'Username, badge number, and passcode are required' });
     }
+
+    const resolvedRole = role?.trim() || 'tech';
+
+    // Stamp number required for tech / inspector
+    if (STAMP_ROLES.includes(resolvedRole) && !stampNumber?.trim()) {
+      return res.status(400).json({ error: 'Stamp number is required for Tech and Inspector roles' });
+    }
+
     // Store passcode as plain text for now (demo mode); swap for bcryptjs hash when real auth lands
     const [row] = await db.insert(users).values({
-      username: username.trim(),
-      stampNumber: stampNumber.trim(),
+      username:    username.trim(),
+      badgeNumber: badgeNumber.trim(),
+      stampNumber: stampNumber?.trim() || null,
       passcodeHash: passcode.trim(),
-      role: role?.trim() || 'tech',
-      active: true,
+      role:        resolvedRole,
+      active:      true,
     }).$returningId();
+
     const { eq } = await import('drizzle-orm');
     const inserted = await db.select({
-      id: users.id,
-      username: users.username,
+      id:          users.id,
+      username:    users.username,
+      badgeNumber: users.badgeNumber,
       stampNumber: users.stampNumber,
-      role: users.role,
-      active: users.active,
-      createdAt: users.createdAt,
+      role:        users.role,
+      active:      users.active,
+      createdAt:   users.createdAt,
     }).from(users).where(eq(users.id, row.id));
+
     res.status(201).json(inserted[0]);
   } catch (err: unknown) {
     const msg = String(err);

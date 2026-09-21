@@ -6,12 +6,13 @@ import { asc } from 'drizzle-orm';
 export default async function handler(_req: Request, res: Response) {
   try {
     const rows = await db.select({
-      id: users.id,
-      username: users.username,
+      id:          users.id,
+      username:    users.username,
+      badgeNumber: users.badgeNumber,
       stampNumber: users.stampNumber,
-      role: users.role,
-      active: users.active,
-      createdAt: users.createdAt,
+      role:        users.role,
+      active:      users.active,
+      createdAt:   users.createdAt,
     }).from(users).orderBy(asc(users.username));
     res.json(rows);
   } catch (err) {

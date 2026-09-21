@@ -3,7 +3,36 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { admin_profile } from 'virtual:content';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
-interface UserRow { id: number; username: string; stampNumber: string; role: string; active: boolean; }
+interface UserRow {
+  id: number;
+  username: string;
+  badgeNumber: string;
+  stampNumber: string | null;
+  role: string;
+  active: boolean;
+}
+
+// Roles that require a stamp number
+const STAMP_ROLES = ['tech', 'inspector'];
+
+const ROLE_LABELS: Record<string, string> = {
+  tech:       'Tech',
+  inspector:  'Inspector',
+  qa:         'QA',
+  planner:    'Product Planner',
+  mrb:        'MRB Eng',
+  leadership: 'Leadership',
+  admin:      'Admin',
+};
+
+function roleColor(role: string): string {
+  if (role === 'admin')      return 'hsl(var(--primary))';
+  if (role === 'planner')    return 'hsl(var(--portal-status-green))';
+  if (role === 'mrb')        return 'hsl(var(--portal-status-amber))';
+  if (role === 'leadership') return 'hsl(var(--accent))';
+  if (role === 'qa')         return 'hsl(var(--portal-status-amber))';
+  return 'hsl(var(--muted-foreground))';
+}
 
 // ── Shared styles ──────────────────────────────────────────────────────────────
 const fieldClass = 'w-full px-3 py-2 rounded text-sm font-mono border outline-none transition-all bg-transparent';
@@ -61,12 +90,15 @@ function GhostBtn({ onClick, children }: { onClick: () => void; children: React.
 function UsersPanel() {
   const [rows, setRows] = useState<UserRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [username, setUsername] = useState('');
-  const [stamp, setStamp] = useState('');
-  const [passcode, setPasscode] = useState('');
-  const [role, setRole] = useState('tech');
-  const [adding, setAdding] = useState(false);
-  const [err, setErr] = useState('');
+  const [username, setUsername]   = useState('');
+  const [badge, setBadge]         = useState('');
+  const [stamp, setStamp]         = useState('');
+  const [passcode, setPasscode]   = useState('');
+  const [role, setRole]           = useState('tech');
+  const [adding, setAdding]       = useState(false);
+  const [err, setErr]             = useState('');
+
+  const needsStamp = STAMP_ROLES.includes(role);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -75,14 +107,21 @@ function UsersPanel() {
   useEffect(() => { load(); }, [load]);
 
   async function handleAdd() {
-    if (!username.trim() || !stamp.trim() || !passcode.trim()) { setErr('All fields required'); return; }
+    if (!username.trim() || !badge.trim() || !passcode.trim()) {
+      setErr('Username, badge number, and passcode are required');
+      return;
+    }
+    if (needsStamp && !stamp.trim()) {
+      setErr('Stamp number is required for Tech and Inspector roles');
+      return;
+    }
     setAdding(true); setErr('');
     const res = await fetch('/api/admin/users', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, stampNumber: stamp, passcode, role }),
+      body: JSON.stringify({ username, badgeNumber: badge, stampNumber: stamp || undefined, passcode, role }),
     });
     if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
-    else { setUsername(''); setStamp(''); setPasscode(''); setRole('tech'); load(); }
+    else { setUsername(''); setBadge(''); setStamp(''); setPasscode(''); setRole('tech'); load(); }
     setAdding(false);
   }
 
@@ -105,17 +144,41 @@ function UsersPanel() {
       {/* Add user form */}
       <div className="rounded border p-4 mb-5" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add User</p>
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
-          <input placeholder="Username *" value={username} onChange={e => setUsername(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <input placeholder="Stamp # *" value={stamp} onChange={e => setStamp(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <input placeholder="Passcode *" type="password" value={passcode} onChange={e => setPasscode(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <select value={role} onChange={e => setRole(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
-            <option value="tech"     style={{ background: 'hsl(var(--background))' }}>Tech</option>
-            <option value="qa"       style={{ background: 'hsl(var(--background))' }}>QA</option>
-            <option value="planner"  style={{ background: 'hsl(var(--background))' }}>Product Planner</option>
-            <option value="mrb"      style={{ background: 'hsl(var(--background))' }}>MRB Eng</option>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+          <input
+            placeholder="Username *"
+            value={username}
+            onChange={e => setUsername(e.target.value)}
+            className={fieldClass} style={inputStyle()}
+          />
+          <input
+            placeholder="Badge Number *"
+            value={badge}
+            onChange={e => setBadge(e.target.value)}
+            className={fieldClass} style={inputStyle()}
+          />
+          <input
+            placeholder={needsStamp ? 'Stamp # *' : 'Stamp # (optional — Tech/Inspector only)'}
+            value={stamp}
+            onChange={e => setStamp(e.target.value)}
+            className={fieldClass}
+            style={{ ...inputStyle(), opacity: needsStamp ? 1 : 0.5 }}
+          />
+          <input
+            placeholder="Passcode *"
+            type="password"
+            value={passcode}
+            onChange={e => setPasscode(e.target.value)}
+            className={fieldClass} style={inputStyle()}
+          />
+          <select value={role} onChange={e => { setRole(e.target.value); setStamp(''); }} className={fieldClass} style={inputStyleWithCursor()}>
+            <option value="tech"       style={{ background: 'hsl(var(--background))' }}>Tech</option>
+            <option value="inspector"  style={{ background: 'hsl(var(--background))' }}>Inspector</option>
+            <option value="qa"         style={{ background: 'hsl(var(--background))' }}>QA</option>
+            <option value="planner"    style={{ background: 'hsl(var(--background))' }}>Product Planner</option>
+            <option value="mrb"        style={{ background: 'hsl(var(--background))' }}>MRB Eng</option>
             <option value="leadership" style={{ background: 'hsl(var(--background))' }}>Leadership</option>
-            <option value="admin"    style={{ background: 'hsl(var(--background))' }}>Admin</option>
+            <option value="admin"      style={{ background: 'hsl(var(--background))' }}>Admin</option>
           </select>
         </div>
         {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
@@ -127,10 +190,10 @@ function UsersPanel() {
         {loading ? 'Loading…' : `${rows.length} user${rows.length !== 1 ? 's' : ''} registered`}
       </p>
       <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '400px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '640px' }}>
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Username', 'Stamp #', 'Role', 'Status', 'Actions'].map(h => (
+              {['Username', 'Badge #', 'Stamp #', 'Role', 'Status', 'Actions'].map(h => (
                 <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap"
                   style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
               ))}
@@ -138,27 +201,16 @@ function UsersPanel() {
           </thead>
           <tbody>
             {rows.length === 0 && !loading ? (
-              <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add one above</td></tr>
+              <tr><td colSpan={6} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add one above</td></tr>
             ) : rows.map((r, i) => (
               <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                 <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
-                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.stampNumber}</td>
-                <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color:
-                  r.role === 'admin'      ? 'hsl(var(--primary))' :
-                  r.role === 'planner'    ? 'hsl(var(--portal-status-green))' :
-                  r.role === 'mrb'        ? 'hsl(var(--portal-status-amber))' :
-                  r.role === 'leadership' ? 'hsl(var(--accent))' :
-                  r.role === 'qa'         ? 'hsl(var(--portal-status-amber))' :
-                  'hsl(var(--muted-foreground))'
-                }}>
-                  {{
-                    tech:       'Tech',
-                    qa:         'QA',
-                    planner:    'Product Planner',
-                    mrb:        'MRB Eng',
-                    leadership: 'Leadership',
-                    admin:      'Admin',
-                  }[r.role] ?? r.role.toUpperCase()}
+                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.badgeNumber}</td>
+                <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                  {r.stampNumber ?? <span style={{ opacity: 0.35 }}>—</span>}
+                </td>
+                <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(r.role) }}>
+                  {ROLE_LABELS[r.role] ?? r.role.toUpperCase()}
                 </td>
                 <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
                   {r.active ? 'Active' : 'Inactive'}
