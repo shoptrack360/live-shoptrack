@@ -92,13 +92,10 @@ export const schemas = {
           "aircraftLabel": z.string(),
           "aircraftPlaceholder": z.string(),
           "taskLabel": z.string(),
-          "taskPlaceholder": z.string(),
-          "revLabel": z.string(),
-          "revPlaceholder": z.string()
+          "taskPlaceholder": z.string()
         }),
         "aircraftOptions": z.array(z.string()),
         "taskOptions": z.array(z.string()),
-        "revOptions": z.array(z.string()),
         "reworkOff": z.string(),
         "reworkOn": z.string(),
         "submitLabel": z.string(),
@@ -113,7 +110,6 @@ export const schemas = {
         "fields": z.object({
           "aircraft": z.string(),
           "task": z.string(),
-          "rev": z.string(),
           "rework": z.string(),
           "reworkYes": z.string(),
           "reworkNo": z.string(),

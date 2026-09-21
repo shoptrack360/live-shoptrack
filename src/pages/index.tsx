@@ -60,7 +60,6 @@ interface TechLogRow {
   stampNumber: string;
   aircraftNumber: string;
   taskNumber: string;
-  taskRevLevel: string | null;
   rework: boolean;
   dateTimeIn: string;
   dateTimeOut: string | null;
@@ -569,7 +568,7 @@ export default function HomePage() {
                           <thead>
                             <tr>
                               <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }} />
-                              {['Log ID','Name','Stamp #','Aircraft S/N','Task #','Rev Level','Rework','Date/Time In','Date/Time Out','Total Hrs','Status'].map((col, ci) => (
+                              {['Log ID','Name','Stamp #','Aircraft S/N','Task #','Rework','Date/Time In','Date/Time Out','Total Hrs','Status'].map((col, ci) => (
                                 <th key={ci} className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}>
                                   {col}
                                 </th>
@@ -596,7 +595,6 @@ export default function HomePage() {
                                     <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.stampNumber}</td>
                                     <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
                                     <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
-                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.taskRevLevel || '—'}</td>
                                     <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-center font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: reworkColor }}>{row.rework ? 'Yes' : '—'}</td>
                                     <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{dtIn}</td>
                                     <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{dtOut}</td>
