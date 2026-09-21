@@ -2,7 +2,8 @@
  * POST /api/admin/planner-auth
  *
  * Validates a planner login (username + passcode).
- * Accepts users whose role is 'planner' or 'admin' and who are active.
+ * Accepts users whose role is 'planner', 'admin', or 'portal' and who are active.
+ * Portal role access is managed via the Admin panel → User Access tab.
  *
  * NOTE: Passcodes are currently stored as plain text (demo mode).
  * When bcryptjs is installed, replace the plain-text compare with:
@@ -34,9 +35,10 @@ export default async function handler(req: Request, res: Response) {
 
     const user = rows[0];
 
-    // Only planners and admins may access Product Planning
-    if (user.role !== 'planner' && user.role !== 'admin') {
-      return res.status(403).json({ error: 'Access denied — planner or admin role required' });
+    // Planner, admin, and portal roles may access this gate
+    const allowedRoles = ['planner', 'admin', 'portal'];
+    if (!allowedRoles.includes(user.role)) {
+      return res.status(403).json({ error: 'Access denied — planner, admin, or portal role required' });
     }
 
     // Plain-text compare (demo mode — swap for bcrypt.compare when hashing is enabled)
