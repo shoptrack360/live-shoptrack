@@ -41,8 +41,8 @@ export default function HomePage() {
   return (
     <>
       <Helmet>
-        <title>ShopTrack Live — Secure Portal</title>
-        <meta name="description" content="ShopTrack Live corporate access portal. Authorized personnel only." />
+        <title>{home.seoTitle}</title>
+        <meta name="description" content="Live-ShopTrack corporate access portal. Authorized personnel only." />
         <meta name="robots" content="noindex, nofollow" />
         <link rel="canonical" href="https://live-shoptrack.com" />
       </Helmet>
@@ -116,7 +116,7 @@ export default function HomePage() {
                 <Reticle corner="br" />
 
                 {/* Visually hidden h1 for SEO */}
-                <h1 className="sr-only">ShopTrack Live — Corporate Access Portal</h1>
+                <h1 className="sr-only">{home.seoTitle}</h1>
 
                 <div className="mb-8">
                   <div

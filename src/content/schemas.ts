@@ -2,6 +2,7 @@ import { z } from 'zod';
 export const schemas = {
   pages: {
     home: z.object({
+      "seoTitle": z.string(),
       "kicker": z.string(),
       "usernamePlaceholder": z.string(),
       "passcodePlaceholder": z.string(),
