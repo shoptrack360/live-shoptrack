@@ -1102,12 +1102,31 @@ function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
   );
 }
 
+const ADMIN_SESSION_KEY = 'lst_admin_planner';
+const ADMIN_TAB_KEY     = 'lst_admin_tab';
+
 // ── Main Admin Page ────────────────────────────────────────────────────────────
 export default function AdminPage() {
-  const [planner, setPlanner] = useState<string | null>(null);
-  const [tab, setTab] = useState<AdminTab>('records');
+  // Persist planner identity and active tab in sessionStorage so navigating
+  // away (← Portal) and back doesn't force a re-login or reset the tab.
+  const [planner, setPlanner] = useState<string | null>(
+    () => sessionStorage.getItem(ADMIN_SESSION_KEY)
+  );
+  const [tab, setTab] = useState<AdminTab>(
+    () => (sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab) ?? 'records'
+  );
 
-  if (!planner) return <PinGate onUnlock={(username) => setPlanner(username)} />;
+  function handleUnlock(username: string) {
+    sessionStorage.setItem(ADMIN_SESSION_KEY, username);
+    setPlanner(username);
+  }
+
+  function handleTabChange(t: AdminTab) {
+    sessionStorage.setItem(ADMIN_TAB_KEY, t);
+    setTab(t);
+  }
+
+  if (!planner) return <PinGate onUnlock={handleUnlock} />;
 
   const TAB_META: Record<AdminTab, { icon: string; label: string }> = {
     records:  { icon: '📋', label: 'Records' },
@@ -1165,7 +1184,7 @@ export default function AdminPage() {
           {(Object.entries(TAB_META) as [AdminTab, { icon: string; label: string }][]).map(([id, meta]) => (
             <button
               key={id}
-              onClick={() => setTab(id)}
+              onClick={() => handleTabChange(id)}
               className="px-4 py-2 rounded text-xs font-bold tracking-wider whitespace-nowrap transition-all"
               style={{
                 background: tab === id ? 'hsl(var(--primary))' : 'transparent',
