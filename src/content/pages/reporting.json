@@ -15,6 +15,10 @@
     {
       "id": "t4",
       "label": "NCR Tracker"
+    },
+    {
+      "id": "t5",
+      "label": "Hours Pivot"
     }
   ],
   "shopFloorLogs": {
@@ -488,5 +492,19 @@
         ]
       }
     ]
+  },
+  "hoursPivot": {
+    "title": "Hours Pivot",
+    "subtitle": "SUM of Total Hours by Aircraft # and Task #, split by Rework",
+    "colNo": "No",
+    "colYes": "Yes",
+    "colGrandTotal": "Grand Total",
+    "colAircraft": "Aircraft #",
+    "colTask": "Task #",
+    "colRework": "Rework",
+    "grandTotalLabel": "Grand Total",
+    "emptyLabel": "No completed timesheet records yet. Clock in and out to populate this pivot.",
+    "loadingLabel": "Loading pivot data…",
+    "recordsLabel": "completed records"
   }
 }

@@ -57,6 +57,20 @@ export const schemas = {
           "id": z.string(),
           "cells": z.array(z.string())
         }))
+      }),
+      "hoursPivot": z.object({
+        "title": z.string(),
+        "subtitle": z.string(),
+        "colNo": z.string(),
+        "colYes": z.string(),
+        "colGrandTotal": z.string(),
+        "colAircraft": z.string(),
+        "colTask": z.string(),
+        "colRework": z.string(),
+        "grandTotalLabel": z.string(),
+        "emptyLabel": z.string(),
+        "loadingLabel": z.string(),
+        "recordsLabel": z.string()
       })
     }),
     timesheet: z.object({

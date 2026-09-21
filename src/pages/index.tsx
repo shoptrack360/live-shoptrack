@@ -1,6 +1,6 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
-import { useState } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 
 import WorkspaceView from '@/components/WorkspaceView';
@@ -39,12 +39,42 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   );
 }
 
+interface PivotRow {
+  aircraftNumber: string;
+  taskNumber: string;
+  hoursNo: number;
+  hoursYes: number;
+  grandTotal: number;
+}
+
+interface PivotData {
+  rows: PivotRow[];
+  totals: { hoursNo: number; hoursYes: number; grandTotal: number };
+  recordCount: number;
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const [authorized, setAuthorized] = useState(false);
   const [reportTab, setReportTab] = useState('t1');
+  const [pivotData, setPivotData] = useState<PivotData | null>(null);
+  const [pivotLoading, setPivotLoading] = useState(false);
+
+  const fetchPivot = useCallback(async () => {
+    setPivotLoading(true);
+    try {
+      const res = await fetch('/api/timesheet/pivot');
+      if (res.ok) setPivotData(await res.json());
+    } catch { /* silent */ } finally {
+      setPivotLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (reportTab === 't5' && !pivotData) fetchPivot();
+  }, [reportTab, pivotData, fetchPivot]);
 
   function handleAuthorize() {
     if (username.trim()) {
@@ -557,6 +587,144 @@ export default function HomePage() {
                           ))}
                         </tbody>
                       </table>
+                    </div>
+                  </div>
+
+                  {/* ── Tab 5: Hours Pivot ── */}
+                  <div style={{ display: reportTab === 't5' ? 'block' : 'none' }}>
+                    {/* Sub-header */}
+                    <div
+                      className="px-4 py-2 border-b flex items-center justify-between gap-4"
+                      style={{ borderColor: 'hsl(var(--primary) / 0.12)' }}
+                    >
+                      <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        <span>{reporting.hoursPivot.subtitle}</span>
+                      </span>
+                      {pivotData && (
+                        <span className="text-[10px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+                          {pivotData.recordCount} <span>{reporting.hoursPivot.recordsLabel}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+                      {pivotLoading ? (
+                        <div className="px-4 py-8 text-center">
+                          <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                            <span>{reporting.hoursPivot.loadingLabel}</span>
+                          </span>
+                        </div>
+                      ) : (
+                        <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                          <thead>
+                            <tr>
+                              {/* Row-number gutter */}
+                              <th
+                                className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none"
+                                style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }}
+                              />
+                              {/* Aircraft # */}
+                              <th
+                                className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none"
+                                style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '110px' }}
+                              >
+                                <span>{reporting.hoursPivot.colAircraft}</span>
+                              </th>
+                              {/* Task # */}
+                              <th
+                                className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none"
+                                style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}
+                              >
+                                <span>{reporting.hoursPivot.colTask}</span>
+                              </th>
+                              {/* Rework group header spanning No / Yes */}
+                              <th
+                                colSpan={2}
+                                className="px-3 py-2 text-center font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none"
+                                style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}
+                              >
+                                <span>{reporting.hoursPivot.colRework}</span>
+                              </th>
+                              {/* Grand Total */}
+                              <th
+                                className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none"
+                                style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}
+                              >
+                                <span>{reporting.hoursPivot.colGrandTotal}</span>
+                              </th>
+                            </tr>
+                            {/* Sub-header: No / Yes */}
+                            <tr>
+                              <th className="sticky left-0 z-10 w-8 px-2 py-1 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' }} />
+                              <th className="px-3 py-1 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' }} />
+                              <th className="px-3 py-1 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' }} />
+                              <th
+                                className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none"
+                                style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--portal-status-green))', minWidth: '80px' }}
+                              >
+                                <span>{reporting.hoursPivot.colNo}</span>
+                              </th>
+                              <th
+                                className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none"
+                                style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--portal-status-amber))', minWidth: '80px' }}
+                              >
+                                <span>{reporting.hoursPivot.colYes}</span>
+                              </th>
+                              <th className="px-3 py-1 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' }} />
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(!pivotData || pivotData.rows.length === 0) ? (
+                              <tr>
+                                <td colSpan={6} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                                  <span>{reporting.hoursPivot.emptyLabel}</span>
+                                </td>
+                              </tr>
+                            ) : (
+                              <>
+                                {pivotData.rows.map((row, ri) => (
+                                  <tr key={`${row.aircraftNumber}-${row.taskNumber}`} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                                    {/* Row # */}
+                                    <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                                    {/* Aircraft # */}
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-medium" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
+                                    {/* Task # */}
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
+                                    {/* Rework No */}
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.hoursNo > 0 ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.35)' }}>
+                                      {row.hoursNo > 0 ? row.hoursNo.toFixed(2) : '—'}
+                                    </td>
+                                    {/* Rework Yes */}
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.hoursYes > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.35)' }}>
+                                      {row.hoursYes > 0 ? row.hoursYes.toFixed(2) : '—'}
+                                    </td>
+                                    {/* Grand Total */}
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>
+                                      {row.grandTotal.toFixed(2)}
+                                    </td>
+                                  </tr>
+                                ))}
+                                {/* Grand Total row */}
+                                <tr style={{ background: 'hsl(var(--primary) / 0.06)' }}>
+                                  <td className="sticky left-0 z-10 px-2 py-2 border-r border-t select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
+                                  <td colSpan={2} className="px-3 py-2 border-r border-t font-bold tracking-[0.08em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>
+                                    <span>{reporting.hoursPivot.grandTotalLabel}</span>
+                                  </td>
+                                  <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-green))' }}>
+                                    {pivotData.totals.hoursNo.toFixed(2)}
+                                  </td>
+                                  <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>
+                                    {pivotData.totals.hoursYes.toFixed(2)}
+                                  </td>
+                                  <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>
+                                    {pivotData.totals.grandTotal.toFixed(2)}
+                                  </td>
+                                </tr>
+                              </>
+                            )}
+                          </tbody>
+                        </table>
+                      )}
                     </div>
                   </div>
                 </ReportingPanel>

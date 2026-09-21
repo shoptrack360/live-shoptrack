@@ -9,6 +9,7 @@ import timesheetGet from "./api/timesheet/GET";
 import timesheetClockInPost from "./api/timesheet/clock-in/POST";
 import timesheetClockOutPost from "./api/timesheet/clock-out/POST";
 import timesheetActiveGet from "./api/timesheet/active/GET";
+import timesheetPivotGet from "./api/timesheet/pivot/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -92,6 +93,7 @@ app.use(express.urlencoded({ extended: true }));
 app.get("/api/health", healthGet);
 app.get("/api/timesheet", timesheetGet);
 app.get("/api/timesheet/active", timesheetActiveGet);
+app.get("/api/timesheet/pivot", timesheetPivotGet);
 app.post("/api/timesheet/clock-in", timesheetClockInPost);
 app.post("/api/timesheet/clock-out", timesheetClockOutPost);
 // </api-registrations>
