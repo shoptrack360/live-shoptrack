@@ -1,0 +1,492 @@
+{
+  "tabs": [
+    {
+      "id": "t1",
+      "label": "Shop Floor Logs"
+    },
+    {
+      "id": "t2",
+      "label": "QA Metrics"
+    },
+    {
+      "id": "t3",
+      "label": "Active Hours"
+    },
+    {
+      "id": "t4",
+      "label": "NCR Tracker"
+    }
+  ],
+  "shopFloorLogs": {
+    "columns": [
+      "Job ID",
+      "Work Center",
+      "Operator",
+      "Part No.",
+      "Operation",
+      "Start Time",
+      "End Time",
+      "Status"
+    ],
+    "rows": [
+      {
+        "id": "r1",
+        "cells": [
+          "JOB-4821",
+          "CNC-07",
+          "R. Morales",
+          "PN-10042",
+          "Mill Face",
+          "06:00",
+          "07:45",
+          "Complete"
+        ]
+      },
+      {
+        "id": "r2",
+        "cells": [
+          "JOB-4822",
+          "LATHE-03",
+          "T. Nguyen",
+          "PN-10087",
+          "Turn OD",
+          "07:00",
+          "08:30",
+          "Complete"
+        ]
+      },
+      {
+        "id": "r3",
+        "cells": [
+          "JOB-4823",
+          "CNC-02",
+          "D. Patel",
+          "PN-10091",
+          "Drill Pattern",
+          "08:00",
+          "—",
+          "In Progress"
+        ]
+      },
+      {
+        "id": "r4",
+        "cells": [
+          "JOB-4824",
+          "GRIND-01",
+          "S. Kim",
+          "PN-10033",
+          "Surface Grind",
+          "08:15",
+          "09:50",
+          "Complete"
+        ]
+      },
+      {
+        "id": "r5",
+        "cells": [
+          "JOB-4825",
+          "CNC-07",
+          "R. Morales",
+          "PN-10044",
+          "Bore Hole",
+          "09:00",
+          "—",
+          "In Progress"
+        ]
+      },
+      {
+        "id": "r6",
+        "cells": [
+          "JOB-4826",
+          "WELD-04",
+          "J. Torres",
+          "PN-10055",
+          "TIG Weld",
+          "09:30",
+          "11:00",
+          "Complete"
+        ]
+      },
+      {
+        "id": "r7",
+        "cells": [
+          "JOB-4827",
+          "INSP-01",
+          "L. Chen",
+          "PN-10042",
+          "CMM Inspect",
+          "10:00",
+          "10:45",
+          "Complete"
+        ]
+      },
+      {
+        "id": "r8",
+        "cells": [
+          "JOB-4828",
+          "CNC-05",
+          "A. Brooks",
+          "PN-10099",
+          "Contour Mill",
+          "10:30",
+          "—",
+          "In Progress"
+        ]
+      }
+    ]
+  },
+  "qaMetrics": {
+    "columns": [
+      "Part No.",
+      "Inspection Type",
+      "Inspector",
+      "Lot Size",
+      "Pass",
+      "Fail",
+      "Pass Rate",
+      "Result"
+    ],
+    "rows": [
+      {
+        "id": "r1",
+        "cells": [
+          "PN-10042",
+          "Dimensional",
+          "L. Chen",
+          "50",
+          "49",
+          "1",
+          "98.0%",
+          "PASS"
+        ]
+      },
+      {
+        "id": "r2",
+        "cells": [
+          "PN-10087",
+          "Visual",
+          "M. Davis",
+          "30",
+          "30",
+          "0",
+          "100%",
+          "PASS"
+        ]
+      },
+      {
+        "id": "r3",
+        "cells": [
+          "PN-10033",
+          "Surface Finish",
+          "L. Chen",
+          "20",
+          "19",
+          "1",
+          "95.0%",
+          "PASS"
+        ]
+      },
+      {
+        "id": "r4",
+        "cells": [
+          "PN-10055",
+          "Weld Integrity",
+          "K. Walsh",
+          "15",
+          "14",
+          "1",
+          "93.3%",
+          "REVIEW"
+        ]
+      },
+      {
+        "id": "r5",
+        "cells": [
+          "PN-10091",
+          "Dimensional",
+          "M. Davis",
+          "40",
+          "38",
+          "2",
+          "95.0%",
+          "PASS"
+        ]
+      },
+      {
+        "id": "r6",
+        "cells": [
+          "PN-10044",
+          "Thread Gauge",
+          "L. Chen",
+          "60",
+          "57",
+          "3",
+          "95.0%",
+          "PASS"
+        ]
+      },
+      {
+        "id": "r7",
+        "cells": [
+          "PN-10099",
+          "Profile Scan",
+          "K. Walsh",
+          "25",
+          "22",
+          "3",
+          "88.0%",
+          "FAIL"
+        ]
+      },
+      {
+        "id": "r8",
+        "cells": [
+          "PN-10066",
+          "Hardness",
+          "M. Davis",
+          "10",
+          "10",
+          "0",
+          "100%",
+          "PASS"
+        ]
+      }
+    ]
+  },
+  "activeHours": {
+    "columns": [
+      "Employee ID",
+      "Name",
+      "Dept.",
+      "Clock In",
+      "Clock Out",
+      "Regular Hrs",
+      "OT Hrs",
+      "Total"
+    ],
+    "rows": [
+      {
+        "id": "r1",
+        "cells": [
+          "EMP-201",
+          "R. Morales",
+          "CNC",
+          "06:00",
+          "—",
+          "7.0",
+          "0.0",
+          "7.0"
+        ]
+      },
+      {
+        "id": "r2",
+        "cells": [
+          "EMP-202",
+          "T. Nguyen",
+          "Lathe",
+          "07:00",
+          "15:30",
+          "8.0",
+          "0.5",
+          "8.5"
+        ]
+      },
+      {
+        "id": "r3",
+        "cells": [
+          "EMP-203",
+          "D. Patel",
+          "CNC",
+          "08:00",
+          "—",
+          "5.0",
+          "0.0",
+          "5.0"
+        ]
+      },
+      {
+        "id": "r4",
+        "cells": [
+          "EMP-204",
+          "S. Kim",
+          "Grinding",
+          "06:30",
+          "15:00",
+          "8.0",
+          "0.5",
+          "8.5"
+        ]
+      },
+      {
+        "id": "r5",
+        "cells": [
+          "EMP-205",
+          "J. Torres",
+          "Welding",
+          "09:30",
+          "—",
+          "3.5",
+          "0.0",
+          "3.5"
+        ]
+      },
+      {
+        "id": "r6",
+        "cells": [
+          "EMP-206",
+          "L. Chen",
+          "QA",
+          "07:00",
+          "—",
+          "6.0",
+          "0.0",
+          "6.0"
+        ]
+      },
+      {
+        "id": "r7",
+        "cells": [
+          "EMP-207",
+          "A. Brooks",
+          "CNC",
+          "10:30",
+          "—",
+          "2.5",
+          "0.0",
+          "2.5"
+        ]
+      },
+      {
+        "id": "r8",
+        "cells": [
+          "EMP-208",
+          "K. Walsh",
+          "QA",
+          "07:30",
+          "16:00",
+          "8.0",
+          "0.5",
+          "8.5"
+        ]
+      }
+    ]
+  },
+  "ncrTracker": {
+    "columns": [
+      "NCR No.",
+      "Part No.",
+      "Raised By",
+      "Date",
+      "Defect Type",
+      "Severity",
+      "Disposition",
+      "Status"
+    ],
+    "rows": [
+      {
+        "id": "r1",
+        "cells": [
+          "NCR-0441",
+          "PN-10099",
+          "K. Walsh",
+          "09/21/26",
+          "Profile OOT",
+          "Major",
+          "Rework",
+          "Open"
+        ]
+      },
+      {
+        "id": "r2",
+        "cells": [
+          "NCR-0440",
+          "PN-10055",
+          "K. Walsh",
+          "09/21/26",
+          "Weld Porosity",
+          "Minor",
+          "Review",
+          "Open"
+        ]
+      },
+      {
+        "id": "r3",
+        "cells": [
+          "NCR-0439",
+          "PN-10042",
+          "L. Chen",
+          "09/20/26",
+          "Dim. Deviation",
+          "Minor",
+          "Accept",
+          "Closed"
+        ]
+      },
+      {
+        "id": "r4",
+        "cells": [
+          "NCR-0438",
+          "PN-10033",
+          "M. Davis",
+          "09/20/26",
+          "Surface Scratch",
+          "Minor",
+          "Rework",
+          "Closed"
+        ]
+      },
+      {
+        "id": "r5",
+        "cells": [
+          "NCR-0437",
+          "PN-10091",
+          "L. Chen",
+          "09/19/26",
+          "Drill Oversize",
+          "Major",
+          "Scrap",
+          "Closed"
+        ]
+      },
+      {
+        "id": "r6",
+        "cells": [
+          "NCR-0436",
+          "PN-10044",
+          "M. Davis",
+          "09/19/26",
+          "Thread Damage",
+          "Critical",
+          "Scrap",
+          "Closed"
+        ]
+      },
+      {
+        "id": "r7",
+        "cells": [
+          "NCR-0435",
+          "PN-10087",
+          "K. Walsh",
+          "09/18/26",
+          "Visual Burr",
+          "Minor",
+          "Rework",
+          "Closed"
+        ]
+      },
+      {
+        "id": "r8",
+        "cells": [
+          "NCR-0434",
+          "PN-10066",
+          "L. Chen",
+          "09/18/26",
+          "Hardness Low",
+          "Major",
+          "Accept",
+          "Closed"
+        ]
+      }
+    ]
+  }
+}

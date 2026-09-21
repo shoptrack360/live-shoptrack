@@ -3,8 +3,25 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useState } from 'react';
 
 import WorkspaceView from '@/components/WorkspaceView';
+import ReportingPanel from '@/components/ReportingPanel';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
+import { reporting } from 'virtual:content';
+
+const STATUS_TOKENS = new Set([
+  'COMPLETE', 'IN PROGRESS', 'PASS', 'FAIL', 'REVIEW',
+  'OPEN', 'CLOSED', 'SCRAP', 'ACCEPT', 'REWORK',
+  'MAJOR', 'MINOR', 'CRITICAL',
+]);
+
+function statusColor(v: string): string {
+  const u = v.toUpperCase();
+  if (u === 'COMPLETE' || u === 'PASS' || u === 'CLOSED') return 'hsl(var(--portal-status-green))';
+  if (u === 'IN PROGRESS') return 'hsl(var(--primary))';
+  if (u === 'FAIL' || u === 'SCRAP' || u === 'CRITICAL') return 'hsl(0 72% 51%)';
+  if (u === 'REVIEW' || u === 'OPEN' || u === 'MAJOR') return 'hsl(38 92% 50%)';
+  return 'hsl(var(--foreground))';
+}
 
 function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   const positions: Record<string, string> = {
@@ -25,6 +42,7 @@ export default function HomePage() {
   const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const [authorized, setAuthorized] = useState(false);
+  const [reportTab, setReportTab] = useState('t1');
 
   function handleAuthorize() {
     if (username.trim()) {
@@ -382,6 +400,163 @@ export default function HomePage() {
                 >
                   All actions are audit-logged &nbsp;·&nbsp; ShopTrack Live v2.4.1
                 </p>
+
+                {/* Reporting panel */}
+                <ReportingPanel
+                  rowCount={8}
+                  activeTabId={reportTab}
+                  tabBar={
+                    <>
+                      <div
+                        className="hidden sm:flex items-center px-4 border-r shrink-0"
+                        style={{ borderColor: 'hsl(var(--primary) / 0.2)' }}
+                      >
+                        <span
+                          className="text-[9px] tracking-[0.3em] uppercase font-mono"
+                          style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
+                        >
+                          Reports
+                        </span>
+                      </div>
+                      {reporting.tabs.map((tab) => (
+                        <button
+                          key={tab.id}
+                          role="tab"
+                          aria-selected={reportTab === tab.id}
+                          type="button"
+                          onClick={() => setReportTab(tab.id)}
+                          className="relative px-5 py-3 text-[11px] tracking-[0.1em] uppercase font-mono font-medium whitespace-nowrap transition-colors duration-150 shrink-0"
+                          style={{
+                            color: reportTab === tab.id ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                            background: 'transparent',
+                            borderBottom: reportTab === tab.id
+                              ? '2px solid hsl(var(--primary))'
+                              : '2px solid transparent',
+                          }}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </>
+                  }
+                >
+                  {/* All four grids rendered; CSS visibility drives which is shown */}
+                  <div style={{ display: reportTab === 't1' ? 'block' : 'none' }}>
+                    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+                      <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                        <thead>
+                          <tr>
+                            <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }} />
+                            {reporting.shopFloorLogs.columns.map((col, ci) => (
+                              <th key={ci} className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}>
+                                {col}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {reporting.shopFloorLogs.rows.map((row, ri) => (
+                            <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                              <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                              {row.cells.map((cell, ci) => (
+                                <td key={ci} className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: STATUS_TOKENS.has(cell.toUpperCase()) ? statusColor(cell) : 'hsl(var(--foreground))', fontWeight: STATUS_TOKENS.has(cell.toUpperCase()) ? 600 : 400 }}>
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div style={{ display: reportTab === 't2' ? 'block' : 'none' }}>
+                    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+                      <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                        <thead>
+                          <tr>
+                            <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }} />
+                            {reporting.qaMetrics.columns.map((col, ci) => (
+                              <th key={ci} className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}>
+                                {col}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {reporting.qaMetrics.rows.map((row, ri) => (
+                            <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                              <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                              {row.cells.map((cell, ci) => (
+                                <td key={ci} className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: STATUS_TOKENS.has(cell.toUpperCase()) ? statusColor(cell) : 'hsl(var(--foreground))', fontWeight: STATUS_TOKENS.has(cell.toUpperCase()) ? 600 : 400 }}>
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div style={{ display: reportTab === 't3' ? 'block' : 'none' }}>
+                    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+                      <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                        <thead>
+                          <tr>
+                            <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }} />
+                            {reporting.activeHours.columns.map((col, ci) => (
+                              <th key={ci} className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}>
+                                {col}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {reporting.activeHours.rows.map((row, ri) => (
+                            <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                              <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                              {row.cells.map((cell, ci) => (
+                                <td key={ci} className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: STATUS_TOKENS.has(cell.toUpperCase()) ? statusColor(cell) : 'hsl(var(--foreground))', fontWeight: STATUS_TOKENS.has(cell.toUpperCase()) ? 600 : 400 }}>
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div style={{ display: reportTab === 't4' ? 'block' : 'none' }}>
+                    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+                      <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                        <thead>
+                          <tr>
+                            <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }} />
+                            {reporting.ncrTracker.columns.map((col, ci) => (
+                              <th key={ci} className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}>
+                                {col}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {reporting.ncrTracker.rows.map((row, ri) => (
+                            <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                              <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                              {row.cells.map((cell, ci) => (
+                                <td key={ci} className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: STATUS_TOKENS.has(cell.toUpperCase()) ? statusColor(cell) : 'hsl(var(--foreground))', fontWeight: STATUS_TOKENS.has(cell.toUpperCase()) ? 600 : 400 }}>
+                                  {cell}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </ReportingPanel>
 
               </WorkspaceView>
             </motion.div>

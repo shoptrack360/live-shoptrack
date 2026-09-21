@@ -24,6 +24,40 @@ export const schemas = {
         "id": z.string(),
         "text": z.string()
       }))
+    }),
+    reporting: z.object({
+      "tabs": z.array(z.object({
+        "id": z.string(),
+        "label": z.string()
+      })),
+      "shopFloorLogs": z.object({
+        "columns": z.array(z.string()),
+        "rows": z.array(z.object({
+          "id": z.string(),
+          "cells": z.array(z.string())
+        }))
+      }),
+      "qaMetrics": z.object({
+        "columns": z.array(z.string()),
+        "rows": z.array(z.object({
+          "id": z.string(),
+          "cells": z.array(z.string())
+        }))
+      }),
+      "activeHours": z.object({
+        "columns": z.array(z.string()),
+        "rows": z.array(z.object({
+          "id": z.string(),
+          "cells": z.array(z.string())
+        }))
+      }),
+      "ncrTracker": z.object({
+        "columns": z.array(z.string()),
+        "rows": z.array(z.object({
+          "id": z.string(),
+          "cells": z.array(z.string())
+        }))
+      })
     })
   }
 };
