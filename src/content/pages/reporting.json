@@ -10,7 +10,7 @@
     },
     {
       "id": "t3",
-      "label": "Actual Hours"
+      "label": "Tech - Timesheet"
     },
     {
       "id": "t4",
@@ -18,7 +18,7 @@
     },
     {
       "id": "t5",
-      "label": "Hours Pivot"
+      "label": "Actual Hours"
     }
   ],
   "shopFloorLogs": {
@@ -494,7 +494,7 @@
     ]
   },
   "hoursPivot": {
-    "title": "Hours Pivot",
+    "title": "Actual Hours",
     "subtitle": "SUM of Total Hours by Aircraft # and Task #, split by Rework",
     "colNo": "No",
     "colYes": "Yes",
