@@ -1,0 +1,60 @@
+import { motion } from 'motion/react';
+import { type ReactNode } from 'react';
+
+interface WorkspaceViewProps {
+  onLock: () => void;
+  children: ReactNode;
+}
+
+export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) {
+  return (
+    <motion.div
+      className="relative z-10 w-full max-w-5xl mx-auto px-4 py-10 flex flex-col gap-8"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, ease: 'easeOut' as const }}
+    >
+      {/* Top bar */}
+      <div className="flex items-center justify-between">
+        <div>
+          <h2
+            className="text-xs tracking-[0.3em] uppercase font-mono"
+            style={{ color: 'hsl(var(--primary))' }}
+          >
+            ShopTrack Live
+          </h2>
+          <p
+            className="text-[10px] tracking-[0.2em] uppercase font-mono mt-0.5"
+            style={{ color: 'hsl(var(--muted-foreground))' }}
+          >
+            Operations Workspace
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onLock}
+          className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+          style={{
+            border: '1px solid hsl(var(--primary) / 0.4)',
+            color: 'hsl(var(--primary))',
+            background: 'transparent',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'hsl(var(--primary) / 0.1)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'transparent';
+          }}
+        >
+          ⎋ Lock Session
+        </button>
+      </div>
+
+      {/* Divider */}
+      <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
+
+      {/* Page-supplied content (metrics, grid, footer) */}
+      {children}
+    </motion.div>
+  );
+}

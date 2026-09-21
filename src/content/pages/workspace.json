@@ -1,0 +1,53 @@
+{
+  "metrics": [
+    {
+      "id": "m1",
+      "label": "Active Jobs",
+      "value": "142",
+      "delta": "+4 today"
+    },
+    {
+      "id": "m2",
+      "label": "Open NCRs",
+      "value": "17",
+      "delta": "3 critical"
+    },
+    {
+      "id": "m3",
+      "label": "Floor Hours",
+      "value": "6,840",
+      "delta": "this cycle"
+    },
+    {
+      "id": "m4",
+      "label": "QA Pass %",
+      "value": "98.3%",
+      "delta": "+0.4% vs last"
+    }
+  ],
+  "taskTrackerButton": "⚡ TASK TIME SHEET TRACKER",
+  "qaTrackerButton": "🛡️ QA APPROVAL TRACKER",
+  "guideTitle": "🧭 VISITOR SIMULATION GUIDE",
+  "guideInstructions": [
+    {
+      "id": "g1",
+      "text": "Step 1 — Enter any username and a numeric passcode on the login screen, then click AUTHORIZE ACCESS to enter the workspace."
+    },
+    {
+      "id": "g2",
+      "text": "Step 2 — Review the metric strip at the top. These cards reflect live operational KPIs: active jobs, open non-conformance reports, floor hours logged, and QA pass rate."
+    },
+    {
+      "id": "g3",
+      "text": "Step 3 — Click ⚡ TASK TIME SHEET TRACKER to open the time-entry module where floor staff log job codes and hours against work orders."
+    },
+    {
+      "id": "g4",
+      "text": "Step 4 — Click 🛡️ QA APPROVAL TRACKER to access the quality assurance queue, review inspection results, and approve or flag items for re-inspection."
+    },
+    {
+      "id": "g5",
+      "text": "Step 5 — All actions are audit-logged. This simulation environment mirrors production behavior for prospective client evaluation."
+    }
+  ]
+}
