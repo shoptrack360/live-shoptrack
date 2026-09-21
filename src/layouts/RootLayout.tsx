@@ -24,8 +24,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <Website>
       <Helmet>
-        <title>App Template</title>
-        <meta name="description" content="App Template" />
+        <title>Live-ShopTrack</title>
+        <meta name="description" content="Live-ShopTrack" />
       </Helmet>
       <HomepageSameAsJsonLd />
       <ScrollRestoration />
