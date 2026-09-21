@@ -244,57 +244,121 @@ function ReportDropdown() {
   );
 }
 
-// ── Tab: Records (Product Planning) ───────────────────────────────────────────
+// ── History row type ───────────────────────────────────────────────────────────
+interface HistoryRow {
+  id: number;
+  entityType: string;
+  entityId: number;
+  entityRef: string;
+  action: string;
+  field: string | null;
+  oldValue: string | null;
+  newValue: string | null;
+  changedAt: string;
+}
+
+// ── Tab: Records (Planning History + current registry snapshot) ────────────────
 function RecordsTab() {
+  const [history, setHistory] = useState<HistoryRow[]>([]);
   const [aircraft, setAircraft] = useState<AircraftRow[]>([]);
   const [tasks, setTasks] = useState<TaskRow[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showRegistry, setShowRegistry] = useState(false);
 
-  useEffect(() => {
+  const load = useCallback(() => {
+    setLoading(true);
     Promise.all([
+      fetch('/api/admin/planning-history').then(r => r.json()),
       fetch('/api/admin/aircraft').then(r => r.json()),
       fetch('/api/admin/tasks').then(r => r.json()),
-    ]).then(([a, t]) => {
+    ]).then(([h, a, t]) => {
+      setHistory(h);
       setAircraft(a);
       setTasks(t);
     }).finally(() => setLoading(false));
   }, []);
 
+  useEffect(() => { load(); }, [load]);
+
+  const actionColor = (action: string) => {
+    if (action === 'added')       return 'hsl(var(--portal-status-green))';
+    if (action === 'deleted')     return 'hsl(var(--destructive))';
+    if (action === 'deactivated') return 'hsl(var(--portal-status-amber))';
+    if (action === 'activated')   return 'hsl(var(--portal-status-green))';
+    return 'hsl(var(--primary))'; // updated
+  };
+
+  const entityColor = (type: string) =>
+    type === 'aircraft' ? 'hsl(var(--primary))' : 'hsl(var(--portal-status-amber))';
+
   return (
     <div className="flex flex-col gap-6">
       {/* Header row */}
-      <div className="flex items-center justify-between">
-        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          {loading ? 'Loading…' : `${aircraft.length} aircraft · ${tasks.length} tasks`}
-        </p>
-        <ReportDropdown />
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+            Planning Change History
+          </p>
+          <p className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {loading ? 'Loading…' : `${history.length} event${history.length !== 1 ? 's' : ''} · ${aircraft.length} aircraft · ${tasks.length} tasks in registry`}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => { setShowRegistry(s => !s); }}
+            className="px-3 py-1.5 rounded text-xs font-mono tracking-wider transition-all"
+            style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: showRegistry ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}
+          >
+            {showRegistry ? '▲ Hide Registry' : '▼ Show Registry'}
+          </button>
+          <ReportDropdown />
+        </div>
       </div>
 
-      {/* Aircraft table */}
+      {/* ── History log ── */}
       <div>
         <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
-          ✈ Aircraft S/N Registry
+          📋 Change Log — newest first
         </p>
-        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '280px' }}>
-          <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
+        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
+          <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
             <thead>
               <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                {['S/N', 'Model', 'Description', 'Status'].map(h => (
+                {['When', 'Type', 'Ref', 'Action', 'Field', 'Old Value', 'New Value'].map(h => (
                   <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td colSpan={4} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
-              ) : aircraft.length === 0 ? (
-                <tr><td colSpan={4} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No aircraft registered</td></tr>
-              ) : aircraft.map((r, i) => (
+                <tr><td colSpan={7} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
+              ) : history.length === 0 ? (
+                <tr><td colSpan={7} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  No changes recorded yet — the history log starts from the first add, edit, or delete after the baseline is set.
+                </td></tr>
+              ) : history.map((r, i) => (
                 <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                  <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.serialNumber}</td>
-                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.model ?? '—'}</td>
-                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
-                  <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                    {new Date(r.changedAt).toLocaleString()}
+                  </td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono uppercase text-[10px] font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: entityColor(r.entityType) }}>
+                    {r.entityType}
+                  </td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                    {r.entityRef}
+                  </td>
+                  <td className="px-3 py-1.5 border-r border-b font-semibold uppercase text-[10px]" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: actionColor(r.action) }}>
+                    {r.action}
+                  </td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                    {r.field ?? '—'}
+                  </td>
+                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--destructive) / 0.8)' }}>
+                    {r.oldValue ?? '—'}
+                  </td>
+                  <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--portal-status-green))' }}>
+                    {r.newValue ?? '—'}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -302,37 +366,68 @@ function RecordsTab() {
         </div>
       </div>
 
-      {/* Tasks table */}
-      <div>
-        <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
-          📋 Task Registry
-        </p>
-        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '280px' }}>
-          <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
-            <thead>
-              <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                {['Task #', 'Rev Level', 'Description', 'Status'].map(h => (
-                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan={4} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
-              ) : tasks.length === 0 ? (
-                <tr><td colSpan={4} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks registered</td></tr>
-              ) : tasks.map((r, i) => (
-                <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                  <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.taskNumber}</td>
-                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.revLevel}</td>
-                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
-                  <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {/* ── Registry snapshot (collapsible) ── */}
+      {showRegistry && (
+        <>
+          <div>
+            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
+              ✈ Aircraft Registry — current state
+            </p>
+            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
+              <table className="text-xs w-full border-collapse" style={{ minWidth: '500px' }}>
+                <thead>
+                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                    {['S/N', 'Model', 'Description', 'Status'].map(h => (
+                      <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {aircraft.length === 0 ? (
+                    <tr><td colSpan={4} className="px-4 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No aircraft registered</td></tr>
+                  ) : aircraft.map((r, i) => (
+                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                      <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.serialNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.model ?? '—'}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
+                      <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
+              📋 Task Registry — current state
+            </p>
+            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
+              <table className="text-xs w-full border-collapse" style={{ minWidth: '500px' }}>
+                <thead>
+                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                    {['Task #', 'Rev Level', 'Description', 'Status'].map(h => (
+                      <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tasks.length === 0 ? (
+                    <tr><td colSpan={4} className="px-4 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks registered</td></tr>
+                  ) : tasks.map((r, i) => (
+                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                      <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.taskNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.revLevel}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
+                      <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -1,0 +1,61 @@
+/**
+ * Planning History — shared audit helper
+ *
+ * Call recordHistory() from any aircraft or task mutation handler to write
+ * a row into planning_history.  All parameters are plain strings so callers
+ * don't need to import the schema themselves.
+ */
+import { db } from '../../db/client.js';
+import { planningHistory } from '../../db/schema.js';
+
+export type HistoryAction = 'added' | 'updated' | 'deactivated' | 'activated' | 'deleted';
+export type EntityType = 'aircraft' | 'task';
+
+export interface HistoryEntry {
+  entityType: EntityType;
+  entityId: number;
+  entityRef: string;          // human label — S/N or task number
+  action: HistoryAction;
+  field?: string | null;      // which field changed; null for add/delete
+  oldValue?: string | null;
+  newValue?: string | null;
+}
+
+export async function recordHistory(entry: HistoryEntry): Promise<void> {
+  await db.insert(planningHistory).values({
+    entityType: entry.entityType,
+    entityId:   entry.entityId,
+    entityRef:  entry.entityRef,
+    action:     entry.action,
+    field:      entry.field ?? null,
+    oldValue:   entry.oldValue ?? null,
+    newValue:   entry.newValue ?? null,
+  });
+}
+
+/**
+ * Diff two records and write one history row per changed field.
+ * Only fields present in `fields` are compared.
+ */
+export async function recordDiff(
+  entityType: EntityType,
+  entityId: number,
+  entityRef: string,
+  before: Record<string, unknown>,
+  after: Record<string, unknown>,
+  fields: string[],
+): Promise<void> {
+  for (const field of fields) {
+    const oldVal = before[field] == null ? '' : String(before[field]);
+    const newVal = after[field]  == null ? '' : String(after[field]);
+    if (oldVal === newVal) continue;
+
+    // Determine action label for active toggle
+    let action: HistoryAction = 'updated';
+    if (field === 'active') {
+      action = after[field] ? 'activated' : 'deactivated';
+    }
+
+    await recordHistory({ entityType, entityId, entityRef, action, field, oldValue: oldVal, newValue: newVal });
+  }
+}

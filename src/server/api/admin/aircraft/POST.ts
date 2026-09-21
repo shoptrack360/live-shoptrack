@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { aircraft } from '../../../db/schema.js';
+import { recordHistory } from '../planning-history.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -18,10 +19,21 @@ export default async function handler(req: Request, res: Response) {
       description: description?.trim() || null,
       active: true,
     }).$returningId();
-    const inserted = await db.select().from(aircraft).where(
-      (await import('drizzle-orm')).eq(aircraft.id, row.id)
-    );
-    res.status(201).json(inserted[0]);
+
+    const { eq } = await import('drizzle-orm');
+    const inserted = await db.select().from(aircraft).where(eq(aircraft.id, row.id));
+    const record = inserted[0];
+
+    // Audit: new aircraft added to registry
+    await recordHistory({
+      entityType: 'aircraft',
+      entityId:   record.id,
+      entityRef:  record.serialNumber,
+      action:     'added',
+      newValue:   [record.serialNumber, record.model, record.description].filter(Boolean).join(' | '),
+    });
+
+    res.status(201).json(record);
   } catch (err: unknown) {
     const msg = String(err);
     if (msg.includes('Duplicate') || msg.includes('unique')) {

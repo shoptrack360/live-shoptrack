@@ -67,3 +67,20 @@ export const userModuleAccess = mysqlTable('user_module_access', {
   approved:   boolean('approved').notNull().default(false),
   updatedAt:  timestamp('updated_at').defaultNow(),
 });
+
+// ── Planning History (audit log) ───────────────────────────────────────────────
+// Every mutation to aircraft or tasks after the baseline is recorded here.
+// entityType: 'aircraft' | 'task'
+// action:     'added' | 'updated' | 'deactivated' | 'activated' | 'deleted'
+// field:      which column changed (null for add/delete events)
+export const planningHistory = mysqlTable('planning_history', {
+  id:          int('id').primaryKey().autoincrement(),
+  entityType:  varchar('entity_type', { length: 16 }).notNull(),   // 'aircraft' | 'task'
+  entityId:    int('entity_id').notNull(),
+  entityRef:   varchar('entity_ref', { length: 128 }).notNull(),   // S/N or task number — human label
+  action:      varchar('action', { length: 32 }).notNull(),        // 'added' | 'updated' | 'deactivated' | 'activated' | 'deleted'
+  field:       varchar('field', { length: 64 }),                   // null for add/delete
+  oldValue:    varchar('old_value', { length: 255 }),
+  newValue:    varchar('new_value', { length: 255 }),
+  changedAt:   timestamp('changed_at').defaultNow(),
+});
