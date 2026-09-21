@@ -2,6 +2,8 @@ import { motion } from 'motion/react';
 import { type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 
+const SESSION_KEY = 'lst_portal_user';
+
 interface WorkspaceViewProps {
   onLock: () => void;
   children: ReactNode;
@@ -9,6 +11,10 @@ interface WorkspaceViewProps {
 
 export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) {
   const navigate = useNavigate();
+
+  // Show Admin button to any authenticated portal user — the /admin panel
+  // has its own planner/admin login gate that enforces role access.
+  const isLoggedIn = !!sessionStorage.getItem(SESSION_KEY);
 
   const btnBase: React.CSSProperties = {
     border: '1px solid hsl(var(--primary) / 0.4)',
@@ -41,17 +47,19 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
         {/* Right-side controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Product Planning button */}
-          <button
-            type="button"
-            onClick={() => navigate('/admin')}
-            className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-            style={btnBase}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
-          >
-            ⚙ Product Planning
-          </button>
+          {/* Admin shortcut — visible to all logged-in users; /admin enforces role */}
+          {isLoggedIn && (
+            <button
+              type="button"
+              onClick={() => navigate('/admin')}
+              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+              style={btnBase}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}
+            >
+              ⚙ Admin
+            </button>
+          )}
 
           {/* Lock Session */}
           <button
