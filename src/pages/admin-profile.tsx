@@ -87,6 +87,77 @@ function GhostBtn({ onClick, children }: { onClick: () => void; children: React.
   );
 }
 
+// ── Passcode Reset Modal ───────────────────────────────────────────────────────
+function ResetPasscodeModal({ user, onClose, onDone }: { user: UserRow; onClose: () => void; onDone: () => void }) {
+  const [newCode, setNewCode] = useState('');
+  const [saving, setSaving]   = useState(false);
+  const [err, setErr]         = useState('');
+  const [done, setDone]       = useState(false);
+
+  async function handleSave() {
+    if (!newCode.trim()) { setErr('Enter a new passcode'); return; }
+    setSaving(true); setErr('');
+    const res = await fetch(`/api/admin/users/${user.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ passcode: newCode.trim() }),
+    });
+    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); setSaving(false); return; }
+    setDone(true);
+    setSaving(false);
+    onDone();
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'hsl(var(--background) / 0.85)', backdropFilter: 'blur(4px)' }}>
+      <div className="rounded-lg border p-6 w-full max-w-sm mx-4" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.35)' }}>
+        <h3 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--primary))' }}>🔑 Reset Passcode</h3>
+        <p className="text-xs mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Set a new passcode for <span className="font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{user.username}</span>.
+          The old passcode will be replaced immediately.
+        </p>
+        {done ? (
+          <div className="text-center py-2">
+            <p className="text-sm font-semibold mb-3" style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Passcode updated</p>
+            <button
+              onClick={onClose}
+              className="px-4 py-2 rounded text-xs font-bold"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+            >Close</button>
+          </div>
+        ) : (
+          <>
+            <input
+              type="password"
+              placeholder="New passcode"
+              value={newCode}
+              onChange={e => { setNewCode(e.target.value); setErr(''); }}
+              autoFocus
+              autoComplete="new-password"
+              className="w-full px-3 py-2 rounded text-sm font-mono border outline-none bg-transparent mb-3"
+              style={{ borderColor: 'hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))' }}
+            />
+            {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
+            <div className="flex gap-2 justify-end">
+              <button
+                onClick={onClose}
+                className="px-3 py-1.5 rounded text-xs font-bold"
+                style={{ background: 'hsl(var(--muted) / 0.3)', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+              >Cancel</button>
+              <button
+                onClick={handleSave}
+                disabled={saving}
+                className="px-4 py-1.5 rounded text-xs font-bold"
+                style={{ background: saving ? 'hsl(var(--muted))' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: saving ? 'wait' : 'pointer' }}
+              >{saving ? 'Saving…' : '✓ Set Passcode'}</button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Users Panel ────────────────────────────────────────────────────────────────
 function UsersPanel() {
   const [rows, setRows] = useState<UserRow[]>([]);
@@ -98,6 +169,7 @@ function UsersPanel() {
   const [role, setRole]           = useState('tech');
   const [adding, setAdding]       = useState(false);
   const [err, setErr]             = useState('');
+  const [resetTarget, setResetTarget] = useState<UserRow | null>(null);
 
   const needsStamp = STAMP_ROLES.includes(role);
 
@@ -142,6 +214,13 @@ function UsersPanel() {
 
   return (
     <div>
+      {resetTarget && (
+        <ResetPasscodeModal
+          user={resetTarget}
+          onClose={() => setResetTarget(null)}
+          onDone={() => { load(); setResetTarget(null); }}
+        />
+      )}
       {/* Add user form */}
       <div className="rounded border p-4 mb-5" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add User</p>
@@ -222,7 +301,8 @@ function UsersPanel() {
                   {r.active ? 'Active' : 'Inactive'}
                 </td>
                 <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                  <div className="flex gap-1.5">
+                  <div className="flex gap-1.5 flex-wrap">
+                    <GhostBtn onClick={() => setResetTarget(r)}>Reset Passcode</GhostBtn>
                     <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
                     <DangerBtn onClick={() => handleDelete(r.id)}>Delete</DangerBtn>
                   </div>

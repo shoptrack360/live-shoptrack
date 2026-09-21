@@ -849,7 +849,7 @@ function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
             className="w-full px-4 py-3 rounded text-sm font-mono border outline-none bg-transparent"
             style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
             autoFocus
-            autoComplete="username"
+            autoComplete="off"
           />
           <input
             type="password"
@@ -874,6 +874,7 @@ function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
           </button>
           <a
             href="/"
+            onClick={e => { e.preventDefault(); window.history.back(); }}
             className="text-center text-[10px] tracking-widest uppercase font-mono transition-opacity hover:opacity-70"
             style={{ color: 'hsl(var(--muted-foreground))' }}
           >
