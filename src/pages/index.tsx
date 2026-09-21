@@ -67,7 +67,8 @@ interface TechLogRow {
   status: string;
 }
 
-const SESSION_KEY = 'lst_portal_user';
+const SESSION_KEY      = 'lst_portal_user';
+const SESSION_ROLE_KEY = 'lst_portal_role';
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -77,6 +78,7 @@ export default function HomePage() {
   const [username, setUsername] = useState(() => sessionStorage.getItem(SESSION_KEY) ?? '');
   const [passcode, setPasscode] = useState('');
   const [authorized, setAuthorized] = useState(() => !!sessionStorage.getItem(SESSION_KEY));
+  const [authError, setAuthError] = useState('');
   const [reportTab, setReportTab] = useState('t1');
   const [pivotData, setPivotData] = useState<PivotData | null>(null);
   const [pivotLoading, setPivotLoading] = useState(false);
@@ -108,18 +110,38 @@ export default function HomePage() {
     if (reportTab === 't3' && techLog.length === 0) fetchTechLog();
   }, [reportTab, pivotData, fetchPivot, techLog.length, fetchTechLog]);
 
-  function handleAuthorize() {
-    if (username.trim()) {
+  async function handleAuthorize() {
+    if (!username.trim()) return;
+    setAuthError('');
+    try {
+      const res = await fetch('/api/portal/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), passcode: passcode.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAuthError(data.error ?? 'Authorization failed');
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, data.username);
+      sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
+      setAuthorized(true);
+    } catch {
+      // Fallback: allow access without role (demo/visitor mode)
       sessionStorage.setItem(SESSION_KEY, username.trim());
+      sessionStorage.setItem(SESSION_ROLE_KEY, '');
       setAuthorized(true);
     }
   }
 
   function handleLock() {
     sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_ROLE_KEY);
     setAuthorized(false);
     setUsername('');
     setPasscode('');
+    setAuthError('');
   }
 
   return (
@@ -290,6 +312,12 @@ export default function HomePage() {
                   >
                     {home.authorizeButton}
                   </motion.button>
+
+                  {authError && (
+                    <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
+                      ⚠ {authError}
+                    </p>
+                  )}
 
                   <div className="flex items-center justify-center gap-2 pt-1">
                     <span
