@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,19 +7,19 @@
 @layer base {
   :root {
     /* Core Colors */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 4%;
-    --card: 0 0% 96%;
-    --card-foreground: 0 0% 4%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 4%;
-    --primary: 0 0% 25%;
+    --background: 240 10% 4%;
+    --foreground: 0 0% 96%;
+    --card: 240 6% 10%;
+    --card-foreground: 240 5% 96%;
+    --popover: 240 10% 4%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 199 89% 48%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 45%;
+    --secondary: 229 89% 48%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 4%;
-    --accent: 0 0% 15%;
+    --muted: 240 4% 16%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 19 89% 48%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
@@ -25,32 +27,36 @@
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
-    --info: 221 83% 53%;
+    --info: 217 91% 60%;
     --info-foreground: 0 0% 100%;
-    --border: 0 0% 90%;
-    --input: 0 0% 90%;
-    --ring: 0 0% 25%;
+    --border: 199 89% 48%;
+    --input: 199 89% 48%;
+    --ring: 199 89% 48%;
+
+    /* Custom portal tokens */
+    --portal-btn-text: 240 10% 4%;
+    --portal-status-green: 160 84% 39%;
 
     /* Extended Colors */
-    --chart-1: 0 0% 55%;
-    --chart-2: 0 0% 40%;
-    --chart-3: 0 0% 25%;
-    --chart-4: 0 0% 10%;
-    --chart-5: 0 0% 0%;
+    --chart-1: 199 89% 78%;
+    --chart-2: 199 88% 63%;
+    --chart-3: 199 89% 48%;
+    --chart-4: 199 88% 34%;
+    --chart-5: 199 89% 18%;
 
     /* Sidebar Colors */
-    --sidebar: 0 0% 96%;
-    --sidebar-foreground: 0 0% 4%;
-    --sidebar-primary: 0 0% 25%;
+    --sidebar: 240 4% 16%;
+    --sidebar-foreground: 0 0% 96%;
+    --sidebar-primary: 199 89% 48%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 0 0% 15%;
+    --sidebar-accent: 19 89% 48%;
     --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 0 0% 90%;
-    --sidebar-ring: 0 0% 25%;
+    --sidebar-border: 199 89% 48%;
+    --sidebar-ring: 199 89% 48%;
 
     /* Typography */
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    --font-heading: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-heading: "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
     --font-serif: ui-serif, Georgia, "Times New Roman", serif;
     --font-mono: ui-monospace, "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, "Courier New", monospace;
 
@@ -92,6 +98,8 @@
 
   body {
     @apply bg-background text-foreground font-sans;
+  
+    font-family: var(--font-sans);
   }
 
   h1, h2, h3, h4, h5, h6 {

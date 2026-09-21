@@ -1,0 +1,17 @@
+{
+  "jobId": "98957a74-f516-4897-8f45-63b514f77d2a",
+  "status": "completed",
+  "prompt": "",
+  "layouts": [],
+  "slots": [
+    "logo/favicon"
+  ],
+  "isRegeneration": false,
+  "previousSlots": {},
+  "attempt": 0,
+  "variant": "favicon",
+  "createdAt": "2026-09-21T19:50:40.434Z",
+  "updatedAt": "2026-09-21T19:50:54.636Z",
+  "sessionId": "18be497a-493d-48be-b607-e3f16355166d",
+  "logoId": "f26db008-00d1-4047-b0ab-25226d89f949"
+}

@@ -1,0 +1,9 @@
+{
+  "kicker": "Corporate Access Portal",
+  "platformName": "ShopTrack Live",
+  "usernamePlaceholder": "Enter corporate username",
+  "passcodePlaceholder": "••••••••",
+  "authorizeButton": "⚡ Authorize Access",
+  "statusText": "Secure Connection Established",
+  "footerNote": "Authorized Personnel Only · All Access Logged · v2.4.1"
+}
