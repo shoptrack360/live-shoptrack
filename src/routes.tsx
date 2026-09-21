@@ -2,6 +2,7 @@ import { RouteObject } from 'react-router';
 import { lazy } from 'react';
 import HomePage from './pages/index';
 import TimesheetPage from './pages/timesheet';
+import AdminPage from './pages/admin';
 // Eager import so renderToString doesn't hit a Suspense boundary on 404 routes
 // and abort to client rendering. The prod 404 page is tiny; the dev-tools
 // variant stays lazy because it pulls in dev-only code we don't want in
@@ -22,6 +23,10 @@ export const routes: RouteObject[] = [
     element: <TimesheetPage />,
   },
   {
+    path: '/admin',
+    element: <AdminPage />,
+  },
+  {
     id: 'airo-not-found',
     path: '*',
     element: <NotFoundPage />,
@@ -29,6 +34,6 @@ export const routes: RouteObject[] = [
 ];
 
 // Types for type-safe navigation
-export type Path = '/' | '/timesheet';
+export type Path = '/' | '/timesheet' | '/admin';
 
 export type Params = Record<string, string | undefined>;

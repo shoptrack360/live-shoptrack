@@ -1,0 +1,32 @@
+{
+  "pageTitle": "Admin Control Panel",
+  "pageSubtitle": "ShopTrack Live",
+  "footerNote": "Admin Panel · ShopTrack Live · All changes are audit-logged",
+  "tabs": [
+    {
+      "id": "records",
+      "label": "Records",
+      "icon": "📋"
+    },
+    {
+      "id": "aircraft",
+      "label": "Aircraft",
+      "icon": "✈"
+    },
+    {
+      "id": "tasks",
+      "label": "Tasks",
+      "icon": "🔧"
+    },
+    {
+      "id": "users",
+      "label": "Users",
+      "icon": "👤"
+    },
+    {
+      "id": "access",
+      "label": "User Access",
+      "icon": "🔐"
+    }
+  ]
+}

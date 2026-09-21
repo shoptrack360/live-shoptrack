@@ -122,6 +122,16 @@ export const schemas = {
         "columns": z.array(z.string())
       }),
       "footer": z.string()
+    }),
+    admin: z.object({
+      "pageTitle": z.string(),
+      "pageSubtitle": z.string(),
+      "footerNote": z.string(),
+      "tabs": z.array(z.object({
+        "id": z.string(),
+        "label": z.string(),
+        "icon": z.string()
+      }))
     })
   }
 };

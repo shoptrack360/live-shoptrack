@@ -37,3 +37,33 @@ export const users = mysqlTable('users', {
   active:       boolean('active').notNull().default(true),
   createdAt:    timestamp('created_at').defaultNow(),
 });
+
+// ── Aircraft ───────────────────────────────────────────────────────────────────
+export const aircraft = mysqlTable('aircraft', {
+  id:           int('id').primaryKey().autoincrement(),
+  serialNumber: varchar('serial_number', { length: 64 }).notNull().unique(),
+  model:        varchar('model', { length: 128 }),
+  description:  varchar('description', { length: 255 }),
+  active:       boolean('active').notNull().default(true),
+  createdAt:    timestamp('created_at').defaultNow(),
+});
+
+// ── Tasks (with Rev Level baked in) ───────────────────────────────────────────
+export const tasks = mysqlTable('tasks', {
+  id:          int('id').primaryKey().autoincrement(),
+  taskNumber:  varchar('task_number', { length: 32 }).notNull(),
+  revLevel:    varchar('rev_level', { length: 16 }).notNull().default('Rev A'),
+  description: varchar('description', { length: 255 }),
+  active:      boolean('active').notNull().default(true),
+  createdAt:   timestamp('created_at').defaultNow(),
+});
+
+// ── User Module Access ─────────────────────────────────────────────────────────
+// Controls which tracker modules each user is approved to access
+export const userModuleAccess = mysqlTable('user_module_access', {
+  id:         int('id').primaryKey().autoincrement(),
+  userId:     int('user_id').notNull(),
+  module:     varchar('module', { length: 64 }).notNull(),   // e.g. 'timesheet', 'qa', 'wiseverse'
+  approved:   boolean('approved').notNull().default(false),
+  updatedAt:  timestamp('updated_at').defaultNow(),
+});

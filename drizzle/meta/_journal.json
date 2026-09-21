@@ -15,6 +15,13 @@
       "when": 1790024816916,
       "tag": "0001_cloudy_barracuda",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1790025698748,
+      "tag": "0002_silly_mystique",
+      "breakpoints": true
     }
   ]
 }

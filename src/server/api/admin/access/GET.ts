@@ -1,0 +1,49 @@
+import type { Request, Response } from 'express';
+import { db } from '../../../db/client.js';
+import { users, userModuleAccess } from '../../../db/schema.js';
+import { asc } from 'drizzle-orm';
+
+// All defined tracker modules
+
+// All defined tracker modules
+export const MODULES = [
+  { key: 'timesheet',  label: 'Task Time Sheet' },
+  { key: 'qa',         label: 'QA Approval Tracker' },
+  { key: 'wiseverse',  label: 'Wiseverse' },
+  { key: 'ncr',        label: 'NCR Tracker' },
+  { key: 'actual_hours', label: 'Actual Hours' },
+];
+
+export default async function handler(_req: Request, res: Response) {
+  try {
+    const allUsers = await db.select({
+      id: users.id,
+      username: users.username,
+      stampNumber: users.stampNumber,
+      role: users.role,
+      active: users.active,
+    }).from(users).orderBy(asc(users.username));
+
+    const allAccess = await db.select().from(userModuleAccess);
+
+    // Build a map: userId → { module → approved }
+    const accessMap: Record<number, Record<string, boolean>> = {};
+    for (const row of allAccess) {
+      if (!accessMap[row.userId]) accessMap[row.userId] = {};
+      accessMap[row.userId][row.module] = row.approved;
+    }
+
+    const result = allUsers.map(u => ({
+      ...u,
+      modules: MODULES.map(m => ({
+        key: m.key,
+        label: m.label,
+        approved: accessMap[u.id]?.[m.key] ?? false,
+      })),
+    }));
+
+    res.json({ users: result, modules: MODULES });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch access data', message: String(err) });
+  }
+}

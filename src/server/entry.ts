@@ -11,6 +11,26 @@ import timesheetClockOutPost from "./api/timesheet/clock-out/POST";
 import timesheetActiveGet from "./api/timesheet/active/GET";
 import timesheetPivotGet from "./api/timesheet/pivot/GET";
 import timesheetTechLogGet from "./api/timesheet/tech-log/GET";
+// Admin — Aircraft
+import adminAircraftGet from "./api/admin/aircraft/GET";
+import adminAircraftPost from "./api/admin/aircraft/POST";
+import adminAircraftPut from "./api/admin/aircraft/[id]/PUT";
+import adminAircraftDelete from "./api/admin/aircraft/[id]/DELETE";
+// Admin — Tasks
+import adminTasksGet from "./api/admin/tasks/GET";
+import adminTasksPost from "./api/admin/tasks/POST";
+import adminTasksPut from "./api/admin/tasks/[id]/PUT";
+import adminTasksDelete from "./api/admin/tasks/[id]/DELETE";
+// Admin — Users
+import adminUsersGet from "./api/admin/users/GET";
+import adminUsersPost from "./api/admin/users/POST";
+import adminUsersPut from "./api/admin/users/[id]/PUT";
+import adminUsersDelete from "./api/admin/users/[id]/DELETE";
+// Admin — Access
+import adminAccessGet from "./api/admin/access/GET";
+import adminAccessPost from "./api/admin/access/POST";
+// Admin — Report
+import adminReportPost from "./api/admin/report/POST";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -98,6 +118,26 @@ app.get("/api/timesheet/pivot", timesheetPivotGet);
 app.get("/api/timesheet/tech-log", timesheetTechLogGet);
 app.post("/api/timesheet/clock-in", timesheetClockInPost);
 app.post("/api/timesheet/clock-out", timesheetClockOutPost);
+// Admin — Aircraft
+app.get("/api/admin/aircraft", adminAircraftGet);
+app.post("/api/admin/aircraft", adminAircraftPost);
+app.put("/api/admin/aircraft/:id", adminAircraftPut);
+app.delete("/api/admin/aircraft/:id", adminAircraftDelete);
+// Admin — Tasks
+app.get("/api/admin/tasks", adminTasksGet);
+app.post("/api/admin/tasks", adminTasksPost);
+app.put("/api/admin/tasks/:id", adminTasksPut);
+app.delete("/api/admin/tasks/:id", adminTasksDelete);
+// Admin — Users
+app.get("/api/admin/users", adminUsersGet);
+app.post("/api/admin/users", adminUsersPost);
+app.put("/api/admin/users/:id", adminUsersPut);
+app.delete("/api/admin/users/:id", adminUsersDelete);
+// Admin — Access
+app.get("/api/admin/access", adminAccessGet);
+app.post("/api/admin/access", adminAccessPost);
+// Admin — Report
+app.post("/api/admin/report", adminReportPost);
 // </api-registrations>
 
 // Error middleware must be registered AFTER the routes it protects; Express
