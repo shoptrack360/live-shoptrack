@@ -44,7 +44,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
           {/* My Profile button */}
           <button
             type="button"
-            onClick={() => navigate('/admin/profile')}
+            onClick={() => navigate('/admin-profile')}
             className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
             style={btnBase}
             onMouseEnter={handleMouseEnter}

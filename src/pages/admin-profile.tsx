@@ -168,7 +168,7 @@ export default function AdminProfilePage() {
       <Helmet>
         <title>My Profile &amp; Security — ShopTrack Live</title>
         <meta name="description" content="Manage user accounts, roles, passcodes, and activation status." />
-        <link rel="canonical" href="/admin/profile" />
+        <link rel="canonical" href="/admin-profile" />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 

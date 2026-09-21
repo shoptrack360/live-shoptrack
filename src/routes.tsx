@@ -32,6 +32,10 @@ export const routes: RouteObject[] = [
     element: <AdminProfilePage />,
   },
   {
+    path: '/admin-profile',
+    element: <AdminProfilePage />,
+  },
+  {
     id: 'airo-not-found',
     path: '*',
     element: <NotFoundPage />,
@@ -39,6 +43,6 @@ export const routes: RouteObject[] = [
 ];
 
 // Types for type-safe navigation
-export type Path = '/' | '/timesheet' | '/admin' | '/admin/profile';
+export type Path = '/' | '/timesheet' | '/admin' | '/admin/profile' | '/admin-profile';
 
 export type Params = Record<string, string | undefined>;
