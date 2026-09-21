@@ -1,8 +1,11 @@
-import { motion } from 'motion/react';
-import { type ReactNode } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 
 const SESSION_KEY = 'lst_portal_user';
+const SESSION_ROLE_KEY = 'lst_portal_role';
+
+const PRIVILEGED_ROLES = ['planner', 'admin'];
 
 interface WorkspaceViewProps {
   onLock: () => void;
@@ -11,10 +14,32 @@ interface WorkspaceViewProps {
 
 export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) {
   const navigate = useNavigate();
+  const [deniedMsg, setDeniedMsg] = useState<string | null>(null);
 
-  // Show Admin button to any authenticated portal user — the /admin panel
-  // has its own planner/admin login gate that enforces role access.
   const isLoggedIn = !!sessionStorage.getItem(SESSION_KEY);
+  const role = sessionStorage.getItem(SESSION_ROLE_KEY) ?? '';
+  const isPrivileged = PRIVILEGED_ROLES.includes(role);
+
+  function showDenied(module: string) {
+    setDeniedMsg(`Access denied — ${module} requires planner or admin authorization.`);
+    setTimeout(() => setDeniedMsg(null), 3500);
+  }
+
+  function handleAdmin() {
+    if (isPrivileged) {
+      navigate('/admin');
+    } else {
+      showDenied('Admin');
+    }
+  }
+
+  function handlePlanning() {
+    if (isPrivileged) {
+      navigate('/planning');
+    } else {
+      showDenied('Product Planning');
+    }
+  }
 
   const btnBase: React.CSSProperties = {
     border: '1px solid hsl(var(--primary) / 0.4)',
@@ -47,11 +72,11 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
         {/* Right-side controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Admin — visible to all logged-in users; /admin enforces its own login gate */}
+          {/* Admin */}
           {isLoggedIn && (
             <button
               type="button"
-              onClick={() => navigate('/admin')}
+              onClick={handleAdmin}
               className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
               style={btnBase}
               onMouseEnter={handleMouseEnter}
@@ -61,11 +86,11 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
             </button>
           )}
 
-          {/* Product Planning — separate module with its own login gate at /planning */}
+          {/* Product Planning */}
           {isLoggedIn && (
             <button
               type="button"
-              onClick={() => navigate('/planning')}
+              onClick={handlePlanning}
               className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
               style={btnBase}
               onMouseEnter={handleMouseEnter}
@@ -92,6 +117,27 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
           </button>
         </div>
       </div>
+
+      {/* Access Denied toast */}
+      <AnimatePresence>
+        {deniedMsg && (
+          <motion.div
+            key="denied-toast"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: 'easeOut' as const }}
+            className="w-full rounded-sm px-4 py-2.5 text-[11px] font-mono tracking-wide text-center"
+            style={{
+              border: '1px solid hsl(var(--destructive) / 0.5)',
+              background: 'hsl(var(--destructive) / 0.08)',
+              color: 'hsl(var(--destructive))',
+            }}
+          >
+            ⛔ {deniedMsg}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Divider */}
       <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
