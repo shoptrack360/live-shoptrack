@@ -195,8 +195,8 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
           </select>
         </div>
 
-        {/* Task # — combined Task + Rev dropdown (full width) */}
-        <div className="flex flex-col gap-1.5 sm:col-span-2">
+        {/* Task # — combined Task + Rev dropdown */}
+        <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.taskLabel}</span>
           </label>
