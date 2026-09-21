@@ -110,9 +110,12 @@ function UsersPanel() {
           <input placeholder="Stamp # *" value={stamp} onChange={e => setStamp(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Passcode *" type="password" value={passcode} onChange={e => setPasscode(e.target.value)} className={fieldClass} style={inputStyle()} />
           <select value={role} onChange={e => setRole(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
-            <option value="tech" style={{ background: 'hsl(var(--background))' }}>Tech</option>
-            <option value="qa" style={{ background: 'hsl(var(--background))' }}>QA</option>
-            <option value="admin" style={{ background: 'hsl(var(--background))' }}>Admin</option>
+            <option value="tech"     style={{ background: 'hsl(var(--background))' }}>Tech</option>
+            <option value="qa"       style={{ background: 'hsl(var(--background))' }}>QA</option>
+            <option value="planner"  style={{ background: 'hsl(var(--background))' }}>Product Planner</option>
+            <option value="mrb"      style={{ background: 'hsl(var(--background))' }}>MRB Eng</option>
+            <option value="leadership" style={{ background: 'hsl(var(--background))' }}>Leadership</option>
+            <option value="admin"    style={{ background: 'hsl(var(--background))' }}>Admin</option>
           </select>
         </div>
         {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
@@ -140,8 +143,22 @@ function UsersPanel() {
               <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                 <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
                 <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.stampNumber}</td>
-                <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.role === 'admin' ? 'hsl(var(--primary))' : r.role === 'qa' ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>
-                  {r.role.toUpperCase()}
+                <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color:
+                  r.role === 'admin'      ? 'hsl(var(--primary))' :
+                  r.role === 'planner'    ? 'hsl(var(--portal-status-green))' :
+                  r.role === 'mrb'        ? 'hsl(var(--portal-status-amber))' :
+                  r.role === 'leadership' ? 'hsl(var(--accent))' :
+                  r.role === 'qa'         ? 'hsl(var(--portal-status-amber))' :
+                  'hsl(var(--muted-foreground))'
+                }}>
+                  {{
+                    tech:       'Tech',
+                    qa:         'QA',
+                    planner:    'Product Planner',
+                    mrb:        'MRB Eng',
+                    leadership: 'Leadership',
+                    admin:      'Admin',
+                  }[r.role] ?? r.role.toUpperCase()}
                 </td>
                 <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
                   {r.active ? 'Active' : 'Inactive'}
