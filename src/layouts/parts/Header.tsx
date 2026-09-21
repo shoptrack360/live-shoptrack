@@ -35,7 +35,7 @@ export default function Header() {
                 className={`text-sm font-medium transition-colors hover:text-primary ${
                   location.pathname === item.href
                     ? 'text-foreground'
-                    : 'text-muted-foreground'
+                    : 'text-foreground/70'
                 }`}
               >
                 {item.label}
@@ -62,7 +62,7 @@ export default function Header() {
                   className={`text-sm font-medium transition-colors hover:text-primary py-2 ${
                     location.pathname === item.href
                       ? 'text-foreground'
-                      : 'text-muted-foreground'
+                      : 'text-foreground/70'
                   }`}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
