@@ -5,6 +5,10 @@ import { readFileSync } from "node:fs";
 
 // <api-imports>
 import healthGet from "./api/health/GET";
+import timesheetGet from "./api/timesheet/GET";
+import timesheetClockInPost from "./api/timesheet/clock-in/POST";
+import timesheetClockOutPost from "./api/timesheet/clock-out/POST";
+import timesheetActiveGet from "./api/timesheet/active/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -86,6 +90,10 @@ app.use(express.urlencoded({ extended: true }));
 
 // <api-registrations>
 app.get("/api/health", healthGet);
+app.get("/api/timesheet", timesheetGet);
+app.get("/api/timesheet/active", timesheetActiveGet);
+app.post("/api/timesheet/clock-in", timesheetClockInPost);
+app.post("/api/timesheet/clock-out", timesheetClockOutPost);
 // </api-registrations>
 
 // Error middleware must be registered AFTER the routes it protects; Express

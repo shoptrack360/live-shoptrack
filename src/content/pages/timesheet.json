@@ -1,0 +1,60 @@
+{
+  "topbar": {
+    "backLabel": "← Portal",
+    "moduleLabel": "Module 1 — Task Time Sheet"
+  },
+  "heading": {
+    "title": "Task Time Sheet Tracker",
+    "subtitle": "Clock in to start tracking. Clock out to record total hours."
+  },
+  "form": {
+    "sectionLabel": "New Entry",
+    "fields": {
+      "nameLabel": "Tech Name",
+      "namePlaceholder": "Full name",
+      "stampLabel": "Stamp #",
+      "stampPlaceholder": "e.g. 1042",
+      "aircraftLabel": "Aircraft #",
+      "aircraftPlaceholder": "e.g. N12345",
+      "taskLabel": "Task #",
+      "taskPlaceholder": "e.g. T-4421"
+    },
+    "reworkOff": "Rework — No",
+    "reworkOn": "Rework — YES",
+    "submitLabel": "⏱ Clock In",
+    "submittingLabel": "Clocking In…"
+  },
+  "activeSessions": {
+    "sectionLabel": "Active Sessions",
+    "elapsedLabel": "elapsed",
+    "emptyLabel": "No active sessions",
+    "clockOutLabel": "⏹ Clock Out",
+    "clockingOutLabel": "Clocking Out…",
+    "fields": {
+      "aircraft": "Aircraft",
+      "task": "Task #",
+      "rework": "Rework",
+      "reworkYes": "Yes",
+      "reworkNo": "No",
+      "timeIn": "In"
+    }
+  },
+  "log": {
+    "sectionLabel": "Timesheet Log",
+    "emptyLabel": "No records yet. Clock in to create the first entry.",
+    "columns": [
+      "#",
+      "Log ID",
+      "Name",
+      "Stamp #",
+      "Aircraft #",
+      "Task #",
+      "Rework",
+      "Date/Time In",
+      "Date/Time Out",
+      "Total Hours",
+      "Status"
+    ]
+  },
+  "footer": "All entries are audit-logged · Module 1 — Task Time Sheet · ShopTrack Live"
+}

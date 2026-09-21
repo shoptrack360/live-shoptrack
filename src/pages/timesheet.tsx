@@ -1,0 +1,602 @@
+import { Helmet } from '@dr.pogodin/react-helmet';
+import { motion, AnimatePresence } from 'motion/react';
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router';
+import { timesheet } from 'virtual:content';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface TimesheetRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  aircraftNumber: string;
+  taskNumber: string;
+  rework: boolean;
+  dateTimeIn: string;
+  dateTimeOut: string | null;
+  totalHours: string | null;
+  status: string;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function formatDateTime(iso: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString('en-US', {
+    month: '2-digit', day: '2-digit', year: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: true,
+  });
+}
+
+function statusColor(s: string): string {
+  const u = s.toUpperCase();
+  if (u === 'COMPLETE') return 'hsl(var(--portal-status-green))';
+  if (u === 'IN PROGRESS') return 'hsl(var(--primary))';
+  if (u === 'REWORK') return 'hsl(var(--portal-status-amber))';
+  return 'hsl(var(--muted-foreground))';
+}
+
+function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
+  const pos: Record<string, string> = {
+    tl: 'top-0 left-0 border-t border-l',
+    tr: 'top-0 right-0 border-t border-r',
+    bl: 'bottom-0 left-0 border-b border-l',
+    br: 'bottom-0 right-0 border-b border-r',
+  };
+  return (
+    <span
+      className={`absolute w-4 h-4 ${pos[corner]}`}
+      style={{ borderColor: 'hsl(var(--primary))' }}
+    />
+  );
+}
+
+// ── Input focus/blur handlers (CSS only — not content) ────────────────────────
+
+function onInputFocus(e: React.FocusEvent<HTMLInputElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary))';
+  e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
+}
+function onInputBlur(e: React.FocusEvent<HTMLInputElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
+  e.currentTarget.style.boxShadow = 'none';
+}
+
+// ── Clock-In Form ─────────────────────────────────────────────────────────────
+
+interface ClockInFormProps {
+  onSuccess: (row: TimesheetRow) => void;
+}
+
+function ClockInForm({ onSuccess }: ClockInFormProps) {
+  const [name, setName] = useState('');
+  const [stampNumber, setStampNumber] = useState('');
+  const [aircraftNumber, setAircraftNumber] = useState('');
+  const [taskNumber, setTaskNumber] = useState('');
+  const [rework, setRework] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    if (!name || !stampNumber || !aircraftNumber || !taskNumber) {
+      setError('All fields are required.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/timesheet/clock-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, stampNumber, aircraftNumber, taskNumber, rework }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Clock-in failed');
+      }
+      const row: TimesheetRow = await res.json();
+      onSuccess(row);
+      setName(''); setStampNumber(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Clock-in failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {/* Name */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            <span>{timesheet.form.fields.nameLabel}</span>
+          </label>
+          <input
+            type="text"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            placeholder={timesheet.form.fields.namePlaceholder}
+            className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+          />
+        </div>
+
+        {/* Stamp # */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            <span>{timesheet.form.fields.stampLabel}</span>
+          </label>
+          <input
+            type="text"
+            value={stampNumber}
+            onChange={e => setStampNumber(e.target.value)}
+            placeholder={timesheet.form.fields.stampPlaceholder}
+            className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+          />
+        </div>
+
+        {/* Aircraft # */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            <span>{timesheet.form.fields.aircraftLabel}</span>
+          </label>
+          <input
+            type="text"
+            value={aircraftNumber}
+            onChange={e => setAircraftNumber(e.target.value)}
+            placeholder={timesheet.form.fields.aircraftPlaceholder}
+            className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+          />
+        </div>
+
+        {/* Task # */}
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            <span>{timesheet.form.fields.taskLabel}</span>
+          </label>
+          <input
+            type="text"
+            value={taskNumber}
+            onChange={e => setTaskNumber(e.target.value)}
+            placeholder={timesheet.form.fields.taskPlaceholder}
+            className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+          />
+        </div>
+      </div>
+
+      {/* Rework toggle */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setRework(r => !r)}
+          className="relative w-10 h-5 rounded-full transition-colors duration-200 flex-shrink-0"
+          style={{ background: rework ? 'hsl(var(--primary))' : 'hsl(var(--muted))' }}
+          aria-pressed={rework}
+          aria-label="Toggle rework"
+        >
+          <span
+            className="absolute top-0.5 w-4 h-4 rounded-full transition-transform duration-200"
+            style={{
+              background: 'hsl(var(--foreground))',
+              transform: rework ? 'translateX(1.25rem)' : 'translateX(0.125rem)',
+            }}
+          />
+        </button>
+        <span
+          className="text-xs font-mono"
+          style={{ color: rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}
+        >
+          {rework ? <span>{timesheet.form.reworkOn}</span> : <span>{timesheet.form.reworkOff}</span>}
+        </span>
+      </div>
+
+      {error && (
+        <p className="text-xs font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</p>
+      )}
+
+      <motion.button
+        type="submit"
+        disabled={loading}
+        className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
+        style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--portal-btn-text))' }}
+        whileHover={{ filter: 'brightness(1.15)' }}
+        whileTap={{ scale: 0.98 }}
+      >
+        {loading ? <span>{timesheet.form.submittingLabel}</span> : <span>{timesheet.form.submitLabel}</span>}
+      </motion.button>
+    </form>
+  );
+}
+
+// ── Active Session Card ────────────────────────────────────────────────────────
+
+interface ActiveCardProps {
+  row: TimesheetRow;
+  onClockOut: (id: number) => void;
+  clockingOut: boolean;
+}
+
+function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
+  const [elapsed, setElapsed] = useState('');
+
+  useEffect(() => {
+    function tick() {
+      const diff = Date.now() - new Date(row.dateTimeIn).getTime();
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setElapsed(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
+    }
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [row.dateTimeIn]);
+
+  return (
+    <motion.div
+      className="relative rounded-sm p-5 flex flex-col gap-3"
+      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.5)' }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.25 }}
+    >
+      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: 'hsl(var(--primary))' }} />
+
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-sm font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{row.name}</span>
+          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #{row.stampNumber}</span>
+        </div>
+        <div className="text-right">
+          <div className="text-xl font-bold font-mono tabular-nums" style={{ color: 'hsl(var(--primary))' }}>{elapsed}</div>
+          <div className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span>{timesheet.activeSessions.elapsedLabel}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] font-mono">
+        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{timesheet.activeSessions.fields.aircraft}</span>
+        <span style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</span>
+        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{timesheet.activeSessions.fields.task}</span>
+        <span style={{ color: 'hsl(var(--foreground))' }}>{row.taskNumber}</span>
+        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{timesheet.activeSessions.fields.rework}</span>
+        <span style={{ color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>
+          {row.rework
+            ? <span>{timesheet.activeSessions.fields.reworkYes}</span>
+            : <span>{timesheet.activeSessions.fields.reworkNo}</span>}
+        </span>
+        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{timesheet.activeSessions.fields.timeIn}</span>
+        <span style={{ color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</span>
+      </div>
+
+      <motion.button
+        type="button"
+        onClick={() => onClockOut(row.id)}
+        disabled={clockingOut}
+        className="w-full py-2.5 rounded-sm text-xs font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
+        style={{ background: 'transparent', border: '1px solid hsl(var(--primary))', color: 'hsl(var(--primary))' }}
+        whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
+        whileTap={{ scale: 0.98 }}
+      >
+        {clockingOut
+          ? <span>{timesheet.activeSessions.clockingOutLabel}</span>
+          : <span>{timesheet.activeSessions.clockOutLabel}</span>}
+      </motion.button>
+    </motion.div>
+  );
+}
+
+// ── Main Page ─────────────────────────────────────────────────────────────────
+
+export default function TimesheetPage() {
+  const navigate = useNavigate();
+  const [activeSessions, setActiveSessions] = useState<TimesheetRow[]>([]);
+  const [allRows, setAllRows] = useState<TimesheetRow[]>([]);
+  const [clockingOut, setClockingOut] = useState<number | null>(null);
+  const [toast, setToast] = useState('');
+
+  const fetchActive = useCallback(async () => {
+    try {
+      const res = await fetch('/api/timesheet/active');
+      if (res.ok) setActiveSessions(await res.json());
+    } catch { /* silent */ }
+  }, []);
+
+  const fetchAll = useCallback(async () => {
+    try {
+      const res = await fetch('/api/timesheet');
+      if (res.ok) setAllRows(await res.json());
+    } catch { /* silent */ }
+  }, []);
+
+  useEffect(() => {
+    fetchActive();
+    fetchAll();
+  }, [fetchActive, fetchAll]);
+
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3000);
+  }
+
+  function handleClockInSuccess(row: TimesheetRow) {
+    setActiveSessions(prev => [row, ...prev]);
+    setAllRows(prev => [row, ...prev]);
+    showToast(`✓ ${row.name} clocked in — ${row.logId}`);
+  }
+
+  async function handleClockOut(id: number) {
+    setClockingOut(id);
+    try {
+      const res = await fetch('/api/timesheet/clock-out', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      if (!res.ok) throw new Error('Clock-out failed');
+      const updated: TimesheetRow = await res.json();
+      setActiveSessions(prev => prev.filter(r => r.id !== id));
+      setAllRows(prev => prev.map(r => r.id === id ? updated : r));
+      showToast(`✓ ${updated.name} clocked out — ${updated.totalHours}h`);
+    } catch {
+      showToast('Clock-out failed. Try again.');
+    } finally {
+      setClockingOut(null);
+    }
+  }
+
+  return (
+    <>
+      <Helmet>
+        <title>Task Time Sheet — Live-ShopTrack</title>
+        <meta name="description" content="Module 1: Tech clock-in and clock-out time tracking for shop floor tasks." />
+        <meta name="robots" content="noindex, nofollow" />
+        <link rel="canonical" href="https://live-shoptrack.com/timesheet" />
+      </Helmet>
+
+      <main
+        className="relative min-h-screen w-full"
+        style={{ background: 'hsl(var(--background))' }}
+      >
+        {/* Background grid */}
+        <div
+          className="fixed inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `
+              linear-gradient(hsl(var(--primary) / 0.04) 1px, transparent 1px),
+              linear-gradient(90deg, hsl(var(--primary) / 0.04) 1px, transparent 1px)
+            `,
+            backgroundSize: '40px 40px',
+          }}
+        />
+
+        {/* Top bar */}
+        <div
+          className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 py-3 border-b"
+          style={{
+            background: 'hsl(var(--background) / 0.95)',
+            borderColor: 'hsl(var(--primary) / 0.2)',
+            backdropFilter: 'blur(8px)',
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="text-[10px] tracking-[0.2em] uppercase font-mono transition-colors duration-150 flex items-center gap-1.5"
+              style={{ color: 'hsl(var(--muted-foreground))' }}
+              onMouseEnter={e => (e.currentTarget.style.color = 'hsl(var(--primary))')}
+              onMouseLeave={e => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}
+            >
+              <span>{timesheet.topbar.backLabel}</span>
+            </button>
+            <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
+            <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+              <span>{timesheet.topbar.moduleLabel}</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span
+              className="inline-block w-1.5 h-1.5 rounded-full"
+              style={{ background: 'hsl(var(--portal-status-green))' }}
+            />
+            <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {activeSessions.length} Active
+            </span>
+          </div>
+        </div>
+
+        {/* Toast */}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              className="fixed top-14 left-1/2 z-50 -translate-x-1/2 px-5 py-2.5 rounded-sm text-xs font-mono font-semibold"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--portal-btn-text))' }}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
+
+          {/* Page heading */}
+          <div className="flex flex-col gap-1">
+            <h1 className="text-lg font-bold font-mono tracking-wide" style={{ color: 'hsl(var(--foreground))' }}>
+              <span>{timesheet.heading.title}</span>
+            </h1>
+            <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <span>{timesheet.heading.subtitle}</span>
+            </p>
+          </div>
+
+          {/* Two-column layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            {/* Left — Clock-In Form */}
+            <motion.div
+              className="relative rounded-sm p-6 flex flex-col gap-5"
+              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, ease: 'easeOut' as const }}
+            >
+              <Reticle corner="tl" />
+              <Reticle corner="tr" />
+              <Reticle corner="bl" />
+              <Reticle corner="br" />
+
+              <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <span>{timesheet.form.sectionLabel}</span>
+              </p>
+              <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
+              <ClockInForm onSuccess={handleClockInSuccess} />
+            </motion.div>
+
+            {/* Right — Active Sessions */}
+            <motion.div
+              className="flex flex-col gap-4"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: 0.1, ease: 'easeOut' as const }}
+            >
+              <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <span>{timesheet.activeSessions.sectionLabel}</span>
+              </p>
+
+              {activeSessions.length === 0 ? (
+                <div
+                  className="rounded-sm p-6 flex items-center justify-center"
+                  style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--primary) / 0.2)' }}
+                >
+                  <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                    <span>{timesheet.activeSessions.emptyLabel}</span>
+                  </span>
+                </div>
+              ) : (
+                <AnimatePresence>
+                  {activeSessions.map(row => (
+                    <ActiveCard
+                      key={row.id}
+                      row={row}
+                      onClockOut={handleClockOut}
+                      clockingOut={clockingOut === row.id}
+                    />
+                  ))}
+                </AnimatePresence>
+              )}
+            </motion.div>
+          </div>
+
+          {/* Log Table */}
+          <motion.div
+            className="relative rounded-sm overflow-hidden"
+            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.2, ease: 'easeOut' as const }}
+          >
+            {/* Table header bar */}
+            <div
+              className="flex items-center justify-between px-4 py-3 border-b"
+              style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}
+            >
+              <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                <span>{timesheet.log.sectionLabel}</span>
+              </span>
+              <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {allRows.length} records
+              </span>
+            </div>
+
+            <div className="overflow-x-auto" style={{ maxHeight: '400px', overflowY: 'auto', userSelect: 'none' }}>
+              <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                <thead className="sticky top-0 z-10">
+                  <tr>
+                    {timesheet.log.columns.map((col, i) => (
+                      <th
+                        key={i}
+                        className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b"
+                        style={{
+                          background: 'hsl(var(--card))',
+                          borderColor: 'hsl(var(--primary) / 0.15)',
+                          color: 'hsl(var(--primary))',
+                          minWidth: i === 0 ? '36px' : '100px',
+                        }}
+                      >
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {allRows.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={11}
+                        className="px-4 py-8 text-center"
+                        style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
+                      >
+                        <span>{timesheet.log.emptyLabel}</span>
+                      </td>
+                    </tr>
+                  ) : (
+                    allRows.map((row, ri) => (
+                      <tr
+                        key={row.id}
+                        style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}
+                      >
+                        <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.name}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.stampNumber}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-center" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)' }}>{row.rework ? 'Yes' : '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeOut)}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.totalHours ? `${row.totalHours}h` : '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: statusColor(row.status) }}>{row.status}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+
+          {/* Footer */}
+          <p
+            className="text-[10px] tracking-[0.15em] uppercase font-mono text-center"
+            style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}
+          >
+            <span>{timesheet.footer}</span>
+          </p>
+        </div>
+      </main>
+    </>
+  );
+}

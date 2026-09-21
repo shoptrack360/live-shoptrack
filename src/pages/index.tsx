@@ -1,6 +1,7 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportingPanel from '@/components/ReportingPanel';
@@ -39,6 +40,7 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
 }
 
 export default function HomePage() {
+  const navigate = useNavigate();
   const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const [authorized, setAuthorized] = useState(false);
@@ -322,6 +324,7 @@ export default function HomePage() {
 
                     <motion.button
                       type="button"
+                      onClick={() => navigate('/timesheet')}
                       className="w-full py-4 rounded-sm text-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150"
                       style={{
                         background: 'hsl(var(--primary))',
