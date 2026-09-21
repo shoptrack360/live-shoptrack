@@ -12,7 +12,7 @@ function generateLogId(): string {
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { name, stampNumber, aircraftNumber, taskNumber, rework } = req.body;
+    const { name, stampNumber, aircraftNumber, taskNumber, taskRevLevel, rework } = req.body;
 
     if (!name || !stampNumber || !aircraftNumber || !taskNumber) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, aircraftNumber, taskNumber' });
@@ -27,6 +27,7 @@ export default async function handler(req: Request, res: Response) {
       stampNumber: String(stampNumber).trim(),
       aircraftNumber: String(aircraftNumber).trim(),
       taskNumber: String(taskNumber).trim(),
+      taskRevLevel: taskRevLevel ? String(taskRevLevel).trim() : null,
       rework: Boolean(rework),
       dateTimeIn,
       status: 'IN PROGRESS',

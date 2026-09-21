@@ -53,6 +53,21 @@ interface PivotData {
   recordCount: number;
 }
 
+interface TechLogRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  aircraftNumber: string;
+  taskNumber: string;
+  taskRevLevel: string | null;
+  rework: boolean;
+  dateTimeIn: string;
+  dateTimeOut: string | null;
+  totalHours: string | null;
+  status: string;
+}
+
 export default function HomePage() {
   const navigate = useNavigate();
   const [username, setUsername] = useState('');
@@ -61,6 +76,8 @@ export default function HomePage() {
   const [reportTab, setReportTab] = useState('t1');
   const [pivotData, setPivotData] = useState<PivotData | null>(null);
   const [pivotLoading, setPivotLoading] = useState(false);
+  const [techLog, setTechLog] = useState<TechLogRow[]>([]);
+  const [techLogLoading, setTechLogLoading] = useState(false);
 
   const fetchPivot = useCallback(async () => {
     setPivotLoading(true);
@@ -72,9 +89,20 @@ export default function HomePage() {
     }
   }, []);
 
+  const fetchTechLog = useCallback(async () => {
+    setTechLogLoading(true);
+    try {
+      const res = await fetch('/api/timesheet/tech-log');
+      if (res.ok) setTechLog(await res.json());
+    } catch { /* silent */ } finally {
+      setTechLogLoading(false);
+    }
+  }, []);
+
   useEffect(() => {
     if (reportTab === 't5' && !pivotData) fetchPivot();
-  }, [reportTab, pivotData, fetchPivot]);
+    if (reportTab === 't3' && techLog.length === 0) fetchTechLog();
+  }, [reportTab, pivotData, fetchPivot, techLog.length, fetchTechLog]);
 
   function handleAuthorize() {
     if (username.trim()) {
@@ -533,32 +561,55 @@ export default function HomePage() {
                   </div>
 
                   <div style={{ display: reportTab === 't3' ? 'block' : 'none' }}>
-                    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
-                      <table className="w-full text-[11px] font-mono border-collapse min-w-max">
-                        <thead>
-                          <tr>
-                            <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }} />
-                            {reporting.activeHours.columns.map((col, ci) => (
-                              <th key={ci} className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}>
-                                {col}
-                              </th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {reporting.activeHours.rows.map((row, ri) => (
-                            <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-                              <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
-                              {row.cells.map((cell, ci) => (
-                                <td key={ci} className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: STATUS_TOKENS.has(cell.toUpperCase()) ? statusColor(cell) : 'hsl(var(--foreground))', fontWeight: STATUS_TOKENS.has(cell.toUpperCase()) ? 600 : 400 }}>
-                                  {cell}
-                                </td>
+                    {techLogLoading ? (
+                      <div className="px-4 py-8 text-center text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading tech timesheet…</div>
+                    ) : (
+                      <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+                        <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                          <thead>
+                            <tr>
+                              <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }} />
+                              {['Log ID','Name','Stamp #','Aircraft S/N','Task #','Rev Level','Rework','Date/Time In','Date/Time Out','Total Hrs','Status'].map((col, ci) => (
+                                <th key={ci} className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}>
+                                  {col}
+                                </th>
                               ))}
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                          </thead>
+                          <tbody>
+                            {techLog.length === 0 ? (
+                              <tr>
+                                <td colSpan={12} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                                  No timesheet records yet. Clock in on the Task Time Sheet to populate this log.
+                                </td>
+                              </tr>
+                            ) : (
+                              techLog.map((row, ri) => {
+                                const dtIn = row.dateTimeIn ? new Date(row.dateTimeIn).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) : '—';
+                                const dtOut = row.dateTimeOut ? new Date(row.dateTimeOut).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) : '—';
+                                const reworkColor = row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)';
+                                return (
+                                  <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                                    <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.name}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.stampNumber}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.taskRevLevel || '—'}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-center font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: reworkColor }}>{row.rework ? 'Yes' : '—'}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{dtIn}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{dtOut}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.totalHours ? `${row.totalHours}h` : '—'}</td>
+                                    <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: statusColor(row.status) }}>{row.status}</td>
+                                  </tr>
+                                );
+                              })
+                            )}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
                   </div>
 
                   <div style={{ display: reportTab === 't4' ? 'block' : 'none' }}>

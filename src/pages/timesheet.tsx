@@ -13,6 +13,7 @@ interface TimesheetRow {
   stampNumber: string;
   aircraftNumber: string;
   taskNumber: string;
+  taskRevLevel: string | null;
   rework: boolean;
   dateTimeIn: string;
   dateTimeOut: string | null;
@@ -54,8 +55,16 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   );
 }
 
-// ── Input focus/blur handlers (CSS only — not content) ────────────────────────
+// ── Shared select style helpers ───────────────────────────────────────────────
 
+function onSelectFocus(e: React.FocusEvent<HTMLSelectElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary))';
+  e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
+}
+function onSelectBlur(e: React.FocusEvent<HTMLSelectElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
+  e.currentTarget.style.boxShadow = 'none';
+}
 function onInputFocus(e: React.FocusEvent<HTMLInputElement>) {
   e.currentTarget.style.border = '1px solid hsl(var(--primary))';
   e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
@@ -63,6 +72,20 @@ function onInputFocus(e: React.FocusEvent<HTMLInputElement>) {
 function onInputBlur(e: React.FocusEvent<HTMLInputElement>) {
   e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
   e.currentTarget.style.boxShadow = 'none';
+}
+
+function selectStyle(): React.CSSProperties {
+  return {
+    background: 'hsl(var(--background))',
+    border: '1px solid hsl(var(--primary) / 0.3)',
+    color: 'hsl(var(--foreground))',
+    appearance: 'none',
+    WebkitAppearance: 'none',
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%230ea5e9' d='M6 8L1 3h10z'/%3E%3C/svg%3E")`,
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'right 10px center',
+    paddingRight: '28px',
+  };
 }
 
 // ── Clock-In Form ─────────────────────────────────────────────────────────────
@@ -76,6 +99,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
   const [stampNumber, setStampNumber] = useState('');
   const [aircraftNumber, setAircraftNumber] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
+  const [taskRevLevel, setTaskRevLevel] = useState('');
   const [rework, setRework] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -92,7 +116,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
       const res = await fetch('/api/timesheet/clock-in', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, stampNumber, aircraftNumber, taskNumber, rework }),
+        body: JSON.stringify({ name, stampNumber, aircraftNumber, taskNumber, taskRevLevel, rework }),
       });
       if (!res.ok) {
         const data = await res.json();
@@ -100,7 +124,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
       }
       const row: TimesheetRow = await res.json();
       onSuccess(row);
-      setName(''); setStampNumber(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
+      setName(''); setStampNumber(''); setAircraftNumber(''); setTaskNumber(''); setTaskRevLevel(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Clock-in failed');
     } finally {
@@ -108,12 +132,16 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
     }
   }
 
+  const labelClass = 'text-[10px] tracking-[0.25em] uppercase font-mono';
+  const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Name */}
+
+        {/* Tech Name */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.nameLabel}</span>
           </label>
           <input
@@ -121,7 +149,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
             value={name}
             onChange={e => setName(e.target.value)}
             placeholder={timesheet.form.fields.namePlaceholder}
-            className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
+            className={fieldClass}
             style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
@@ -130,7 +158,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
 
         {/* Stamp # */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.stampLabel}</span>
           </label>
           <input
@@ -138,45 +166,83 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
             value={stampNumber}
             onChange={e => setStampNumber(e.target.value)}
             placeholder={timesheet.form.fields.stampPlaceholder}
-            className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
+            className={fieldClass}
             style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
           />
         </div>
 
-        {/* Aircraft # */}
+        {/* Aircraft S/N — dropdown */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.aircraftLabel}</span>
           </label>
-          <input
-            type="text"
+          <select
             value={aircraftNumber}
             onChange={e => setAircraftNumber(e.target.value)}
-            placeholder={timesheet.form.fields.aircraftPlaceholder}
-            className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
-            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
-            onFocus={onInputFocus}
-            onBlur={onInputBlur}
-          />
+            className={fieldClass}
+            style={selectStyle()}
+            onFocus={onSelectFocus}
+            onBlur={onSelectBlur}
+          >
+            <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {timesheet.form.fields.aircraftPlaceholder}
+            </option>
+            {timesheet.form.aircraftOptions.map(opt => (
+              <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                {opt}
+              </option>
+            ))}
+          </select>
         </div>
 
-        {/* Task # */}
+        {/* Task # — dropdown */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.taskLabel}</span>
           </label>
-          <input
-            type="text"
+          <select
             value={taskNumber}
             onChange={e => setTaskNumber(e.target.value)}
-            placeholder={timesheet.form.fields.taskPlaceholder}
-            className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
-            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
-            onFocus={onInputFocus}
-            onBlur={onInputBlur}
-          />
+            className={fieldClass}
+            style={selectStyle()}
+            onFocus={onSelectFocus}
+            onBlur={onSelectBlur}
+          >
+            <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {timesheet.form.fields.taskPlaceholder}
+            </option>
+            {timesheet.form.taskOptions.map(opt => (
+              <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Task Rev Level — dropdown (full width) */}
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+            <span>{timesheet.form.fields.revLabel}</span>
+          </label>
+          <select
+            value={taskRevLevel}
+            onChange={e => setTaskRevLevel(e.target.value)}
+            className={fieldClass}
+            style={selectStyle()}
+            onFocus={onSelectFocus}
+            onBlur={onSelectBlur}
+          >
+            <option value="" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {timesheet.form.fields.revPlaceholder}
+            </option>
+            {timesheet.form.revOptions.map(opt => (
+              <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                {opt}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 
@@ -186,7 +252,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
           type="button"
           onClick={() => setRework(r => !r)}
           className="relative w-10 h-5 rounded-full transition-colors duration-200 flex-shrink-0"
-          style={{ background: rework ? 'hsl(var(--primary))' : 'hsl(var(--muted))' }}
+          style={{ background: rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted))' }}
           aria-pressed={rework}
           aria-label="Toggle rework"
         >
@@ -199,11 +265,16 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
           />
         </button>
         <span
-          className="text-xs font-mono"
+          className="text-xs font-mono font-semibold"
           style={{ color: rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}
         >
           {rework ? <span>{timesheet.form.reworkOn}</span> : <span>{timesheet.form.reworkOff}</span>}
         </span>
+        {rework && (
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))' }}>
+            Hours → Rework Bucket
+          </span>
+        )}
       </div>
 
       {error && (
@@ -251,13 +322,19 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
   return (
     <motion.div
       className="relative rounded-sm p-5 flex flex-col gap-3"
-      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.5)' }}
+      style={{ background: 'hsl(var(--card))', border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.6)' : 'hsl(var(--primary) / 0.5)'}` }}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.25 }}
     >
-      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: 'hsl(var(--primary))' }} />
+      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }} />
+
+      {row.rework && (
+        <div className="absolute top-2 right-2 text-[9px] font-mono font-bold tracking-[0.15em] px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>
+          REWORK
+        </div>
+      )}
 
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-0.5">
@@ -265,7 +342,7 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
           <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #{row.stampNumber}</span>
         </div>
         <div className="text-right">
-          <div className="text-xl font-bold font-mono tabular-nums" style={{ color: 'hsl(var(--primary))' }}>{elapsed}</div>
+          <div className="text-xl font-bold font-mono tabular-nums" style={{ color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}>{elapsed}</div>
           <div className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
             <span>{timesheet.activeSessions.elapsedLabel}</span>
           </div>
@@ -277,6 +354,12 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
         <span style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</span>
         <span style={{ color: 'hsl(var(--muted-foreground))' }}>{timesheet.activeSessions.fields.task}</span>
         <span style={{ color: 'hsl(var(--foreground))' }}>{row.taskNumber}</span>
+        {row.taskRevLevel && (
+          <>
+            <span style={{ color: 'hsl(var(--muted-foreground))' }}>{timesheet.activeSessions.fields.rev}</span>
+            <span style={{ color: 'hsl(var(--foreground))' }}>{row.taskRevLevel}</span>
+          </>
+        )}
         <span style={{ color: 'hsl(var(--muted-foreground))' }}>{timesheet.activeSessions.fields.rework}</span>
         <span style={{ color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>
           {row.rework
@@ -292,8 +375,8 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
         onClick={() => onClockOut(row.id)}
         disabled={clockingOut}
         className="w-full py-2.5 rounded-sm text-xs font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
-        style={{ background: 'transparent', border: '1px solid hsl(var(--primary))', color: 'hsl(var(--primary))' }}
-        whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
+        style={{ background: 'transparent', border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))'}`, color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}
+        whileHover={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.12)' : 'hsl(var(--primary) / 0.12)' }}
         whileTap={{ scale: 0.98 }}
       >
         {clockingOut
@@ -556,7 +639,7 @@ export default function TimesheetPage() {
                   {allRows.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={11}
+                        colSpan={12}
                         className="px-4 py-8 text-center"
                         style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
                       >
@@ -575,6 +658,7 @@ export default function TimesheetPage() {
                         <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.stampNumber}</td>
                         <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
                         <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.taskRevLevel || '—'}</td>
                         <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-center" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)' }}>{row.rework ? 'Yes' : '—'}</td>
                         <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</td>
                         <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeOut)}</td>

@@ -18,6 +18,7 @@ export const taskTimesheets = mysqlTable('task_timesheets', {
   stampNumber: varchar('stamp_number', { length: 32 }).notNull(),
   aircraftNumber: varchar('aircraft_number', { length: 64 }).notNull(),
   taskNumber:  varchar('task_number', { length: 64 }).notNull(),
+  taskRevLevel: varchar('task_rev_level', { length: 32 }),
   rework:      boolean('rework').notNull().default(false),
   dateTimeIn:  timestamp('date_time_in').notNull(),
   dateTimeOut: timestamp('date_time_out'),
