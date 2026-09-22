@@ -695,7 +695,6 @@ function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
           </button>
           <a
             href="/"
-            onClick={e => { e.preventDefault(); window.history.back(); }}
             className="text-center text-[10px] tracking-widest uppercase font-mono transition-opacity hover:opacity-70"
             style={{ color: 'hsl(var(--muted-foreground))' }}
           >
@@ -758,7 +757,6 @@ export default function AdminPage() {
           <div className="flex items-center gap-3">
             <a
               href="/"
-              onClick={e => { e.preventDefault(); window.history.back(); }}
               className="text-xs font-bold tracking-widest transition-opacity hover:opacity-70"
               style={{ color: 'hsl(var(--muted-foreground))' }}
             >
