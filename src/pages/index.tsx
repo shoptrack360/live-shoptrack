@@ -436,7 +436,7 @@ export default function HomePage() {
                         key={label}
                         type="button"
                         onClick={onClick}
-                        className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-center gap-2 py-2.5"
+                        className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
                         style={{
                           background: 'transparent',
                           border: '1px solid hsl(var(--primary) / 0.35)',
