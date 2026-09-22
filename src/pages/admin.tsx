@@ -348,6 +348,15 @@ function UsersTab() {
   const [showUserTable, setShowUserTable] = useState(false);
   const [showMatrix, setShowMatrix]       = useState(false);
 
+  // ── Inline edit state ──
+  const [editUserId, setEditUserId]     = useState<number | null>(null);
+  const [editUsername, setEditUsername] = useState('');
+  const [editBadge, setEditBadge]       = useState('');
+  const [editStamp, setEditStamp]       = useState('');
+  const [editRole, setEditRole]         = useState('tech');
+  const [editErr, setEditErr]           = useState('');
+  const [editSaving, setEditSaving]     = useState(false);
+
   const needsStamp = STAMP_ROLES.includes(uRole);
 
   const loadUsers = useCallback(() => {
@@ -382,6 +391,37 @@ function UsersTab() {
       body: JSON.stringify({ active: !r.active }),
     });
     loadUsers();
+  }
+
+  function startEdit(r: UserRow) {
+    setEditUserId(r.id);
+    setEditUsername(r.username);
+    setEditBadge(r.badgeNumber || '');
+    setEditStamp(r.stampNumber || '');
+    setEditRole(r.role);
+    setEditErr('');
+  }
+
+  async function handleSaveUserEdit(id: number) {
+    if (!editUsername.trim() || !editBadge.trim()) {
+      setEditErr('Username and badge number are required'); return;
+    }
+    if (STAMP_ROLES.includes(editRole) && !editStamp.trim()) {
+      setEditErr('Stamp number is required for Tech and Inspector roles'); return;
+    }
+    setEditSaving(true); setEditErr('');
+    const res = await fetch(`/api/admin/users/${id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username:    editUsername.trim(),
+        badgeNumber: editBadge.trim(),
+        stampNumber: editStamp.trim() || null,
+        role:        editRole,
+      }),
+    });
+    if (!res.ok) { const d = await res.json(); setEditErr(d.error || 'Save failed'); }
+    else { setEditUserId(null); loadUsers(); }
+    setEditSaving(false);
   }
 
   // ── Module access matrix ──
@@ -484,28 +524,65 @@ function UsersTab() {
                   <tr><td colSpan={7} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — use "+ Add User" above</td></tr>
                 ) : rows.map((r, i) => (
                   <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
-                      {r.badgeNumber || <span style={{ opacity: 0.35 }}>—</span>}
-                    </td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
-                      {r.stampNumber || <span style={{ opacity: 0.35 }}>—</span>}
-                    </td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.hasPasscode ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
-                      {r.hasPasscode ? '•••• ✓' : 'NOT SET'}
-                    </td>
-                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(r.role) }}>
-                      {ROLE_LABELS[r.role] ?? r.role.toUpperCase()}
-                    </td>
-                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
-                      {r.active ? 'Active' : 'Inactive'}
-                    </td>
-                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5 flex-wrap">
-                        <GhostBtn onClick={() => setResetTarget(r)}>Reset Passcode</GhostBtn>
-                        <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
-                      </div>
-                    </td>
+                    {editUserId === r.id ? (
+                      <>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <input value={editUsername} onChange={e => setEditUsername(e.target.value)} className={fieldClass} style={inputStyle()} placeholder="Username *" />
+                        </td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <input value={editBadge} onChange={e => setEditBadge(e.target.value)} className={fieldClass} style={inputStyle()} placeholder="Badge # *" />
+                        </td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <input value={editStamp} onChange={e => setEditStamp(e.target.value)} className={fieldClass} style={inputStyle()} placeholder={STAMP_ROLES.includes(editRole) ? 'Stamp # *' : 'Stamp # (opt)'} />
+                        </td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono text-xs" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                          — (use Reset)
+                        </td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <select value={editRole} onChange={e => setEditRole(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
+                            {Object.entries(ROLE_LABELS).map(([v, l]) => (
+                              <option key={v} value={v} style={{ background: 'hsl(var(--background))' }}>{l}</option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
+                        <td className="px-2 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <div className="flex flex-col gap-1">
+                            {editErr && <p className="text-[10px]" style={{ color: 'hsl(var(--destructive))' }}>{editErr}</p>}
+                            <div className="flex gap-1.5 flex-wrap">
+                              <PrimaryBtn onClick={() => handleSaveUserEdit(r.id)} disabled={editSaving}>{editSaving ? 'Saving…' : 'Save'}</PrimaryBtn>
+                              <GhostBtn onClick={() => { setEditUserId(null); setEditErr(''); }}>Cancel</GhostBtn>
+                            </div>
+                          </div>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                          {r.badgeNumber || <span style={{ opacity: 0.35 }}>—</span>}
+                        </td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                          {r.stampNumber || <span style={{ opacity: 0.35 }}>—</span>}
+                        </td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.hasPasscode ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                          {r.hasPasscode ? '•••• ✓' : 'NOT SET'}
+                        </td>
+                        <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(r.role) }}>
+                          {ROLE_LABELS[r.role] ?? r.role.toUpperCase()}
+                        </td>
+                        <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                          {r.active ? 'Active' : 'Inactive'}
+                        </td>
+                        <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <div className="flex gap-1.5 flex-wrap">
+                            <GhostBtn onClick={() => startEdit(r)}>Edit</GhostBtn>
+                            <GhostBtn onClick={() => setResetTarget(r)}>Reset Passcode</GhostBtn>
+                            <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
+                          </div>
+                        </td>
+                      </>
+                    )}
                   </tr>
                 ))}
               </tbody>
