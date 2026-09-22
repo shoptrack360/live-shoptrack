@@ -108,5 +108,61 @@
     },
     "uploadContentHash": "ed798381f06c0dde7ef3175136ef9ad18f18f7d8efeaaf47b0b0160497acda22",
     "caption": "all-time task timesheet spreadsheet data"
+  },
+  "debug/screenshot-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-1-89e8efed.jpg",
+    "searchQuery": "aircraft maintenance hours tracking table",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-22T04:01:24.268Z",
+    "lastUpdated": "2026-09-22T04:01:24.268Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-screenshot-1-89e8efed.jpg": "e8miftci25_1790047096638_file_Yo57TlQ_5d.jpg"
+    },
+    "uploadContentHash": "59a4bed9991288586c0b894e055b2633bc78e2ea642cd63c82898d019ee98ebe",
+    "caption": "aircraft maintenance hours tracking table"
+  },
+  "debug/screenshot-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-2-16234137.jpg",
+    "searchQuery": "qa task approvals database table list",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-22T04:01:24.531Z",
+    "lastUpdated": "2026-09-22T04:01:24.531Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-screenshot-2-16234137.jpg": "e8miftci25_1790047139138_file_Hex67rpRov.jpg"
+    },
+    "uploadContentHash": "dc16d9b532c3f1ccedffc18661c2a20cbb188dd862a5b5af20ae3ba768da5046",
+    "caption": "qa task approvals database table list"
+  },
+  "debug/screenshot-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-3-6bb849fc.jpg",
+    "searchQuery": "all-time receiving inspection database table",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-22T04:01:24.769Z",
+    "lastUpdated": "2026-09-22T04:01:24.769Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-screenshot-3-6bb849fc.jpg": "e8miftci25_1790047183593_file_i0cS4UsQQH.jpg"
+    },
+    "uploadContentHash": "54b453faefc882159527fc9aa5040324e6177a6a4b99f86b659bcb38baf64d9d",
+    "caption": "all-time receiving inspection database table"
+  },
+  "debug/screenshot-4": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-4-dd961e88.jpg",
+    "searchQuery": "rec ncr log by po database table",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-22T04:01:25.002Z",
+    "lastUpdated": "2026-09-22T04:01:25.002Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-screenshot-4-dd961e88.jpg": "e8miftci25_1790047055327_file_37FxcZZWzJ.jpg"
+    },
+    "uploadContentHash": "ba0da420ef2b9e1a7985ff2b139e4ff66e29b2524b4d8fd2d21c14842f3ee57d",
+    "caption": "rec ncr log by po database table"
   }
 }
