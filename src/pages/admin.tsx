@@ -71,18 +71,6 @@ function PrimaryBtn({ onClick, children, disabled }: { onClick?: () => void; chi
   );
 }
 
-function DangerBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      className={btnDanger}
-      style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.4)' }}
-    >
-      {children}
-    </button>
-  );
-}
-
 function GhostBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
     <button
@@ -396,12 +384,6 @@ function UsersTab() {
     loadUsers();
   }
 
-  async function handleDeleteUser(id: number) {
-    if (!confirm('Delete this user? This also removes their module access records.')) return;
-    await fetch(`/api/admin/users/${id}`, { method: 'DELETE' });
-    loadUsers();
-  }
-
   // ── Module access matrix ──
   const [accessData, setAccessData] = useState<{ users: UserAccess[]; modules: { key: string; label: string }[] } | null>(null);
   const [loadingAccess, setLoadingAccess] = useState(true);
@@ -522,7 +504,6 @@ function UsersTab() {
                       <div className="flex gap-1.5 flex-wrap">
                         <GhostBtn onClick={() => setResetTarget(r)}>Reset Passcode</GhostBtn>
                         <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
-                        <DangerBtn onClick={() => handleDeleteUser(r.id)}>Delete</DangerBtn>
                       </div>
                     </td>
                   </tr>

@@ -43,14 +43,6 @@ function PrimaryBtn({ onClick, children, disabled }: { onClick?: () => void; chi
     </button>
   );
 }
-function DangerBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button onClick={onClick} className={btnSmall}
-      style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.4)' }}>
-      {children}
-    </button>
-  );
-}
 function GhostBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
     <button onClick={onClick} className={btnSmall}
@@ -147,15 +139,6 @@ function AircraftTab({ planner }: { planner: string }) {
     setAdding(false);
   }
 
-  async function handleDelete(id: number) {
-    if (!confirm('Delete this aircraft?')) return;
-    await fetch(`/api/admin/aircraft/${id}`, {
-      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ changedBy: planner }),
-    });
-    load();
-  }
-
   async function handleSaveEdit(id: number) {
     await fetch(`/api/admin/aircraft/${id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -214,7 +197,6 @@ function AircraftTab({ planner }: { planner: string }) {
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5">
                         <GhostBtn onClick={() => { setEditId(r.id); setEditSn(r.serialNumber); setEditModel(r.model || ''); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
-                        <DangerBtn onClick={() => handleDelete(r.id)}>Delete</DangerBtn>
                       </div>
                     </td>
                   </>
@@ -261,15 +243,6 @@ function TasksTab({ planner }: { planner: string }) {
     if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
     else { setTaskNum(''); setRev('Rev A'); setDesc(''); load(); }
     setAdding(false);
-  }
-
-  async function handleDelete(id: number) {
-    if (!confirm('Delete this task?')) return;
-    await fetch(`/api/admin/tasks/${id}`, {
-      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ changedBy: planner }),
-    });
-    load();
   }
 
   async function handleSaveEdit(id: number) {
@@ -336,7 +309,6 @@ function TasksTab({ planner }: { planner: string }) {
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5">
                         <GhostBtn onClick={() => { setEditId(r.id); setEditTask(r.taskNumber); setEditRev(r.revLevel); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
-                        <DangerBtn onClick={() => handleDelete(r.id)}>Delete</DangerBtn>
                       </div>
                     </td>
                   </>
@@ -381,15 +353,6 @@ function WorkOrdersTab({ planner }: { planner: string }) {
     if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
     else { setOrderNum(''); setCustomer(''); setDesc(''); load(); }
     setAdding(false);
-  }
-
-  async function handleDelete(id: number) {
-    if (!confirm('Delete this work order?')) return;
-    await fetch(`/api/admin/work-orders/${id}`, {
-      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ changedBy: planner }),
-    });
-    load();
   }
 
   async function handleSaveEdit(id: number) {
@@ -450,7 +413,6 @@ function WorkOrdersTab({ planner }: { planner: string }) {
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5">
                         <GhostBtn onClick={() => { setEditId(r.id); setEditOrder(r.orderNumber); setEditCustomer(r.customerName || ''); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
-                        <DangerBtn onClick={() => handleDelete(r.id)}>Delete</DangerBtn>
                       </div>
                     </td>
                   </>
