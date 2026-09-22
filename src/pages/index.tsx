@@ -414,126 +414,38 @@ export default function HomePage() {
                       Tracker Modules
                     </p>
 
-                    <motion.button
-                    type="button"
-                    onClick={() => navigate('/timesheet')}
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
-                    style={{
-                      background: 'transparent',
-                      color: 'hsl(var(--primary))',
-                      border: '1px solid hsl(var(--primary))'
-                    }}
-                    whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
-                    whileTap={{ scale: 0.98 }}>
-                    
-                      <span className="text-lg leading-none">⚡</span>
-                      <span className="text-xs">TASK TIMESHEET TRACKER</span>
-                    </motion.button>
-
-                    <motion.button
-                    type="button"
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid hsl(var(--primary))',
-                      color: 'hsl(var(--primary))'
-                    }}
-                    whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
-                    whileTap={{ scale: 0.98 }}>
-                    
-                      <span className="text-lg leading-none">⚠️</span>
-                      <span className="text-xs">NCR PROCESS TRACKER</span>
-                    </motion.button>
-
-                    <motion.button
-                    type="button"
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid hsl(var(--primary))',
-                      color: 'hsl(var(--primary))'
-                    }}
-                    whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
-                    whileTap={{ scale: 0.98 }}>
-                    
-                      <span className="text-lg leading-none">🛡️</span>
-                      <span className="text-xs">QA Task APPROVAL TRACKER</span>
-                    </motion.button>
-
-                    <motion.button
-                    type="button"
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid hsl(var(--primary))',
-                      color: 'hsl(var(--primary))'
-                    }}
-                    whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
-                    whileTap={{ scale: 0.98 }}>
-                    
-                      <span className="text-lg leading-none">📌</span>
-                      <span className="text-xs">QA NCR APPROVAL TRACKER</span>
-                    </motion.button>
-
-                    <motion.button
-                    type="button"
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid hsl(var(--primary))',
-                      color: 'hsl(var(--primary))'
-                    }}
-                    whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
-                    whileTap={{ scale: 0.98 }}>
-                    
-                      <span className="text-lg leading-none">📋</span>
-                      <span className="text-xs">WO Task Timesheet TRACKER</span>
-                    </motion.button>
-
-                    <motion.button
-                    type="button"
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid hsl(var(--primary))',
-                      color: 'hsl(var(--primary))'
-                    }}
-                    whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
-                    whileTap={{ scale: 0.98 }}>
-                    
-                      <span className="text-lg leading-none">🔍</span>
-                      <span className="text-xs">QA Wo APPROVAL TRACKER</span>
-                    </motion.button>
-
-                    <motion.button
-                    type="button"
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid hsl(var(--primary))',
-                      color: 'hsl(var(--primary))'
-                    }}
-                    whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
-                    whileTap={{ scale: 0.98 }}>
-                    
-                      <span className="text-lg leading-none">🔎</span>
-                      <span className="text-xs">REC INSP PO/Kits TRACKER</span>
-                    </motion.button>
-
-                    <motion.button
-                    type="button"
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid hsl(var(--primary))',
-                      color: 'hsl(var(--primary))'
-                    }}
-                    whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
-                    whileTap={{ scale: 0.98 }}>
-                    
-                      <span className="text-lg leading-none">🧾</span>
-                      <span className="text-xs">REC Insp NCR TRACKER</span>
-                    </motion.button>
+                    {[
+                      { icon: '⚡', label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
+                      { icon: '⚠️', label: 'NCR PROCESS TRACKER' },
+                      { icon: '🛡️', label: 'QA TASK APPROVAL TRACKER' },
+                      { icon: '📌', label: 'QA NCR APPROVAL TRACKER' },
+                      { icon: '📋', label: 'WO APPROVAL TRACKER' },
+                      { icon: '🔍', label: 'QA WO APPROVAL TRACKER' },
+                      { icon: '🔎', label: 'REC INSP PO/KITS TRACKER' },
+                      { icon: '🧾', label: 'REC INSP NCR TRACKER' },
+                    ].map(({ icon, label, onClick }) => (
+                      <motion.button
+                        key={label}
+                        type="button"
+                        onClick={onClick}
+                        className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-center gap-2 py-2.5"
+                        style={{
+                          background: 'transparent',
+                          border: '1px solid hsl(var(--primary) / 0.35)',
+                          color: 'hsl(var(--primary) / 0.45)',
+                        }}
+                        whileHover={{
+                          borderColor: 'hsl(var(--primary))',
+                          color: 'hsl(var(--primary))',
+                          background: 'hsl(var(--primary) / 0.10)',
+                        }}
+                        whileTap={{ scale: 0.98 }}
+                        transition={{ duration: 0.15 }}
+                      >
+                        <span className="text-lg leading-none">{icon}</span>
+                        <span className="text-xs">{label}</span>
+                      </motion.button>
+                    ))}
                   </motion.div>
 
                   {/* Right — Visitor Simulation Guide */}
