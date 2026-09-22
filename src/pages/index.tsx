@@ -7,7 +7,7 @@ import {
   Zap, AlertTriangle, ShieldCheck, BookmarkCheck,
   ClipboardCheck, SearchCheck, ScanSearch, FileWarning,
   Wrench, GraduationCap,
-  ClipboardList, Package, Truck, Clock, CheckSquare } from
+  ClipboardList, Package, Truck, Clock, CheckSquare, FilePen } from
 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
@@ -478,7 +478,8 @@ export default function HomePage() {
                     { Icon: Truck, label: 'REC NCR LOG', id: 'rec-ncr' },
                     { Icon: Clock, label: 'ACTUAL HOURS', id: 'actual-hours' },
                     { Icon: CheckSquare, label: 'QA APPROVALS LIVE DATA', id: 'qa-approvals' },
-                    { Icon: ScanSearch, label: 'RECEIVING INSPECTION LIVE DATA', id: 'rec-inspection' }] as
+                    { Icon: ScanSearch, label: 'RECEIVING INSPECTION LIVE DATA', id: 'rec-inspection' },
+                    { Icon: FilePen, label: 'NCR FORM', id: 'ncr-form' }] as
                     {Icon: React.ElementType;label: string;id: string;}[]).map(({ Icon, label, id }) =>
                     <motion.button
                       key={id}
