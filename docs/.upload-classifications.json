@@ -375,23 +375,20 @@
       "classification": "logo",
       "designDirection": "partial",
       "contentStructure": "none",
-      "assetRole": null,
-      "placementIntent": "unclear",
-      "generationIntent": "unclear",
+      "assetRole": "logo",
+      "placementIntent": "display_on_site",
+      "generationIntent": "none",
       "extractedColors": [
         "#4A90E2",
         "#000000",
-        "#FFFFFF",
-        "#CCCCCC"
+        "#FFFFFF"
       ],
       "extractedPages": null,
-      "summary": "A logo design for 'ShopTrack Live' featuring blue and white text with a geometric black and gray banner background. The file provides visual branding elements but lacks placement or generation context.",
+      "summary": "ShopTrack Live logo to be placed in the header of the workspace page. Provides brand identity with blue, black, and white color scheme.",
       "fileName": "Live Logo- September 13, 2026 at 13.38.14.png",
-      "classifiedAt": 1790053931401,
+      "classifiedAt": 1790054033653,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790053421418_file_yJE5PWK2GT.png",
-      "placed": true,
-      "slotUrl": "/airo-assets/images/logo/horizontal"
+      "storedUploadFilename": "e8miftci25_1790053421418_file_yJE5PWK2GT.png"
     }
   ]
 }

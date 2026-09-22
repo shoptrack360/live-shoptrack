@@ -67,11 +67,11 @@ export default function Header() {
       <div className="flex h-14 items-center justify-between px-4 gap-3">
 
         {/* ── Brand ── */}
-        <Link to="/" className="shrink-0 flex items-center rounded-sm overflow-hidden">
+        <Link to="/" className="shrink-0 flex items-center">
           <img
             src="/airo-assets/images/logo/horizontal"
             alt="Live-ShopTrack"
-            className="block h-10 w-auto object-contain"
+            className="block h-10 w-10 object-cover rounded-sm"
           />
         </Link>
 
