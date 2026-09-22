@@ -4,11 +4,8 @@ import { ScrollRestoration } from 'react-router';
 
 import HomepageSameAsJsonLd from '@/components/HomepageSameAsJsonLd';
 import Website from '@/layouts/Website';
+import Header from '@/layouts/parts/Header';
 
-/**
- * Root layout — fullscreen portal mode.
- * Header and footer are intentionally omitted; the portal UI is self-contained.
- */
 interface RootLayoutProps {
   children: ReactElement;
 }
@@ -22,6 +19,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       </Helmet>
       <HomepageSameAsJsonLd />
       <ScrollRestoration />
+      <Header />
       {children}
     </Website>
   );
