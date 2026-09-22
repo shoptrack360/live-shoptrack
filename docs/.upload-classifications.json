@@ -328,6 +328,25 @@
       "storedUploadFilename": "e8miftci25_1790050100645_file_OBf12c5IQg.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/screenshot-latest2"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0099ff",
+        "#ff3333"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an operations workspace interface showing a dark-themed header with navigation buttons (Admin, Product Planning, Lock Session). Provides visual reference for UI styling and layout structure.",
+      "fileName": "screenshot-2026-09-22T04-18-15.jpg",
+      "classifiedAt": 1790050702626,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790050696199_file_5MDfZIEVCB.jpg"
     }
   ]
 }

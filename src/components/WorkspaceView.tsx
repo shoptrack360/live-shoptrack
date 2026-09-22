@@ -1,6 +1,8 @@
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
+import { BookOpen } from 'lucide-react';
+import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 
 const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
@@ -74,6 +76,29 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
         {/* Right-side controls */}
         <div className="flex items-center gap-2 flex-wrap">
+
+          {/* Visitor Guide — amber */}
+          {isLoggedIn && (
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
+              className="flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+              style={{
+                border: '1px solid hsl(var(--portal-status-amber) / 0.45)',
+                color: 'hsl(var(--portal-status-amber))',
+                background: 'hsl(var(--portal-status-amber) / 0.08)',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.18)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.08)';
+              }}
+            >
+              <BookOpen size={11} strokeWidth={2} />
+              Visitor Guide
+            </button>
+          )}
           {/* Admin */}
           {isLoggedIn && (
             <button
