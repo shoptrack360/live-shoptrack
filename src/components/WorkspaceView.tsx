@@ -7,7 +7,7 @@ import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
 
-const ADMIN_ROLES    = ['admin'];
+const ADMIN_ROLES = ['admin'];
 const PLANNING_ROLES = ['planner', 'p_planning', 'admin'];
 
 interface WorkspaceViewProps {
@@ -21,7 +21,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
   const isLoggedIn = !!sessionStorage.getItem(SESSION_KEY);
   const role = sessionStorage.getItem(SESSION_ROLE_KEY) ?? '';
-  const canAdmin    = ADMIN_ROLES.includes(role);
+  const canAdmin = ADMIN_ROLES.includes(role);
   const canPlanning = PLANNING_ROLES.includes(role);
 
   function showDenied(module: string, required: string) {
@@ -48,7 +48,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
   const btnBase: React.CSSProperties = {
     border: '1px solid hsl(var(--primary) / 0.4)',
     color: 'hsl(var(--primary))',
-    background: 'transparent',
+    background: 'transparent'
   };
 
   function handleMouseEnter(e: React.MouseEvent<HTMLButtonElement>) {
@@ -63,16 +63,16 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
       className="relative z-10 w-full max-w-5xl mx-auto px-4 py-10 flex flex-col gap-8"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: 'easeOut' as const }}
-    >
+      transition={{ duration: 0.35, ease: 'easeOut' as const }}>
+      
       {/* Top bar — label left, controls right */}
       <div className="flex flex-wrap items-center justify-between gap-3">
 
         {/* Left: workspace label */}
         <p
-          className="text-[13px] tracking-[0.25em] uppercase font-mono"
-          style={{ color: 'hsl(var(--muted-foreground))' }}
-        >
+          className="text-sm tracking-[0.25em] uppercase font-mono"
+          style={{ color: 'hsl(var(--muted-foreground))' }}>
+          
           Operations Workspace
         </p>
 
@@ -80,54 +80,54 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
         <div className="flex items-center gap-2 flex-wrap">
 
           {/* Visitor Guide — amber */}
-          {isLoggedIn && (
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
-              className="flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-              style={{
-                border: '1px solid hsl(var(--portal-status-amber) / 0.45)',
-                color: 'hsl(var(--portal-status-amber))',
-                background: 'hsl(var(--portal-status-amber) / 0.08)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.18)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.08)';
-              }}
-            >
+          {isLoggedIn &&
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
+            className="flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+            style={{
+              border: '1px solid hsl(var(--portal-status-amber) / 0.45)',
+              color: 'hsl(var(--portal-status-amber))',
+              background: 'hsl(var(--portal-status-amber) / 0.08)'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.18)';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.08)';
+            }}>
+            
               <BookOpen size={11} strokeWidth={2} />
               Visitor Guide
             </button>
-          )}
+          }
           {/* Admin */}
-          {isLoggedIn && (
-            <button
-              type="button"
-              onClick={handleAdmin}
-              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-              style={btnBase}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-            >
+          {isLoggedIn &&
+          <button
+            type="button"
+            onClick={handleAdmin}
+            className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+            style={btnBase}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}>
+            
               ⚙ Admin
             </button>
-          )}
+          }
 
           {/* Product Planning */}
-          {isLoggedIn && (
-            <button
-              type="button"
-              onClick={handlePlanning}
-              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-              style={btnBase}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-            >
+          {isLoggedIn &&
+          <button
+            type="button"
+            onClick={handlePlanning}
+            className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+            style={btnBase}
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}>
+            
               ⚙ Product Planning
             </button>
-          )}
+          }
 
           {/* Lock Session */}
           <button
@@ -137,11 +137,11 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
             style={{
               border: '1px solid hsl(var(--destructive) / 0.5)',
               color: 'hsl(var(--destructive))',
-              background: 'transparent',
+              background: 'transparent'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-          >
+            onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)';}}
+            onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';}}>
+            
             ⎋ Lock Session
           </button>
         </div>
@@ -149,27 +149,27 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
       {/* Access Denied toast */}
       <AnimatePresence>
-        {deniedMsg && (
-          <motion.div
-            key="denied-toast"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: 'easeOut' as const }}
-            className="w-full rounded-sm px-4 py-2.5 text-[11px] font-mono tracking-wide text-center"
-            style={{
-              border: '1px solid hsl(var(--destructive) / 0.5)',
-              background: 'hsl(var(--destructive) / 0.08)',
-              color: 'hsl(var(--destructive))',
-            }}
-          >
+        {deniedMsg &&
+        <motion.div
+          key="denied-toast"
+          initial={{ opacity: 0, y: -8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2, ease: 'easeOut' as const }}
+          className="w-full rounded-sm px-4 py-2.5 text-[11px] font-mono tracking-wide text-center"
+          style={{
+            border: '1px solid hsl(var(--destructive) / 0.5)',
+            background: 'hsl(var(--destructive) / 0.08)',
+            color: 'hsl(var(--destructive))'
+          }}>
+          
             ⛔ {deniedMsg}
           </motion.div>
-        )}
+        }
       </AnimatePresence>
 
       {/* Page-supplied content (metrics, grid, footer) */}
       {children}
-    </motion.div>
-  );
+    </motion.div>);
+
 }
