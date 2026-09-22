@@ -1,10 +1,10 @@
 {
   "topbar": {
     "backLabel": "← Portal",
-    "moduleLabel": "Module 1 — Task Time Sheet"
+    "moduleLabel": "Module 1 — Task Timesheet"
   },
   "heading": {
-    "title": "Task Time Sheet Tracker",
+    "title": "Task Timesheet Tracker",
     "subtitle": "Clock in to start tracking. Clock out to record total hours."
   },
   "form": {
@@ -86,5 +86,5 @@
       "Status"
     ]
   },
-  "footer": "All entries are audit-logged · Module 1 — Task Time Sheet · ShopTrack Live"
+  "footer": "All entries are audit-logged · Module 1 — Task Timesheet · ShopTrack Live"
 }

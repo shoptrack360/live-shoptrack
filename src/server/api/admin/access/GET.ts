@@ -7,7 +7,7 @@ import { asc } from 'drizzle-orm';
 
 // All defined tracker modules
 export const MODULES = [
-  { key: 'timesheet',    label: 'Task Time Sheet' },
+  { key: 'timesheet',    label: 'Task Timesheet' },
   { key: 'qa',           label: 'QA Approval Tracker' },
   { key: 'wiseverse',    label: 'WO Tracker' },
   { key: 'ncr',          label: 'NCR Tracker' },

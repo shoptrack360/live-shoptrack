@@ -417,7 +417,7 @@ export default function TimesheetPage() {
   return (
     <>
       <Helmet>
-        <title>Task Time Sheet — Live-ShopTrack</title>
+        <title>Task Timesheet — Live-ShopTrack</title>
         <meta name="description" content="Module 1: Tech clock-in and clock-out time tracking for shop floor tasks." />
         <meta name="robots" content="noindex, nofollow" />
         <link rel="canonical" href="https://live-shoptrack.com/timesheet" />

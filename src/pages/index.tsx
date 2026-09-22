@@ -615,7 +615,7 @@ export default function HomePage() {
                             {techLog.length === 0 ? (
                               <tr>
                                 <td colSpan={12} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-                                  No timesheet records yet. Clock in on the Task Time Sheet to populate this log.
+                                  No timesheet records yet. Clock in on the Task Timesheet to populate this log.
                                 </td>
                               </tr>
                             ) : (
