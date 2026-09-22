@@ -419,11 +419,11 @@ export default function HomePage() {
                     onClick={() => navigate('/timesheet')}
                     className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
                     style={{
-                      background: 'hsl(var(--primary) / 0.75)',
-                      color: 'hsl(var(--portal-btn-text))',
+                      background: 'transparent',
+                      color: 'hsl(var(--primary))',
                       border: '1px solid hsl(var(--primary))'
                     }}
-                    whileHover={{ filter: 'brightness(1.12)' }}
+                    whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
                     whileTap={{ scale: 0.98 }}>
                     
                       <span className="text-lg leading-none">⚡</span>
