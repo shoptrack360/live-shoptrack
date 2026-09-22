@@ -347,6 +347,26 @@
       "classifiedAt": 1790050702626,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790050696199_file_5MDfZIEVCB.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "logo",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#1E88E5",
+        "#FFFFFF",
+        "#000000"
+      ],
+      "extractedPages": null,
+      "summary": "A logo for ShopTrack Live MRS Platform featuring a blue geometric mark and white/blue typography on a black background. No placement or generation directive provided.",
+      "fileName": "Live Logo  September 13, 2026 at 13.38.14 (1).png",
+      "classifiedAt": 1790053318430,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790053312193_file_kHGnynj_bc.png"
     }
   ]
 }
