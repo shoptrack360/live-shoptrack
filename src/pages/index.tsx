@@ -417,34 +417,32 @@ export default function HomePage() {
                     <motion.button
                       type="button"
                       onClick={() => navigate('/timesheet')}
-                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-3"
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
                       style={{
                         background: 'hsl(var(--primary) / 0.75)',
                         color: 'hsl(var(--portal-btn-text))',
                         border: '1px solid hsl(var(--primary))',
-                        minHeight: '3.5rem',
                       }}
                       whileHover={{ filter: 'brightness(1.12)' }}
                       whileTap={{ scale: 0.98 }}
                     >
-                      <span className="text-3xl leading-none">⚡</span>
-                      <span className="text-sm">TASK TIMESHEET TRACKER</span>
+                      <span className="text-lg leading-none">⚡</span>
+                      <span className="text-xs">TASK TIMESHEET TRACKER</span>
                     </motion.button>
 
                     <motion.button
                       type="button"
-                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-3"
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
                       style={{
                         background: 'transparent',
                         border: '1px solid hsl(var(--primary))',
                         color: 'hsl(var(--primary))',
-                        minHeight: '3.5rem',
                       }}
                       whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
                       whileTap={{ scale: 0.98 }}
                     >
-                      <span className="text-3xl leading-none">🛡️</span>
-                      <span className="text-sm">QA APPROVAL TRACKER</span>
+                      <span className="text-lg leading-none">🛡️</span>
+                      <span className="text-xs">QA APPROVAL TRACKER</span>
                     </motion.button>
                   </motion.div>
 
