@@ -103,6 +103,22 @@
       "classifiedAt": 1790045915478,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790045903849_file_VK9lbqxHoE.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of ShopTrack Intranet interface showing navigation filters, task tracking options, and external links to various trackers and reports. Provides a reference for the structure and functionality of an internal business application.",
+      "fileName": "screenshot-2026-09-22T02-59-27.jpg",
+      "classifiedAt": 1790045974633,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790045968009_file_psGxuhm8aF.jpg"
     }
   ]
 }
