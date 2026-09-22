@@ -215,11 +215,15 @@ interface HistoryRow {
   changedAt: string;
 }
 
+// ── Work Order row type (for admin Records tab) ────────────────────────────────
+interface WorkOrderRow { id: number; orderNumber: string; customerName: string | null; description: string | null; active: boolean; }
+
 // ── Tab: Records (Planning History + current registry snapshot) ────────────────
 function RecordsTab() {
   const [history, setHistory] = useState<HistoryRow[]>([]);
   const [aircraft, setAircraft] = useState<AircraftRow[]>([]);
   const [tasks, setTasks] = useState<TaskRow[]>([]);
+  const [workOrders, setWorkOrders] = useState<WorkOrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [showRegistry, setShowRegistry] = useState(false);
 
@@ -229,10 +233,12 @@ function RecordsTab() {
       fetch('/api/admin/planning-history').then(r => r.json()),
       fetch('/api/admin/aircraft').then(r => r.json()),
       fetch('/api/admin/tasks').then(r => r.json()),
-    ]).then(([h, a, t]) => {
+      fetch('/api/admin/work-orders').then(r => r.json()),
+    ]).then(([h, a, t, w]) => {
       setHistory(h);
       setAircraft(a);
       setTasks(t);
+      setWorkOrders(w);
     }).finally(() => setLoading(false));
   }, []);
 
@@ -258,7 +264,7 @@ function RecordsTab() {
             Planning Change History
           </p>
           <p className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {loading ? 'Loading…' : `${history.length} event${history.length !== 1 ? 's' : ''} · ${aircraft.length} aircraft · ${tasks.length} tasks in registry`}
+            {loading ? 'Loading…' : `${history.length} event${history.length !== 1 ? 's' : ''} · ${aircraft.length} aircraft · ${tasks.length} tasks · ${workOrders.length} work orders in registry`}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -379,6 +385,35 @@ function RecordsTab() {
                     <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                       <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.taskNumber}</td>
                       <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.revLevel}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
+                      <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
+              🗂 Work Order Registry — current state
+            </p>
+            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
+              <table className="text-xs w-full border-collapse" style={{ minWidth: '520px' }}>
+                <thead>
+                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                    {['Order #', 'Customer', 'Description', 'Status'].map(h => (
+                      <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {workOrders.length === 0 ? (
+                    <tr><td colSpan={4} className="px-4 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No work orders registered</td></tr>
+                  ) : workOrders.map((r, i) => (
+                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                      <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.orderNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.customerName ?? '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
                       <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
                     </tr>

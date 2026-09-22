@@ -1,0 +1,20 @@
+{
+  "files": [
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin control panel showing a records interface with change logs, aircraft registry, and task registry sections. User is sharing this as a reference or feedback point, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-09-22T01-21-20.jpg",
+      "classifiedAt": 1790040100019,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790040080731_file_54XsWv1Z3h.jpg"
+    }
+  ]
+}
