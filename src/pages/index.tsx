@@ -1,7 +1,13 @@
+import React from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
+import {
+  Zap, AlertTriangle, ShieldCheck, BookmarkCheck,
+  ClipboardCheck, SearchCheck, ScanSearch, FileWarning,
+  Wrench, GraduationCap,
+} from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportingPanel from '@/components/ReportingPanel';
@@ -414,18 +420,18 @@ export default function HomePage() {
                       Tracker Modules
                     </p>
 
-                    {[
-                      { icon: '⚡', label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
-                      { icon: '⚠️', label: 'NCR PROCESS TRACKER' },
-                      { icon: '🛡️', label: 'QA TASK APPROVAL TRACKER' },
-                      { icon: '📌', label: 'QA NCR APPROVAL TRACKER' },
-                      { icon: '📋', label: 'WO APPROVAL TRACKER' },
-                      { icon: '🔍', label: 'QA WO APPROVAL TRACKER' },
-                      { icon: '🔎', label: 'REC INSP PO/KITS TRACKER' },
-                      { icon: '🧾', label: 'REC INSP NCR TRACKER' },
-                      { icon: '🔧', label: 'TOOLING CERTIFICATION TRACKER' },
-                      { icon: '🎓', label: 'EMPLOYEE TRAINING TRACKER' },
-                    ].map(({ icon, label, onClick }) => (
+                    {([
+                      { Icon: Zap,             label: 'TASK TIMESHEET TRACKER',      onClick: () => navigate('/timesheet') },
+                      { Icon: AlertTriangle,   label: 'NCR PROCESS TRACKER' },
+                      { Icon: ShieldCheck,     label: 'QA TASK APPROVAL TRACKER' },
+                      { Icon: BookmarkCheck,   label: 'QA NCR APPROVAL TRACKER' },
+                      { Icon: ClipboardCheck,  label: 'WO APPROVAL TRACKER' },
+                      { Icon: SearchCheck,     label: 'QA WO APPROVAL TRACKER' },
+                      { Icon: ScanSearch,      label: 'REC INSP PO/KITS TRACKER' },
+                      { Icon: FileWarning,     label: 'REC INSP NCR TRACKER' },
+                      { Icon: Wrench,          label: 'TOOLING CERTIFICATION TRACKER' },
+                      { Icon: GraduationCap,   label: 'EMPLOYEE TRAINING TRACKER' },
+                    ] as { Icon: React.ElementType; label: string; onClick?: () => void }[]).map(({ Icon, label, onClick }) => (
                       <motion.button
                         key={label}
                         type="button"
@@ -444,7 +450,7 @@ export default function HomePage() {
                         whileTap={{ scale: 0.98 }}
                         transition={{ duration: 0.15 }}
                       >
-                        <span className="text-lg leading-none">{icon}</span>
+                        <Icon size={15} strokeWidth={2} className="shrink-0" />
                         <span className="text-xs">{label}</span>
                       </motion.button>
                     ))}
