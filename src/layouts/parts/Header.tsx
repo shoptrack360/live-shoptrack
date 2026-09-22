@@ -67,13 +67,19 @@ export default function Header() {
       <div className="flex h-14 items-center justify-between px-4 gap-3">
 
         {/* ── Brand ── */}
-        <Link to="/" className="shrink-0 flex items-center">
-          <img
-            src="/airo-assets/images/logo/horizontal"
-            alt="Live-ShopTrack"
-            className="block h-9 w-9 object-contain rounded-sm"
-            style={{ filter: 'brightness(0) invert(1)' }}
-          />
+        <Link to="/" className="shrink-0 flex items-center gap-2">
+          <div
+            className="flex items-center justify-center h-7 w-7 rounded-sm shrink-0"
+            style={{ background: 'hsl(var(--primary))', boxShadow: '0 0 8px hsl(var(--primary) / 0.5)' }}
+          >
+            <span className="text-[10px] font-black font-mono text-white tracking-tight leading-none">LST</span>
+          </div>
+          <span
+            className="text-sm font-bold font-mono tracking-[0.08em] uppercase hidden sm:block"
+            style={{ color: 'hsl(var(--foreground))' }}
+          >
+            Live-ShopTrack
+          </span>
         </Link>
 
         {/* ── Right side ── */}
