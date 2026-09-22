@@ -37,6 +37,12 @@ import timesheet_clock_in_post_28 from "./api/timesheet/clock-in/POST";
 import timesheet_clock_out_post_29 from "./api/timesheet/clock-out/POST";
 import timesheet_pivot_get_30 from "./api/timesheet/pivot/GET";
 import timesheet_tech_log_get_31 from "./api/timesheet/tech-log/GET";
+import reports_qa_task_approvals_get_32 from "./api/reports/qa-task-approvals/GET";
+import reports_qa_ncr_get_33 from "./api/reports/qa-ncr/GET";
+import reports_ncr_log_get_34 from "./api/reports/ncr-log/GET";
+import reports_inventory_get_35 from "./api/reports/inventory/GET";
+import reports_rec_ncr_get_36 from "./api/reports/rec-ncr/GET";
+import reports_receiving_inspection_get_37 from "./api/reports/receiving-inspection/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -149,6 +155,12 @@ app.post("/api/timesheet/clock-in", timesheet_clock_in_post_28);
 app.post("/api/timesheet/clock-out", timesheet_clock_out_post_29);
 app.get("/api/timesheet/pivot", timesheet_pivot_get_30);
 app.get("/api/timesheet/tech-log", timesheet_tech_log_get_31);
+app.get("/api/reports/qa-task-approvals", reports_qa_task_approvals_get_32);
+app.get("/api/reports/qa-ncr", reports_qa_ncr_get_33);
+app.get("/api/reports/ncr-log", reports_ncr_log_get_34);
+app.get("/api/reports/inventory", reports_inventory_get_35);
+app.get("/api/reports/rec-ncr", reports_rec_ncr_get_36);
+app.get("/api/reports/receiving-inspection", reports_receiving_inspection_get_37);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)

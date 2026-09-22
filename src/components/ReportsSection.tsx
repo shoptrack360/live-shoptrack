@@ -36,6 +36,75 @@ interface TechLogRow {
   status: string;
 }
 
+interface QaTaskApprovalRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  aircraftNumber: string;
+  taskNumber: string;
+  ncrNumber: string | null;
+  status: string;
+  dateTime: string;
+}
+
+interface QaNcrRow {
+  id: number;
+  aircraftNumber: string;
+  ncrNumber: string;
+  taskNumber: string;
+  disposition: string;
+  mrbEngineer: string | null;
+  techStamp: string | null;
+  approvalDate: string | null;
+  qaApprovalStamp: string | null;
+}
+
+interface NcrLogRow {
+  id: number;
+  aircraftNumber: string;
+  taskNumber: string;
+  rev: string;
+  team: string | null;
+  kitNumber: string | null;
+  actualHours: string | null;
+  status: string;
+  qaApproved: string | null;
+}
+
+interface InventoryRow {
+  id: number;
+  aircraftNumber: string;
+  itemName: string;
+  poNumber: string | null;
+  itemDescription: string | null;
+  status: string;
+  stock: number;
+  kitState: string | null;
+}
+
+interface RecNcrRow {
+  id: number;
+  recNcrNumber: string;
+  poNumber: string;
+  kitNumber: string | null;
+  discrepancy: string | null;
+  qaClosingSign: string | null;
+  dateClosed: string | null;
+}
+
+interface RecInspectionRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  poNumber: string;
+  kitNumber: string | null;
+  recNcrNumber: string | null;
+  status: string;
+  dateTime: string;
+}
+
 interface FilterState {
   sn: string[];
   task: string[];
@@ -70,11 +139,48 @@ type ReportId = string;
 
 function statusColor(v: string): string {
   const u = v.toUpperCase();
-  if (u === 'COMPLETE' || u === 'PASS' || u === 'CLOSED') return 'hsl(var(--portal-status-green))';
+  if (u === 'COMPLETE' || u === 'PASS' || u === 'CLOSED' || u.startsWith('APPROVED') || u === 'COMPLETED') return 'hsl(var(--portal-status-green))';
   if (u === 'IN PROGRESS') return 'hsl(var(--primary))';
-  if (u === 'FAIL' || u === 'SCRAP' || u === 'CRITICAL') return 'hsl(var(--portal-status-red))';
-  if (u === 'REVIEW' || u === 'OPEN' || u === 'MAJOR') return 'hsl(var(--portal-status-amber))';
+  if (u === 'FAIL' || u === 'SCRAP' || u === 'CRITICAL' || u.startsWith('REJECTED')) return 'hsl(var(--portal-status-red))';
+  if (u === 'REVIEW' || u === 'OPEN' || u === 'MAJOR' || u === 'IN PROGRESS') return 'hsl(var(--portal-status-amber))';
   return 'hsl(var(--foreground))';
+}
+
+function inventoryStatusColor(v: string): string {
+  const u = v.toLowerCase();
+  if (u === 'in stock') return 'hsl(var(--portal-status-green))';
+  if (u.includes('unavailable') || u.includes('quarantine')) return 'hsl(var(--portal-status-red))';
+  if (u.includes('re-purchase') || u.includes('repurchase')) return 'hsl(220 80% 65%)';
+  return 'hsl(var(--foreground))';
+}
+
+function kitStateColor(v: string | null): string {
+  if (!v) return 'hsl(var(--muted-foreground) / 0.4)';
+  const u = v.toLowerCase();
+  if (u.includes('stock room')) return 'hsl(var(--portal-status-green))';
+  if (u.includes('quarantine')) return 'hsl(var(--portal-status-red))';
+  if (u.includes('shop')) return 'hsl(var(--primary))';
+  return 'hsl(var(--foreground))';
+}
+
+function fmtDt(v: string | null): string {
+  if (!v) return '—';
+  return new Date(v).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+function fmtDate(v: string | null): string {
+  if (!v) return '—';
+  return new Date(v).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' });
+}
+
+// ─── Shared row helpers ───────────────────────────────────────────────────────
+
+function RowNum({ n }: { n: number }) {
+  return (
+    <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+      {n + 1}
+    </td>
+  );
 }
 
 // ─── Chip input ───────────────────────────────────────────────────────────────
@@ -274,8 +380,7 @@ function TaskTimesheetReport({ filters }: { filters: FilterState }) {
         return (
           <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
             <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
-            <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
-            <TCell>{row.name}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>            <TCell>{row.name}</TCell>
             <TCell>{row.stampNumber}</TCell>
             <TCell>{row.aircraftNumber}</TCell>
             <TCell>{row.taskNumber}</TCell>
@@ -375,6 +480,233 @@ function ActualHoursReport({ filters }: { filters: FilterState }) {
   );
 }
 
+function QaTaskApprovalsReport({ filters }: { filters: FilterState }) {
+  const [rows, setRows] = useState<QaTaskApprovalRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (filters.sn.length)   params.set('sn',   filters.sn.join(','));
+    if (filters.task.length) params.set('task', filters.task.join(','));
+    fetch(`/api/reports/qa-task-approvals?${params}`)
+      .then((r) => r.ok ? r.json() : [])
+      .then(setRows).catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, [filters.sn, filters.task]);
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <ReportTable
+      columns={['Log ID', 'Name', 'Stamp #', 'Aircraft #', 'Task #', 'NCR #', 'Status', 'Date/Time']}
+      empty={rows.length === 0}
+    >
+      {rows.map((row, ri) => (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+          <RowNum n={ri} />
+          <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
+          <TCell>{row.name}</TCell>
+          <TCell>{row.stampNumber}</TCell>
+          <TCell>{row.aircraftNumber}</TCell>
+          <TCell>{row.taskNumber}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.5)">{row.ncrNumber ?? '—'}</TCell>
+          <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
+          <TCell>{fmtDt(row.dateTime)}</TCell>
+        </tr>
+      ))}
+    </ReportTable>
+  );
+}
+
+function QaNcrReport({ filters }: { filters: FilterState }) {
+  const [rows, setRows] = useState<QaNcrRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (filters.sn.length) params.set('sn', filters.sn.join(','));
+    fetch(`/api/reports/qa-ncr?${params}`)
+      .then((r) => r.ok ? r.json() : [])
+      .then(setRows).catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, [filters.sn]);
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <ReportTable
+      columns={['Aircraft S/N #', 'NCR Number', 'Task Number', 'Disposition', 'MRB Engineer', 'Tech Stamp', 'Approval Date', 'QA Approval Stamp']}
+      empty={rows.length === 0}
+    >
+      {rows.map((row, ri) => (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+          <RowNum n={ri} />
+          <TCell>{row.aircraftNumber}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.ncrNumber}</TCell>
+          <TCell>{row.taskNumber}</TCell>
+          <TCell color={statusColor(row.disposition)} bold>{row.disposition}</TCell>
+          <TCell>{row.mrbEngineer ?? '—'}</TCell>
+          <TCell>{row.techStamp ?? '—'}</TCell>
+          <TCell>{row.approvalDate ? fmtDate(row.approvalDate) : '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.qaApprovalStamp ?? '—'}</TCell>
+        </tr>
+      ))}
+    </ReportTable>
+  );
+}
+
+function NcrLogReport({ filters }: { filters: FilterState }) {
+  const [rows, setRows] = useState<NcrLogRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (filters.sn.length) params.set('sn', filters.sn.join(','));
+    fetch(`/api/reports/ncr-log?${params}`)
+      .then((r) => r.ok ? r.json() : [])
+      .then(setRows).catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, [filters.sn]);
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <ReportTable
+      columns={['Aircraft S/N #', 'Task', 'Rev', 'Team', 'Kit #', 'Actual Hours', 'Status', 'QA Approved']}
+      empty={rows.length === 0}
+    >
+      {rows.map((row, ri) => (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+          <RowNum n={ri} />
+          <TCell>{row.aircraftNumber}</TCell>
+          <TCell>{row.taskNumber}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.rev}</TCell>
+          <TCell>{row.team ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.kitNumber ?? '—'}</TCell>
+          <TCell>{row.actualHours ? `${row.actualHours}h` : '—'}</TCell>
+          <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
+          <TCell color={row.qaApproved ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.4)'}>{row.qaApproved ?? '—'}</TCell>
+        </tr>
+      ))}
+    </ReportTable>
+  );
+}
+
+function InventoryReport({ filters }: { filters: FilterState }) {
+  const [rows, setRows] = useState<InventoryRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (filters.sn.length) params.set('sn', filters.sn.join(','));
+    fetch(`/api/reports/inventory?${params}`)
+      .then((r) => r.ok ? r.json() : [])
+      .then(setRows).catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, [filters.sn]);
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <ReportTable
+      columns={['Aircraft S/N #', 'Item Name', 'PO Number', 'Item Description', 'Status', 'Stock', 'Kit State']}
+      empty={rows.length === 0}
+    >
+      {rows.map((row, ri) => (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+          <RowNum n={ri} />
+          <TCell>{row.aircraftNumber}</TCell>
+          <TCell bold>{row.itemName}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.poNumber ?? '—'}</TCell>
+          <TCell>{row.itemDescription ?? '—'}</TCell>
+          <TCell color={inventoryStatusColor(row.status)} bold>{row.status}</TCell>
+          <TCell>{row.stock}</TCell>
+          <TCell color={kitStateColor(row.kitState)}>{row.kitState ?? '—'}</TCell>
+        </tr>
+      ))}
+    </ReportTable>
+  );
+}
+
+function RecNcrReport({ filters }: { filters: FilterState }) {
+  const [rows, setRows] = useState<RecNcrRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (filters.po.length) params.set('po', filters.po.join(','));
+    fetch(`/api/reports/rec-ncr?${params}`)
+      .then((r) => r.ok ? r.json() : [])
+      .then(setRows).catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, [filters.po]);
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <ReportTable
+      columns={['Rec NCR #', 'P.O #', 'Kit #', 'Discrepancy', 'QA Closing Sign', 'Date Closed']}
+      empty={rows.length === 0}
+    >
+      {rows.map((row, ri) => (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+          <RowNum n={ri} />
+          <TCell color="hsl(var(--muted-foreground))">{row.recNcrNumber}</TCell>
+          <TCell>{row.poNumber}</TCell>
+          <TCell>{row.kitNumber ?? '—'}</TCell>
+          <TCell>{row.discrepancy ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.qaClosingSign ?? '—'}</TCell>
+          <TCell>{row.dateClosed ? fmtDate(row.dateClosed) : '—'}</TCell>
+        </tr>
+      ))}
+    </ReportTable>
+  );
+}
+
+function RecInspectionReport({ filters }: { filters: FilterState }) {
+  const [rows, setRows] = useState<RecInspectionRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (filters.sn.length) params.set('sn', filters.sn.join(','));
+    if (filters.po.length) params.set('po', filters.po.join(','));
+    fetch(`/api/reports/receiving-inspection?${params}`)
+      .then((r) => r.ok ? r.json() : [])
+      .then(setRows).catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, [filters.sn, filters.po]);
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <ReportTable
+      columns={['Log ID', 'Name', 'Stamp #', 'P.O #', 'Kit #', 'Rec NCR #', 'Status', 'Date/Time']}
+      empty={rows.length === 0}
+    >
+      {rows.map((row, ri) => (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+          <RowNum n={ri} />
+          <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
+          <TCell>{row.name}</TCell>
+          <TCell>{row.stampNumber}</TCell>
+          <TCell>{row.poNumber}</TCell>
+          <TCell>{row.kitNumber ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.recNcrNumber ?? '—'}</TCell>
+          <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
+          <TCell>{fmtDt(row.dateTime)}</TCell>
+        </tr>
+      ))}
+    </ReportTable>
+  );
+}
+
 function PlaceholderReport({ label }: { label: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-16 gap-3">
@@ -427,9 +759,16 @@ export default function ReportsSection() {
 
   function renderReport() {
     switch (activeReport) {
-      case 'task-timesheet': return <TaskTimesheetReport filters={filters} />;
-      case 'actual-hours':   return <ActualHoursReport filters={filters} />;
-      default:               return <PlaceholderReport label={activeReportDef.label} />;
+      case 'task-timesheet':  return <TaskTimesheetReport filters={filters} />;
+      case 'qa-task':         return <QaTaskApprovalsReport filters={filters} />;
+      case 'qa-ncr':          return <QaNcrReport filters={filters} />;
+      case 'ncr-log':         return <NcrLogReport filters={filters} />;
+      case 'inventory':       return <InventoryReport filters={filters} />;
+      case 'rec-ncr':         return <RecNcrReport filters={filters} />;
+      case 'actual-hours':    return <ActualHoursReport filters={filters} />;
+      case 'qa-approvals':    return <QaTaskApprovalsReport filters={filters} />;
+      case 'rec-inspection':  return <RecInspectionReport filters={filters} />;
+      default:                return <PlaceholderReport label={activeReportDef.label} />;
     }
   }
 
