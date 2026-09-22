@@ -6,8 +6,8 @@ import { desc, inArray } from 'drizzle-orm';
 export default async function handler(req: Request, res: Response) {
   try {
     const { sn, po } = req.query as Record<string, string | undefined>;
-    const snList = sn ? sn.split(',').map((v) => v.trim()).filter(Boolean) : [];
-    const poList = po ? po.split(',').map((v) => v.trim()).filter(Boolean) : [];
+    const snList: string[] = sn ? sn.split(',').map((v) => v.trim()).filter((v): v is string => v.length > 0) : [];
+    const poList: string[] = po ? po.split(',').map((v) => v.trim()).filter((v): v is string => v.length > 0) : [];
 
     let query = db
       .select()
