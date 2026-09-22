@@ -9,7 +9,7 @@ import { asc } from 'drizzle-orm';
 export const MODULES = [
   { key: 'timesheet',  label: 'Task Time Sheet' },
   { key: 'qa',         label: 'QA Approval Tracker' },
-  { key: 'wiseverse',  label: 'Wiseverse' },
+  { key: 'wiseverse',  label: 'WO Tracker' },
   { key: 'ncr',        label: 'NCR Tracker' },
   { key: 'actual_hours', label: 'Actual Hours' },
 ];
