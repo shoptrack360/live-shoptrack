@@ -72,6 +72,7 @@ export default function Header() {
             src="/airo-assets/images/logo/horizontal"
             alt="Live-ShopTrack"
             className="block h-9 w-9 object-contain rounded-sm"
+            style={{ filter: 'brightness(0) invert(1)' }}
           />
         </Link>
 
