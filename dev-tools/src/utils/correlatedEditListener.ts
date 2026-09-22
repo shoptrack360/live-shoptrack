@@ -12,6 +12,11 @@ interface CorrelatedEditListenerOptions {
    *  listener (e.g. a save that may fall through to an untracked path).
    *  Omit to mint a new one, as every existing caller does. */
   commitId?: string;
+  /** When a message of this type arrives with matching commitId, the listener
+   *  switches to uncorrelated mode (matches success/failure without commitId)
+   *  and extends the timeout to `delegatedTimeoutMs`. */
+  delegatedType?: string;
+  delegatedTimeoutMs?: number;
 }
 
 export function addCorrelatedEditListener({
@@ -22,15 +27,42 @@ export function addCorrelatedEditListener({
   handler,
   onTimeout,
   commitId: providedCommitId,
+  delegatedType,
+  delegatedTimeoutMs,
 }: CorrelatedEditListenerOptions): string {
-  const commitId = providedCommitId ?? generateUniqueId();
+  const commitId: string = providedCommitId ?? generateUniqueId();
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let delegated: boolean = false;
 
-  const handleResult = (event: MessageEvent) => {
-    const eventType = event.data?.type;
-    const eventCommit = event.data?.commitId;
+  const resetTimeout = (ms: number): void => {
+    if (timeoutId !== null) clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      window.removeEventListener("message", handleResult);
+      console.warn(timeoutWarning, { commitId, delegated });
+      onTimeout?.({ commitId });
+    }, ms);
+  };
 
-    if (event.source !== window.parent || eventCommit !== commitId) return;
+  const handleResult = (event: MessageEvent): void => {
+    if (event.source !== window.parent) return;
+    const eventType: unknown = event.data?.type;
+    const eventCommit: unknown = event.data?.commitId;
+
+    if (
+      !delegated &&
+      delegatedType &&
+      eventType === delegatedType &&
+      eventCommit === commitId
+    ) {
+      delegated = true;
+      resetTimeout(delegatedTimeoutMs ?? timeoutMs);
+      return;
+    }
+
+    if (!delegated && eventCommit !== commitId) return;
+    // After delegation, match only messages without commitId —
+    // messages with a commitId belong to another correlated listener
+    if (delegated && eventCommit != null) return;
     if (eventType !== successType && eventType !== failureType) return;
 
     if (timeoutId !== null) clearTimeout(timeoutId);
@@ -39,11 +71,7 @@ export function addCorrelatedEditListener({
   };
 
   window.addEventListener("message", handleResult);
-  timeoutId = setTimeout(() => {
-    window.removeEventListener("message", handleResult);
-    console.warn(timeoutWarning, { commitId });
-    onTimeout?.({ commitId });
-  }, timeoutMs);
+  resetTimeout(timeoutMs);
 
   return commitId;
 }

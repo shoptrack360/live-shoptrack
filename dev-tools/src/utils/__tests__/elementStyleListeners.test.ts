@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { addStyleEditListener, StyleMessageEventType, STYLE_REPLY_TIMEOUT_MS } from '../elementStyleListeners';
+import { addStyleEditListener, StyleMessageEventType, STYLE_REPLY_TIMEOUT_MS, STYLE_DELEGATION_TIMEOUT_MS } from '../elementStyleListeners';
 
 function dispatch(data: Record<string, unknown>, source: unknown = window.parent): void {
   const event = new MessageEvent('message', { data, source: source as MessageEventSource });
@@ -140,5 +140,70 @@ describe('addStyleEditListener', () => {
 
     expect(warnSpy).toHaveBeenCalledOnce();
     expect(warnSpy.mock.calls[0][0]).toContain('timed out');
+  });
+
+  describe('delegation', () => {
+    it('calls handler when EDIT_DELEGATED then commitId-less SUCCEEDED arrives', () => {
+      const handler = vi.fn();
+      const commitId: string = addStyleEditListener(handler);
+
+      dispatch({ type: StyleMessageEventType.EDIT_DELEGATED, commitId });
+      dispatch({ type: StyleMessageEventType.EDIT_SUCCEEDED });
+
+      expect(handler).toHaveBeenCalledOnce();
+    });
+
+    it('calls handler when EDIT_DELEGATED then commitId-less FAILED arrives', () => {
+      const handler = vi.fn();
+      const commitId: string = addStyleEditListener(handler);
+
+      dispatch({ type: StyleMessageEventType.EDIT_DELEGATED, commitId });
+      dispatch({ type: StyleMessageEventType.EDIT_FAILED });
+
+      expect(handler).toHaveBeenCalledOnce();
+    });
+
+    it('extends timeout to STYLE_DELEGATION_TIMEOUT_MS after EDIT_DELEGATED', () => {
+      const handler = vi.fn();
+      const commitId: string = addStyleEditListener(handler);
+
+      dispatch({ type: StyleMessageEventType.EDIT_DELEGATED, commitId });
+
+      vi.advanceTimersByTime(STYLE_REPLY_TIMEOUT_MS);
+      dispatch({ type: StyleMessageEventType.EDIT_SUCCEEDED });
+      expect(handler).toHaveBeenCalledOnce();
+    });
+
+    it('times out after STYLE_DELEGATION_TIMEOUT_MS in delegated mode', () => {
+      const handler = vi.fn();
+      const warnSpy = vi.spyOn(console, 'warn');
+      const commitId: string = addStyleEditListener(handler);
+
+      dispatch({ type: StyleMessageEventType.EDIT_DELEGATED, commitId });
+      vi.advanceTimersByTime(STYLE_DELEGATION_TIMEOUT_MS);
+
+      expect(handler).not.toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalledOnce();
+    });
+
+    it('ignores commitId-bearing messages after delegation', () => {
+      const handler = vi.fn();
+      const commitId: string = addStyleEditListener(handler);
+
+      dispatch({ type: StyleMessageEventType.EDIT_DELEGATED, commitId });
+      dispatch({ type: StyleMessageEventType.EDIT_SUCCEEDED, commitId: 'other' });
+
+      expect(handler).not.toHaveBeenCalled();
+    });
+
+    it('ignores EDIT_DELEGATED with wrong commitId', () => {
+      const handler = vi.fn();
+      addStyleEditListener(handler);
+
+      dispatch({ type: StyleMessageEventType.EDIT_DELEGATED, commitId: 'wrong' });
+      dispatch({ type: StyleMessageEventType.EDIT_SUCCEEDED });
+
+      expect(handler).not.toHaveBeenCalled();
+    });
   });
 });
