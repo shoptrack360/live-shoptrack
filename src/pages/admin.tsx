@@ -3,8 +3,6 @@ import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
-interface AircraftRow { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; }
-interface TaskRow     { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; }
 interface ModuleAccess { key: string; label: string; approved: boolean; }
 interface UserAccess  { id: number; username: string; stampNumber: string; role: string; active: boolean; modules: ModuleAccess[]; }
 interface UserRow     { id: number; username: string; badgeNumber: string; stampNumber: string | null; hasPasscode: boolean; role: string; active: boolean; }
@@ -215,32 +213,17 @@ interface HistoryRow {
   changedAt: string;
 }
 
-// ── Work Order row type (for admin Records tab) ────────────────────────────────
-interface WorkOrderRow { id: number; orderNumber: string; customerName: string | null; description: string | null; active: boolean; }
-
-// ── Tab: Records (Planning History + current registry snapshot) ────────────────
+// ── Tab: Records (Admin audit log — user & access changes only) ────────────────
 function RecordsTab() {
   const [history, setHistory] = useState<HistoryRow[]>([]);
-  const [aircraft, setAircraft] = useState<AircraftRow[]>([]);
-  const [tasks, setTasks] = useState<TaskRow[]>([]);
-  const [workOrders, setWorkOrders] = useState<WorkOrderRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showRegistry, setShowRegistry] = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
-    Promise.all([
-      fetch('/api/admin/planning-history').then(r => r.json()),
-      fetch('/api/admin/aircraft').then(r => r.json()),
-      fetch('/api/admin/tasks').then(r => r.json()),
-      fetch('/api/admin/work-orders').then(r => r.json()),
-    ]).then(([h, a, t, w]) => {
-      setHistory(h);
-      setAircraft(a);
-      setTasks(t);
-      setWorkOrders(w);
-    }).finally(() => setLoading(false));
+    fetch('/api/admin/planning-history').then(r => r.json()).then(setHistory).finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => { load(); }, [load]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -249,11 +232,8 @@ function RecordsTab() {
     if (action === 'deleted')     return 'hsl(var(--destructive))';
     if (action === 'deactivated') return 'hsl(var(--portal-status-amber))';
     if (action === 'activated')   return 'hsl(var(--portal-status-green))';
-    return 'hsl(var(--primary))'; // updated
+    return 'hsl(var(--primary))';
   };
-
-  const entityColor = (type: string) =>
-    type === 'aircraft' ? 'hsl(var(--primary))' : 'hsl(var(--portal-status-amber))';
 
   return (
     <div className="flex flex-col gap-6">
@@ -261,22 +241,13 @@ function RecordsTab() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-            Planning Change History
+            Admin Change Log
           </p>
           <p className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {loading ? 'Loading…' : `${history.length} event${history.length !== 1 ? 's' : ''} · ${aircraft.length} aircraft · ${tasks.length} tasks · ${workOrders.length} work orders in registry`}
+            {loading ? 'Loading…' : `${history.length} event${history.length !== 1 ? 's' : ''} recorded`}
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => { setShowRegistry(s => !s); }}
-            className="px-3 py-1.5 rounded text-xs font-mono tracking-wider transition-all"
-            style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: showRegistry ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}
-          >
-            {showRegistry ? '▲ Hide Registry' : '▼ Show Registry'}
-          </button>
-          <ReportDropdown />
-        </div>
+        <ReportDropdown />
       </div>
 
       {/* ── History log ── */}
@@ -308,7 +279,7 @@ function RecordsTab() {
                     <td className="px-3 py-1.5 border-r border-b font-mono font-semibold whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>
                       {r.changedBy ?? <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>}
                     </td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono uppercase text-[10px] font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: entityColor(r.entityType) }}>
+                    <td className="px-3 py-1.5 border-r border-b font-mono uppercase text-[10px] font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>
                       {r.entityType}
                     </td>
                     <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
@@ -332,98 +303,6 @@ function RecordsTab() {
           </table>
         </div>
       </div>
-
-      {/* ── Registry snapshot (collapsible) ── */}
-      {showRegistry && (
-        <>
-          <div>
-            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
-              ✈ Aircraft Registry — current state
-            </p>
-            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
-              <table className="text-xs w-full border-collapse" style={{ minWidth: '500px' }}>
-                <thead>
-                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                    {['S/N', 'Model', 'Description', 'Status'].map(h => (
-                      <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {aircraft.length === 0 ? (
-                    <tr><td colSpan={4} className="px-4 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No aircraft registered</td></tr>
-                  ) : aircraft.map((r, i) => (
-                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                      <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.serialNumber}</td>
-                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.model ?? '—'}</td>
-                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
-                      <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div>
-            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
-              📋 Task Registry — current state
-            </p>
-            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
-              <table className="text-xs w-full border-collapse" style={{ minWidth: '500px' }}>
-                <thead>
-                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                    {['Task #', 'Rev Level', 'Description', 'Status'].map(h => (
-                      <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {tasks.length === 0 ? (
-                    <tr><td colSpan={4} className="px-4 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks registered</td></tr>
-                  ) : tasks.map((r, i) => (
-                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                      <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.taskNumber}</td>
-                      <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.revLevel}</td>
-                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
-                      <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div>
-            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
-              🗂 Work Order Registry — current state
-            </p>
-            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
-              <table className="text-xs w-full border-collapse" style={{ minWidth: '520px' }}>
-                <thead>
-                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                    {['Order #', 'Customer', 'Description', 'Status'].map(h => (
-                      <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {workOrders.length === 0 ? (
-                    <tr><td colSpan={4} className="px-4 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No work orders registered</td></tr>
-                  ) : workOrders.map((r, i) => (
-                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                      <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.orderNumber}</td>
-                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.customerName ?? '—'}</td>
-                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
-                      <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </>
-      )}
     </div>
   );
 }
@@ -865,7 +744,7 @@ export default function AdminPage() {
     <>
       <Helmet>
         <title>Admin Panel — Live-ShopTrack</title>
-        <meta name="description" content="Live-ShopTrack admin panel — manage users, aircraft, tasks, and records." />
+        <meta name="description" content="Live-ShopTrack admin panel — manage users and access records." />
         <link rel="canonical" href="/admin" />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
