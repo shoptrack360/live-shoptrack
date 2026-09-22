@@ -74,6 +74,35 @@
       "classifiedAt": 1790045750967,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790045745895_file_GgTehTkQ7V.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#1e1e1e",
+        "#0078d4",
+        "#ffffff"
+      ],
+      "extractedPages": [
+        "Mfg Teams",
+        "QA Task Report by S/N",
+        "QA NCR Report by S/N",
+        "NCR Log by S/N",
+        "Inventory Tracker",
+        "Rec NCR Log by PO",
+        "Actual Hours",
+        "Task Live Data"
+      ],
+      "summary": "Screenshot of a ShopTrack Intranet dashboard showing a navigation structure with filters, navigation links, and external tool trackers. Provides clear content organization and UI layout reference for an internal tracking system.",
+      "fileName": "screenshot-2026-09-22T02-58-22.jpg",
+      "classifiedAt": 1790045915478,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790045903849_file_VK9lbqxHoE.jpg"
     }
   ]
 }
