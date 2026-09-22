@@ -5,11 +5,12 @@ import { BookOpen } from 'lucide-react';
 const SESSION_KEY      = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
 
-export const EVT_GUIDE_TOGGLE  = 'lst:guide-toggle';
-export const EVT_REPORT_SELECT = 'lst:report-select';
+export const EVT_GUIDE_TOGGLE   = 'lst:guide-toggle';
+export const EVT_REPORT_SELECT  = 'lst:report-select';
 export const EVT_SESSION_CHANGE = 'lst:session-change';
 
 function readSession() {
+  if (typeof window === 'undefined') return { isLoggedIn: false, role: '' };
   return {
     isLoggedIn: !!sessionStorage.getItem(SESSION_KEY),
     role: sessionStorage.getItem(SESSION_ROLE_KEY) ?? '',
@@ -19,22 +20,36 @@ function readSession() {
 export default function Header() {
   const location = useLocation();
 
-  // Initialise directly from sessionStorage so the button is visible
-  // immediately on hydration if the user is already logged in.
-  const [session, setSession] = useState(readSession);
+  // Start false on SSR; client useEffect will correct immediately.
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [role, setRole]             = useState('');
 
-  // Re-read whenever the user logs in/out (event) or navigates (pathname).
-  useEffect(() => {
-    setSession(readSession());
-  }, [location.pathname]);
+  function sync() {
+    const s = readSession();
+    console.log('[Header] sync →', s);
+    setIsLoggedIn(s.isLoggedIn);
+    setRole(s.role);
+  }
 
+  // On first client mount — read sessionStorage immediately.
   useEffect(() => {
-    function onSessionChange() { setSession(readSession()); }
-    window.addEventListener(EVT_SESSION_CHANGE, onSessionChange);
-    return () => window.removeEventListener(EVT_SESSION_CHANGE, onSessionChange);
+    sync();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { isLoggedIn, role } = session;
+  // Re-sync on every navigation (catches back/forward, link clicks).
+  useEffect(() => {
+    sync();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
+
+  // Re-sync whenever login/logout fires the event.
+  useEffect(() => {
+    window.addEventListener(EVT_SESSION_CHANGE, sync);
+    return () => window.removeEventListener(EVT_SESSION_CHANGE, sync);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const canSeeAdmin = isLoggedIn && (role === 'admin' || role === 'planner');
   const isHome      = location.pathname === '/';
 
@@ -77,12 +92,12 @@ export default function Header() {
                 color: 'hsl(var(--portal-status-amber))',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.22)';
-                e.currentTarget.style.borderColor = 'hsl(var(--portal-status-amber) / 0.7)';
+                e.currentTarget.style.background   = 'hsl(var(--portal-status-amber) / 0.22)';
+                e.currentTarget.style.borderColor  = 'hsl(var(--portal-status-amber) / 0.7)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.12)';
-                e.currentTarget.style.borderColor = 'hsl(var(--portal-status-amber) / 0.45)';
+                e.currentTarget.style.background   = 'hsl(var(--portal-status-amber) / 0.12)';
+                e.currentTarget.style.borderColor  = 'hsl(var(--portal-status-amber) / 0.45)';
               }}
             >
               <BookOpen size={11} strokeWidth={2} className="shrink-0" />
