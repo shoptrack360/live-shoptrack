@@ -5,7 +5,7 @@
   "metrics": [
     {
       "id": "m1",
-      "label": "Active Jobs",
+      "label": "Rework Hours",
       "value": "—",
       "unit": "",
       "delta": ""
@@ -19,14 +19,14 @@
     },
     {
       "id": "m3",
-      "label": "Floor Hours",
+      "label": "Productivity",
       "value": "—",
       "unit": "hrs",
       "delta": ""
     },
     {
       "id": "m4",
-      "label": "QA Pass %",
+      "label": "QA Approval 1st Pass %",
       "value": "—",
       "unit": "%",
       "delta": ""
@@ -51,7 +51,7 @@
     },
     {
       "id": "g5",
-      "text": "Step 5 — All actions are audit-logged. This simulation environment mirrors production behavior for prospective client evaluation."
+      "text": "Step 5 — Click any Report Shortcut button in the right panel to jump directly to that report. Use the filter chips to narrow results by Aircraft S/N, Task #, Work Order, or PO number."
     }
   ]
 }
