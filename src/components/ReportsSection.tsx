@@ -755,6 +755,7 @@ export const EVT_REPORTS_OPEN = 'lst:reports-open';
 
 export default function ReportsSection() {
   const [open, setOpen] = useState(false);
+  const [hasBeenOpened, setHasBeenOpened] = useState(false);
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
   const [activePeriod, setActivePeriod] = useState<PeriodId>('weekly');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [] });
@@ -779,6 +780,7 @@ export default function ReportsSection() {
   const handleSelectReport = useCallback((id: ReportId) => {
     setActiveReport(id);
     setOpen(true);
+    setHasBeenOpened(true);
   }, []);
 
   // Listen for right-column quick-jump events — opens drawer and selects report
@@ -850,15 +852,23 @@ export default function ReportsSection() {
         transition={{ type: 'spring', stiffness: 320, damping: 34 }}
       >
         {/* ── Handle / collapsed bar ── */}
-        <button
+        <motion.button
           type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="flex items-center justify-between w-full px-4 shrink-0 cursor-pointer select-none"
+          onClick={() => { setOpen((v) => !v); setHasBeenOpened(true); }}
+          className="flex items-center justify-between w-full px-4 shrink-0 cursor-pointer select-none relative"
           style={{
             height: '36px',
             background: 'hsl(var(--card))',
             borderBottom: open ? '1px solid hsl(var(--primary) / 0.2)' : 'none',
           }}
+          animate={!hasBeenOpened && !open ? {
+            boxShadow: [
+              '0 -2px 8px hsl(var(--primary) / 0)',
+              '0 -2px 18px hsl(var(--primary) / 0.4)',
+              '0 -2px 8px hsl(var(--primary) / 0)',
+            ],
+          } : { boxShadow: '0 -2px 8px hsl(var(--primary) / 0)' }}
+          transition={!hasBeenOpened && !open ? { duration: 2, repeat: 3, ease: 'easeInOut' as const } : {}}
           aria-label={open ? 'Collapse reports drawer' : 'Expand reports drawer'}
         >
           {/* Left: label + live dot */}
@@ -877,18 +887,28 @@ export default function ReportsSection() {
           {/* Center: drag pill */}
           <span className="absolute left-1/2 -translate-x-1/2 w-8 h-1 rounded-full" style={{ background: 'hsl(var(--primary) / 0.25)' }} />
 
-          {/* Right: chevron */}
-          <span
-            className="text-[10px] font-mono transition-transform duration-200"
-            style={{
-              color: 'hsl(var(--muted-foreground) / 0.5)',
-              transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
-              display: 'inline-block',
-            }}
-          >
-            ▲
+          {/* Right: hint + chevron */}
+          <span className="flex items-center gap-2">
+            {!open && (
+              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--primary) / 0.5)' }}>
+                click to expand
+              </span>
+            )}
+            {open && (
+              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+                click to collapse
+              </span>
+            )}
+            <motion.span
+              className="text-[10px] font-mono"
+              style={{ color: 'hsl(var(--primary) / 0.7)', display: 'inline-block' }}
+              animate={open ? { rotate: 180 } : { rotate: 0 }}
+              transition={{ duration: 0.25, ease: 'easeInOut' as const }}
+            >
+              ▲
+            </motion.span>
           </span>
-        </button>
+        </motion.button>
 
         {/* ── Drawer body (only rendered when open) ── */}
         {open && (
