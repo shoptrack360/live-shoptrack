@@ -58,6 +58,22 @@
       "classifiedAt": 1790045660387,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790045640155_file_NHw7vZzGE7.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an internal reporting/navigation menu showing a list of QA, inventory, and task tracking reports. Provided as reference for understanding existing app structure.",
+      "fileName": "screenshot-2026-09-22T02-55-45.jpg",
+      "classifiedAt": 1790045750967,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790045745895_file_GgTehTkQ7V.jpg"
     }
   ]
 }
