@@ -5,9 +5,14 @@
   "gateBack": "← Back to Portal",
   "gateAuthorize": "⚡ Authorize",
   "gateVerifying": "⏳ Verifying…",
-  "moduleLabel": "Product Planning Module",
+  "moduleLabel": "Product Planning",
   "workspaceTitle": "⚙ Product Planning Workspace",
   "workspacePlaceholder": "Planning tools and modules will be built here.",
   "backToPortal": "← Portal",
-  "lockSession": "⎋ Lock Session"
+  "lockSession": "⎋ Lock Session",
+  "footerNote": "All changes are audit-logged · Live-ShopTrack Product Planning",
+  "tabAircraftIcon": "✈",
+  "tabAircraftLabel": "Aircraft",
+  "tabTasksIcon": "📝",
+  "tabTasksLabel": "Tasks"
 }

@@ -151,7 +151,12 @@ export const schemas = {
       "workspaceTitle": z.string(),
       "workspacePlaceholder": z.string(),
       "backToPortal": z.string(),
-      "lockSession": z.string()
+      "lockSession": z.string(),
+      "footerNote": z.string(),
+      "tabAircraftIcon": z.string(),
+      "tabAircraftLabel": z.string(),
+      "tabTasksIcon": z.string(),
+      "tabTasksLabel": z.string()
     })
   }
 };

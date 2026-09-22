@@ -9,7 +9,7 @@ interface ModuleAccess { key: string; label: string; approved: boolean; }
 interface UserAccess  { id: number; username: string; stampNumber: string; role: string; active: boolean; modules: ModuleAccess[]; }
 interface UserRow     { id: number; username: string; badgeNumber: string; stampNumber: string | null; hasPasscode: boolean; role: string; active: boolean; }
 
-type AdminTab = 'records' | 'aircraft' | 'tasks' | 'users';
+type AdminTab = 'records' | 'users';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -92,74 +92,6 @@ function GhostBtn({ onClick, children }: { onClick: () => void; children: React.
     >
       {children}
     </button>
-  );
-}
-
-// ── Email Report Modal ─────────────────────────────────────────────────────────
-function EmailReportModal({ tab, onClose }: { tab: AdminTab; onClose: () => void }) {
-  const [email, setEmail] = useState('');
-  const [sending, setSending] = useState(false);
-  const [done, setDone] = useState(false);
-  const [err, setErr] = useState('');
-
-  async function handleSend() {
-    if (!email.trim()) { setErr('Enter an email address'); return; }
-    setSending(true); setErr('');
-    try {
-      const res = await fetch('/api/admin/report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ tab, email }),
-      });
-      if (!res.ok) throw new Error('Report failed');
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `ShopTrack-${tab}-report.csv`;
-      a.click();
-      URL.revokeObjectURL(url);
-      setDone(true);
-    } catch {
-      setErr('Failed to generate report. Try again.');
-    } finally {
-      setSending(false);
-    }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'hsl(var(--background) / 0.85)', backdropFilter: 'blur(4px)' }}>
-      <div className="rounded-lg border p-6 w-full max-w-sm" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.3)' }}>
-        <h3 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--primary))' }}>📧 Email Report</h3>
-        <p className="text-xs mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Export the <strong style={{ color: 'hsl(var(--foreground))' }}>{tab}</strong> table as CSV and download / send to an address.
-        </p>
-        {done ? (
-          <div className="text-center py-4">
-            <p className="text-sm font-semibold mb-3" style={{ color: 'hsl(var(--primary))' }}>✓ Report downloaded</p>
-            <PrimaryBtn onClick={onClose}>Close</PrimaryBtn>
-          </div>
-        ) : (
-          <>
-            <input
-              type="email"
-              placeholder="recipient@example.com"
-              value={email}
-              onChange={e => setEmail(e.target.value)}
-              className={fieldClass + ' mb-3'}
-              style={inputStyle()}
-            />
-            {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
-            <div className="flex gap-2 justify-end">
-              <GhostBtn onClick={onClose}>Cancel</GhostBtn>
-              <PrimaryBtn onClick={handleSend} disabled={sending}>
-                {sending ? 'Generating…' : '⬇ Download CSV'}
-              </PrimaryBtn>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
   );
 }
 
@@ -457,248 +389,6 @@ function RecordsTab() {
           </div>
         </>
       )}
-    </div>
-  );
-}
-
-// ── Tab: Aircraft ──────────────────────────────────────────────────────────────
-function AircraftTab({ planner }: { planner: string }) {
-  const [rows, setRows] = useState<AircraftRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [sn, setSn] = useState('');
-  const [model, setModel] = useState('');
-  const [desc, setDesc] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [err, setErr] = useState('');
-  const [editId, setEditId] = useState<number | null>(null);
-  const [editSn, setEditSn] = useState('');
-  const [editModel, setEditModel] = useState('');
-  const [editDesc, setEditDesc] = useState('');
-  const [showReport, setShowReport] = useState(false);
-
-  const load = useCallback(() => {
-    setLoading(true);
-    fetch('/api/admin/aircraft').then(r => r.json()).then(setRows).finally(() => setLoading(false));
-  }, []);
-  useEffect(() => { load(); }, [load]);
-
-  async function handleAdd() {
-    if (!sn.trim()) { setErr('Serial number required'); return; }
-    setAdding(true); setErr('');
-    const res = await fetch('/api/admin/aircraft', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serialNumber: sn, model, description: desc, changedBy: planner }),
-    });
-    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
-    else { setSn(''); setModel(''); setDesc(''); load(); }
-    setAdding(false);
-  }
-
-  async function handleDelete(id: number) {
-    if (!confirm('Delete this aircraft?')) return;
-    await fetch(`/api/admin/aircraft/${id}`, {
-      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ changedBy: planner }),
-    });
-    load();
-  }
-
-  async function handleSaveEdit(id: number) {
-    await fetch(`/api/admin/aircraft/${id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ serialNumber: editSn, model: editModel, description: editDesc, changedBy: planner }),
-    });
-    setEditId(null); load();
-  }
-
-  return (
-    <div>
-      {showReport && <EmailReportModal tab="aircraft" onClose={() => setShowReport(false)} />}
-      <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
-        <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Aircraft</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-          <input placeholder="Serial Number *" value={sn} onChange={e => setSn(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <input placeholder="Model (optional)" value={model} onChange={e => setModel(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <input placeholder="Description (optional)" value={desc} onChange={e => setDesc(e.target.value)} className={fieldClass} style={inputStyle()} />
-        </div>
-        {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
-        <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add Aircraft'}</PrimaryBtn>
-      </div>
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} aircraft`}</p>
-        <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
-      </div>
-      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '360px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '600px' }}>
-          <thead>
-            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Serial Number','Model','Description','Active','Actions'].map(h => (
-                <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && !loading ? (
-              <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No aircraft yet — add one above</td></tr>
-            ) : rows.map((r, i) => (
-              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                {editId === r.id ? (
-                  <>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editSn} onChange={e => setEditSn(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editModel} onChange={e => setEditModel(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
-                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5">
-                        <PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn>
-                        <GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn>
-                      </div>
-                    </td>
-                  </>
-                ) : (
-                  <>
-                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.serialNumber}</td>
-                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.model || '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description || '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
-                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5">
-                        <GhostBtn onClick={() => { setEditId(r.id); setEditSn(r.serialNumber); setEditModel(r.model || ''); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
-                        <DangerBtn onClick={() => handleDelete(r.id)}>Delete</DangerBtn>
-                      </div>
-                    </td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  );
-}
-
-// ── Tab: Tasks ─────────────────────────────────────────────────────────────────
-function TasksTab({ planner }: { planner: string }) {
-  const [rows, setRows] = useState<TaskRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [taskNum, setTaskNum] = useState('');
-  const [rev, setRev] = useState('Rev A');
-  const [desc, setDesc] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [err, setErr] = useState('');
-  const [editId, setEditId] = useState<number | null>(null);
-  const [editTask, setEditTask] = useState('');
-  const [editRev, setEditRev] = useState('');
-  const [editDesc, setEditDesc] = useState('');
-  const [showReport, setShowReport] = useState(false);
-
-  const REV_OPTIONS = ['Rev A','Rev B','Rev C','Rev D','Rev E','Rev F','Rev G','Rev H','Rev I','Rev J','Rev K'];
-
-  const load = useCallback(() => {
-    setLoading(true);
-    fetch('/api/admin/tasks').then(r => r.json()).then(setRows).finally(() => setLoading(false));
-  }, []);
-  useEffect(() => { load(); }, [load]);
-
-  async function handleAdd() {
-    if (!taskNum.trim()) { setErr('Task number required'); return; }
-    setAdding(true); setErr('');
-    const res = await fetch('/api/admin/tasks', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: taskNum, revLevel: rev, description: desc, changedBy: planner }),
-    });
-    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
-    else { setTaskNum(''); setRev('Rev A'); setDesc(''); load(); }
-    setAdding(false);
-  }
-
-  async function handleDelete(id: number) {
-    if (!confirm('Delete this task?')) return;
-    await fetch(`/api/admin/tasks/${id}`, {
-      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ changedBy: planner }),
-    });
-    load();
-  }
-
-  async function handleSaveEdit(id: number) {
-    await fetch(`/api/admin/tasks/${id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: editTask, revLevel: editRev, description: editDesc, changedBy: planner }),
-    });
-    setEditId(null); load();
-  }
-
-  return (
-    <div>
-      {showReport && <EmailReportModal tab="tasks" onClose={() => setShowReport(false)} />}
-      <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
-        <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Task</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-          <input placeholder="Task Number * (e.g. T-5003)" value={taskNum} onChange={e => setTaskNum(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <select value={rev} onChange={e => setRev(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
-            {REV_OPTIONS.map(o => <option key={o} value={o} style={{ background: 'hsl(var(--background))' }}>{o}</option>)}
-          </select>
-          <input placeholder="Description (optional)" value={desc} onChange={e => setDesc(e.target.value)} className={fieldClass} style={inputStyle()} />
-        </div>
-        {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
-        <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add Task'}</PrimaryBtn>
-      </div>
-      <div className="flex items-center justify-between mb-2">
-        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} task${rows.length !== 1 ? 's' : ''}`}</p>
-        <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
-      </div>
-      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '360px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
-          <thead>
-            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Task #','Rev Level','Description','Active','Actions'].map(h => (
-                <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && !loading ? (
-              <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks yet — add one above</td></tr>
-            ) : rows.map((r, i) => (
-              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                {editId === r.id ? (
-                  <>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editTask} onChange={e => setEditTask(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <select value={editRev} onChange={e => setEditRev(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
-                        {REV_OPTIONS.map(o => <option key={o} value={o} style={{ background: 'hsl(var(--background))' }}>{o}</option>)}
-                      </select>
-                    </td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
-                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5">
-                        <PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn>
-                        <GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn>
-                      </div>
-                    </td>
-                  </>
-                ) : (
-                  <>
-                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.taskNumber}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel}</td>
-                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description || '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
-                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5">
-                        <GhostBtn onClick={() => { setEditId(r.id); setEditTask(r.taskNumber); setEditRev(r.revLevel); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
-                        <DangerBtn onClick={() => handleDelete(r.id)}>Delete</DangerBtn>
-                      </div>
-                    </td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
     </div>
   );
 }
@@ -1132,8 +822,6 @@ export default function AdminPage() {
 
   const TAB_META: Record<AdminTab, { icon: string; label: string }> = {
     records:  { icon: '📋', label: 'Records' },
-    aircraft: { icon: '✈', label: 'Aircraft' },
-    tasks:    { icon: '📝', label: 'Tasks' },
     users:    { icon: '👥', label: 'User Access' },
   };
   const activeTab = TAB_META[tab];
@@ -1212,8 +900,6 @@ export default function AdminPage() {
             </div>
 
             {tab === 'records'  && <RecordsTab />}
-            {tab === 'aircraft' && <AircraftTab planner={planner} />}
-            {tab === 'tasks'    && <TasksTab planner={planner} />}
             {tab === 'users'    && <UsersTab />}
           </div>
         </div>
