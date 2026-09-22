@@ -485,10 +485,6 @@ export default function HomePage() {
                           type="button"
                           onClick={() => {
                             window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));
-                            setTimeout(() => {
-                              const el = document.getElementById('reports-section');
-                              el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                            }, 60);
                           }}
                           className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
                           style={{
@@ -520,10 +516,8 @@ export default function HomePage() {
                   All actions are audit-logged &nbsp;·&nbsp; ShopTrack Live v2.4.1
                 </p>
 
-                {/* Reports section */}
-                <div id="reports-section">
-                  <ReportsSection />
-                </div>
+                {/* Reports drawer — fixed to bottom of viewport */}
+                <ReportsSection />
 
               </WorkspaceView>
             </motion.div>)
