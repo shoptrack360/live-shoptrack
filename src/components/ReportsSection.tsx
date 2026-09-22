@@ -129,7 +129,7 @@ const REPORTS: ReadonlyArray<{
   { id: 'qa-task',         label: 'QA Task Report by S/N',         Icon: ShieldCheck,   filters: ['sn', 'task', 'wo'] },
   { id: 'qa-ncr',          label: 'QA NCR Report by S/N',          Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
   { id: 'ncr-log',         label: 'NCR Log by S/N',                Icon: FileWarning,   filters: ['sn', 'task', 'wo'] },
-  { id: 'inventory',       label: 'Inventory Tracker',             Icon: Package,       filters: ['sn', 'wo'] },
+  { id: 'inventory',       label: 'Inventory Tracker',             Icon: Package,       filters: ['sn', 'po'] },
   { id: 'rec-ncr',         label: 'Rec NCR Log by PO',             Icon: Truck,         filters: ['po'] },
   { id: 'actual-hours',    label: 'Actual Hours',                  Icon: Clock,         filters: ['sn', 'task', 'wo'] },
   { id: 'qa-approvals',    label: 'QA Approvals Live Data',        Icon: CheckSquare,   filters: ['sn', 'task', 'wo'] },
@@ -623,11 +623,12 @@ function InventoryReport({ filters }: { filters: FilterState }) {
     setLoading(true);
     const params = new URLSearchParams();
     if (filters.sn.length) params.set('sn', filters.sn.join(','));
+    if (filters.po.length) params.set('po', filters.po.join(','));
     fetch(`/api/reports/inventory?${params}`)
       .then((r) => r.ok ? r.json() : [])
       .then(setRows).catch(() => setRows([]))
       .finally(() => setLoading(false));
-  }, [filters.sn]);
+  }, [filters.sn, filters.po]);
 
   if (loading) return <LoadingRow />;
 
