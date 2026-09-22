@@ -7,22 +7,34 @@ const SESSION_ROLE_KEY = 'lst_portal_role';
 
 export const EVT_GUIDE_TOGGLE  = 'lst:guide-toggle';
 export const EVT_REPORT_SELECT = 'lst:report-select';
+export const EVT_SESSION_CHANGE = 'lst:session-change';
+
+function readSession() {
+  return {
+    isLoggedIn: !!sessionStorage.getItem(SESSION_KEY),
+    role: sessionStorage.getItem(SESSION_ROLE_KEY) ?? '',
+  };
+}
 
 export default function Header() {
   const location = useLocation();
-  const [role, setRole]             = useState<string>('');
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
+  // Initialise directly from sessionStorage so the button is visible
+  // immediately on hydration if the user is already logged in.
+  const [session, setSession] = useState(readSession);
+
+  // Re-read whenever the user logs in/out (event) or navigates (pathname).
   useEffect(() => {
-    function readSession() {
-      setRole(sessionStorage.getItem(SESSION_ROLE_KEY) ?? '');
-      setIsLoggedIn(!!sessionStorage.getItem(SESSION_KEY));
-    }
-    readSession();
-    window.addEventListener('lst:session-change', readSession);
-    return () => window.removeEventListener('lst:session-change', readSession);
+    setSession(readSession());
   }, [location.pathname]);
 
+  useEffect(() => {
+    function onSessionChange() { setSession(readSession()); }
+    window.addEventListener(EVT_SESSION_CHANGE, onSessionChange);
+    return () => window.removeEventListener(EVT_SESSION_CHANGE, onSessionChange);
+  }, []);
+
+  const { isLoggedIn, role } = session;
   const canSeeAdmin = isLoggedIn && (role === 'admin' || role === 'planner');
   const isHome      = location.pathname === '/';
 

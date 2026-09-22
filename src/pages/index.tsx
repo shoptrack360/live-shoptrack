@@ -12,7 +12,7 @@ import {
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection from '@/components/ReportsSection';
-import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
+import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
 
@@ -65,14 +65,12 @@ export default function HomePage() {
       sessionStorage.setItem(SESSION_KEY, data.username);
       sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
       setAuthorized(true);
-      // Notify header to re-read session state
-      window.dispatchEvent(new Event('lst:session-change'));
+      window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
     } catch {
-      // Fallback: allow access without role (demo/visitor mode)
       sessionStorage.setItem(SESSION_KEY, username.trim());
       sessionStorage.setItem(SESSION_ROLE_KEY, '');
       setAuthorized(true);
-      window.dispatchEvent(new Event('lst:session-change'));
+      window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
     }
   }
 
@@ -83,6 +81,7 @@ export default function HomePage() {
     setUsername('');
     setPasscode('');
     setAuthError('');
+    window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
   }
 
   return (

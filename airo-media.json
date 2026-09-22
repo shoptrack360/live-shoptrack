@@ -94,5 +94,19 @@
     "surfaceMode": "dark",
     "generatedForSurfaceColor": "#09090b",
     "darkSurfaceUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/18be497a-493d-48be-b607-e3f16355166d/favicon-transparent-f26db008-00d1-4047-b0ab-25226d89f949/logo-logo.png"
+  },
+  "debug/screenshot-latest": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest-633ecfdd.jpg",
+    "searchQuery": "all-time task timesheet spreadsheet data",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-22T03:57:04.109Z",
+    "lastUpdated": "2026-09-22T03:57:04.109Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-screenshot-latest-633ecfdd.jpg": "e8miftci25_1790047275107_file_SyN7yFS5Xa.jpg"
+    },
+    "uploadContentHash": "ed798381f06c0dde7ef3175136ef9ad18f18f7d8efeaaf47b0b0160497acda22",
+    "caption": "all-time task timesheet spreadsheet data"
   }
 }
