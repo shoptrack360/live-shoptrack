@@ -1,5 +1,5 @@
 {
-  "taskTrackerButton": "⚡ TASK TIME SHEET TRACKER",
+  "taskTrackerButton": "⚡ TASK TIMESHEET TRACKER",
   "qaTrackerButton": "🛡️ QA APPROVAL TRACKER",
   "guideTitle": "🧭 VISITOR SIMULATION GUIDE",
   "metrics": [
@@ -39,7 +39,7 @@
     },
     {
       "id": "g2",
-      "text": "Step 2 — Click ⚡ TASK TIME SHEET TRACKER to open the time-entry module where floor staff log job codes and hours against work orders."
+      "text": "Step 2 — Click ⚡ TASK TIMESHEET TRACKER to open the time-entry module where floor staff log job codes and hours against work orders."
     },
     {
       "id": "g3",

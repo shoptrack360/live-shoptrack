@@ -417,7 +417,7 @@ export default function HomePage() {
                     <motion.button
                       type="button"
                       onClick={() => navigate('/timesheet')}
-                      className="w-full py-4 rounded-sm text-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150"
+                      className="w-full py-4 rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2"
                       style={{
                         background: 'hsl(var(--primary))',
                         color: 'hsl(var(--portal-btn-text))',
@@ -425,7 +425,8 @@ export default function HomePage() {
                       whileHover={{ filter: 'brightness(1.15)' }}
                       whileTap={{ scale: 0.98 }}
                     >
-                      {workspace.taskTrackerButton}
+                      <span className="text-2xl leading-none">⚡</span>
+                      <span className="text-sm">TASK TIMESHEET TRACKER</span>
                     </motion.button>
 
                     <motion.button
