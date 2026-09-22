@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Zap, ClipboardList, ShieldCheck, FileWarning,
   Package, Truck, Clock, CheckSquare, ScanSearch,
-  X, Plus, ChevronDown, ChevronUp,
+  X, Plus,
 } from 'lucide-react';
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 
@@ -113,6 +113,8 @@ interface FilterState {
   po: string[];
 }
 
+type PeriodId = 'weekly' | 'cum-monthly' | 'cum-yearly';
+
 // ─── Report definitions ───────────────────────────────────────────────────────
 
 type FilterKey = keyof FilterState;
@@ -186,55 +188,63 @@ function RowNum({ n }: { n: number }) {
 
 // ─── Chip input ───────────────────────────────────────────────────────────────
 
+const MAX_CHIPS = 5;
+
 function ChipInput({
   label,
   chips,
   onAdd,
   onRemove,
+  onClear,
   placeholder,
-  note,
   dimmed,
 }: {
   label: string;
   chips: string[];
   onAdd: (v: string) => void;
   onRemove: (v: string) => void;
+  onClear: () => void;
   placeholder: string;
-  note?: string;
   dimmed?: boolean;
 }) {
   const [draft, setDraft] = useState('');
 
   function commit() {
     const v = draft.trim().toUpperCase();
-    if (v && !chips.includes(v)) onAdd(v);
+    if (v && !chips.includes(v) && chips.length < MAX_CHIPS) onAdd(v);
     setDraft('');
   }
 
+  const atMax = chips.length >= MAX_CHIPS;
+
   return (
-    <div className="flex flex-col gap-1.5" style={{ opacity: dimmed ? 0.35 : 1 }}>
-      <div className="flex items-center justify-between gap-2">
+    <div className="flex flex-col gap-1" style={{ opacity: dimmed ? 0.35 : 1, minWidth: 0 }}>
+      {/* Label row */}
+      <div className="flex items-center justify-between gap-1">
         <span
-          className="text-[9px] tracking-[0.25em] uppercase font-mono"
+          className="text-[9px] tracking-[0.22em] uppercase font-mono font-semibold"
           style={{ color: 'hsl(var(--primary))' }}
         >
           {label}
         </span>
-        {note && (
-          <span
-            className="text-[8px] font-mono italic"
-            style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
+        {chips.length > 0 && (
+          <button
+            type="button"
+            onClick={onClear}
+            className="text-[8px] font-mono px-1.5 py-0.5 rounded-sm transition-colors"
+            style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.35)' }}
           >
-            {note}
-          </span>
+            Clear
+          </button>
         )}
       </div>
 
+      {/* Input box */}
       <div
-        className="flex flex-wrap items-center gap-1 min-h-[32px] rounded-sm px-2 py-1"
+        className="flex flex-wrap items-center gap-1 min-h-[30px] rounded-sm px-2 py-1"
         style={{
           background: 'hsl(var(--background))',
-          border: '1px solid hsl(var(--primary) / 0.3)',
+          border: '1px solid hsl(var(--primary) / 0.35)',
         }}
       >
         {chips.map((c) => (
@@ -258,30 +268,37 @@ function ChipInput({
             </button>
           </span>
         ))}
-        <div className="flex items-center gap-1 flex-1 min-w-[80px]">
-          <input
-            type="text"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') { e.preventDefault(); commit(); }
-            }}
-            placeholder={chips.length === 0 ? placeholder : ''}
-            disabled={dimmed}
-            className="flex-1 bg-transparent text-[10px] font-mono outline-none min-w-0"
-            style={{ color: 'hsl(var(--foreground))' }}
-          />
-          {draft.trim() && (
-            <button
-              type="button"
-              onClick={commit}
-              className="shrink-0 opacity-60 hover:opacity-100 transition-opacity"
-              aria-label="Add filter"
-            >
-              <Plus size={11} style={{ color: 'hsl(var(--primary))' }} />
-            </button>
-          )}
-        </div>
+        {!atMax && (
+          <div className="flex items-center gap-1 flex-1 min-w-[60px]">
+            <input
+              type="text"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') { e.preventDefault(); commit(); }
+              }}
+              placeholder={chips.length === 0 ? placeholder : '+ add'}
+              disabled={dimmed}
+              className="flex-1 bg-transparent text-[10px] font-mono outline-none min-w-0"
+              style={{ color: 'hsl(var(--foreground))' }}
+            />
+            {draft.trim() && (
+              <button
+                type="button"
+                onClick={commit}
+                className="shrink-0 opacity-60 hover:opacity-100 transition-opacity"
+                aria-label="Add filter"
+              >
+                <Plus size={11} style={{ color: 'hsl(var(--primary))' }} />
+              </button>
+            )}
+          </div>
+        )}
+        {atMax && (
+          <span className="text-[9px] font-mono italic" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+            max {MAX_CHIPS}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -733,8 +750,8 @@ function LoadingRow() {
 
 export default function ReportsSection() {
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
+  const [activePeriod, setActivePeriod] = useState<PeriodId>('weekly');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [] });
-  const [filtersOpen, setFiltersOpen] = useState(true);
   const dataRef = useRef<HTMLDivElement>(null);
 
   const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
@@ -747,24 +764,24 @@ export default function ReportsSection() {
   function removeChip(key: keyof FilterState, value: string) {
     setFilters((f) => ({ ...f, [key]: f[key].filter((v) => v !== value) }));
   }
+  function clearField(key: keyof FilterState) {
+    setFilters((f) => ({ ...f, [key]: [] }));
+  }
   function clearAll() {
     setFilters({ sn: [], task: [], wo: [], po: [] });
   }
 
   const handleSelectReport = useCallback((id: ReportId) => {
     setActiveReport(id);
-    if (window.innerWidth < 768) {
-      setTimeout(() => dataRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
-    }
+    setTimeout(() => dataRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   }, []);
 
-  // Listen for header quick-jump events
+  // Listen for right-column quick-jump events
   useEffect(() => {
     function onReportSelect(e: Event) {
       const id = (e as CustomEvent<{ id: string }>).detail?.id;
       if (id) {
         handleSelectReport(id);
-        setTimeout(() => dataRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       }
     }
     window.addEventListener(EVT_REPORT_SELECT, onReportSelect);
@@ -786,6 +803,12 @@ export default function ReportsSection() {
     }
   }
 
+  const PERIODS: { id: PeriodId; label: string }[] = [
+    { id: 'weekly',      label: 'Weekly' },
+    { id: 'cum-monthly', label: 'Cum Monthly' },
+    { id: 'cum-yearly',  label: 'Cum Yearly' },
+  ];
+
   return (
     <motion.div
       className="w-full flex flex-col rounded-sm overflow-hidden"
@@ -804,12 +827,14 @@ export default function ReportsSection() {
         </span>
         <div className="flex items-center gap-3">
           {hasAnyFilter && (
-            <span
-              className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
-              style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}
+            <button
+              type="button"
+              onClick={clearAll}
+              className="text-[9px] font-mono px-2 py-0.5 rounded-sm transition-colors"
+              style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}
             >
-              {filterCount} filter{filterCount !== 1 ? 's' : ''} active
-            </span>
+              Clear All Filters
+            </button>
           )}
           <span className="flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
             <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
@@ -818,139 +843,126 @@ export default function ReportsSection() {
         </div>
       </div>
 
-      {/* ── Top section: Filters (left) + Report selector (right) ── */}
+      {/* ── Filters row — 4 uniform columns ── */}
       <div
-        className="grid grid-cols-1 md:grid-cols-[1fr_220px] border-b"
-        style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}
+        className="px-4 py-3 border-b"
+        style={{ background: 'hsl(var(--card) / 0.5)', borderColor: 'hsl(var(--primary) / 0.15)' }}
       >
-        {/* Filters column */}
-        <div className="border-b md:border-b-0 md:border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
-          {/* Filter header — collapsible on mobile */}
-          <button
-            type="button"
-            className="w-full flex items-center justify-between px-4 py-2.5"
-            onClick={() => setFiltersOpen((o) => !o)}
-            aria-expanded={filtersOpen}
-          >
-            <span className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
-              Apply Filters
-            </span>
-            <div className="flex items-center gap-2">
-              {hasAnyFilter && (
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); clearAll(); }}
-                  className="text-[9px] font-mono px-2 py-0.5 rounded-sm transition-colors"
-                  style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}
-                >
-                  Clear All
-                </button>
-              )}
-              <span className="md:hidden" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-                {filtersOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-              </span>
-            </div>
-          </button>
-
-          <AnimatePresence initial={false}>
-            {filtersOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2, ease: 'easeInOut' as const }}
-                className="overflow-hidden"
-              >
-                <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <ChipInput
-                    label="Aircraft S/N"
-                    chips={filters.sn}
-                    onAdd={(v) => addChip('sn', v)}
-                    onRemove={(v) => removeChip('sn', v)}
-                    placeholder="e.g. SN-1042"
-                    dimmed={!activeReportDef.filters.includes('sn')}
-                  />
-                  <ChipInput
-                    label="Task #"
-                    chips={filters.task}
-                    onAdd={(v) => addChip('task', v)}
-                    onRemove={(v) => removeChip('task', v)}
-                    placeholder="e.g. T-5003"
-                    note="n/a: NCR Logs, Inventory"
-                    dimmed={!activeReportDef.filters.includes('task')}
-                  />
-                  <ChipInput
-                    label="Work Order #"
-                    chips={filters.wo}
-                    onAdd={(v) => addChip('wo', v)}
-                    onRemove={(v) => removeChip('wo', v)}
-                    placeholder="e.g. WO-2201"
-                    dimmed={!activeReportDef.filters.includes('wo')}
-                  />
-                  <ChipInput
-                    label="PO / Kits"
-                    chips={filters.po}
-                    onAdd={(v) => addChip('po', v)}
-                    onRemove={(v) => removeChip('po', v)}
-                    placeholder="e.g. PO-8801"
-                    note="Rec NCR Log only"
-                    dimmed={!activeReportDef.filters.includes('po')}
-                  />
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <ChipInput
+            label="Aircraft S/N"
+            chips={filters.sn}
+            onAdd={(v) => addChip('sn', v)}
+            onRemove={(v) => removeChip('sn', v)}
+            onClear={() => clearField('sn')}
+            placeholder="e.g. SN-1042"
+            dimmed={!activeReportDef.filters.includes('sn')}
+          />
+          <ChipInput
+            label="Task #"
+            chips={filters.task}
+            onAdd={(v) => addChip('task', v)}
+            onRemove={(v) => removeChip('task', v)}
+            onClear={() => clearField('task')}
+            placeholder="e.g. T-5003"
+            dimmed={!activeReportDef.filters.includes('task')}
+          />
+          <ChipInput
+            label="Work Order #"
+            chips={filters.wo}
+            onAdd={(v) => addChip('wo', v)}
+            onRemove={(v) => removeChip('wo', v)}
+            onClear={() => clearField('wo')}
+            placeholder="e.g. WO-2201"
+            dimmed={!activeReportDef.filters.includes('wo')}
+          />
+          <ChipInput
+            label="PO / Kits"
+            chips={filters.po}
+            onAdd={(v) => addChip('po', v)}
+            onRemove={(v) => removeChip('po', v)}
+            onClear={() => clearField('po')}
+            placeholder="e.g. PO-8801"
+            dimmed={!activeReportDef.filters.includes('po')}
+          />
         </div>
+      </div>
 
-        {/* Report selector column */}
-        <div className="flex flex-col">
-          <div className="px-4 py-2.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
-            <span className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
-              Go To
-            </span>
-          </div>
-          <div className="flex flex-col py-1">
-            {REPORTS.map(({ id, label, Icon }) => {
-              const isActive = activeReport === id;
-              return (
-                <motion.button
-                  key={id}
-                  type="button"
-                  onClick={() => handleSelectReport(id)}
-                  className="w-full flex items-center gap-2.5 px-4 py-2 text-left"
-                  style={{
-                    background: isActive ? 'hsl(var(--primary) / 0.08)' : 'transparent',
-                    borderLeft: isActive ? '2px solid hsl(var(--primary))' : '2px solid transparent',
-                    color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.55)',
-                  }}
-                  whileHover={!isActive ? {
-                    color: 'hsl(var(--primary))',
-                    background: 'hsl(var(--primary) / 0.05)',
-                  } : {}}
-                  transition={{ duration: 0.12 }}
-                >
-                  <Icon size={13} strokeWidth={2} className="shrink-0" />
-                  <span className="text-[10px] font-mono font-semibold tracking-[0.06em] uppercase leading-tight">
-                    {label}
-                  </span>
-                </motion.button>
-              );
-            })}
-          </div>
-        </div>
+      {/* ── Go To — horizontal pill row ── */}
+      <div
+        className="px-4 py-2.5 border-b flex items-center gap-2 flex-wrap"
+        style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}
+      >
+        <span
+          className="text-[9px] tracking-[0.25em] uppercase font-mono shrink-0 mr-1"
+          style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
+        >
+          Go To:
+        </span>
+        {REPORTS.map(({ id, label, Icon }) => {
+          const isActive = activeReport === id;
+          return (
+            <motion.button
+              key={id}
+              type="button"
+              onClick={() => handleSelectReport(id)}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.07em] uppercase whitespace-nowrap transition-all duration-150"
+              style={{
+                background: isActive ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary) / 0.05)',
+                border: isActive ? '1px solid hsl(var(--primary) / 0.7)' : '1px solid hsl(var(--primary) / 0.2)',
+                color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.55)',
+              }}
+              whileHover={!isActive ? {
+                background: 'hsl(var(--primary) / 0.1)',
+                color: 'hsl(var(--primary))',
+                borderColor: 'hsl(var(--primary) / 0.45)',
+              } : {}}
+              transition={{ duration: 0.12 }}
+            >
+              <Icon size={11} strokeWidth={2} className="shrink-0" />
+              {label}
+            </motion.button>
+          );
+        })}
       </div>
 
       {/* ── Data panel ── */}
       <div ref={dataRef}>
+        {/* Data panel header with period tabs */}
         <div
-          className="flex items-center justify-between px-4 py-2 border-b"
+          className="flex items-center justify-between px-4 py-2 border-b gap-3"
           style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.12)' }}
         >
-          <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
+          <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
             {activeReportDef.label}
           </span>
+
+          {/* Period tabs */}
+          <div className="flex items-center gap-1">
+            {PERIODS.map(({ id, label }) => {
+              const isActive = activePeriod === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setActivePeriod(id)}
+                  className="px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150"
+                  style={{
+                    background: isActive ? 'hsl(var(--primary) / 0.18)' : 'transparent',
+                    border: isActive ? '1px solid hsl(var(--primary) / 0.6)' : '1px solid hsl(var(--primary) / 0.18)',
+                    color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.45)',
+                  }}
+                  onMouseEnter={(e) => { if (!isActive) e.currentTarget.style.color = 'hsl(var(--primary))'; }}
+                  onMouseLeave={(e) => { if (!isActive) e.currentTarget.style.color = 'hsl(var(--primary) / 0.45)'; }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+
           {hasAnyFilter && (
-            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+            <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
               Filtered
             </span>
           )}
@@ -958,7 +970,7 @@ export default function ReportsSection() {
 
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeReport}
+            key={`${activeReport}-${activePeriod}`}
             initial={{ opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}

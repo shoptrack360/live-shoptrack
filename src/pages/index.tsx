@@ -65,11 +65,14 @@ export default function HomePage() {
       sessionStorage.setItem(SESSION_KEY, data.username);
       sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
       setAuthorized(true);
+      // Notify header to re-read session state
+      window.dispatchEvent(new Event('lst:session-change'));
     } catch {
       // Fallback: allow access without role (demo/visitor mode)
       sessionStorage.setItem(SESSION_KEY, username.trim());
       sessionStorage.setItem(SESSION_ROLE_KEY, '');
       setAuthorized(true);
+      window.dispatchEvent(new Event('lst:session-change'));
     }
   }
 

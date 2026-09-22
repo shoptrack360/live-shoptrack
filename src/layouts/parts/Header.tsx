@@ -14,8 +14,13 @@ export default function Header() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    setRole(sessionStorage.getItem(SESSION_ROLE_KEY) ?? '');
-    setIsLoggedIn(!!sessionStorage.getItem(SESSION_KEY));
+    function readSession() {
+      setRole(sessionStorage.getItem(SESSION_ROLE_KEY) ?? '');
+      setIsLoggedIn(!!sessionStorage.getItem(SESSION_KEY));
+    }
+    readSession();
+    window.addEventListener('lst:session-change', readSession);
+    return () => window.removeEventListener('lst:session-change', readSession);
   }, [location.pathname]);
 
   const canSeeAdmin = isLoggedIn && (role === 'admin' || role === 'planner');
