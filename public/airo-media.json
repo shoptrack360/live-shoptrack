@@ -164,5 +164,19 @@
     },
     "uploadContentHash": "ba0da420ef2b9e1a7985ff2b139e4ff66e29b2524b4d8fd2d21c14842f3ee57d",
     "caption": "rec ncr log by po database table"
+  },
+  "debug/screenshot-latest2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest2-096563b5.jpg",
+    "searchQuery": "visitor simulation guide instructions text",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-22T04:11:35.872Z",
+    "lastUpdated": "2026-09-22T04:11:35.872Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-screenshot-latest2-096563b5.jpg": "e8miftci25_1790050100645_file_OBf12c5IQg.jpg"
+    },
+    "uploadContentHash": "a4883d0428571a87f856bda6bd136c4ce83999eee073a88bbaeb7e4ff87e2dcb",
+    "caption": "visitor simulation guide instructions text"
   }
 }
