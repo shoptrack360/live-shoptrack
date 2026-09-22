@@ -7,11 +7,12 @@ import { asc } from 'drizzle-orm';
 
 // All defined tracker modules
 export const MODULES = [
-  { key: 'timesheet',  label: 'Task Time Sheet' },
-  { key: 'qa',         label: 'QA Approval Tracker' },
-  { key: 'wiseverse',  label: 'WO Tracker' },
-  { key: 'ncr',        label: 'NCR Tracker' },
+  { key: 'timesheet',    label: 'Task Time Sheet' },
+  { key: 'qa',           label: 'QA Approval Tracker' },
+  { key: 'wiseverse',    label: 'WO Tracker' },
+  { key: 'ncr',          label: 'NCR Tracker' },
   { key: 'actual_hours', label: 'Actual Hours' },
+  { key: 'p_planning',   label: 'P Planning' },
 ];
 
 export default async function handler(_req: Request, res: Response) {

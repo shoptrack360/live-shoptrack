@@ -41,6 +41,8 @@ import adminPlanningReportPost from "./api/admin/planning-report/POST";
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
 // Admin — Planning History
 import adminPlanningHistoryGet from "./api/admin/planning-history/GET";
+// Admin — Records Archive (monthly CSV export)
+import adminRecordsArchiveGet from "./api/admin/records-archive/GET";
 // Admin — Planner Auth
 import adminPlannerAuthPost from "./api/admin/planner-auth/POST";
 // Admin — Admin Auth (admin role only)
@@ -166,6 +168,8 @@ app.post("/api/admin/planning-report", adminPlanningReportPost);
 startDailyReportScheduler();
 // Admin — Planning History
 app.get("/api/admin/planning-history", adminPlanningHistoryGet);
+// Admin — Records Archive (monthly CSV export, read-only)
+app.get("/api/admin/records-archive", adminRecordsArchiveGet);
 // Admin — Planner Auth
 app.post("/api/admin/planner-auth", adminPlannerAuthPost);
 // Admin — Admin Auth (admin role only)

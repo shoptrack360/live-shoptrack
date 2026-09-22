@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 
@@ -95,41 +95,35 @@ function GhostBtn({ onClick, children }: { onClick: () => void; children: React.
   );
 }
 
-// ── Split-button dropdown for report actions ───────────────────────────────────
-function ReportDropdown() {
-  const [open, setOpen] = useState(false);
+// ── Monthly Archive Downloader ─────────────────────────────────────────────────
+function ArchiveDownloader() {
+  // Default to current month
+  const now = new Date();
+  const defaultMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const [month, setMonth]   = useState(defaultMonth);
   const [status, setStatus] = useState<'idle' | 'running' | 'done' | 'error'>('idle');
-  const [msg, setMsg] = useState('');
-  const ref = useRef<HTMLDivElement>(null);
+  const [msg, setMsg]       = useState('');
 
-  // Close on outside click
-  useEffect(() => {
-    function handler(e: MouseEvent) {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  async function triggerNow() {
-    setOpen(false);
-    setStatus('running');
-    setMsg('');
+  async function handleDownload() {
+    if (!month) return;
+    setStatus('running'); setMsg('');
     try {
-      const res = await fetch('/api/admin/planning-report', { method: 'POST' });
-      if (!res.ok) throw new Error(await res.text());
-      // Trigger CSV download
+      const res = await fetch(`/api/admin/records-archive?month=${encodeURIComponent(month)}`);
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({ error: 'No records found for that month' }));
+        throw new Error(d.error ?? 'Download failed');
+      }
       const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const cd = res.headers.get('Content-Disposition') ?? '';
+      const url  = URL.createObjectURL(blob);
+      const a    = document.createElement('a');
+      const cd   = res.headers.get('Content-Disposition') ?? '';
       const match = cd.match(/filename="([^"]+)"/);
-      a.href = url;
-      a.download = match ? match[1] : 'planning-report.csv';
+      a.href     = url;
+      a.download = match ? match[1] : `records-${month}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       setStatus('done');
-      setMsg('Report downloaded.');
+      setMsg(`records-${month}.csv downloaded`);
       setTimeout(() => { setStatus('idle'); setMsg(''); }, 4000);
     } catch (err) {
       setStatus('error');
@@ -138,70 +132,38 @@ function ReportDropdown() {
     }
   }
 
-  const statusColor = status === 'done' ? 'hsl(var(--portal-status-green))' : status === 'error' ? 'hsl(var(--destructive))' : 'hsl(var(--muted-foreground))';
+  const msgColor = status === 'done' ? 'hsl(var(--portal-status-green))' : status === 'error' ? 'hsl(var(--destructive))' : 'hsl(var(--muted-foreground))';
 
   return (
     <div className="flex flex-col items-end gap-1">
-      <div ref={ref} className="relative flex">
-        {/* Main button */}
+      <div className="flex items-center gap-2 flex-wrap justify-end">
+        {/* Month picker */}
+        <input
+          type="month"
+          value={month}
+          onChange={e => setMonth(e.target.value)}
+          className="px-2 py-1.5 rounded text-xs font-mono border outline-none bg-transparent"
+          style={{ borderColor: 'hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))', colorScheme: 'dark' }}
+        />
+        {/* Download button */}
         <button
-          onClick={triggerNow}
-          disabled={status === 'running'}
-          className="px-4 py-2 rounded-l text-xs font-bold tracking-wider transition-all"
+          onClick={handleDownload}
+          disabled={status === 'running' || !month}
+          className="px-4 py-2 rounded text-xs font-bold tracking-wider transition-all"
           style={{
             background: 'hsl(var(--primary))',
             color: 'hsl(var(--primary-foreground))',
-            opacity: status === 'running' ? 0.6 : 1,
-            cursor: status === 'running' ? 'wait' : 'pointer',
-            borderRight: '1px solid hsl(var(--primary-foreground) / 0.2)',
+            opacity: status === 'running' || !month ? 0.6 : 1,
+            cursor: status === 'running' || !month ? 'not-allowed' : 'pointer',
           }}
         >
-          {status === 'running' ? '⏳ Generating…' : '📥 Download Report'}
+          {status === 'running' ? '⏳ Exporting…' : '📥 Export Month'}
         </button>
-        {/* Chevron toggle */}
-        <button
-          onClick={() => setOpen(o => !o)}
-          className="px-2 py-2 rounded-r text-xs font-bold transition-all"
-          style={{
-            background: 'hsl(var(--primary))',
-            color: 'hsl(var(--primary-foreground))',
-          }}
-          aria-label="Report options"
-        >
-          {open ? '▲' : '▼'}
-        </button>
-        {/* Dropdown */}
-        {open && (
-          <div
-            className="absolute right-0 top-full mt-1 z-50 rounded border min-w-[220px] py-1"
-            style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.3)', boxShadow: '0 4px 20px hsl(var(--primary) / 0.15)' }}
-          >
-            <p className="px-3 py-1.5 text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              Manual Override
-            </p>
-            <div className="h-px mx-2 mb-1" style={{ background: 'hsl(var(--primary) / 0.15)' }} />
-            <button
-              onClick={triggerNow}
-              className="w-full text-left px-3 py-2 text-xs font-mono transition-all hover:bg-primary/10"
-              style={{ color: 'hsl(var(--foreground))' }}
-            >
-              📥 Download CSV now
-            </button>
-            <div className="h-px mx-2 my-1" style={{ background: 'hsl(var(--primary) / 0.1)' }} />
-            <p className="px-3 py-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              🕐 Auto-report runs daily at 5:00 PM MST
-            </p>
-          </div>
-        )}
       </div>
-      {msg && (
-        <p className="text-[10px] font-mono" style={{ color: statusColor }}>{msg}</p>
-      )}
+      {msg && <p className="text-[10px] font-mono" style={{ color: msgColor }}>{msg}</p>}
     </div>
   );
 }
-
-// ── History row type ───────────────────────────────────────────────────────────
 interface HistoryRow {
   id: number;
   entityType: string;
@@ -227,8 +189,6 @@ function RecordsTab() {
 
   useEffect(() => { load(); }, [load]);
 
-  useEffect(() => { load(); }, [load]);
-
   const actionColor = (action: string) => {
     if (action === 'added')       return 'hsl(var(--portal-status-green))';
     if (action === 'deleted')     return 'hsl(var(--destructive))';
@@ -240,16 +200,32 @@ function RecordsTab() {
   return (
     <div className="flex flex-col gap-6">
       {/* Header row */}
-      <div className="flex items-center justify-between flex-wrap gap-3">
+      <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-            Admin Change Log
-          </p>
-          <p className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+            <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+              Admin Change Log
+            </p>
+            <span
+              className="px-2 py-0.5 rounded text-[9px] font-bold tracking-widest uppercase font-mono"
+              style={{ background: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.4)' }}
+            >
+              🔒 IMMUTABLE — READ ONLY
+            </span>
+          </div>
+          <p className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>
             {loading ? 'Loading…' : `${history.length} event${history.length !== 1 ? 's' : ''} recorded`}
+            {' · '}
+            <span style={{ color: 'hsl(var(--portal-status-amber))' }}>Records cannot be deleted or altered by anyone.</span>
           </p>
         </div>
-        <ReportDropdown />
+        {/* Monthly archive export */}
+        <div className="flex flex-col items-end gap-1">
+          <p className="text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Archive by Month
+          </p>
+          <ArchiveDownloader />
+        </div>
       </div>
 
       {/* ── History log ── */}
@@ -258,23 +234,26 @@ function RecordsTab() {
           📋 Change Log — newest first
         </p>
         <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
-          <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
+          <table className="text-xs w-full border-collapse" style={{ minWidth: '760px' }}>
               <thead>
                 <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                  {['When', 'By', 'Type', 'Ref', 'Action', 'Field', 'Old Value', 'New Value'].map(h => (
+                  {['Record ID', 'When', 'By', 'Type', 'Ref', 'Action', 'Field', 'Old Value', 'New Value'].map(h => (
                     <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
+                  <tr><td colSpan={9} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
                 ) : history.length === 0 ? (
-                  <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  <tr><td colSpan={9} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     No changes recorded yet — the history log starts from the first add, edit, or delete after the baseline is set.
                   </td></tr>
                 ) : history.map((r, i) => (
                   <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                    <td className="px-3 py-1.5 border-r border-b font-mono text-[10px]" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                      #{r.id}
+                    </td>
                     <td className="px-3 py-1.5 border-r border-b font-mono whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
                       {new Date(r.changedAt).toLocaleString()}
                     </td>
