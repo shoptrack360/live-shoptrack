@@ -65,8 +65,16 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' as const }}
     >
-      {/* Top bar — controls only */}
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      {/* Top bar — label left, controls right */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+
+        {/* Left: workspace label */}
+        <p
+          className="text-[13px] tracking-[0.25em] uppercase font-mono"
+          style={{ color: 'hsl(var(--muted-foreground))' }}
+        >
+          Operations Workspace
+        </p>
 
         {/* Right-side controls */}
         <div className="flex items-center gap-2 flex-wrap">
@@ -159,17 +167,6 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Divider */}
-      <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
-
-      {/* Section title — centered, above KPIs */}
-      <p
-        className="text-center text-[13px] tracking-[0.25em] uppercase font-mono"
-        style={{ color: 'hsl(var(--muted-foreground))' }}
-      >
-        Operations Workspace
-      </p>
 
       {/* Page-supplied content (metrics, grid, footer) */}
       {children}
