@@ -310,6 +310,22 @@
       "classifiedAt": 1790047281406,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790046669101_file_1fCLIQicHb.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A visitor simulation guide document outlining five steps for navigating a workspace application, including login, metric review, time tracking, QA approval, and audit logging. The user is referencing a correction to Step 1.",
+      "fileName": "screenshot-2026-09-22T04-08-20.jpg",
+      "classifiedAt": 1790050148600,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790050100645_file_OBf12c5IQg.jpg"
     }
   ]
 }
