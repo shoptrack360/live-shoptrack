@@ -70,7 +70,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
         {/* Left: workspace label */}
         <p
-          className="text-sm tracking-[0.25em] uppercase font-mono"
+          className="text-base tracking-[0.25em] uppercase font-mono"
           style={{ color: 'hsl(var(--muted-foreground))' }}>
           
           Operations Workspace
