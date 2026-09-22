@@ -304,11 +304,11 @@ export default function HomePage() {
               <WorkspaceView onLock={handleLock}>
 
                 {/* Metric strip */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-4 gap-2">
                   {workspace.metrics.map((metric, i) =>
                 <motion.div
                   key={metric.id}
-                  className="relative rounded-sm px-4 py-3 flex flex-col gap-0.5"
+                  className="relative rounded-sm px-3 py-2 flex flex-col gap-0"
                   style={{
                     background: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--primary) / 0.25)'
@@ -316,27 +316,24 @@ export default function HomePage() {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: i * 0.07, ease: 'easeOut' as const }}>
-                  
+
                       <div
                     className="absolute top-0 left-0 right-0 h-px rounded-t-sm"
                     style={{ background: 'hsl(var(--primary) / 0.5)' }} />
-                  
+
                       <span
-                    className="text-[10px] tracking-[0.25em] uppercase font-mono"
+                    className="text-[9px] tracking-[0.2em] uppercase font-mono truncate"
                     style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    
                         {metric.label}
                       </span>
                       <span
-                    className="text-xl font-bold font-mono leading-none"
+                    className="text-base font-bold font-mono leading-tight"
                     style={{ color: 'hsl(var(--foreground))' }}>
-                    
                         {metric.value}
                       </span>
                       <span
-                    className="text-[10px] font-mono"
+                    className="text-[9px] font-mono"
                     style={{ color: 'hsl(var(--primary))' }}>
-                    
                         {metric.delta}
                       </span>
                     </motion.div>
