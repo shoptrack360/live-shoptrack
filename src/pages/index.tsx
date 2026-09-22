@@ -470,16 +470,16 @@ export default function HomePage() {
                         Report Shortcuts
                       </p>
                       {([
-                        { Icon: Zap,           label: 'TASK TIME SHEET',               id: 'task-timesheet' },
-                        { Icon: ShieldCheck,   label: 'QA TASK REPORT',                id: 'qa-task' },
-                        { Icon: ClipboardList, label: 'QA NCR REPORT',                 id: 'qa-ncr' },
-                        { Icon: FileWarning,   label: 'NCR LOG',                       id: 'ncr-log' },
-                        { Icon: Package,       label: 'INVENTORY TRACKER',             id: 'inventory' },
-                        { Icon: Truck,         label: 'REC NCR LOG',                   id: 'rec-ncr' },
-                        { Icon: Clock,         label: 'ACTUAL HOURS',                  id: 'actual-hours' },
-                        { Icon: CheckSquare,   label: 'QA APPROVALS LIVE DATA',        id: 'qa-approvals' },
-                        { Icon: ScanSearch,    label: 'RECEIVING INSPECTION LIVE DATA', id: 'rec-inspection' },
-                      ] as { Icon: React.ElementType; label: string; id: string }[]).map(({ Icon, label, id }) => (
+                        { Icon: Zap,           label: 'TASK TIME SHEET',                id: 'task-timesheet', white: false },
+                        { Icon: ShieldCheck,   label: 'QA TASK REPORT',                 id: 'qa-task',        white: false },
+                        { Icon: ClipboardList, label: 'QA NCR REPORT',                  id: 'qa-ncr',         white: false },
+                        { Icon: FileWarning,   label: 'NCR LOG',                        id: 'ncr-log',        white: false },
+                        { Icon: Package,       label: 'INVENTORY TRACKER',              id: 'inventory',      white: false },
+                        { Icon: Truck,         label: 'REC NCR LOG',                    id: 'rec-ncr',        white: false },
+                        { Icon: Clock,         label: 'ACTUAL HOURS',                   id: 'actual-hours',   white: false },
+                        { Icon: CheckSquare,   label: 'QA APPROVALS LIVE DATA',         id: 'qa-approvals',   white: true  },
+                        { Icon: ScanSearch,    label: 'RECEIVING INSPECTION LIVE DATA',  id: 'rec-inspection', white: true  },
+                      ] as { Icon: React.ElementType; label: string; id: string; white: boolean }[]).map(({ Icon, label, id, white }) => (
                         <motion.button
                           key={id}
                           type="button"
@@ -489,13 +489,13 @@ export default function HomePage() {
                           className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
                           style={{
                             background: 'transparent',
-                            border: '1px solid hsl(var(--primary) / 0.35)',
-                            color: 'hsl(var(--primary) / 0.65)',
+                            border: white ? '1px solid hsl(var(--foreground) / 0.35)' : '1px solid hsl(var(--primary) / 0.35)',
+                            color: white ? 'hsl(var(--foreground))' : 'hsl(var(--primary) / 0.65)',
                           }}
                           whileHover={{
-                            borderColor: 'hsl(var(--primary))',
-                            color: 'hsl(var(--primary))',
-                            background: 'hsl(var(--primary) / 0.10)',
+                            borderColor: white ? 'hsl(var(--foreground))' : 'hsl(var(--primary))',
+                            color: white ? 'hsl(var(--foreground))' : 'hsl(var(--primary))',
+                            background: white ? 'hsl(var(--foreground) / 0.08)' : 'hsl(var(--primary) / 0.10)',
                           }}
                           whileTap={{ scale: 0.98 }}
                           transition={{ duration: 0.15 }}
