@@ -308,7 +308,7 @@ export default function HomePage() {
                   {workspace.metrics.map((metric, i) =>
                 <motion.div
                   key={metric.id}
-                  className="relative rounded-sm p-5 flex flex-col gap-1"
+                  className="relative rounded-sm px-4 py-3 flex flex-col gap-0.5"
                   style={{
                     background: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--primary) / 0.25)'
@@ -328,7 +328,7 @@ export default function HomePage() {
                         {metric.label}
                       </span>
                       <span
-                    className="text-2xl font-bold font-mono leading-none"
+                    className="text-xl font-bold font-mono leading-none"
                     style={{ color: 'hsl(var(--foreground))' }}>
                     
                         {metric.value}
