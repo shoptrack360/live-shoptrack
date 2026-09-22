@@ -874,34 +874,34 @@ export default function ReportsSection() {
           {/* Left: label + live dot */}
           <span className="flex items-center gap-2">
             <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
-            <span className="text-[9px] tracking-[0.28em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+            <span className="text-[9px] tracking-[0.28em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Reports
             </span>
             {!open && activeReport && (
-              <span className="text-[9px] font-mono ml-1" style={{ color: 'hsl(var(--primary) / 0.7)' }}>
-                — {activeReportDef.label}
+              <span className="text-[9px] font-mono ml-1" style={{ color: 'hsl(var(--primary))' }}>
+                · {activeReportDef.label}
               </span>
             )}
           </span>
 
           {/* Center: drag pill */}
-          <span className="absolute left-1/2 -translate-x-1/2 w-8 h-1 rounded-full" style={{ background: 'hsl(var(--primary) / 0.25)' }} />
+          <span className="absolute left-1/2 -translate-x-1/2 w-8 h-1 rounded-full" style={{ background: 'hsl(var(--primary) / 0.35)' }} />
 
           {/* Right: hint + chevron */}
           <span className="flex items-center gap-2">
             {!open && (
-              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--primary) / 0.5)' }}>
+              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
                 click to expand
               </span>
             )}
             {open && (
-              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 click to collapse
               </span>
             )}
             <motion.span
               className="text-[10px] font-mono"
-              style={{ color: 'hsl(var(--primary) / 0.7)', display: 'inline-block' }}
+              style={{ color: 'hsl(var(--primary))', display: 'inline-block' }}
               animate={open ? { rotate: 180 } : { rotate: 0 }}
               transition={{ duration: 0.25, ease: 'easeInOut' as const }}
             >

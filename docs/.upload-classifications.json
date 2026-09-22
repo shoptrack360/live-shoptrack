@@ -389,6 +389,22 @@
       "classifiedAt": 1790054033653,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790053421418_file_yJE5PWK2GT.png"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Shoptrack Live v2.4.1 admin interface showing an audit log header with minimal visible content. No clear directive provided for how this should inform the site build.",
+      "fileName": "screenshot-2026-09-22T05-39-58.jpg",
+      "classifiedAt": 1790055616039,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790055598513_file_y_pLV7uE5Q.jpg"
     }
   ]
 }
