@@ -35,9 +35,19 @@ const SESSION_ROLE_KEY = 'lst_portal_role';
 export default function HomePage() {
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState(() => sessionStorage.getItem(SESSION_KEY) ?? '');
+  const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
-  const [authorized, setAuthorized] = useState(() => !!sessionStorage.getItem(SESSION_KEY));
+  const [authorized, setAuthorized] = useState(false);
+
+  // Restore session from sessionStorage on client mount (safe — no SSR access).
+  useEffect(() => {
+    const stored = sessionStorage.getItem(SESSION_KEY);
+    if (stored) {
+      setUsername(stored);
+      setAuthorized(true);
+      window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
+    }
+  }, []);
   const [authError, setAuthError] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
 
