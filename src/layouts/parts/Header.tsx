@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { BookOpen } from 'lucide-react';
 
 const SESSION_KEY      = 'lst_portal_user';
@@ -13,45 +13,43 @@ function readSession() {
   if (typeof window === 'undefined') return { isLoggedIn: false, role: '' };
   return {
     isLoggedIn: !!sessionStorage.getItem(SESSION_KEY),
-    role: sessionStorage.getItem(SESSION_ROLE_KEY) ?? '',
+    role:       sessionStorage.getItem(SESSION_ROLE_KEY) ?? '',
   };
 }
 
 export default function Header() {
   const location = useLocation();
 
-  // Start false on SSR; client useEffect will correct immediately.
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [role, setRole]             = useState('');
 
-  function sync() {
+  // Always-current sync ref — avoids stale-closure in the event listener.
+  const syncRef = useRef<() => void>(() => {});
+  syncRef.current = () => {
     const s = readSession();
-    console.log('[Header] sync →', s);
     setIsLoggedIn(s.isLoggedIn);
     setRole(s.role);
-  }
+  };
 
-  // On first client mount — read sessionStorage immediately.
+  // Read sessionStorage on first client mount.
   useEffect(() => {
-    sync();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    syncRef.current();
   }, []);
 
-  // Re-sync on every navigation (catches back/forward, link clicks).
+  // Re-read on every route change.
   useEffect(() => {
-    sync();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    syncRef.current();
   }, [location.pathname]);
 
-  // Re-sync whenever login/logout fires the event.
+  // Listen for login / logout events — listener always calls the latest sync.
   useEffect(() => {
-    window.addEventListener(EVT_SESSION_CHANGE, sync);
-    return () => window.removeEventListener(EVT_SESSION_CHANGE, sync);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    const handler = () => syncRef.current();
+    window.addEventListener(EVT_SESSION_CHANGE, handler);
+    return () => window.removeEventListener(EVT_SESSION_CHANGE, handler);
   }, []);
 
-  const canSeeAdmin = isLoggedIn && (role === 'admin' || role === 'planner');
   const isHome      = location.pathname === '/';
+  const canSeeAdmin = isLoggedIn && (role === 'admin' || role === 'planner');
 
   function fireGuideToggle() {
     window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE));
@@ -61,9 +59,9 @@ export default function Header() {
     <header
       className="sticky top-0 z-50 border-b"
       style={{
-        background: 'hsl(var(--background) / 0.94)',
+        background:     'hsl(var(--background) / 0.94)',
         backdropFilter: 'blur(10px)',
-        borderColor: 'hsl(var(--primary) / 0.18)',
+        borderColor:    'hsl(var(--primary) / 0.18)',
       }}
     >
       <div className="flex h-12 items-center justify-between px-4 gap-3">
@@ -88,16 +86,16 @@ export default function Header() {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150"
               style={{
                 background: 'hsl(var(--portal-status-amber) / 0.12)',
-                border: '1px solid hsl(var(--portal-status-amber) / 0.45)',
-                color: 'hsl(var(--portal-status-amber))',
+                border:     '1px solid hsl(var(--portal-status-amber) / 0.45)',
+                color:      'hsl(var(--portal-status-amber))',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background   = 'hsl(var(--portal-status-amber) / 0.22)';
-                e.currentTarget.style.borderColor  = 'hsl(var(--portal-status-amber) / 0.7)';
+                e.currentTarget.style.background  = 'hsl(var(--portal-status-amber) / 0.22)';
+                e.currentTarget.style.borderColor = 'hsl(var(--portal-status-amber) / 0.7)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background   = 'hsl(var(--portal-status-amber) / 0.12)';
-                e.currentTarget.style.borderColor  = 'hsl(var(--portal-status-amber) / 0.45)';
+                e.currentTarget.style.background  = 'hsl(var(--portal-status-amber) / 0.12)';
+                e.currentTarget.style.borderColor = 'hsl(var(--portal-status-amber) / 0.45)';
               }}
             >
               <BookOpen size={11} strokeWidth={2} className="shrink-0" />
@@ -106,15 +104,15 @@ export default function Header() {
             </button>
           )}
 
-          {/* Admin shortcut — non-home pages */}
+          {/* Admin shortcut — non-home, admin/planner only */}
           {canSeeAdmin && !isHome && (
             <Link
               to="/admin"
               className="px-3 py-1.5 rounded-sm text-[9px] font-bold tracking-[0.15em] uppercase font-mono transition-all duration-150"
               style={{
                 background: 'hsl(var(--primary) / 0.1)',
-                color: 'hsl(var(--primary))',
-                border: '1px solid hsl(var(--primary) / 0.35)',
+                color:      'hsl(var(--primary))',
+                border:     '1px solid hsl(var(--primary) / 0.35)',
               }}
               onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.2)'; }}
               onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.1)'; }}

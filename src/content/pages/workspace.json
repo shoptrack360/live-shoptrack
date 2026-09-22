@@ -35,19 +35,19 @@
   "guideInstructions": [
     {
       "id": "g1",
-      "text": "Step 1 — Enter your assigned username and passcode on the login screen, then click AUTHORIZE ACCESS to enter the workspace."
+      "text": "Step 1 — You are now inside the Live-ShopTrack workspace. The metric strip above reflects live operational KPIs: active jobs, open NCRs, floor hours logged, and QA pass rate."
     },
     {
       "id": "g2",
-      "text": "Step 2 — Review the metric strip at the top. These cards reflect live operational KPIs: active jobs, open non-conformance reports, floor hours logged, and QA pass rate."
+      "text": "Step 2 — Click ⚡ TASK TIMESHEET TRACKER to open the time-entry module where floor staff log job codes and hours against work orders."
     },
     {
       "id": "g3",
-      "text": "Step 3 — Click ⚡ TASK TIMESHEET TRACKER to open the time-entry module where floor staff log job codes and hours against work orders."
+      "text": "Step 3 — Click 🛡️ QA APPROVAL TRACKER to access the quality assurance queue, review inspection results, and approve or flag items for re-inspection."
     },
     {
       "id": "g4",
-      "text": "Step 4 — Click 🛡️ QA APPROVAL TRACKER to access the quality assurance queue, review inspection results, and approve or flag items for re-inspection."
+      "text": "Step 4 — Use the ADMIN button (admin role) to access the audit log and user management panel, or PRODUCT PLANNING to manage aircraft, tasks, and work orders."
     },
     {
       "id": "g5",
