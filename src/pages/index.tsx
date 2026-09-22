@@ -517,7 +517,7 @@ export default function HomePage() {
                     whileTap={{ scale: 0.98 }}>
                     
                       <span className="text-lg leading-none">🔎</span>
-                      <span className="text-xs">REC INSP TRACKER</span>
+                      <span className="text-xs">REC INSP PO/Kits TRACKER</span>
                     </motion.button>
 
                     <motion.button
