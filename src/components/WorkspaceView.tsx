@@ -5,7 +5,8 @@ import { useNavigate } from 'react-router';
 const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
 
-const PRIVILEGED_ROLES = ['planner', 'admin'];
+const ADMIN_ROLES    = ['admin'];
+const PLANNING_ROLES = ['planner', 'p_planning', 'admin'];
 
 interface WorkspaceViewProps {
   onLock: () => void;
@@ -18,26 +19,27 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
   const isLoggedIn = !!sessionStorage.getItem(SESSION_KEY);
   const role = sessionStorage.getItem(SESSION_ROLE_KEY) ?? '';
-  const isPrivileged = PRIVILEGED_ROLES.includes(role);
+  const canAdmin    = ADMIN_ROLES.includes(role);
+  const canPlanning = PLANNING_ROLES.includes(role);
 
-  function showDenied(module: string) {
-    setDeniedMsg(`Access denied — ${module} requires planner or admin authorization.`);
+  function showDenied(module: string, required: string) {
+    setDeniedMsg(`Access denied — ${module} requires ${required} authorization.`);
     setTimeout(() => setDeniedMsg(null), 3500);
   }
 
   function handleAdmin() {
-    if (isPrivileged) {
+    if (canAdmin) {
       navigate('/admin');
     } else {
-      showDenied('Admin');
+      showDenied('Admin', 'admin');
     }
   }
 
   function handlePlanning() {
-    if (isPrivileged) {
+    if (canPlanning) {
       navigate('/planning');
     } else {
-      showDenied('Product Planning');
+      showDenied('Product Planning', 'planner or admin');
     }
   }
 

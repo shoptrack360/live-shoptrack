@@ -43,6 +43,8 @@ import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler
 import adminPlanningHistoryGet from "./api/admin/planning-history/GET";
 // Admin — Planner Auth
 import adminPlannerAuthPost from "./api/admin/planner-auth/POST";
+// Admin — Admin Auth (admin role only)
+import adminAdminAuthPost from "./api/admin/admin-auth/POST";
 // Portal Auth
 import portalAuthPost from "./api/portal/auth/POST";
 // DB seed
@@ -166,6 +168,8 @@ startDailyReportScheduler();
 app.get("/api/admin/planning-history", adminPlanningHistoryGet);
 // Admin — Planner Auth
 app.post("/api/admin/planner-auth", adminPlannerAuthPost);
+// Admin — Admin Auth (admin role only)
+app.post("/api/admin/admin-auth", adminAdminAuthPost);
 app.post("/api/portal/auth", portalAuthPost);
 // </api-registrations>
 

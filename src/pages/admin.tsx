@@ -13,19 +13,21 @@ type AdminTab = 'records' | 'users';
 const STAMP_ROLES = ['tech', 'inspector'];
 
 const ROLE_LABELS: Record<string, string> = {
-  tech:       'Tech',
-  inspector:  'Inspector',
-  qa:         'QA',
-  planner:    'Product Planner',
-  mrb:        'MRB Eng',
-  leadership: 'Leadership',
-  admin:      'Admin',
-  portal:     'Portal',
+  tech:        'Tech',
+  inspector:   'Inspector',
+  qa:          'QA',
+  planner:     'Product Planner',
+  p_planning:  'P Planning',
+  mrb:         'MRB Eng',
+  leadership:  'Leadership',
+  admin:       'Admin',
+  portal:      'Portal',
 };
 
 function roleColor(role: string): string {
   if (role === 'admin')      return 'hsl(var(--primary))';
   if (role === 'planner')    return 'hsl(var(--portal-status-green))';
+  if (role === 'p_planning') return 'hsl(var(--portal-status-green))';
   if (role === 'mrb')        return 'hsl(var(--portal-status-amber))';
   if (role === 'leadership') return 'hsl(var(--accent))';
   if (role === 'qa')         return 'hsl(var(--portal-status-amber))';
@@ -646,7 +648,7 @@ function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
     if (!username.trim() || !pin.trim()) { setErr('Enter your username and passcode'); return; }
     setLoading(true); setErr('');
     try {
-      const res = await fetch('/api/admin/planner-auth', {
+      const res = await fetch('/api/admin/admin-auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), passcode: pin.trim() }),

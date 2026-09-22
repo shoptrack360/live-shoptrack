@@ -57,8 +57,8 @@ export default async function handler(req: Request, res: Response) {
 
     const user = rows[0];
 
-    // Only planners and admins may access this gate
-    const allowedRoles = ['planner', 'admin'];
+    // Only planners, p_planning, and admins may access the Planning gate
+    const allowedRoles = ['planner', 'p_planning', 'admin'];
     if (!allowedRoles.includes(user.role)) {
       return res.status(403).json({ error: 'Access denied — planner or admin role required' });
     }
