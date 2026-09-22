@@ -1,16 +1,17 @@
 import React from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import {
   Zap, AlertTriangle, ShieldCheck, BookmarkCheck,
   ClipboardCheck, SearchCheck, ScanSearch, FileWarning,
-  Wrench, GraduationCap, ChevronDown, ChevronUp,
+  Wrench, GraduationCap,
 } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection from '@/components/ReportsSection';
+import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
 
@@ -38,6 +39,13 @@ export default function HomePage() {
   const [authorized, setAuthorized] = useState(() => !!sessionStorage.getItem(SESSION_KEY));
   const [authError, setAuthError] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
+
+  // Listen for the header's Visitor Guide toggle button
+  useEffect(() => {
+    function onGuideToggle() { setGuideOpen((o) => !o); }
+    window.addEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
+    return () => window.removeEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
+  }, []);
 
   async function handleAuthorize() {
     if (!username.trim()) return;
@@ -379,7 +387,7 @@ export default function HomePage() {
                     ))}
                   </motion.div>
 
-                  {/* Right — Visitor Simulation Guide (collapsible) */}
+                  {/* Right — Visitor Simulation Guide (controlled by header button) */}
                   <motion.div
                   className="relative rounded-sm overflow-hidden"
                   style={{
@@ -390,23 +398,21 @@ export default function HomePage() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.35, delay: 0.35, ease: 'easeOut' as const }}>
 
-                    {/* Toggle button */}
-                    <button
-                      type="button"
-                      className="w-full flex items-center justify-between px-6 py-4"
-                      onClick={() => setGuideOpen((o) => !o)}
-                      aria-expanded={guideOpen}
-                    >
+                    {/* Header bar — always visible */}
+                    <div className="w-full flex items-center justify-between px-6 py-4">
                       <p
                         className="text-[10px] tracking-[0.25em] uppercase font-mono"
-                        style={{ color: 'hsl(var(--primary))' }}
+                        style={{ color: 'hsl(var(--portal-status-amber))' }}
                       >
                         {workspace.guideTitle}
                       </p>
-                      <span style={{ color: 'hsl(var(--primary) / 0.6)' }}>
-                        {guideOpen ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                      <span
+                        className="text-[9px] font-mono tracking-[0.15em] uppercase"
+                        style={{ color: 'hsl(var(--portal-status-amber) / 0.5)' }}
+                      >
+                        {guideOpen ? 'open' : 'use header button'}
                       </span>
-                    </button>
+                    </div>
 
                     <AnimatePresence initial={false}>
                       {guideOpen && (
@@ -420,7 +426,7 @@ export default function HomePage() {
                           <div className="px-6 pb-5 flex flex-col gap-4">
                             <div
                               className="h-px w-full"
-                              style={{ background: 'hsl(var(--primary) / 0.2)' }}
+                              style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }}
                             />
                             <ol className="flex flex-col gap-3">
                               {workspace.guideInstructions.map((item) => (

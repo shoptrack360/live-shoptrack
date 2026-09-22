@@ -5,6 +5,7 @@ import {
   Package, Truck, Clock, CheckSquare, ScanSearch,
   X, Plus, ChevronDown, ChevronUp,
 } from 'lucide-react';
+import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -756,6 +757,19 @@ export default function ReportsSection() {
       setTimeout(() => dataRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
     }
   }, []);
+
+  // Listen for header quick-jump events
+  useEffect(() => {
+    function onReportSelect(e: Event) {
+      const id = (e as CustomEvent<{ id: string }>).detail?.id;
+      if (id) {
+        handleSelectReport(id);
+        setTimeout(() => dataRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      }
+    }
+    window.addEventListener(EVT_REPORT_SELECT, onReportSelect);
+    return () => window.removeEventListener(EVT_REPORT_SELECT, onReportSelect);
+  }, [handleSelectReport]);
 
   function renderReport() {
     switch (activeReport) {
