@@ -71,7 +71,7 @@ export default function Header() {
           <img
             src="/airo-assets/images/logo/horizontal"
             alt="Live-ShopTrack"
-            className="block h-10 w-10 object-cover rounded-sm"
+            className="block h-9 w-9 object-contain rounded-sm"
           />
         </Link>
 
