@@ -370,9 +370,9 @@ export default function HomePage() {
                       { Icon: SearchCheck,     label: 'QA WO APPROVAL TRACKER' },
                       { Icon: ScanSearch,      label: 'REC INSP PO/KITS TRACKER' },
                       { Icon: FileWarning,     label: 'REC INSP NCR TRACKER' },
-                      { Icon: Wrench,          label: 'TOOLING CERTIFICATION TRACKER', white: true },
-                      { Icon: GraduationCap,   label: 'EMPLOYEE TRAINING TRACKER',    white: true },
-                    ] as { Icon: React.ElementType; label: string; onClick?: () => void; white?: boolean }[]).map(({ Icon, label, onClick, white }) => (
+                      { Icon: Wrench,          label: 'TOOLING CERTIFICATION TRACKER' },
+                      { Icon: GraduationCap,   label: 'EMPLOYEE TRAINING TRACKER' },
+                    ] as { Icon: React.ElementType; label: string; onClick?: () => void }[]).map(({ Icon, label, onClick }) => (
                       <motion.button
                         key={label}
                         type="button"
@@ -380,13 +380,13 @@ export default function HomePage() {
                         className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
                         style={{
                           background: 'transparent',
-                          border: white ? '1px solid rgba(255,255,255,0.35)' : '1px solid hsl(var(--primary) / 0.35)',
-                          color: white ? 'rgba(255,255,255,0.85)' : 'hsl(var(--primary) / 0.65)',
+                          border: '1px solid hsl(var(--primary) / 0.35)',
+                          color: 'hsl(var(--primary) / 0.65)',
                         }}
                         whileHover={{
-                          borderColor: white ? 'rgba(255,255,255,0.8)' : 'hsl(var(--primary))',
-                          color: white ? 'rgba(255,255,255,1)' : 'hsl(var(--primary))',
-                          background: white ? 'rgba(255,255,255,0.07)' : 'hsl(var(--primary) / 0.10)',
+                          borderColor: 'hsl(var(--primary))',
+                          color: 'hsl(var(--primary))',
+                          background: 'hsl(var(--primary) / 0.10)',
                         }}
                         whileTap={{ scale: 0.98 }}
                         transition={{ duration: 0.15 }}
@@ -477,9 +477,9 @@ export default function HomePage() {
                         { Icon: Package,       label: 'INVENTORY TRACKER',             id: 'inventory' },
                         { Icon: Truck,         label: 'REC NCR LOG',                   id: 'rec-ncr' },
                         { Icon: Clock,         label: 'ACTUAL HOURS',                  id: 'actual-hours' },
-                        { Icon: CheckSquare,   label: 'QA APPROVALS LIVE DATA',        id: 'qa-approvals',    white: true },
-                        { Icon: ScanSearch,    label: 'RECEIVING INSPECTION LIVE DATA', id: 'rec-inspection', white: true },
-                      ] as { Icon: React.ElementType; label: string; id: string; white?: boolean }[]).map(({ Icon, label, id, white }) => (
+                        { Icon: CheckSquare,   label: 'QA APPROVALS LIVE DATA',        id: 'qa-approvals' },
+                        { Icon: ScanSearch,    label: 'RECEIVING INSPECTION LIVE DATA', id: 'rec-inspection' },
+                      ] as { Icon: React.ElementType; label: string; id: string }[]).map(({ Icon, label, id }) => (
                         <motion.button
                           key={id}
                           type="button"
@@ -489,13 +489,13 @@ export default function HomePage() {
                           className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
                           style={{
                             background: 'transparent',
-                            border: white ? '1px solid rgba(255,255,255,0.35)' : '1px solid hsl(var(--primary) / 0.35)',
-                            color: white ? 'rgba(255,255,255,0.85)' : 'hsl(var(--primary) / 0.65)',
+                            border: '1px solid hsl(var(--primary) / 0.35)',
+                            color: 'hsl(var(--primary) / 0.65)',
                           }}
                           whileHover={{
-                            borderColor: white ? 'rgba(255,255,255,0.8)' : 'hsl(var(--primary))',
-                            color: white ? 'rgba(255,255,255,1)' : 'hsl(var(--primary))',
-                            background: white ? 'rgba(255,255,255,0.07)' : 'hsl(var(--primary) / 0.10)',
+                            borderColor: 'hsl(var(--primary))',
+                            color: 'hsl(var(--primary))',
+                            background: 'hsl(var(--primary) / 0.10)',
                           }}
                           whileTap={{ scale: 0.98 }}
                           transition={{ duration: 0.15 }}
