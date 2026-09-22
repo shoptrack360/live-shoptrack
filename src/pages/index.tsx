@@ -457,7 +457,7 @@ export default function HomePage() {
                     whileTap={{ scale: 0.98 }}>
                     
                       <span className="text-lg leading-none">🛡️</span>
-                      <span className="text-xs">QA APPROVAL TRACKER</span>
+                      <span className="text-xs">QA Task APPROVAL TRACKER</span>
                     </motion.button>
 
                     <motion.button
