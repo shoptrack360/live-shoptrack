@@ -156,7 +156,11 @@ export const schemas = {
       "tabAircraftIcon": z.string(),
       "tabAircraftLabel": z.string(),
       "tabTasksIcon": z.string(),
-      "tabTasksLabel": z.string()
+      "tabTasksLabel": z.string(),
+      "tabWorkOrdersIcon": z.string(),
+      "tabWorkOrdersLabel": z.string(),
+      "tabRecordsIcon": z.string(),
+      "tabRecordsLabel": z.string()
     })
   }
 };

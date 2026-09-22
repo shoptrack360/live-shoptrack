@@ -11,7 +11,7 @@ import { db } from '../../db/client.js';
 import { planningHistory } from '../../db/schema.js';
 
 export type HistoryAction = 'added' | 'updated' | 'deactivated' | 'activated' | 'deleted';
-export type EntityType = 'aircraft' | 'task';
+export type EntityType = 'aircraft' | 'task' | 'workorder';
 
 export interface HistoryEntry {
   entityType: EntityType;

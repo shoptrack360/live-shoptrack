@@ -21,6 +21,11 @@ import adminTasksGet from "./api/admin/tasks/GET";
 import adminTasksPost from "./api/admin/tasks/POST";
 import adminTasksPut from "./api/admin/tasks/[id]/PUT";
 import adminTasksDelete from "./api/admin/tasks/[id]/DELETE";
+
+import adminWorkOrdersGet from "./api/admin/work-orders/GET";
+import adminWorkOrdersPost from "./api/admin/work-orders/POST";
+import adminWorkOrdersPut from "./api/admin/work-orders/[id]/PUT";
+import adminWorkOrdersDelete from "./api/admin/work-orders/[id]/DELETE";
 // Admin — Users
 import adminUsersGet from "./api/admin/users/GET";
 import adminUsersPost from "./api/admin/users/POST";
@@ -139,6 +144,11 @@ app.get("/api/admin/tasks", adminTasksGet);
 app.post("/api/admin/tasks", adminTasksPost);
 app.put("/api/admin/tasks/:id", adminTasksPut);
 app.delete("/api/admin/tasks/:id", adminTasksDelete);
+
+app.get("/api/admin/work-orders", adminWorkOrdersGet);
+app.post("/api/admin/work-orders", adminWorkOrdersPost);
+app.put("/api/admin/work-orders/:id", adminWorkOrdersPut);
+app.delete("/api/admin/work-orders/:id", adminWorkOrdersDelete);
 // Admin — Users
 app.get("/api/admin/users", adminUsersGet);
 app.post("/api/admin/users", adminUsersPost);

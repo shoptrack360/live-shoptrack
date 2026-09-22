@@ -14,5 +14,9 @@
   "tabAircraftIcon": "✈",
   "tabAircraftLabel": "Aircraft",
   "tabTasksIcon": "📝",
-  "tabTasksLabel": "Tasks"
+  "tabTasksLabel": "Tasks",
+  "tabWorkOrdersIcon": "🗂",
+  "tabWorkOrdersLabel": "Work Orders",
+  "tabRecordsIcon": "📋",
+  "tabRecordsLabel": "Records"
 }

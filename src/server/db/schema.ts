@@ -69,15 +69,25 @@ export const userModuleAccess = mysqlTable('user_module_access', {
   updatedAt:  timestamp('updated_at').defaultNow(),
 });
 
+// ── Work Orders ───────────────────────────────────────────────────────────────
+export const workOrders = mysqlTable('work_orders', {
+  id:           int('id').primaryKey().autoincrement(),
+  orderNumber:  varchar('order_number', { length: 64 }).notNull(),
+  customerName: varchar('customer_name', { length: 128 }),
+  description:  varchar('description', { length: 255 }),
+  active:       boolean('active').notNull().default(true),
+  createdAt:    timestamp('created_at').defaultNow(),
+});
+
 // ── Planning History (audit log) ───────────────────────────────────────────────
-// Every mutation to aircraft or tasks after the baseline is recorded here.
-// entityType: 'aircraft' | 'task'
+// Every mutation to aircraft, tasks, or work orders after the baseline is recorded here.
+// entityType: 'aircraft' | 'task' | 'workorder'
 // action:     'added' | 'updated' | 'deactivated' | 'activated' | 'deleted'
 // field:      which column changed (null for add/delete events)
 // changedBy:  username of the planner who made the change
 export const planningHistory = mysqlTable('planning_history', {
   id:          int('id').primaryKey().autoincrement(),
-  entityType:  varchar('entity_type', { length: 16 }).notNull(),   // 'aircraft' | 'task'
+  entityType:  varchar('entity_type', { length: 16 }).notNull(),   // 'aircraft' | 'task' | 'workorder'
   entityId:    int('entity_id').notNull(),
   entityRef:   varchar('entity_ref', { length: 128 }).notNull(),   // S/N or task number — human label
   action:      varchar('action', { length: 32 }).notNull(),        // 'added' | 'updated' | 'deactivated' | 'activated' | 'deleted'

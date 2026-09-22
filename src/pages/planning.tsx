@@ -1,11 +1,8 @@
 /**
  * /planning — Product Planning Module
  *
- * Standalone page with its own planner/admin login gate.
- * Session persisted in sessionStorage under lst_planning_planner.
- * Completely independent from /admin.
- *
- * Tabs: Aircraft | Tasks
+ * Tabs: Aircraft | Tasks | Work Orders | Records
+ * Independent planner/admin login gate (lst_planning_planner).
  */
 import { useState, useEffect, useCallback } from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
@@ -14,15 +11,21 @@ import { planning } from 'virtual:content';
 const SESSION_KEY = 'lst_planning_planner';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
-interface AircraftRow { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; }
-interface TaskRow     { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; }
+interface AircraftRow   { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; }
+interface TaskRow       { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; }
+interface WorkOrderRow  { id: number; orderNumber: string; customerName: string | null; description: string | null; active: boolean; }
+interface HistoryRow    {
+  id: number; entityType: string; entityId: number; entityRef: string;
+  action: string; field: string | null; oldValue: string | null; newValue: string | null;
+  changedBy: string | null; changedAt: string;
+}
 
-type PlanTab = 'aircraft' | 'tasks';
+type PlanTab = 'aircraft' | 'tasks' | 'workorders' | 'records';
 
 // ── Shared styles ──────────────────────────────────────────────────────────────
 const fieldClass = 'w-full px-3 py-2 rounded text-sm font-mono border outline-none transition-all bg-transparent';
-const btnPrimary = 'px-4 py-2 rounded text-xs font-bold tracking-wider transition-all';
-const btnDanger  = 'px-3 py-1.5 rounded text-xs font-bold tracking-wider transition-all';
+const btnBase    = 'px-4 py-2 rounded text-xs font-bold tracking-wider transition-all';
+const btnSmall   = 'px-3 py-1.5 rounded text-xs font-bold tracking-wider transition-all';
 
 function inputStyle(): React.CSSProperties {
   return { borderColor: 'hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))', background: 'hsl(var(--background) / 0.6)' };
@@ -34,7 +37,7 @@ function inputStyleWithCursor(): React.CSSProperties {
 // ── Shared buttons ─────────────────────────────────────────────────────────────
 function PrimaryBtn({ onClick, children, disabled }: { onClick?: () => void; children: React.ReactNode; disabled?: boolean }) {
   return (
-    <button onClick={onClick} disabled={disabled} className={btnPrimary}
+    <button onClick={onClick} disabled={disabled} className={btnBase}
       style={{ background: disabled ? 'hsl(var(--muted))' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: disabled ? 'not-allowed' : 'pointer', opacity: disabled ? 0.6 : 1 }}>
       {children}
     </button>
@@ -42,7 +45,7 @@ function PrimaryBtn({ onClick, children, disabled }: { onClick?: () => void; chi
 }
 function DangerBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} className={btnDanger}
+    <button onClick={onClick} className={btnSmall}
       style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.4)' }}>
       {children}
     </button>
@@ -50,21 +53,21 @@ function DangerBtn({ onClick, children }: { onClick: () => void; children: React
 }
 function GhostBtn({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <button onClick={onClick} className={btnDanger}
+    <button onClick={onClick} className={btnSmall}
       style={{ background: 'hsl(var(--muted) / 0.3)', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
       {children}
     </button>
   );
 }
 
-// ── Email Report Modal ─────────────────────────────────────────────────────────
-function EmailReportModal({ tab, onClose }: { tab: PlanTab; onClose: () => void }) {
+// ── Email / CSV Report Modal ───────────────────────────────────────────────────
+function ReportModal({ tab, onClose }: { tab: string; onClose: () => void }) {
   const [email, setEmail] = useState('');
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState(false);
   const [err, setErr] = useState('');
 
-  async function handleSend() {
+  async function handleDownload() {
     if (!email.trim()) { setErr('Enter an email address'); return; }
     setSending(true); setErr('');
     try {
@@ -76,16 +79,11 @@ function EmailReportModal({ tab, onClose }: { tab: PlanTab; onClose: () => void 
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url;
-      a.download = `ShopTrack-${tab}-report.csv`;
-      a.click();
+      a.href = url; a.download = `ShopTrack-${tab}-report.csv`; a.click();
       URL.revokeObjectURL(url);
       setDone(true);
-    } catch {
-      setErr('Failed to generate report. Try again.');
-    } finally {
-      setSending(false);
-    }
+    } catch { setErr('Failed to generate report. Try again.'); }
+    finally { setSending(false); }
   }
 
   return (
@@ -107,7 +105,7 @@ function EmailReportModal({ tab, onClose }: { tab: PlanTab; onClose: () => void 
             {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
             <div className="flex gap-2 justify-end">
               <GhostBtn onClick={onClose}>Cancel</GhostBtn>
-              <PrimaryBtn onClick={handleSend} disabled={sending}>{sending ? 'Generating…' : '⬇ Download CSV'}</PrimaryBtn>
+              <PrimaryBtn onClick={handleDownload} disabled={sending}>{sending ? 'Generating…' : '⬇ Download CSV'}</PrimaryBtn>
             </div>
           </>
         )}
@@ -118,15 +116,15 @@ function EmailReportModal({ tab, onClose }: { tab: PlanTab; onClose: () => void 
 
 // ── Tab: Aircraft ──────────────────────────────────────────────────────────────
 function AircraftTab({ planner }: { planner: string }) {
-  const [rows, setRows] = useState<AircraftRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [sn, setSn] = useState('');
-  const [model, setModel] = useState('');
-  const [desc, setDesc] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [err, setErr] = useState('');
-  const [editId, setEditId] = useState<number | null>(null);
-  const [editSn, setEditSn] = useState('');
+  const [rows, setRows]         = useState<AircraftRow[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [sn, setSn]             = useState('');
+  const [model, setModel]       = useState('');
+  const [desc, setDesc]         = useState('');
+  const [adding, setAdding]     = useState(false);
+  const [err, setErr]           = useState('');
+  const [editId, setEditId]     = useState<number | null>(null);
+  const [editSn, setEditSn]     = useState('');
   const [editModel, setEditModel] = useState('');
   const [editDesc, setEditDesc] = useState('');
   const [showReport, setShowReport] = useState(false);
@@ -168,7 +166,7 @@ function AircraftTab({ planner }: { planner: string }) {
 
   return (
     <div>
-      {showReport && <EmailReportModal tab="aircraft" onClose={() => setShowReport(false)} />}
+      {showReport && <ReportModal tab="aircraft" onClose={() => setShowReport(false)} />}
       <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Aircraft</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
@@ -204,10 +202,7 @@ function AircraftTab({ planner }: { planner: string }) {
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5">
-                        <PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn>
-                        <GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn>
-                      </div>
+                      <div className="flex gap-1.5"><PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn><GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn></div>
                     </td>
                   </>
                 ) : (
@@ -235,16 +230,16 @@ function AircraftTab({ planner }: { planner: string }) {
 
 // ── Tab: Tasks ─────────────────────────────────────────────────────────────────
 function TasksTab({ planner }: { planner: string }) {
-  const [rows, setRows] = useState<TaskRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [taskNum, setTaskNum] = useState('');
-  const [rev, setRev] = useState('Rev A');
-  const [desc, setDesc] = useState('');
-  const [adding, setAdding] = useState(false);
-  const [err, setErr] = useState('');
-  const [editId, setEditId] = useState<number | null>(null);
+  const [rows, setRows]         = useState<TaskRow[]>([]);
+  const [loading, setLoading]   = useState(true);
+  const [taskNum, setTaskNum]   = useState('');
+  const [rev, setRev]           = useState('Rev A');
+  const [desc, setDesc]         = useState('');
+  const [adding, setAdding]     = useState(false);
+  const [err, setErr]           = useState('');
+  const [editId, setEditId]     = useState<number | null>(null);
   const [editTask, setEditTask] = useState('');
-  const [editRev, setEditRev] = useState('');
+  const [editRev, setEditRev]   = useState('');
   const [editDesc, setEditDesc] = useState('');
   const [showReport, setShowReport] = useState(false);
 
@@ -287,7 +282,7 @@ function TasksTab({ planner }: { planner: string }) {
 
   return (
     <div>
-      {showReport && <EmailReportModal tab="tasks" onClose={() => setShowReport(false)} />}
+      {showReport && <ReportModal tab="tasks" onClose={() => setShowReport(false)} />}
       <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Task</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
@@ -329,10 +324,7 @@ function TasksTab({ planner }: { planner: string }) {
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5">
-                        <PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn>
-                        <GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn>
-                      </div>
+                      <div className="flex gap-1.5"><PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn><GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn></div>
                     </td>
                   </>
                 ) : (
@@ -354,6 +346,302 @@ function TasksTab({ planner }: { planner: string }) {
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+// ── Tab: Work Orders ───────────────────────────────────────────────────────────
+function WorkOrdersTab({ planner }: { planner: string }) {
+  const [rows, setRows]               = useState<WorkOrderRow[]>([]);
+  const [loading, setLoading]         = useState(true);
+  const [orderNum, setOrderNum]       = useState('');
+  const [customer, setCustomer]       = useState('');
+  const [desc, setDesc]               = useState('');
+  const [adding, setAdding]           = useState(false);
+  const [err, setErr]                 = useState('');
+  const [editId, setEditId]           = useState<number | null>(null);
+  const [editOrder, setEditOrder]     = useState('');
+  const [editCustomer, setEditCustomer] = useState('');
+  const [editDesc, setEditDesc]       = useState('');
+  const [showReport, setShowReport]   = useState(false);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    fetch('/api/admin/work-orders').then(r => r.json()).then(setRows).finally(() => setLoading(false));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function handleAdd() {
+    if (!orderNum.trim()) { setErr('Order number required'); return; }
+    setAdding(true); setErr('');
+    const res = await fetch('/api/admin/work-orders', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderNumber: orderNum, customerName: customer, description: desc, changedBy: planner }),
+    });
+    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
+    else { setOrderNum(''); setCustomer(''); setDesc(''); load(); }
+    setAdding(false);
+  }
+
+  async function handleDelete(id: number) {
+    if (!confirm('Delete this work order?')) return;
+    await fetch(`/api/admin/work-orders/${id}`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ changedBy: planner }),
+    });
+    load();
+  }
+
+  async function handleSaveEdit(id: number) {
+    await fetch(`/api/admin/work-orders/${id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderNumber: editOrder, customerName: editCustomer, description: editDesc, changedBy: planner }),
+    });
+    setEditId(null); load();
+  }
+
+  return (
+    <div>
+      {showReport && <ReportModal tab="workorders" onClose={() => setShowReport(false)} />}
+      <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+        <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Work Order</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+          <input placeholder="Order Number *" value={orderNum} onChange={e => setOrderNum(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Customer Name (optional)" value={customer} onChange={e => setCustomer(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Description (optional)" value={desc} onChange={e => setDesc(e.target.value)} className={fieldClass} style={inputStyle()} />
+        </div>
+        {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
+        <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add Work Order'}</PrimaryBtn>
+      </div>
+      <div className="flex items-center justify-between mb-2">
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} work order${rows.length !== 1 ? 's' : ''}`}</p>
+        <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
+      </div>
+      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '620px' }}>
+          <thead>
+            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+              {['Order #','Customer','Description','Active','Actions'].map(h => (
+                <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && !loading ? (
+              <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No work orders yet — add one above</td></tr>
+            ) : rows.map((r, i) => (
+              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                {editId === r.id ? (
+                  <>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editOrder} onChange={e => setEditOrder(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editCustomer} onChange={e => setEditCustomer(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                      <div className="flex gap-1.5"><PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn><GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn></div>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.orderNumber}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.customerName || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                      <div className="flex gap-1.5">
+                        <GhostBtn onClick={() => { setEditId(r.id); setEditOrder(r.orderNumber); setEditCustomer(r.customerName || ''); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
+                        <DangerBtn onClick={() => handleDelete(r.id)}>Delete</DangerBtn>
+                      </div>
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ── Tab: Records (Change Log + Registry Snapshots) ─────────────────────────────
+function RecordsTab() {
+  const [history, setHistory]       = useState<HistoryRow[]>([]);
+  const [aircraft, setAircraft]     = useState<AircraftRow[]>([]);
+  const [tasks, setTasks]           = useState<TaskRow[]>([]);
+  const [workOrders, setWorkOrders] = useState<WorkOrderRow[]>([]);
+  const [loading, setLoading]       = useState(true);
+  const [showRegistry, setShowRegistry] = useState(false);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    Promise.all([
+      fetch('/api/admin/planning-history').then(r => r.json()),
+      fetch('/api/admin/aircraft').then(r => r.json()),
+      fetch('/api/admin/tasks').then(r => r.json()),
+      fetch('/api/admin/work-orders').then(r => r.json()),
+    ]).then(([h, a, t, w]) => {
+      setHistory(h); setAircraft(a); setTasks(t); setWorkOrders(w);
+    }).finally(() => setLoading(false));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  const actionColor = (action: string) => {
+    if (action === 'added')       return 'hsl(var(--portal-status-green))';
+    if (action === 'deleted')     return 'hsl(var(--destructive))';
+    if (action === 'deactivated') return 'hsl(var(--portal-status-amber))';
+    if (action === 'activated')   return 'hsl(var(--portal-status-green))';
+    return 'hsl(var(--primary))';
+  };
+  const entityColor = (type: string) => {
+    if (type === 'aircraft')  return 'hsl(var(--primary))';
+    if (type === 'workorder') return 'hsl(var(--portal-status-green))';
+    return 'hsl(var(--portal-status-amber))';
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <div>
+          <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>Planning Change History</p>
+          <p className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {loading ? 'Loading…' : `${history.length} event${history.length !== 1 ? 's' : ''} · ${aircraft.length} aircraft · ${tasks.length} tasks · ${workOrders.length} work orders`}
+          </p>
+        </div>
+        <button onClick={() => setShowRegistry(s => !s)}
+          className="px-3 py-1.5 rounded text-xs font-mono tracking-wider transition-all"
+          style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: showRegistry ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}>
+          {showRegistry ? '▲ Hide Registry' : '▼ Show Registry'}
+        </button>
+      </div>
+
+      {/* Change log */}
+      <div>
+        <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
+          📋 Change Log — newest first
+        </p>
+        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
+          <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                {['When','By','Type','Ref','Action','Field','Old Value','New Value'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
+              ) : history.length === 0 ? (
+                <tr><td colSpan={8} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  No changes recorded yet — history starts from the first add, edit, or delete.
+                </td></tr>
+              ) : history.map((r, i) => (
+                <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                  <td className="px-3 py-1.5 border-r border-b font-mono whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{new Date(r.changedAt).toLocaleString()}</td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono font-semibold whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.changedBy ?? <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>}</td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono uppercase text-[10px] font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: entityColor(r.entityType) }}>{r.entityType}</td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.entityRef}</td>
+                  <td className="px-3 py-1.5 border-r border-b font-semibold uppercase text-[10px]" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: actionColor(r.action) }}>{r.action}</td>
+                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.field ?? '—'}</td>
+                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--destructive) / 0.8)' }}>{r.oldValue ?? '—'}</td>
+                  <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--portal-status-green))' }}>{r.newValue ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Registry snapshots */}
+      {showRegistry && (
+        <>
+          {/* Aircraft */}
+          <div>
+            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>✈ Aircraft Registry — current state</p>
+            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
+              <table className="text-xs w-full border-collapse" style={{ minWidth: '500px' }}>
+                <thead>
+                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                    {['S/N','Model','Description','Status'].map(h => (
+                      <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {aircraft.length === 0 ? (
+                    <tr><td colSpan={4} className="px-4 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No aircraft registered</td></tr>
+                  ) : aircraft.map((r, i) => (
+                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                      <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.serialNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.model ?? '—'}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
+                      <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Tasks */}
+          <div>
+            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>📝 Task Registry — current state</p>
+            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
+              <table className="text-xs w-full border-collapse" style={{ minWidth: '500px' }}>
+                <thead>
+                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                    {['Task #','Rev Level','Description','Status'].map(h => (
+                      <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {tasks.length === 0 ? (
+                    <tr><td colSpan={4} className="px-4 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks registered</td></tr>
+                  ) : tasks.map((r, i) => (
+                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                      <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.taskNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.revLevel}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
+                      <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Work Orders */}
+          <div>
+            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>🗂 Work Order Registry — current state</p>
+            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
+              <table className="text-xs w-full border-collapse" style={{ minWidth: '520px' }}>
+                <thead>
+                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                    {['Order #','Customer','Description','Status'].map(h => (
+                      <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {workOrders.length === 0 ? (
+                    <tr><td colSpan={4} className="px-4 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No work orders registered</td></tr>
+                  ) : workOrders.map((r, i) => (
+                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                      <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.orderNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.customerName ?? '—'}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description ?? '—'}</td>
+                      <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? 'Active' : 'Inactive'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -385,11 +673,8 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
       }
     } catch {
       setErr('Connection error — try again');
-      setShaking(true);
-      setTimeout(() => setShaking(false), 500);
-    } finally {
-      setLoading(false);
-    }
+      setShaking(true); setTimeout(() => setShaking(false), 500);
+    } finally { setLoading(false); }
   }
 
   return (
@@ -407,19 +692,11 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
         <span className="absolute top-0 right-0 w-4 h-4 border-t border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
         <span className="absolute bottom-0 left-0 w-4 h-4 border-b border-l" style={{ borderColor: 'hsl(var(--primary))' }} />
         <span className="absolute bottom-0 right-0 w-4 h-4 border-b border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
-
         <div className="text-center mb-6">
-          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Authorization Required
-          </p>
-          <h1 className="text-base font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
-            {planning.gateTitle}
-          </h1>
-          <p className="text-[10px] font-mono mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {planning.gateSubtitle}
-          </p>
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Authorization Required</p>
+          <h1 className="text-base font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>{planning.gateTitle}</h1>
+          <p className="text-[10px] font-mono mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>{planning.gateSubtitle}</p>
         </div>
-
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <input type="text" placeholder="Username" value={username}
             onChange={e => { setUsername(e.target.value); setErr(''); }}
@@ -451,14 +728,17 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
 function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () => void }) {
   const [tab, setTab] = useState<PlanTab>('aircraft');
 
-  const TAB_META: Record<PlanTab, { icon: string; label: string }> = {
-    aircraft: { icon: planning.tabAircraftIcon, label: planning.tabAircraftLabel },
-    tasks:    { icon: planning.tabTasksIcon,    label: planning.tabTasksLabel    },
-  };
+  const TABS: { id: PlanTab; icon: string; label: string }[] = [
+    { id: 'aircraft',   icon: planning.tabAircraftIcon,   label: planning.tabAircraftLabel   },
+    { id: 'tasks',      icon: planning.tabTasksIcon,      label: planning.tabTasksLabel      },
+    { id: 'workorders', icon: planning.tabWorkOrdersIcon, label: planning.tabWorkOrdersLabel },
+    { id: 'records',    icon: planning.tabRecordsIcon,    label: planning.tabRecordsLabel    },
+  ];
+
+  const activeTab = TABS.find(t => t.id === tab)!;
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
-      {/* Background grid */}
       <div className="fixed inset-0 pointer-events-none" style={{
         backgroundImage: `linear-gradient(hsl(var(--primary) / 0.03) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary) / 0.03) 1px, transparent 1px)`,
         backgroundSize: '40px 40px',
@@ -470,12 +750,10 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
         <div className="flex items-center gap-3">
           <a href="/" onClick={e => { e.preventDefault(); window.history.back(); }}
             className="text-xs font-bold tracking-widest transition-opacity hover:opacity-70"
-            style={{ color: 'hsl(var(--muted-foreground))' }}>
-            ← Portal
-          </a>
+            style={{ color: 'hsl(var(--muted-foreground))' }}>← Portal</a>
           <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
           <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-            ⚙ {planning.moduleLabel}
+            ⚙ <span>{planning.moduleLabel}</span>
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -488,7 +766,7 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
             style={{ border: '1px solid hsl(var(--destructive) / 0.5)', color: 'hsl(var(--destructive))', background: 'transparent' }}
             onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)'; }}
             onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}>
-            {planning.lockSession}
+            <span>{planning.lockSession}</span>
           </button>
         </div>
       </div>
@@ -496,15 +774,15 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
       {/* Tab bar */}
       <div className="relative z-10 flex items-center gap-1 px-4 py-2 border-b overflow-x-auto"
         style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.03)' }}>
-        {(Object.entries(TAB_META) as [PlanTab, { icon: string; label: string }][]).map(([id, meta]) => (
-          <button key={id} onClick={() => setTab(id)}
+        {TABS.map(t => (
+          <button key={t.id} onClick={() => setTab(t.id)}
             className="px-4 py-2 rounded text-xs font-bold tracking-wider whitespace-nowrap transition-all"
             style={{
-              background: tab === id ? 'hsl(var(--primary))' : 'transparent',
-              color: tab === id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-              border: tab === id ? 'none' : '1px solid hsl(var(--primary) / 0.2)',
+              background: tab === t.id ? 'hsl(var(--primary))' : 'transparent',
+              color: tab === t.id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+              border: tab === t.id ? 'none' : '1px solid hsl(var(--primary) / 0.2)',
             }}>
-            {meta.icon} {meta.label}
+            <span>{t.icon}</span> <span>{t.label}</span>
           </button>
         ))}
       </div>
@@ -513,21 +791,23 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
       <div className="relative z-10 flex-1 p-4 md:p-6 overflow-auto">
         <div className="max-w-6xl mx-auto">
           <div className="flex items-center gap-2 mb-5">
-            <span className="text-lg">{TAB_META[tab].icon}</span>
+            <span className="text-lg">{activeTab.icon}</span>
             <h1 className="text-sm font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-              {TAB_META[tab].label}
+              <span>{activeTab.label}</span>
             </h1>
             <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
           </div>
-          {tab === 'aircraft' && <AircraftTab planner={planner} />}
-          {tab === 'tasks'    && <TasksTab planner={planner} />}
+          {tab === 'aircraft'   && <AircraftTab   planner={planner} />}
+          {tab === 'tasks'      && <TasksTab      planner={planner} />}
+          {tab === 'workorders' && <WorkOrdersTab planner={planner} />}
+          {tab === 'records'    && <RecordsTab />}
         </div>
       </div>
 
       {/* Footer */}
       <div className="relative z-10 px-4 py-2 border-t text-center" style={{ borderColor: 'hsl(var(--primary) / 0.1)' }}>
         <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          {planning.footerNote}
+          <span>{planning.footerNote}</span>
         </span>
       </div>
     </div>
@@ -544,7 +824,6 @@ export default function PlanningPage() {
     sessionStorage.setItem(SESSION_KEY, username);
     setPlanner(username);
   }
-
   function handleLock() {
     sessionStorage.removeItem(SESSION_KEY);
     setPlanner(null);
