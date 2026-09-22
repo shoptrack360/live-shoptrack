@@ -64,14 +64,14 @@ export default function Header() {
         borderColor:    'hsl(var(--primary) / 0.18)',
       }}
     >
-      <div className="flex h-12 items-center justify-between px-4 gap-3">
+      <div className="flex h-14 items-center justify-between px-4 gap-3">
 
         {/* ── Brand ── */}
-        <Link to="/" className="shrink-0 flex items-center">
+        <Link to="/" className="shrink-0 flex items-center rounded-sm overflow-hidden">
           <img
             src="/airo-assets/images/logo/horizontal"
             alt="Live-ShopTrack"
-            className="block h-auto max-h-8 w-auto max-w-full object-contain"
+            className="block h-10 w-auto object-contain"
           />
         </Link>
 
