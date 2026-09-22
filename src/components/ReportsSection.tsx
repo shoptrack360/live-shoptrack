@@ -1,0 +1,634 @@
+import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  Zap, ClipboardList, ShieldCheck, FileWarning,
+  Package, Truck, Clock, CheckSquare, ScanSearch,
+  X, Plus, ChevronDown, ChevronUp,
+} from 'lucide-react';
+
+// ─── Types ────────────────────────────────────────────────────────────────────
+
+interface PivotRow {
+  aircraftNumber: string;
+  taskNumber: string;
+  hoursNo: number;
+  hoursYes: number;
+  grandTotal: number;
+}
+
+interface PivotData {
+  rows: PivotRow[];
+  totals: { hoursNo: number; hoursYes: number; grandTotal: number };
+  recordCount: number;
+}
+
+interface TechLogRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  aircraftNumber: string;
+  taskNumber: string;
+  rework: boolean;
+  dateTimeIn: string;
+  dateTimeOut: string | null;
+  totalHours: string | null;
+  status: string;
+}
+
+interface FilterState {
+  sn: string[];
+  task: string[];
+  wo: string[];
+  po: string[];
+}
+
+// ─── Report definitions ───────────────────────────────────────────────────────
+
+type FilterKey = keyof FilterState;
+
+const REPORTS: ReadonlyArray<{
+  id: string;
+  label: string;
+  Icon: React.ElementType;
+  filters: FilterKey[];
+}> = [
+  { id: 'task-timesheet',  label: 'Task Time Sheet',               Icon: Zap,           filters: ['sn', 'task', 'wo'] },
+  { id: 'qa-task',         label: 'QA Task Report by S/N',         Icon: ShieldCheck,   filters: ['sn', 'task', 'wo'] },
+  { id: 'qa-ncr',          label: 'QA NCR Report by S/N',          Icon: ClipboardList, filters: ['sn', 'wo'] },
+  { id: 'ncr-log',         label: 'NCR Log by S/N',                Icon: FileWarning,   filters: ['sn', 'wo'] },
+  { id: 'inventory',       label: 'Inventory Tracker',             Icon: Package,       filters: ['sn', 'wo'] },
+  { id: 'rec-ncr',         label: 'Rec NCR Log by PO',             Icon: Truck,         filters: ['po'] },
+  { id: 'actual-hours',    label: 'Actual Hours',                  Icon: Clock,         filters: ['sn', 'task', 'wo'] },
+  { id: 'qa-approvals',    label: 'QA Approvals Live Data',        Icon: CheckSquare,   filters: ['sn', 'task', 'wo'] },
+  { id: 'rec-inspection',  label: 'Receiving Inspection Live Data', Icon: ScanSearch,   filters: ['sn', 'wo', 'po'] },
+];
+
+type ReportId = string;
+
+// ─── Status helpers ───────────────────────────────────────────────────────────
+
+function statusColor(v: string): string {
+  const u = v.toUpperCase();
+  if (u === 'COMPLETE' || u === 'PASS' || u === 'CLOSED') return 'hsl(var(--portal-status-green))';
+  if (u === 'IN PROGRESS') return 'hsl(var(--primary))';
+  if (u === 'FAIL' || u === 'SCRAP' || u === 'CRITICAL') return 'hsl(var(--portal-status-red))';
+  if (u === 'REVIEW' || u === 'OPEN' || u === 'MAJOR') return 'hsl(var(--portal-status-amber))';
+  return 'hsl(var(--foreground))';
+}
+
+// ─── Chip input ───────────────────────────────────────────────────────────────
+
+function ChipInput({
+  label,
+  chips,
+  onAdd,
+  onRemove,
+  placeholder,
+  note,
+  dimmed,
+}: {
+  label: string;
+  chips: string[];
+  onAdd: (v: string) => void;
+  onRemove: (v: string) => void;
+  placeholder: string;
+  note?: string;
+  dimmed?: boolean;
+}) {
+  const [draft, setDraft] = useState('');
+
+  function commit() {
+    const v = draft.trim().toUpperCase();
+    if (v && !chips.includes(v)) onAdd(v);
+    setDraft('');
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5" style={{ opacity: dimmed ? 0.35 : 1 }}>
+      <div className="flex items-center justify-between gap-2">
+        <span
+          className="text-[9px] tracking-[0.25em] uppercase font-mono"
+          style={{ color: 'hsl(var(--primary))' }}
+        >
+          {label}
+        </span>
+        {note && (
+          <span
+            className="text-[8px] font-mono italic"
+            style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
+          >
+            {note}
+          </span>
+        )}
+      </div>
+
+      <div
+        className="flex flex-wrap items-center gap-1 min-h-[32px] rounded-sm px-2 py-1"
+        style={{
+          background: 'hsl(var(--background))',
+          border: '1px solid hsl(var(--primary) / 0.3)',
+        }}
+      >
+        {chips.map((c) => (
+          <span
+            key={c}
+            className="flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold"
+            style={{
+              background: 'hsl(var(--primary) / 0.15)',
+              color: 'hsl(var(--primary))',
+              border: '1px solid hsl(var(--primary) / 0.3)',
+            }}
+          >
+            {c}
+            <button
+              type="button"
+              onClick={() => onRemove(c)}
+              className="opacity-60 hover:opacity-100 transition-opacity"
+              aria-label={`Remove ${c}`}
+            >
+              <X size={9} />
+            </button>
+          </span>
+        ))}
+        <div className="flex items-center gap-1 flex-1 min-w-[80px]">
+          <input
+            type="text"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') { e.preventDefault(); commit(); }
+            }}
+            placeholder={chips.length === 0 ? placeholder : ''}
+            disabled={dimmed}
+            className="flex-1 bg-transparent text-[10px] font-mono outline-none min-w-0"
+            style={{ color: 'hsl(var(--foreground))' }}
+          />
+          {draft.trim() && (
+            <button
+              type="button"
+              onClick={commit}
+              className="shrink-0 opacity-60 hover:opacity-100 transition-opacity"
+              aria-label="Add filter"
+            >
+              <Plus size={11} style={{ color: 'hsl(var(--primary))' }} />
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Table shell ──────────────────────────────────────────────────────────────
+
+function ReportTable({ columns, children, empty }: {
+  columns: string[];
+  children: React.ReactNode;
+  empty?: boolean;
+}) {
+  return (
+    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+      <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+        <thead>
+          <tr>
+            <th
+              className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none"
+              style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }}
+            />
+            {columns.map((col, ci) => (
+              <th
+                key={ci}
+                className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none"
+                style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}
+              >
+                {col}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {empty ? (
+            <tr>
+              <td
+                colSpan={columns.length + 1}
+                className="px-4 py-10 text-center text-[11px] font-mono"
+                style={{ color: 'hsl(var(--muted-foreground) / 0.45)' }}
+              >
+                No records match the active filters.
+              </td>
+            </tr>
+          ) : children}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TCell({ children, color, bold }: { children: React.ReactNode; color?: string; bold?: boolean }) {
+  return (
+    <td
+      className="px-3 py-1.5 border-r border-b whitespace-nowrap"
+      style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: color ?? 'hsl(var(--foreground))', fontWeight: bold ? 600 : 400 }}
+    >
+      {children}
+    </td>
+  );
+}
+
+// ─── Individual report panels ─────────────────────────────────────────────────
+
+function TaskTimesheetReport({ filters }: { filters: FilterState }) {
+  const [rows, setRows] = useState<TechLogRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch('/api/timesheet/tech-log')
+      .then((r) => r.ok ? r.json() : [])
+      .then(setRows)
+      .catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filtered = rows.filter((r) => {
+    if (filters.sn.length && !filters.sn.includes(r.aircraftNumber.toUpperCase())) return false;
+    if (filters.task.length && !filters.task.includes(r.taskNumber.toUpperCase())) return false;
+    return true;
+  });
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <ReportTable
+      columns={['Log ID', 'Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'Rework', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
+      empty={filtered.length === 0}
+    >
+      {filtered.map((row, ri) => {
+        const dtIn = row.dateTimeIn
+          ? new Date(row.dateTimeIn).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
+          : '—';
+        const dtOut = row.dateTimeOut
+          ? new Date(row.dateTimeOut).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
+          : '—';
+        return (
+          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+            <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+            <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
+            <TCell>{row.name}</TCell>
+            <TCell>{row.stampNumber}</TCell>
+            <TCell>{row.aircraftNumber}</TCell>
+            <TCell>{row.taskNumber}</TCell>
+            <TCell color={row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)'} bold>{row.rework ? 'Yes' : '—'}</TCell>
+            <TCell>{dtIn}</TCell>
+            <TCell>{dtOut}</TCell>
+            <TCell>{row.totalHours ? `${row.totalHours}h` : '—'}</TCell>
+            <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
+          </tr>
+        );
+      })}
+    </ReportTable>
+  );
+}
+
+function ActualHoursReport({ filters }: { filters: FilterState }) {
+  const [data, setData] = useState<PivotData | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    fetch('/api/timesheet/pivot')
+      .then((r) => r.ok ? r.json() : null)
+      .then(setData)
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <LoadingRow />;
+
+  const filtered = (data?.rows ?? []).filter((r) => {
+    if (filters.sn.length && !filters.sn.includes(r.aircraftNumber.toUpperCase())) return false;
+    if (filters.task.length && !filters.task.includes(r.taskNumber.toUpperCase())) return false;
+    return true;
+  });
+
+  const totals = filtered.reduce(
+    (acc, r) => ({
+      hoursNo: acc.hoursNo + r.hoursNo,
+      hoursYes: acc.hoursYes + r.hoursYes,
+      grandTotal: acc.grandTotal + r.grandTotal,
+    }),
+    { hoursNo: 0, hoursYes: 0, grandTotal: 0 }
+  );
+
+  return (
+    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+      <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+        <thead>
+          <tr>
+            <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground) / 0.5)' }} />
+            <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '110px' }}>Aircraft #</th>
+            <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}>Task #</th>
+            <th colSpan={2} className="px-3 py-2 text-center font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>Rework</th>
+            <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', minWidth: '100px' }}>Grand Total</th>
+          </tr>
+          <tr>
+            <th className="sticky left-0 z-10 w-8 px-2 py-1 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' }} />
+            <th className="px-3 py-1 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' }} />
+            <th className="px-3 py-1 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' }} />
+            <th className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--portal-status-green))', minWidth: '80px' }}>No</th>
+            <th className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--portal-status-amber))', minWidth: '80px' }}>Yes</th>
+            <th className="px-3 py-1 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' }} />
+          </tr>
+        </thead>
+        <tbody>
+          {filtered.length === 0 ? (
+            <tr>
+              <td colSpan={6} className="px-4 py-10 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.45)' }}>
+                {data === null ? 'No completed timesheet records yet.' : 'No records match the active filters.'}
+              </td>
+            </tr>
+          ) : (
+            <>
+              {filtered.map((row, ri) => (
+                <tr key={`${row.aircraftNumber}-${row.taskNumber}`} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                  <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                  <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-medium" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
+                  <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
+                  <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.hoursNo > 0 ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{row.hoursNo > 0 ? row.hoursNo.toFixed(2) : '—'}</td>
+                  <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.hoursYes > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{row.hoursYes > 0 ? row.hoursYes.toFixed(2) : '—'}</td>
+                  <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.grandTotal.toFixed(2)}</td>
+                </tr>
+              ))}
+              <tr style={{ background: 'hsl(var(--primary) / 0.06)' }}>
+                <td className="sticky left-0 z-10 px-2 py-2 border-r border-t select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
+                <td colSpan={2} className="px-3 py-2 border-r border-t font-bold tracking-[0.08em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>Grand Total</td>
+                <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-green))' }}>{totals.hoursNo.toFixed(2)}</td>
+                <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>{totals.hoursYes.toFixed(2)}</td>
+                <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>{totals.grandTotal.toFixed(2)}</td>
+              </tr>
+            </>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function PlaceholderReport({ label }: { label: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-16 gap-3">
+      <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+        {label}
+      </span>
+      <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.3)' }}>
+        Data source not yet connected
+      </span>
+    </div>
+  );
+}
+
+function LoadingRow() {
+  return (
+    <div className="px-4 py-10 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+      Loading…
+    </div>
+  );
+}
+
+// ─── Main component ───────────────────────────────────────────────────────────
+
+export default function ReportsSection() {
+  const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
+  const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [] });
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  const dataRef = useRef<HTMLDivElement>(null);
+
+  const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
+  const filterCount = filters.sn.length + filters.task.length + filters.wo.length + filters.po.length;
+  const hasAnyFilter = filterCount > 0;
+
+  function addChip(key: keyof FilterState, value: string) {
+    setFilters((f) => ({ ...f, [key]: [...f[key], value] }));
+  }
+  function removeChip(key: keyof FilterState, value: string) {
+    setFilters((f) => ({ ...f, [key]: f[key].filter((v) => v !== value) }));
+  }
+  function clearAll() {
+    setFilters({ sn: [], task: [], wo: [], po: [] });
+  }
+
+  const handleSelectReport = useCallback((id: ReportId) => {
+    setActiveReport(id);
+    if (window.innerWidth < 768) {
+      setTimeout(() => dataRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }
+  }, []);
+
+  function renderReport() {
+    switch (activeReport) {
+      case 'task-timesheet': return <TaskTimesheetReport filters={filters} />;
+      case 'actual-hours':   return <ActualHoursReport filters={filters} />;
+      default:               return <PlaceholderReport label={activeReportDef.label} />;
+    }
+  }
+
+  return (
+    <motion.div
+      className="w-full flex flex-col rounded-sm overflow-hidden"
+      style={{ border: '1px solid hsl(var(--primary) / 0.25)', background: 'hsl(var(--background))' }}
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35, delay: 0.45, ease: 'easeOut' as const }}
+    >
+      {/* ── Panel header ── */}
+      <div
+        className="flex items-center justify-between px-4 py-2.5 border-b"
+        style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }}
+      >
+        <span className="text-[9px] tracking-[0.3em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+          Reports
+        </span>
+        <div className="flex items-center gap-3">
+          {hasAnyFilter && (
+            <span
+              className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
+              style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}
+            >
+              {filterCount} filter{filterCount !== 1 ? 's' : ''} active
+            </span>
+          )}
+          <span className="flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+            <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
+            Live · Read-only
+          </span>
+        </div>
+      </div>
+
+      {/* ── Top section: Filters (left) + Report selector (right) ── */}
+      <div
+        className="grid grid-cols-1 md:grid-cols-[1fr_220px] border-b"
+        style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}
+      >
+        {/* Filters column */}
+        <div className="border-b md:border-b-0 md:border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+          {/* Filter header — collapsible on mobile */}
+          <button
+            type="button"
+            className="w-full flex items-center justify-between px-4 py-2.5"
+            onClick={() => setFiltersOpen((o) => !o)}
+            aria-expanded={filtersOpen}
+          >
+            <span className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+              Apply Filters
+            </span>
+            <div className="flex items-center gap-2">
+              {hasAnyFilter && (
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); clearAll(); }}
+                  className="text-[9px] font-mono px-2 py-0.5 rounded-sm transition-colors"
+                  style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}
+                >
+                  Clear All
+                </button>
+              )}
+              <span className="md:hidden" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                {filtersOpen ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
+              </span>
+            </div>
+          </button>
+
+          <AnimatePresence initial={false}>
+            {filtersOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.2, ease: 'easeInOut' as const }}
+                className="overflow-hidden"
+              >
+                <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <ChipInput
+                    label="Aircraft S/N"
+                    chips={filters.sn}
+                    onAdd={(v) => addChip('sn', v)}
+                    onRemove={(v) => removeChip('sn', v)}
+                    placeholder="e.g. SN-1042"
+                    dimmed={!activeReportDef.filters.includes('sn')}
+                  />
+                  <ChipInput
+                    label="Task #"
+                    chips={filters.task}
+                    onAdd={(v) => addChip('task', v)}
+                    onRemove={(v) => removeChip('task', v)}
+                    placeholder="e.g. T-5003"
+                    note="n/a: NCR Logs, Inventory"
+                    dimmed={!activeReportDef.filters.includes('task')}
+                  />
+                  <ChipInput
+                    label="Work Order #"
+                    chips={filters.wo}
+                    onAdd={(v) => addChip('wo', v)}
+                    onRemove={(v) => removeChip('wo', v)}
+                    placeholder="e.g. WO-2201"
+                    dimmed={!activeReportDef.filters.includes('wo')}
+                  />
+                  <ChipInput
+                    label="PO / Kits"
+                    chips={filters.po}
+                    onAdd={(v) => addChip('po', v)}
+                    onRemove={(v) => removeChip('po', v)}
+                    placeholder="e.g. PO-8801"
+                    note="Rec NCR Log only"
+                    dimmed={!activeReportDef.filters.includes('po')}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Report selector column */}
+        <div className="flex flex-col">
+          <div className="px-4 py-2.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+            <span className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+              Go To
+            </span>
+          </div>
+          <div className="flex flex-col py-1">
+            {REPORTS.map(({ id, label, Icon }) => {
+              const isActive = activeReport === id;
+              return (
+                <motion.button
+                  key={id}
+                  type="button"
+                  onClick={() => handleSelectReport(id)}
+                  className="w-full flex items-center gap-2.5 px-4 py-2 text-left"
+                  style={{
+                    background: isActive ? 'hsl(var(--primary) / 0.08)' : 'transparent',
+                    borderLeft: isActive ? '2px solid hsl(var(--primary))' : '2px solid transparent',
+                    color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.55)',
+                  }}
+                  whileHover={!isActive ? {
+                    color: 'hsl(var(--primary))',
+                    background: 'hsl(var(--primary) / 0.05)',
+                  } : {}}
+                  transition={{ duration: 0.12 }}
+                >
+                  <Icon size={13} strokeWidth={2} className="shrink-0" />
+                  <span className="text-[10px] font-mono font-semibold tracking-[0.06em] uppercase leading-tight">
+                    {label}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* ── Data panel ── */}
+      <div ref={dataRef}>
+        <div
+          className="flex items-center justify-between px-4 py-2 border-b"
+          style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.12)' }}
+        >
+          <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
+            {activeReportDef.label}
+          </span>
+          {hasAnyFilter && (
+            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+              Filtered
+            </span>
+          )}
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeReport}
+            initial={{ opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15, ease: 'easeOut' as const }}
+            style={{ maxHeight: '360px', overflowY: 'auto', overflowX: 'auto' }}
+          >
+            {renderReport()}
+          </motion.div>
+        </AnimatePresence>
+      </div>
+
+      {/* ── Footer ── */}
+      <div
+        className="flex items-center justify-between px-4 py-2 border-t"
+        style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}
+      >
+        <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+          9 reports · auto-refresh 30s
+        </span>
+        <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+          Editing disabled
+        </span>
+      </div>
+    </motion.div>
+  );
+}
