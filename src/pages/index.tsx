@@ -7,8 +7,8 @@ import {
   Zap, AlertTriangle, ShieldCheck, BookmarkCheck,
   ClipboardCheck, SearchCheck, ScanSearch, FileWarning,
   Wrench, GraduationCap,
-  ClipboardList, Package, Truck, Clock, CheckSquare,
-} from 'lucide-react';
+  ClipboardList, Package, Truck, Clock, CheckSquare } from
+'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection from '@/components/ReportsSection';
@@ -53,7 +53,7 @@ export default function HomePage() {
 
   // Listen for the header's Visitor Guide toggle button
   useEffect(() => {
-    function onGuideToggle() { setGuideOpen((o) => !o); }
+    function onGuideToggle() {setGuideOpen((o) => !o);}
     window.addEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
     return () => window.removeEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
   }, []);
@@ -139,10 +139,10 @@ export default function HomePage() {
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
             
               <img
-                src="/airo-assets/images/logo/horizontal"
-                alt="Live-ShopTrack"
-                className="block h-auto max-h-12 w-auto max-w-xs object-contain"
-              />
+              src="/airo-assets/images/logo/horizontal"
+              alt="Live-ShopTrack"
+              className="block h-auto max-h-12 w-auto max-w-xs object-contain" />
+            
 
               <p
               className="text-xs tracking-[0.3em] uppercase font-mono -mt-4"
@@ -362,39 +362,39 @@ export default function HomePage() {
                     </p>
 
                     {([
-                      { Icon: Zap,             label: 'TASK TIMESHEET TRACKER',      onClick: () => navigate('/timesheet') },
-                      { Icon: AlertTriangle,   label: 'NCR PROCESS TRACKER' },
-                      { Icon: ShieldCheck,     label: 'QA TASK APPROVAL TRACKER' },
-                      { Icon: BookmarkCheck,   label: 'QA NCR APPROVAL TRACKER' },
-                      { Icon: ClipboardCheck,  label: 'WO APPROVAL TRACKER' },
-                      { Icon: SearchCheck,     label: 'QA WO APPROVAL TRACKER' },
-                      { Icon: ScanSearch,      label: 'REC INSP PO/KITS TRACKER' },
-                      { Icon: FileWarning,     label: 'REC INSP NCR TRACKER' },
-                      { Icon: Wrench,          label: 'TOOLING CERTIFICATION TRACKER' },
-                      { Icon: GraduationCap,   label: 'EMPLOYEE TRAINING TRACKER' },
-                    ] as { Icon: React.ElementType; label: string; onClick?: () => void }[]).map(({ Icon, label, onClick }) => (
-                      <motion.button
-                        key={label}
-                        type="button"
-                        onClick={onClick}
-                        className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
-                        style={{
-                          background: 'transparent',
-                          border: '1px solid hsl(var(--primary) / 0.35)',
-                          color: 'hsl(var(--primary) / 0.65)',
-                        }}
-                        whileHover={{
-                          borderColor: 'hsl(var(--primary))',
-                          color: 'hsl(var(--primary))',
-                          background: 'hsl(var(--primary) / 0.10)',
-                        }}
-                        whileTap={{ scale: 0.98 }}
-                        transition={{ duration: 0.15 }}
-                      >
+                  { Icon: Zap, label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
+                  { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER' },
+                  { Icon: ShieldCheck, label: 'QA TASK APPROVAL TRACKER' },
+                  { Icon: BookmarkCheck, label: 'QA NCR APPROVAL TRACKER' },
+                  { Icon: ClipboardCheck, label: 'WO APPROVAL TRACKER' },
+                  { Icon: SearchCheck, label: 'QA WO APPROVAL TRACKER' },
+                  { Icon: ScanSearch, label: 'REC INSP PO/KITS TRACKER' },
+                  { Icon: FileWarning, label: 'REC INSP NCR TRACKER' },
+                  { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER' },
+                  { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER' }] as
+                  {Icon: React.ElementType;label: string;onClick?: () => void;}[]).map(({ Icon, label, onClick }) =>
+                  <motion.button
+                    key={label}
+                    type="button"
+                    onClick={onClick}
+                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
+                    style={{
+                      background: 'transparent',
+                      border: '1px solid hsl(var(--primary) / 0.35)',
+                      color: 'hsl(var(--primary) / 0.65)'
+                    }}
+                    whileHover={{
+                      borderColor: 'hsl(var(--primary))',
+                      color: 'hsl(var(--primary))',
+                      background: 'hsl(var(--primary) / 0.10)'
+                    }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ duration: 0.15 }}>
+                    
                         <Icon size={15} strokeWidth={2} className="shrink-0" />
                         <span className="text-xs">{label}</span>
                       </motion.button>
-                    ))}
+                  )}
                   </motion.div>
 
                   {/* Right — Report shortcuts + collapsible Visitor Guide */}
@@ -410,100 +410,100 @@ export default function HomePage() {
 
                     {/* Visitor Guide panel — slides in when open */}
                     <AnimatePresence initial={false}>
-                      {guideOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22, ease: 'easeInOut' as const }}
-                          className="overflow-hidden"
-                          style={{ borderBottom: '1px solid hsl(var(--portal-status-amber) / 0.25)' }}
-                        >
+                      {guideOpen &&
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.22, ease: 'easeInOut' as const }}
+                      className="overflow-hidden"
+                      style={{ borderBottom: '1px solid hsl(var(--portal-status-amber) / 0.25)' }}>
+                      
                           <div className="px-5 pt-4 pb-4 flex flex-col gap-3"
-                            style={{ background: 'hsl(var(--portal-guide-card))' }}>
+                      style={{ background: 'hsl(var(--portal-guide-card))' }}>
                             <div className="flex items-center justify-between">
                               <p
-                                className="text-[10px] tracking-[0.25em] uppercase font-mono"
-                                style={{ color: 'hsl(var(--portal-status-amber))' }}
-                              >
+                            className="text-[10px] tracking-[0.25em] uppercase font-mono"
+                            style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                            
                                 {workspace.guideTitle}
                               </p>
                               {/* Retract button */}
                               <button
-                                type="button"
-                                onClick={() => setGuideOpen(false)}
-                                className="text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm transition-all duration-150"
-                                style={{
-                                  color: 'hsl(var(--portal-status-amber))',
-                                  border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
-                                  background: 'transparent',
-                                }}
-                                onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.12)'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}
-                              >
+                            type="button"
+                            onClick={() => setGuideOpen(false)}
+                            className="text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm transition-all duration-150"
+                            style={{
+                              color: 'hsl(var(--portal-status-amber))',
+                              border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
+                              background: 'transparent'
+                            }}
+                            onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.12)';}}
+                            onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';}}>
+                            
                                 ✕ Retract
                               </button>
                             </div>
                             <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
                             <ol className="flex flex-col gap-2.5">
-                              {workspace.guideInstructions.map((item) => (
-                                <li
-                                  key={item.id}
-                                  className="text-xs font-mono leading-relaxed"
-                                  style={{ color: 'hsl(var(--muted-foreground))' }}
-                                >
+                              {workspace.guideInstructions.map((item) =>
+                          <li
+                            key={item.id}
+                            className="text-xs font-mono leading-relaxed"
+                            style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            
                                   {item.text}
                                 </li>
-                              ))}
+                          )}
                             </ol>
                           </div>
                         </motion.div>
-                      )}
+                    }
                     </AnimatePresence>
 
                     {/* Report shortcut buttons */}
                     <div className="p-6 flex flex-col gap-2">
                       <p
-                        className="text-[10px] tracking-[0.25em] uppercase font-mono mb-2"
-                        style={{ color: 'hsl(var(--muted-foreground))' }}
-                      >
+                      className="text-[10px] tracking-[0.25em] uppercase font-mono mb-2"
+                      style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      
                         Report Shortcuts
                       </p>
                       {([
-                        { Icon: Zap,           label: 'TASK TIME SHEET',               id: 'task-timesheet' },
-                        { Icon: ShieldCheck,   label: 'QA TASK REPORT',                id: 'qa-task' },
-                        { Icon: ClipboardList, label: 'QA NCR REPORT',                 id: 'qa-ncr' },
-                        { Icon: FileWarning,   label: 'NCR LOG',                       id: 'ncr-log' },
-                        { Icon: Package,       label: 'INVENTORY TRACKER',             id: 'inventory' },
-                        { Icon: Truck,         label: 'REC NCR LOG',                   id: 'rec-ncr' },
-                        { Icon: Clock,         label: 'ACTUAL HOURS',                  id: 'actual-hours' },
-                        { Icon: CheckSquare,   label: 'QA APPROVALS LIVE DATA',        id: 'qa-approvals' },
-                        { Icon: ScanSearch,    label: 'RECEIVING INSPECTION LIVE DATA', id: 'rec-inspection' },
-                      ] as { Icon: React.ElementType; label: string; id: string }[]).map(({ Icon, label, id }) => (
-                        <motion.button
-                          key={id}
-                          type="button"
-                          onClick={() => {
-                            window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));
-                          }}
-                          className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
-                          style={{
-                            background: 'transparent',
-                            border: '1px solid hsl(var(--primary) / 0.35)',
-                            color: 'hsl(var(--primary) / 0.65)',
-                          }}
-                          whileHover={{
-                            borderColor: 'hsl(var(--primary))',
-                            color: 'hsl(var(--primary))',
-                            background: 'hsl(var(--primary) / 0.10)',
-                          }}
-                          whileTap={{ scale: 0.98 }}
-                          transition={{ duration: 0.15 }}
-                        >
+                    { Icon: Zap, label: 'TASK TIME SHEET', id: 'task-timesheet' },
+                    { Icon: ShieldCheck, label: 'QA TASK REPORT', id: 'qa-task' },
+                    { Icon: ClipboardList, label: 'QA NCR REPORT', id: 'qa-ncr' },
+                    { Icon: FileWarning, label: 'NCR LOG', id: 'ncr-log' },
+                    { Icon: Package, label: 'INVENTORY TRACKER', id: 'inventory' },
+                    { Icon: Truck, label: 'REC NCR LOG', id: 'rec-ncr' },
+                    { Icon: Clock, label: 'ACTUAL HOURS', id: 'actual-hours' },
+                    { Icon: CheckSquare, label: 'QA APPROVALS LIVE DATA', id: 'qa-approvals' },
+                    { Icon: ScanSearch, label: 'RECEIVING INSPECTION LIVE DATA', id: 'rec-inspection' }] as
+                    {Icon: React.ElementType;label: string;id: string;}[]).map(({ Icon, label, id }) =>
+                    <motion.button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));
+                      }}
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid hsl(var(--primary) / 0.35)',
+                        color: 'hsl(var(--primary) / 0.65)'
+                      }}
+                      whileHover={{
+                        borderColor: 'hsl(var(--primary))',
+                        color: 'hsl(var(--primary))',
+                        background: 'hsl(var(--primary) / 0.10)'
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.15 }}>
+                      
                           <Icon size={15} strokeWidth={2} className="shrink-0" />
                           <span className="text-xs">{label}</span>
                         </motion.button>
-                      ))}
+                    )}
                     </div>
                   </motion.div>
                 </div>
@@ -511,7 +511,7 @@ export default function HomePage() {
                 {/* Footer */}
                 <p
                 className="text-[10px] tracking-[0.15em] uppercase font-mono text-center"
-                style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+                style={{ color: "#c0c4cb" }}>
                 
                   All actions are audit-logged &nbsp;·&nbsp; ShopTrack Live v2.4.1
                 </p>
