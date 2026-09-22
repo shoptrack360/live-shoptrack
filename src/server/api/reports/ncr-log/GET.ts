@@ -1,12 +1,17 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { ncrLog } from '../../../db/schema.js';
-import { desc, inArray } from 'drizzle-orm';
+import { desc, inArray, and } from 'drizzle-orm';
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { sn } = req.query as Record<string, string | undefined>;
-    const snList: string[] = sn ? sn.split(',').map((v) => v.trim()).filter((v): v is string => v.length > 0) : [];
+    const { sn, task } = req.query as Record<string, string | undefined>;
+    const snList:   string[] = sn   ? sn.split(',').map((v) => v.trim()).filter((v): v is string => v.length > 0) : [];
+    const taskList: string[] = task ? task.split(',').map((v) => v.trim()).filter((v): v is string => v.length > 0) : [];
+
+    const conditions = [];
+    if (snList.length)   conditions.push(inArray(ncrLog.aircraftNumber, snList));
+    if (taskList.length) conditions.push(inArray(ncrLog.taskNumber, taskList));
 
     let query = db
       .select()
@@ -15,8 +20,8 @@ export default async function handler(req: Request, res: Response) {
       .limit(500)
       .$dynamic();
 
-    if (snList.length) {
-      query = query.where(inArray(ncrLog.aircraftNumber, snList));
+    if (conditions.length) {
+      query = query.where(conditions.length === 1 ? conditions[0] : and(...conditions));
     }
 
     const rows = await query;

@@ -127,8 +127,8 @@ const REPORTS: ReadonlyArray<{
 }> = [
   { id: 'task-timesheet',  label: 'Task Time Sheet',               Icon: Zap,           filters: ['sn', 'task', 'wo'] },
   { id: 'qa-task',         label: 'QA Task Report by S/N',         Icon: ShieldCheck,   filters: ['sn', 'task', 'wo'] },
-  { id: 'qa-ncr',          label: 'QA NCR Report by S/N',          Icon: ClipboardList, filters: ['sn', 'wo'] },
-  { id: 'ncr-log',         label: 'NCR Log by S/N',                Icon: FileWarning,   filters: ['sn', 'wo'] },
+  { id: 'qa-ncr',          label: 'QA NCR Report by S/N',          Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
+  { id: 'ncr-log',         label: 'NCR Log by S/N',                Icon: FileWarning,   filters: ['sn', 'task', 'wo'] },
   { id: 'inventory',       label: 'Inventory Tracker',             Icon: Package,       filters: ['sn', 'wo'] },
   { id: 'rec-ncr',         label: 'Rec NCR Log by PO',             Icon: Truck,         filters: ['po'] },
   { id: 'actual-hours',    label: 'Actual Hours',                  Icon: Clock,         filters: ['sn', 'task', 'wo'] },
@@ -544,12 +544,13 @@ function QaNcrReport({ filters }: { filters: FilterState }) {
   useEffect(() => {
     setLoading(true);
     const params = new URLSearchParams();
-    if (filters.sn.length) params.set('sn', filters.sn.join(','));
+    if (filters.sn.length)   params.set('sn',   filters.sn.join(','));
+    if (filters.task.length) params.set('task', filters.task.join(','));
     fetch(`/api/reports/qa-ncr?${params}`)
       .then((r) => r.ok ? r.json() : [])
       .then(setRows).catch(() => setRows([]))
       .finally(() => setLoading(false));
-  }, [filters.sn]);
+  }, [filters.sn, filters.task]);
 
   if (loading) return <LoadingRow />;
 
@@ -582,12 +583,13 @@ function NcrLogReport({ filters }: { filters: FilterState }) {
   useEffect(() => {
     setLoading(true);
     const params = new URLSearchParams();
-    if (filters.sn.length) params.set('sn', filters.sn.join(','));
+    if (filters.sn.length)   params.set('sn',   filters.sn.join(','));
+    if (filters.task.length) params.set('task', filters.task.join(','));
     fetch(`/api/reports/ncr-log?${params}`)
       .then((r) => r.ok ? r.json() : [])
       .then(setRows).catch(() => setRows([]))
       .finally(() => setLoading(false));
-  }, [filters.sn]);
+  }, [filters.sn, filters.task]);
 
   if (loading) return <LoadingRow />;
 
