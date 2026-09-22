@@ -147,6 +147,14 @@ function AircraftTab({ planner }: { planner: string }) {
     setEditId(null); load();
   }
 
+  async function handleToggleActive(r: AircraftRow) {
+    await fetch(`/api/admin/aircraft/${r.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: !r.active, changedBy: planner }),
+    });
+    load();
+  }
+
   return (
     <div>
       {showReport && <ReportModal tab="aircraft" onClose={() => setShowReport(false)} />}
@@ -197,6 +205,7 @@ function AircraftTab({ planner }: { planner: string }) {
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5">
                         <GhostBtn onClick={() => { setEditId(r.id); setEditSn(r.serialNumber); setEditModel(r.model || ''); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
+                        <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
                       </div>
                     </td>
                   </>
@@ -251,6 +260,14 @@ function TasksTab({ planner }: { planner: string }) {
       body: JSON.stringify({ taskNumber: editTask, revLevel: editRev, description: editDesc, changedBy: planner }),
     });
     setEditId(null); load();
+  }
+
+  async function handleToggleActive(r: TaskRow) {
+    await fetch(`/api/admin/tasks/${r.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: !r.active, changedBy: planner }),
+    });
+    load();
   }
 
   return (
@@ -309,6 +326,7 @@ function TasksTab({ planner }: { planner: string }) {
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5">
                         <GhostBtn onClick={() => { setEditId(r.id); setEditTask(r.taskNumber); setEditRev(r.revLevel); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
+                        <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
                       </div>
                     </td>
                   </>
@@ -363,6 +381,14 @@ function WorkOrdersTab({ planner }: { planner: string }) {
     setEditId(null); load();
   }
 
+  async function handleToggleActive(r: WorkOrderRow) {
+    await fetch(`/api/admin/work-orders/${r.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: !r.active, changedBy: planner }),
+    });
+    load();
+  }
+
   return (
     <div>
       {showReport && <ReportModal tab="workorders" onClose={() => setShowReport(false)} />}
@@ -413,6 +439,7 @@ function WorkOrdersTab({ planner }: { planner: string }) {
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5">
                         <GhostBtn onClick={() => { setEditId(r.id); setEditOrder(r.orderNumber); setEditCustomer(r.customerName || ''); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
+                        <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
                       </div>
                     </td>
                   </>
