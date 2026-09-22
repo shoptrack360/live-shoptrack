@@ -40,6 +40,8 @@ import adminPlanningHistoryGet from "./api/admin/planning-history/GET";
 import adminPlannerAuthPost from "./api/admin/planner-auth/POST";
 // Portal Auth
 import portalAuthPost from "./api/portal/auth/POST";
+// DB seed
+import { seedOwnerIfEmpty } from "./db/seed-owner";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -156,6 +158,9 @@ app.get("/api/admin/planning-history", adminPlanningHistoryGet);
 app.post("/api/admin/planner-auth", adminPlannerAuthPost);
 app.post("/api/portal/auth", portalAuthPost);
 // </api-registrations>
+
+// Seed a default admin account if the users table is empty (fresh deployment)
+seedOwnerIfEmpty();
 
 // Error middleware must be registered AFTER the routes it protects; Express
 // only passes errors to middleware defined later in the stack.
