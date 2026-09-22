@@ -138,8 +138,14 @@ export default function HomePage() {
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
             
+              <img
+                src="/airo-assets/images/logo/horizontal"
+                alt="Live-ShopTrack"
+                className="block h-auto max-h-12 w-auto max-w-xs object-contain"
+              />
+
               <p
-              className="text-xs tracking-[0.3em] uppercase font-mono"
+              className="text-xs tracking-[0.3em] uppercase font-mono -mt-4"
               style={{ color: 'hsl(var(--primary))' }}>
               
                 {home.kicker}
