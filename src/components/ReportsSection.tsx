@@ -890,18 +890,18 @@ export default function ReportsSection() {
           {/* Right: hint + chevron */}
           <span className="flex items-center gap-2">
             {!open && (
-              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
                 click to expand
               </span>
             )}
             {open && (
-              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
                 click to collapse
               </span>
             )}
             <motion.span
               className="text-[10px] font-mono"
-              style={{ color: 'hsl(var(--primary))', display: 'inline-block' }}
+              style={{ color: 'hsl(var(--foreground))', display: 'inline-block' }}
               animate={open ? { rotate: 180 } : { rotate: 0 }}
               transition={{ duration: 0.25, ease: 'easeInOut' as const }}
             >
