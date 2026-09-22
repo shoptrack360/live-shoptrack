@@ -11,15 +11,16 @@ export const schemas = {
       "footerNote": z.string()
     }),
     workspace: z.object({
+      "taskTrackerButton": z.string(),
+      "qaTrackerButton": z.string(),
+      "guideTitle": z.string(),
       "metrics": z.array(z.object({
         "id": z.string(),
         "label": z.string(),
         "value": z.string(),
+        "unit": z.string(),
         "delta": z.string()
       })),
-      "taskTrackerButton": z.string(),
-      "qaTrackerButton": z.string(),
-      "guideTitle": z.string(),
       "guideInstructions": z.array(z.object({
         "id": z.string(),
         "text": z.string()

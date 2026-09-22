@@ -2,6 +2,7 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import { fileURLToPath } from "node:url";
 import { dirname, extname, join } from "node:path";
 import { readFileSync } from "node:fs";
+import { seedOwnerIfEmpty } from "./db/seed-owner.js";
 
 // <api-imports>
 import admin_access_get_0 from "./api/admin/access/GET";
