@@ -1050,10 +1050,10 @@ function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
             Authorization Required
           </p>
           <h2 className="text-base font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
-            ⚙ Product Planning
+            ⚙ Admin Panel
           </h2>
           <p className="text-[10px] font-mono mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Sign in with your planner credentials
+            Sign in with your admin credentials
           </p>
         </div>
 
@@ -1141,8 +1141,8 @@ export default function AdminPage() {
   return (
     <>
       <Helmet>
-        <title>Product Planning — Live-ShopTrack</title>
-        <meta name="description" content="Live-ShopTrack product planning — manage aircraft, tasks, and module access." />
+        <title>Admin Panel — Live-ShopTrack</title>
+        <meta name="description" content="Live-ShopTrack admin panel — manage users, aircraft, tasks, and records." />
         <link rel="canonical" href="/admin" />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>

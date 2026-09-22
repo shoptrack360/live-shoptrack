@@ -39,13 +39,14 @@ export async function seedOwnerIfEmpty(): Promise<void> {
       );
     }
 
-    await db.insert(users).values([{
-      username: ownerUsername,
+    const row: typeof users.$inferInsert = {
+      username: String(ownerUsername),
       badgeNumber: '0000',
-      passcodeHash: ownerPasscode,
+      passcodeHash: String(ownerPasscode),
       role: 'admin',
       active: true,
-    }]);
+    };
+    await db.insert(users).values(row);
 
     console.log(
       `[seed-owner] Fresh DB detected — seeded admin account: "${ownerUsername}". ` +
