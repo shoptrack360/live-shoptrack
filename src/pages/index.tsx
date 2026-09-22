@@ -423,6 +423,8 @@ export default function HomePage() {
                       { icon: '🔍', label: 'QA WO APPROVAL TRACKER' },
                       { icon: '🔎', label: 'REC INSP PO/KITS TRACKER' },
                       { icon: '🧾', label: 'REC INSP NCR TRACKER' },
+                      { icon: '🔧', label: 'TOOLING CERTIFICATION TRACKER' },
+                      { icon: '🎓', label: 'EMPLOYEE TRAINING TRACKER' },
                     ].map(({ icon, label, onClick }) => (
                       <motion.button
                         key={label}
