@@ -425,7 +425,7 @@ export default function HomePage() {
                       whileHover={{ filter: 'brightness(1.15)' }}
                       whileTap={{ scale: 0.98 }}
                     >
-                      <span className="text-2xl leading-none">⚡</span>
+                      <span className="text-4xl leading-none">⚡</span>
                       <span className="text-sm">TASK TIMESHEET TRACKER</span>
                     </motion.button>
 
