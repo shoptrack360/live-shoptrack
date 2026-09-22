@@ -375,11 +375,18 @@ function UsersTab() {
   const [addErr, setAddErr]       = useState('');
   const [resetTarget, setResetTarget] = useState<UserRow | null>(null);
 
+  const [showAddForm, setShowAddForm]     = useState(false);
+  const [showUserTable, setShowUserTable] = useState(false);
+  const [showMatrix, setShowMatrix]       = useState(false);
+
   const needsStamp = STAMP_ROLES.includes(uRole);
 
   const loadUsers = useCallback(() => {
     setLoadingUsers(true);
-    fetch('/api/admin/users').then(r => r.json()).then(setRows).finally(() => setLoadingUsers(false));
+    fetch('/api/admin/users').then(r => r.json()).then((data: UserRow[]) => {
+      // newest first — highest id = most recently inserted
+      setRows([...data].sort((a, b) => b.id - a.id));
+    }).finally(() => setLoadingUsers(false));
   }, []);
   useEffect(() => { loadUsers(); }, [loadUsers]);
 
@@ -448,138 +455,176 @@ function UsersTab() {
 
       {/* ── User Registry ── */}
       <div>
-        <p className="text-[10px] tracking-widest uppercase font-mono mb-3" style={{ color: 'hsl(var(--primary))' }}>
-          👤 User Registry
-        </p>
-        <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
-          <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add User</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
-            <input placeholder="Username *" value={uUsername} onChange={e => setUUsername(e.target.value)} className={fieldClass} style={inputStyle()} autoComplete="off" />
-            <input placeholder="Badge Number *" value={uBadge} onChange={e => setUBadge(e.target.value)} className={fieldClass} style={inputStyle()} />
-            <input
-              placeholder={needsStamp ? 'Stamp # *' : 'Stamp # (Tech/Inspector only)'}
-              value={uStamp} onChange={e => setUStamp(e.target.value)}
-              className={fieldClass} style={{ ...inputStyle(), opacity: needsStamp ? 1 : 0.5 }}
-            />
-            <input placeholder="Passcode *" type="password" value={uPasscode} onChange={e => setUPasscode(e.target.value)} className={fieldClass} style={inputStyle()} autoComplete="new-password" />
-            <select value={uRole} onChange={e => { setURole(e.target.value); setUStamp(''); }} className={fieldClass} style={inputStyleWithCursor()}>
-              {Object.entries(ROLE_LABELS).map(([v, l]) => (
-                <option key={v} value={v} style={{ background: 'hsl(var(--background))' }}>{l}</option>
-              ))}
-            </select>
+        {/* Section header with toggle controls */}
+        <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <p className="text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            👤 User Registry
+          </p>
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {loadingUsers ? '…' : `${rows.length} user${rows.length !== 1 ? 's' : ''}`}
+            </span>
+            <button
+              onClick={() => setShowAddForm(s => !s)}
+              className="px-3 py-1 rounded text-[10px] font-mono tracking-wider transition-all"
+              style={{ border: '1px solid hsl(var(--portal-status-green) / 0.4)', color: 'hsl(var(--portal-status-green))', background: showAddForm ? 'hsl(var(--portal-status-green) / 0.1)' : 'transparent' }}
+            >
+              {showAddForm ? '▲ Close Form' : '+ Add User'}
+            </button>
+            <button
+              onClick={() => setShowUserTable(s => !s)}
+              className="px-3 py-1 rounded text-[10px] font-mono tracking-wider transition-all"
+              style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: showUserTable ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}
+            >
+              {showUserTable ? '▲ Hide List' : '▼ Show List'}
+            </button>
           </div>
-          {addErr && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{addErr}</p>}
-          <PrimaryBtn onClick={handleAddUser} disabled={adding}>{adding ? 'Adding…' : '+ Add User'}</PrimaryBtn>
         </div>
-        <p className="text-xs mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          {loadingUsers ? 'Loading…' : `${rows.length} user${rows.length !== 1 ? 's' : ''} registered`}
-        </p>
-        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '360px' }}>
-          <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
-            <thead>
-              <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                {['Username', 'Badge #', 'Stamp #', 'Passcode', 'Role', 'Status', 'Actions'].map(h => (
-                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+
+        {/* Add User form — collapsible */}
+        {showAddForm && (
+          <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+            <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>New User</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
+              <input placeholder="Username *" value={uUsername} onChange={e => setUUsername(e.target.value)} className={fieldClass} style={inputStyle()} autoComplete="off" />
+              <input placeholder="Badge Number *" value={uBadge} onChange={e => setUBadge(e.target.value)} className={fieldClass} style={inputStyle()} />
+              <input
+                placeholder={needsStamp ? 'Stamp # *' : 'Stamp # (Tech/Inspector only)'}
+                value={uStamp} onChange={e => setUStamp(e.target.value)}
+                className={fieldClass} style={{ ...inputStyle(), opacity: needsStamp ? 1 : 0.5 }}
+              />
+              <input placeholder="Passcode *" type="password" value={uPasscode} onChange={e => setUPasscode(e.target.value)} className={fieldClass} style={inputStyle()} autoComplete="new-password" />
+              <select value={uRole} onChange={e => { setURole(e.target.value); setUStamp(''); }} className={fieldClass} style={inputStyleWithCursor()}>
+                {Object.entries(ROLE_LABELS).map(([v, l]) => (
+                  <option key={v} value={v} style={{ background: 'hsl(var(--background))' }}>{l}</option>
                 ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.length === 0 && !loadingUsers ? (
-                <tr><td colSpan={7} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add one above</td></tr>
-              ) : rows.map((r, i) => (
-                <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                  <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
-                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
-                    {r.badgeNumber || <span style={{ opacity: 0.35 }}>—</span>}
-                  </td>
-                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
-                    {r.stampNumber || <span style={{ opacity: 0.35 }}>—</span>}
-                  </td>
-                  <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.hasPasscode ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
-                    {r.hasPasscode ? '•••• ✓' : 'NOT SET'}
-                  </td>
-                  <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(r.role) }}>
-                    {ROLE_LABELS[r.role] ?? r.role.toUpperCase()}
-                  </td>
-                  <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
-                    {r.active ? 'Active' : 'Inactive'}
-                  </td>
-                  <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                    <div className="flex gap-1.5 flex-wrap">
-                      <GhostBtn onClick={() => setResetTarget(r)}>Reset Passcode</GhostBtn>
-                      <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
-                      <DangerBtn onClick={() => handleDeleteUser(r.id)}>Delete</DangerBtn>
-                    </div>
-                  </td>
+              </select>
+            </div>
+            {addErr && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{addErr}</p>}
+            <PrimaryBtn onClick={handleAddUser} disabled={adding}>{adding ? 'Adding…' : '+ Add User'}</PrimaryBtn>
+          </div>
+        )}
+
+        {/* User table — collapsible, newest first */}
+        {showUserTable && (
+          <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '400px' }}>
+            <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
+              <thead>
+                <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                  {['Username', 'Badge #', 'Stamp #', 'Passcode', 'Role', 'Status', 'Actions'].map(h => (
+                    <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {rows.length === 0 && !loadingUsers ? (
+                  <tr><td colSpan={7} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — use "+ Add User" above</td></tr>
+                ) : rows.map((r, i) => (
+                  <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                      {r.badgeNumber || <span style={{ opacity: 0.35 }}>—</span>}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                      {r.stampNumber || <span style={{ opacity: 0.35 }}>—</span>}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.hasPasscode ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                      {r.hasPasscode ? '•••• ✓' : 'NOT SET'}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(r.role) }}>
+                      {ROLE_LABELS[r.role] ?? r.role.toUpperCase()}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                      {r.active ? 'Active' : 'Inactive'}
+                    </td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                      <div className="flex gap-1.5 flex-wrap">
+                        <GhostBtn onClick={() => setResetTarget(r)}>Reset Passcode</GhostBtn>
+                        <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
+                        <DangerBtn onClick={() => handleDeleteUser(r.id)}>Delete</DangerBtn>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* ── Module Access Matrix ── */}
       <div>
-        <p className="text-[10px] tracking-widest uppercase font-mono mb-3" style={{ color: 'hsl(var(--primary))' }}>
-          🔐 Module Access Matrix
-        </p>
-        {loadingAccess ? (
-          <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading access matrix…</p>
-        ) : !accessData || accessData.users.length === 0 ? (
-          <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add users above, then configure module access here.</p>
-        ) : (
-          <>
-            <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              Toggle module access per user. <span style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Approved</span> · <span style={{ color: 'hsl(var(--destructive))' }}>✗ Denied</span>. Changes save instantly.
-            </p>
-            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '360px' }}>
-              <table className="text-xs w-full border-collapse" style={{ minWidth: '600px' }}>
-                <thead>
-                  <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                    <th className="px-3 py-2 text-left font-semibold border-b border-r sticky left-0 z-10" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.12)', minWidth: '140px' }}>User</th>
-                    <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Role</th>
-                    {accessData.modules.map(m => (
-                      <th key={m.key} className="px-3 py-2 text-center font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{m.label}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {accessData.users.map((u, i) => (
-                    <tr key={u.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                      <td className="px-3 py-2 border-r border-b font-semibold sticky left-0" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))', background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--primary) / 0.03)' }}>
-                        <div>{u.username}</div>
-                        {u.stampNumber && <div className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>#{u.stampNumber}</div>}
-                      </td>
-                      <td className="px-3 py-2 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(u.role) }}>{ROLE_LABELS[u.role] ?? u.role.toUpperCase()}</td>
-                      {u.modules.map(m => {
-                        const key = `${u.id}-${m.key}`;
-                        const busy = toggling === key;
-                        return (
-                          <td key={m.key} className="px-3 py-2 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                            <button
-                              onClick={() => handleToggleModule(u.id, m.key, m.approved)}
-                              disabled={busy}
-                              className="w-8 h-8 rounded font-bold text-sm transition-all"
-                              style={{
-                                background: m.approved ? 'hsl(var(--portal-status-green) / 0.15)' : 'hsl(var(--destructive) / 0.1)',
-                                color: m.approved ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))',
-                                border: `1px solid ${m.approved ? 'hsl(var(--portal-status-green) / 0.4)' : 'hsl(var(--destructive) / 0.3)'}`,
-                                opacity: busy ? 0.5 : 1,
-                                cursor: busy ? 'wait' : 'pointer',
-                              }}
-                              title={m.approved ? `Revoke ${m.label} access` : `Grant ${m.label} access`}
-                            >
-                              {busy ? '…' : m.approved ? '✓' : '✗'}
-                            </button>
-                          </td>
-                        );
-                      })}
+        <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <p className="text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            🔐 Module Access Matrix
+          </p>
+          <button
+            onClick={() => setShowMatrix(s => !s)}
+            className="px-3 py-1 rounded text-[10px] font-mono tracking-wider transition-all"
+            style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: showMatrix ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}
+          >
+            {showMatrix ? '▲ Hide Matrix' : '▼ Show Matrix'}
+          </button>
+        </div>
+        {showMatrix && (
+          loadingAccess ? (
+            <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading access matrix…</p>
+          ) : !accessData || accessData.users.length === 0 ? (
+            <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add users above, then configure module access here.</p>
+          ) : (
+            <>
+              <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Toggle module access per user. <span style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Approved</span> · <span style={{ color: 'hsl(var(--destructive))' }}>✗ Denied</span>. Changes save instantly.
+              </p>
+              <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '400px' }}>
+                <table className="text-xs w-full border-collapse" style={{ minWidth: '600px' }}>
+                  <thead>
+                    <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                      <th className="px-3 py-2 text-left font-semibold border-b border-r sticky left-0 z-10" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.12)', minWidth: '140px' }}>User</th>
+                      <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Role</th>
+                      {accessData.modules.map(m => (
+                        <th key={m.key} className="px-3 py-2 text-center font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{m.label}</th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
+                  </thead>
+                  <tbody>
+                    {accessData.users.map((u, i) => (
+                      <tr key={u.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                        <td className="px-3 py-2 border-r border-b font-semibold sticky left-0" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))', background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--primary) / 0.03)' }}>
+                          <div>{u.username}</div>
+                          {u.stampNumber && <div className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>#{u.stampNumber}</div>}
+                        </td>
+                        <td className="px-3 py-2 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(u.role) }}>{ROLE_LABELS[u.role] ?? u.role.toUpperCase()}</td>
+                        {u.modules.map(m => {
+                          const key = `${u.id}-${m.key}`;
+                          const busy = toggling === key;
+                          return (
+                            <td key={m.key} className="px-3 py-2 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                              <button
+                                onClick={() => handleToggleModule(u.id, m.key, m.approved)}
+                                disabled={busy}
+                                className="w-8 h-8 rounded font-bold text-sm transition-all"
+                                style={{
+                                  background: m.approved ? 'hsl(var(--portal-status-green) / 0.15)' : 'hsl(var(--destructive) / 0.1)',
+                                  color: m.approved ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))',
+                                  border: `1px solid ${m.approved ? 'hsl(var(--portal-status-green) / 0.4)' : 'hsl(var(--destructive) / 0.3)'}`,
+                                  opacity: busy ? 0.5 : 1,
+                                  cursor: busy ? 'wait' : 'pointer',
+                                }}
+                                title={m.approved ? `Revoke ${m.label} access` : `Grant ${m.label} access`}
+                              >
+                                {busy ? '…' : m.approved ? '✓' : '✗'}
+                              </button>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )
         )}
       </div>
     </div>
