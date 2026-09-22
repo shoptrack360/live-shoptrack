@@ -398,7 +398,7 @@ export default function HomePage() {
 
                   {/* Left — tracker buttons */}
                   <motion.div
-                    className="relative rounded-sm p-6 flex flex-col gap-4"
+                    className="relative rounded-sm p-6 flex flex-col gap-2"
                     style={{
                       background: 'hsl(var(--card))',
                       border: '1px solid hsl(var(--primary) / 0.25)',
@@ -443,6 +443,96 @@ export default function HomePage() {
                     >
                       <span className="text-lg leading-none">🛡️</span>
                       <span className="text-xs">QA APPROVAL TRACKER</span>
+                    </motion.button>
+
+                    <motion.button
+                      type="button"
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid hsl(var(--primary))',
+                        color: 'hsl(var(--primary))',
+                      }}
+                      whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <span className="text-lg leading-none">📋</span>
+                      <span className="text-xs">WO APPROVAL TRACKER</span>
+                    </motion.button>
+
+                    <motion.button
+                      type="button"
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid hsl(var(--primary))',
+                        color: 'hsl(var(--primary))',
+                      }}
+                      whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <span className="text-lg leading-none">🔍</span>
+                      <span className="text-xs">QA WORK ORDER APPROVAL TRACKER</span>
+                    </motion.button>
+
+                    <motion.button
+                      type="button"
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid hsl(var(--primary))',
+                        color: 'hsl(var(--primary))',
+                      }}
+                      whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <span className="text-lg leading-none">⚠️</span>
+                      <span className="text-xs">NCR PROCESS TRACKER</span>
+                    </motion.button>
+
+                    <motion.button
+                      type="button"
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid hsl(var(--primary))',
+                        color: 'hsl(var(--primary))',
+                      }}
+                      whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <span className="text-lg leading-none">🔎</span>
+                      <span className="text-xs">REC INSPECTION TRACKER</span>
+                    </motion.button>
+
+                    <motion.button
+                      type="button"
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid hsl(var(--primary))',
+                        color: 'hsl(var(--primary))',
+                      }}
+                      whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <span className="text-lg leading-none">📌</span>
+                      <span className="text-xs">QA NCR APPROVAL TRACKER</span>
+                    </motion.button>
+
+                    <motion.button
+                      type="button"
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 flex items-center justify-center gap-2 py-2.5"
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid hsl(var(--primary))',
+                        color: 'hsl(var(--primary))',
+                      }}
+                      whileHover={{ background: 'hsl(var(--primary) / 0.12)' }}
+                      whileTap={{ scale: 0.98 }}
+                    >
+                      <span className="text-lg leading-none">🧾</span>
+                      <span className="text-xs">REC INSPECTION NCR TRACKER</span>
                     </motion.button>
                   </motion.div>
 
