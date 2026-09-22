@@ -4,53 +4,38 @@ import { dirname, extname, join } from "node:path";
 import { readFileSync } from "node:fs";
 
 // <api-imports>
-import healthGet from "./api/health/GET";
-import timesheetGet from "./api/timesheet/GET";
-import timesheetClockInPost from "./api/timesheet/clock-in/POST";
-import timesheetClockOutPost from "./api/timesheet/clock-out/POST";
-import timesheetActiveGet from "./api/timesheet/active/GET";
-import timesheetPivotGet from "./api/timesheet/pivot/GET";
-import timesheetTechLogGet from "./api/timesheet/tech-log/GET";
-// Admin — Aircraft
-import adminAircraftGet from "./api/admin/aircraft/GET";
-import adminAircraftPost from "./api/admin/aircraft/POST";
-import adminAircraftPut from "./api/admin/aircraft/[id]/PUT";
-import adminAircraftDelete from "./api/admin/aircraft/[id]/DELETE";
-// Admin — Tasks
-import adminTasksGet from "./api/admin/tasks/GET";
-import adminTasksPost from "./api/admin/tasks/POST";
-import adminTasksPut from "./api/admin/tasks/[id]/PUT";
-import adminTasksDelete from "./api/admin/tasks/[id]/DELETE";
-
-import adminWorkOrdersGet from "./api/admin/work-orders/GET";
-import adminWorkOrdersPost from "./api/admin/work-orders/POST";
-import adminWorkOrdersPut from "./api/admin/work-orders/[id]/PUT";
-import adminWorkOrdersDelete from "./api/admin/work-orders/[id]/DELETE";
-// Admin — Users
-import adminUsersGet from "./api/admin/users/GET";
-import adminUsersPost from "./api/admin/users/POST";
-import adminUsersPut from "./api/admin/users/[id]/PUT";
-import adminUsersDelete from "./api/admin/users/[id]/DELETE";
-// Admin — Access
-import adminAccessGet from "./api/admin/access/GET";
-import adminAccessPost from "./api/admin/access/POST";
-// Admin — Report
-import adminReportPost from "./api/admin/report/POST";
-// Admin — Planning Report
-import adminPlanningReportPost from "./api/admin/planning-report/POST";
-import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
-// Admin — Planning History
-import adminPlanningHistoryGet from "./api/admin/planning-history/GET";
-// Admin — Records Archive (monthly CSV export)
-import adminRecordsArchiveGet from "./api/admin/records-archive/GET";
-// Admin — Planner Auth
-import adminPlannerAuthPost from "./api/admin/planner-auth/POST";
-// Admin — Admin Auth (admin role only)
-import adminAdminAuthPost from "./api/admin/admin-auth/POST";
-// Portal Auth
-import portalAuthPost from "./api/portal/auth/POST";
-// DB seed
-import { seedOwnerIfEmpty } from "./db/seed-owner";
+import admin_access_get_0 from "./api/admin/access/GET";
+import admin_access_post_1 from "./api/admin/access/POST";
+import admin_admin_auth_post_2 from "./api/admin/admin-auth/POST";
+import admin_aircraft_get_3 from "./api/admin/aircraft/GET";
+import admin_aircraft_post_4 from "./api/admin/aircraft/POST";
+import admin_aircraft_id_delete_5 from "./api/admin/aircraft/[id]/DELETE";
+import admin_aircraft_id_put_6 from "./api/admin/aircraft/[id]/PUT";
+import admin_planner_auth_post_7 from "./api/admin/planner-auth/POST";
+import admin_planning_history_get_8 from "./api/admin/planning-history/GET";
+import admin_planning_report_post_9 from "./api/admin/planning-report/POST";
+import admin_records_archive_get_10 from "./api/admin/records-archive/GET";
+import admin_report_post_11 from "./api/admin/report/POST";
+import admin_tasks_get_12 from "./api/admin/tasks/GET";
+import admin_tasks_post_13 from "./api/admin/tasks/POST";
+import admin_tasks_id_delete_14 from "./api/admin/tasks/[id]/DELETE";
+import admin_tasks_id_put_15 from "./api/admin/tasks/[id]/PUT";
+import admin_users_get_16 from "./api/admin/users/GET";
+import admin_users_post_17 from "./api/admin/users/POST";
+import admin_users_id_delete_18 from "./api/admin/users/[id]/DELETE";
+import admin_users_id_put_19 from "./api/admin/users/[id]/PUT";
+import admin_work_orders_get_20 from "./api/admin/work-orders/GET";
+import admin_work_orders_post_21 from "./api/admin/work-orders/POST";
+import admin_work_orders_id_delete_22 from "./api/admin/work-orders/[id]/DELETE";
+import admin_work_orders_id_put_23 from "./api/admin/work-orders/[id]/PUT";
+import health_get_24 from "./api/health/GET";
+import portal_auth_post_25 from "./api/portal/auth/POST";
+import timesheet_get_26 from "./api/timesheet/GET";
+import timesheet_active_get_27 from "./api/timesheet/active/GET";
+import timesheet_clock_in_post_28 from "./api/timesheet/clock-in/POST";
+import timesheet_clock_out_post_29 from "./api/timesheet/clock-out/POST";
+import timesheet_pivot_get_30 from "./api/timesheet/pivot/GET";
+import timesheet_tech_log_get_31 from "./api/timesheet/tech-log/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -131,50 +116,38 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // <api-registrations>
-app.get("/api/health", healthGet);
-app.get("/api/timesheet", timesheetGet);
-app.get("/api/timesheet/active", timesheetActiveGet);
-app.get("/api/timesheet/pivot", timesheetPivotGet);
-app.get("/api/timesheet/tech-log", timesheetTechLogGet);
-app.post("/api/timesheet/clock-in", timesheetClockInPost);
-app.post("/api/timesheet/clock-out", timesheetClockOutPost);
-// Admin — Aircraft
-app.get("/api/admin/aircraft", adminAircraftGet);
-app.post("/api/admin/aircraft", adminAircraftPost);
-app.put("/api/admin/aircraft/:id", adminAircraftPut);
-app.delete("/api/admin/aircraft/:id", adminAircraftDelete);
-// Admin — Tasks
-app.get("/api/admin/tasks", adminTasksGet);
-app.post("/api/admin/tasks", adminTasksPost);
-app.put("/api/admin/tasks/:id", adminTasksPut);
-app.delete("/api/admin/tasks/:id", adminTasksDelete);
-
-app.get("/api/admin/work-orders", adminWorkOrdersGet);
-app.post("/api/admin/work-orders", adminWorkOrdersPost);
-app.put("/api/admin/work-orders/:id", adminWorkOrdersPut);
-app.delete("/api/admin/work-orders/:id", adminWorkOrdersDelete);
-// Admin — Users
-app.get("/api/admin/users", adminUsersGet);
-app.post("/api/admin/users", adminUsersPost);
-app.put("/api/admin/users/:id", adminUsersPut);
-app.delete("/api/admin/users/:id", adminUsersDelete);
-// Admin — Access
-app.get("/api/admin/access", adminAccessGet);
-app.post("/api/admin/access", adminAccessPost);
-// Admin — Report
-app.post("/api/admin/report", adminReportPost);
-// Admin — Planning Report (manual trigger + daily scheduler)
-app.post("/api/admin/planning-report", adminPlanningReportPost);
-startDailyReportScheduler();
-// Admin — Planning History
-app.get("/api/admin/planning-history", adminPlanningHistoryGet);
-// Admin — Records Archive (monthly CSV export, read-only)
-app.get("/api/admin/records-archive", adminRecordsArchiveGet);
-// Admin — Planner Auth
-app.post("/api/admin/planner-auth", adminPlannerAuthPost);
-// Admin — Admin Auth (admin role only)
-app.post("/api/admin/admin-auth", adminAdminAuthPost);
-app.post("/api/portal/auth", portalAuthPost);
+app.get("/api/admin/access", admin_access_get_0);
+app.post("/api/admin/access", admin_access_post_1);
+app.post("/api/admin/admin-auth", admin_admin_auth_post_2);
+app.get("/api/admin/aircraft", admin_aircraft_get_3);
+app.post("/api/admin/aircraft", admin_aircraft_post_4);
+app.delete("/api/admin/aircraft/:id", admin_aircraft_id_delete_5);
+app.put("/api/admin/aircraft/:id", admin_aircraft_id_put_6);
+app.post("/api/admin/planner-auth", admin_planner_auth_post_7);
+app.get("/api/admin/planning-history", admin_planning_history_get_8);
+app.post("/api/admin/planning-report", admin_planning_report_post_9);
+app.get("/api/admin/records-archive", admin_records_archive_get_10);
+app.post("/api/admin/report", admin_report_post_11);
+app.get("/api/admin/tasks", admin_tasks_get_12);
+app.post("/api/admin/tasks", admin_tasks_post_13);
+app.delete("/api/admin/tasks/:id", admin_tasks_id_delete_14);
+app.put("/api/admin/tasks/:id", admin_tasks_id_put_15);
+app.get("/api/admin/users", admin_users_get_16);
+app.post("/api/admin/users", admin_users_post_17);
+app.delete("/api/admin/users/:id", admin_users_id_delete_18);
+app.put("/api/admin/users/:id", admin_users_id_put_19);
+app.get("/api/admin/work-orders", admin_work_orders_get_20);
+app.post("/api/admin/work-orders", admin_work_orders_post_21);
+app.delete("/api/admin/work-orders/:id", admin_work_orders_id_delete_22);
+app.put("/api/admin/work-orders/:id", admin_work_orders_id_put_23);
+app.get("/api/health", health_get_24);
+app.post("/api/portal/auth", portal_auth_post_25);
+app.get("/api/timesheet", timesheet_get_26);
+app.get("/api/timesheet/active", timesheet_active_get_27);
+app.post("/api/timesheet/clock-in", timesheet_clock_in_post_28);
+app.post("/api/timesheet/clock-out", timesheet_clock_out_post_29);
+app.get("/api/timesheet/pivot", timesheet_pivot_get_30);
+app.get("/api/timesheet/tech-log", timesheet_tech_log_get_31);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
