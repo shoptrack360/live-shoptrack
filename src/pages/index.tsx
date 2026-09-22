@@ -432,7 +432,7 @@ export default function HomePage() {
                         style={{
                           background: 'transparent',
                           border: '1px solid hsl(var(--primary) / 0.35)',
-                          color: 'hsl(var(--primary) / 0.45)',
+                          color: 'hsl(var(--primary) / 0.65)',
                         }}
                         whileHover={{
                           borderColor: 'hsl(var(--primary))',
