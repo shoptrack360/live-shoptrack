@@ -366,7 +366,9 @@
       "fileName": "Live Logo  September 13, 2026 at 13.38.14 (1).png",
       "classifiedAt": 1790053318430,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790053312193_file_kHGnynj_bc.png"
+      "storedUploadFilename": "e8miftci25_1790053312193_file_kHGnynj_bc.png",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/logo/horizontal"
     }
   ]
 }

@@ -67,12 +67,12 @@ export default function Header() {
       <div className="flex h-12 items-center justify-between px-4 gap-3">
 
         {/* ── Brand ── */}
-        <Link
-          to="/"
-          className="text-xs font-bold tracking-[0.18em] uppercase font-mono whitespace-nowrap shrink-0"
-          style={{ color: 'hsl(var(--primary))' }}
-        >
-          ⚡ Live-ShopTrack
+        <Link to="/" className="shrink-0 flex items-center">
+          <img
+            src="/airo-assets/images/logo/horizontal"
+            alt="Live-ShopTrack"
+            className="block h-auto max-h-8 w-auto max-w-full object-contain"
+          />
         </Link>
 
         {/* ── Right side ── */}
