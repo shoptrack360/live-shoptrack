@@ -1,0 +1,590 @@
+/**
+ * NcrWorkflow — 6-step NCR form for a single NCR record.
+ * Handles both shop (ShopNcr) and receiving (RecNcr) types.
+ *
+ * Section locking: once a step is signed it is permanently locked.
+ * Role gates:
+ *   Step 1 — inspector | admin
+ *   Step 2 — manufacturing_engineer | admin
+ *   Step 3 — mrb_engineer | admin
+ *   Step 4 — manufacturing_engineer | admin
+ *   Step 5 — any NCR-allowed role (tech sign-off)
+ *   Step 6 — qa | admin
+ */
+import { useState } from 'react';
+import type { NcrSession, NcrType, ShopNcr, RecNcr, AnyNcr } from './types';
+import {
+  NC_TYPES, SEVERITIES, DISPOSITIONS, ROOT_CAUSE_CATEGORIES,
+  statusColor, statusLabel, formatDT, getNcrNumber,
+} from './types';
+import { openPrintView } from './NcrPrintView';
+
+interface Props {
+  ncr: AnyNcr;
+  ncrType: NcrType;
+  session: NcrSession;
+  onRefresh: (updated: AnyNcr) => void;
+  onSupersede: () => void;
+}
+
+const STEP_ROLE_GATES: Record<number, string[]> = {
+  1: ['inspector', 'admin'],
+  2: ['manufacturing_engineer', 'admin'],
+  3: ['mrb_engineer', 'admin'],
+  4: ['manufacturing_engineer', 'admin'],
+  5: ['inspector', 'manufacturing_engineer', 'mrb_engineer', 'qa', 'admin'],
+  6: ['qa', 'admin'],
+};
+
+const STEP_LABELS: Record<number, string> = {
+  1: 'Condition Report',
+  2: 'NC Description',
+  3: 'Disposition & Root Cause',
+  4: 'Corrective Action',
+  5: 'Tech Sign-Off',
+  6: 'QA Sign-Off',
+};
+
+const STEP_ROLE_LABELS: Record<number, string> = {
+  1: 'Inspector',
+  2: 'Manufacturing Engineer',
+  3: 'MRB Engineer',
+  4: 'Manufacturing Engineer',
+  5: 'Technician',
+  6: 'QA',
+};
+
+// ── Colour helpers ────────────────────────────────────────────────────────────
+// Step colours as CSS variable expressions (no literals)
+function stepActiveColor(step: number): string {
+  if (step === 1) return 'hsl(var(--portal-status-red))';
+  if (step <= 4) return 'hsl(var(--portal-status-amber))';
+  if (step === 5) return 'hsl(var(--info))';
+  return 'hsl(var(--success))';
+}
+
+function stepSignedColor(step: number): string {
+  if (step === 5) return 'hsl(var(--info))';
+  if (step === 6) return 'hsl(var(--success))';
+  return 'hsl(var(--muted-foreground))';
+}
+
+// ── Sub-components ────────────────────────────────────────────────────────────
+
+function SectionHeader({
+  step, label, roleLabel, signed, signedBy, signedAt, color,
+}: {
+  step: number; label: string; roleLabel: string;
+  signed: boolean; signedBy: string | null; signedAt: string | null; color: string;
+}) {
+  return (
+    <div
+      className="flex items-center justify-between px-4 py-2 rounded-t-lg"
+      style={{ background: color }}
+    >
+      <div className="flex items-center gap-2">
+        <span className="text-white font-bold text-sm">Step {step}</span>
+        <span className="text-white text-sm opacity-90">— {label}</span>
+        <span className="text-white text-xs opacity-70">({roleLabel})</span>
+      </div>
+      {signed && (
+        <div className="text-white text-xs opacity-90 text-right">
+          <span className="font-semibold">✓ {signedBy}</span>
+          <span className="ml-2 opacity-70">{formatDT(signedAt)}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FieldRow({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1">
+      <label className="text-xs font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function ReadonlyField({ value }: { value: string | null | undefined }) {
+  return (
+    <div
+      className="rounded px-3 py-2 text-sm"
+      style={{
+        background: 'hsl(var(--muted) / 0.5)',
+        color: 'hsl(var(--foreground))',
+        border: '1px solid hsl(var(--border) / 0.2)',
+        minHeight: '36px',
+      }}
+    >
+      {value ?? '—'}
+    </div>
+  );
+}
+
+function inputStyle(locked: boolean): React.CSSProperties {
+  return {
+    background: locked ? 'hsl(var(--muted) / 0.5)' : 'hsl(var(--background))',
+    border: '1px solid hsl(var(--border) / 0.4)',
+    color: 'hsl(var(--foreground))',
+    borderRadius: '4px',
+    padding: '6px 10px',
+    fontSize: '13px',
+    width: '100%',
+    outline: 'none',
+  };
+}
+
+function selectStyle(locked: boolean): React.CSSProperties {
+  return { ...inputStyle(locked), cursor: locked ? 'default' : 'pointer' };
+}
+
+function textareaStyle(locked: boolean): React.CSSProperties {
+  return { ...inputStyle(locked), minHeight: '80px', resize: 'vertical' };
+}
+
+// ── Main component ────────────────────────────────────────────────────────────
+
+export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupersede }: Props) {
+  const isRec = ncrType === 'rec';
+  const ncrNum = getNcrNumber(ncr);
+  const isSuperseded = ncr.ncrStatus === 'SUPERSEDED';
+
+  const [draft, setDraft] = useState<Record<string, string>>({});
+  const [signing, setSigning] = useState(false);
+  const [signError, setSignError] = useState('');
+  const [confirmStep, setConfirmStep] = useState<number | null>(null);
+
+  function canSign(step: number): boolean {
+    if (isSuperseded) return false;
+    if (ncr.currentStep !== step) return false;
+    const allowed = STEP_ROLE_GATES[step] ?? [];
+    return allowed.includes(session.role);
+  }
+
+  function stepSigned(step: number): boolean {
+    const key = `step${step}SignedBy` as keyof AnyNcr;
+    return !!ncr[key];
+  }
+
+  function resolveStepColor(step: number): string {
+    if (stepSigned(step)) return stepSignedColor(step);
+    if (ncr.currentStep === step && !isSuperseded) return stepActiveColor(step);
+    return 'hsl(var(--muted))';
+  }
+
+  async function handleSign(step: number) {
+    setSigning(true);
+    setSignError('');
+    try {
+      const fields: Record<string, unknown> = {};
+      Object.entries(draft).forEach(([k, v]) => { if (v) fields[k] = v; });
+
+      const res = await fetch(`/api/ncr/workflow/${ncr.id}/sign`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: ncrType,
+          step,
+          signedBy: session.username,
+          stampNumber: session.stampNumber,
+          fields,
+        }),
+      });
+      if (!res.ok) {
+        const d = await res.json() as { error?: string };
+        setSignError(d.error ?? 'Sign failed');
+        return;
+      }
+      const updated = await fetch(`/api/ncr/workflow?type=${ncrType}&id=${ncr.id}`);
+      const data = await updated.json() as AnyNcr;
+      setDraft({});
+      setConfirmStep(null);
+      onRefresh(data);
+    } catch {
+      setSignError('Network error');
+    } finally {
+      setSigning(false);
+    }
+  }
+
+  function d(key: string, fallback?: string): string {
+    return draft[key] ?? (ncr as unknown as Record<string, string>)[key] ?? fallback ?? '';
+  }
+
+  function setD(key: string, val: string) {
+    setDraft(prev => ({ ...prev, [key]: val }));
+  }
+
+  // ── Supersession banner ───────────────────────────────────────────────────────
+  const supersessionBanner = isSuperseded ? (
+    <div
+      className="rounded-lg px-4 py-3 mb-4 text-sm font-semibold flex items-center gap-2"
+      style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+    >
+      <span>⚠</span>
+      <span>
+        This NCR has been superseded by{' '}
+        <span className="font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+          {ncr.supersededBy}
+        </span>
+        . It is read-only.
+      </span>
+    </div>
+  ) : null;
+
+  const supersedesNote = ncr.supersedes ? (
+    <div
+      className="rounded px-3 py-2 mb-3 text-xs"
+      style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+    >
+      Supersedes: <span className="font-mono font-semibold">{ncr.supersedes}</span>
+    </div>
+  ) : null;
+
+  const canSupersede =
+    !isSuperseded &&
+    stepSigned(1) &&
+    ncr.ncrStatus !== 'CLOSED' &&
+    ['inspector', 'admin'].includes(session.role);
+
+  // ── Step indicator bar ────────────────────────────────────────────────────────
+  const stepBar = (
+    <div className="flex items-center gap-1 mb-5 flex-wrap">
+      {[1, 2, 3, 4, 5, 6].map(s => {
+        const signed = stepSigned(s);
+        const active = ncr.currentStep === s && !isSuperseded;
+        const color = resolveStepColor(s);
+        return (
+          <div key={s} className="flex items-center gap-1">
+            <div
+              className="flex items-center gap-1 px-3 py-1 rounded text-xs font-semibold"
+              style={{
+                background: signed || active ? color : 'hsl(var(--muted))',
+                color: signed || active ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                opacity: !active && !signed ? 0.5 : 1,
+              }}
+            >
+              {signed ? '✓' : s} {STEP_LABELS[s]}
+            </div>
+            {s < 6 && <span style={{ color: 'hsl(var(--muted-foreground))' }}>›</span>}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  // ── Sign button / confirm dialog ──────────────────────────────────────────────
+  function SignButton({ step }: { step: number }) {
+    if (!canSign(step)) return null;
+    if (confirmStep === step) {
+      return (
+        <div
+          className="mt-4 rounded-lg p-4 flex flex-col gap-3"
+          style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border) / 0.3)' }}
+        >
+          <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+            Sign Step {step} as <span style={{ color: 'hsl(var(--primary))' }}>{session.username}</span>?
+            This action is permanent and cannot be undone.
+          </p>
+          {signError && (
+            <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>{signError}</p>
+          )}
+          <div className="flex gap-2">
+            <button
+              onClick={() => void handleSign(step)}
+              disabled={signing}
+              className="px-4 py-2 rounded text-sm font-semibold"
+              style={{
+                background: 'hsl(var(--primary))',
+                color: 'hsl(var(--primary-foreground))',
+                opacity: signing ? 0.6 : 1,
+              }}
+            >
+              {signing ? 'Signing…' : 'Confirm & Sign'}
+            </button>
+            <button
+              onClick={() => { setConfirmStep(null); setSignError(''); }}
+              className="px-4 py-2 rounded text-sm"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return (
+      <button
+        onClick={() => setConfirmStep(step)}
+        className="mt-4 px-5 py-2 rounded text-sm font-semibold"
+        style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+      >
+        Sign Step {step}
+      </button>
+    );
+  }
+
+  // ── Section wrapper ───────────────────────────────────────────────────────────
+  function Section({ step, children }: { step: number; children: React.ReactNode }) {
+    const signed = stepSigned(step);
+    const active = ncr.currentStep === step && !isSuperseded;
+    const color = resolveStepColor(step);
+    const signedBy = (ncr as unknown as Record<string, string | null>)[`step${step}SignedBy`];
+    const signedAt = (ncr as unknown as Record<string, string | null>)[`step${step}SignedAt`];
+
+    return (
+      <div
+        className="rounded-lg mb-4 overflow-hidden"
+        style={{
+          border: active ? `1px solid ${color}` : '1px solid hsl(var(--border) / 0.2)',
+          opacity: !signed && !active ? 0.55 : 1,
+        }}
+      >
+        <SectionHeader
+          step={step}
+          label={STEP_LABELS[step]}
+          roleLabel={STEP_ROLE_LABELS[step]}
+          signed={signed}
+          signedBy={signedBy ?? null}
+          signedAt={signedAt ?? null}
+          color={signed ? stepSignedColor(step) : color}
+        />
+        <div className="p-4" style={{ background: 'hsl(var(--card))' }}>
+          {children}
+        </div>
+      </div>
+    );
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────────
+  return (
+    <div className="p-4 max-w-3xl mx-auto">
+      {/* NCR number + status */}
+      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <div className="flex items-center gap-3">
+          <h2
+            className="text-lg font-bold"
+            style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
+          >
+            {ncrNum}
+          </h2>
+          <span
+            className="text-xs font-semibold px-2 py-0.5 rounded"
+            style={{
+              background: statusColor(ncr.ncrStatus, ncr.currentStep) + '22',
+              color: statusColor(ncr.ncrStatus, ncr.currentStep),
+              border: `1px solid ${statusColor(ncr.ncrStatus, ncr.currentStep)}44`,
+            }}
+          >
+            {statusLabel(ncr.ncrStatus, ncr.currentStep)}
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          {canSupersede && (
+            <button
+              onClick={onSupersede}
+              className="text-xs px-3 py-1.5 rounded font-semibold"
+              style={{
+                background: 'hsl(var(--portal-status-amber) / 0.15)',
+                color: 'hsl(var(--portal-status-amber))',
+                border: '1px solid hsl(var(--portal-status-amber) / 0.4)',
+              }}
+            >
+              Supersede NCR
+            </button>
+          )}
+          {stepSigned(4) && (
+            <button
+              onClick={() => openPrintView(ncr, 'step4', ncrType)}
+              className="text-xs px-3 py-1.5 rounded font-semibold"
+              style={{
+                background: 'hsl(var(--muted))',
+                color: 'hsl(var(--muted-foreground))',
+                border: '1px solid hsl(var(--border) / 0.3)',
+              }}
+            >
+              Print (Sec 1–4)
+            </button>
+          )}
+          {ncr.ncrStatus === 'CLOSED' && (
+            <button
+              onClick={() => openPrintView(ncr, 'step6', ncrType)}
+              className="text-xs px-3 py-1.5 rounded font-semibold"
+              style={{
+                background: 'hsl(var(--success) / 0.15)',
+                color: 'hsl(var(--success))',
+                border: '1px solid hsl(var(--success) / 0.4)',
+              }}
+            >
+              Print Full NCR
+            </button>
+          )}
+        </div>
+      </div>
+
+      {supersessionBanner}
+      {supersedesNote}
+      {stepBar}
+
+      {/* ── STEP 1 ── */}
+      <Section step={1}>
+        {isRec ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FieldRow label="RNCR #"><ReadonlyField value={(ncr as RecNcr).recNcrNumber} /></FieldRow>
+            <FieldRow label="PO #"><ReadonlyField value={(ncr as RecNcr).poNumber} /></FieldRow>
+            <FieldRow label="Kit #"><ReadonlyField value={(ncr as RecNcr).kitNumber} /></FieldRow>
+            <FieldRow label="Part #"><ReadonlyField value={(ncr as RecNcr).partNumber} /></FieldRow>
+            <FieldRow label="Part Description"><ReadonlyField value={(ncr as RecNcr).partDescription} /></FieldRow>
+            <FieldRow label="Lot #"><ReadonlyField value={(ncr as RecNcr).lotNumber} /></FieldRow>
+            <FieldRow label="Serial #"><ReadonlyField value={(ncr as RecNcr).serialNumber} /></FieldRow>
+            <FieldRow label="Quantity"><ReadonlyField value={String((ncr as RecNcr).quantity)} /></FieldRow>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <FieldRow label="NCR #"><ReadonlyField value={(ncr as ShopNcr).ncrNumber} /></FieldRow>
+            <FieldRow label="Aircraft S/N"><ReadonlyField value={(ncr as ShopNcr).aircraftSN} /></FieldRow>
+            <FieldRow label="Task #"><ReadonlyField value={(ncr as ShopNcr).taskNumber} /></FieldRow>
+            <FieldRow label="Work Order #"><ReadonlyField value={(ncr as ShopNcr).workOrder} /></FieldRow>
+          </div>
+        )}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+          <FieldRow label="Initiated By"><ReadonlyField value={ncr.initiatedBy} /></FieldRow>
+          <FieldRow label="NC Type">
+            {stepSigned(1) ? <ReadonlyField value={ncr.ncType} /> : (
+              <select value={d('ncType')} onChange={e => setD('ncType', e.target.value)} disabled={!canSign(1)} style={selectStyle(!canSign(1))}>
+                <option value="">— Select —</option>
+                {NC_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+            )}
+          </FieldRow>
+          <FieldRow label="Severity">
+            {stepSigned(1) ? <ReadonlyField value={ncr.severity} /> : (
+              <select value={d('severity')} onChange={e => setD('severity', e.target.value)} disabled={!canSign(1)} style={selectStyle(!canSign(1))}>
+                <option value="">— Select —</option>
+                {SEVERITIES.map(s => <option key={s} value={s}>{s}</option>)}
+              </select>
+            )}
+          </FieldRow>
+        </div>
+        <div className="mt-3">
+          <FieldRow label="Non-Conformance Description">
+            {stepSigned(1) ? <ReadonlyField value={ncr.ncDescription} /> : (
+              <textarea value={d('ncDescription')} onChange={e => setD('ncDescription', e.target.value)} disabled={!canSign(1)} style={textareaStyle(!canSign(1))} />
+            )}
+          </FieldRow>
+        </div>
+        <SignButton step={1} />
+      </Section>
+
+      {/* ── STEP 2 ── */}
+      <Section step={2}>
+        <FieldRow label="Detailed NC Description">
+          {stepSigned(2) ? <ReadonlyField value={ncr.ncDetailedDesc} /> : (
+            <textarea value={d('ncDetailedDesc')} onChange={e => setD('ncDetailedDesc', e.target.value)} disabled={!canSign(2)} style={textareaStyle(!canSign(2))} />
+          )}
+        </FieldRow>
+        <SignButton step={2} />
+      </Section>
+
+      {/* ── STEP 3 ── */}
+      <Section step={3}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <FieldRow label="Disposition">
+            {stepSigned(3) ? <ReadonlyField value={ncr.disposition} /> : (
+              <select value={d('disposition')} onChange={e => setD('disposition', e.target.value)} disabled={!canSign(3)} style={selectStyle(!canSign(3))}>
+                <option value="">— Select —</option>
+                {DISPOSITIONS.map(v => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+          </FieldRow>
+          <FieldRow label="Root Cause Category">
+            {stepSigned(3) ? <ReadonlyField value={ncr.rootCauseCategory} /> : (
+              <select value={d('rootCauseCategory')} onChange={e => setD('rootCauseCategory', e.target.value)} disabled={!canSign(3)} style={selectStyle(!canSign(3))}>
+                <option value="">— Select —</option>
+                {ROOT_CAUSE_CATEGORIES.map(v => <option key={v} value={v}>{v}</option>)}
+              </select>
+            )}
+          </FieldRow>
+        </div>
+        <div className="mt-3">
+          <FieldRow label="Disposition Notes">
+            {stepSigned(3) ? <ReadonlyField value={ncr.dispositionNotes} /> : (
+              <textarea value={d('dispositionNotes')} onChange={e => setD('dispositionNotes', e.target.value)} disabled={!canSign(3)} style={textareaStyle(!canSign(3))} />
+            )}
+          </FieldRow>
+        </div>
+        <div className="mt-3">
+          <FieldRow label="Root Cause Description">
+            {stepSigned(3) ? <ReadonlyField value={ncr.rootCauseDescription} /> : (
+              <textarea value={d('rootCauseDescription')} onChange={e => setD('rootCauseDescription', e.target.value)} disabled={!canSign(3)} style={textareaStyle(!canSign(3))} />
+            )}
+          </FieldRow>
+        </div>
+        <SignButton step={3} />
+      </Section>
+
+      {/* ── STEP 4 ── */}
+      <Section step={4}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <FieldRow label="Responsible Party">
+            {stepSigned(4) ? <ReadonlyField value={ncr.responsibleParty} /> : (
+              <input type="text" value={d('responsibleParty')} onChange={e => setD('responsibleParty', e.target.value)} disabled={!canSign(4)} style={inputStyle(!canSign(4))} />
+            )}
+          </FieldRow>
+          <FieldRow label="Due Date">
+            {stepSigned(4) ? <ReadonlyField value={ncr.dueDate} /> : (
+              <input type="date" value={d('dueDate')} onChange={e => setD('dueDate', e.target.value)} disabled={!canSign(4)} style={inputStyle(!canSign(4))} />
+            )}
+          </FieldRow>
+        </div>
+        <div className="mt-3">
+          <FieldRow label="Corrective Action">
+            {stepSigned(4) ? <ReadonlyField value={ncr.correctiveAction} /> : (
+              <textarea value={d('correctiveAction')} onChange={e => setD('correctiveAction', e.target.value)} disabled={!canSign(4)} style={textareaStyle(!canSign(4))} />
+            )}
+          </FieldRow>
+        </div>
+        <SignButton step={4} />
+      </Section>
+
+      {/* ── STEP 5 ── */}
+      <Section step={5}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <FieldRow label="Tech Stamp #">
+            <ReadonlyField value={ncr.techStamp ?? session.stampNumber} />
+          </FieldRow>
+          <FieldRow label="Signed By">
+            <ReadonlyField value={ncr.step5SignedBy} />
+          </FieldRow>
+        </div>
+        {!stepSigned(5) && canSign(5) && (
+          <p className="text-xs mt-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Your stamp #{session.stampNumber ?? '—'} will be recorded on sign.
+          </p>
+        )}
+        <SignButton step={5} />
+      </Section>
+
+      {/* ── STEP 6 ── */}
+      <Section step={6}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <FieldRow label="QA Approval Stamp #">
+            <ReadonlyField value={ncr.qaApprovalStamp ?? (canSign(6) ? session.stampNumber : null)} />
+          </FieldRow>
+          <FieldRow label="Signed By">
+            <ReadonlyField value={ncr.step6SignedBy} />
+          </FieldRow>
+        </div>
+        {!stepSigned(6) && canSign(6) && (
+          <p className="text-xs mt-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Your stamp #{session.stampNumber ?? '—'} will be recorded on sign.
+          </p>
+        )}
+        <SignButton step={6} />
+      </Section>
+    </div>
+  );
+}

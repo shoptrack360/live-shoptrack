@@ -1,3 +1,4 @@
+// Routes — last updated 2026-09-22
 import { RouteObject } from 'react-router';
 import { lazy } from 'react';
 import HomePage from './pages/index';
@@ -9,6 +10,7 @@ import AdminPage from './pages/admin';
 // production bundles.
 import ProdNotFoundPage from './pages/_404';
 import PlanningPage from './pages/planning';
+import NcrPage from './pages/ncr';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -30,6 +32,10 @@ export const routes: RouteObject[] = [
   {
     path: '/planning',
     element: <PlanningPage />,
+  },
+  {
+    path: '/ncr',
+    element: <NcrPage />,
   },
   {
     id: 'airo-not-found',

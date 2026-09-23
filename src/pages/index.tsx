@@ -485,6 +485,10 @@ export default function HomePage() {
                       key={id}
                       type="button"
                       onClick={() => {
+                        if (id === 'ncr-form') {
+                          window.location.href = '/ncr';
+                          return;
+                        }
                         window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));
                       }}
                       className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"

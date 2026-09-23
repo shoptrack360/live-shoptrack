@@ -11,18 +11,20 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { sql } from 'drizzle-orm';
 
+type MxRow = { mx: number | null };
+type MxResult = [MxRow[]];
+
 export default async function handler(req: Request, res: Response) {
   try {
     const type = (req.query.type as string) || 'shop';
 
     if (type === 'rec') {
-      // Pull max number from both legacy rec_ncr_log and new rec_ncr_forms
-      const [legacyRows] = await db.execute(
+      const [legacyRows] = (await db.execute(
         sql`SELECT MAX(CAST(SUBSTRING(rec_ncr_number, 6) AS UNSIGNED)) AS mx FROM rec_ncr_log WHERE rec_ncr_number REGEXP '^RNCR-[0-9]+'`
-      ) as [Array<{ mx: number | null }>];
-      const [newRows] = await db.execute(
+      ) as unknown) as MxResult;
+      const [newRows] = (await db.execute(
         sql`SELECT MAX(CAST(SUBSTRING(rec_ncr_number, 6) AS UNSIGNED)) AS mx FROM rec_ncr_forms WHERE rec_ncr_number REGEXP '^RNCR-[0-9]+'`
-      ) as [Array<{ mx: number | null }>];
+      ) as unknown) as MxResult;
 
       const legacyMax = legacyRows[0]?.mx ?? 0;
       const newMax = newRows[0]?.mx ?? 0;
@@ -32,12 +34,12 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // Shop NCR — pull max from both ncr_forms and ncr_workflow
-    const [legacyRows] = await db.execute(
+    const [legacyRows] = (await db.execute(
       sql`SELECT MAX(CAST(SUBSTRING(ncr_number, 5) AS UNSIGNED)) AS mx FROM ncr_forms WHERE ncr_number REGEXP '^NCR-[0-9]+'`
-    ) as [Array<{ mx: number | null }>];
-    const [newRows] = await db.execute(
+    ) as unknown) as MxResult;
+    const [newRows] = (await db.execute(
       sql`SELECT MAX(CAST(SUBSTRING(ncr_number, 5) AS UNSIGNED)) AS mx FROM ncr_workflow WHERE ncr_number REGEXP '^NCR-[0-9]+'`
-    ) as [Array<{ mx: number | null }>];
+    ) as unknown) as MxResult;
 
     const legacyMax = legacyRows[0]?.mx ?? 0;
     const newMax = newRows[0]?.mx ?? 0;

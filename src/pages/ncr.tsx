@@ -1,0 +1,221 @@
+/**
+ * /ncr — Dedicated NCR Workflow page.
+ *
+ * Own login (ncr_session in sessionStorage), own header.
+ * Supports both Shop NCRs (NCR-XXXX) and Receiving NCRs (RNCR-XXXX).
+ *
+ * View states:
+ *   'log'       — list of all NCRs for the selected type
+ *   'new'       — Step 1 creation form
+ *   'workflow'  — 6-step form for a specific NCR
+ *   'supersede' — supersession confirmation
+ */
+import { Helmet } from '@dr.pogodin/react-helmet';
+import { useState, useEffect } from 'react';
+import { ncr as ncrContent } from 'virtual:content';
+import type { NcrSession, NcrType, AnyNcr } from '../components/ncr/types';
+import NcrLogin from '../components/ncr/NcrLogin';
+import NcrHeader from '../components/ncr/NcrHeader';
+import NcrLog from '../components/ncr/NcrLog';
+import NcrNewForm from '../components/ncr/NcrNewForm';
+import NcrWorkflow from '../components/ncr/NcrWorkflow';
+import NcrSupersede from '../components/ncr/NcrSupersede';
+
+const SESSION_KEY = 'ncr_session';
+
+type ViewState = 'log' | 'new' | 'workflow' | 'supersede';
+
+export default function NcrPage() {
+  const [session, setSession] = useState<NcrSession | null>(null);
+  const [sessionLoaded, setSessionLoaded] = useState(false);
+  const [ncrType, setNcrType] = useState<NcrType>('shop');
+  const [view, setView] = useState<ViewState>('log');
+  const [activeNcr, setActiveNcr] = useState<AnyNcr | null>(null);
+
+  // ── SSR-safe session restore ──────────────────────────────────────────────────
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem(SESSION_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as NcrSession;
+        setSession(parsed);
+      }
+    } catch {
+      // ignore
+    }
+    setSessionLoaded(true);
+  }, []);
+
+  function handleLogin(s: NcrSession) {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    setSession(s);
+  }
+
+  function handleLock() {
+    sessionStorage.removeItem(SESSION_KEY);
+    setSession(null);
+    setView('log');
+    setActiveNcr(null);
+  }
+
+  // ── Navigation helpers ────────────────────────────────────────────────────────
+  function openNcr(ncr: AnyNcr) {
+    setActiveNcr(ncr);
+    setView('workflow');
+  }
+
+  function openNew() {
+    setActiveNcr(null);
+    setView('new');
+  }
+
+  function backToLog() {
+    setActiveNcr(null);
+    setView('log');
+  }
+
+  async function afterCreate(id: number) {
+    // Load the newly created NCR and open it in the workflow view
+    try {
+      const res = await fetch(`/api/ncr/workflow?type=${ncrType}&id=${id}`);
+      const data = await res.json() as AnyNcr;
+      setActiveNcr(data);
+      setView('workflow');
+    } catch {
+      backToLog();
+    }
+  }
+
+  function handleRefresh(updated: AnyNcr) {
+    setActiveNcr(updated);
+  }
+
+  function startSupersede() {
+    setView('supersede');
+  }
+
+  async function afterSupersede(newId: number) {
+    // Open the new superseding NCR
+    try {
+      const res = await fetch(`/api/ncr/workflow?type=${ncrType}&id=${newId}`);
+      const data = await res.json() as AnyNcr;
+      setActiveNcr(data);
+      setView('workflow');
+    } catch {
+      backToLog();
+    }
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────────
+  if (!sessionLoaded) return null;
+
+  if (!session) {
+    return (
+      <>
+        <Helmet>
+          <title>NCR Workflow — Live-ShopTrack</title>
+          <meta name="robots" content="noindex,nofollow" />
+        </Helmet>
+        <NcrLogin onLogin={handleLogin} />
+      </>
+    );
+  }
+
+  const activeNcrNumber = activeNcr
+    ? ('ncrNumber' in activeNcr ? activeNcr.ncrNumber : activeNcr.recNcrNumber)
+    : null;
+
+  return (
+    <>
+      <Helmet>
+        <title>NCR Workflow — Live-ShopTrack</title>
+        <meta name="description" content="Non-Conformance Report workflow — internal use only." />
+        <meta name="robots" content="noindex,nofollow" />
+      </Helmet>
+
+      <div
+        className="min-h-screen flex flex-col"
+        style={{ background: 'hsl(var(--background))' }}
+      >
+        {/* Visually hidden h1 for SEO/a11y — page is noindex */}
+        <h1 className="sr-only">{ncrContent.pageTitle}</h1>
+        {/* Header */}
+        <NcrHeader
+          session={session}
+          activeNcrNumber={activeNcrNumber}
+          ncrType={ncrType}
+          onLock={handleLock}
+          onBack={backToLog}
+        />
+
+        {/* Type tabs */}
+        <div
+          className="flex items-center gap-0 px-4 pt-3"
+          style={{ borderBottom: '1px solid hsl(var(--border) / 0.2)' }}
+        >
+          {(['shop', 'rec'] as NcrType[]).map(t => (
+            <button
+              key={t}
+              onClick={() => {
+                if (t !== ncrType) {
+                  setNcrType(t);
+                  setView('log');
+                  setActiveNcr(null);
+                }
+              }}
+              className="px-5 py-2 text-sm font-semibold transition-colors"
+              style={{
+                borderBottom: ncrType === t ? '2px solid hsl(var(--primary))' : '2px solid transparent',
+                color: ncrType === t ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                background: 'transparent',
+              }}
+            >
+              {t === 'shop' ? ncrContent.tabShop : ncrContent.tabRec}
+            </button>
+          ))}
+        </div>
+
+        {/* Content area */}
+        <div className="flex-1 overflow-y-auto">
+          {view === 'log' && (
+            <NcrLog
+              session={session}
+              ncrType={ncrType}
+              onOpen={openNcr}
+              onNew={openNew}
+            />
+          )}
+
+          {view === 'new' && (
+            <NcrNewForm
+              session={session}
+              ncrType={ncrType}
+              onCreated={id => void afterCreate(id)}
+              onCancel={backToLog}
+            />
+          )}
+
+          {view === 'workflow' && activeNcr && (
+            <NcrWorkflow
+              ncr={activeNcr}
+              ncrType={ncrType}
+              session={session}
+              onRefresh={handleRefresh}
+              onSupersede={startSupersede}
+            />
+          )}
+
+          {view === 'supersede' && activeNcr && (
+            <NcrSupersede
+              ncr={activeNcr}
+              ncrType={ncrType}
+              session={session}
+              onDone={id => void afterSupersede(id)}
+              onCancel={() => setView('workflow')}
+            />
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

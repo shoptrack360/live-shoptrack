@@ -162,6 +162,11 @@ export const schemas = {
       "tabWorkOrdersLabel": z.string(),
       "tabRecordsIcon": z.string(),
       "tabRecordsLabel": z.string()
+    }),
+    ncr: z.object({
+      "pageTitle": z.string(),
+      "tabShop": z.string(),
+      "tabRec": z.string()
     })
   }
 };
