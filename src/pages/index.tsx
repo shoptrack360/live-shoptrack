@@ -363,7 +363,6 @@ export default function HomePage() {
                   { Icon: ClipboardCheck, label: 'QA WO APPROVAL TRACKER' },
                   { Icon: BookmarkCheck, label: 'QA NCR APPROVAL TRACKER' },
                   { Icon: SearchCheck, label: 'QA RNCR APPROVAL TRACKER' },
-                  { Icon: ScanSearch, label: 'REC INSP NCR TRACKER' },
                   { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER' },
                   { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER' },
                   { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER' }] as
