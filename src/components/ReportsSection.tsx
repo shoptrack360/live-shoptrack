@@ -1299,7 +1299,7 @@ export default function ReportsSection() {
                 },
                 {
                   group: 'NCR',
-                  ids: ['ncr-log', 'ncr-form'],
+                  ids: ['ncr-log'],
                 },
                 {
                   group: 'Receiving',
