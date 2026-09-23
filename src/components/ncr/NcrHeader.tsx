@@ -85,12 +85,13 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
           </button>
           <a
             href="/"
-            className="text-xs px-2.5 py-1 rounded"
+            className="text-xs px-2.5 py-1 rounded font-semibold"
             style={{
-              color: 'hsl(var(--muted-foreground))',
-              border: '1px solid hsl(var(--border) / 0.3)'
+              color: 'hsl(var(--primary))',
+              border: '1px solid hsl(var(--primary) / 0.4)',
+              background: 'hsl(var(--primary) / 0.07)',
             }}>
-            Portal
+            ← Portal
           </a>
         </div>
         {/* Row 2 (mobile) / inline (desktop): user identity */}
