@@ -76,6 +76,13 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
         </div>
       </div>
 
+      {/* Row count */}
+      {!loading && !error && rows.length > 0 && (
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {rows.length} {isRec ? 'receiving ' : ''}NCR{rows.length !== 1 ? 's' : ''} on record
+        </p>
+      )}
+
       {/* Table */}
       {loading ? (
         <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>

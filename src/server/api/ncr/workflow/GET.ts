@@ -7,7 +7,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { ncrWorkflow, recNcrForms } from '../../../db/schema.js';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, asc } from 'drizzle-orm';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -20,7 +20,13 @@ export default async function handler(req: Request, res: Response) {
         if (!rows.length) return res.status(404).json({ error: 'Not found' });
         return res.json(rows[0]);
       }
-      const rows = await db.select().from(recNcrForms).orderBy(desc(recNcrForms.createdAt));
+      // Newest first, then PO # → Kit # → Part #
+      const rows = await db.select().from(recNcrForms).orderBy(
+        desc(recNcrForms.createdAt),
+        asc(recNcrForms.poNumber),
+        asc(recNcrForms.kitNumber),
+        asc(recNcrForms.partNumber),
+      );
       return res.json(rows);
     }
 
@@ -29,7 +35,13 @@ export default async function handler(req: Request, res: Response) {
       if (!rows.length) return res.status(404).json({ error: 'Not found' });
       return res.json(rows[0]);
     }
-    const rows = await db.select().from(ncrWorkflow).orderBy(desc(ncrWorkflow.createdAt));
+    // Newest first, then Aircraft S/N → Task # → WO #
+    const rows = await db.select().from(ncrWorkflow).orderBy(
+      desc(ncrWorkflow.createdAt),
+      asc(ncrWorkflow.aircraftSN),
+      asc(ncrWorkflow.taskNumber),
+      asc(ncrWorkflow.workOrder),
+    );
     return res.json(rows);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch NCR workflow', message: String(err) });
