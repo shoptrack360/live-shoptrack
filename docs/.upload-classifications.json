@@ -445,7 +445,9 @@
       "fileName": "screenshot-2026-09-23T17-12-38.jpg",
       "classifiedAt": 1790183570849,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790183558722_file_f9JdpFvBmu.jpg"
+      "storedUploadFilename": "e8miftci25_1790183558722_file_f9JdpFvBmu.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/ncr-template/reference-2"
     },
     {
       "variant": "adaptive",
@@ -461,7 +463,9 @@
       "fileName": "screenshot-2026-09-23T20-39-21.jpg",
       "classifiedAt": 1790196011227,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790195962213_file_udzkQCNi1e.jpg"
+      "storedUploadFilename": "e8miftci25_1790195962213_file_udzkQCNi1e.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/ncr-template/reference-1"
     }
   ]
 }

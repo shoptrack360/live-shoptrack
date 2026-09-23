@@ -205,5 +205,33 @@
     "createdAt": "2026-09-22T05:02:38.519Z",
     "lastUpdated": "2026-09-22T05:14:34.811Z",
     "naturalOrientation": "vertical"
+  },
+  "ncr-template/reference-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/ncr-template-reference-1-fe72375e.jpg",
+    "searchQuery": "non-conformance tracking form with process steps",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-23T20:41:52.068Z",
+    "lastUpdated": "2026-09-23T20:41:52.068Z",
+    "uploadSources": {
+      "/airo-assets/uploads/ncr-template-reference-1-fe72375e.jpg": "e8miftci25_1790195962213_file_udzkQCNi1e.jpg"
+    },
+    "uploadContentHash": "5992e70546cd6372ee65da9640de0393b080d57f7225412a2765797934839b38",
+    "caption": "non-conformance tracking form with process steps"
+  },
+  "ncr-template/reference-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/ncr-template-reference-2-9c0d0d53.jpg",
+    "searchQuery": "report shortcuts menu interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-23T20:41:52.283Z",
+    "lastUpdated": "2026-09-23T20:41:52.283Z",
+    "uploadSources": {
+      "/airo-assets/uploads/ncr-template-reference-2-9c0d0d53.jpg": "e8miftci25_1790183558722_file_f9JdpFvBmu.jpg"
+    },
+    "uploadContentHash": "de2a1d31668ddb7ae1a59a6f4616945dce4bdaab7a0c257b0423cf64c289323f",
+    "caption": "report shortcuts menu interface"
   }
 }

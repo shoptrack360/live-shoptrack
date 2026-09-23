@@ -1,310 +1,601 @@
 /**
  * NcrPrintView — opens a new browser tab with a print-optimized layout
- * that matches the official Non-Conformance Report template.
+ * that matches the official Non-Conformance Report paper template.
  *
- * Step 4 print: Sections 1–4 + blank wet-sig lines for Steps 5 & 6
- * Step 6 print: Full NCR with all signed sections
+ * Two templates:
+ *   • Shop NCR  (ncrType === 'shop') — NCR-XXXX series
+ *   • Receiving NCR (ncrType === 'rec') — RNCR-XXXX series
+ *
+ * Step 4 print : Sections 1–4 filled + blank wet-sig lines for Steps 5 & 6
+ * Step 6 print : Full NCR — all 6 sections with signed data
+ *
+ * Logo swap:
+ *   • Left  = Live-ShopTrack logo  (always)
+ *   • Right = Client logo slot     (/airo-assets/images/ncr-template/client-logo)
+ *             Falls back to a dashed placeholder box when the slot is empty.
  *
  * Usage: openPrintView(ncr, 'step4' | 'step6', ncrType)
  */
 import type { ShopNcr, RecNcr, AnyNcr, NcrType } from './types';
 import { formatDT } from './types';
 
-// ── Logo: absolute URL so the new tab can resolve it ─────────────────────────
-const LOGO_URL = `${window.location.origin}/airo-assets/images/logo/horizontal`;
+const ORIGIN      = typeof window !== 'undefined' ? window.location.origin : '';
+const LST_LOGO    = `${ORIGIN}/airo-assets/images/logo/horizontal`;
+const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
 
-// ── Shared CSS ────────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+// Shared CSS
+// ─────────────────────────────────────────────────────────────────────────────
 const CSS = `
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: Arial, sans-serif;
-    font-size: 11px;
-    color: #111;
-    background: #fff;
-    padding: 28px 32px;
-  }
-  .page { max-width: 780px; margin: 0 auto; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Arial, sans-serif;
+  font-size: 10.5px;
+  color: #111;
+  background: #fff;
+  padding: 28px 32px;
+}
+.page { max-width: 800px; margin: 0 auto; }
 
-  /* ── top action bar (hidden on print) ── */
-  .action-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 18px;
-  }
-  .btn-close {
-    background: #f3f4f6; color: #374151;
-    border: 1px solid #d1d5db;
-    padding: 7px 18px; border-radius: 4px;
-    cursor: pointer; font-size: 12px; font-weight: 600;
-  }
-  .btn-print {
-    background: #0ea5e9; color: #fff;
-    border: none;
-    padding: 7px 18px; border-radius: 4px;
-    cursor: pointer; font-size: 12px; font-weight: 600;
-  }
+/* action bar */
+.action-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px;
+}
+.btn { padding: 7px 20px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.btn-close  { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+.btn-print  { background: #0ea5e9; color: #fff; border: none; }
 
-  /* ── document header ── */
-  .doc-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 14px;
-  }
-  .doc-header img { height: 48px; object-fit: contain; }
-  .doc-title {
-    font-size: 17px; font-weight: 700; text-align: center; flex: 1;
-    letter-spacing: 0.02em;
-  }
-  .doc-ncr-num {
-    font-size: 13px; font-weight: 700; color: #0ea5e9;
-    text-align: right; min-width: 120px;
-  }
-  .doc-ncr-sub { font-size: 10px; color: #666; text-align: right; }
-  .supersedes { font-size: 10px; color: #888; text-align: right; margin-top: 2px; }
+/* document header */
+.doc-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  border: 2px solid #111;
+  margin-bottom: 0;
+}
+.logo-cell {
+  padding: 8px 12px;
+  border-right: 1px solid #555;
+}
+.logo-cell img { height: 44px; object-fit: contain; display: block; }
+.title-cell {
+  text-align: center;
+  padding: 8px 16px;
+}
+.title-cell .doc-title {
+  font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+}
+.title-cell .doc-subtitle {
+  font-size: 10px; color: #555; margin-top: 2px;
+}
+.client-cell {
+  padding: 8px 12px;
+  border-left: 1px solid #555;
+  text-align: right;
+  display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
+  gap: 4px;
+}
+.client-logo-img { height: 44px; object-fit: contain; max-width: 140px; }
+.client-logo-placeholder {
+  width: 120px; height: 44px;
+  border: 1px dashed #bbb;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; color: #bbb; letter-spacing: 0.05em;
+}
 
-  /* ── section tables ── */
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 10px;
-    font-size: 11px;
-  }
-  th.section-header {
-    text-align: left;
-    padding: 5px 8px;
-    font-size: 11px;
-    font-weight: 700;
-    border: 1px solid #bbb;
-  }
-  td {
-    border: 1px solid #bbb;
-    padding: 4px 7px;
-    vertical-align: top;
-  }
-  td.label { font-weight: 600; color: #444; width: 90px; }
-  td.value { background: #fff; }
-  td.field-label { font-weight: 600; font-size: 10px; color: #555; padding-bottom: 2px; }
+/* meta row (NCR #, Rev, Date) */
+.meta-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  border: 2px solid #111;
+  border-top: none;
+  margin-bottom: 0;
+}
+.meta-cell {
+  padding: 4px 10px;
+  font-size: 10px;
+  border-right: 1px solid #555;
+}
+.meta-cell:last-child { border-right: none; }
+.meta-label { font-weight: 700; text-transform: uppercase; font-size: 9px; color: #555; }
+.meta-value { font-size: 12px; font-weight: 700; color: #0ea5e9; }
 
-  .text-area-cell {
-    border: 1px solid #bbb;
-    min-height: 52px;
-    padding: 6px 8px;
-    background: #fff;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-  .sig-row td { height: 28px; }
-  .sig-label { font-size: 10px; color: #555; font-weight: 600; }
+/* section tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 2px solid #111;
+  border-top: none;
+  margin-bottom: 0;
+  font-size: 10.5px;
+}
+table + table { border-top: none; }
 
-  /* step colour bands */
-  .band-blue   { background: #0ea5e9; color: #fff; }
-  .band-yellow { background: #f59e0b; color: #fff; }
-  .band-cyan   { background: #06b6d4; color: #fff; }
-  .band-green  { background: #10b981; color: #fff; }
+/* section header row */
+.sec-hdr td {
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 5px 10px;
+  color: #fff;
+  border: none;
+}
+.band-blue   .sec-hdr td { background: #0ea5e9; }
+.band-yellow .sec-hdr td { background: #d97706; }
+.band-cyan   .sec-hdr td { background: #0891b2; }
+.band-green  .sec-hdr td { background: #059669; }
 
-  /* blank sig lines for step4 wet-sig block */
-  .wet-sig-table td { border: none; padding: 6px 10px; }
-  .sig-line { border-bottom: 1px solid #333; height: 28px; margin-bottom: 3px; }
+/* field rows */
+td {
+  border: 1px solid #bbb;
+  padding: 4px 8px;
+  vertical-align: top;
+}
+td.lbl {
+  font-weight: 700;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  color: #444;
+  white-space: nowrap;
+  width: 110px;
+  background: #f7f7f7;
+}
+td.val { background: #fff; }
+td.val-wide { background: #fff; }
 
-  /* page number */
-  .page-num { text-align: right; font-size: 10px; color: #aaa; margin-top: 18px; }
+/* text area rows */
+.text-area {
+  min-height: 48px;
+  padding: 6px 8px;
+  background: #fff;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 10.5px;
+}
 
-  @media print {
-    .action-bar { display: none !important; }
-    body { padding: 10px 14px; }
-  }
+/* signature rows */
+.sig-hdr td {
+  background: #e5e7eb;
+  font-weight: 700;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #333;
+  padding: 3px 8px;
+  border: 1px solid #bbb;
+}
+.sig-data td {
+  padding: 5px 8px;
+  font-size: 10px;
+  border: 1px solid #bbb;
+  background: #fff;
+}
+.sig-data .sig-name-line {
+  border-bottom: 1px solid #555;
+  min-height: 22px;
+  margin-bottom: 2px;
+}
+.sig-data .sig-sub { font-size: 9px; color: #666; }
+
+/* blank wet-sig block */
+.wet-sig-section {
+  border: 2px solid #111;
+  border-top: none;
+  padding: 12px 16px 16px;
+}
+.wet-sig-title {
+  font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+  color: #555; letter-spacing: 0.05em; margin-bottom: 10px;
+}
+.wet-sig-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 20px;
+}
+.wet-sig-col .line {
+  border-bottom: 1px solid #333;
+  height: 26px;
+  margin-bottom: 3px;
+}
+.wet-sig-col .label {
+  font-size: 9px; font-weight: 700; text-transform: uppercase; color: #555;
+}
+.wet-sig-col .sub {
+  font-size: 9px; color: #888;
+}
+
+/* supersedes notice */
+.supersedes-bar {
+  border: 2px solid #111;
+  border-top: none;
+  background: #fef3c7;
+  padding: 3px 10px;
+  font-size: 9.5px;
+  color: #92400e;
+  font-weight: 600;
+}
+
+/* footer */
+.doc-footer {
+  border: 2px solid #111;
+  border-top: 1px solid #bbb;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 9px;
+  color: #888;
+}
+
+@media print {
+  .action-bar { display: none !important; }
+  body { padding: 10px 14px; }
+}
 `;
 
-// ── Helper: single key/value cell pair ───────────────────────────────────────
-function kv(label: string, value: string | null | undefined, wide = false): string {
-  const w = wide ? ' colspan="3"' : '';
-  return `<td class="label">${label}</td><td class="value"${w}>${value ?? '—'}</td>`;
+// ─────────────────────────────────────────────────────────────────────────────
+// Helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Two-column label / value pair inside a <tr> */
+function kv(label: string, value: string | null | undefined): string {
+  return `<td class="lbl">${label}</td><td class="val">${value ?? '—'}</td>`;
 }
 
-// ── Helper: full-width text area row ─────────────────────────────────────────
-function textRow(content: string | null | undefined): string {
-  return `<tr><td colspan="4" class="text-area-cell">${content ?? ''}</td></tr>`;
+/** Full-width text area row */
+function textRow(content: string | null | undefined, minH = 48): string {
+  return `<tr><td colspan="4" class="text-area" style="min-height:${minH}px;">${content ?? ''}</td></tr>`;
 }
 
-// ── Helper: signed-by footer row ─────────────────────────────────────────────
-function signedRow(by: string | null | undefined, at: string | null | undefined): string {
-  return `<tr class="sig-row">
-    <td colspan="2" style="border-top:1px solid #ddd;font-size:10px;color:#555;">
-      Date: <strong>${at ? formatDT(at) : '_______________'}</strong>
-    </td>
-    <td colspan="2" style="border-top:1px solid #ddd;font-size:10px;color:#555;">
-      Completed by: <strong>${by ?? '_______________'}</strong>
-    </td>
-  </tr>`;
+/** Signature block — filled (step6) or blank lines (step4) */
+function sigBlock(
+  role: string,
+  name: string | null | undefined,
+  stamp: string | null | undefined,
+  date: string | null | undefined,
+  blank = false,
+): string {
+  const nameVal  = blank ? '' : (name  ?? '—');
+  const stampVal = blank ? '' : (stamp ?? '—');
+  const dateVal  = blank ? '' : (date  ? formatDT(date) : '—');
+  return `
+    <tr class="sig-hdr"><td colspan="4">${role}</td></tr>
+    <tr class="sig-data">
+      <td style="width:33%;">
+        <div class="sig-name-line">${nameVal}</div>
+        <div class="sig-sub">Name / Signature</div>
+      </td>
+      <td style="width:22%;">
+        <div class="sig-name-line">${stampVal}</div>
+        <div class="sig-sub">Stamp #</div>
+      </td>
+      <td style="width:22%;">
+        <div class="sig-name-line">${dateVal}</div>
+        <div class="sig-sub">Date</div>
+      </td>
+      <td style="width:23%;border-left:1px solid #bbb;">
+        <div class="sig-name-line"></div>
+        <div class="sig-sub">Initials</div>
+      </td>
+    </tr>`;
 }
 
-// ── Helper: blank wet-sig line ────────────────────────────────────────────────
-function wetSig(label: string): string {
-  return `<td style="padding:6px 12px;border:none;">
-    <div class="sig-line"></div>
-    <div class="sig-label">${label}</div>
-  </td>`;
-}
+// ─────────────────────────────────────────────────────────────────────────────
+// Shop NCR template
+// ─────────────────────────────────────────────────────────────────────────────
+function buildShopHtml(ncr: ShopNcr, mode: 'step4' | 'step6'): string {
+  const ncrNum = ncr.ncrNumber;
+  const today  = new Date().toLocaleDateString('en-US');
 
-// ── Main HTML builder ─────────────────────────────────────────────────────────
-function buildHtml(ncr: AnyNcr, mode: 'step4' | 'step6', ncrType: NcrType): string {
-  const isRec  = ncrType === 'rec';
-  const ncrNum = isRec ? (ncr as RecNcr).recNcrNumber : (ncr as ShopNcr).ncrNumber;
-  const title  = isRec ? 'Non-Conformance Report — Receiving' : 'Non-Conformance Report';
-
-  // ── Document header ──────────────────────────────────────────────────────────
   const header = `
     <div class="doc-header">
-      <img src="${LOGO_URL}" alt="Live-ShopTrack" />
-      <div class="doc-title">${title}</div>
-      <div>
-        <div class="doc-ncr-num">${ncrNum}</div>
-        <div class="doc-ncr-sub">${isRec ? 'Receiving NCR' : 'Shop NCR'}</div>
-        ${ncr.supersedes ? `<div class="supersedes">Supersedes: ${ncr.supersedes}</div>` : ''}
+      <div class="logo-cell">
+        <img src="${LST_LOGO}" alt="Live-ShopTrack" />
       </div>
-    </div>`;
+      <div class="title-cell">
+        <div class="doc-title">Non-Conformance Report</div>
+        <div class="doc-subtitle">Shop / Manufacturing</div>
+      </div>
+      <div class="client-cell">
+        <img class="client-logo-img" src="${CLIENT_LOGO}"
+          alt="Client Logo"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <div class="client-logo-placeholder" style="display:none;">CLIENT LOGO</div>
+      </div>
+    </div>
+    <div class="meta-row">
+      <div class="meta-cell">
+        <div class="meta-label">NCR Number</div>
+        <div class="meta-value">${ncrNum}</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Revision</div>
+        <div class="meta-value">Rev 1</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Print Date</div>
+        <div class="meta-value" style="color:#111;">${today}</div>
+      </div>
+    </div>
+    ${ncr.supersedes ? `<div class="supersedes-bar">⚠ Supersedes: ${ncr.supersedes}</div>` : ''}`;
 
-  // ── Section 1 — Establishment of the Non-Conformance ────────────────────────
-  let sec1Rows = '';
-  if (isRec) {
-    const r = ncr as RecNcr;
-    sec1Rows = `
-      <tr>${kv('RNCR #', r.recNcrNumber)}${kv('PO #', r.poNumber)}</tr>
-      <tr>${kv('Kit #', r.kitNumber)}${kv('Part #', r.partNumber)}</tr>
-      <tr>${kv('Part Desc.', r.partDescription, true)}</tr>
-      <tr>${kv('Lot #', r.lotNumber)}${kv('Serial #', r.serialNumber)}</tr>
-      <tr>${kv('Quantity', String(r.quantity ?? '—'))}${kv('Initiated By', ncr.initiatedBy)}</tr>`;
-  } else {
-    const s = ncr as ShopNcr;
-    sec1Rows = `
-      <tr>${kv('A/C Serial #', s.aircraftSN)}${kv('Task #', s.taskNumber)}</tr>
-      <tr>${kv('Work Order #', s.workOrder)}${kv('Reported By', ncr.initiatedBy)}</tr>`;
-  }
-  sec1Rows += `
-    <tr>${kv('NC Type', ncr.ncType)}${kv('Severity', ncr.severity)}</tr>
-    <tr>${kv('Date', formatDT(ncr.createdAt))}${kv('NCR #', ncrNum)}</tr>`;
-
+  // Section 1 — Condition Report
   const sec1 = `
-    <table>
-      <tr><th class="section-header band-blue" colspan="4">Establishment of the Non-Conformance</th></tr>
-      ${sec1Rows}
-      <tr><td colspan="4" class="field-label" style="padding-top:6px;">Non-Conformance Description</td></tr>
-      ${textRow(ncr.ncDescription)}
-      ${signedRow(ncr.step1SignedBy, ncr.step1SignedAt)}
+    <table class="band-blue">
+      <tr class="sec-hdr"><td colspan="4">Section 1 — Condition Report &nbsp;<span style="font-weight:400;font-size:10px;">(Inspector)</span></td></tr>
+      <tr>${kv('Aircraft S/N', ncr.aircraftSN)}${kv('Task #', ncr.taskNumber)}</tr>
+      <tr>${kv('Work Order #', ncr.workOrder)}${kv('Reported By', ncr.initiatedBy)}</tr>
+      <tr>${kv('NC Type', ncr.ncType)}${kv('Severity', ncr.severity)}</tr>
+      <tr>${kv('Date Initiated', formatDT(ncr.createdAt))}${kv('NCR #', ncrNum)}</tr>
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Non-Conformance Description</td></tr>
+      ${textRow(ncr.ncDescription, 60)}
+      ${sigBlock('Inspector Sign-Off', ncr.step1SignedBy, null, ncr.step1SignedAt)}
     </table>`;
 
-  // ── Section 2 — Mfg Engineer Investigation ───────────────────────────────────
+  // Section 2 — Mfg Engineer Investigation
   const sec2 = `
-    <table>
-      <tr><th class="section-header band-yellow" colspan="4">Mfg Engineer Investigation</th></tr>
-      ${textRow(ncr.ncDetailedDesc)}
-      ${signedRow(ncr.step2SignedBy, ncr.step2SignedAt)}
+    <table class="band-yellow">
+      <tr class="sec-hdr"><td colspan="4">Section 2 — Mfg Engineer Investigation &nbsp;<span style="font-weight:400;font-size:10px;">(Manufacturing Engineer)</span></td></tr>
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Detailed Non-Conformance Description</td></tr>
+      ${textRow(ncr.ncDetailedDesc, 72)}
+      ${sigBlock('Manufacturing Engineer Sign-Off', ncr.step2SignedBy, null, ncr.step2SignedAt)}
     </table>`;
 
-  // ── Section 3 — MRB Disposition ──────────────────────────────────────────────
+  // Section 3 — MRB Disposition
   const sec3 = `
-    <table>
-      <tr><th class="section-header band-yellow" colspan="4">MRB Disposition</th></tr>
-      <tr>${kv('Disposition', ncr.disposition)}${kv('Root Cause', ncr.rootCauseCategory)}</tr>
-      <tr><td colspan="4" class="field-label" style="padding-top:6px;">Disposition Notes</td></tr>
-      ${textRow(ncr.dispositionNotes)}
-      <tr><td colspan="4" class="field-label" style="padding-top:6px;">Root Cause Description</td></tr>
-      ${textRow(ncr.rootCauseDescription)}
-      ${signedRow(ncr.step3SignedBy, ncr.step3SignedAt)}
+    <table class="band-yellow">
+      <tr class="sec-hdr"><td colspan="4">Section 3 — MRB Disposition &nbsp;<span style="font-weight:400;font-size:10px;">(MRB Engineer)</span></td></tr>
+      <tr>${kv('Disposition', ncr.disposition)}${kv('Root Cause Category', ncr.rootCauseCategory)}</tr>
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Disposition Notes</td></tr>
+      ${textRow(ncr.dispositionNotes, 52)}
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Root Cause Description</td></tr>
+      ${textRow(ncr.rootCauseDescription, 52)}
+      ${sigBlock('MRB Engineer Sign-Off', ncr.step3SignedBy, null, ncr.step3SignedAt)}
     </table>`;
 
-  // ── Section 4 — Written Plan + Corrective Action ─────────────────────────────
-  const step4SigOrLine = mode === 'step4'
-    ? signedRow(null, null)   // blank lines for wet signature
-    : signedRow(ncr.step4SignedBy, ncr.step4SignedAt);
+  // Section 4 — Corrective Action
+  const step4Sig = mode === 'step4'
+    ? sigBlock('Manufacturing Engineer Sign-Off', null, null, null, true)
+    : sigBlock('Manufacturing Engineer Sign-Off', ncr.step4SignedBy, null, ncr.step4SignedAt);
 
   const sec4 = `
-    <table>
-      <tr><th class="section-header band-yellow" colspan="4">Written Plan</th></tr>
-      <tr>
-        <td class="label">ME Written Instruction</td>
-        <td>Yes ☐ &nbsp; Ref: ___________</td>
-        <td class="label" style="width:40px;">No</td>
-        <td>☐</td>
-      </tr>
-      ${signedRow(mode === 'step4' ? null : ncr.step4SignedBy, mode === 'step4' ? null : ncr.step4SignedAt)}
-    </table>
-    <table>
-      <tr><th class="section-header band-yellow" colspan="4">Corrective Action / Preventive Action</th></tr>
-      <tr>
-        <td class="label">ME Action Plan</td>
-        <td>Yes ☐ &nbsp; Ref: ___________</td>
-        <td class="label" style="width:40px;">No</td>
-        <td>☐</td>
-      </tr>
-      <tr><td colspan="4" class="field-label" style="padding-top:6px;">Corrective Action Detail</td></tr>
-      ${textRow(ncr.correctiveAction)}
-      ${step4SigOrLine}
+    <table class="band-yellow">
+      <tr class="sec-hdr"><td colspan="4">Section 4 — Corrective / Preventive Action &nbsp;<span style="font-weight:400;font-size:10px;">(Manufacturing Engineer)</span></td></tr>
+      <tr>${kv('Responsible Party', ncr.responsibleParty)}${kv('Due Date', ncr.dueDate)}</tr>
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Corrective Action Detail</td></tr>
+      ${textRow(ncr.correctiveAction, 72)}
+      ${step4Sig}
     </table>`;
 
-  // ── Section 5 — Correction Made By (step6 only) ──────────────────────────────
+  // Section 5 — Tech Sign-Off (step6 only)
   const sec5 = mode === 'step6' ? `
-    <table>
-      <tr><th class="section-header band-cyan" colspan="4">Correction Made by:</th></tr>
+    <table class="band-cyan">
+      <tr class="sec-hdr"><td colspan="4">Section 5 — Correction Made By &nbsp;<span style="font-weight:400;font-size:10px;">(Technician)</span></td></tr>
       <tr>${kv('Tech Stamp #', ncr.techStamp)}${kv('Responsible Party', ncr.responsibleParty)}</tr>
-      ${signedRow(ncr.step5SignedBy, ncr.step5SignedAt)}
+      ${sigBlock('Technician Sign-Off', ncr.step5SignedBy, ncr.techStamp, ncr.step5SignedAt)}
     </table>` : '';
 
-  // ── Section 6 — QA Approval (step6 only) ─────────────────────────────────────
+  // Section 6 — QA Approval (step6 only)
   const sec6 = mode === 'step6' ? `
-    <table>
-      <tr><th class="section-header band-green" colspan="4">QA Approval:</th></tr>
+    <table class="band-green">
+      <tr class="sec-hdr"><td colspan="4">Section 6 — QA Approval &nbsp;<span style="font-weight:400;font-size:10px;">(Quality Assurance)</span></td></tr>
       <tr>${kv('QA Approval Stamp #', ncr.qaApprovalStamp)}<td colspan="2"></td></tr>
-      ${signedRow(ncr.step6SignedBy, ncr.step6SignedAt)}
+      ${sigBlock('QA Sign-Off', ncr.step6SignedBy, ncr.qaApprovalStamp, ncr.step6SignedAt)}
     </table>` : '';
 
-  // ── Wet-sig block for step4 (Steps 5 & 6 to be signed on paper) ──────────────
-  const wetSigBlock = mode === 'step4' ? `
-    <table class="wet-sig-table" style="margin-top:20px;">
-      <tr>
-        <th colspan="3" style="text-align:left;font-size:10px;color:#888;border:none;padding:0 10px 6px;font-weight:400;">
-          To be completed after corrective action is performed:
-        </th>
-      </tr>
-      <tr>
-        ${wetSig('Correction Made By (Tech Stamp)')}
-        ${wetSig('QA Approval Stamp')}
-        ${wetSig('Date Closed')}
-      </tr>
+  // Wet-sig block for step4
+  const wetSig = mode === 'step4' ? `
+    <div class="wet-sig-section">
+      <div class="wet-sig-title">To be completed after corrective action is performed (Steps 5 &amp; 6):</div>
+      <div class="wet-sig-grid">
+        <div class="wet-sig-col">
+          <div class="line"></div>
+          <div class="label">Correction Made By</div>
+          <div class="sub">Tech Stamp #</div>
+        </div>
+        <div class="wet-sig-col">
+          <div class="line"></div>
+          <div class="label">QA Approval</div>
+          <div class="sub">QA Stamp #</div>
+        </div>
+        <div class="wet-sig-col">
+          <div class="line"></div>
+          <div class="label">Date Closed</div>
+          <div class="sub">MM / DD / YYYY</div>
+        </div>
+      </div>
+    </div>` : '';
+
+  const footer = `
+    <div class="doc-footer">
+      <span>Live-ShopTrack &nbsp;·&nbsp; Non-Conformance Report &nbsp;·&nbsp; Shop / Manufacturing</span>
+      <span>${ncrNum} &nbsp;·&nbsp; Rev 1 &nbsp;·&nbsp; ${today}</span>
+    </div>`;
+
+  return page(ncrNum, 'NCR Print', CSS, `
+    ${header}
+    ${sec1}${sec2}${sec3}${sec4}${sec5}${sec6}
+    ${wetSig}
+    ${footer}
+  `);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Receiving NCR template
+// ─────────────────────────────────────────────────────────────────────────────
+function buildRecHtml(ncr: RecNcr, mode: 'step4' | 'step6'): string {
+  const ncrNum = ncr.recNcrNumber;
+  const today  = new Date().toLocaleDateString('en-US');
+
+  const header = `
+    <div class="doc-header">
+      <div class="logo-cell">
+        <img src="${LST_LOGO}" alt="Live-ShopTrack" />
+      </div>
+      <div class="title-cell">
+        <div class="doc-title">Non-Conformance Report</div>
+        <div class="doc-subtitle">Receiving Inspection</div>
+      </div>
+      <div class="client-cell">
+        <img class="client-logo-img" src="${CLIENT_LOGO}"
+          alt="Client Logo"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+        <div class="client-logo-placeholder" style="display:none;">CLIENT LOGO</div>
+      </div>
+    </div>
+    <div class="meta-row">
+      <div class="meta-cell">
+        <div class="meta-label">RNCR Number</div>
+        <div class="meta-value">${ncrNum}</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Revision</div>
+        <div class="meta-value">Rev 1</div>
+      </div>
+      <div class="meta-cell">
+        <div class="meta-label">Print Date</div>
+        <div class="meta-value" style="color:#111;">${today}</div>
+      </div>
+    </div>
+    ${ncr.supersedes ? `<div class="supersedes-bar">⚠ Supersedes: ${ncr.supersedes}</div>` : ''}`;
+
+  // Section 1 — Receiving Condition Report
+  const sec1 = `
+    <table class="band-blue">
+      <tr class="sec-hdr"><td colspan="4">Section 1 — Receiving Condition Report &nbsp;<span style="font-weight:400;font-size:10px;">(Inspector)</span></td></tr>
+      <tr>${kv('RNCR #', ncr.recNcrNumber)}${kv('PO #', ncr.poNumber)}</tr>
+      <tr>${kv('Kit #', ncr.kitNumber)}${kv('Part #', ncr.partNumber)}</tr>
+      <tr><td class="lbl">Part Description</td><td class="val-wide" colspan="3">${ncr.partDescription ?? '—'}</td></tr>
+      <tr>${kv('Lot #', ncr.lotNumber)}${kv('Serial #', ncr.serialNumber)}</tr>
+      <tr>${kv('Quantity', String(ncr.quantity ?? '—'))}${kv('Reported By', ncr.initiatedBy)}</tr>
+      <tr>${kv('NC Type', ncr.ncType)}${kv('Severity', ncr.severity)}</tr>
+      <tr>${kv('Date Initiated', formatDT(ncr.createdAt))}${kv('RNCR #', ncrNum)}</tr>
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Non-Conformance Description</td></tr>
+      ${textRow(ncr.ncDescription, 60)}
+      ${sigBlock('Inspector Sign-Off', ncr.step1SignedBy, null, ncr.step1SignedAt)}
+    </table>`;
+
+  // Section 2 — Mfg Engineer Investigation
+  const sec2 = `
+    <table class="band-yellow">
+      <tr class="sec-hdr"><td colspan="4">Section 2 — Mfg Engineer Investigation &nbsp;<span style="font-weight:400;font-size:10px;">(Manufacturing Engineer)</span></td></tr>
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Detailed Non-Conformance Description</td></tr>
+      ${textRow(ncr.ncDetailedDesc, 72)}
+      ${sigBlock('Manufacturing Engineer Sign-Off', ncr.step2SignedBy, null, ncr.step2SignedAt)}
+    </table>`;
+
+  // Section 3 — MRB Disposition
+  const sec3 = `
+    <table class="band-yellow">
+      <tr class="sec-hdr"><td colspan="4">Section 3 — MRB Disposition &nbsp;<span style="font-weight:400;font-size:10px;">(MRB Engineer)</span></td></tr>
+      <tr>${kv('Disposition', ncr.disposition)}${kv('Root Cause Category', ncr.rootCauseCategory)}</tr>
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Disposition Notes</td></tr>
+      ${textRow(ncr.dispositionNotes, 52)}
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Root Cause Description</td></tr>
+      ${textRow(ncr.rootCauseDescription, 52)}
+      ${sigBlock('MRB Engineer Sign-Off', ncr.step3SignedBy, null, ncr.step3SignedAt)}
+    </table>`;
+
+  // Section 4 — Corrective Action
+  const step4Sig = mode === 'step4'
+    ? sigBlock('Manufacturing Engineer Sign-Off', null, null, null, true)
+    : sigBlock('Manufacturing Engineer Sign-Off', ncr.step4SignedBy, null, ncr.step4SignedAt);
+
+  const sec4 = `
+    <table class="band-yellow">
+      <tr class="sec-hdr"><td colspan="4">Section 4 — Corrective / Preventive Action &nbsp;<span style="font-weight:400;font-size:10px;">(Manufacturing Engineer)</span></td></tr>
+      <tr>${kv('Responsible Party', ncr.responsibleParty)}${kv('Due Date', ncr.dueDate)}</tr>
+      <tr><td colspan="4" class="lbl" style="border-bottom:none;">Corrective Action Detail</td></tr>
+      ${textRow(ncr.correctiveAction, 72)}
+      ${step4Sig}
+    </table>`;
+
+  // Section 5 — Tech Sign-Off (step6 only)
+  const sec5 = mode === 'step6' ? `
+    <table class="band-cyan">
+      <tr class="sec-hdr"><td colspan="4">Section 5 — Correction Made By &nbsp;<span style="font-weight:400;font-size:10px;">(Technician)</span></td></tr>
+      <tr>${kv('Tech Stamp #', ncr.techStamp)}${kv('Responsible Party', ncr.responsibleParty)}</tr>
+      ${sigBlock('Technician Sign-Off', ncr.step5SignedBy, ncr.techStamp, ncr.step5SignedAt)}
     </table>` : '';
 
-  // ── Assemble full document ────────────────────────────────────────────────────
+  // Section 6 — QA Approval (step6 only)
+  const sec6 = mode === 'step6' ? `
+    <table class="band-green">
+      <tr class="sec-hdr"><td colspan="4">Section 6 — QA Approval &nbsp;<span style="font-weight:400;font-size:10px;">(Quality Assurance)</span></td></tr>
+      <tr>${kv('QA Approval Stamp #', ncr.qaApprovalStamp)}<td colspan="2"></td></tr>
+      ${sigBlock('QA Sign-Off', ncr.step6SignedBy, ncr.qaApprovalStamp, ncr.step6SignedAt)}
+    </table>` : '';
+
+  // Wet-sig block for step4
+  const wetSig = mode === 'step4' ? `
+    <div class="wet-sig-section">
+      <div class="wet-sig-title">To be completed after corrective action is performed (Steps 5 &amp; 6):</div>
+      <div class="wet-sig-grid">
+        <div class="wet-sig-col">
+          <div class="line"></div>
+          <div class="label">Correction Made By</div>
+          <div class="sub">Tech Stamp #</div>
+        </div>
+        <div class="wet-sig-col">
+          <div class="line"></div>
+          <div class="label">QA Approval</div>
+          <div class="sub">QA Stamp #</div>
+        </div>
+        <div class="wet-sig-col">
+          <div class="line"></div>
+          <div class="label">Date Closed</div>
+          <div class="sub">MM / DD / YYYY</div>
+        </div>
+      </div>
+    </div>` : '';
+
+  const footer = `
+    <div class="doc-footer">
+      <span>Live-ShopTrack &nbsp;·&nbsp; Non-Conformance Report &nbsp;·&nbsp; Receiving Inspection</span>
+      <span>${ncrNum} &nbsp;·&nbsp; Rev 1 &nbsp;·&nbsp; ${today}</span>
+    </div>`;
+
+  return page(ncrNum, 'RNCR Print', CSS, `
+    ${header}
+    ${sec1}${sec2}${sec3}${sec4}${sec5}${sec6}
+    ${wetSig}
+    ${footer}
+  `);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// HTML page wrapper
+// ─────────────────────────────────────────────────────────────────────────────
+function page(ncrNum: string, titleSuffix: string, css: string, body: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>${ncrNum} — ${mode === 'step4' ? 'NCR Print (Steps 1–4)' : 'Full NCR'}</title>
-  <style>${CSS}</style>
+  <title>${ncrNum} — ${titleSuffix}</title>
+  <style>${css}</style>
 </head>
 <body>
   <div class="page">
     <div class="action-bar">
-      <button class="btn-close" onclick="window.close()">← Close &amp; Return</button>
-      <button class="btn-print" onclick="window.print()">🖨 Print / Save as PDF</button>
+      <button class="btn btn-close" onclick="window.close()">← Close &amp; Return</button>
+      <button class="btn btn-print" onclick="window.print()">🖨&nbsp; Print / Save as PDF</button>
     </div>
-    ${header}
-    ${sec1}
-    ${sec2}
-    ${sec3}
-    ${sec4}
-    ${sec5}
-    ${sec6}
-    ${wetSigBlock}
-    <div class="page-num">1</div>
+    ${body}
   </div>
 </body>
 </html>`;
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// Public entry point
+// ─────────────────────────────────────────────────────────────────────────────
 export function openPrintView(ncr: AnyNcr, mode: 'step4' | 'step6', ncrType: NcrType): void {
-  const html = buildHtml(ncr, mode, ncrType);
+  const html = ncrType === 'rec'
+    ? buildRecHtml(ncr as RecNcr, mode)
+    : buildShopHtml(ncr as ShopNcr, mode);
+
   const win = window.open('', '_blank');
   if (!win) return;
   win.document.write(html);
