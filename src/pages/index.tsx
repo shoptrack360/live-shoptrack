@@ -365,7 +365,8 @@ export default function HomePage() {
                   { Icon: SearchCheck, label: 'QA RNCR APPROVAL TRACKER' },
                   { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER', onClick: () => navigate('/ncr') },
                   { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER' },
-                  { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER' }] as
+                  { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER' },
+                  { Icon: Package, label: 'INVENTORY TRACKER' }] as
                   {Icon: React.ElementType;label: string;onClick?: () => void;}[]).map(({ Icon, label, onClick }) =>
                   <motion.button
                     key={label}
@@ -469,7 +470,6 @@ export default function HomePage() {
                     { Icon: ShieldCheck, label: 'QA TASK REPORT', id: 'qa-task' },
                     { Icon: ClipboardList, label: 'QA NCR REPORT', id: 'qa-ncr' },
                     { Icon: FileWarning, label: 'NCR LOG', id: 'ncr-log' },
-                    { Icon: Package, label: 'INVENTORY TRACKER', id: 'inventory' },
                     { Icon: Truck, label: 'REC NCR LOG', id: 'rec-ncr' },
                     { Icon: Clock, label: 'ACTUAL HOURS', id: 'actual-hours' },
                     { Icon: CheckSquare, label: 'QA APPROVALS LIVE DATA', id: 'qa-approvals' },
