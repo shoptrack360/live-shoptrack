@@ -359,9 +359,9 @@ export default function HomePage() {
                     {([
                   { Icon: Zap, label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
                   { Icon: ShieldCheck, label: 'QA TASK APPROVAL TRACKER' },
+                  { Icon: ClipboardCheck, label: 'QA WO APPROVAL TRACKER' },
                   { Icon: BookmarkCheck, label: 'QA NCR APPROVAL TRACKER' },
                   { Icon: SearchCheck, label: 'QA RNCR APPROVAL TRACKER' },
-                  { Icon: ClipboardCheck, label: 'QA WO APPROVAL TRACKER' },
                   { Icon: ScanSearch, label: 'REC INSP PO/KITS TRACKER' },
                   { Icon: FileWarning, label: 'REC INSP NCR TRACKER' },
                   { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER' },
