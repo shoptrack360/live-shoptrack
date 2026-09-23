@@ -579,7 +579,7 @@ function page(ncrNum: string, titleSuffix: string, css: string, body: string): s
 <body>
   <div class="page">
     <div class="action-bar">
-      <button class="btn btn-close" onclick="window.close()">← Close &amp; Return</button>
+      <button class="btn btn-close" onclick="if(window.opener){window.close();}else{window.location.href='/ncr';}">← Back to NCR Log</button>
       <button class="btn btn-print" onclick="window.print()">🖨&nbsp; Print / Save as PDF</button>
     </div>
     ${body}
