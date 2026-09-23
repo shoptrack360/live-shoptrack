@@ -13,6 +13,7 @@ export default async function handler(_req: Request, res: Response) {
         stampNumber: taskTimesheets.stampNumber,
         aircraftNumber: taskTimesheets.aircraftNumber,
         taskNumber: taskTimesheets.taskNumber,
+        workOrder: taskTimesheets.workOrder,
         taskRevLevel: taskTimesheets.taskRevLevel,
         rework: taskTimesheets.rework,
         dateTimeIn: taskTimesheets.dateTimeIn,
