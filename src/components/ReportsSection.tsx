@@ -1,10 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import {
-  Zap, ClipboardList, ShieldCheck, FileWarning,
-  Package, Truck, Clock, CheckSquare, ScanSearch,
-  X, Plus, FilePen, ChevronDown, Timer,
-} from 'lucide-react';
+import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer } from 'lucide-react';
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -107,11 +103,27 @@ interface RecInspectionRow {
   dateTime: string;
 }
 
+interface QaActivitiesRow {
+  id: number;
+  source: string; // 'qa-task' | 'rec-inspection'
+  logId: string;
+  name: string;
+  stampNumber: string;
+  aircraftNumber: string | null;
+  taskNumber: string | null;
+  workOrder: string | null;
+  poNumber: string | null;
+  ncrNumber: string | null;
+  status: string;
+  dateTime: string;
+}
+
 interface FilterState {
   sn: string[];
   task: string[];
   wo: string[];
   po: string[];
+  date: string; // YYYY-MM-DD, empty = no filter
 }
 
 type PeriodId = 'weekly' | 'cum-monthly' | 'cum-yearly';
@@ -134,8 +146,7 @@ const REPORTS: ReadonlyArray<{
   { id: 'inventory',       label: 'Inventory Tracker',             Icon: Package,       filters: ['sn', 'po'] },
   { id: 'rec-ncr',         label: 'Rec NCR Log by PO',             Icon: Truck,         filters: ['po'] },
   { id: 'actual-hours',    label: 'Actual Hours',                  Icon: Clock,         filters: ['sn', 'task', 'wo'] },
-  { id: 'qa-approvals',    label: 'QA Approvals Live Data',        Icon: CheckSquare,   filters: ['sn', 'task', 'wo'] },
-  { id: 'rec-inspection',  label: 'Receiving Inspection Live Data', Icon: ScanSearch,   filters: ['sn', 'wo', 'po'] },
+  { id: 'qa-activities',   label: 'QA Activities Live Data',       Icon: CheckSquare,   filters: ['date', 'sn', 'task', 'wo'] },
   { id: 'ncr-form',        label: 'NCR Form',                       Icon: FilePen,       filters: [] },
 ];
 
@@ -787,8 +798,54 @@ function RecInspectionReport({ filters }: { filters: FilterState }) {
   );
 }
 
-function PlaceholderReport({ label }: { label: string }) {
+function QaActivitiesReport({ filters }: { filters: FilterState }) {
+  const [rows, setRows] = useState<QaActivitiesRow[]>([]);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (filters.date)         params.set('date', filters.date);
+    if (filters.sn.length)   params.set('sn',   filters.sn.join(','));
+    if (filters.task.length) params.set('task', filters.task.join(','));
+    if (filters.wo.length)   params.set('wo',   filters.wo.join(','));
+    fetch(`/api/reports/qa-activities?${params}`)
+      .then((r) => r.ok ? r.json() : [])
+      .then(setRows).catch(() => setRows([]))
+      .finally(() => setLoading(false));
+  }, [filters.date, filters.sn, filters.task, filters.wo]);
+
+  if (loading) return <LoadingRow />;
+
+  const sourceLabel = (s: string) => s === 'rec-inspection' ? 'REC INSP' : 'QA TASK';
+  const sourceColor = (s: string) => s === 'rec-inspection' ? 'hsl(var(--portal-status-blue))' : 'hsl(var(--primary))';
+
   return (
+    <ReportTable
+      columns={['Source', 'Log ID', 'Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'WO #', 'PO #', 'NCR #', 'Status', 'Date/Time']}
+      empty={rows.length === 0}
+    >
+      {rows.map((row, ri) => (
+        <tr key={`${row.source}-${row.id}`} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+          <RowNum n={ri} />
+          <TCell color={sourceColor(row.source)} bold>{sourceLabel(row.source)}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
+          <TCell>{row.name}</TCell>
+          <TCell>{row.stampNumber}</TCell>
+          <TCell>{row.aircraftNumber ?? '—'}</TCell>
+          <TCell>{row.taskNumber ?? '—'}</TCell>
+          <TCell>{row.workOrder ?? '—'}</TCell>
+          <TCell>{row.poNumber ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.ncrNumber ?? '—'}</TCell>
+          <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
+          <TCell>{fmtDt(row.dateTime)}</TCell>
+        </tr>
+      ))}
+    </ReportTable>
+  );
+}
+
+function PlaceholderReport({ label }: { label: string }) {  return (
     <div className="flex flex-col items-center justify-center py-16 gap-3">
       <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
         {label}
@@ -1099,23 +1156,23 @@ export default function ReportsSection() {
   const [hasBeenOpened, setHasBeenOpened] = useState(false);
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
   const [activePeriod, setActivePeriod] = useState<PeriodId>('weekly');
-  const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [] });
+  const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
 
   const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
-  const filterCount = filters.sn.length + filters.task.length + filters.wo.length + filters.po.length;
+  const filterCount = filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0);
   const hasAnyFilter = filterCount > 0;
 
-  function addChip(key: keyof FilterState, value: string) {
-    setFilters((f) => ({ ...f, [key]: [...f[key], value] }));
+  function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));
   }
-  function removeChip(key: keyof FilterState, value: string) {
-    setFilters((f) => ({ ...f, [key]: f[key].filter((v) => v !== value) }));
+  function removeChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    setFilters((f) => ({ ...f, [key]: (f[key] as string[]).filter((v) => v !== value) }));
   }
-  function clearField(key: keyof FilterState) {
+  function clearField(key: keyof Omit<FilterState, 'date'>) {
     setFilters((f) => ({ ...f, [key]: [] }));
   }
   function clearAll() {
-    setFilters({ sn: [], task: [], wo: [], po: [] });
+    setFilters({ sn: [], task: [], wo: [], po: [], date: '' });
   }
 
   const handleSelectReport = useCallback((id: ReportId) => {
@@ -1153,6 +1210,7 @@ export default function ReportsSection() {
       case 'actual-hours':    return <ActualHoursReport filters={filters} />;
       case 'qa-approvals':    return <QaTaskApprovalsReport filters={filters} />;
       case 'rec-inspection':  return <RecInspectionReport filters={filters} />;
+      case 'qa-activities':   return <QaActivitiesReport filters={filters} />;
       case 'ncr-form':        return <NcrFormReport />;
       default:                return <PlaceholderReport label={activeReportDef.label} />;
     }
@@ -1276,6 +1334,28 @@ export default function ReportsSection() {
                 )}
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                {activeReportDef.filters.includes('date') && (
+                  <div className="col-span-2 lg:col-span-4 flex items-center gap-3">
+                    <label className="text-[9px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>Date</label>
+                    <input
+                      type="date"
+                      value={filters.date}
+                      onChange={(e) => setFilters((f) => ({ ...f, date: e.target.value }))}
+                      className="text-xs font-mono px-2 py-1 rounded border"
+                      style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                    />
+                    {filters.date && (
+                      <button
+                        type="button"
+                        onClick={() => setFilters((f) => ({ ...f, date: '' }))}
+                        className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
+                        style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                )}
                 <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" dimmed={!activeReportDef.filters.includes('sn')} />
                 <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" dimmed={!activeReportDef.filters.includes('task')} />
                 <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" dimmed={!activeReportDef.filters.includes('wo')} />
@@ -1295,7 +1375,7 @@ export default function ReportsSection() {
                 },
                 {
                   group: 'QA',
-                  ids: ['qa-task', 'qa-ncr', 'qa-approvals'],
+                  ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'],
                 },
                 {
                   group: 'NCR',

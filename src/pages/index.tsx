@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, ScanSearch, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection from '@/components/ReportsSection';
@@ -471,8 +471,7 @@ export default function HomePage() {
                     { Icon: FileWarning, label: 'NCR LOG', id: 'ncr-log' },
                     { Icon: Truck, label: 'REC NCR LOG', id: 'rec-ncr' },
                     { Icon: Clock, label: 'ACTUAL HOURS', id: 'actual-hours' },
-                    { Icon: CheckSquare, label: 'QA APPROVALS LIVE DATA', id: 'qa-approvals' },
-                    { Icon: ScanSearch, label: 'RECEIVING INSPECTION LIVE DATA', id: 'rec-inspection' }] as
+                    { Icon: CheckSquare, label: 'QA ACTIVITIES LIVE DATA', id: 'qa-activities' }] as
                     {Icon: React.ElementType;label: string;id: string;}[]).map(({ Icon, label, id }) =>
                     <motion.button
                       key={id}
