@@ -50,6 +50,7 @@ import timesheet_active_get_40 from "./api/timesheet/active/GET";
 import timesheet_clock_in_post_41 from "./api/timesheet/clock-in/POST";
 import timesheet_clock_out_post_42 from "./api/timesheet/clock-out/POST";
 import timesheet_pivot_get_43 from "./api/timesheet/pivot/GET";
+import timesheet_pivot_wo_get from "./api/timesheet/pivot-wo/GET";
 import timesheet_tech_log_get_44 from "./api/timesheet/tech-log/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
@@ -176,6 +177,7 @@ app.get("/api/timesheet/active", timesheet_active_get_40);
 app.post("/api/timesheet/clock-in", timesheet_clock_in_post_41);
 app.post("/api/timesheet/clock-out", timesheet_clock_out_post_42);
 app.get("/api/timesheet/pivot", timesheet_pivot_get_43);
+app.get("/api/timesheet/pivot-wo", timesheet_pivot_wo_get);
 app.get("/api/timesheet/tech-log", timesheet_tech_log_get_44);
 // </api-registrations>
 
