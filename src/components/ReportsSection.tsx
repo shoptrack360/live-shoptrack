@@ -126,8 +126,8 @@ const REPORTS: ReadonlyArray<{
   Icon: React.ElementType;
   filters: FilterKey[];
 }> = [
-  { id: 'task-timesheet',  label: 'Task Time Sheet',               Icon: Zap,           filters: ['sn', 'task', 'wo'] },
-  { id: 'wo-timesheet',   label: 'WO Time Sheet',                  Icon: Timer,         filters: ['sn', 'task', 'wo'] },
+  { id: 'task-timesheet',  label: 'Task Time Sheet',    Icon: Zap,   filters: ['sn', 'task', 'wo'] },
+  { id: 'wo-timesheet',   label: 'WO Time Sheet',       Icon: Timer, filters: ['sn', 'task', 'wo'] },
   { id: 'qa-task',         label: 'QA Task Report by S/N',         Icon: ShieldCheck,   filters: ['sn', 'task', 'wo'] },
   { id: 'qa-ncr',          label: 'QA NCR Report by S/N',          Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
   { id: 'ncr-log',         label: 'NCR Log by S/N',                Icon: FileWarning,   filters: ['sn', 'task', 'wo'] },
