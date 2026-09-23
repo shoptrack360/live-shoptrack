@@ -3,12 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import {
-  Zap, AlertTriangle, ShieldCheck, BookmarkCheck,
-  ClipboardCheck, SearchCheck, ScanSearch, FileWarning,
-  Wrench, GraduationCap,
-  ClipboardList, Package, Truck, Clock, CheckSquare, FilePen } from
-'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, BookmarkCheck, ClipboardCheck, ScanSearch, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection from '@/components/ReportsSection';
@@ -366,7 +361,6 @@ export default function HomePage() {
                   { Icon: ShieldCheck, label: 'QA TASK APPROVAL TRACKER' },
                   { Icon: BookmarkCheck, label: 'QA NCR APPROVAL TRACKER' },
                   { Icon: ClipboardCheck, label: 'QA WO APPROVAL TRACKER' },
-                  { Icon: SearchCheck, label: 'QA WO APPROVAL TRACKER' },
                   { Icon: ScanSearch, label: 'REC INSP PO/KITS TRACKER' },
                   { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER' },
                   { Icon: FileWarning, label: 'REC INSP NCR TRACKER' },
