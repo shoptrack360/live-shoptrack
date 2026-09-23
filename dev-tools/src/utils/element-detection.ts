@@ -532,6 +532,28 @@ function firstMediaWithinRegion<T extends Element>(sibling: Element, selector: "
   return null;
 }
 
+/** Resolve a <picture>'s effective candidate URL: prefers the browser's actually-selected
+ *  candidate (fallbackImg.currentSrc), since that already accounts for source.media, the
+ *  active viewport, and srcset density/width descriptors. Falls back to the first <source>
+ *  whose media query is inactive-or-absent (skipping one the browser wouldn't render), then
+ *  to the fallback <img>'s own src. Without this, a responsive picture could be resolved
+ *  using an inactive source and report the wrong image. Mirrors extractPictureSlotPath in
+ *  media-slot-dom.ts. */
+function resolvePictureCandidateUrl(picture: Element, fallbackImg: HTMLImageElement): string | null {
+  if (fallbackImg.currentSrc) return fallbackImg.currentSrc;
+  const sources = picture.querySelectorAll<HTMLSourceElement>("source");
+  for (const source of sources) {
+    const media = source.media || source.getAttribute("media") || "";
+    if (media && typeof window.matchMedia === "function" && !window.matchMedia(media).matches) {
+      continue;
+    }
+    const srcset = source.srcset || source.getAttribute("srcset") || "";
+    const url = srcset.split(",")[0]?.trim().split(/\s+/)[0];
+    if (url) return url;
+  }
+  return fallbackImg.src || null;
+}
+
 /** Check if an element is an image or contains/wraps an image. Sibling scanning skips landmark
  *  regions, whose media belongs to that region and not to the clicked element (AIROBUILD-5570). */
 export function detectImage(element: HTMLElement): {
@@ -545,9 +567,16 @@ export function detectImage(element: HTMLElement): {
 
   if (element.tagName.toLowerCase() === "img") {
     const img = element as HTMLImageElement;
+    const parent = img.parentElement;
+    // A click normally targets the rendered <img>, not its <picture> parent, so this
+    // direct-hit branch needs the same media/currentSrc-aware resolution as the
+    // "picture" branch below — otherwise a click on a responsive picture's fallback
+    // img resolves to its (possibly unrelated) src instead of the active source.
+    const imageUrl =
+      parent?.tagName.toLowerCase() === "picture" ? resolvePictureCandidateUrl(parent, img) : img.src || img.currentSrc || null;
     return {
       isImage: true,
-      imageUrl: img.src || img.currentSrc || null,
+      imageUrl,
       imageElement: element,
       type: "img",
       isVideo: false,
@@ -565,6 +594,20 @@ export function detectImage(element: HTMLElement): {
       type: "video",
       isVideo: true,
     };
+  }
+
+  if (element.tagName.toLowerCase() === "picture") {
+    const fallbackImg = element.querySelector("img") as HTMLImageElement | null;
+    const pictureUrl = fallbackImg ? resolvePictureCandidateUrl(element, fallbackImg) : null;
+    if (pictureUrl) {
+      return {
+        isImage: true,
+        imageUrl: pictureUrl,
+        imageElement: element,
+        type: "img",
+        isVideo: false,
+      };
+    }
   }
 
   const bg = window.getComputedStyle(element).backgroundImage;

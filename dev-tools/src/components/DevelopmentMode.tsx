@@ -22,14 +22,8 @@ import ElementHoverBar from "./ElementHoverBar";
 import { PreviewEditAffordance } from "./PreviewEditAffordance";
 import { setTranslations } from "../utils/translations";
 import { discoverRoutes, resolveRouteForModule } from "../route-discovery";
-import {
-  BG_VIDEO_FILL_STYLE,
-  configureAutoplayVideo,
-  prepareBackgroundVideoHost,
-  restoreBackgroundVideoHost,
-} from "../utils/autoplay-video";
 import { handleMediaReplaceParentMessage } from "../utils/media-replace-messages";
-import { collectMediaSlotDomMatches } from "../utils/media-slot-dom";
+import { collectMediaSlotDomMatches, COMPUTED_BG_CANDIDATES, insertVideoSiblingForSlot, insertBackgroundVideoForSlot, reconcileMediaSlotElement, isPictureFallbackImg, SLOT_URL_PREFIX_IMAGES as SLOT_URL_PREFIX, SLOT_URL_PREFIX_VIDEOS, extractSlotPath, extractPictureSlotPath, applyVersionToPictureSources, applyVersionToVideoPoster } from "../utils/media-slot-dom";
 import { discardMediaSlotPreviewStash, revertMediaSlotPreview } from "../utils/media-slot-preview";
 import { isInteractiveTapTarget, isManagedPath, hasManagedDocMarkup } from "../utils/element-detection";
 import CarouselSlotEditNav from "./CarouselSlotEditNav";
@@ -324,21 +318,6 @@ export default function DevelopmentMode() {
     const recentSlotOverrides: Record<string, number> = {}
     let mediaObserver: MutationObserver | null = null
 
-    const SLOT_URL_PREFIX = '/airo-assets/images/'
-    const SLOT_URL_PREFIX_VIDEOS = '/airo-assets/videos/'
-
-    /** Extract the slot path from an /airo-assets/images/ or /airo-assets/videos/ URL */
-    function extractSlotPath(url: string): { slotPath: string; prefix: string } | null {
-      for (const prefix of [SLOT_URL_PREFIX, SLOT_URL_PREFIX_VIDEOS]) {
-        const prefixIdx = url.indexOf(prefix)
-        if (prefixIdx !== -1) {
-          const afterPrefix = url.substring(prefixIdx + prefix.length)
-          return { slotPath: afterPrefix.split('?')[0], prefix }
-        }
-      }
-      return null
-    }
-
     function applyVersionToUrl(url: string): string | null {
       const extracted = extractSlotPath(url)
       if (!extracted) return null
@@ -356,70 +335,65 @@ export default function DevelopmentMode() {
       }
     }
 
-    function patchImageElement(img: HTMLImageElement) {
-      if (!img.src) return
-      const patched = applyVersionToUrl(img.src)
-      if (patched) img.src = patched
+    /** Version-bust `srcImg`'s src, apply its caption as alt text, and — if the slot is
+     *  mediaType 'video' — upgrade `host` to a <video> sibling. `host` and `srcImg` are the
+     *  same element for a bare <img>; for a <picture>, `host` is the <picture> (so it, not
+     *  just its fallback img, gets hidden/patched) and `srcImg` is its fallback <img>.
+     *  `slotOverride`, when given, is used instead of re-deriving the slot from `srcImg.src`
+     *  — a <picture> resolves it via `extractPictureSlotPath` since the slot may live only
+     *  in a <source srcset>, not the fallback img. */
+    function patchMediaHost(host: HTMLElement, srcImg: HTMLImageElement, slotOverride?: { slotPath: string; prefix: string } | null): void {
+      if (!srcImg.src) return
+      const patched: string | null = applyVersionToUrl(srcImg.src)
+      if (patched) srcImg.src = patched
 
       // Apply caption as alt text if the image doesn't already have meaningful alt
-      const extracted = extractSlotPath(img.src)
+      const extracted: { slotPath: string; prefix: string } | null = slotOverride !== undefined ? slotOverride : extractSlotPath(srcImg.src)
       if (extracted) {
-        const caption = mediaState.captions[extracted.slotPath]
-        if (caption && (!img.alt || img.alt === '' || img.alt === 'image')) {
-          img.alt = caption
+        const caption: string | undefined = mediaState.captions[extracted.slotPath]
+        if (caption && (!srcImg.alt || srcImg.alt === '' || srcImg.alt === 'image')) {
+          srcImg.alt = caption
         }
       }
 
-      // Check if this image's slot has mediaType 'video' — if so, add a <video> sibling
+      // Check if this slot has mediaType 'video' — if so, add a <video> sibling
       if (extracted && mediaState.types[extracted.slotPath] === 'video') {
-        if (img.getAttribute('data-airo-video-patched')) return
-        const videoUrl = new URL(window.location.origin + SLOT_URL_PREFIX_VIDEOS + extracted.slotPath)
-        const version = mediaState.versions[extracted.slotPath]
+        if (host.getAttribute('data-airo-video-patched')) return
+        const videoUrl: URL = new URL(window.location.origin + SLOT_URL_PREFIX_VIDEOS + extracted.slotPath)
+        const version: string | undefined = mediaState.versions[extracted.slotPath]
         if (version) videoUrl.searchParams.set('_v', version)
         videoUrl.searchParams.set('_t', String(Date.now()))
-        insertVideoSibling(img, videoUrl.toString(), extracted.slotPath)
+        insertVideoSibling(host, videoUrl.toString(), extracted.slotPath, srcImg)
       }
     }
 
-    /** Create a <video> element and insert it after the given <img>, hiding the img.
-     *  Removes any existing sibling video for this slot first to prevent orphans
-     *  if React re-renders the <img> without removing the previous <video>. */
-    function insertVideoSibling(img: HTMLImageElement, videoSrc: string, slotPath: string) {
-      // Clean up any existing video for this slot to prevent duplicates
-      const existing = img.parentNode?.querySelector(`video[data-slot="${slotPath}"]`) as HTMLVideoElement | null
-      if (existing) existing.remove()
-
-      const video = document.createElement('video')
-      video.className = img.className
-      video.style.cssText = img.style.cssText
-      if (img.width) video.width = img.width
-      if (img.height) video.height = img.height
-      // Apply caption as accessible label
-      const caption = mediaState.captions[slotPath]
-      if (caption) video.setAttribute('aria-label', caption)
-      video.setAttribute('data-airo-video', '')
-      video.setAttribute('data-slot', slotPath)
-      configureAutoplayVideo(video)
-      video.src = videoSrc
-      img.setAttribute('data-airo-video-patched', 'true')
-      img.style.display = 'none'
-      img.parentNode?.insertBefore(video, img.nextSibling)
+    function patchImageElement(img: HTMLImageElement): void {
+      // A <picture>'s fallback img is patched as part of its picture host below, so
+      // the video-upgrade check runs against the picture, not just the hidden fallback.
+      if (isPictureFallbackImg(img)) {
+        const picture: HTMLElement | null = img.closest('picture')
+        if (picture) patchPictureElement(picture)
+        return
+      }
+      patchMediaHost(img, img)
     }
 
-    /** Insert absolute-fill background video; Safari-safe (clear host bg + autoplay attrs). */
-    function insertBackgroundVideo(el: HTMLElement, videoSrc: string, slotPath: string) {
-      const existingBgVideo = el.querySelector<HTMLVideoElement>('video[data-airo-bg-video]')
-      if (existingBgVideo) existingBgVideo.remove()
-      el.style.backgroundImage = 'none'
-      el.setAttribute('data-airo-video-bg-patched', slotPath)
-      const video = document.createElement('video')
-      video.setAttribute('data-airo-bg-video', '')
-      video.setAttribute('data-slot', slotPath)
-      video.style.cssText = BG_VIDEO_FILL_STYLE
-      configureAutoplayVideo(video)
-      video.src = videoSrc
-      prepareBackgroundVideoHost(el)
-      el.insertBefore(video, el.firstChild)
+    /** Patch a <picture> host: the <picture> analog of patchImageElement, using its
+     *  fallback <img> for src/slot lookup but the <picture> itself as the upgrade host. */
+    function patchPictureElement(picture: HTMLElement): void {
+      const fallbackImg: HTMLImageElement | null = picture.querySelector<HTMLImageElement>('img')
+      if (!fallbackImg) return
+      const slotOverride: { slotPath: string; prefix: string } | null = extractPictureSlotPath(picture, fallbackImg)
+      if (slotOverride) applyVersionToPictureSources(picture, slotOverride.slotPath, applyVersionToUrl)
+      patchMediaHost(picture, fallbackImg, slotOverride)
+    }
+
+    /** Create a <video> element and insert it after the given <img> or <picture>, hiding
+     *  the host. Removes any existing sibling video for this slot first to prevent
+     *  orphans if React re-renders the host without removing the previous <video>.
+     *  `styleSource` (the fallback <img> for a <picture> host) supplies sizing/classes. */
+    function insertVideoSibling(host: HTMLElement, videoSrc: string, slotPath: string, styleSource?: HTMLElement) {
+      insertVideoSiblingForSlot(host, videoSrc, slotPath, mediaState.captions[slotPath], styleSource)
     }
 
     /** Patch <video> elements: apply version params, or remove if slot changed to image */
@@ -430,11 +404,11 @@ export default function DevelopmentMode() {
       const slotPath = video.getAttribute('data-slot')
       if (!slotPath) return
       if (mediaState.types[slotPath] !== 'video') {
-        // Slot reverted to image — remove video, un-hide img
-        const prevImg = video.previousElementSibling as HTMLElement | null
-        if (prevImg?.tagName === 'IMG') {
-          prevImg.removeAttribute('data-airo-video-patched')
-          prevImg.style.display = ''
+        // Slot reverted to image — remove video, un-hide the patched img or picture host
+        const prevHost = video.previousElementSibling as HTMLElement | null
+        if (prevHost?.getAttribute('data-airo-video-patched')) {
+          prevHost.removeAttribute('data-airo-video-patched')
+          prevHost.style.display = ''
         }
         video.remove()
         return
@@ -470,7 +444,7 @@ export default function DevelopmentMode() {
         const version = mediaState.versions[extracted.slotPath]
         if (version) videoUrl.searchParams.set('_v', version)
         videoUrl.searchParams.set('_t', String(Date.now()))
-        insertBackgroundVideo(el, videoUrl.toString(), extracted.slotPath)
+        insertBackgroundVideoForSlot(el, videoUrl.toString(), extracted.slotPath)
         return
       }
 
@@ -480,7 +454,10 @@ export default function DevelopmentMode() {
 
     function patchAllImages() {
       document.querySelectorAll<HTMLImageElement>('img').forEach(patchImageElement)
-      document.querySelectorAll<HTMLVideoElement>('video').forEach(patchVideoElement)
+      document.querySelectorAll<HTMLVideoElement>('video').forEach((video: HTMLVideoElement): void => {
+        patchVideoElement(video)
+        applyVersionToVideoPoster(video, applyVersionToUrl)
+      })
       // Use getComputedStyle for full scan to catch CSS-applied backgrounds,
       // not just inline styles (the MutationObserver can only detect inline changes)
       document.querySelectorAll<HTMLElement>('*').forEach((el) => {
@@ -497,7 +474,7 @@ export default function DevelopmentMode() {
           const version = mediaState.versions[extracted.slotPath]
           if (version) videoUrl.searchParams.set('_v', version)
           videoUrl.searchParams.set('_t', String(Date.now()))
-          insertBackgroundVideo(el, videoUrl.toString(), extracted.slotPath)
+          insertBackgroundVideoForSlot(el, videoUrl.toString(), extracted.slotPath)
           return
         }
 
@@ -519,7 +496,7 @@ export default function DevelopmentMode() {
             node.querySelectorAll<HTMLImageElement>('img').forEach(patchImageElement)
             // Check added element and descendants for background-images (inline or CSS-class)
             patchBackgroundImage(node)
-            node.querySelectorAll<HTMLElement>('[style*="background"], section, div, header, main').forEach(patchBackgroundImage)
+            node.querySelectorAll<HTMLElement>(`[style*="background"], ${COMPUTED_BG_CANDIDATES}`).forEach(patchBackgroundImage)
           }
         } else if (mutation.type === 'attributes') {
           const target = mutation.target as HTMLElement
@@ -527,6 +504,16 @@ export default function DevelopmentMode() {
             patchImageElement(target)
           } else if (mutation.attributeName === 'style') {
             patchBackgroundImage(target)
+          } else if (
+            target instanceof HTMLSourceElement &&
+            (mutation.attributeName === 'srcset' || mutation.attributeName === 'src')
+          ) {
+            // A <source>'s own attributes changed — re-resolve and re-patch the
+            // owning <picture>, since the slot the picture represents may have moved.
+            const picture = target.closest('picture')
+            if (picture) patchPictureElement(picture)
+          } else if (target instanceof HTMLVideoElement && mutation.attributeName === 'poster') {
+            applyVersionToVideoPoster(target, applyVersionToUrl)
           }
         }
       }
@@ -536,7 +523,7 @@ export default function DevelopmentMode() {
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['src', 'style'],
+      attributeFilter: ['src', 'style', 'srcset', 'poster'],
     })
 
     // Load initial media state from manifest and subscribe to live HMR updates.
@@ -595,166 +582,25 @@ export default function DevelopmentMode() {
       }
     }
 
-    // Reload images for a specific media slot by adding cache-busting timestamp.
-    // When isVideo is true, replace <img> elements with <video> elements.
-    // Check if an element matches a media slot by src URL or data-slot attribute
-    function matchesMediaSlot(src: string, el: HTMLElement, imagePattern: string, videoPattern: string): boolean {
-      if (src.includes(imagePattern) || src.includes(videoPattern)) return true
-      // Also check the raw attribute (property .src is resolved to absolute but getAttribute preserves original)
-      const rawSrc = el.getAttribute('src') || ''
-      if (rawSrc.includes(imagePattern) || rawSrc.includes(videoPattern)) return true
-      // Also match elements created by airo-video-slots.js (direct CDN URLs with data-slot)
-      const dataSlot = el.getAttribute('data-slot')
-      if (dataSlot === imagePattern.replace('/airo-assets/images/', '')) return true
-      if (dataSlot === videoPattern.replace('/airo-assets/videos/', '')) return true
-      return false
-    }
-
     function reloadMediaSlot(slotPath: string, isVideo?: boolean) {
-      // Restore original slot URLs before matching — live preview may have
-      // rewritten img/video src (or inserted provisional nodes), which would
-      // make the slot-path queries below miss the element.
       revertMediaSlotPreview()
       discardMediaSlotPreviewStash()
 
-      const timestamp = Date.now()
-      const imageSlotPattern = `/airo-assets/images/${slotPath}`
-      const videoSlotPattern = `/airo-assets/videos/${slotPath}`
-
-      // Mark this slot as explicitly updated to prevent HMR file-watcher from reverting it
+      const timestamp: number = Date.now()
       recentSlotOverrides[slotPath] = timestamp
 
-      // Update mediaTypes immediately so future MutationObserver patches use the right type.
-      // This is critical for carousel slides that aren't in the DOM yet — when the user
-      // navigates to them, React creates a new <img> and the observer calls patchImageElement,
-      // which checks mediaTypes to decide whether to add a video sibling.
       if (isVideo) {
         mediaState.types[slotPath] = 'video'
       } else if (mediaState.types[slotPath] === 'video') {
         mediaState.types[slotPath] = 'image'
       }
-      window.airoSetMediaSlotType?.(slotPath, mediaState.types[slotPath]) // airo-video-slots.js reverts the swap otherwise
+      window.airoSetMediaSlotType?.(slotPath, mediaState.types[slotPath])
 
-      // Reload <img> elements — or add <video> sibling for video slots
-      document.querySelectorAll<HTMLImageElement>('img').forEach((img) => {
-        if (matchesMediaSlot(img.src, img, imageSlotPattern, videoSlotPattern)) {
-          if (isVideo) {
-            // Remove existing video sibling if any
-            const existingVideo = img.nextElementSibling
-            if (existingVideo?.hasAttribute('data-airo-video')) {
-              existingVideo.remove()
-            }
-            img.removeAttribute('data-airo-video-patched')
-            img.style.display = ''
-            // Create video sibling
-            const videoUrl = new URL(window.location.origin + videoSlotPattern)
-            videoUrl.searchParams.set('_t', String(timestamp))
-            insertVideoSibling(img, videoUrl.toString(), slotPath)
-          } else {
-            // Un-hide img if it was patched, remove video sibling
-            if (img.getAttribute('data-airo-video-patched')) {
-              const videoSibling = img.nextElementSibling
-              if (videoSibling?.hasAttribute('data-airo-video')) {
-                videoSibling.remove()
-              }
-              img.removeAttribute('data-airo-video-patched')
-              img.style.display = ''
-            }
-            // Remove ?src= so the proxy resolves from the manifest's updated currentUrl
-            // instead of re-serving the old URL that was baked into the DOM by React.
-            const url = new URL(img.src)
-            url.searchParams.delete('src')
-            url.searchParams.set('_t', String(timestamp))
-            img.src = url.toString()
-          }
-        }
-      })
-
-      // Reload <video> elements
-      document.querySelectorAll<HTMLVideoElement>('video').forEach((video) => {
-        if (matchesMediaSlot(video.src || '', video, imageSlotPattern, videoSlotPattern)) {
-          if (!isVideo) {
-            // Slot changed from video to image — remove video, un-hide img if present
-            const prevImg = video.previousElementSibling as HTMLElement | null
-            if (prevImg?.tagName === 'IMG' && prevImg.getAttribute('data-airo-video-patched')) {
-              prevImg.removeAttribute('data-airo-video-patched')
-              prevImg.style.display = ''
-              const url = new URL(prevImg.getAttribute('src') || window.location.origin + imageSlotPattern)
-              url.searchParams.set('_t', String(timestamp))
-              ;(prevImg as HTMLImageElement).src = url.toString()
-            } else if (!video.hasAttribute('data-airo-bg-video')) {
-              // Agent wrote <video> directly (no hidden img sibling) — replace with <img>
-              const img = document.createElement('img')
-              const imgUrl = new URL(window.location.origin + imageSlotPattern)
-              imgUrl.searchParams.set('_t', String(timestamp))
-              img.src = imgUrl.toString()
-              img.className = video.className
-              img.style.cssText = video.style.cssText
-              img.alt = video.getAttribute('aria-label') || ''
-              video.parentNode?.replaceChild(img, video)
-              return // skip video.remove() below since replaceChild already removed it
-            }
-            video.remove()
-          } else {
-            const url = new URL(video.src)
-            url.pathname = videoSlotPattern
-            url.searchParams.set('_t', String(timestamp))
-            configureAutoplayVideo(video)
-            video.src = url.toString()
-            video.load()
-          }
-        }
-      })
-
-      // Reload CSS background images — or replace with video for video slots
-      // Query inline-style backgrounds + already-patched elements + common structural elements
-      // (covers CSS-class-based background-images that don't appear in inline style attributes)
-      const bgCandidates = new Set<HTMLElement>()
-      document.querySelectorAll<HTMLElement>('[style*="background"], [data-airo-video-bg-patched]').forEach((el) => bgCandidates.add(el))
-      if (isVideo) {
-        document.querySelectorAll<HTMLElement>('section, div, header, main, [class*="hero"], [class*="banner"], [class*="background"]').forEach((el) => {
-          if (!bgCandidates.has(el)) bgCandidates.add(el)
-        })
+      const matches: HTMLElement[] = collectMediaSlotDomMatches(slotPath)
+      for (const el of matches) {
+        if (!document.body.contains(el)) continue
+        reconcileMediaSlotElement(el, slotPath, isVideo, timestamp, mediaState.captions[slotPath])
       }
-      bgCandidates.forEach((el) => {
-        const bgImage = window.getComputedStyle(el).backgroundImage
-        const wasBgPatched = el.getAttribute('data-airo-video-bg-patched') === slotPath
-        if (!wasBgPatched && !(bgImage && (bgImage.includes(imageSlotPattern) || bgImage.includes(videoSlotPattern)))) return
-
-        if (isVideo) {
-          const videoUrl = new URL(window.location.origin + videoSlotPattern)
-          videoUrl.searchParams.set('_t', String(timestamp))
-          insertBackgroundVideo(el, videoUrl.toString(), slotPath)
-        } else {
-          // Remove bg video if slot changed back to image
-          const bgVideo = el.querySelector<HTMLVideoElement>('video[data-airo-bg-video]')
-          if (bgVideo) {
-            bgVideo.remove()
-            el.removeAttribute('data-airo-video-bg-patched')
-            restoreBackgroundVideoHost(el)
-            // Restore background-image with the image slot URL (inline style was set to 'none' during patching)
-            const imgUrl = new URL(window.location.origin + imageSlotPattern)
-            imgUrl.searchParams.set('_t', String(timestamp))
-            el.style.backgroundImage = `url("${imgUrl.toString()}")`
-          } else if (wasBgPatched) {
-            // Element was marked as patched but video already gone — just restore bg
-            el.removeAttribute('data-airo-video-bg-patched')
-            restoreBackgroundVideoHost(el)
-            const imgUrl = new URL(window.location.origin + imageSlotPattern)
-            imgUrl.searchParams.set('_t', String(timestamp))
-            el.style.backgroundImage = `url("${imgUrl.toString()}")`
-          } else {
-            // Normal image bg reload — just cache-bust the URL
-            const urlMatch = bgImage.match(/url\(["']?([^"')]+)["']?\)/)
-            if (urlMatch?.[1]) {
-              const url = new URL(urlMatch[1], window.location.origin)
-              url.searchParams.delete('src')
-              url.searchParams.set('_t', String(timestamp))
-              el.style.backgroundImage = `url("${url.toString()}")`
-            }
-          }
-        }
-      })
     }
 
     // ── Scroll-to-media timing ────────────────────────────────────────────────
@@ -884,7 +730,10 @@ export default function DevelopmentMode() {
     /** Check if the target image/video is currently in the DOM */
     function findTargetElement(imagePattern: string, videoPattern: string): HTMLElement | null {
       for (const img of document.querySelectorAll<HTMLImageElement>('img')) {
-        if (img.getAttribute('data-airo-video-patched')) continue
+        // data-airo-video-patched lives on the <picture> for a picture-hosted slot,
+        // not on its fallback img, so check the closest picture ancestor too.
+        const patchedHost: HTMLElement = img.closest('picture') ?? img
+        if (patchedHost.getAttribute('data-airo-video-patched')) continue
         const src = img.src || img.getAttribute('src') || ''
         if (src.includes(imagePattern) || src.includes(videoPattern)) {
           return img

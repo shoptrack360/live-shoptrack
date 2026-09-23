@@ -49,6 +49,36 @@ describe("carousel-slot-panel-sync", function carouselSlotPanelSyncTests() {
 
       expect(findMediaSlotElementInSlide(slide)).toBe(img);
     });
+
+    it("finds the video, not the hidden fallback img, for a video-patched picture slot", function pictureUpgradedToVideo() {
+      const slide = document.createElement("div");
+      const picture = document.createElement("picture");
+      picture.setAttribute("data-airo-video-patched", "true");
+      picture.style.display = "none";
+      const img = document.createElement("img");
+      img.src = "/airo-assets/images/pages/home/hero-2";
+      picture.appendChild(img);
+      slide.appendChild(picture);
+      const video = document.createElement("video");
+      video.setAttribute("data-airo-video", "");
+      video.src = "/airo-assets/videos/pages/home/hero-2";
+      slide.appendChild(video);
+
+      expect(findMediaSlotElementInSlide(slide)).toBe(video);
+    });
+
+    it("finds the picture host when the slot lives only in a source srcset and the fallback img is an unrelated placeholder", function pictureSourceOnlySlot() {
+      const slide = document.createElement("div");
+      const picture = document.createElement("picture");
+      const source = document.createElement("source");
+      source.srcset = "/airo-assets/images/pages/home/hero-2?v=1";
+      const fallbackImg = document.createElement("img");
+      fallbackImg.src = "/static/placeholder.png";
+      picture.append(source, fallbackImg);
+      slide.appendChild(picture);
+
+      expect(findMediaSlotElementInSlide(slide)).toBe(picture);
+    });
   });
 
   describe("syncMediaPanelToCarouselSlide", function syncMediaPanelToCarouselSlideTests() {

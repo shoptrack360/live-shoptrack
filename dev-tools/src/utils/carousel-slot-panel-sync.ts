@@ -11,12 +11,18 @@ export function getCarouselSlideAtIndex(
 }
 
 export function findMediaSlotElementInSlide(slideEl: HTMLElement): HTMLElement | null {
-  for (const candidate of slideEl.querySelectorAll("img, video")) {
-    if (
-      candidate instanceof HTMLImageElement
-      && candidate.getAttribute("data-airo-video-patched")
-    ) {
-      continue;
+  for (const candidate of slideEl.querySelectorAll("picture, img, video")) {
+    if (candidate.tagName.toLowerCase() === "picture") {
+      if (candidate.getAttribute("data-airo-video-patched")) {
+        continue;
+      }
+    } else if (candidate instanceof HTMLImageElement) {
+      // data-airo-video-patched lives on the <picture> for a picture-hosted slot,
+      // not on its fallback img, so check the closest picture ancestor too.
+      const patchedHost: HTMLElement = candidate.closest("picture") ?? candidate;
+      if (patchedHost.getAttribute("data-airo-video-patched")) {
+        continue;
+      }
     }
     const info = detectImage(candidate as HTMLElement);
     if (info.isImage && info.imageUrl && getMediaSlotPath(info.imageUrl) && info.imageElement) {

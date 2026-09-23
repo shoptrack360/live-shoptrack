@@ -175,6 +175,40 @@ describe("media-slot-preview", function packageTests() {
       expect(video.load).toHaveBeenCalled();
     });
 
+    it("previews and reverts a video's poster when the video's own src belongs to a different slot", function previewVideoPosterOnly() {
+      const slotPath = "pages/home/hero";
+      const video = document.createElement("video");
+      video.src = "/airo-assets/videos/pages/home/unrelated";
+      video.poster = `/airo-assets/images/${slotPath}`;
+      video.load = vi.fn();
+      container.appendChild(video);
+
+      expect(previewMediaSlot(slotPath, "https://cdn.example.com/preview.jpg")).toBe(true);
+      expect(video.poster).toContain("cdn.example.com/preview.jpg");
+      expect(video.src).toContain("unrelated");
+      expect(video.load).not.toHaveBeenCalled();
+
+      revertMediaSlotPreview();
+      expect(video.poster).toContain(slotPath);
+      expect(video.src).toContain("unrelated");
+    });
+
+    it("swaps only the poster, not the src, when previewing a video for a poster-only match", function previewVideoPosterOnlyAsVideo() {
+      const slotPath = "pages/home/hero";
+      const video = document.createElement("video");
+      video.src = "/airo-assets/videos/pages/home/unrelated";
+      video.poster = `/airo-assets/images/${slotPath}`;
+      video.load = vi.fn();
+      container.appendChild(video);
+
+      expect(
+        previewMediaSlot(slotPath, "https://cdn.example.com/clip.mp4", { isVideo: true }),
+      ).toBe(true);
+      expect(video.poster).toContain("cdn.example.com/clip.mp4");
+      expect(video.src).toContain("unrelated");
+      expect(video.load).not.toHaveBeenCalled();
+    });
+
     it("returns false and clears stash when reverting a detached element", function revertDetached() {
       const slotPath = "pages/home/hero";
       const img = document.createElement("img");
@@ -294,9 +328,133 @@ describe("media-slot-preview", function packageTests() {
       expect(el.getAttribute("data-airo-bg-video-clear-bg")).toBe("true");
       expect(el.style.getPropertyValue("background-color")).toBe("transparent");
     });
+
+    it("previews a picture by blanking sources and setting the fallback img", function previewPicture() {
+      const slotPath = "pages/home/hero";
+      const picture = document.createElement("picture");
+      const source = document.createElement("source");
+      source.srcset = `/airo-assets/images/${slotPath} 800w`;
+      picture.appendChild(source);
+      const img = document.createElement("img");
+      img.src = "/airo-assets/images/other-fallback.jpg";
+      picture.appendChild(img);
+      container.appendChild(picture);
+
+      expect(previewMediaSlot(slotPath, "https://cdn.example.com/preview.jpg")).toBe(true);
+      expect(source.getAttribute("srcset")).toBeNull();
+      expect(img.src).toContain("cdn.example.com/preview.jpg");
+
+      revertMediaSlotPreview();
+      expect(source.getAttribute("srcset")).toBe(`/airo-assets/images/${slotPath} 800w`);
+      expect(img.src).toContain("other-fallback.jpg");
+      expect(img.src).not.toContain("cdn.example.com");
+    });
+
+    it("previews a picture as one occurrence when its source and fallback img both match the slot", function previewPictureSourceAndFallbackBothMatch() {
+      const slotPath = "pages/home/hero";
+      const picture = document.createElement("picture");
+      const source = document.createElement("source");
+      source.srcset = `/airo-assets/images/${slotPath} 800w`;
+      picture.appendChild(source);
+      const img = document.createElement("img");
+      img.src = `/airo-assets/images/${slotPath}`;
+      picture.appendChild(img);
+      container.appendChild(picture);
+
+      expect(previewMediaSlot(slotPath, "https://cdn.example.com/preview.jpg")).toBe(true);
+      // Targets the picture (blanks the source, sets the fallback) rather than
+      // resolving the bare fallback img as its own occurrence, which would leave
+      // the matching srcset active and the preview invisible.
+      expect(source.getAttribute("srcset")).toBeNull();
+      expect(img.src).toContain("cdn.example.com/preview.jpg");
+
+      revertMediaSlotPreview();
+      expect(source.getAttribute("srcset")).toBe(`/airo-assets/images/${slotPath} 800w`);
+      expect(img.src).toContain(`/airo-assets/images/${slotPath}`);
+      expect(img.src).not.toContain("cdn.example.com");
+    });
+
+    it("returns false previewing a picture with no fallback img", function previewPictureNoFallback() {
+      const slotPath = "pages/home/hero";
+      const picture = document.createElement("picture");
+      const source = document.createElement("source");
+      source.srcset = `/airo-assets/images/${slotPath} 800w`;
+      picture.appendChild(source);
+      container.appendChild(picture);
+
+      expect(previewMediaSlot(slotPath, "https://cdn.example.com/preview.jpg")).toBe(false);
+      expect(hasMediaSlotPreviewStash()).toBe(false);
+    });
+
+    it("previews video onto a picture by inserting a provisional video", function pictureToVideo() {
+      const slotPath = "pages/home/hero";
+      const picture = document.createElement("picture");
+      const source = document.createElement("source");
+      source.srcset = `/airo-assets/images/${slotPath} 800w`;
+      picture.appendChild(source);
+      const img = document.createElement("img");
+      img.src = "/airo-assets/images/other-fallback.jpg";
+      picture.appendChild(img);
+      container.appendChild(picture);
+
+      expect(
+        previewMediaSlot(slotPath, "https://cdn.example.com/clip.mp4", { isVideo: true }),
+      ).toBe(true);
+      expect(picture.style.display).toBe("none");
+      const video = container.querySelector("video");
+      expect(video).toBeTruthy();
+      expect(video?.src).toContain("cdn.example.com/clip.mp4");
+      expect(video?.getAttribute("data-airo-media-preview")).toBe("video");
+
+      revertMediaSlotPreview();
+      expect(container.querySelector("video")).toBeNull();
+      expect(picture.style.display).toBe("");
+      expect(source.getAttribute("srcset")).toBe(`/airo-assets/images/${slotPath} 800w`);
+    });
+
+    it("previews image onto a video with a patched picture sibling", function videoToPicture() {
+      const slotPath = "pages/home/hero";
+      const picture = document.createElement("picture");
+      const source = document.createElement("source");
+      source.srcset = `/airo-assets/images/${slotPath} 800w`;
+      picture.appendChild(source);
+      const img = document.createElement("img");
+      img.src = `/airo-assets/images/${slotPath}`;
+      picture.appendChild(img);
+      picture.style.display = "none";
+      picture.setAttribute("data-airo-video-patched", "true");
+      const video = document.createElement("video");
+      video.src = `/airo-assets/videos/${slotPath}`;
+      video.setAttribute("data-airo-video", "");
+      video.setAttribute("data-slot", slotPath);
+      video.load = vi.fn();
+      container.appendChild(picture);
+      container.appendChild(video);
+
+      expect(
+        previewMediaSlot(slotPath, "https://cdn.example.com/photo.jpg", {
+          occurrenceIndex: 1,
+          isVideo: false,
+        }),
+      ).toBe(true);
+      expect(video.style.display).toBe("none");
+      expect(picture.style.display).toBe("");
+      expect(picture.getAttribute("data-airo-video-patched")).toBe("true");
+      expect(source.getAttribute("srcset")).toBeNull();
+      expect(img.src).toContain("cdn.example.com/photo.jpg");
+
+      revertMediaSlotPreview();
+      expect(video.style.display).toBe("");
+      expect(picture.style.display).toBe("none");
+      expect(picture.getAttribute("data-airo-video-patched")).toBe("true");
+      expect(source.getAttribute("srcset")).toBe(`/airo-assets/images/${slotPath} 800w`);
+      expect(img.src).toContain(slotPath);
+      expect(img.src).not.toContain("cdn.example.com");
+    });
   });
 
   describe("media replace session selection lock", function sessionTests() {
+
     it("ignores clearSelectionOverlay while session is active", function stickyOverlay() {
       const img = document.createElement("img");
       img.src = "/airo-assets/images/pages/home/hero";

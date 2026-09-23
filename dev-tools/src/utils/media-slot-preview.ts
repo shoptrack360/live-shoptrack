@@ -5,7 +5,7 @@ import {
   restoreBackgroundVideoHost,
 } from "./autoplay-video";
 import { setMediaReplaceLockedElement } from "./media-replace-session";
-import { collectMediaSlotDomMatches } from "./media-slot-dom";
+import { collectMediaSlotDomMatches, videoOwnSrcMatchesSlot } from "./media-slot-dom";
 import { showSelectionOverlay, updateSelectionOverlay } from "./selection-overlay";
 
 /** Marks provisional preview nodes so MutationObserver media patching ignores them. */
@@ -27,6 +27,12 @@ type PreviewStash =
       kind: "video"
       element: HTMLVideoElement
       originalSrc: string | null
+    })
+  | (PreviewStashBase & {
+      kind: "video-poster"
+      element: HTMLVideoElement
+      /** null when the video had no resolvable poster — revert skips rather than blanking. */
+      originalPoster: string | null
     })
   | (PreviewStashBase & {
       kind: "background"
@@ -70,6 +76,18 @@ type PreviewStash =
       hiddenVideoDisplay: string
     })
   | (PreviewStashBase & {
+      kind: "video-to-picture"
+      element: HTMLVideoElement
+      variant: "reveal-patched"
+      revealedPicture: HTMLElement
+      sourceSrcsets: Array<{ source: HTMLSourceElement; original: string | null }>
+      fallbackImg: HTMLImageElement
+      originalFallbackSrc: string | null
+      hiddenVideo: HTMLVideoElement
+      hiddenVideoDisplay: string
+      hiddenVideoOriginalSrc: string | null
+    })
+  | (PreviewStashBase & {
       kind: "bg-to-video"
       element: HTMLElement
       originalBgImage: string | null
@@ -79,6 +97,19 @@ type PreviewStash =
       insertedVideo: HTMLVideoElement
       hiddenBgVideo: HTMLVideoElement | null
       hiddenBgVideoDisplay: string
+    })
+  | (PreviewStashBase & {
+      kind: "picture"
+      element: HTMLElement
+      sourceSrcsets: Array<{ source: HTMLSourceElement; original: string | null }>
+      fallbackImg: HTMLImageElement
+      originalFallbackSrc: string | null
+    })
+  | (PreviewStashBase & {
+      kind: "picture-to-video"
+      element: HTMLElement
+      insertedVideo: HTMLVideoElement
+      pictureDisplay: string
     })
 
 let stash: PreviewStash | null = null
@@ -93,6 +124,17 @@ function restoreMediaSrc(el: HTMLImageElement | HTMLVideoElement, originalSrc: s
     return
   }
   el.src = originalSrc
+}
+
+function readPoster(video: HTMLVideoElement): string | null {
+  return video.poster || video.getAttribute("poster") || null
+}
+
+function restorePoster(video: HTMLVideoElement, originalPoster: string | null): void {
+  if (originalPoster === null) {
+    return
+  }
+  video.poster = originalPoster
 }
 
 const SAFE_PREVIEW_URL_SCHEMES: ReadonlySet<string> = new Set(["http:", "https:", "blob:"])
@@ -135,6 +177,34 @@ function restoreInlineBackgroundProperty(
   }
 }
 
+function stashPictureSourceSrcsets(
+  picture: HTMLElement,
+): Array<{ source: HTMLSourceElement; original: string | null }> {
+  return Array.from(picture.querySelectorAll<HTMLSourceElement>("source")).map(
+    (source: HTMLSourceElement) => ({ source, original: source.getAttribute("srcset") }),
+  )
+}
+
+function blankPictureSources(
+  entries: Array<{ source: HTMLSourceElement; original: string | null }>,
+): void {
+  entries.forEach(({ source }: { source: HTMLSourceElement }): void => {
+    source.removeAttribute("srcset")
+  })
+}
+
+function restorePictureSources(
+  entries: Array<{ source: HTMLSourceElement; original: string | null }>,
+): void {
+  entries.forEach(({ source, original }: { source: HTMLSourceElement; original: string | null }): void => {
+    if (original === null) {
+      source.removeAttribute("srcset")
+    } else {
+      source.setAttribute("srcset", original)
+    }
+  })
+}
+
 function findCommittedVideoSibling(img: HTMLImageElement): HTMLVideoElement | null {
   const next: Element | null = img.nextElementSibling
   if (next instanceof HTMLVideoElement && next.hasAttribute("data-airo-video")) {
@@ -146,6 +216,14 @@ function findCommittedVideoSibling(img: HTMLImageElement): HTMLVideoElement | nu
 function findPatchedImgSibling(video: HTMLVideoElement): HTMLImageElement | null {
   const prev: Element | null = video.previousElementSibling
   if (prev instanceof HTMLImageElement && prev.getAttribute("data-airo-video-patched")) {
+    return prev
+  }
+  return null
+}
+
+function findPatchedPictureSibling(video: HTMLVideoElement): HTMLElement | null {
+  const prev: Element | null = video.previousElementSibling
+  if (prev instanceof HTMLElement && prev.tagName === "PICTURE" && prev.getAttribute("data-airo-video-patched")) {
     return prev
   }
   return null
@@ -203,12 +281,16 @@ function hasRecoverablePreviewNodes(current: PreviewStash): boolean {
     case "img-to-video":
       return current.variant === "insert-provisional"
     case "video-to-img":
+    case "video-to-picture":
       return true
     case "bg-to-video":
+    case "picture-to-video":
       return true
     case "img":
     case "video":
+    case "video-poster":
     case "background":
+    case "picture":
       return false
     default: {
       const _exhaustive: never = current
@@ -258,6 +340,10 @@ export function revertMediaSlotPreview(): boolean {
       current.element.load()
       return true
     }
+    case "video-poster": {
+      restorePoster(current.element, current.originalPoster)
+      return true
+    }
     case "background": {
       restoreInlineBackgroundProperty(current.element, "background-image", current.originalBgImage)
       restoreInlineBackgroundProperty(current.element, "background-size", current.originalBgSize)
@@ -294,6 +380,18 @@ export function revertMediaSlotPreview(): boolean {
       }
       return true
     }
+    case "video-to-picture": {
+      restorePictureSources(current.sourceSrcsets)
+      restoreMediaSrc(current.fallbackImg, current.originalFallbackSrc)
+      current.revealedPicture.style.display = "none"
+      current.revealedPicture.setAttribute("data-airo-video-patched", "true")
+      current.hiddenVideo.style.display = current.hiddenVideoDisplay
+      restoreMediaSrc(current.hiddenVideo, current.hiddenVideoOriginalSrc)
+      if (current.hiddenVideoOriginalSrc !== null) {
+        current.hiddenVideo.load()
+      }
+      return true
+    }
     case "bg-to-video": {
       current.insertedVideo.remove()
       restoreInlineBackgroundProperty(current.element, "background-image", current.originalBgImage)
@@ -306,6 +404,16 @@ export function revertMediaSlotPreview(): boolean {
       } else {
         restoreBackgroundVideoHost(current.element)
       }
+      return true
+    }
+    case "picture": {
+      restorePictureSources(current.sourceSrcsets)
+      restoreMediaSrc(current.fallbackImg, current.originalFallbackSrc)
+      return true
+    }
+    case "picture-to-video": {
+      current.insertedVideo.remove()
+      current.element.style.display = current.pictureDisplay
       return true
     }
   }
@@ -410,6 +518,21 @@ export function previewMediaSlot(
   if (tag === "video") {
     const video: HTMLVideoElement = target as HTMLVideoElement
 
+    if (!videoOwnSrcMatchesSlot(video, slotPath)) {
+      // Matched only via poster: the video's own content isn't this slot, so only
+      // its poster represents this occurrence — swap the poster, not the video itself.
+      stash = {
+        kind: "video-poster",
+        slotPath,
+        occurrenceIndex,
+        element: video,
+        originalPoster: readPoster(video),
+      }
+      video.poster = previewUrl
+      pinOverlay(video, previewUrl)
+      return true
+    }
+
     if (wantVideo) {
       stash = {
         kind: "video",
@@ -447,6 +570,33 @@ export function previewMediaSlot(
       return true
     }
 
+    const patchedPicture: HTMLElement | null = findPatchedPictureSibling(video)
+    const patchedPictureFallbackImg: HTMLImageElement | null = patchedPicture?.querySelector<HTMLImageElement>("img") ?? null
+    if (patchedPicture && patchedPictureFallbackImg) {
+      const sourceSrcsets = stashPictureSourceSrcsets(patchedPicture)
+      stash = {
+        kind: "video-to-picture",
+        variant: "reveal-patched",
+        slotPath,
+        occurrenceIndex,
+        element: video,
+        revealedPicture: patchedPicture,
+        sourceSrcsets,
+        fallbackImg: patchedPictureFallbackImg,
+        originalFallbackSrc: readMediaSrc(patchedPictureFallbackImg),
+        hiddenVideo: video,
+        hiddenVideoDisplay: video.style.display,
+        hiddenVideoOriginalSrc: readMediaSrc(video),
+      }
+      video.style.display = "none"
+      patchedPicture.style.display = ""
+      // Keep data-airo-video-patched so MutationObserver won't re-insert a video sibling
+      blankPictureSources(sourceSrcsets)
+      patchedPictureFallbackImg.src = previewUrl
+      pinOverlay(patchedPictureFallbackImg, previewUrl)
+      return true
+    }
+
     const img: HTMLImageElement = document.createElement("img")
     img.src = previewUrl
     img.className = video.className
@@ -464,6 +614,47 @@ export function previewMediaSlot(
     video.style.display = "none"
     video.parentNode?.insertBefore(img, video)
     pinOverlay(img, previewUrl)
+    return true
+  }
+
+  if (tag === "picture") {
+    const fallbackImg: HTMLImageElement | null = target.querySelector<HTMLImageElement>("img")
+
+    if (wantVideo) {
+      const video: HTMLVideoElement = createPreviewVideo(previewUrl, fallbackImg ?? target)
+      if (fallbackImg?.width) video.width = fallbackImg.width
+      if (fallbackImg?.height) video.height = fallbackImg.height
+      stash = {
+        kind: "picture-to-video",
+        slotPath,
+        occurrenceIndex,
+        element: target,
+        insertedVideo: video,
+        pictureDisplay: target.style.display,
+      }
+      target.style.display = "none"
+      target.parentNode?.insertBefore(video, target.nextSibling)
+      pinOverlay(video, previewUrl)
+      return true
+    }
+
+    if (!fallbackImg) {
+      return false
+    }
+
+    const sourceSrcsets = stashPictureSourceSrcsets(target)
+    stash = {
+      kind: "picture",
+      slotPath,
+      occurrenceIndex,
+      element: target,
+      sourceSrcsets,
+      fallbackImg,
+      originalFallbackSrc: readMediaSrc(fallbackImg),
+    }
+    blankPictureSources(sourceSrcsets)
+    fallbackImg.src = previewUrl
+    pinOverlay(fallbackImg, previewUrl)
     return true
   }
 

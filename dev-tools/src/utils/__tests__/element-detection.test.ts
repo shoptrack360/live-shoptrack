@@ -1497,4 +1497,54 @@ describe('element-detection', () => {
       expect((result.imageElement as HTMLVideoElement).getAttribute('src')).toBe('/valid.mp4');
     });
   });
+
+  describe('detectImage — picture element', () => {
+    it('prefers the source srcset over an unrelated fallback img', () => {
+      const picture: HTMLElement = buildElement(
+        '<picture><source srcset="/airo-assets/images/pages/home/hero.webp" /><img src="/placeholder.jpg" /></picture>',
+      );
+
+      const result = detectImage(picture);
+
+      expect(result.isImage).toBe(true);
+      expect(result.type).toBe('img');
+      expect(result.imageElement).toBe(picture);
+      expect(result.imageUrl).toBe('/airo-assets/images/pages/home/hero.webp');
+    });
+
+    it('falls back to the fallback img when the picture has no source srcset', () => {
+      const picture: HTMLElement = buildElement(
+        '<picture><img src="/airo-assets/images/pages/home/hero.jpg" /></picture>',
+      );
+
+      const result = detectImage(picture);
+
+      expect(result.isImage).toBe(true);
+      expect(result.type).toBe('img');
+      expect(result.imageUrl).toContain('/airo-assets/images/pages/home/hero.jpg');
+    });
+
+    it('reports no image for an empty picture (no source, no img)', () => {
+      const picture: HTMLElement = buildElement('<picture></picture>');
+
+      const result = detectImage(picture);
+
+      expect(result.isImage).toBe(false);
+      expect(result.imageElement).toBeNull();
+    });
+
+    it('resolves the active source when the click target is the fallback img itself, not the picture', () => {
+      // Real pointer events target the rendered <img>, not its <picture> parent.
+      const picture: HTMLElement = buildElement(
+        '<picture><source srcset="/airo-assets/images/pages/home/hero.webp" /><img src="/placeholder.jpg" /></picture>',
+      );
+      const fallbackImg: HTMLElement = picture.querySelector('img') as HTMLElement;
+
+      const result = detectImage(fallbackImg);
+
+      expect(result.isImage).toBe(true);
+      expect(result.type).toBe('img');
+      expect(result.imageUrl).toBe('/airo-assets/images/pages/home/hero.webp');
+    });
+  });
 });
