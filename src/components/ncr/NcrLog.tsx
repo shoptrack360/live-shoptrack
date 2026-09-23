@@ -1,8 +1,9 @@
 /**
  * NcrLog — shows the list of all NCRs (shop or receiving).
  * Allows creating a new NCR or opening an existing one.
+ * Filters: Shop → S/N, Task #, WO #  |  Rec → PO #, Kit #, Part #
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { NcrSession, NcrType, ShopNcr, RecNcr, AnyNcr } from './types';
 import { getNcrNumber, statusColor, statusLabel, formatDT } from './types';
 
@@ -17,6 +18,22 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
   const [rows, setRows] = useState<AnyNcr[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Shop filters
+  const [fSN, setFSN] = useState('');
+  const [fTask, setFTask] = useState('');
+  const [fWO, setFWO] = useState('');
+
+  // Rec filters
+  const [fPO, setFPO] = useState('');
+  const [fKit, setFKit] = useState('');
+  const [fPart, setFPart] = useState('');
+
+  // Reset filters when switching type
+  useEffect(() => {
+    setFSN(''); setFTask(''); setFWO('');
+    setFPO(''); setFKit(''); setFPart('');
+  }, [ncrType]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -35,12 +52,42 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
   useEffect(() => { void load(); }, [load]);
 
   const canCreate = ['inspector', 'admin'].includes(session.role);
-
-  // Column headers differ by type
   const isRec = ncrType === 'rec';
 
+  // Client-side filtering
+  const filtered = useMemo(() => {
+    if (isRec) {
+      return rows.filter(r => {
+        const rec = r as RecNcr;
+        return (
+          (!fPO   || rec.poNumber?.toLowerCase().includes(fPO.toLowerCase())) &&
+          (!fKit  || rec.kitNumber?.toLowerCase().includes(fKit.toLowerCase())) &&
+          (!fPart || rec.partNumber?.toLowerCase().includes(fPart.toLowerCase()))
+        );
+      });
+    }
+    return rows.filter(r => {
+      const shop = r as ShopNcr;
+      return (
+        (!fSN   || shop.aircraftSN?.toLowerCase().includes(fSN.toLowerCase())) &&
+        (!fTask || shop.taskNumber?.toLowerCase().includes(fTask.toLowerCase())) &&
+        (!fWO   || (shop.workOrder ?? '').toLowerCase().includes(fWO.toLowerCase()))
+      );
+    });
+  }, [rows, isRec, fSN, fTask, fWO, fPO, fKit, fPart]);
+
+  const hasFilters = isRec
+    ? (fPO || fKit || fPart)
+    : (fSN || fTask || fWO);
+
+  function clearFilters() {
+    if (isRec) { setFPO(''); setFKit(''); setFPart(''); }
+    else { setFSN(''); setFTask(''); setFWO(''); }
+  }
+
   return (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-3 p-4">
+
       {/* Toolbar */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2
@@ -76,10 +123,45 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
         </div>
       </div>
 
+      {/* Filter bar */}
+      {!loading && !error && rows.length > 0 && (
+        <div className="flex items-center gap-2 flex-wrap">
+          {isRec ? (
+            <>
+              <FilterInput placeholder="PO #"   value={fPO}   onChange={setFPO} />
+              <FilterInput placeholder="Kit #"  value={fKit}  onChange={setFKit} />
+              <FilterInput placeholder="Part #" value={fPart} onChange={setFPart} />
+            </>
+          ) : (
+            <>
+              <FilterInput placeholder="Aircraft S/N" value={fSN}   onChange={setFSN} />
+              <FilterInput placeholder="Task #"       value={fTask} onChange={setFTask} />
+              <FilterInput placeholder="WO #"         value={fWO}   onChange={setFWO} />
+            </>
+          )}
+          {hasFilters && (
+            <button
+              onClick={clearFilters}
+              className="text-xs px-2.5 py-1 rounded"
+              style={{
+                background: 'hsl(var(--muted))',
+                color: 'hsl(var(--muted-foreground))',
+                border: '1px solid hsl(var(--border) / 0.3)',
+              }}
+            >
+              Clear
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Row count */}
       {!loading && !error && rows.length > 0 && (
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          {rows.length} {isRec ? 'receiving ' : ''}NCR{rows.length !== 1 ? 's' : ''} on record
+          {hasFilters
+            ? `${filtered.length} of ${rows.length} ${isRec ? 'receiving ' : ''}NCR${rows.length !== 1 ? 's' : ''}`
+            : `${rows.length} ${isRec ? 'receiving ' : ''}NCR${rows.length !== 1 ? 's' : ''} on record`
+          }
         </p>
       )}
 
@@ -92,6 +174,10 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
         <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
           No {isRec ? 'receiving ' : ''}NCRs on record.
           {canCreate && ' Click "+ New" to initiate one.'}
+        </p>
+      ) : filtered.length === 0 ? (
+        <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          No NCRs match the current filters.
         </p>
       ) : (
         <div className="overflow-x-auto rounded-lg" style={{ border: '1px solid hsl(var(--border) / 0.2)' }}>
@@ -124,7 +210,7 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => {
+              {filtered.map((row) => {
                 const num = getNcrNumber(row);
                 const isSuperseded = row.ncrStatus === 'SUPERSEDED';
                 const stepColor = statusColor(row.ncrStatus, row.currentStep);
@@ -175,10 +261,7 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
                     <Td>{row.severity ?? '—'}</Td>
                     <Td>{row.disposition ?? '—'}</Td>
                     <Td>
-                      <span
-                        className="font-semibold"
-                        style={{ color: stepColor }}
-                      >
+                      <span className="font-semibold" style={{ color: stepColor }}>
                         {statusLabel(row.ncrStatus, row.currentStep)}
                       </span>
                     </Td>
@@ -208,6 +291,27 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
   );
 }
 
+function FilterInput({ placeholder, value, onChange }: {
+  placeholder: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <input
+      type="text"
+      placeholder={placeholder}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      className="text-xs rounded px-2.5 py-1 outline-none w-28"
+      style={{
+        background: 'hsl(var(--background))',
+        border: '1px solid hsl(var(--border) / 0.4)',
+        color: 'hsl(var(--foreground))',
+      }}
+    />
+  );
+}
+
 function Th({ children }: { children: React.ReactNode }) {
   return (
     <th className="px-3 py-2 text-left font-semibold whitespace-nowrap">
@@ -223,3 +327,5 @@ function Td({ children }: { children: React.ReactNode }) {
     </td>
   );
 }
+
+
