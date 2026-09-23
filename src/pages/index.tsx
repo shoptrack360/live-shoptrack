@@ -358,6 +358,7 @@ export default function HomePage() {
 
                     {([
                   { Icon: Zap, label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
+                  { Icon: FilePen, label: 'WO TIMESHEET TRACKER' },
                   { Icon: ShieldCheck, label: 'QA TASK APPROVAL TRACKER' },
                   { Icon: ClipboardCheck, label: 'QA WO APPROVAL TRACKER' },
                   { Icon: BookmarkCheck, label: 'QA NCR APPROVAL TRACKER' },
