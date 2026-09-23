@@ -48,6 +48,10 @@ export default function Header() {
     return () => window.removeEventListener(EVT_SESSION_CHANGE, handler);
   }, []);
 
+  // Pages with their own full-screen header suppress the shared portal header.
+  const STANDALONE_PAGES = ['/ncr'];
+  if (STANDALONE_PAGES.includes(location.pathname)) return null;
+
   const isHome      = location.pathname === '/';
   const canSeeAdmin = isLoggedIn && (role === 'admin' || role === 'planner');
 
