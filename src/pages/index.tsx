@@ -464,8 +464,8 @@ export default function HomePage() {
                         Report Shortcuts
                       </p>
                       {([
-                    { Icon: Zap, label: 'TASK TIME SHEET', id: 'task-timesheet' },
-                    { Icon: Timer, label: 'WO TIME SHEET', id: 'wo-timesheet' },
+                    { Icon: Zap, label: 'TASK TIMESHEET', id: 'task-timesheet' },
+                    { Icon: Timer, label: 'WO TIMESHEET', id: 'wo-timesheet' },
                     { Icon: ShieldCheck, label: 'QA TASK REPORT', id: 'qa-task' },
                     { Icon: ClipboardList, label: 'QA NCR REPORT', id: 'qa-ncr' },
                     { Icon: FileWarning, label: 'NCR LOG', id: 'ncr-log' },
