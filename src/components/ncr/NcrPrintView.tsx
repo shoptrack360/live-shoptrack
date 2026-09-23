@@ -168,7 +168,10 @@ function buildHtml(ncr: AnyNcr, mode: 'step4' | 'step6', ncrType: NcrType): stri
 </head>
 <body>
   <div style="max-width:800px;margin:0 auto;">
-    <div style="text-align:right;margin-bottom:12px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <button onclick="window.close()" style="background:#f3f4f6;color:#374151;border:1px solid #d1d5db;padding:8px 20px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;">
+        ← Close &amp; Return
+      </button>
       <button onclick="window.print()" style="background:#0ea5e9;color:#fff;border:none;padding:8px 20px;border-radius:4px;cursor:pointer;font-size:13px;font-weight:600;">
         Print / Save as PDF
       </button>
