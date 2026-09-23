@@ -184,3 +184,36 @@ export const planningHistory = mysqlTable('planning_history', {
   changedBy:   varchar('changed_by', { length: 64 }),              // planner username
   changedAt:   timestamp('changed_at').defaultNow(),
 });
+
+// ── NCR Forms ─────────────────────────────────────────────────────────────────
+export const ncrForms = mysqlTable('ncr_forms', {
+  id:                   int('id').primaryKey().autoincrement(),
+  ncrNumber:            varchar('ncr_number', { length: 64 }).notNull(),
+  date:                 varchar('date', { length: 16 }),
+  aircraftSN:           varchar('aircraft_sn', { length: 64 }).notNull(),
+  taskNumber:           varchar('task_number', { length: 64 }),
+  workOrder:            varchar('work_order', { length: 64 }),
+  initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
+  // Section 1
+  ncDescription:        varchar('nc_description', { length: 1024 }),
+  ncType:               varchar('nc_type', { length: 64 }),
+  severity:             varchar('severity', { length: 32 }),
+  // Section 2
+  disposition:          varchar('disposition', { length: 64 }),
+  mrbEngineer:          varchar('mrb_engineer', { length: 128 }),
+  dispositionNotes:     varchar('disposition_notes', { length: 1024 }),
+  // Section 3
+  rootCauseCategory:    varchar('root_cause_category', { length: 64 }),
+  rootCauseDescription: varchar('root_cause_description', { length: 1024 }),
+  // Section 4
+  correctiveAction:     varchar('corrective_action', { length: 1024 }),
+  responsibleParty:     varchar('responsible_party', { length: 128 }),
+  dueDate:              varchar('due_date', { length: 16 }),
+  completionDate:       varchar('completion_date', { length: 16 }),
+  // Section 5
+  techStamp:            varchar('tech_stamp', { length: 64 }),
+  qaApprovalStamp:      varchar('qa_approval_stamp', { length: 64 }),
+  approvalDate:         varchar('approval_date', { length: 16 }),
+  ncrStatus:            varchar('ncr_status', { length: 32 }).default('Open'),
+  createdAt:            timestamp('created_at').defaultNow(),
+});
