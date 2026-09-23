@@ -363,12 +363,12 @@ export default function HomePage() {
 
                     {([
                   { Icon: Zap, label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
-                  { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER' },
                   { Icon: ShieldCheck, label: 'QA TASK APPROVAL TRACKER' },
                   { Icon: BookmarkCheck, label: 'QA NCR APPROVAL TRACKER' },
-                  { Icon: ClipboardCheck, label: 'WO APPROVAL TRACKER' },
+                  { Icon: ClipboardCheck, label: 'QA WO APPROVAL TRACKER' },
                   { Icon: SearchCheck, label: 'QA WO APPROVAL TRACKER' },
                   { Icon: ScanSearch, label: 'REC INSP PO/KITS TRACKER' },
+                  { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER' },
                   { Icon: FileWarning, label: 'REC INSP NCR TRACKER' },
                   { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER' },
                   { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER' }] as
