@@ -50,6 +50,17 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
           {isRec ? 'Receiving NCR Log' : 'NCR Log'}
         </h2>
         <div className="flex items-center gap-2">
+          <a
+            href="/"
+            className="text-xs px-3 py-1 rounded font-semibold"
+            style={{
+              color: 'hsl(var(--primary))',
+              border: '1px solid hsl(var(--primary) / 0.4)',
+              background: 'hsl(var(--primary) / 0.07)',
+            }}
+          >
+            ← Back to Portal
+          </a>
           <button
             onClick={() => void load()}
             className="text-xs px-3 py-1 rounded"
