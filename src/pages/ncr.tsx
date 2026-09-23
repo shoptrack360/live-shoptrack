@@ -17,7 +17,8 @@ import type { NcrSession, NcrType, AnyNcr } from '../components/ncr/types';
 import NcrLogin from '../components/ncr/NcrLogin';
 import NcrHeader from '../components/ncr/NcrHeader';
 import NcrLog from '../components/ncr/NcrLog';
-import NcrNewForm from '../components/ncr/NcrNewForm';
+import NcrNewFormShop from '../components/ncr/NcrNewFormShop';
+import NcrNewFormRec from '../components/ncr/NcrNewFormRec';
 import NcrWorkflow from '../components/ncr/NcrWorkflow';
 import NcrSupersede from '../components/ncr/NcrSupersede';
 
@@ -186,10 +187,17 @@ export default function NcrPage() {
             />
           )}
 
-          {view === 'new' && (
-            <NcrNewForm
+          {view === 'new' && ncrType === 'shop' && (
+            <NcrNewFormShop
               session={session}
-              ncrType={ncrType}
+              onCreated={id => void afterCreate(id)}
+              onCancel={backToLog}
+            />
+          )}
+
+          {view === 'new' && ncrType === 'rec' && (
+            <NcrNewFormRec
+              session={session}
               onCreated={id => void afterCreate(id)}
               onCancel={backToLog}
             />
