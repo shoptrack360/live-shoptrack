@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import {
   Zap, ClipboardList, ShieldCheck, FileWarning,
   Package, Truck, Clock, CheckSquare, ScanSearch,
-  X, Plus, FilePen, ChevronDown,
+  X, Plus, FilePen, ChevronDown, Timer,
 } from 'lucide-react';
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 
@@ -127,7 +127,7 @@ const REPORTS: ReadonlyArray<{
   filters: FilterKey[];
 }> = [
   { id: 'task-timesheet',  label: 'Task Time Sheet',               Icon: Zap,           filters: ['sn', 'task', 'wo'] },
-  { id: 'wo-timesheet',   label: 'WO Time Sheet',                  Icon: FilePen,       filters: ['sn', 'task', 'wo'] },
+  { id: 'wo-timesheet',   label: 'WO Time Sheet',                  Icon: Timer,         filters: ['sn', 'task', 'wo'] },
   { id: 'qa-task',         label: 'QA Task Report by S/N',         Icon: ShieldCheck,   filters: ['sn', 'task', 'wo'] },
   { id: 'qa-ncr',          label: 'QA NCR Report by S/N',          Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
   { id: 'ncr-log',         label: 'NCR Log by S/N',                Icon: FileWarning,   filters: ['sn', 'task', 'wo'] },
