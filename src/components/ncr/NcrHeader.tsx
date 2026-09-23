@@ -60,56 +60,58 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
       </div>
 
       {/* Right: back + user info + lock */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <button
-          onClick={onBack}
-          className="text-sm px-3 py-1 rounded font-semibold"
-          style={{
-            color: activeNcrNumber ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-            border: '1px solid hsl(var(--border) / 0.3)',
-            background: activeNcrNumber ? 'hsl(var(--primary) / 0.08)' : 'transparent'
-          }}>
-          
-          ← NCR Log
-        </button>
-        <span
-          className="text-xs px-2 py-0.5 rounded"
-          style={{
-            background: 'hsl(var(--muted))',
-            color: 'hsl(var(--muted-foreground))'
-          }}>
-          
-          {ROLE_LABELS[session.role] ?? session.role}
-        </span>
-        <span className="text-xs font-medium" style={{ color: 'hsl(var(--foreground))' }}>
-          {session.username}
-        </span>
-        {session.stampNumber &&
-        <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            #{session.stampNumber}
+      <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-2">
+        {/* Row 1 (mobile) / inline (desktop): nav buttons */}
+        <div className="flex items-center gap-1.5 flex-wrap justify-end">
+          <button
+            onClick={onBack}
+            className="text-xs px-2.5 py-1 rounded font-semibold"
+            style={{
+              color: activeNcrNumber ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+              border: '1px solid hsl(var(--border) / 0.3)',
+              background: activeNcrNumber ? 'hsl(var(--primary) / 0.08)' : 'transparent'
+            }}>
+            ← NCR Log
+          </button>
+          <button
+            onClick={onLock}
+            className="text-xs px-2.5 py-1 rounded font-semibold"
+            style={{
+              background: 'hsl(var(--destructive) / 0.15)',
+              color: 'hsl(var(--destructive))',
+              border: '1px solid hsl(var(--destructive) / 0.3)'
+            }}>
+            Lock
+          </button>
+          <a
+            href="/"
+            className="text-xs px-2.5 py-1 rounded"
+            style={{
+              color: 'hsl(var(--muted-foreground))',
+              border: '1px solid hsl(var(--border) / 0.3)'
+            }}>
+            Portal
+          </a>
+        </div>
+        {/* Row 2 (mobile) / inline (desktop): user identity */}
+        <div className="flex items-center gap-1.5">
+          <span
+            className="text-xs px-2 py-0.5 rounded"
+            style={{
+              background: 'hsl(var(--muted))',
+              color: 'hsl(var(--muted-foreground))'
+            }}>
+            {ROLE_LABELS[session.role] ?? session.role}
           </span>
-        }
-        <button
-          onClick={onLock}
-          className="text-xs px-3 py-1 rounded font-semibold"
-          style={{
-            background: 'hsl(var(--destructive) / 0.15)',
-            color: 'hsl(var(--destructive))',
-            border: '1px solid hsl(var(--destructive) / 0.3)'
-          }}>
-          
-          Lock Session
-        </button>
-        <a
-          href="/"
-          className="text-sm px-3 py-1 rounded"
-          style={{
-            color: 'hsl(var(--muted-foreground))',
-            border: '1px solid hsl(var(--border) / 0.3)'
-          }}>Back to Portal
-
-
-        </a>
+          <span className="text-xs font-medium" style={{ color: 'hsl(var(--foreground))' }}>
+            {session.username}
+          </span>
+          {session.stampNumber &&
+            <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              #{session.stampNumber}
+            </span>
+          }
+        </div>
       </div>
     </div>);
 

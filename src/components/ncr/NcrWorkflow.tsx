@@ -78,18 +78,18 @@ function SectionHeader({
 }) {
   return (
     <div
-      className="flex items-center justify-between px-4 py-2 rounded-t-lg"
+      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 rounded-t-lg"
       style={{ background: color }}
     >
-      <div className="flex items-center gap-2">
-        <span className="text-white font-bold text-sm">Step {step}</span>
-        <span className="text-white text-sm opacity-90">— {label}</span>
-        <span className="text-white text-xs opacity-70">({roleLabel})</span>
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="text-white font-bold text-sm shrink-0">Step {step}</span>
+        <span className="text-white text-sm opacity-90 truncate">— {label}</span>
+        <span className="text-white text-xs opacity-70 hidden sm:inline shrink-0">({roleLabel})</span>
       </div>
       {signed && (
-        <div className="text-white text-xs opacity-90 text-right">
+        <div className="text-white text-xs opacity-90 flex items-center gap-1.5 shrink-0">
           <span className="font-semibold">✓ {signedBy}</span>
-          <span className="ml-2 opacity-70">{formatDT(signedAt)}</span>
+          <span className="opacity-70 hidden sm:inline">{formatDT(signedAt)}</span>
         </div>
       )}
     </div>
@@ -219,7 +219,7 @@ function SignButton({
         {signError && (
           <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>{signError}</p>
         )}
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => onConfirm(step)}
             disabled={signing}
@@ -371,7 +371,7 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
 
   // ── Step indicator bar ────────────────────────────────────────────────────────
   const stepBar = (
-    <div className="flex items-center gap-1 mb-5 flex-wrap">
+    <div className="flex items-center gap-1 mb-5">
       {[1, 2, 3, 4, 5, 6].map(s => {
         const signed = stepSigned(s);
         const active = ncr.currentStep === s && !isSuperseded;
@@ -380,18 +380,21 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
         else if (active) color = stepActiveColor(s);
         else color = 'hsl(var(--muted))';
         return (
-          <div key={s} className="flex items-center gap-1">
+          <div key={s} className="flex items-center gap-1 min-w-0">
             <div
-              className="flex items-center gap-1 px-3 py-1 rounded text-xs font-semibold"
+              className="flex items-center gap-1 px-2 py-1 rounded text-xs font-semibold whitespace-nowrap"
               style={{
                 background: signed || active ? color : 'hsl(var(--muted))',
                 color: signed || active ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
                 opacity: !active && !signed ? 0.5 : 1,
               }}
+              title={STEP_LABELS[s]}
             >
-              {signed ? '✓' : s} {STEP_LABELS[s]}
+              {/* On mobile: just the step number/check; on sm+: full label */}
+              <span>{signed ? '✓' : s}</span>
+              <span className="hidden sm:inline">{STEP_LABELS[s]}</span>
             </div>
-            {s < 6 && <span style={{ color: 'hsl(var(--muted-foreground))' }}>›</span>}
+            {s < 6 && <span className="text-xs shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>›</span>}
           </div>
         );
       })}
@@ -401,67 +404,63 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
   // ── Render ────────────────────────────────────────────────────────────────────
   return (
     <div className="p-4 max-w-3xl mx-auto">
-      {/* NCR number + status */}
-      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
-        <div className="flex items-center gap-3">
-          <h2
-            className="text-lg font-bold"
-            style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
-          >
-            {ncrNum}
-          </h2>
-          <span
-            className="text-xs font-semibold px-2 py-0.5 rounded"
+      {/* NCR number + status + action buttons */}
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <h2
+          className="text-lg font-bold"
+          style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
+        >
+          {ncrNum}
+        </h2>
+        <span
+          className="text-xs font-semibold px-2 py-0.5 rounded"
+          style={{
+            background: statusColor(ncr.ncrStatus, ncr.currentStep) + '22',
+            color: statusColor(ncr.ncrStatus, ncr.currentStep),
+            border: `1px solid ${statusColor(ncr.ncrStatus, ncr.currentStep)}44`,
+          }}
+        >
+          {statusLabel(ncr.ncrStatus, ncr.currentStep)}
+        </span>
+        {canSupersede && (
+          <button
+            onClick={onSupersede}
+            className="text-xs px-3 py-1.5 rounded font-semibold"
             style={{
-              background: statusColor(ncr.ncrStatus, ncr.currentStep) + '22',
-              color: statusColor(ncr.ncrStatus, ncr.currentStep),
-              border: `1px solid ${statusColor(ncr.ncrStatus, ncr.currentStep)}44`,
+              background: 'hsl(var(--portal-status-amber) / 0.15)',
+              color: 'hsl(var(--portal-status-amber))',
+              border: '1px solid hsl(var(--portal-status-amber) / 0.4)',
             }}
           >
-            {statusLabel(ncr.ncrStatus, ncr.currentStep)}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          {canSupersede && (
-            <button
-              onClick={onSupersede}
-              className="text-xs px-3 py-1.5 rounded font-semibold"
-              style={{
-                background: 'hsl(var(--portal-status-amber) / 0.15)',
-                color: 'hsl(var(--portal-status-amber))',
-                border: '1px solid hsl(var(--portal-status-amber) / 0.4)',
-              }}
-            >
-              Supersede NCR
-            </button>
-          )}
-          {stepSigned(4) && (
-            <button
-              onClick={() => openPrintView(ncr, 'step4', ncrType)}
-              className="text-xs px-3 py-1.5 rounded font-semibold"
-              style={{
-                background: 'hsl(var(--muted))',
-                color: 'hsl(var(--muted-foreground))',
-                border: '1px solid hsl(var(--border) / 0.3)',
-              }}
-            >
-              Print (Sec 1–4)
-            </button>
-          )}
-          {ncr.ncrStatus === 'CLOSED' && (
-            <button
-              onClick={() => openPrintView(ncr, 'step6', ncrType)}
-              className="text-xs px-3 py-1.5 rounded font-semibold"
-              style={{
-                background: 'hsl(var(--success) / 0.15)',
-                color: 'hsl(var(--success))',
-                border: '1px solid hsl(var(--success) / 0.4)',
-              }}
-            >
-              Print Full NCR
-            </button>
-          )}
-        </div>
+            Supersede NCR
+          </button>
+        )}
+        {stepSigned(4) && (
+          <button
+            onClick={() => openPrintView(ncr, 'step4', ncrType)}
+            className="text-xs px-3 py-1.5 rounded font-semibold"
+            style={{
+              background: 'hsl(var(--muted))',
+              color: 'hsl(var(--muted-foreground))',
+              border: '1px solid hsl(var(--border) / 0.3)',
+            }}
+          >
+            Print (Sec 1–4)
+          </button>
+        )}
+        {ncr.ncrStatus === 'CLOSED' && (
+          <button
+            onClick={() => openPrintView(ncr, 'step6', ncrType)}
+            className="text-xs px-3 py-1.5 rounded font-semibold"
+            style={{
+              background: 'hsl(var(--success) / 0.15)',
+              color: 'hsl(var(--success))',
+              border: '1px solid hsl(var(--success) / 0.4)',
+            }}
+          >
+            Print Full NCR
+          </button>
+        )}
       </div>
 
       {supersessionBanner}
