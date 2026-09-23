@@ -102,7 +102,7 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
         </button>
         <a
           href="/"
-          className="text-xs px-3 py-1 rounded"
+          className="text-sm px-3 py-1 rounded"
           style={{
             color: 'hsl(var(--muted-foreground))',
             border: '1px solid hsl(var(--border) / 0.3)'
