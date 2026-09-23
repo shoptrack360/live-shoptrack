@@ -38,8 +38,8 @@ const STEP_ROLE_GATES: Record<number, string[]> = {
 
 const STEP_LABELS: Record<number, string> = {
   1: 'Condition Report',
-  2: 'NC Description',
-  3: 'Disposition & Root Cause',
+  2: 'ME Investigation & Root Cause',
+  3: 'Disposition',
   4: 'Corrective Action',
   5: 'Tech Sign-Off',
   6: 'QA Sign-Off',
@@ -479,30 +479,17 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
         <SignButton step={1} />
       </Section>
 
-      {/* ── STEP 2 ── */}
+      {/* ── STEP 2 — ME Investigation & Root Cause ── */}
       <Section step={2}>
-        <FieldRow label="Detailed NC Description">
+        <FieldRow label="ME Investigation / Detailed Description">
           {stepSigned(2) ? <ReadonlyField value={ncr.ncDetailedDesc} /> : (
             <textarea value={d('ncDetailedDesc')} onChange={e => setD('ncDetailedDesc', e.target.value)} disabled={!canSign(2)} style={textareaStyle(!canSign(2))} />
           )}
         </FieldRow>
-        <SignButton step={2} />
-      </Section>
-
-      {/* ── STEP 3 ── */}
-      <Section step={3}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <FieldRow label="Disposition">
-            {stepSigned(3) ? <ReadonlyField value={ncr.disposition} /> : (
-              <select value={d('disposition')} onChange={e => setD('disposition', e.target.value)} disabled={!canSign(3)} style={selectStyle(!canSign(3))}>
-                <option value="">— Select —</option>
-                {DISPOSITIONS.map(v => <option key={v} value={v}>{v}</option>)}
-              </select>
-            )}
-          </FieldRow>
+        <div className="mt-3">
           <FieldRow label="Root Cause Category">
-            {stepSigned(3) ? <ReadonlyField value={ncr.rootCauseCategory} /> : (
-              <select value={d('rootCauseCategory')} onChange={e => setD('rootCauseCategory', e.target.value)} disabled={!canSign(3)} style={selectStyle(!canSign(3))}>
+            {stepSigned(2) ? <ReadonlyField value={ncr.rootCauseCategory} /> : (
+              <select value={d('rootCauseCategory')} onChange={e => setD('rootCauseCategory', e.target.value)} disabled={!canSign(2)} style={selectStyle(!canSign(2))}>
                 <option value="">— Select —</option>
                 {ROOT_CAUSE_CATEGORIES.map(v => <option key={v} value={v}>{v}</option>)}
               </select>
@@ -510,16 +497,29 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
           </FieldRow>
         </div>
         <div className="mt-3">
-          <FieldRow label="Disposition Notes">
-            {stepSigned(3) ? <ReadonlyField value={ncr.dispositionNotes} /> : (
-              <textarea value={d('dispositionNotes')} onChange={e => setD('dispositionNotes', e.target.value)} disabled={!canSign(3)} style={textareaStyle(!canSign(3))} />
+          <FieldRow label="Root Cause Description">
+            {stepSigned(2) ? <ReadonlyField value={ncr.rootCauseDescription} /> : (
+              <textarea value={d('rootCauseDescription')} onChange={e => setD('rootCauseDescription', e.target.value)} disabled={!canSign(2)} style={textareaStyle(!canSign(2))} />
             )}
           </FieldRow>
         </div>
+        <SignButton step={2} />
+      </Section>
+
+      {/* ── STEP 3 — Disposition ── */}
+      <Section step={3}>
+        <FieldRow label="Disposition">
+          {stepSigned(3) ? <ReadonlyField value={ncr.disposition} /> : (
+            <select value={d('disposition')} onChange={e => setD('disposition', e.target.value)} disabled={!canSign(3)} style={selectStyle(!canSign(3))}>
+              <option value="">— Select —</option>
+              {DISPOSITIONS.map(v => <option key={v} value={v}>{v}</option>)}
+            </select>
+          )}
+        </FieldRow>
         <div className="mt-3">
-          <FieldRow label="Root Cause Description">
-            {stepSigned(3) ? <ReadonlyField value={ncr.rootCauseDescription} /> : (
-              <textarea value={d('rootCauseDescription')} onChange={e => setD('rootCauseDescription', e.target.value)} disabled={!canSign(3)} style={textareaStyle(!canSign(3))} />
+          <FieldRow label="Disposition Notes">
+            {stepSigned(3) ? <ReadonlyField value={ncr.dispositionNotes} /> : (
+              <textarea value={d('dispositionNotes')} onChange={e => setD('dispositionNotes', e.target.value)} disabled={!canSign(3)} style={textareaStyle(!canSign(3))} />
             )}
           </FieldRow>
         </div>

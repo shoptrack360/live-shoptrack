@@ -61,18 +61,17 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
 
       {/* Right: back + user info + lock */}
       <div className="flex items-center gap-2 flex-wrap">
-        {activeNcrNumber && (
-          <button
-            onClick={onBack}
-            className="text-xs px-3 py-1 rounded"
-            style={{
-              color: 'hsl(var(--muted-foreground))',
-              border: '1px solid hsl(var(--border) / 0.3)',
-            }}
-          >
-            ← Log
-          </button>
-        )}
+        <button
+          onClick={onBack}
+          className="text-xs px-3 py-1 rounded font-semibold"
+          style={{
+            color: activeNcrNumber ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+            border: '1px solid hsl(var(--border) / 0.3)',
+            background: activeNcrNumber ? 'hsl(var(--primary) / 0.08)' : 'transparent',
+          }}
+        >
+          ← NCR Log
+        </button>
         <span
           className="text-xs px-2 py-0.5 rounded"
           style={{
