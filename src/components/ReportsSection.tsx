@@ -1226,31 +1226,60 @@ export default function ReportsSection() {
 
             {/* Go To pill row */}
             <div
-              className="px-4 py-2 border-b flex items-center gap-2 flex-wrap shrink-0"
+              className="px-4 py-2 border-b shrink-0"
               style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}
             >
-              <span className="text-[9px] tracking-[0.25em] uppercase font-mono shrink-0 mr-1" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Go To:</span>
-              {REPORTS.map(({ id, label, Icon }) => {
-                const isActive = activeReport === id;
-                return (
-                  <motion.button
-                    key={id}
-                    type="button"
-                    onClick={() => setActiveReport(id)}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.07em] uppercase whitespace-nowrap"
-                    style={{
-                      background: isActive ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary) / 0.05)',
-                      border: isActive ? '1px solid hsl(var(--primary) / 0.7)' : '1px solid hsl(var(--primary) / 0.2)',
-                      color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.55)',
-                    }}
-                    whileHover={!isActive ? { background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' } : {}}
-                    transition={{ duration: 0.12 }}
+              {([
+                {
+                  group: 'Timesheet',
+                  ids: ['task-timesheet', 'actual-hours'],
+                },
+                {
+                  group: 'QA',
+                  ids: ['qa-task', 'qa-ncr', 'qa-approvals'],
+                },
+                {
+                  group: 'NCR',
+                  ids: ['ncr-log', 'ncr-form'],
+                },
+                {
+                  group: 'Receiving',
+                  ids: ['rec-ncr', 'rec-inspection', 'inventory'],
+                },
+              ] as { group: string; ids: string[] }[]).map(({ group, ids }) => (
+                <div key={group} className="flex items-center gap-2 flex-wrap mb-1.5 last:mb-0">
+                  <span
+                    className="text-[8px] tracking-[0.22em] uppercase font-mono shrink-0 w-16 text-right pr-2"
+                    style={{ color: 'hsl(var(--muted-foreground) / 0.4)', borderRight: '1px solid hsl(var(--primary) / 0.15)' }}
                   >
-                    <Icon size={11} strokeWidth={2} className="shrink-0" />
-                    {label}
-                  </motion.button>
-                );
-              })}
+                    {group}
+                  </span>
+                  {ids.map((id) => {
+                    const def = REPORTS.find((r) => r.id === id);
+                    if (!def) return null;
+                    const { label, Icon } = def;
+                    const isActive = activeReport === id;
+                    return (
+                      <motion.button
+                        key={id}
+                        type="button"
+                        onClick={() => setActiveReport(id)}
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.07em] uppercase whitespace-nowrap"
+                        style={{
+                          background: isActive ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary) / 0.05)',
+                          border: isActive ? '1px solid hsl(var(--primary) / 0.7)' : '1px solid hsl(var(--primary) / 0.2)',
+                          color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.55)',
+                        }}
+                        whileHover={!isActive ? { background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' } : {}}
+                        transition={{ duration: 0.12 }}
+                      >
+                        <Icon size={11} strokeWidth={2} className="shrink-0" />
+                        {label}
+                      </motion.button>
+                    );
+                  })}
+                </div>
+              ))}
             </div>
 
             {/* Data panel header */}
