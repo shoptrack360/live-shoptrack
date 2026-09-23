@@ -5,6 +5,7 @@ import {
   boolean,
   timestamp,
   decimal,
+  text,
 } from 'drizzle-orm/mysql-core';
 
 // ── Task Timesheets ────────────────────────────────────────────────────────────
@@ -183,6 +184,116 @@ export const planningHistory = mysqlTable('planning_history', {
   newValue:    varchar('new_value', { length: 255 }),
   changedBy:   varchar('changed_by', { length: 64 }),              // planner username
   changedAt:   timestamp('changed_at').defaultNow(),
+});
+
+// ── NCR Workflow (new — shop NCRs) ────────────────────────────────────────────
+// NCR # | Aircraft S/N | Task # | WO # | Initiated By | NC Type | Severity
+// | Disposition | Root Cause | Corrective Action | Step | Status
+// | Supersedes | Superseded By | Created At
+// Steps: 1=Condition Report, 2=NC Description, 3=Disposition+RootCause,
+//        4=CorrectiveAction, 5=TechSignOff, 6=QASignOff
+// Status colours: red(step1 open) amber(steps2-4) blue(step4 signed) green(step6 signed)
+export const ncrWorkflow = mysqlTable('ncr_workflow', {
+  id:                   int('id').primaryKey().autoincrement(),
+  ncrNumber:            varchar('ncr_number', { length: 32 }).notNull().unique(),   // NCR-0001 …
+  // Step 1 — Condition Report (Inspector)
+  aircraftSN:           varchar('aircraft_sn', { length: 64 }).notNull(),
+  taskNumber:           varchar('task_number', { length: 64 }).notNull(),
+  workOrder:            varchar('work_order', { length: 64 }),
+  ncDescription:        text('nc_description'),
+  ncType:               varchar('nc_type', { length: 64 }),
+  severity:             varchar('severity', { length: 32 }),
+  step1SignedBy:        varchar('step1_signed_by', { length: 128 }),
+  step1SignedAt:        timestamp('step1_signed_at'),
+  // Step 2 — NC Description (Manufacturing Engineer)
+  ncDetailedDesc:       text('nc_detailed_desc'),
+  step2SignedBy:        varchar('step2_signed_by', { length: 128 }),
+  step2SignedAt:        timestamp('step2_signed_at'),
+  // Step 3 — Disposition + Root Cause (MRB Engineer)
+  disposition:          varchar('disposition', { length: 64 }),
+  dispositionNotes:     text('disposition_notes'),
+  rootCauseCategory:    varchar('root_cause_category', { length: 64 }),
+  rootCauseDescription: text('root_cause_description'),
+  step3SignedBy:        varchar('step3_signed_by', { length: 128 }),
+  step3SignedAt:        timestamp('step3_signed_at'),
+  // Step 4 — Corrective Action (Manufacturing Engineer)
+  correctiveAction:     text('corrective_action'),
+  responsibleParty:     varchar('responsible_party', { length: 128 }),
+  dueDate:              varchar('due_date', { length: 16 }),
+  step4SignedBy:        varchar('step4_signed_by', { length: 128 }),
+  step4SignedAt:        timestamp('step4_signed_at'),
+  // Step 5 — Tech Sign-Off
+  techStamp:            varchar('tech_stamp', { length: 64 }),
+  step5SignedBy:        varchar('step5_signed_by', { length: 128 }),
+  step5SignedAt:        timestamp('step5_signed_at'),
+  // Step 6 — QA Sign-Off
+  qaApprovalStamp:      varchar('qa_approval_stamp', { length: 64 }),
+  step6SignedBy:        varchar('step6_signed_by', { length: 128 }),
+  step6SignedAt:        timestamp('step6_signed_at'),
+  // Workflow state
+  currentStep:          int('current_step').notNull().default(1),
+  ncrStatus:            varchar('ncr_status', { length: 32 }).notNull().default('OPEN'),
+  // Supersession
+  supersedes:           varchar('supersedes', { length: 32 }),      // NCR-XXXX this one replaces
+  supersededBy:         varchar('superseded_by', { length: 32 }),   // NCR-XXXX that replaced this one
+  initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
+  createdAt:            timestamp('created_at').defaultNow(),
+});
+
+// ── Rec NCR Forms (new — receiving NCRs) ──────────────────────────────────────
+// RNCR # | PO # | Kit # | Part # | Part Description | Lot # | Serial # | Quantity
+// | Initiated By | NC Type | Severity | Disposition | Root Cause | Corrective Action
+// | Tech/QA Sign-Off | Step | Status | Supersedes | Superseded By | Created At
+export const recNcrForms = mysqlTable('rec_ncr_forms', {
+  id:                   int('id').primaryKey().autoincrement(),
+  recNcrNumber:         varchar('rec_ncr_number', { length: 32 }).notNull().unique(), // RNCR-0001 …
+  // Header
+  poNumber:             varchar('po_number', { length: 64 }).notNull(),
+  kitNumber:            varchar('kit_number', { length: 64 }).notNull(),
+  partNumber:           varchar('part_number', { length: 64 }).notNull(),
+  partDescription:      varchar('part_description', { length: 255 }),
+  lotNumber:            varchar('lot_number', { length: 64 }),
+  serialNumber:         varchar('serial_number', { length: 64 }),
+  quantity:             int('quantity').notNull().default(1),
+  initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
+  ncType:               varchar('nc_type', { length: 64 }),
+  severity:             varchar('severity', { length: 32 }),
+  // Step 1 — Condition Report
+  ncDescription:        text('nc_description'),
+  step1SignedBy:        varchar('step1_signed_by', { length: 128 }),
+  step1SignedAt:        timestamp('step1_signed_at'),
+  // Step 2 — NC Description
+  ncDetailedDesc:       text('nc_detailed_desc'),
+  step2SignedBy:        varchar('step2_signed_by', { length: 128 }),
+  step2SignedAt:        timestamp('step2_signed_at'),
+  // Step 3 — Disposition + Root Cause
+  disposition:          varchar('disposition', { length: 64 }),
+  dispositionNotes:     text('disposition_notes'),
+  rootCauseCategory:    varchar('root_cause_category', { length: 64 }),
+  rootCauseDescription: text('root_cause_description'),
+  step3SignedBy:        varchar('step3_signed_by', { length: 128 }),
+  step3SignedAt:        timestamp('step3_signed_at'),
+  // Step 4 — Corrective Action
+  correctiveAction:     text('corrective_action'),
+  responsibleParty:     varchar('responsible_party', { length: 128 }),
+  dueDate:              varchar('due_date', { length: 16 }),
+  step4SignedBy:        varchar('step4_signed_by', { length: 128 }),
+  step4SignedAt:        timestamp('step4_signed_at'),
+  // Step 5 — Tech Sign-Off
+  techStamp:            varchar('tech_stamp', { length: 64 }),
+  step5SignedBy:        varchar('step5_signed_by', { length: 128 }),
+  step5SignedAt:        timestamp('step5_signed_at'),
+  // Step 6 — QA Sign-Off
+  qaApprovalStamp:      varchar('qa_approval_stamp', { length: 64 }),
+  step6SignedBy:        varchar('step6_signed_by', { length: 128 }),
+  step6SignedAt:        timestamp('step6_signed_at'),
+  // Workflow state
+  currentStep:          int('current_step').notNull().default(1),
+  ncrStatus:            varchar('ncr_status', { length: 32 }).notNull().default('OPEN'),
+  // Supersession
+  supersedes:           varchar('supersedes', { length: 32 }),
+  supersededBy:         varchar('superseded_by', { length: 32 }),
+  createdAt:            timestamp('created_at').defaultNow(),
 });
 
 // ── NCR Forms ─────────────────────────────────────────────────────────────────
