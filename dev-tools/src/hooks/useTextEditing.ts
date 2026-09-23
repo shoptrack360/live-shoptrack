@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { isOriginAllowed } from "../utils/postMessage";
-import { type BusTextUpdatePayload, send, TextEditErrorCode } from "../utils/eventBus";
+import { type BusTextUpdatePayload, send, TextEditErrorCode, trackEventBus } from "../utils/eventBus";
 import { t } from "../utils/translations";
 import { trackInlineEdit } from "../utils/inline-edit-tracking";
 import {
@@ -49,6 +49,25 @@ import {
 } from "../utils/text-editing-helpers";
 
 const DELEGATED_REVERT_TIMEOUT_MS = 120_000;
+const STALL_WINDOW_MS = 2000;
+const RECOVERY_WATCH_MS = 2000;
+
+// doReveal()'s indicator/overlay writes land on document.body; excluded so a save whose edited element's parent IS document.body doesn't mistake them for HMR.
+const SELF_INFLICTED_UI_SELECTOR = "#edit-mode-save-indicator, [data-airo-overlay]";
+
+function isOwnUiMutation(record: MutationRecord): boolean {
+  if (record.type !== "childList") return false;
+  const nodes: Node[] = [...Array.from(record.addedNodes), ...Array.from(record.removedNodes)];
+  return nodes.length > 0 && nodes.every(
+    (node: Node): boolean => node instanceof Element && node.matches(SELF_INFLICTED_UI_SELECTOR),
+  );
+}
+
+// Narrows a subtree-level mutation to ones that actually touch `element`, not a sibling.
+function mutationTouchesElement(record: MutationRecord, element: HTMLElement): boolean {
+  if (record.target === element || element.contains(record.target)) return true;
+  return record.type === "childList" && Array.from(record.removedNodes).includes(element);
+}
 
 export interface PendingConform extends ConformTarget {
   selector: string;
@@ -124,6 +143,13 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
   const pendingSaveRef = useRef<PendingSave | null>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const conformWaitCancelRef = useRef<(() => void) | null>(null);
+  const currentSaveTokenRef = useRef<string>("");
+  const earlyMutationRef = useRef<{ commitId: string; at: number } | null>(null);
+  const earlyObserverCancelRef = useRef<(() => void) | null>(null);
+  // Suppresses content-HMR telemetry once unmounted; timers/observers still run untouched.
+  const isMountedRef = useRef(true);
+  // The still-pending save's own reveal/finish pair, so unmount can reveal and tear it down immediately.
+  const activeWatchRef = useRef<{ doReveal: () => void; finish: () => void } | null>(null);
 
   // Lexical overlay management
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
@@ -175,9 +201,25 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
   const beginSave = useCallback(
     (element: HTMLElement, originalText: string, commitId: string) => {
+      currentSaveTokenRef.current = commitId;
+      earlyMutationRef.current = null;
       pendingSaveRef.current = { element, originalText, commitId };
       updateState({ saveStatus: "saving" });
       showIndicator(element, "saving");
+
+      earlyObserverCancelRef.current?.();
+      const earlyTarget: HTMLElement = element.parentElement ?? element;
+      const earlyObserver = new MutationObserver((mutations: MutationRecord[]) => {
+        const isRelevant: boolean = mutations.some(
+          (record: MutationRecord): boolean => !isOwnUiMutation(record) && mutationTouchesElement(record, element),
+        );
+        if (!isRelevant) return;
+        earlyMutationRef.current = { commitId, at: Date.now() };
+        earlyObserver.disconnect();
+      });
+      earlyObserver.observe(earlyTarget, { childList: true, characterData: true, subtree: true });
+      earlyObserverCancelRef.current = (): void => earlyObserver.disconnect();
+
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = setTimeout(() => {
         if (pendingSaveRef.current) {
@@ -394,6 +436,9 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       const selector = generateSelector(parent);
       const preciseSelector = generatePreciseSelector(parent);
 
+      // Must run before beginSave arms the pre-ack observer, or this teardown gets misread as HMR landing.
+      unwrapOrReveal(segment);
+
       // This path always goes to TEXT_UPDATED, but a commitId is still minted
       // so pendingSaveRef is never left without one (see shouldIgnoreContentAck).
       beginSave(parent, parentOriginalText, generateUniqueId());
@@ -409,8 +454,6 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
           devContext,
         },
       });
-
-      unwrapOrReveal(segment);
 
       cleanupOverlay();
       const overlay = createFixedOverlay(parent);
@@ -708,23 +751,107 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         // the stale React DOM shows old content briefly (burn-in effect).
         const el = pending.element;
         const indicator = event.data.formattingDropped ? "error" : "success";
+        const eventType: "TEXT_EDIT_SUCCEEDED" | "CONTENT_EDIT_SUCCEEDED" = event.data.type;
+        const myCommitId: string = pending.commitId;
+        const isCurrentSave = (): boolean => currentSaveTokenRef.current === myCommitId;
 
         const reveal = overlayRef.current
           ? () => cleanupOverlay(el)
           : () => { el.style.visibility = ""; };
 
-        const observeTarget = el.parentElement || el;
-        let settled = false;
-        const settle = () => {
-          if (settled) return;
-          settled = true;
-          observer.disconnect();
+        let revealed: boolean = false;
+        const doReveal = (): void => {
+          if (revealed) return;
+          revealed = true;
           reveal();
           showIndicator(el, indicator);
         };
-        const observer = new MutationObserver(settle);
-        observer.observe(observeTarget, { childList: true, characterData: true, subtree: true });
-        setTimeout(settle, 2000);
+
+        earlyObserverCancelRef.current?.();
+        earlyObserverCancelRef.current = null;
+
+        const earlyMutation: { commitId: string; at: number } | null = earlyMutationRef.current;
+        if (earlyMutation && earlyMutation.commitId === myCommitId) {
+          earlyMutationRef.current = null;
+          doReveal();
+        } else {
+          const observeTarget = el.parentElement || el;
+
+          // A mutation observed after the stall was logged means HMR landed late, not never.
+          let stalledLogged: boolean = false;
+          let stalledAt: number = 0;
+          let finished: boolean = false;
+          let stallTimeoutId: ReturnType<typeof setTimeout> | null = null;
+          let recoveryTimeoutId: ReturnType<typeof setTimeout> | null = null;
+          const finish = (): void => {
+            if (finished) return;
+            finished = true;
+            observer.disconnect();
+            if (stallTimeoutId) {
+              clearTimeout(stallTimeoutId);
+              stallTimeoutId = null;
+            }
+            if (recoveryTimeoutId) {
+              clearTimeout(recoveryTimeoutId);
+              recoveryTimeoutId = null;
+            }
+            if (activeWatchRef.current?.finish === finish) activeWatchRef.current = null;
+          };
+
+          const observer = new MutationObserver((mutations: MutationRecord[]) => {
+            doReveal();
+            if (finished) return;
+            const isRelevant: boolean = mutations.some(
+              (record: MutationRecord): boolean => !isOwnUiMutation(record) && mutationTouchesElement(record, el),
+            );
+            if (!isRelevant) return; // self-inflicted or unrelated to `el` — keep watching
+            finish();
+            if (!stalledLogged) return; // resolved before ever stalling — nothing to report
+            if (!isMountedRef.current || !isCurrentSave()) return;
+            try {
+              trackEventBus.impression("devtools.content_hmr.recovered", {
+                contentKey: resolveContentKey(el)?.key ?? "",
+                eventType,
+                delayMs: Date.now() - stalledAt,
+              });
+            } catch (err) {
+              console.warn("[dev-tools] content-hmr-recovered tracking failed", err);
+            }
+          });
+          observer.observe(observeTarget, { childList: true, characterData: true, subtree: true });
+          activeWatchRef.current = { doReveal, finish };
+
+          stallTimeoutId = setTimeout(() => {
+            stallTimeoutId = null;
+            if (finished) return;
+            doReveal();
+            stalledLogged = true;
+            stalledAt = Date.now();
+            if (isMountedRef.current && isCurrentSave()) {
+              try {
+                trackEventBus.impression("devtools.content_hmr.stall", {
+                  contentKey: resolveContentKey(el)?.key ?? "",
+                  eventType,
+                });
+              } catch (err) {
+                console.warn("[dev-tools] content-hmr-stall tracking failed", err);
+              }
+            }
+            recoveryTimeoutId = setTimeout(() => {
+              if (finished) return;
+              finish();
+              if (!isMountedRef.current || !isCurrentSave()) return;
+              try {
+                trackEventBus.impression("devtools.content_hmr.never_recovered", {
+                  contentKey: resolveContentKey(el)?.key ?? "",
+                  eventType,
+                });
+              } catch (err) {
+                console.warn("[dev-tools] content-hmr-never-recovered tracking failed", err);
+              }
+            }, RECOVERY_WATCH_MS);
+          }, STALL_WINDOW_MS);
+        }
         updateState({ saveStatus: "saved" });
         pendingSaveRef.current = null;
         setTimeout(() => {
@@ -795,12 +922,21 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
   // ── Cleanup on unmount ──
 
   useEffect(() => {
+    isMountedRef.current = true;
     return () => {
+      isMountedRef.current = false;
       conformWaitCancelRef.current?.();
       conformWaitCancelRef.current = null;
       cleanupEditor();
       cleanupOverlay();
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
+      earlyObserverCancelRef.current?.();
+      earlyObserverCancelRef.current = null;
+      const activeWatch: { doReveal: () => void; finish: () => void } | null = activeWatchRef.current;
+      if (activeWatch) {
+        activeWatch.doReveal();
+        activeWatch.finish();
+      }
     };
   }, [cleanupEditor, cleanupOverlay]);
 

@@ -2,7 +2,8 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { renderHook, act, cleanup } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
+import { renderEditingWith, clickOn, editAndBlur, dispatchAck } from "./textEditingTestHarness";
 
 // ── Mocks (must be declared before importing the hook) ──
 
@@ -62,55 +63,8 @@ vi.mock("../../utils/crypto-utils", () => ({
 
 import { useTextEditing } from "../useTextEditing";
 
-type TextEditingResult = ReturnType<typeof useTextEditing>;
-
-function renderEditing(): {
-  handler: (e: MouseEvent) => void;
-  result: { current: TextEditingResult };
-} {
-  const capturedHandlers: Array<(e: MouseEvent) => void> = [];
-  const origAdd = document.addEventListener.bind(document);
-  const addSpy = vi.spyOn(document, "addEventListener").mockImplementation(
-    (type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void => {
-      if (type === "click") capturedHandlers.push(listener as (e: MouseEvent) => void);
-      origAdd(type, listener, options);
-    },
-  );
-  const { result } = renderHook(() => useTextEditing(true, true));
-  addSpy.mockRestore();
-  expect(capturedHandlers.length).toBeGreaterThan(0);
-  return { handler: capturedHandlers[capturedHandlers.length - 1], result };
-}
-
-function clickOn(handler: (e: MouseEvent) => void, target: HTMLElement): void {
-  act(() => {
-    handler({
-      isTrusted: true,
-      target,
-      clientX: 5,
-      clientY: 5,
-      preventDefault: vi.fn(),
-      stopPropagation: vi.fn(),
-    } as unknown as MouseEvent);
-  });
-}
-
-function editAndBlur(element: HTMLElement, newText: string): void {
-  act(() => {
-    element.textContent = newText;
-    element.dispatchEvent(new FocusEvent("blur"));
-  });
-}
-
-function dispatchAck(type: string, commitId: string): void {
-  act(() => {
-    window.dispatchEvent(
-      new MessageEvent("message", {
-        data: { type, commitId },
-        origin: window.location.origin,
-      }),
-    );
-  });
+function renderEditing(): ReturnType<typeof renderEditingWith<ReturnType<typeof useTextEditing>>> {
+  return renderEditingWith(() => useTextEditing(true, true));
 }
 
 beforeEach(() => {
