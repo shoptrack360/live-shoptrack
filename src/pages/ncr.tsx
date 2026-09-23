@@ -149,31 +149,44 @@ export default function NcrPage() {
           onBack={backToLog}
         />
 
-        {/* Type tabs */}
+        {/* Type tabs + portal return */}
         <div
-          className="flex items-center gap-0 px-4 pt-3"
+          className="flex items-center justify-between gap-0 px-4 pt-3"
           style={{ borderBottom: '1px solid hsl(var(--border) / 0.2)' }}
         >
-          {(['shop', 'rec'] as NcrType[]).map(t => (
-            <button
-              key={t}
-              onClick={() => {
-                if (t !== ncrType) {
-                  setNcrType(t);
-                  setView('log');
-                  setActiveNcr(null);
-                }
-              }}
-              className="px-5 py-2 text-sm font-semibold transition-colors"
-              style={{
-                borderBottom: ncrType === t ? '2px solid hsl(var(--primary))' : '2px solid transparent',
-                color: ncrType === t ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-                background: 'transparent',
-              }}
-            >
-              {t === 'shop' ? ncrContent.tabShop : ncrContent.tabRec}
-            </button>
-          ))}
+          <div className="flex items-center gap-0">
+            {(['shop', 'rec'] as NcrType[]).map(t => (
+              <button
+                key={t}
+                onClick={() => {
+                  if (t !== ncrType) {
+                    setNcrType(t);
+                    setView('log');
+                    setActiveNcr(null);
+                  }
+                }}
+                className="px-5 py-2 text-sm font-semibold transition-colors"
+                style={{
+                  borderBottom: ncrType === t ? '2px solid hsl(var(--primary))' : '2px solid transparent',
+                  color: ncrType === t ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                  background: 'transparent',
+                }}
+              >
+                {t === 'shop' ? ncrContent.tabShop : ncrContent.tabRec}
+              </button>
+            ))}
+          </div>
+          <a
+            href="/"
+            className="text-xs px-3 py-1 mb-1 rounded font-semibold flex items-center gap-1"
+            style={{
+              color: 'hsl(var(--primary))',
+              border: '1px solid hsl(var(--primary) / 0.4)',
+              background: 'hsl(var(--primary) / 0.07)',
+            }}
+          >
+            ← Back to Portal
+          </a>
         </div>
 
         {/* Content area */}
