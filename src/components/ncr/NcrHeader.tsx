@@ -17,7 +17,7 @@ const ROLE_LABELS: Record<string, string> = {
   manufacturing_engineer: 'Mfg Engineer',
   mrb_engineer: 'MRB Engineer',
   qa: 'QA',
-  admin: 'Admin',
+  admin: 'Admin'
 };
 
 export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, onBack }: Props) {
@@ -27,36 +27,36 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
       style={{
         background: 'hsl(var(--card))',
         borderBottom: '1px solid hsl(var(--border) / 0.3)',
-        minHeight: '48px',
-      }}
-    >
+        minHeight: '48px'
+      }}>
+      
       {/* Left: logo + module label */}
       <div className="flex items-center gap-3">
         <img
           src="/airo-assets/images/logo/horizontal"
           alt="Live-ShopTrack"
-          className="h-7 w-auto object-contain"
-        />
+          className="h-7 w-auto object-contain" />
+        
         <span
           className="text-xs font-semibold tracking-wide hidden sm:block"
-          style={{ color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-heading)' }}
-        >
+          style={{ color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-heading)' }}>
+          
           NCR Module
         </span>
-        {activeNcrNumber && (
-          <>
+        {activeNcrNumber &&
+        <>
             <span style={{ color: 'hsl(var(--border) / 0.5)' }}>|</span>
             <span
-              className="text-sm font-bold"
-              style={{
-                color: ncrType === 'rec' ? 'hsl(var(--secondary))' : 'hsl(var(--primary))',
-                fontFamily: 'var(--font-heading)',
-              }}
-            >
+            className="text-sm font-bold"
+            style={{
+              color: ncrType === 'rec' ? 'hsl(var(--secondary))' : 'hsl(var(--primary))',
+              fontFamily: 'var(--font-heading)'
+            }}>
+            
               {activeNcrNumber}
             </span>
           </>
-        )}
+        }
       </div>
 
       {/* Right: back + user info + lock */}
@@ -67,37 +67,37 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
           style={{
             color: activeNcrNumber ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
             border: '1px solid hsl(var(--border) / 0.3)',
-            background: activeNcrNumber ? 'hsl(var(--primary) / 0.08)' : 'transparent',
-          }}
-        >
+            background: activeNcrNumber ? 'hsl(var(--primary) / 0.08)' : 'transparent'
+          }}>
+          
           ← NCR Log
         </button>
         <span
           className="text-xs px-2 py-0.5 rounded"
           style={{
             background: 'hsl(var(--muted))',
-            color: 'hsl(var(--muted-foreground))',
-          }}
-        >
+            color: 'hsl(var(--muted-foreground))'
+          }}>
+          
           {ROLE_LABELS[session.role] ?? session.role}
         </span>
         <span className="text-xs font-medium" style={{ color: 'hsl(var(--foreground))' }}>
           {session.username}
         </span>
-        {session.stampNumber && (
-          <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        {session.stampNumber &&
+        <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
             #{session.stampNumber}
           </span>
-        )}
+        }
         <button
           onClick={onLock}
           className="text-xs px-3 py-1 rounded font-semibold"
           style={{
             background: 'hsl(var(--destructive) / 0.15)',
             color: 'hsl(var(--destructive))',
-            border: '1px solid hsl(var(--destructive) / 0.3)',
-          }}
-        >
+            border: '1px solid hsl(var(--destructive) / 0.3)'
+          }}>
+          
           Lock Session
         </button>
         <a
@@ -105,12 +105,12 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
           className="text-xs px-3 py-1 rounded"
           style={{
             color: 'hsl(var(--muted-foreground))',
-            border: '1px solid hsl(var(--border) / 0.3)',
-          }}
-        >
-          Portal
+            border: '1px solid hsl(var(--border) / 0.3)'
+          }}>Back to Portal
+
+
         </a>
       </div>
-    </div>
-  );
+    </div>);
+
 }
