@@ -154,23 +154,6 @@ export default function NcrLogin({ onLogin }: Props) {
         </button>
       </form>
 
-      {/* Standalone portal return — clearly separated from the login card */}
-      <div className="mt-4 flex flex-col items-center gap-1">
-        <div className="text-xs mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Not here for NCR?
-        </div>
-        <a
-          href="/"
-          className="text-sm px-5 py-2 rounded-lg font-semibold flex items-center gap-2"
-          style={{
-            background: 'hsl(var(--card))',
-            color: 'hsl(var(--foreground))',
-            border: '1px solid hsl(var(--border) / 0.4)',
-          }}
-        >
-          ← Back to Portal
-        </a>
-      </div>
     </div>
   );
 }
