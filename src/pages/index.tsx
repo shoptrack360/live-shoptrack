@@ -170,13 +170,23 @@ export default function HomePage() {
           }} />
         
 
-        {/* ── Top-left logo (always visible on login screen) ── */}
+        {/* ── Top-left logo box ── */}
         {!authorized && (
-          <div className="absolute top-6 left-6 z-20">
+          <div
+            className="absolute top-5 left-5 z-20 flex items-center gap-3 px-3 py-2 rounded-sm"
+            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
             <img
               src="/airo-assets/images/logo/horizontal"
               alt="Live-ShopTrack"
-              className="block h-auto max-h-10 w-auto max-w-[180px] object-contain" />
+              className="block h-auto max-h-8 w-auto max-w-[140px] object-contain" />
+            <div className="flex flex-col leading-tight">
+              <span className="text-sm font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>
+                ShopTrack-<span style={{ color: 'hsl(var(--primary))' }}>Live</span>
+              </span>
+              <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {home.kicker}
+              </span>
+            </div>
           </div>
         )}
 
@@ -185,281 +195,249 @@ export default function HomePage() {
           /* ── LOGIN VIEW ── */
           <motion.div
             key="login"
-            className="relative z-10 flex flex-col items-center gap-8 w-full px-4"
+            className="relative z-10 flex flex-col items-center w-full px-4"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
 
-              <p
-              className="text-xs tracking-[0.3em] uppercase font-mono mt-8"
-              style={{ color: 'hsl(var(--primary))' }}>
-                {home.kicker}
+            {/* ── Login card ── */}
+            <motion.div
+              className="w-full max-w-md rounded-lg px-10 py-10 flex flex-col gap-6"
+              style={{ background: 'hsl(var(--card))' }}>
+
+              <h1 className="text-xl font-bold text-center" style={{ color: 'hsl(var(--foreground))' }}>
+                Secure Intranet Login
+              </h1>
+              <p className="text-sm text-center -mt-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Authorized personnel only
               </p>
 
-              <motion.div
-              className="relative w-full max-w-sm rounded-sm p-8"
-              style={{
-                background: 'hsl(var(--card))'
-              }}>
-              
-                {/* Visually hidden h1 for SEO */}
-                <h1 className="sr-only">{home.seoTitle}</h1>
-
-                <div className="mb-8">
-                  <div
-                  className="h-px w-full"
-                  style={{ background: 'hsl(var(--primary) / 0.25)' }} />
-                
-                </div>
-
-                <div className="flex flex-col gap-6">
-
-                  {/* ── Tab switcher — QR tab shown on mobile only (phone scans the code) ── */}
-                  <div className="flex rounded-sm overflow-hidden" style={{ border: '1px solid hsl(var(--primary) / 0.3)' }}>
-                    {(['passcode', 'qr'] as const).filter(tab => tab === 'passcode' || isMobile).map((tab) => (
-                      <button
-                        key={tab}
-                        type="button"
-                        onClick={() => { setLoginTab(tab); setAuthError(''); }}
-                        className="flex-1 flex items-center justify-center gap-2 py-2 text-[10px] tracking-[0.2em] uppercase font-mono transition-all duration-150"
-                        style={{
-                          background: loginTab === tab ? 'hsl(var(--primary))' : 'transparent',
-                          color: loginTab === tab ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-                        }}>
-                        {tab === 'passcode' ? <KeyRound size={11} /> : <QrCode size={11} />}
-                        {tab === 'passcode' ? 'Passcode' : 'QR Code'}
-                      </button>
-                    ))}
-                  </div>
-
-                  {/* ── Username field — shared across both tabs ── */}
-                  <div className="flex flex-col gap-2">
-                    <label
-                      htmlFor="username"
-                      className="text-[10px] tracking-[0.25em] uppercase font-mono"
-                      style={{ color: 'hsl(var(--primary))' }}>
-                      Username
-                    </label>
-                    <input
-                      id="username"
-                      type="text"
-                      autoComplete="username"
-                      value={username}
-                      onChange={(e) => { setUsername(e.target.value); }}
-                      onKeyDown={(e) => e.key === 'Enter' && loginTab === 'passcode' && handleAuthorize()}
-                      className="w-full rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
+              {/* ── Tab switcher — QR tab shown on mobile only ── */}
+              {isMobile && (
+                <div className="flex rounded-sm overflow-hidden" style={{ border: '1px solid hsl(var(--primary) / 0.3)' }}>
+                  {(['passcode', 'qr'] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => { setLoginTab(tab); setAuthError(''); }}
+                      className="flex-1 flex items-center justify-center gap-2 py-2 text-[10px] tracking-[0.2em] uppercase font-mono transition-all duration-150"
                       style={{
-                        background: 'hsl(var(--background))',
-                        border: '1px solid hsl(var(--primary) / 0.3)',
-                        color: 'hsl(var(--foreground))'
-                      }}
-                      onFocus={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
-                      onBlur={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)'; e.currentTarget.style.boxShadow = 'none'; }}
-                      placeholder={home.usernamePlaceholder} />
-                  </div>
+                        background: loginTab === tab ? 'hsl(var(--primary))' : 'transparent',
+                        color: loginTab === tab ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                      }}>
+                      {tab === 'passcode' ? <KeyRound size={11} /> : <QrCode size={11} />}
+                      {tab === 'passcode' ? 'Passcode' : 'QR Code'}
+                    </button>
+                  ))}
+                </div>
+              )}
 
-                  <AnimatePresence mode="wait">
-                    {loginTab === 'passcode' ? (
-                      /* ── Passcode tab ── */
-                      <motion.div
-                        key="passcode-tab"
-                        className="flex flex-col gap-6"
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -10 }}
-                        transition={{ duration: 0.18, ease: 'easeOut' as const }}>
+              <AnimatePresence mode="wait">
+                {loginTab === 'passcode' ? (
+                  <motion.div
+                    key="passcode-tab"
+                    className="flex flex-col gap-5"
+                    initial={{ opacity: 0, x: -10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -10 }}
+                    transition={{ duration: 0.18, ease: 'easeOut' as const }}>
 
-                        <div className="flex flex-col gap-2">
-                          <label
-                            htmlFor="passcode"
-                            className="text-[10px] tracking-[0.25em] uppercase font-mono"
-                            style={{ color: 'hsl(var(--primary))' }}>
-                            Passcode
-                          </label>
-                          <input
-                            id="passcode"
-                            type="password"
-                            inputMode="numeric"
-                            autoComplete="current-password"
-                            value={passcode}
-                            onChange={(e) => setPasscode(e.target.value)}
-                            onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
-                            className="w-full rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
-                            style={{
-                              background: 'hsl(var(--background))',
-                              border: '1px solid hsl(var(--primary) / 0.3)',
-                              color: 'hsl(var(--foreground))'
-                            }}
-                            onFocus={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
-                            onBlur={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)'; e.currentTarget.style.boxShadow = 'none'; }}
-                            placeholder={home.passcodePlaceholder} />
-                        </div>
-
-                        <motion.button
-                          type="button"
-                          onClick={handleAuthorize}
-                          className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono transition-all duration-150"
-                          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--portal-btn-text))' }}
-                          whileHover={{ filter: 'brightness(1.15)' }}
-                          whileTap={{ scale: 0.98 }}>
-                          {home.authorizeButton}
-                        </motion.button>
-
-                        {authError && (
-                          <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
-                            ⚠ {authError}
-                          </p>
-                        )}
-
-                        {/* ── Help accordion ── */}
-                        <div className="flex flex-col">
-                          <button
-                            type="button"
-                            onClick={() => setHelpOpen(o => !o)}
-                            className="flex items-center justify-between w-full py-2 px-3 rounded-sm text-[10px] font-mono tracking-[0.15em] uppercase transition-colors duration-150"
-                            style={{
-                              background: helpOpen ? 'hsl(var(--primary) / 0.08)' : 'transparent',
-                              border: '1px solid hsl(var(--primary) / 0.2)',
-                              color: 'hsl(var(--muted-foreground))',
-                            }}>
-                            <span className="flex items-center gap-2">
-                              <QrCode size={11} style={{ color: 'hsl(var(--primary))' }} />
-                              {home.helpTitle}
-                            </span>
-                            <motion.span
-                              animate={{ rotate: helpOpen ? 180 : 0 }}
-                              transition={{ duration: 0.2, ease: 'easeOut' as const }}>
-                              <ChevronDown size={12} />
-                            </motion.span>
-                          </button>
-
-                          <AnimatePresence initial={false}>
-                            {helpOpen && (
-                              <motion.div
-                                key="help-panel"
-                                initial={{ height: 0, opacity: 0 }}
-                                animate={{ height: 'auto', opacity: 1 }}
-                                exit={{ height: 0, opacity: 0 }}
-                                transition={{ duration: 0.22, ease: 'easeOut' as const }}
-                                style={{ overflow: 'hidden' }}>
-                                <div
-                                  className="flex flex-col gap-4 px-3 pt-3 pb-3 mt-1 rounded-sm"
-                                  style={{
-                                    background: 'hsl(var(--background))',
-                                    border: '1px solid hsl(var(--primary) / 0.15)',
-                                  }}>
-
-                                  {/* QR Login section */}
-                                  <div className="flex flex-col gap-1.5">
-                                    <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                                      {home.helpQrLoginTitle}
-                                    </p>
-                                    <ol className="flex flex-col gap-1">
-                                      {home.helpQrLoginSteps.map((step, i) => (
-                                        <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                          <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
-                                          <span>{step.text}</span>
-                                        </li>
-                                      ))}
-                                    </ol>
-                                  </div>
-
-                                  {/* Divider */}
-                                  <div style={{ height: '1px', background: 'hsl(var(--primary) / 0.1)' }} />
-
-                                  {/* QR Clock-In section */}
-                                  <div className="flex flex-col gap-1.5">
-                                    <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                                      {home.helpQrClockTitle}
-                                    </p>
-                                    <ol className="flex flex-col gap-1">
-                                      {home.helpQrClockSteps.map((step, i) => (
-                                        <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                          <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
-                                          <span>{step.text}</span>
-                                        </li>
-                                      ))}
-                                    </ol>
-                                  </div>
-
-                                  {/* Footer note */}
-                                  <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
-                                    {home.helpNote}
-                                  </p>
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
-                        </div>
-                      </motion.div>
-                    ) : (
-                      /* ── QR tab (mobile scanner) ── */
-                      <motion.div
-                        key="qr-tab"
-                        className="flex flex-col items-center gap-5 w-full"
-                        initial={{ opacity: 0, x: 10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 10 }}
-                        transition={{ duration: 0.18, ease: 'easeOut' as const }}>
-
-                        {/* Instruction card */}
-                        <div
-                          className="w-full rounded-sm p-4 flex flex-col gap-2"
+                    {/* Portal ID field */}
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="username" className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Portal ID
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                          <KeyRound size={15} />
+                        </span>
+                        <input
+                          id="username"
+                          type="text"
+                          autoComplete="username"
+                          value={username}
+                          onChange={(e) => { setUsername(e.target.value); }}
+                          onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
+                          className="w-full rounded-md pl-9 pr-3 py-3 text-sm outline-none transition-all duration-150"
                           style={{
                             background: 'hsl(var(--background))',
-                            border: '1px solid hsl(var(--primary) / 0.25)',
-                          }}>
-                          <div className="flex items-center gap-2">
-                            <QrCode size={16} style={{ color: 'hsl(var(--primary))' }} />
-                            <p className="text-[11px] font-mono font-semibold tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
-                              How to use QR login
-                            </p>
-                          </div>
-                          <ol className="flex flex-col gap-1 pl-1">
-                            {[
-                              'Open the portal on a desktop or laptop',
-                              'Go to /qr-generate and enter your username',
-                              'A QR code will appear on screen',
-                              'Point your phone camera at the code to log in',
-                            ].map((step, i) => (
-                              <li key={i} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
-                                {step}
-                              </li>
-                            ))}
-                          </ol>
-                        </div>
+                            border: '1px solid hsl(var(--border))',
+                            color: 'hsl(var(--foreground))'
+                          }}
+                          onFocus={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
+                          onBlur={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--border))'; e.currentTarget.style.boxShadow = 'none'; }}
+                          placeholder={home.usernamePlaceholder} />
+                      </div>
+                    </div>
 
-                        <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-                          Use your phone's native camera app to scan
-                        </p>
-                      </motion.div>
+                    {/* Numerical Passcode field */}
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="passcode" className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Numerical Passcode
+                      </label>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                          <KeyRound size={15} />
+                        </span>
+                        <input
+                          id="passcode"
+                          type="password"
+                          inputMode="numeric"
+                          autoComplete="current-password"
+                          value={passcode}
+                          onChange={(e) => setPasscode(e.target.value)}
+                          onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
+                          className="w-full rounded-md pl-9 pr-3 py-3 text-sm outline-none transition-all duration-150"
+                          style={{
+                            background: 'hsl(var(--background))',
+                            border: '1px solid hsl(var(--border))',
+                            color: 'hsl(var(--foreground))'
+                          }}
+                          onFocus={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
+                          onBlur={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--border))'; e.currentTarget.style.boxShadow = 'none'; }}
+                          placeholder={home.passcodePlaceholder} />
+                      </div>
+                    </div>
+
+                    {/* Authorize button */}
+                    <motion.button
+                      type="button"
+                      onClick={handleAuthorize}
+                      className="w-full py-3 rounded-md text-sm font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-2"
+                      style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+                      whileHover={{ filter: 'brightness(1.12)' }}
+                      whileTap={{ scale: 0.98 }}>
+                      <Zap size={15} />
+                      {home.authorizeButton}
+                    </motion.button>
+
+                    {authError && (
+                      <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
+                        ⚠ {authError}
+                      </p>
                     )}
-                  </AnimatePresence>
 
-                  <div className="flex items-center justify-center gap-2 pt-1">
-                    <span
-                    className="inline-block w-1.5 h-1.5 rounded-full flex-shrink-0"
-                    style={{ background: 'hsl(var(--portal-status-green))' }} />
-                  
-                    <span
-                    className="text-[10px] tracking-[0.2em] uppercase font-mono"
-                    style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    
-                      {home.statusText}
-                    </span>
-                  </div>
-                </div>
-              </motion.div>
+                    {/* ── Help accordion ── */}
+                    <div className="flex flex-col">
+                      <button
+                        type="button"
+                        onClick={() => setHelpOpen(o => !o)}
+                        className="flex items-center justify-between w-full py-2 px-3 rounded-sm text-[10px] font-mono tracking-[0.15em] uppercase transition-colors duration-150"
+                        style={{
+                          background: helpOpen ? 'hsl(var(--primary) / 0.08)' : 'transparent',
+                          border: '1px solid hsl(var(--primary) / 0.2)',
+                          color: 'hsl(var(--muted-foreground))',
+                        }}>
+                        <span className="flex items-center gap-2">
+                          <QrCode size={11} style={{ color: 'hsl(var(--primary))' }} />
+                          {home.helpTitle}
+                        </span>
+                        <motion.span
+                          animate={{ rotate: helpOpen ? 180 : 0 }}
+                          transition={{ duration: 0.2, ease: 'easeOut' as const }}>
+                          <ChevronDown size={12} />
+                        </motion.span>
+                      </button>
 
-              <p
-              className="text-[10px] tracking-[0.15em] uppercase font-mono text-center"
-              style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-              
-                {home.footerNote}
-              </p>
-            </motion.div>) : (
+                      <AnimatePresence initial={false}>
+                        {helpOpen && (
+                          <motion.div
+                            key="help-panel"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.22, ease: 'easeOut' as const }}
+                            style={{ overflow: 'hidden' }}>
+                            <div
+                              className="flex flex-col gap-4 px-3 pt-3 pb-3 mt-1 rounded-sm"
+                              style={{
+                                background: 'hsl(var(--background))',
+                                border: '1px solid hsl(var(--primary) / 0.15)',
+                              }}>
+                              <div className="flex flex-col gap-1.5">
+                                <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                                  {home.helpQrLoginTitle}
+                                </p>
+                                <ol className="flex flex-col gap-1">
+                                  {home.helpQrLoginSteps.map((step, i) => (
+                                    <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                      <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
+                                      <span>{step.text}</span>
+                                    </li>
+                                  ))}
+                                </ol>
+                              </div>
+                              <div style={{ height: '1px', background: 'hsl(var(--primary) / 0.1)' }} />
+                              <div className="flex flex-col gap-1.5">
+                                <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                                  {home.helpQrClockTitle}
+                                </p>
+                                <ol className="flex flex-col gap-1">
+                                  {home.helpQrClockSteps.map((step, i) => (
+                                    <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                      <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
+                                      <span>{step.text}</span>
+                                    </li>
+                                  ))}
+                                </ol>
+                              </div>
+                              <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+                                {home.helpNote}
+                              </p>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </motion.div>
+                ) : (
+                  /* ── QR tab (mobile scanner) ── */
+                  <motion.div
+                    key="qr-tab"
+                    className="flex flex-col items-center gap-5 w-full"
+                    initial={{ opacity: 0, x: 10 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 10 }}
+                    transition={{ duration: 0.18, ease: 'easeOut' as const }}>
+                    <div
+                      className="w-full rounded-sm p-4 flex flex-col gap-2"
+                      style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+                      <div className="flex items-center gap-2">
+                        <QrCode size={16} style={{ color: 'hsl(var(--primary))' }} />
+                        <p className="text-[11px] font-mono font-semibold tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
+                          How to use QR login
+                        </p>
+                      </div>
+                      <ol className="flex flex-col gap-1 pl-1">
+                        {[
+                          'Open the portal on a desktop or laptop',
+                          'Go to /qr-generate and enter your username',
+                          'A QR code will appear on screen',
+                          'Point your phone camera at the code to log in',
+                        ].map((step, i) => (
+                          <li key={i} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
+                            {step}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                    <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                      Use your phone's native camera app to scan
+                    </p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </motion.div>
+
+            {/* Footer security note */}
+            <p
+              className="mt-6 text-[11px] font-mono text-center flex items-center gap-2"
+              style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+              🔒 <span>{home.footerNote}</span>
+            </p>
+          </motion.div>) : (
 
           /* ── WORKSPACE VIEW ── */
           <motion.div

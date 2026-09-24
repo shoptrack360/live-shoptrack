@@ -1360,6 +1360,27 @@
       "storedUploadFilename": "e8miftci25_1790273959182_file_ONr4cQq0uK.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/login-issue-3"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#000000",
+        "#FFFFFF",
+        "#4A90E2",
+        "#2C5AA0"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a secure login page for ShopTrack-Live (MRS Platform) showing a dark theme with white input fields, blue accent button, and portal/passcode authentication UI. User is providing this as a style reference for their Airo site's login page.",
+      "fileName": "screenshot-2026-09-24T23-04-32.jpg",
+      "classifiedAt": 1790291081303,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790291073395_file_WrowwwnU7N.jpg"
     }
   ]
 }
