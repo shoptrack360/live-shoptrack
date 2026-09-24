@@ -238,12 +238,11 @@ export const schemas = {
       "DEPARTMENTS": z.array(z.string())
     }),
     tooling_cert: z.object({
-      "pageTitle": z.string(),
-      "brandLabel": z.string(),
-      "addButtonLabel": z.string(),
-      "lockButtonLabel": z.string(),
-      "trackerModulesLabel": z.string(),
-      "emptyStateMessage": z.string()
+      "STATUS_FILTERS": z.array(z.object({
+        "key": z.string(),
+        "label": z.string(),
+        "id": z.string()
+      }))
     })
   }
 };

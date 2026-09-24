@@ -444,15 +444,6 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
     setView('edit');
   }
 
-  const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
-    { key: 'all',       label: 'All' },
-    { key: 'current',   label: 'Current' },
-    { key: 'due-in-60', label: 'Due in 60' },
-    { key: 'due-soon',  label: 'Due in 30' },
-    { key: 'past-due',  label: 'Past Due' },
-    { key: 'inactive',  label: 'Inactive' },
-  ];
-
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
       <Helmet>
@@ -460,7 +451,6 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
         <meta name="description" content="Tooling certification tracker for Live-ShopTrack. Admin access required." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
-
       {/* Top bar */}
       <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
         <div className="flex items-center gap-3">
@@ -490,10 +480,9 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
           </button>
         </div>
       </div>
-
       {/* KPI strip */}
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-px border-b" style={{ borderColor: 'hsl(var(--primary) / 0.1)', background: 'hsl(var(--primary) / 0.05)' }}>
-        {STATUS_FILTERS.map(({ key, label }) => {
+        {tooling_cert.STATUS_FILTERS.map(({ key, label }) => {
           const count = counts[key as keyof typeof counts];
           const active = filter === key;
           const color = key === 'current'   ? 'hsl(var(--portal-status-green))'
@@ -518,7 +507,6 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
           );
         })}
       </div>
-
       {/* Body */}
       <div className="flex-1 flex flex-col lg:flex-row gap-0 overflow-hidden">
 
