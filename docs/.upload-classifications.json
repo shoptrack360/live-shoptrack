@@ -482,6 +482,22 @@
       "classifiedAt": 1790210036848,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790209967128_file_hDOTAmZIkN.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud documentation or product listing page showing the Datastream API with filter and category options. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-24T00-39-52.jpg",
+      "classifiedAt": 1790210399560,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790210393158_file_ylMqLZbXBq.jpg"
     }
   ]
 }
