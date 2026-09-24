@@ -245,5 +245,61 @@
     },
     "uploadContentHash": "de2a1d31668ddb7ae1a59a6f4616945dce4bdaab7a0c257b0423cf64c289323f",
     "caption": "report shortcuts menu interface"
+  },
+  "debug/gcp-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gcp-1-0dd178e5.jpg",
+    "searchQuery": "new project creation form interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T02:00:49.487Z",
+    "lastUpdated": "2026-09-24T02:00:49.487Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gcp-1-0dd178e5.jpg": "e8miftci25_1790209967128_file_hDOTAmZIkN.jpg"
+    },
+    "uploadContentHash": "0976372b04a9a43a52bf35f4590a85946baca4bb2c686e3b81837cc73c2594a2",
+    "caption": "new project creation form interface"
+  },
+  "debug/gcp-4": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gcp-4-e952760e.jpg",
+    "searchQuery": "bigquery sql editor interface untitled query",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T02:00:56.975Z",
+    "lastUpdated": "2026-09-24T02:00:56.975Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gcp-4-e952760e.jpg": "e8miftci25_1790211756380_file_zW1MRwluzp.jpg"
+    },
+    "uploadContentHash": "eb2dff25e73183a9e326389a2ef565600886d001004aec59e2cd30e03a4da34a",
+    "caption": "bigquery sql editor interface untitled query"
+  },
+  "debug/gcp-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gcp-3-4c1bc93c.jpg",
+    "searchQuery": "bigquery api service details metrics dashboard",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T02:00:57.260Z",
+    "lastUpdated": "2026-09-24T02:00:57.260Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gcp-3-4c1bc93c.jpg": "e8miftci25_1790210644989_file_yeIfIWc8yU.jpg"
+    },
+    "uploadContentHash": "375fb2e408da68cdb7be1be1b10f501995bc57478a9e50c88b665eeae52f48a8",
+    "caption": "bigquery api service details metrics dashboard"
+  },
+  "debug/gcp-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gcp-2-853622d5.jpg",
+    "searchQuery": "google datastream api documentation page",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T02:00:57.566Z",
+    "lastUpdated": "2026-09-24T02:00:57.566Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gcp-2-853622d5.jpg": "e8miftci25_1790210393158_file_ylMqLZbXBq.jpg"
+    },
+    "uploadContentHash": "f4b315c863d91802dd02da16529b2ae01e4b8ab55a816899576be9caa4a74958",
+    "caption": "google datastream api documentation page"
   }
 }
