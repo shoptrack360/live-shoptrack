@@ -192,7 +192,7 @@ export default function HomePage() {
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
 
               <p
-              className="text-xs tracking-[0.3em] uppercase font-mono -mt-4"
+              className="text-xs tracking-[0.3em] uppercase font-mono mt-4"
               style={{ color: 'hsl(var(--primary))' }}>
                 {home.kicker}
               </p>
