@@ -1316,6 +1316,22 @@
       "classifiedAt": 1790272820211,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790272815035_file_VzlftX7Uql.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A configuration or secrets management interface showing environment variables, deployment statuses, and system-managed fields. This appears to be a backend/infrastructure setup screen rather than a website design asset.",
+      "fileName": "screenshot-2026-09-24T18-07-57.jpg",
+      "classifiedAt": 1790273284576,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790273278289_file_E6avg2Rmeh.jpg"
     }
   ]
 }
