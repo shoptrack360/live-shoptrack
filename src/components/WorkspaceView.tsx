@@ -33,15 +33,44 @@ function LiveClock() {
   }, []);
 
   return (
-    <div className="flex flex-col leading-none" style={{ color: 'hsl(var(--muted-foreground))' }}>
-      {/* Date row */}
-      <span className="text-[9px] tracking-[0.22em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
-        {parts.day} · {parts.month} {parts.date} '{parts.year}
-      </span>
-      {/* Time row */}
-      <span className="text-[15px] tracking-[0.12em] font-mono tabular-nums" style={{ color: 'hsl(var(--primary))' }}>
-        {parts.time} <span className="text-[9px] tracking-[0.18em]" style={{ color: 'hsl(var(--muted-foreground))' }}>{parts.ampm}</span>
-      </span>
+    <div className="flex items-center gap-3 leading-none">
+
+      {/* Left: live time */}
+      <div className="flex flex-col gap-0.5">
+        <span
+          className="text-[9px] tracking-[0.22em] uppercase font-mono"
+          style={{ color: 'hsl(var(--muted-foreground) / 0.55)' }}>
+          Local Time
+        </span>
+        <span
+          className="text-[15px] tracking-[0.1em] font-mono tabular-nums"
+          style={{ color: 'hsl(var(--primary))' }}>
+          {parts.time}
+          <span
+            className="text-[9px] tracking-[0.18em] ml-1"
+            style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {parts.ampm}
+          </span>
+        </span>
+      </div>
+
+      {/* Divider */}
+      <div className="self-stretch py-1 w-px" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+
+      {/* Right: calendar date */}
+      <div className="flex flex-col gap-0.5">
+        <span
+          className="text-[9px] tracking-[0.22em] uppercase font-mono"
+          style={{ color: 'hsl(var(--muted-foreground) / 0.55)' }}>
+          {parts.day}
+        </span>
+        <span
+          className="text-[15px] tracking-[0.08em] font-mono tabular-nums"
+          style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {parts.month} {parts.date} <span className="text-[10px]">'{parts.year}</span>
+        </span>
+      </div>
+
     </div>
   );
 }
