@@ -468,12 +468,12 @@ export default function TimesheetPage() {
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="text-[10px] tracking-[0.2em] uppercase font-mono transition-colors duration-150 flex items-center gap-1.5"
-              style={{ color: 'hsl(var(--muted-foreground))' }}
-              onMouseEnter={e => (e.currentTarget.style.color = 'hsl(var(--primary))')}
-              onMouseLeave={e => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
+              style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--muted))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}
             >
-              <span>{timesheet.topbar.backLabel}</span>
+              <span>← {timesheet.topbar.backLabel}</span>
             </button>
             <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
             <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>

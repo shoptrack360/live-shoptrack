@@ -14,11 +14,13 @@ function useReportData<T>(
   deps: unknown[] = []
 ): { data: T | null; loading: boolean } {
   const [data, setData] = useState<T | null>(null);
+  // loading is only true on the very first fetch (no data yet) — never flashes
+  // when switching periods/filters because we keep showing the previous data
   const [loading, setLoading] = useState(false);
   const prevRef = React.useRef<string>('');
+  const hasDataRef = React.useRef(false);
   const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Rebuild the fetch whenever url or deps change
   const urlKey = url ?? '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const doFetch = useCallback(async () => {
@@ -30,6 +32,7 @@ function useReportData<T>(
       const serialized = JSON.stringify(json);
       if (serialized !== prevRef.current) {
         prevRef.current = serialized;
+        hasDataRef.current = true;
         setData(json);
       }
     } catch {
@@ -37,14 +40,14 @@ function useReportData<T>(
     } finally {
       setLoading(false);
     }
-  // deps spread intentionally — callers pass stable primitives
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlKey, ...deps]);
 
   useEffect(() => {
     if (!url) return;
     prevRef.current = '';
-    setLoading(true);
+    // Only show spinner when we have no data at all yet
+    if (!hasDataRef.current) setLoading(true);
     doFetch();
     timerRef.current = setInterval(doFetch, REPORT_POLL_MS);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
@@ -529,7 +532,8 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
   const params = new URLSearchParams({ period });
   const { data: taskData, loading: loadingTask } = useReportData<PivotData>(`/api/timesheet/pivot?${params}`, [period]);
   const { data: woData, loading: loadingWo } = useReportData<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;}}>(`/api/timesheet/pivot-wo?${params}`, [period]);
-  const loading = loadingTask || loadingWo;
+  // Only show spinner when both have no data yet — avoids flash on period switch
+  const loading = (loadingTask && !taskData) || (loadingWo && !woData);
 
   if (loading) return <LoadingRow />;
 

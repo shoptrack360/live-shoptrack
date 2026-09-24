@@ -48,15 +48,21 @@ export default function Header() {
     return () => window.removeEventListener(EVT_SESSION_CHANGE, handler);
   }, []);
 
-  const isHome      = location.pathname === '/';
-  const canSeeAdmin = isLoggedIn && (role === 'admin' || role === 'planner');
+  // Sub-pages manage their own top bar (including ← Portal) — global header only
+  // renders on pages that don't have a built-in top bar.
+  const SELF_MANAGED = ['/', '/timesheet', '/ncr', '/admin', '/planning'];
+  const isSelfManaged = SELF_MANAGED.includes(location.pathname);
 
   function fireGuideToggle() {
     window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE));
   }
 
-  // Home page has its own full workspace header — hide the global nav there
-  if (isHome) return null;
+  // Home page has its own full workspace header — hide the global nav there.
+  // Sub-pages also manage their own top bar chrome.
+  if (isSelfManaged) return null;
+
+  const isHome      = location.pathname === '/';
+  const canSeeAdmin = isLoggedIn && (role === 'admin' || role === 'planner');
 
   return (
     <header
