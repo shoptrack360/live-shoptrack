@@ -7,9 +7,11 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { ncrWorkflow, recNcrForms } from '../../../db/schema.js';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { type, ...fields } = req.body as Record<string, unknown>;
 
     if (type === 'rec') {
@@ -23,10 +25,8 @@ export default async function handler(req: Request, res: Response) {
       }
 
       const [result] = await db.insert(recNcrForms).values({
-        recNcrNumber,
-        poNumber,
-        kitNumber,
-        partNumber,
+        tenantId: tenant.id,
+        recNcrNumber, poNumber, kitNumber, partNumber,
         partDescription: partDescription || null,
         lotNumber: lotNumber || null,
         serialNumber: serialNumber || null,
@@ -53,9 +53,8 @@ export default async function handler(req: Request, res: Response) {
     }
 
     const [result] = await db.insert(ncrWorkflow).values({
-      ncrNumber,
-      aircraftSN,
-      taskNumber,
+      tenantId: tenant.id,
+      ncrNumber, aircraftSN, taskNumber,
       workOrder: workOrder || null,
       ncDescription: ncDescription || null,
       ncType: ncType || null,

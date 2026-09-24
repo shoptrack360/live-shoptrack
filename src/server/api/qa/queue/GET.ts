@@ -7,19 +7,21 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { taskTimesheets, woTracker } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(_req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const tasks = await db
       .select()
       .from(taskTimesheets)
-      .where(and(eq(taskTimesheets.status, 'COMPLETE'), eq(taskTimesheets.qaStatus, 'PENDING_QA')))
+      .where(and(eq(taskTimesheets.tenantId, tenant.id), eq(taskTimesheets.status, 'COMPLETE'), eq(taskTimesheets.qaStatus, 'PENDING_QA')))
       .orderBy(taskTimesheets.dateTimeOut);
 
     const wos = await db
       .select()
       .from(woTracker)
-      .where(and(eq(woTracker.status, 'COMPLETE'), eq(woTracker.qaStatus, 'PENDING_QA')))
+      .where(and(eq(woTracker.tenantId, tenant.id), eq(woTracker.status, 'COMPLETE'), eq(woTracker.qaStatus, 'PENDING_QA')))
       .orderBy(woTracker.dateTimeOut);
 
     const taskItems = tasks.map((r) => ({

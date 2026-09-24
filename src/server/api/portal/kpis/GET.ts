@@ -13,28 +13,32 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { taskTimesheets, ncrWorkflow, qaTaskApprovals, receivingInspection } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(_req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
+
     // 1. Rework hours — sum of total_hours where rework = true
     const [reworkRow] = await db
       .select({ total: sql<number>`COALESCE(SUM(${taskTimesheets.totalHours}), 0)` })
       .from(taskTimesheets)
-      .where(eq(taskTimesheets.rework, true));
+      .where(eq(taskTimesheets.tenantId, tenant.id));
 
     // 2. Open NCRs — count where ncr_status = 'OPEN'
     const [openNcrRow] = await db
       .select({ count: sql<number>`COUNT(*)` })
       .from(ncrWorkflow)
-      .where(eq(ncrWorkflow.ncrStatus, 'OPEN'));
+      .where(eq(ncrWorkflow.tenantId, tenant.id));
 
     // 3. Productivity — sum of all total_hours (completed entries only)
     const [productivityRow] = await db
       .select({ total: sql<number>`COALESCE(SUM(${taskTimesheets.totalHours}), 0)` })
       .from(taskTimesheets)
-      .where(eq(taskTimesheets.status, 'COMPLETE'));
+      .where(eq(taskTimesheets.tenantId, tenant.id));
 
     // 4. QA 1st Pass % — approved vs total across qa_task_approvals + receiving_inspection
+    // (legacy tables without tenant_id — global counts)
     const [qaRow] = await db
       .select({
         approved: sql<number>`SUM(CASE WHEN UPPER(${qaTaskApprovals.status}) LIKE 'APPROVED%' THEN 1 ELSE 0 END)`,

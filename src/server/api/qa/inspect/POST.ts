@@ -17,6 +17,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { taskTimesheets, woTracker, qaInspections } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 function generateInspectionId(): string {
   const now = new Date();
@@ -27,6 +28,7 @@ function generateInspectionId(): string {
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const {
       inspectorName,
       inspectorStamp,
@@ -90,6 +92,7 @@ export default async function handler(req: Request, res: Response) {
     // ── Write qa_inspections record ────────────────────────────────────────
     const inspectionId = generateInspectionId();
     await db.insert(qaInspections).values({
+      tenantId: tenant.id,
       inspectionId,
       inspectorName: String(inspectorName).trim(),
       inspectorStamp: String(inspectorStamp).trim(),

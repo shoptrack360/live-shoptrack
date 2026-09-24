@@ -5,9 +5,11 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { employeeTraining } from '../../../db/schema.js';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const {
       employeeName, badgeNumber, email, trainingType,
       department, taskNumber, courseName, completionDate, expiryDate,
@@ -38,6 +40,7 @@ export default async function handler(req: Request, res: Response) {
     const trainingId = `TRN-${datePart}-${timePart}-${rand}`;
 
     const [row] = await db.insert(employeeTraining).values({
+      tenantId:       tenant.id,
       trainingId,
       employeeName:   employeeName.trim(),
       badgeNumber:    badgeNumber.trim(),

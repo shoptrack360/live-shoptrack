@@ -1,32 +1,26 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { workOrders, aircraft } from '../../../db/schema.js';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 // Steps are fixed per the WO tracker spec
 const STEPS = [
-  'Step 1',
-  'Step 2',
-  'Step 3',
-  'Step 4',
-  'Step 5',
-  'Step 6',
-  'Step 7',
-  'Step 8',
-  'Step 9',
-  'Step 10',
+  'Step 1', 'Step 2', 'Step 3', 'Step 4', 'Step 5',
+  'Step 6', 'Step 7', 'Step 8', 'Step 9', 'Step 10',
 ];
 
 export default async function handler(_req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const [woRows, aircraftRows] = await Promise.all([
       db.select({ orderNumber: workOrders.orderNumber })
         .from(workOrders)
-        .where(eq(workOrders.active, true))
+        .where(and(eq(workOrders.tenantId, tenant.id), eq(workOrders.active, true)))
         .orderBy(asc(workOrders.orderNumber)),
       db.select({ serialNumber: aircraft.serialNumber })
         .from(aircraft)
-        .where(eq(aircraft.active, true))
+        .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, true)))
         .orderBy(asc(aircraft.serialNumber)),
     ]);
 

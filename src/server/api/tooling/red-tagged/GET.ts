@@ -6,7 +6,8 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { toolingCertifications } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 function isExpired(dateStr: string | null): boolean {
   if (!dateStr) return false;
@@ -22,10 +23,11 @@ function isExpired(dateStr: string | null): boolean {
 
 export default async function handler(_req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const rows = await db
       .select()
       .from(toolingCertifications)
-      .where(eq(toolingCertifications.active, true));
+      .where(and(eq(toolingCertifications.tenantId, tenant.id), eq(toolingCertifications.active, true)));
 
     const redTagged = rows.filter(r => isExpired(r.expiryDate));
     res.json(redTagged);

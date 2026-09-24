@@ -28,6 +28,7 @@ function Reticle({ corner }: {corner: 'tl' | 'tr' | 'bl' | 'br';}) {
 
 const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
+const SESSION_TOKEN_KEY = 'lst_portal_token';
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -39,7 +40,8 @@ export default function HomePage() {
   // Restore session from sessionStorage on client mount (safe — no SSR access).
   useEffect(() => {
     const stored = sessionStorage.getItem(SESSION_KEY);
-    if (stored) {
+    const storedToken = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    if (stored && storedToken) {
       setUsername(stored);
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
@@ -103,6 +105,7 @@ export default function HomePage() {
       }
       sessionStorage.setItem(SESSION_KEY, data.username);
       sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
+      if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
     } catch {
@@ -113,6 +116,7 @@ export default function HomePage() {
   function handleLock() {
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_ROLE_KEY);
+    sessionStorage.removeItem(SESSION_TOKEN_KEY);
     setAuthorized(false);
     setUsername('');
     setPasscode('');

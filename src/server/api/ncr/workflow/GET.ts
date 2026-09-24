@@ -7,41 +7,35 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { ncrWorkflow, recNcrForms } from '../../../db/schema.js';
-import { eq, desc, asc } from 'drizzle-orm';
+import { eq, desc, asc, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const type = (req.query.type as string) || 'shop';
     const id = req.query.id ? Number(req.query.id) : null;
 
     if (type === 'rec') {
       if (id) {
-        const rows = await db.select().from(recNcrForms).where(eq(recNcrForms.id, id));
+        const rows = await db.select().from(recNcrForms).where(and(eq(recNcrForms.tenantId, tenant.id), eq(recNcrForms.id, id)));
         if (!rows.length) return res.status(404).json({ error: 'Not found' });
         return res.json(rows[0]);
       }
-      // Newest first, then PO # → Kit # → Part #
-      const rows = await db.select().from(recNcrForms).orderBy(
-        desc(recNcrForms.createdAt),
-        asc(recNcrForms.poNumber),
-        asc(recNcrForms.kitNumber),
-        asc(recNcrForms.partNumber),
-      );
+      const rows = await db.select().from(recNcrForms)
+        .where(eq(recNcrForms.tenantId, tenant.id))
+        .orderBy(desc(recNcrForms.createdAt), asc(recNcrForms.poNumber), asc(recNcrForms.kitNumber), asc(recNcrForms.partNumber));
       return res.json(rows);
     }
 
     if (id) {
-      const rows = await db.select().from(ncrWorkflow).where(eq(ncrWorkflow.id, id));
+      const rows = await db.select().from(ncrWorkflow).where(and(eq(ncrWorkflow.tenantId, tenant.id), eq(ncrWorkflow.id, id)));
       if (!rows.length) return res.status(404).json({ error: 'Not found' });
       return res.json(rows[0]);
     }
-    // Newest first, then Aircraft S/N → Task # → WO #
-    const rows = await db.select().from(ncrWorkflow).orderBy(
-      desc(ncrWorkflow.createdAt),
-      asc(ncrWorkflow.aircraftSN),
-      asc(ncrWorkflow.taskNumber),
-      asc(ncrWorkflow.workOrder),
-    );
+    const rows = await db.select().from(ncrWorkflow)
+      .where(eq(ncrWorkflow.tenantId, tenant.id))
+      .orderBy(desc(ncrWorkflow.createdAt), asc(ncrWorkflow.aircraftSN), asc(ncrWorkflow.taskNumber), asc(ncrWorkflow.workOrder));
     return res.json(rows);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch NCR workflow', message: String(err) });

@@ -8,14 +8,16 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { qaInspections, ncrWorkflow } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(_req: Request, res: Response) {
   try {
-    // All rejected + ncr_required inspections
+    const tenant = getTenant(res);
+    // All rejected + ncr_required inspections for this tenant
     const flagged = await db
       .select()
       .from(qaInspections)
-      .where(and(eq(qaInspections.result, 'REJECTED'), eq(qaInspections.ncrRequired, true)))
+      .where(and(eq(qaInspections.tenantId, tenant.id), eq(qaInspections.result, 'REJECTED'), eq(qaInspections.ncrRequired, true)))
       .orderBy(qaInspections.createdAt);
 
     // Filter out ones that already have an NCR workflow record started
@@ -26,17 +28,18 @@ export default async function handler(_req: Request, res: Response) {
           .select({ id: ncrWorkflow.id })
           .from(ncrWorkflow)
           .where(and(
+            eq(ncrWorkflow.tenantId, tenant.id),
             eq(ncrWorkflow.aircraftSN, insp.aircraftSN),
             eq(ncrWorkflow.taskNumber, insp.taskNumber),
           ))
           .limit(1);
         if (existing.length === 0) pending.push(insp);
       } else if (insp.inspectionType === 'WO_STEP' && insp.workOrderNumber && insp.stepNumber) {
-        // WO-step NCRs: check by workOrder + step (stored in ncrWorkflow.workOrder + taskNumber used as step)
         const existing = await db
           .select({ id: ncrWorkflow.id })
           .from(ncrWorkflow)
           .where(and(
+            eq(ncrWorkflow.tenantId, tenant.id),
             eq(ncrWorkflow.workOrder, insp.workOrderNumber),
             eq(ncrWorkflow.taskNumber, insp.stepNumber),
           ))

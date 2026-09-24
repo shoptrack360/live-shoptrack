@@ -17,6 +17,7 @@ export interface KpiData {
 }
 
 const POLL_INTERVAL_MS = 60_000;
+const SESSION_TOKEN_KEY = 'lst_portal_token';
 
 function serialize(d: KpiData | null): string {
   return JSON.stringify(d);
@@ -31,7 +32,10 @@ export function useLiveKpis(enabled: boolean) {
 
   const fetchKpis = useCallback(async () => {
     try {
-      const res = await fetch('/api/portal/kpis');
+      const token = typeof window !== 'undefined' ? sessionStorage.getItem(SESSION_TOKEN_KEY) : null;
+      const headers: Record<string, string> = {};
+      if (token) headers['x-portal-token'] = token;
+      const res = await fetch('/api/portal/kpis', { headers });
       if (!res.ok) return;
       const json: KpiData = await res.json();
       const serialized = serialize(json);

@@ -3,13 +3,15 @@ import { db } from '../../../db/client.js';
 import { taskTimesheets } from '../../../db/schema.js';
 import { desc, gte, or, eq, and, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { period } = req.query as Record<string, string | undefined>;
     const range = getPeriodRange(period);
 
-    const conditions: SQL[] = [];
+    const conditions: SQL[] = [eq(taskTimesheets.tenantId, tenant.id) as SQL];
 
     if (range) {
       if (period === 'daily') {

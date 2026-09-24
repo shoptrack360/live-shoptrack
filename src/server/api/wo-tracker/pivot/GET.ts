@@ -7,9 +7,10 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { woTracker } from '../../../db/schema.js';
-import { isNotNull, and, gte } from 'drizzle-orm';
+import { isNotNull, and, gte, eq } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import type { SQL } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export interface WoTrackerPivotStep {
   workOrderNumber: string;
@@ -51,12 +52,14 @@ function parseHours(v: string | null | undefined): number {
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { period } = req.query as Record<string, string | undefined>;
     const range = getPeriodRange(period);
 
     const conditions: SQL[] = [
       isNotNull(woTracker.totalHours) as SQL,
       isNotNull(woTracker.workOrderNumber) as SQL,
+      eq(woTracker.tenantId, tenant.id) as SQL,
     ];
     if (range) {
       conditions.push(gte(woTracker.dateTimeIn, range.from) as SQL);

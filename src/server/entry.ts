@@ -123,6 +123,8 @@ import {
   requestIdMiddleware,
 } from "./middleware/security.js";
 import { requireSuperAdmin } from "./middleware/super-admin-auth.js";
+import { datastreamAuth } from "./middleware/datastream-auth.js";
+import { requirePortalAuth } from "./middleware/portal-auth.js";
 import { migrateLockout } from "./db/migrate-lockout.js";
 import { migrateAuditLog } from "./db/migrate-audit-log.js";
 import { migrateSuperAdmin } from "./db/migrate-super-admin.js";
@@ -282,6 +284,8 @@ app.post("/api/admin/work-orders", admin__work_orders__post);
 app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
 app.put("/api/admin/work-orders/:id", admin__work_orders__id__put);
 app.post("/api/datastream/notify", datastream__notify__post);
+// All /api/export/* routes require a valid DATASTREAM_BEARER_TOKEN
+app.use('/api/export', datastreamAuth);
 app.get("/api/export/aircraft", export__aircraft__get);
 app.get("/api/export/inventory-tracker", export__inventory_tracker__get);
 app.get("/api/export/ncr-log", export__ncr_log__get);
@@ -305,7 +309,7 @@ app.post("/api/ncr/workflow", ncr__workflow__post);
 app.put("/api/ncr/workflow/:id/sign", ncr__workflow__id__sign__put);
 app.post("/api/ncr/workflow/:id/supersede", ncr__workflow__id__supersede__post);
 app.post("/api/portal/auth", ...sanitizeAuth, runValidation, portal__auth__post);
-app.get("/api/portal/kpis", portal__kpis__get);
+app.get("/api/portal/kpis", requirePortalAuth, portal__kpis__get);
 app.post("/api/qa/inspect", qa__inspect__post);
 app.get("/api/qa/pending-ncr", qa__pending_ncr__get);
 app.get("/api/qa/queue", qa__queue__get);

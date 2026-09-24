@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { woTracker, qaInspections, toolingCertifications } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 function isExpired(dateStr: string | null): boolean {
   if (!dateStr) return false;
@@ -23,6 +24,7 @@ function generateLogId(): string {
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { name, stampNumber, workOrderNumber, aircraftSN, stepNumber, rework } = req.body;
 
     if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
@@ -30,11 +32,10 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── Red-tag check ─────────────────────────────────────────────────────────
-    // Block clock-in if any active tools are past their expiry date.
     const allTools = await db
       .select({ toolId: toolingCertifications.toolId, toolName: toolingCertifications.toolName, expiryDate: toolingCertifications.expiryDate })
       .from(toolingCertifications)
-      .where(eq(toolingCertifications.active, true));
+      .where(and(eq(toolingCertifications.tenantId, tenant.id), eq(toolingCertifications.active, true)));
 
     const redTagged = allTools.filter(t => isExpired(t.expiryDate));
     if (redTagged.length > 0) {
@@ -47,12 +48,12 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // Auto-rework: check for an open QA REJECTED record for this WO# + Step
-    // (QA rejection is the correct trigger — not a prior COMPLETE record)
     const qaRejection = await db
       .select({ id: qaInspections.id })
       .from(qaInspections)
       .where(
         and(
+          eq(qaInspections.tenantId, tenant.id),
           eq(qaInspections.inspectionType, 'WO_STEP'),
           eq(qaInspections.workOrderNumber, String(workOrderNumber).trim()),
           eq(qaInspections.stepNumber, String(stepNumber).trim()),
@@ -67,6 +68,7 @@ export default async function handler(req: Request, res: Response) {
     const dateTimeIn = new Date();
 
     const result = await db.insert(woTracker).values({
+      tenantId: tenant.id,
       logId,
       name: String(name).trim(),
       stampNumber: String(stampNumber).trim(),

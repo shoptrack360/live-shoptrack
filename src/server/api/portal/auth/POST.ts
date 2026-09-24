@@ -23,6 +23,7 @@ import { getSecret } from '#airo/secrets';
 import { getTenant } from '../../../middleware/tenant.js';
 import { checkLockout, recordFailedAttempt, clearLockout } from '../../../lib/lockout.js';
 import { logAudit } from '../../../lib/audit.js';
+import { issuePortalToken } from '../../../lib/portal-sessions.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -43,7 +44,8 @@ export default async function handler(req: Request, res: Response) {
     const ownerPasscode = getSecret('OWNER_PASSCODE');
 
     if (ownerUsername && ownerPasscode && u === ownerUsername && p === ownerPasscode) {
-      return res.json({ ok: true, username: u, role: 'admin' });
+      const token = issuePortalToken(1, u, 'admin');
+      return res.json({ ok: true, username: u, role: 'admin', token });
     }
     // ─────────────────────────────────────────────────────────────────────────
 
@@ -85,7 +87,8 @@ export default async function handler(req: Request, res: Response) {
     await clearLockout(tenant.id, u);
     logAudit(req, res, { action: 'LOGIN_SUCCESS', entityType: 'portal', entityId: String(user.id), usernameOverride: u });
 
-    res.json({ ok: true, username: user.username, role: user.role });
+    const token = issuePortalToken(tenant.id, user.username, user.role);
+    res.json({ ok: true, username: user.username, role: user.role, token });
   } catch (err) {
     res.status(500).json({ error: 'AUTH_ERROR', message: String(err) });
   }
