@@ -19,40 +19,45 @@ interface ToolRecord {
   createdAt: string;
 }
 
-type StatusFilter = 'all' | 'current' | 'due-soon' | 'past-due' | 'inactive';
+type ToolStatus = 'current' | 'due-in-60' | 'due-soon' | 'past-due' | 'inactive';
+type StatusFilter = 'all' | ToolStatus;
 type View = 'dashboard' | 'add' | 'edit';
 
 // ── Status logic ──────────────────────────────────────────────────────────────
 
-function getStatus(tool: ToolRecord): 'current' | 'due-soon' | 'past-due' | 'inactive' {
+function getStatus(tool: ToolRecord): ToolStatus {
   if (!tool.active) return 'inactive';
   if (!tool.expiryDate) return 'current';
   const now = new Date();
   const expiry = new Date(tool.expiryDate);
   const diffDays = Math.floor((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  if (diffDays < 0) return 'past-due';
+  if (diffDays < 0)   return 'past-due';
   if (diffDays <= 30) return 'due-soon';
+  if (diffDays <= 60) return 'due-in-60';
   return 'current';
 }
 
-function statusLabel(s: ReturnType<typeof getStatus>) {
-  if (s === 'current')  return 'Current';
-  if (s === 'due-soon') return 'Due Soon';
-  if (s === 'past-due') return 'Past Due';
+function statusLabel(s: ToolStatus) {
+  if (s === 'current')   return 'Current';
+  if (s === 'due-in-60') return 'Due in 60';
+  if (s === 'due-soon')  return 'Due in 30';
+  if (s === 'past-due')  return 'Past Due';
   return 'Inactive';
 }
 
-function statusColor(s: ReturnType<typeof getStatus>): string {
-  if (s === 'current')  return 'hsl(var(--portal-status-green))';
-  if (s === 'due-soon') return 'hsl(var(--portal-status-amber))';
-  if (s === 'past-due') return 'hsl(var(--portal-status-red))';
+function statusColor(s: ToolStatus): string {
+  if (s === 'current')   return 'hsl(var(--portal-status-green))';
+  if (s === 'due-in-60') return 'hsl(var(--primary))';
+  if (s === 'due-soon')  return 'hsl(var(--portal-status-amber))';
+  if (s === 'past-due')  return 'hsl(var(--portal-status-red))';
   return 'hsl(var(--muted-foreground))';
 }
 
-function statusBg(s: ReturnType<typeof getStatus>): string {
-  if (s === 'current')  return 'hsl(var(--portal-status-green) / 0.1)';
-  if (s === 'due-soon') return 'hsl(var(--portal-status-amber) / 0.1)';
-  if (s === 'past-due') return 'hsl(var(--portal-status-red) / 0.1)';
+function statusBg(s: ToolStatus): string {
+  if (s === 'current')   return 'hsl(var(--portal-status-green) / 0.1)';
+  if (s === 'due-in-60') return 'hsl(var(--primary) / 0.1)';
+  if (s === 'due-soon')  return 'hsl(var(--portal-status-amber) / 0.1)';
+  if (s === 'past-due')  return 'hsl(var(--portal-status-red) / 0.1)';
   return 'hsl(var(--muted) / 0.5)';
 }
 
@@ -411,11 +416,12 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
 
   // KPI counts
   const counts = {
-    all:      tools.length,
-    current:  tools.filter(t => getStatus(t) === 'current').length,
-    'due-soon': tools.filter(t => getStatus(t) === 'due-soon').length,
-    'past-due': tools.filter(t => getStatus(t) === 'past-due').length,
-    inactive: tools.filter(t => getStatus(t) === 'inactive').length,
+    all:         tools.length,
+    current:     tools.filter(t => getStatus(t) === 'current').length,
+    'due-in-60': tools.filter(t => getStatus(t) === 'due-in-60').length,
+    'due-soon':  tools.filter(t => getStatus(t) === 'due-soon').length,
+    'past-due':  tools.filter(t => getStatus(t) === 'past-due').length,
+    inactive:    tools.filter(t => getStatus(t) === 'inactive').length,
   };
 
   function handleSave(record: ToolRecord) {
@@ -439,11 +445,12 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
   }
 
   const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
-    { key: 'all',      label: 'All' },
-    { key: 'current',  label: 'Current' },
-    { key: 'due-soon', label: 'Due Soon' },
-    { key: 'past-due', label: 'Past Due' },
-    { key: 'inactive', label: 'Inactive' },
+    { key: 'all',       label: 'All' },
+    { key: 'current',   label: 'Current' },
+    { key: 'due-in-60', label: 'Due in 60' },
+    { key: 'due-soon',  label: 'Due in 30' },
+    { key: 'past-due',  label: 'Past Due' },
+    { key: 'inactive',  label: 'Inactive' },
   ];
 
   return (
@@ -485,14 +492,15 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
       </div>
 
       {/* KPI strip */}
-      <div className="grid grid-cols-2 sm:grid-cols-5 gap-px border-b" style={{ borderColor: 'hsl(var(--primary) / 0.1)', background: 'hsl(var(--primary) / 0.05)' }}>
+      <div className="grid grid-cols-3 sm:grid-cols-6 gap-px border-b" style={{ borderColor: 'hsl(var(--primary) / 0.1)', background: 'hsl(var(--primary) / 0.05)' }}>
         {STATUS_FILTERS.map(({ key, label }) => {
           const count = counts[key as keyof typeof counts];
           const active = filter === key;
-          const color = key === 'current' ? 'hsl(var(--portal-status-green))'
-            : key === 'due-soon' ? 'hsl(var(--portal-status-amber))'
-            : key === 'past-due' ? 'hsl(var(--portal-status-red))'
-            : key === 'inactive' ? 'hsl(var(--muted-foreground))'
+          const color = key === 'current'   ? 'hsl(var(--portal-status-green))'
+            : key === 'due-in-60' ? 'hsl(var(--primary))'
+            : key === 'due-soon'  ? 'hsl(var(--portal-status-amber))'
+            : key === 'past-due'  ? 'hsl(var(--portal-status-red))'
+            : key === 'inactive'  ? 'hsl(var(--muted-foreground))'
             : 'hsl(var(--primary))';
           return (
             <button
