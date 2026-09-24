@@ -178,7 +178,7 @@ export default function HomePage() {
             <img
             src="/airo-assets/images/logo/horizontal"
             alt="Live-ShopTrack"
-              className="block h-auto max-h-20 w-auto max-w-[260px] object-contain" />
+            className="block h-auto max-h-20 w-auto max-w-[260px] object-contain" />
             <div className="flex flex-col leading-tight">
               
 
@@ -204,8 +204,8 @@ export default function HomePage() {
               className="w-full max-w-md rounded-lg px-10 py-10 flex flex-col gap-6"
               style={{ background: 'hsl(var(--card))' }}>
 
-              <h1 className="text-xl font-bold text-center" style={{ color: 'hsl(var(--foreground))' }}>
-                Secure Intranet Login
+              <h1 className="text-xl font-bold text-center" style={{ color: 'hsl(var(--foreground))' }}>Secure Portal Login
+
               </h1>
               <p className="text-sm text-center -mt-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Authorized personnel only
