@@ -1332,7 +1332,7 @@ export default function ReportsSection() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 1.1, ease: 'easeInOut' as const }}
+          transition={{ duration: 0.35, ease: 'easeInOut' as const }}
           onClick={() => setOpen(false)} />
         
 
@@ -1348,19 +1348,21 @@ export default function ReportsSection() {
           initial={{ x: '100%' }}
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
-          transition={{ type: 'tween', duration: 1.6, ease: [0.25, 0.1, 0.1, 1.0] }}>
+          transition={{ type: 'tween', duration: 0.45, ease: [0.25, 0.1, 0.1, 1.0] }}>
           
             {/* ── Panel header bar ── */}
             <div
-            className="flex items-center justify-between pl-5 pr-8 shrink-0"
+            className="flex items-center justify-between pl-5 pr-4 shrink-0 flex-wrap gap-y-1"
             style={{
-              height: '44px',
+              minHeight: '44px',
+              paddingTop: '6px',
+              paddingBottom: '6px',
               background: 'hsl(var(--card))',
               borderBottom: '1px solid hsl(var(--primary) / 0.25)'
             }}>
             
               {/* Left: live dot + label + active report name */}
-              <span className="flex items-center gap-2">
+              <span className="flex items-center gap-2 shrink-0">
                 <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
                 <span className="text-xs tracking-[0.28em] uppercase font-mono" style={{ color: "#0da2e7" }}>
                   Reports
@@ -1371,15 +1373,37 @@ export default function ReportsSection() {
                 </span>
               </span>
 
-              {/* Right: Looker dashboard buttons + close */}
-              <span className="flex items-center gap-2">
+              {/* Right: back to portal + Looker dashboard buttons + close */}
+              <span className="flex items-center gap-2 shrink-0 flex-wrap">
+
+                {/* ← Portal */}
+                <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+                style={{
+                  color: 'hsl(var(--foreground))',
+                  border: '1px solid hsl(var(--border))',
+                  background: 'hsl(var(--muted) / 0.5)'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'hsl(var(--muted))';
+                  e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.4)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)';
+                  e.currentTarget.style.borderColor = 'hsl(var(--border))';
+                }}
+                aria-label="Close reports panel and return to portal">
+                  ← Portal
+                </button>
 
                 {/* G-Dash */}
                 <a
                 href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9?rm=minimal"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
                 style={{
                   color: 'hsl(var(--primary))',
                   border: '1px solid hsl(var(--primary) / 0.35)',
@@ -1397,7 +1421,7 @@ export default function ReportsSection() {
                 href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9?rm=minimal"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
                 style={{
                   color: 'hsl(var(--portal-status-amber))',
                   border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
@@ -1410,21 +1434,20 @@ export default function ReportsSection() {
                   Puls-Dash
                 </a>
 
-                {/* Close */}
+                {/* Close ✕ */}
                 <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[9px] font-mono tracking-[0.15em] uppercase transition-colors"
-                style={{ color: "#f5f5f5",
-
+                className="flex items-center justify-center w-7 h-7 rounded-sm transition-colors"
+                style={{
+                  color: 'hsl(var(--muted-foreground))',
                   border: '1px solid hsl(var(--primary) / 0.2)',
                   background: 'transparent'
                 }}
                 onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';e.currentTarget.style.color = 'hsl(var(--foreground))';}}
                 onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'hsl(var(--muted-foreground))';}}
                 aria-label="Close reports panel">
-                  <X size={11} />
-                  Close
+                  <X size={12} />
                 </button>
               </span>
             </div>
