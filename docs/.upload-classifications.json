@@ -678,6 +678,22 @@
       "classifiedAt": 1790217005791,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790216998088_file_2kXFQQLA4t.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a database connectivity configuration form (Datastream Forward-SSH tunnel setup) showing form fields, dropdowns, and authentication options. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-24T02-35-18.jpg",
+      "classifiedAt": 1790217326419,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790217319527_file_s9PzhBvNzy.jpg"
     }
   ]
 }
