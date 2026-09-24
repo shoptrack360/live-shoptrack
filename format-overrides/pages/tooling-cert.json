@@ -1,0 +1,22 @@
+{
+  "overrides": {
+    "b0cfed": {
+      "marks": {
+        "bold": false,
+        "color": null,
+        "fontSize": "0.875rem",
+        "italic": false
+      },
+      "target": {
+        "contentKey": "tooling_cert.brandLabel",
+        "contentKeyTemplate": null,
+        "expressionHash": null,
+        "file": "src/pages/tooling-cert.tsx",
+        "sourceKind": "content-key",
+        "tagName": "p"
+      },
+      "updatedAt": "2026-09-24T15:25:40.764Z"
+    }
+  },
+  "version": 1
+}
