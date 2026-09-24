@@ -1,0 +1,723 @@
+/**
+ * /tenant-admin — Super-Admin Tenant Management Portal
+ *
+ * Completely separate from the shop-floor /admin panel.
+ * Accessible only with super_admin credentials.
+ */
+import { useState, useEffect, useCallback } from 'react';
+import { Helmet } from '@dr.pogodin/react-helmet';
+import { tenant_admin } from 'virtual:content';
+
+// ── Session keys ──────────────────────────────────────────────────────────────
+const SA_SESSION_KEY = 'sa_user';
+const SA_TAB_KEY     = 'sa_tab';
+const SA_IMPERSONATE = 'sa_impersonate_tenant';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+interface Tenant {
+  id:         number;
+  slug:       string;
+  name:       string;
+  plan:       string;
+  active:     number | boolean;
+  created_at: string;
+  user_count: number;
+}
+
+interface AuditRow {
+  id:          number;
+  username:    string;
+  action:      string;
+  entity_type: string | null;
+  entity_id:   string | null;
+  old_value:   string | null;
+  new_value:   string | null;
+  ip_address:  string | null;
+  created_at:  string;
+}
+
+type Tab = 'tenants' | 'create';
+
+// ── Shared style factories (not user-visible text — pure CSS) ─────────────────
+function makeTableCell(extra?: React.CSSProperties): React.CSSProperties {
+  return {
+    padding: '10px 12px',
+    borderBottom: '1px solid hsl(var(--border))',
+    fontSize: 12,
+    verticalAlign: 'middle',
+    ...extra,
+  };
+}
+
+function makeAuditCell(extra?: React.CSSProperties): React.CSSProperties {
+  return {
+    padding: '5px 8px',
+    borderBottom: '1px solid hsl(var(--border))',
+    fontSize: 11,
+    fontFamily: 'monospace',
+    verticalAlign: 'top',
+    ...extra,
+  };
+}
+
+function makeTextInput(): React.CSSProperties {
+  return {
+    background: 'hsl(var(--background))',
+    borderColor: 'hsl(var(--border))',
+    color: 'hsl(var(--foreground))',
+    width: '100%',
+  };
+}
+
+function makeFormLabel(): React.CSSProperties {
+  return {
+    display: 'block',
+    fontSize: 11,
+    fontWeight: 700,
+    letterSpacing: '0.06em',
+    textTransform: 'uppercase' as const,
+    color: 'hsl(var(--muted-foreground))',
+    marginBottom: 4,
+  };
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+const PLAN_COLOR_VARS: Record<string, string> = {
+  starter:      '--audit-info',
+  professional: '--audit-success',
+  enterprise:   '--audit-purple',
+};
+
+function planColorVar(plan: string) {
+  return PLAN_COLOR_VARS[plan] ?? '--muted-foreground';
+}
+
+function formatTs(ts: string): string {
+  try {
+    return new Date(ts).toLocaleString('en-US', {
+      month: 'short', day: 'numeric', year: 'numeric',
+      hour: '2-digit', minute: '2-digit', hour12: false,
+    });
+  } catch { return ts; }
+}
+
+function prettyJson(raw: string | null): string {
+  if (!raw) return '—';
+  try { return JSON.stringify(JSON.parse(raw), null, 2); } catch { return raw; }
+}
+
+// ── Sub-components ────────────────────────────────────────────────────────────
+
+function TenantAuditDrawer({ tenant, onClose }: { tenant: Tenant; onClose: () => void }) {
+  const [rows,     setRows]     = useState<AuditRow[]>([]);
+  const [total,    setTotal]    = useState(0);
+  const [page,     setPage]     = useState(1);
+  const [loading,  setLoading]  = useState(false);
+  const [expanded, setExpanded] = useState<number | null>(null);
+  const LIMIT = 50;
+
+  const load = useCallback(async (p: number) => {
+    setLoading(true);
+    try {
+      const r = await fetch(`/api/tenant-admin/tenants/${tenant.id}/audit-log?page=${p}&limit=${LIMIT}`);
+      const d = await r.json();
+      setRows(d.rows ?? []);
+      setTotal(d.total ?? 0);
+    } finally { setLoading(false); }
+  }, [tenant.id]);
+
+  useEffect(() => { load(1); }, [load]);
+
+  const totalPages = Math.max(1, Math.ceil(total / LIMIT));
+  const c = tenant_admin.auditDrawer;
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end"
+      style={{ background: 'hsl(var(--overlay-scrim) / 0.5)' }}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        className="flex flex-col h-full overflow-hidden"
+        style={{ width: 680, maxWidth: '95vw', background: 'hsl(var(--background))', borderLeft: '1px solid hsl(var(--border))' }}
+      >
+        <div className="flex items-center justify-between px-4 py-3 border-b"
+          style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.06)' }}>
+          <div>
+            <div className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+              🔍 <span>{c.heading}</span>
+            </div>
+            <div className="text-[11px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {tenant.name} <span style={{ color: 'hsl(var(--primary) / 0.5)' }}>·</span> {total.toLocaleString()} events
+            </div>
+          </div>
+          <button onClick={onClose} className="text-xs px-3 py-1 rounded"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}>
+            <span>{c.closeButton}</span>
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-auto p-3">
+          {loading && <p className="text-xs text-center py-8" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>}
+          {!loading && (
+            <table className="w-full border-collapse" style={{ minWidth: 560 }}>
+              <thead>
+                <tr style={{ background: 'hsl(var(--muted) / 0.5)' }}>
+                  {['Timestamp', 'User', 'Action', 'Entity', ''].map(h => (
+                    <th key={h} style={makeAuditCell({ fontWeight: 700, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))' })}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length === 0 && (
+                  <tr>
+                    <td colSpan={5} style={makeAuditCell({ textAlign: 'center', padding: 24, color: 'hsl(var(--muted-foreground))' })}>
+                      <span>{c.noEvents}</span>
+                    </td>
+                  </tr>
+                )}
+                {rows.map(row => {
+                  const isOpen    = expanded === row.id;
+                  const hasDetail = !!(row.old_value || row.new_value);
+                  return (
+                    <>
+                      <tr key={row.id}
+                        style={{ cursor: hasDetail ? 'pointer' : 'default', background: isOpen ? 'hsl(var(--muted) / 0.3)' : 'transparent' }}
+                        onClick={() => hasDetail && setExpanded(isOpen ? null : row.id)}>
+                        <td style={makeAuditCell({ whiteSpace: 'nowrap', color: 'hsl(var(--muted-foreground))' })}>{formatTs(row.created_at)}</td>
+                        <td style={makeAuditCell({ fontWeight: 600, color: 'hsl(var(--foreground))' })}>{row.username}</td>
+                        <td style={makeAuditCell()}>
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold"
+                            style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                            {row.action}
+                          </span>
+                        </td>
+                        <td style={makeAuditCell({ color: 'hsl(var(--muted-foreground))' })}>
+                          {row.entity_type ? `${row.entity_type}${row.entity_id ? ` #${row.entity_id}` : ''}` : '—'}
+                        </td>
+                        <td style={makeAuditCell({ textAlign: 'center', color: 'hsl(var(--muted-foreground))' })}>
+                          {hasDetail ? (isOpen ? '▲' : '▼') : ''}
+                        </td>
+                      </tr>
+                      {isOpen && hasDetail && (
+                        <tr key={`${row.id}-d`} style={{ background: 'hsl(var(--muted) / 0.2)' }}>
+                          <td colSpan={5} style={{ padding: '8px 12px', borderBottom: '1px solid hsl(var(--border))' }}>
+                            <div className="flex gap-3 flex-wrap">
+                              {row.old_value && (
+                                <div style={{ flex: 1, minWidth: 160 }}>
+                                  <div className="text-[10px] font-bold mb-1" style={{ color: 'hsl(var(--audit-danger))' }}>
+                                    <span>{c.beforeLabel}</span>
+                                  </div>
+                                  <pre className="text-[10px] rounded p-2 overflow-auto"
+                                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))', maxHeight: 120 }}>
+                                    {prettyJson(row.old_value)}
+                                  </pre>
+                                </div>
+                              )}
+                              {row.new_value && (
+                                <div style={{ flex: 1, minWidth: 160 }}>
+                                  <div className="text-[10px] font-bold mb-1" style={{ color: 'hsl(var(--audit-success))' }}>
+                                    <span>{c.afterLabel}</span>
+                                  </div>
+                                  <pre className="text-[10px] rounded p-2 overflow-auto"
+                                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))', maxHeight: 120 }}>
+                                    {prettyJson(row.new_value)}
+                                  </pre>
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </div>
+
+        {totalPages > 1 && (
+          <div className="flex items-center justify-between px-4 py-2 border-t" style={{ borderColor: 'hsl(var(--border))' }}>
+            <button disabled={page <= 1} onClick={() => { const p = page - 1; setPage(p); load(p); }}
+              className="px-3 py-1 rounded text-xs disabled:opacity-40"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}>
+              <span>{c.prevButton}</span>
+            </button>
+            <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>Page {page} of {totalPages}</span>
+            <button disabled={page >= totalPages} onClick={() => { const p = page + 1; setPage(p); load(p); }}
+              className="px-3 py-1 rounded text-xs disabled:opacity-40"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}>
+              <span>{c.nextButton}</span>
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function TenantsTab({ superAdmin }: { superAdmin: string }) {
+  const [tenants,   setTenants]   = useState<Tenant[]>([]);
+  const [loading,   setLoading]   = useState(false);
+  const [auditFor,  setAuditFor]  = useState<Tenant | null>(null);
+  const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [impersonating, setImpersonating] = useState<string | null>(
+    () => sessionStorage.getItem(SA_IMPERSONATE)
+  );
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const r = await fetch('/api/tenant-admin/tenants');
+      setTenants(await r.json());
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function toggleActive(t: Tenant) {
+    await fetch(`/api/tenant-admin/tenants/${t.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'X-Portal-User': superAdmin },
+      body: JSON.stringify({ active: !t.active }),
+    });
+    setConfirmId(null);
+    load();
+  }
+
+  function impersonate(t: Tenant) {
+    sessionStorage.setItem(SA_IMPERSONATE, t.slug);
+    setImpersonating(t.slug);
+  }
+
+  function clearImpersonate() {
+    sessionStorage.removeItem(SA_IMPERSONATE);
+    setImpersonating(null);
+  }
+
+  const tbl = tenant_admin.tenantsTable;
+
+  return (
+    <div>
+      {impersonating && (
+        <div className="flex items-center justify-between px-4 py-2 rounded mb-4 text-xs font-bold"
+          style={{ background: 'hsl(var(--audit-warning) / 0.15)', border: '1px solid hsl(var(--audit-warning) / 0.4)', color: 'hsl(var(--audit-warning))' }}>
+          <span>
+            ⚠ <span>{tenant_admin.impersonateBanner}</span> <strong>{impersonating}</strong> <span>{tenant_admin.impersonateBannerSuffix}</span>
+          </span>
+          <button onClick={clearImpersonate} className="ml-4 px-2 py-0.5 rounded text-[10px]"
+            style={{ background: 'hsl(var(--audit-warning) / 0.2)', border: '1px solid hsl(var(--audit-warning) / 0.5)' }}>
+            <span>{tenant_admin.clearImpersonateLabel}</span>
+          </button>
+        </div>
+      )}
+
+      {loading && <p className="text-xs py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>}
+
+      {!loading && (
+        <div className="overflow-x-auto rounded" style={{ border: '1px solid hsl(var(--border))' }}>
+          <table className="w-full border-collapse" style={{ minWidth: 760 }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--muted) / 0.6)' }}>
+                {tbl.columns.map((h: string) => (
+                  <th key={h} style={makeTableCell({ fontWeight: 700, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))' })}>
+                    <span>{h}</span>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {tenants.map(t => {
+                const isActive = Boolean(t.active);
+                const pVar     = planColorVar(t.plan);
+                return (
+                  <tr key={t.id} style={{ background: isActive ? 'transparent' : 'hsl(var(--audit-danger) / 0.04)' }}>
+                    <td style={makeTableCell({ fontFamily: 'monospace', color: 'hsl(var(--muted-foreground))' })}>{t.id}</td>
+                    <td style={makeTableCell({ fontWeight: 700, color: 'hsl(var(--foreground))' })}>{t.name}</td>
+                    <td style={makeTableCell({ fontFamily: 'monospace', fontSize: 11, color: 'hsl(var(--muted-foreground))' })}>{t.slug}</td>
+                    <td style={makeTableCell()}>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        style={{ background: `hsl(var(${pVar}) / 0.13)`, color: `hsl(var(${pVar}))`, border: `1px solid hsl(var(${pVar}) / 0.3)` }}>
+                        {t.plan}
+                      </span>
+                    </td>
+                    <td style={makeTableCell({ textAlign: 'center', fontFamily: 'monospace' })}>{Number(t.user_count)}</td>
+                    <td style={makeTableCell()}>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        style={{
+                          background: isActive ? 'hsl(var(--audit-success) / 0.13)' : 'hsl(var(--audit-danger) / 0.13)',
+                          color:      isActive ? 'hsl(var(--audit-success))' : 'hsl(var(--audit-danger))',
+                          border:     `1px solid hsl(var(${isActive ? '--audit-success' : '--audit-danger'}) / 0.3)`,
+                        }}>
+                        <span>{isActive ? tbl.activeLabel : tbl.suspendedLabel}</span>
+                      </span>
+                    </td>
+                    <td style={makeTableCell({ fontSize: 11, color: 'hsl(var(--muted-foreground))' })}>{formatTs(t.created_at)}</td>
+                    <td style={makeTableCell()}>
+                      <div className="flex gap-1 flex-wrap">
+                        <button onClick={() => setAuditFor(t)}
+                          className="px-2 py-1 rounded text-[10px] font-bold"
+                          style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+                          <span>{tbl.auditButton}</span>
+                        </button>
+                        <button onClick={() => impersonate(t)}
+                          className="px-2 py-1 rounded text-[10px] font-bold"
+                          style={{ background: 'hsl(var(--audit-change) / 0.12)', color: 'hsl(var(--audit-change))', border: '1px solid hsl(var(--audit-change) / 0.3)' }}>
+                          <span>{tbl.impersonateButton}</span>
+                        </button>
+                        {t.id !== 1 && (
+                          confirmId === t.id ? (
+                            <div className="flex gap-1">
+                              <button onClick={() => toggleActive(t)}
+                                className="px-2 py-1 rounded text-[10px] font-bold"
+                                style={{
+                                  background: isActive ? 'hsl(var(--audit-danger) / 0.15)' : 'hsl(var(--audit-success) / 0.15)',
+                                  color:      isActive ? 'hsl(var(--audit-danger))' : 'hsl(var(--audit-success))',
+                                  border:     `1px solid hsl(var(${isActive ? '--audit-danger' : '--audit-success'}) / 0.3)`,
+                                }}>
+                                <span>{tbl.confirmButton}</span>
+                              </button>
+                              <button onClick={() => setConfirmId(null)}
+                                className="px-2 py-1 rounded text-[10px]"
+                                style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}>
+                                <span>{tbl.cancelButton}</span>
+                              </button>
+                            </div>
+                          ) : (
+                            <button onClick={() => setConfirmId(t.id)}
+                              className="px-2 py-1 rounded text-[10px] font-bold"
+                              style={{
+                                background: isActive ? 'hsl(var(--audit-danger) / 0.1)' : 'hsl(var(--audit-success) / 0.1)',
+                                color:      isActive ? 'hsl(var(--audit-danger))' : 'hsl(var(--audit-success))',
+                                border:     `1px solid hsl(var(${isActive ? '--audit-danger' : '--audit-success'}) / 0.25)`,
+                              }}>
+                              <span>{isActive ? tbl.suspendButton : tbl.reactivateButton}</span>
+                            </button>
+                          )
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {auditFor && <TenantAuditDrawer tenant={auditFor} onClose={() => setAuditFor(null)} />}
+    </div>
+  );
+}
+
+function CreateTenantTab({ superAdmin, onCreated }: { superAdmin: string; onCreated: () => void }) {
+  const [form, setForm] = useState({
+    name: '', slug: '', plan: 'starter',
+    ownerUsername: '', ownerBadge: '', ownerPasscode: '',
+  });
+  const [slugAuto, setSlugAuto] = useState(true);
+  const [saving,   setSaving]   = useState(false);
+  const [error,    setError]    = useState('');
+  const [success,  setSuccess]  = useState('');
+
+  function handleName(v: string) {
+    setForm(f => ({
+      ...f,
+      name: v,
+      slug: slugAuto
+        ? v.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+        : f.slug,
+    }));
+  }
+
+  function handleSlug(v: string) {
+    setSlugAuto(false);
+    setForm(f => ({ ...f, slug: v.toLowerCase().replace(/[^a-z0-9-]/g, '') }));
+  }
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(''); setSuccess('');
+    setSaving(true);
+    try {
+      const r = await fetch('/api/tenant-admin/tenants', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Portal-User': superAdmin },
+        body: JSON.stringify(form),
+      });
+      const d = await r.json();
+      if (!r.ok) { setError(d.message ?? d.error ?? 'Failed'); return; }
+      setSuccess(`Tenant "${form.name}" created (ID ${d.tenantId}, slug: ${d.slug})`);
+      setForm({ name: '', slug: '', plan: 'starter', ownerUsername: '', ownerBadge: '', ownerPasscode: '' });
+      setSlugAuto(true);
+      onCreated();
+    } finally { setSaving(false); }
+  }
+
+  const cf = tenant_admin.createForm;
+
+  return (
+    <div style={{ maxWidth: 520 }}>
+      <form onSubmit={submit} className="flex flex-col gap-4">
+        <div className="p-4 rounded" style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border))' }}>
+          <div className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: 'hsl(var(--primary))' }}>
+            <span>{cf.tenantSectionHeading}</span>
+          </div>
+          <div className="flex flex-col gap-3">
+            <div>
+              <label style={makeFormLabel()}><span>{cf.nameLabel}</span></label>
+              <input value={form.name} onChange={e => handleName(e.target.value)} required
+                className="px-3 py-2 rounded text-sm border" style={makeTextInput()} placeholder={cf.namePlaceholder} />
+            </div>
+            <div>
+              <label style={makeFormLabel()}>
+                <span>{cf.slugLabel}</span>{' '}
+                <span style={{ fontWeight: 400, textTransform: 'none' }}>{cf.slugLabelNote}</span>
+              </label>
+              <input value={form.slug} onChange={e => handleSlug(e.target.value)} required
+                className="px-3 py-2 rounded text-sm border font-mono" style={makeTextInput()} placeholder={cf.slugPlaceholder} />
+            </div>
+            <div>
+              <label style={makeFormLabel()}><span>{cf.planLabel}</span></label>
+              <select value={form.plan} onChange={e => setForm(f => ({ ...f, plan: e.target.value }))}
+                className="px-3 py-2 rounded text-sm border" style={makeTextInput()}>
+                <option value="starter">Starter</option>
+                <option value="professional">Professional</option>
+                <option value="enterprise">Enterprise</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div className="p-4 rounded" style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border))' }}>
+          <div className="text-xs font-bold tracking-widest uppercase mb-3" style={{ color: 'hsl(var(--primary))' }}>
+            <span>{cf.ownerSectionHeading}</span>
+          </div>
+          <div className="flex flex-col gap-3">
+            <div>
+              <label style={makeFormLabel()}><span>{cf.ownerUsernameLabel}</span></label>
+              <input value={form.ownerUsername} onChange={e => setForm(f => ({ ...f, ownerUsername: e.target.value }))} required
+                className="px-3 py-2 rounded text-sm border" style={makeTextInput()} placeholder={cf.ownerUsernamePlaceholder} />
+            </div>
+            <div>
+              <label style={makeFormLabel()}><span>{cf.ownerBadgeLabel}</span></label>
+              <input value={form.ownerBadge} onChange={e => setForm(f => ({ ...f, ownerBadge: e.target.value }))} required
+                className="px-3 py-2 rounded text-sm border" style={makeTextInput()} placeholder={cf.ownerBadgePlaceholder} />
+            </div>
+            <div>
+              <label style={makeFormLabel()}><span>{cf.ownerPasscodeLabel}</span></label>
+              <input type="password" value={form.ownerPasscode}
+                onChange={e => setForm(f => ({ ...f, ownerPasscode: e.target.value }))} required
+                className="px-3 py-2 rounded text-sm border" style={makeTextInput()}
+                placeholder={cf.ownerPasscodePlaceholder} minLength={6} />
+            </div>
+          </div>
+        </div>
+
+        {error && (
+          <div className="px-3 py-2 rounded text-xs font-bold"
+            style={{ background: 'hsl(var(--audit-danger) / 0.1)', color: 'hsl(var(--audit-danger))', border: '1px solid hsl(var(--audit-danger) / 0.3)' }}>
+            ✕ {error}
+          </div>
+        )}
+        {success && (
+          <div className="px-3 py-2 rounded text-xs font-bold"
+            style={{ background: 'hsl(var(--audit-success) / 0.1)', color: 'hsl(var(--audit-success))', border: '1px solid hsl(var(--audit-success) / 0.3)' }}>
+            ✓ {success}
+          </div>
+        )}
+
+        <button type="submit" disabled={saving}
+          className="px-6 py-2.5 rounded text-sm font-bold disabled:opacity-50"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+          <span>{saving ? cf.submitButtonLoading : cf.submitButton}</span>
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function SuperAdminLogin({ onUnlock }: { onUnlock: (username: string) => void }) {
+  const [username, setUsername] = useState('');
+  const [passcode, setPasscode] = useState('');
+  const [error,    setError]    = useState('');
+  const [loading,  setLoading]  = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(''); setLoading(true);
+    try {
+      const r = await fetch('/api/tenant-admin/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), passcode: passcode.trim() }),
+      });
+      const d = await r.json();
+      if (!r.ok) { setError(d.message ?? 'Invalid credentials'); return; }
+      onUnlock(d.username);
+    } catch {
+      setError('Connection error — please try again');
+    } finally { setLoading(false); }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--background))' }}>
+      <div className="w-full max-w-sm p-8 rounded-lg"
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+        <div className="text-center mb-6">
+          <div className="text-2xl mb-1">🔐</div>
+          <h1 className="text-sm font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+            <span>{tenant_admin.loginHeading}</span>
+          </h1>
+          <p className="text-xs mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span>{tenant_admin.loginSubtitle}</span>
+          </p>
+        </div>
+        <form onSubmit={submit} className="flex flex-col gap-3">
+          <input value={username} onChange={e => setUsername(e.target.value)} required
+            placeholder={tenant_admin.loginUsernamePlaceholder} autoComplete="username"
+            className="px-3 py-2.5 rounded text-sm border" style={makeTextInput()} />
+          <input type="password" value={passcode} onChange={e => setPasscode(e.target.value)} required
+            placeholder={tenant_admin.loginPasscodePlaceholder} autoComplete="current-password"
+            className="px-3 py-2.5 rounded text-sm border" style={makeTextInput()} />
+          {error && (
+            <p className="text-xs font-bold" style={{ color: 'hsl(var(--audit-danger))' }}>{error}</p>
+          )}
+          <button type="submit" disabled={loading}
+            className="py-2.5 rounded text-sm font-bold mt-1 disabled:opacity-50"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+            <span>{loading ? tenant_admin.loginButtonLoading : tenant_admin.loginButtonLabel}</span>
+          </button>
+        </form>
+        <p className="text-center mt-4 text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          <a href="/" style={{ color: 'hsl(var(--primary))' }}>
+            <span>{tenant_admin.loginBackLink}</span>
+          </a>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
+export default function TenantAdminPage() {
+  const [superAdmin, setSuperAdmin] = useState<string | null>(
+    () => sessionStorage.getItem(SA_SESSION_KEY)
+  );
+  const [tab, setTab] = useState<Tab>(
+    () => (sessionStorage.getItem(SA_TAB_KEY) as Tab) ?? 'tenants'
+  );
+
+  function handleUnlock(username: string) {
+    sessionStorage.setItem(SA_SESSION_KEY, username);
+    setSuperAdmin(username);
+  }
+
+  function handleTab(t: Tab) {
+    sessionStorage.setItem(SA_TAB_KEY, t);
+    setTab(t);
+  }
+
+  function handleSignOut() {
+    sessionStorage.removeItem(SA_SESSION_KEY);
+    sessionStorage.removeItem(SA_TAB_KEY);
+    sessionStorage.removeItem(SA_IMPERSONATE);
+    setSuperAdmin(null);
+  }
+
+  if (!superAdmin) return <SuperAdminLogin onUnlock={handleUnlock} />;
+
+  const tabDefs: Record<Tab, { icon: string; label: string }> = {
+    tenants: { icon: tenant_admin.tabs.tenants.icon, label: tenant_admin.tabs.tenants.label },
+    create:  { icon: tenant_admin.tabs.create.icon,  label: tenant_admin.tabs.create.label  },
+  };
+
+  return (
+    <>
+      <Helmet>
+        <title>{tenant_admin.pageTitle}</title>
+        <meta name="description" content={tenant_admin.pageDescription} />
+        <link rel="canonical" href="/tenant-admin" />
+        <meta name="robots" content="noindex,nofollow" />
+      </Helmet>
+
+      <div className="min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
+        {/* Top bar */}
+        <div className="flex items-center justify-between px-4 py-3 border-b"
+          style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.06)' }}>
+          <div className="flex items-center gap-3">
+            <a href="/"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all"
+              style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted))'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted) / 0.5)'; }}>
+              <span>{tenant_admin.backToPortalLabel}</span>
+            </a>
+            <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
+            <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+              🔐 <span>{tenant_admin.topBarTitle}</span>
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              👤 <span className="font-semibold" style={{ color: 'hsl(var(--primary))' }}>{superAdmin}</span>
+              <span className="ml-1 px-1.5 py-0.5 rounded text-[9px] font-bold"
+                style={{ background: 'hsl(var(--audit-purple) / 0.15)', color: 'hsl(var(--audit-purple))' }}>
+                <span>{tenant_admin.superAdminBadge}</span>
+              </span>
+            </span>
+            <button onClick={handleSignOut}
+              className="px-2 py-1 rounded text-[10px]"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
+              <span>{tenant_admin.signOutLabel}</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Tab bar */}
+        <div className="flex items-center gap-1 px-4 py-2 border-b overflow-x-auto"
+          style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.03)' }}>
+          {(Object.entries(tabDefs) as [Tab, { icon: string; label: string }][]).map(([id, meta]) => (
+            <button key={id} onClick={() => handleTab(id)}
+              className="px-4 py-2 rounded text-xs font-bold tracking-wider whitespace-nowrap transition-all"
+              style={{
+                background: tab === id ? 'hsl(var(--primary))' : 'transparent',
+                color:      tab === id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                border:     tab === id ? 'none' : '1px solid hsl(var(--primary) / 0.2)',
+              }}>
+              {meta.icon} <span>{meta.label}</span>
+            </button>
+          ))}
+        </div>
+
+        {/* Content */}
+        <div className="flex-1 p-4 md:p-6 overflow-auto">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex items-center gap-2 mb-5">
+              <span className="text-lg">{tabDefs[tab].icon}</span>
+              <h1 className="text-sm font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                <span>{tabDefs[tab].label}</span>
+              </h1>
+              <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
+            </div>
+
+            {tab === 'tenants' && <TenantsTab superAdmin={superAdmin} />}
+            {tab === 'create'  && (
+              <CreateTenantTab
+                superAdmin={superAdmin}
+                onCreated={() => handleTab('tenants')}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-4 py-2 border-t text-center text-[10px]"
+          style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>
+          <span>{tenant_admin.footerText}</span>
+        </div>
+      </div>
+    </>
+  );
+}

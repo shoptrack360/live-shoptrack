@@ -118,7 +118,13 @@ import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 import { migrateLockout } from "./db/migrate-lockout.js";
 import { migrateAuditLog } from "./db/migrate-audit-log.js";
+import { migrateSuperAdmin } from "./db/migrate-super-admin.js";
 import audit_log__get from "./api/admin/audit-log/GET.js";
+import tenant_admin__auth__post from "./api/tenant-admin/auth/POST.js";
+import tenant_admin__tenants__get from "./api/tenant-admin/tenants/GET.js";
+import tenant_admin__tenants__post from "./api/tenant-admin/tenants/POST.js";
+import tenant_admin__tenants__id__put from "./api/tenant-admin/tenants/[id]/PUT.js";
+import tenant_admin__tenants__id__audit_log__get from "./api/tenant-admin/tenants/[id]/audit-log/GET.js";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -206,10 +212,16 @@ app.use('/api/portal/auth', authLimiter);
 app.use('/api/ncr/auth', authLimiter);
 app.use('/api/admin/admin-auth', authLimiter);
 app.use('/api/admin/planner-auth', authLimiter);
+app.use('/api/tenant-admin/auth', authLimiter);
 app.use('/api', apiLimiter);
 
 // <api-registrations>
 app.get("/api/admin/audit-log", audit_log__get);
+app.post("/api/tenant-admin/auth", tenant_admin__auth__post);
+app.get("/api/tenant-admin/tenants", tenant_admin__tenants__get);
+app.post("/api/tenant-admin/tenants", tenant_admin__tenants__post);
+app.put("/api/tenant-admin/tenants/:id", tenant_admin__tenants__id__put);
+app.get("/api/tenant-admin/tenants/:id/audit-log", tenant_admin__tenants__id__audit_log__get);
 app.get("/api/admin/access", admin__access__get);
 app.post("/api/admin/access", admin__access__post);
 app.post("/api/admin/admin-auth", admin__admin_auth__post);
@@ -330,6 +342,7 @@ seedOwnerIfEmpty();
 void migrateTenants();
 void migrateLockout();
 void migrateAuditLog();
+void migrateSuperAdmin();
 void migratePasscodes();
 void migrateReceiving();
 void migrateEmployeeTraining();

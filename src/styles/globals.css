@@ -256,4 +256,5 @@ html {
   --audit-change:   43 96% 56%;    /* amber  — UPDATE, CHANGE, ACTIVATE */
   --audit-purple:   280 65% 60%;   /* purple — SIGN, QA */
   --audit-teal:     180 60% 45%;   /* teal   — EMAIL, REPORT */
+  --overlay-scrim:  0 0% 0%;       /* modal backdrop — use with opacity modifier */
 }

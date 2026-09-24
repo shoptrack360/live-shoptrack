@@ -1,0 +1,76 @@
+{
+  "pageTitle": "Tenant Admin — Live-ShopTrack",
+  "pageDescription": "Super-admin tenant management portal.",
+  "loginHeading": "Tenant Admin Portal",
+  "loginSubtitle": "Super-admin access only",
+  "loginUsernamePlaceholder": "Username",
+  "loginPasscodePlaceholder": "Passcode",
+  "loginButtonLabel": "Sign In",
+  "loginButtonLoading": "Verifying…",
+  "loginBackLink": "← Back to Portal",
+  "topBarTitle": "Tenant Admin",
+  "superAdminBadge": "SUPER ADMIN",
+  "signOutLabel": "Sign Out",
+  "backToPortalLabel": "← Portal",
+  "footerText": "Live-ShopTrack · Tenant Admin Portal · Super-admin access only",
+  "tabs": {
+    "tenants": {
+      "icon": "🏢",
+      "label": "Tenants"
+    },
+    "create": {
+      "icon": "➕",
+      "label": "New Tenant"
+    }
+  },
+  "tenantsTable": {
+    "columns": [
+      "ID",
+      "Name",
+      "Slug",
+      "Plan",
+      "Users",
+      "Status",
+      "Created",
+      "Actions"
+    ],
+    "activeLabel": "Active",
+    "suspendedLabel": "Suspended",
+    "auditButton": "Audit",
+    "impersonateButton": "Impersonate",
+    "suspendButton": "Suspend",
+    "reactivateButton": "Reactivate",
+    "confirmButton": "Confirm",
+    "cancelButton": "Cancel"
+  },
+  "impersonateBanner": "Impersonating tenant:",
+  "impersonateBannerSuffix": "— all portal actions will run as this tenant",
+  "clearImpersonateLabel": "Clear",
+  "auditDrawer": {
+    "heading": "Audit Log",
+    "closeButton": "Close ✕",
+    "noEvents": "No events yet.",
+    "beforeLabel": "BEFORE",
+    "afterLabel": "AFTER",
+    "prevButton": "← Prev",
+    "nextButton": "Next →"
+  },
+  "createForm": {
+    "tenantSectionHeading": "Tenant Info",
+    "ownerSectionHeading": "Owner Account (Admin Role)",
+    "nameLabel": "Company Name *",
+    "namePlaceholder": "Acme Aviation",
+    "slugLabel": "Slug *",
+    "slugLabelNote": "(URL-safe, auto-generated)",
+    "slugPlaceholder": "acme-aviation",
+    "planLabel": "Plan",
+    "ownerUsernameLabel": "Username *",
+    "ownerUsernamePlaceholder": "admin",
+    "ownerBadgeLabel": "Badge Number *",
+    "ownerBadgePlaceholder": "B-001",
+    "ownerPasscodeLabel": "Passcode *",
+    "ownerPasscodePlaceholder": "Minimum 6 characters",
+    "submitButton": "Create Tenant",
+    "submitButtonLoading": "Creating…"
+  }
+}

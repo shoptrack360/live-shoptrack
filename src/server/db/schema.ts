@@ -485,6 +485,17 @@ export const ncrForms = mysqlTable('ncr_forms', {
   createdAt:            timestamp('created_at').defaultNow(),
 });
 
+// ── Super-admin users ─────────────────────────────────────────────────────────
+// Separate table from shop-floor users — no role escalation possible.
+// super_admin accounts are global (no tenant_id) and can manage all tenants.
+export const superAdmins = mysqlTable('super_admins', {
+  id:           int('id').primaryKey().autoincrement(),
+  username:     varchar('username', { length: 64 }).notNull().unique(),
+  passcodeHash: varchar('passcode_hash', { length: 255 }).notNull(),
+  active:       boolean('active').notNull().default(true),
+  createdAt:    timestamp('created_at').defaultNow(),
+});
+
 // ── Audit Log ─────────────────────────────────────────────────────────────────
 // Immutable append-only record of every significant write in the system.
 // old_value / new_value are JSON strings (VARCHAR 4096 — enough for any row diff).
