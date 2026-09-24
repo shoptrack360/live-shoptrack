@@ -726,6 +726,22 @@
       "classifiedAt": 1790217888362,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790217879671_file_SKAhYsybmJ.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud IAM & Admin service account permissions management interface. No accompanying prompt provided to indicate intended use.",
+      "fileName": "screenshot-2026-09-24T04-01-49.jpg",
+      "classifiedAt": 1790222516212,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790222510736_file_tfU9CUm_XK.jpg"
     }
   ]
 }
