@@ -6,7 +6,20 @@ import {
   timestamp,
   decimal,
   text,
+  index,
 } from 'drizzle-orm/mysql-core';
+
+// ── Tenants ───────────────────────────────────────────────────────────────────
+// One row per client organisation. tenant_id = 1 is always Live-ShopTrack.
+// plan: 'starter' | 'professional' | 'enterprise'
+export const tenants = mysqlTable('tenants', {
+  id:        int('id').primaryKey().autoincrement(),
+  slug:      varchar('slug', { length: 64 }).notNull().unique(),   // e.g. 'live-shoptrack'
+  name:      varchar('name', { length: 128 }).notNull(),
+  plan:      varchar('plan', { length: 32 }).notNull().default('starter'),
+  active:    boolean('active').notNull().default(true),
+  createdAt: timestamp('created_at').defaultNow(),
+});
 
 // ── Task Timesheets ────────────────────────────────────────────────────────────
 // Columns mirror the AppSheet data sheet:
@@ -14,6 +27,7 @@ import {
 
 export const taskTimesheets = mysqlTable('task_timesheets', {
   id:          int('id').primaryKey().autoincrement(),
+  tenantId:    int('tenant_id').notNull().default(1),
   logId:       varchar('log_id', { length: 64 }).notNull().unique(),
   name:        varchar('name', { length: 128 }).notNull(),
   stampNumber: varchar('stamp_number', { length: 32 }).notNull(),
@@ -28,59 +42,64 @@ export const taskTimesheets = mysqlTable('task_timesheets', {
   status:      varchar('status', { length: 32 }).notNull().default('IN PROGRESS'),
   qaStatus:    varchar('qa_status', { length: 16 }).notNull().default('PENDING_QA'),
   createdAt:   timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_task_timesheets_tenant').on(t.tenantId)]);
 
 // ── Users (for future DB-backed auth) ─────────────────────────────────────────
 export const users = mysqlTable('users', {
   id:           int('id').primaryKey().autoincrement(),
+  tenantId:     int('tenant_id').notNull().default(1),
   username:     varchar('username', { length: 64 }).notNull().unique(),
-  badgeNumber:  varchar('badge_number', { length: 32 }).notNull(),          // every user — employee badge #
-  stampNumber:  varchar('stamp_number', { length: 32 }),                    // optional — techs & inspectors only
+  badgeNumber:  varchar('badge_number', { length: 32 }).notNull(),
+  stampNumber:  varchar('stamp_number', { length: 32 }),
   passcodeHash: varchar('passcode_hash', { length: 255 }).notNull(),
   role:         varchar('role', { length: 32 }).notNull().default('tech'),
   active:       boolean('active').notNull().default(true),
   createdAt:    timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_users_tenant').on(t.tenantId)]);
 
 // ── Aircraft ───────────────────────────────────────────────────────────────────
 export const aircraft = mysqlTable('aircraft', {
   id:           int('id').primaryKey().autoincrement(),
+  tenantId:     int('tenant_id').notNull().default(1),
   serialNumber: varchar('serial_number', { length: 64 }).notNull().unique(),
   model:        varchar('model', { length: 128 }),
   description:  varchar('description', { length: 255 }),
   active:       boolean('active').notNull().default(true),
   createdAt:    timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_aircraft_tenant').on(t.tenantId)]);
 
 // ── Tasks (with Rev Level baked in) ───────────────────────────────────────────
 export const tasks = mysqlTable('tasks', {
   id:          int('id').primaryKey().autoincrement(),
+  tenantId:    int('tenant_id').notNull().default(1),
   taskNumber:  varchar('task_number', { length: 32 }).notNull(),
   revLevel:    varchar('rev_level', { length: 16 }).notNull().default('Rev A'),
   description: varchar('description', { length: 255 }),
   active:      boolean('active').notNull().default(true),
   createdAt:   timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_tasks_tenant').on(t.tenantId)]);
 
 // ── User Module Access ─────────────────────────────────────────────────────────
 // Controls which tracker modules each user is approved to access
 export const userModuleAccess = mysqlTable('user_module_access', {
   id:         int('id').primaryKey().autoincrement(),
+  tenantId:   int('tenant_id').notNull().default(1),
   userId:     int('user_id').notNull(),
-  module:     varchar('module', { length: 64 }).notNull(),   // e.g. 'timesheet', 'qa', 'wiseverse'
+  module:     varchar('module', { length: 64 }).notNull(),
   approved:   boolean('approved').notNull().default(false),
   updatedAt:  timestamp('updated_at').defaultNow(),
-});
+}, (t) => [index('idx_user_module_access_tenant').on(t.tenantId)]);
 
 // ── Work Orders ───────────────────────────────────────────────────────────────
 export const workOrders = mysqlTable('work_orders', {
   id:           int('id').primaryKey().autoincrement(),
+  tenantId:     int('tenant_id').notNull().default(1),
   orderNumber:  varchar('order_number', { length: 64 }).notNull(),
   customerName: varchar('customer_name', { length: 128 }),
   description:  varchar('description', { length: 255 }),
   active:       boolean('active').notNull().default(true),
   createdAt:    timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_work_orders_tenant').on(t.tenantId)]);
 
 // ── QA Task Approvals ─────────────────────────────────────────────────────────
 // Columns: Log ID | Name | Stamp # | Aircraft # | Task # | NCR # | Status | Date/Time
@@ -171,27 +190,24 @@ export const receivingInspection = mysqlTable('receiving_inspection', {
 
 // ── Planning History (audit log) ───────────────────────────────────────────────
 // Every mutation to aircraft, tasks, or work orders after the baseline is recorded here.
-// entityType: 'aircraft' | 'task' | 'workorder'
-// action:     'added' | 'updated' | 'deactivated' | 'activated' | 'deleted'
-// field:      which column changed (null for add/delete events)
-// changedBy:  username of the planner who made the change
 export const planningHistory = mysqlTable('planning_history', {
   id:          int('id').primaryKey().autoincrement(),
-  entityType:  varchar('entity_type', { length: 16 }).notNull(),   // 'aircraft' | 'task' | 'workorder'
+  tenantId:    int('tenant_id').notNull().default(1),
+  entityType:  varchar('entity_type', { length: 16 }).notNull(),
   entityId:    int('entity_id').notNull(),
-  entityRef:   varchar('entity_ref', { length: 128 }).notNull(),   // S/N or task number — human label
-  action:      varchar('action', { length: 32 }).notNull(),        // 'added' | 'updated' | 'deactivated' | 'activated' | 'deleted'
-  field:       varchar('field', { length: 64 }),                   // null for add/delete
+  entityRef:   varchar('entity_ref', { length: 128 }).notNull(),
+  action:      varchar('action', { length: 32 }).notNull(),
+  field:       varchar('field', { length: 64 }),
   oldValue:    varchar('old_value', { length: 255 }),
   newValue:    varchar('new_value', { length: 255 }),
-  changedBy:   varchar('changed_by', { length: 64 }),              // planner username
+  changedBy:   varchar('changed_by', { length: 64 }),
   changedAt:   timestamp('changed_at').defaultNow(),
-});
+}, (t) => [index('idx_planning_history_tenant').on(t.tenantId)]);
 
 // ── Tooling Certifications ────────────────────────────────────────────────────
-// Columns: Tool ID | Tool Name | Description | Certification Date | Expiry Date | Certified By | Active
 export const toolingCertifications = mysqlTable('tooling_certifications', {
   id:                  int('id').primaryKey().autoincrement(),
+  tenantId:            int('tenant_id').notNull().default(1),
   toolId:              varchar('tool_id', { length: 64 }).notNull().unique(),
   toolName:            varchar('tool_name', { length: 128 }).notNull(),
   description:         varchar('description', { length: 255 }),
@@ -200,13 +216,12 @@ export const toolingCertifications = mysqlTable('tooling_certifications', {
   certifiedBy:         varchar('certified_by', { length: 128 }),
   active:              boolean('active').notNull().default(true),
   createdAt:           timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_tooling_certifications_tenant').on(t.tenantId)]);
 
 // ── Employee Training ─────────────────────────────────────────────────────────
-// Columns: Training ID | Employee Name | Badge # | Email | Training Type | Department
-//          | Task # | Course Name | Completion Date | Expiry Date | Instructor | Active
 export const employeeTraining = mysqlTable('employee_training', {
   id:             int('id').primaryKey().autoincrement(),
+  tenantId:       int('tenant_id').notNull().default(1),
   trainingId:     varchar('training_id', { length: 64 }).notNull().unique(),
   employeeName:   varchar('employee_name', { length: 128 }).notNull(),
   badgeNumber:    varchar('badge_number', { length: 32 }).notNull(),
@@ -220,19 +235,13 @@ export const employeeTraining = mysqlTable('employee_training', {
   instructor:     varchar('instructor', { length: 128 }),
   active:         boolean('active').notNull().default(true),
   createdAt:      timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_employee_training_tenant').on(t.tenantId)]);
 
 // ── NCR Workflow (new — shop NCRs) ────────────────────────────────────────────
-// NCR # | Aircraft S/N | Task # | WO # | Initiated By | NC Type | Severity
-// | Disposition | Root Cause | Corrective Action | Step | Status
-// | Supersedes | Superseded By | Created At
-// Steps: 1=Condition Report, 2=NC Description, 3=Disposition+RootCause,
-//        4=CorrectiveAction, 5=TechSignOff, 6=QASignOff
-// Status colours: red(step1 open) amber(steps2-4) blue(step4 signed) green(step6 signed)
 export const ncrWorkflow = mysqlTable('ncr_workflow', {
   id:                   int('id').primaryKey().autoincrement(),
-  ncrNumber:            varchar('ncr_number', { length: 32 }).notNull().unique(),   // NCR-0001 …
-  // Step 1 — Condition Report (Inspector)
+  tenantId:             int('tenant_id').notNull().default(1),
+  ncrNumber:            varchar('ncr_number', { length: 32 }).notNull().unique(),
   aircraftSN:           varchar('aircraft_sn', { length: 64 }).notNull(),
   taskNumber:           varchar('task_number', { length: 64 }).notNull(),
   workOrder:            varchar('work_order', { length: 64 }),
@@ -241,49 +250,39 @@ export const ncrWorkflow = mysqlTable('ncr_workflow', {
   severity:             varchar('severity', { length: 32 }),
   step1SignedBy:        varchar('step1_signed_by', { length: 128 }),
   step1SignedAt:        timestamp('step1_signed_at'),
-  // Step 2 — NC Description (Manufacturing Engineer)
   ncDetailedDesc:       text('nc_detailed_desc'),
   step2SignedBy:        varchar('step2_signed_by', { length: 128 }),
   step2SignedAt:        timestamp('step2_signed_at'),
-  // Step 3 — Disposition + Root Cause (MRB Engineer)
   disposition:          varchar('disposition', { length: 64 }),
   dispositionNotes:     text('disposition_notes'),
   rootCauseCategory:    varchar('root_cause_category', { length: 64 }),
   rootCauseDescription: text('root_cause_description'),
   step3SignedBy:        varchar('step3_signed_by', { length: 128 }),
   step3SignedAt:        timestamp('step3_signed_at'),
-  // Step 4 — Corrective Action (Manufacturing Engineer)
   correctiveAction:     text('corrective_action'),
   responsibleParty:     varchar('responsible_party', { length: 128 }),
   dueDate:              varchar('due_date', { length: 16 }),
   step4SignedBy:        varchar('step4_signed_by', { length: 128 }),
   step4SignedAt:        timestamp('step4_signed_at'),
-  // Step 5 — Tech Sign-Off
   techStamp:            varchar('tech_stamp', { length: 64 }),
   step5SignedBy:        varchar('step5_signed_by', { length: 128 }),
   step5SignedAt:        timestamp('step5_signed_at'),
-  // Step 6 — QA Sign-Off
   qaApprovalStamp:      varchar('qa_approval_stamp', { length: 64 }),
   step6SignedBy:        varchar('step6_signed_by', { length: 128 }),
   step6SignedAt:        timestamp('step6_signed_at'),
-  // Workflow state
   currentStep:          int('current_step').notNull().default(1),
   ncrStatus:            varchar('ncr_status', { length: 32 }).notNull().default('OPEN'),
-  // Supersession
-  supersedes:           varchar('supersedes', { length: 32 }),      // NCR-XXXX this one replaces
-  supersededBy:         varchar('superseded_by', { length: 32 }),   // NCR-XXXX that replaced this one
+  supersedes:           varchar('supersedes', { length: 32 }),
+  supersededBy:         varchar('superseded_by', { length: 32 }),
   initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
   createdAt:            timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_ncr_workflow_tenant').on(t.tenantId)]);
 
 // ── Rec NCR Forms (new — receiving NCRs) ──────────────────────────────────────
-// RNCR # | PO # | Kit # | Part # | Part Description | Lot # | Serial # | Quantity
-// | Initiated By | NC Type | Severity | Disposition | Root Cause | Corrective Action
-// | Tech/QA Sign-Off | Step | Status | Supersedes | Superseded By | Created At
 export const recNcrForms = mysqlTable('rec_ncr_forms', {
   id:                   int('id').primaryKey().autoincrement(),
-  recNcrNumber:         varchar('rec_ncr_number', { length: 32 }).notNull().unique(), // RNCR-0001 …
-  // Header
+  tenantId:             int('tenant_id').notNull().default(1),
+  recNcrNumber:         varchar('rec_ncr_number', { length: 32 }).notNull().unique(),
   poNumber:             varchar('po_number', { length: 64 }).notNull(),
   kitNumber:            varchar('kit_number', { length: 64 }).notNull(),
   partNumber:           varchar('part_number', { length: 64 }).notNull(),
@@ -294,53 +293,41 @@ export const recNcrForms = mysqlTable('rec_ncr_forms', {
   initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
   ncType:               varchar('nc_type', { length: 64 }),
   severity:             varchar('severity', { length: 32 }),
-  // Step 1 — Condition Report
   ncDescription:        text('nc_description'),
   step1SignedBy:        varchar('step1_signed_by', { length: 128 }),
   step1SignedAt:        timestamp('step1_signed_at'),
-  // Step 2 — NC Description
   ncDetailedDesc:       text('nc_detailed_desc'),
   step2SignedBy:        varchar('step2_signed_by', { length: 128 }),
   step2SignedAt:        timestamp('step2_signed_at'),
-  // Step 3 — Disposition + Root Cause
   disposition:          varchar('disposition', { length: 64 }),
   dispositionNotes:     text('disposition_notes'),
   rootCauseCategory:    varchar('root_cause_category', { length: 64 }),
   rootCauseDescription: text('root_cause_description'),
   step3SignedBy:        varchar('step3_signed_by', { length: 128 }),
   step3SignedAt:        timestamp('step3_signed_at'),
-  // Step 4 — Corrective Action
   correctiveAction:     text('corrective_action'),
   responsibleParty:     varchar('responsible_party', { length: 128 }),
   dueDate:              varchar('due_date', { length: 16 }),
   step4SignedBy:        varchar('step4_signed_by', { length: 128 }),
   step4SignedAt:        timestamp('step4_signed_at'),
-  // Step 5 — Tech Sign-Off
   techStamp:            varchar('tech_stamp', { length: 64 }),
   step5SignedBy:        varchar('step5_signed_by', { length: 128 }),
   step5SignedAt:        timestamp('step5_signed_at'),
-  // Step 6 — QA Sign-Off
   qaApprovalStamp:      varchar('qa_approval_stamp', { length: 64 }),
   step6SignedBy:        varchar('step6_signed_by', { length: 128 }),
   step6SignedAt:        timestamp('step6_signed_at'),
-  // Workflow state
   currentStep:          int('current_step').notNull().default(1),
   ncrStatus:            varchar('ncr_status', { length: 32 }).notNull().default('OPEN'),
-  // Supersession
   supersedes:           varchar('supersedes', { length: 32 }),
   supersededBy:         varchar('superseded_by', { length: 32 }),
   createdAt:            timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_rec_ncr_forms_tenant').on(t.tenantId)]);
 
 // ── WO Templates ─────────────────────────────────────────────────────────────
-// 7-step Work Order planning template.
-// WO number series: WOT-0001, WOT-0002, …
-// Print available at steps 5 (QA Inspection #1), 7 (QA Final Sign-Off), and close-out.
-// Compliance email fires on step 7 (Supervisor Close-Out → CLOSED).
 export const woTemplates = mysqlTable('wo_templates', {
   id:                   int('id').primaryKey().autoincrement(),
-  woNumber:             varchar('wo_number', { length: 32 }).notNull().unique(), // WOT-0001 …
-  // Header
+  tenantId:             int('tenant_id').notNull().default(1),
+  woNumber:             varchar('wo_number', { length: 32 }).notNull().unique(),
   workOrderNumber:      varchar('work_order_number', { length: 64 }).notNull(),
   aircraftSN:           varchar('aircraft_sn', { length: 64 }).notNull(),
   taskNumber:           varchar('task_number', { length: 64 }).notNull(),
@@ -349,67 +336,58 @@ export const woTemplates = mysqlTable('wo_templates', {
   mroManager:           varchar('mro_manager', { length: 128 }),
   plannedDate:          varchar('planned_date', { length: 32 }),
   initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
-  // Step 1 — WO Initiation
   woDescription:        text('wo_description'),
   step1SignedBy:        varchar('step1_signed_by', { length: 128 }),
   step1SignedAt:        timestamp('step1_signed_at'),
-  // Step 2 — Planning Review (scope + steps + references)
   scopeNotes:           text('scope_notes'),
   estimatedHours:       varchar('estimated_hours', { length: 16 }),
-  plannedSteps:         text('planned_steps'),          // JSON: [{seq, description}]
+  plannedSteps:         text('planned_steps'),
   maintenanceManual:    varchar('maintenance_manual', { length: 256 }),
   maintenanceManualNumber: varchar('maintenance_manual_number', { length: 128 }),
-  chapters:             text('chapters'),               // JSON: [{seq, description}]
-  drawings:             text('drawings'),               // JSON: [{seq, description}]
-  specialTooling:       text('special_tooling'),        // JSON: [{seq, description}] (tools list)
+  chapters:             text('chapters'),
+  drawings:             text('drawings'),
+  specialTooling:       text('special_tooling'),
   step2SignedBy:        varchar('step2_signed_by', { length: 128 }),
   step2SignedAt:        timestamp('step2_signed_at'),
-  // Step 3 — Parts & Materials (optional, structured)
-  parts:                text('parts'),                  // JSON: [{seq, partNumber, description, quantity}]
-  partsNotes:           text('parts_notes'),            // free-text notes (optional)
+  parts:                text('parts'),
+  partsNotes:           text('parts_notes'),
   materialCertsRequired: varchar('material_certs_required', { length: 8 }),
   step3SignedBy:        varchar('step3_signed_by', { length: 128 }),
   step3SignedAt:        timestamp('step3_signed_at'),
-  // Step 4 — Tech Execution (per planned step)
-  stepExecutions:       text('step_executions'),        // JSON: [{seq, description, techNotes, techStamp, qaStamp}]
+  stepExecutions:       text('step_executions'),
   completionNotes:      text('completion_notes'),
   actualHours:          varchar('actual_hours', { length: 16 }),
   techStamp:            varchar('tech_stamp', { length: 64 }),
   step4SignedBy:        varchar('step4_signed_by', { length: 128 }),
   step4SignedAt:        timestamp('step4_signed_at'),
-  // Step 5 — QA Inspection #1  (print unlocks here)
-  qa1Result:            varchar('qa1_result', { length: 16 }),   // 'PASS' | 'FAIL'
+  qa1Result:            varchar('qa1_result', { length: 16 }),
   qa1Notes:             text('qa1_notes'),
   qa1Stamp:             varchar('qa1_stamp', { length: 64 }),
   step5SignedBy:        varchar('step5_signed_by', { length: 128 }),
   step5SignedAt:        timestamp('step5_signed_at'),
-  // Step 6 — QA Final Sign-Off  (print unlocks here)
-  qaFinalResult:        varchar('qa_final_result', { length: 16 }),  // 'APPROVED' | 'REJECTED'
+  qaFinalResult:        varchar('qa_final_result', { length: 16 }),
   qaFinalNotes:         text('qa_final_notes'),
   qaFinalStamp:         varchar('qa_final_stamp', { length: 64 }),
   step6SignedBy:        varchar('step6_signed_by', { length: 128 }),
   step6SignedAt:        timestamp('step6_signed_at'),
-  // Step 7 — Supervisor Close-Out  (print + compliance email)
   closeOutNotes:        text('close_out_notes'),
   supervisorStamp:      varchar('supervisor_stamp', { length: 64 }),
   step7SignedBy:        varchar('step7_signed_by', { length: 128 }),
   step7SignedAt:        timestamp('step7_signed_at'),
-  // Workflow state
   currentStep:          int('current_step').notNull().default(1),
   woStatus:             varchar('wo_status', { length: 32 }).notNull().default('OPEN'),
-  // OPEN → STEP4_SIGNED → QA1_PASSED | QA1_FAILED → FINAL_APPROVED | FINAL_REJECTED → CLOSED
   createdAt:            timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_wo_templates_tenant').on(t.tenantId)]);
 
 // ── WO Tracker ────────────────────────────────────────────────────────────────
-// Columns: Log ID | Name | Stamp # | WO # | Aircraft S/N (opt) | Step | Rework | Date/Time In | Date/Time Out | Total Hours | Status | QA Status
 export const woTracker = mysqlTable('wo_tracker', {
   id:             int('id').primaryKey().autoincrement(),
+  tenantId:       int('tenant_id').notNull().default(1),
   logId:          varchar('log_id', { length: 64 }).notNull().unique(),
   name:           varchar('name', { length: 128 }).notNull(),
   stampNumber:    varchar('stamp_number', { length: 32 }).notNull(),
   workOrderNumber: varchar('work_order_number', { length: 64 }).notNull(),
-  aircraftSN:     varchar('aircraft_sn', { length: 64 }),               // optional
+  aircraftSN:     varchar('aircraft_sn', { length: 64 }),
   stepNumber:     varchar('step_number', { length: 64 }).notNull(),
   rework:         boolean('rework').notNull().default(false),
   dateTimeIn:     timestamp('date_time_in').notNull(),
@@ -418,29 +396,26 @@ export const woTracker = mysqlTable('wo_tracker', {
   status:         varchar('status', { length: 32 }).notNull().default('IN PROGRESS'),
   qaStatus:       varchar('qa_status', { length: 16 }).notNull().default('PENDING_QA'),
   createdAt:      timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_wo_tracker_tenant').on(t.tenantId)]);
 
 // ── QA Inspections ────────────────────────────────────────────────────────────
-// One record per QA inspection event — links to task_timesheets or wo_tracker
-// inspection_type: 'TASK' | 'WO_STEP'
-// result: 'APPROVED' | 'REJECTED'
-// ncr_type: 'SHOP' | 'RECEIVING' | null
 export const qaInspections = mysqlTable('qa_inspections', {
   id:               int('id').primaryKey().autoincrement(),
+  tenantId:         int('tenant_id').notNull().default(1),
   inspectionId:     varchar('inspection_id', { length: 64 }).notNull().unique(),
   inspectorName:    varchar('inspector_name', { length: 128 }).notNull(),
   inspectorStamp:   varchar('inspector_stamp', { length: 32 }).notNull(),
-  inspectionType:   varchar('inspection_type', { length: 16 }).notNull(),   // 'TASK' | 'WO_STEP'
+  inspectionType:   varchar('inspection_type', { length: 16 }).notNull(),
   aircraftSN:       varchar('aircraft_sn', { length: 64 }),
   taskNumber:       varchar('task_number', { length: 64 }),
   workOrderNumber:  varchar('work_order_number', { length: 64 }),
   stepNumber:       varchar('step_number', { length: 64 }),
-  result:           varchar('result', { length: 16 }).notNull(),             // 'APPROVED' | 'REJECTED'
+  result:           varchar('result', { length: 16 }).notNull(),
   ncrRequired:      boolean('ncr_required').notNull().default(false),
-  ncrType:          varchar('ncr_type', { length: 16 }),                     // 'SHOP' | 'RECEIVING' | null
+  ncrType:          varchar('ncr_type', { length: 16 }),
   notes:            text('notes'),
   createdAt:        timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_qa_inspections_tenant').on(t.tenantId)]);
 
 // ── Datastream Sync Log ───────────────────────────────────────────────────────
 // Tracks every export batch and Datastream webhook event per table.
@@ -458,26 +433,24 @@ export const datastreamSyncLog = mysqlTable('datastream_sync_log', {
 });
 
 // ── Receiving Log (new — full intake tracker) ─────────────────────────────────
-// Every received item is anchored to a PO. Kit is optional; Part # is required.
-// result: 'PASS' | 'FAIL' | 'HOLD'
-// rncr_number: populated when a RNCR is opened from this record
 export const receivingLog = mysqlTable('receiving_log', {
   id:              int('id').primaryKey().autoincrement(),
+  tenantId:        int('tenant_id').notNull().default(1),
   logId:           varchar('log_id', { length: 64 }).notNull().unique(),
   inspectorName:   varchar('inspector_name', { length: 128 }).notNull(),
   inspectorStamp:  varchar('inspector_stamp', { length: 32 }).notNull(),
-  poNumber:        varchar('po_number', { length: 64 }).notNull(),          // required — nothing received without PO
-  kitNumber:       varchar('kit_number', { length: 64 }),                   // optional
+  poNumber:        varchar('po_number', { length: 64 }).notNull(),
+  kitNumber:       varchar('kit_number', { length: 64 }),
   partNumber:      varchar('part_number', { length: 64 }).notNull(),
   partDescription: varchar('part_description', { length: 255 }),
   quantity:        int('quantity').notNull().default(1),
   lotNumber:       varchar('lot_number', { length: 64 }),
   serialNumber:    varchar('serial_number', { length: 64 }),
   conditionNotes:  text('condition_notes'),
-  result:          varchar('result', { length: 8 }).notNull(),              // 'PASS' | 'FAIL' | 'HOLD'
-  rncrNumber:      varchar('rncr_number', { length: 32 }),                  // set when RNCR opened
+  result:          varchar('result', { length: 8 }).notNull(),
+  rncrNumber:      varchar('rncr_number', { length: 32 }),
   createdAt:       timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_receiving_log_tenant').on(t.tenantId)]);
 
 // ── NCR Forms ─────────────────────────────────────────────────────────────────
 export const ncrForms = mysqlTable('ncr_forms', {

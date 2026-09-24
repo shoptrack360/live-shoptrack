@@ -1,0 +1,236 @@
+/**
+ * tenant.ts — Tenant resolution middleware
+ *
+ * Resolves the active tenant on every API request and attaches it to
+ * res.locals.tenant. All downstream handlers use getTenant(res) to scope
+ * their DB queries — never query without a tenant context.
+ *
+ * Resolution order:
+ *  1. X-Tenant-ID header (internal service-to-service calls, e.g. BigQuery sync)
+ *  2. Subdomain pattern: <slug>.live-shoptrack.com
+ *  3. Exact custom domain match in tenant_domains table
+ *  4. Fallback: tenant_id = 1 (Live-ShopTrack) for the apex domain
+ *     live-shoptrack.com and all preview/localhost environments.
+ *
+ * The fallback (4) ensures zero disruption to the current single-tenant
+ * deployment while the multi-tenant routing infrastructure is being built.
+ *
+ * Usage in handlers:
+ *   import { getTenant } from '../middleware/tenant.js';
+ *   const tenant = getTenant(res);
+ *   // then: .where(eq(table.tenantId, tenant.id))
+ */
+
+import type { Request, Response, NextFunction } from 'express';
+import { db } from '../db/client.js';
+import { sql } from 'drizzle-orm';
+
+export interface Tenant {
+  id: number;
+  slug: string;
+  name: string;
+  plan: string;
+  active: boolean;
+}
+
+// Augment Express locals so TypeScript knows about res.locals.tenant
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Express {
+    interface Locals {
+      tenant: Tenant;
+    }
+  }
+}
+
+// ── In-memory cache (TTL: 60 s) ───────────────────────────────────────────────
+// Avoids a DB round-trip on every request. Invalidated on writes via
+// invalidateTenantCache().
+const CACHE_TTL_MS = 60_000;
+const cache = new Map<string, { tenant: Tenant; expiresAt: number }>();
+
+function cacheGet(key: string): Tenant | null {
+  const entry = cache.get(key);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) { cache.delete(key); return null; }
+  return entry.tenant;
+}
+
+function cacheSet(key: string, tenant: Tenant): void {
+  cache.set(key, { tenant, expiresAt: Date.now() + CACHE_TTL_MS });
+}
+
+export function invalidateTenantCache(key?: string): void {
+  if (key) cache.delete(key);
+  else cache.clear();
+}
+
+// ── DB lookup helpers ─────────────────────────────────────────────────────────
+
+async function fetchTenantById(id: number): Promise<Tenant | null> {
+  const cacheKey = `id:${id}`;
+  const cached = cacheGet(cacheKey);
+  if (cached) return cached;
+
+  const rows = await db.execute(sql.raw(
+    `SELECT id, slug, name, plan, active FROM tenants WHERE id = ${id} LIMIT 1`
+  )) as unknown as Tenant[];
+  const row = Array.isArray(rows) ? rows[0] : (rows as { rows?: Tenant[] }).rows?.[0];
+  if (!row) return null;
+
+  const tenant: Tenant = {
+    id: Number(row.id),
+    slug: String(row.slug),
+    name: String(row.name),
+    plan: String(row.plan),
+    active: Boolean(row.active),
+  };
+  cacheSet(cacheKey, tenant);
+  cacheSet(`slug:${tenant.slug}`, tenant);
+  return tenant;
+}
+
+async function fetchTenantBySlug(slug: string): Promise<Tenant | null> {
+  const cacheKey = `slug:${slug}`;
+  const cached = cacheGet(cacheKey);
+  if (cached) return cached;
+
+  const rows = await db.execute(sql.raw(
+    `SELECT id, slug, name, plan, active FROM tenants WHERE slug = '${slug.replace(/'/g, '')}' LIMIT 1`
+  )) as unknown as Tenant[];
+  const row = Array.isArray(rows) ? rows[0] : (rows as { rows?: Tenant[] }).rows?.[0];
+  if (!row) return null;
+
+  const tenant: Tenant = {
+    id: Number(row.id),
+    slug: String(row.slug),
+    name: String(row.name),
+    plan: String(row.plan),
+    active: Boolean(row.active),
+  };
+  cacheSet(cacheKey, tenant);
+  cacheSet(`id:${tenant.id}`, tenant);
+  return tenant;
+}
+
+async function fetchTenantByDomain(domain: string): Promise<Tenant | null> {
+  const cacheKey = `domain:${domain}`;
+  const cached = cacheGet(cacheKey);
+  if (cached) return cached;
+
+  // tenant_domains table may not exist yet — guard with try/catch
+  try {
+    const rows = await db.execute(sql.raw(
+      `SELECT t.id, t.slug, t.name, t.plan, t.active
+       FROM tenants t
+       JOIN tenant_domains td ON td.tenant_id = t.id
+       WHERE td.domain = '${domain.replace(/'/g, '')}' LIMIT 1`
+    )) as unknown as Tenant[];
+    const row = Array.isArray(rows) ? rows[0] : (rows as { rows?: Tenant[] }).rows?.[0];
+    if (!row) return null;
+
+    const tenant: Tenant = {
+      id: Number(row.id),
+      slug: String(row.slug),
+      name: String(row.name),
+      plan: String(row.plan),
+      active: Boolean(row.active),
+    };
+    cacheSet(cacheKey, tenant);
+    return tenant;
+  } catch {
+    return null;
+  }
+}
+
+// ── Middleware ────────────────────────────────────────────────────────────────
+
+const APEX_DOMAINS = new Set([
+  'live-shoptrack.com',
+  'www.live-shoptrack.com',
+]);
+
+const SAAS_ROOT = 'live-shoptrack.com';
+
+export async function tenantMiddleware(
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    // 1. Internal header override (BigQuery sync, health checks, etc.)
+    const headerTenantId = req.headers['x-tenant-id'];
+    if (headerTenantId) {
+      const id = parseInt(String(headerTenantId), 10);
+      if (!isNaN(id)) {
+        const tenant = await fetchTenantById(id);
+        if (tenant && tenant.active) {
+          res.locals.tenant = tenant;
+          return next();
+        }
+      }
+    }
+
+    const host = (req.headers.host ?? '').toLowerCase().split(':')[0]; // strip port
+
+    // 2. Subdomain: <slug>.live-shoptrack.com
+    if (host.endsWith(`.${SAAS_ROOT}`)) {
+      const slug = host.slice(0, host.length - SAAS_ROOT.length - 1);
+      if (slug && slug !== 'www') {
+        const tenant = await fetchTenantBySlug(slug);
+        if (tenant) {
+          if (!tenant.active) {
+            res.status(403).json({ error: 'TENANT_SUSPENDED', message: 'This account has been suspended.' });
+            return;
+          }
+          res.locals.tenant = tenant;
+          return next();
+        }
+        // Unknown slug — fall through to custom domain check before 404
+      }
+    }
+
+    // 3. Custom domain lookup
+    if (!APEX_DOMAINS.has(host) && !host.includes('localhost') && !host.includes('airoapp.ai') && !host.includes('preview')) {
+      const tenant = await fetchTenantByDomain(host);
+      if (tenant) {
+        if (!tenant.active) {
+          res.status(403).json({ error: 'TENANT_SUSPENDED', message: 'This account has been suspended.' });
+          return;
+        }
+        res.locals.tenant = tenant;
+        return next();
+      }
+    }
+
+    // 4. Fallback — apex domain, preview URL, localhost → tenant_id = 1
+    const fallback = await fetchTenantById(1);
+    if (fallback) {
+      res.locals.tenant = fallback;
+      return next();
+    }
+
+    // Should never reach here — tenant 1 is always seeded
+    res.status(503).json({ error: 'TENANT_UNAVAILABLE', message: 'Service temporarily unavailable.' });
+  } catch (err) {
+    console.error('[tenantMiddleware] error:', String(err));
+    // Fail open to tenant 1 on DB error — keeps the portal alive
+    res.locals.tenant = { id: 1, slug: 'live-shoptrack', name: 'Live-ShopTrack', plan: 'professional', active: true };
+    next();
+  }
+}
+
+// ── Helper for handlers ───────────────────────────────────────────────────────
+
+/**
+ * getTenant(res) — call this at the top of every API handler.
+ * Returns the resolved Tenant for the current request.
+ * Throws if the middleware was not applied (programming error).
+ */
+export function getTenant(res: Response): Tenant {
+  const tenant = res.locals.tenant as Tenant | undefined;
+  if (!tenant) {
+    throw new Error('getTenant() called before tenantMiddleware ran — check route registration order');
+  }
+  return tenant;
+}

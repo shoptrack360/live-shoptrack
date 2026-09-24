@@ -7,6 +7,7 @@ import { migratePasscodes } from "./auth/migrate-passcodes.js";
 import { migrateReceiving } from "./db/migrate-receiving.js";
 import { migrateEmployeeTraining } from "./db/migrate-employee-training.js";
 import { migrateWoTemplates } from "./db/migrate-wo-templates.js";
+import { migrateTenants } from "./db/migrate-tenants.js";
 
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";
@@ -113,6 +114,7 @@ import wo_template__id__tracker_data__get from "./api/wo-template/[id]/tracker-d
 import wo_template__seed_tracker__post from "./api/wo-template/seed-tracker/POST";
 import feature_flags__get from "./api/feature-flags/GET";
 import { isWoTemplateEnabled } from "./lib/featureFlags.js";
+import { tenantMiddleware } from "./middleware/tenant.js";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -191,6 +193,9 @@ app.set("trust proxy", true);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Tenant resolution — runs on all /api/* routes before any handler
+app.use('/api', tenantMiddleware);
 
 // <api-registrations>
 app.get("/api/admin/access", admin__access__get);
@@ -310,6 +315,7 @@ app.get("/api/wo-template/:id/tracker-data", wo_template__id__tracker_data__get)
 
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
+void migrateTenants();
 void migratePasscodes();
 void migrateReceiving();
 void migrateEmployeeTraining();
