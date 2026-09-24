@@ -1,0 +1,22 @@
+{
+  "overrides": {
+    "3a7d59": {
+      "marks": {
+        "bold": false,
+        "color": null,
+        "fontSize": "0.875rem",
+        "italic": false
+      },
+      "target": {
+        "contentKey": null,
+        "contentKeyTemplate": null,
+        "expressionHash": "sha256:a4980f1654598f2c07c7399450e31846402207b037c1885e7eca7744aa06154e",
+        "file": "src/components/ReportsSection.tsx",
+        "sourceKind": "bound-expression",
+        "tagName": "span"
+      },
+      "updatedAt": "2026-09-24T08:41:42.888Z"
+    }
+  },
+  "version": 1
+}
