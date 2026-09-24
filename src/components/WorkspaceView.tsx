@@ -1,8 +1,50 @@
 import { motion, AnimatePresence } from 'motion/react';
-import { useState, type ReactNode } from 'react';
+import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { BookOpen } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
+
+// Days/months for the clock display
+const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+
+function pad(n: number) { return String(n).padStart(2, '0'); }
+
+function getClockParts() {
+  const now = new Date();
+  const day = DAYS[now.getDay()];
+  const month = MONTHS[now.getMonth()];
+  const date = pad(now.getDate());
+  const year = String(now.getFullYear()).slice(2);
+  let h = now.getHours();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  const time = `${pad(h)}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+  return { day, month, date, year, time, ampm };
+}
+
+function LiveClock() {
+  const [parts, setParts] = useState(getClockParts);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    timerRef.current = setInterval(() => setParts(getClockParts()), 1000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, []);
+
+  return (
+    <div className="flex flex-col leading-none" style={{ color: 'hsl(var(--muted-foreground))' }}>
+      {/* Date row */}
+      <span className="text-[9px] tracking-[0.22em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+        {parts.day} · {parts.month} {parts.date} '{parts.year}
+      </span>
+      {/* Time row */}
+      <span className="text-[15px] tracking-[0.12em] font-mono tabular-nums" style={{ color: 'hsl(var(--primary))' }}>
+        {parts.time} <span className="text-[9px] tracking-[0.18em]" style={{ color: 'hsl(var(--muted-foreground))' }}>{parts.ampm}</span>
+      </span>
+    </div>
+  );
+}
 
 const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
@@ -68,13 +110,20 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
       {/* Top bar — label left, controls right */}
       <div className="flex flex-wrap items-center justify-between gap-3">
 
-        {/* Left: workspace label */}
-        <p
-          className="text-sm tracking-[0.25em] uppercase font-mono"
-          style={{ color: 'hsl(var(--muted-foreground))' }}>
-          
-          Operations Workspace
-        </p>
+        {/* Left: logo + live clock */}
+        <div className="flex items-center gap-3">
+          <img
+            src="/airo-assets/images/logo/horizontal"
+            alt="Live-ShopTrack"
+            className="h-auto w-auto object-contain self-center"
+            style={{ maxHeight: '32px' }}
+          />
+          <div
+            className="w-px self-stretch"
+            style={{ background: 'hsl(var(--primary) / 0.2)' }}
+          />
+          <LiveClock />
+        </div>
 
         {/* Right-side controls */}
         <div className="flex items-center gap-2 flex-wrap">
