@@ -212,7 +212,6 @@ function ChipInput({
   onRemove,
   onClear,
   placeholder,
-  dimmed,
 }: {
   label: string;
   chips: string[];
@@ -220,7 +219,6 @@ function ChipInput({
   onRemove: (v: string) => void;
   onClear: () => void;
   placeholder: string;
-  dimmed?: boolean;
 }) {
   const [draft, setDraft] = useState('');
 
@@ -233,7 +231,7 @@ function ChipInput({
   const atMax = chips.length >= MAX_CHIPS;
 
   return (
-    <div className="flex flex-col gap-1" style={{ opacity: dimmed ? 0.32 : 1, minWidth: 0 }}>
+    <div className="flex flex-col gap-1" style={{ minWidth: 0 }}>
       {/* Label row */}
       <div className="flex items-center justify-between gap-1">
         <span
@@ -293,7 +291,7 @@ function ChipInput({
                 if (e.key === 'Enter') { e.preventDefault(); commit(); }
               }}
               placeholder={chips.length === 0 ? placeholder : '+ add'}
-              disabled={dimmed}
+              disabled={false}
               className="flex-1 bg-transparent text-[10px] font-mono outline-none min-w-0"
               style={{ color: 'hsl(var(--foreground))' }}
             />
@@ -1470,10 +1468,18 @@ export default function ReportsSection() {
                     </div>
                   </div>
                 )}
-                <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" dimmed={!activeReportDef.filters.includes('sn')} />
-                <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" dimmed={!activeReportDef.filters.includes('task')} />
-                <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" dimmed={!activeReportDef.filters.includes('wo')} />
-                <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" dimmed={!activeReportDef.filters.includes('po')} />
+                {activeReportDef.filters.includes('sn') && (
+                  <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" />
+                )}
+                {activeReportDef.filters.includes('task') && (
+                  <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" />
+                )}
+                {activeReportDef.filters.includes('wo') && (
+                  <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" />
+                )}
+                {activeReportDef.filters.includes('po') && (
+                  <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" />
+                )}
               </div>
             </div>
 
