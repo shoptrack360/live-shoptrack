@@ -1295,6 +1295,27 @@
       "classifiedAt": 1790251833384,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790251392233_file_eFU4usrLR2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#000000",
+        "#1E90FF",
+        "#FFFFFF",
+        "#FF6B6B"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a corporate access portal login page with ShopTrack branding, featuring a dark theme, blue accent button, and form fields for username and password authentication.",
+      "fileName": "screenshot-2026-09-24T18-00-14.jpg",
+      "classifiedAt": 1790272820211,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790272815035_file_VzlftX7Uql.jpg"
     }
   ]
 }
