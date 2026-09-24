@@ -17,6 +17,23 @@
       },
       "updatedAt": "2026-09-24T15:26:04.025Z"
     },
+    "99ee1b": {
+      "marks": {
+        "bold": false,
+        "color": null,
+        "fontSize": "0.875rem",
+        "italic": false
+      },
+      "target": {
+        "contentKey": null,
+        "contentKeyTemplate": null,
+        "expressionHash": "sha256:ac777db32ba9e754d5289c78dc4963cbc74da53b7743c52a9fbf9621ae67fd38",
+        "file": "src/pages/tooling-cert.tsx",
+        "sourceKind": "bound-expression",
+        "tagName": "span"
+      },
+      "updatedAt": "2026-09-24T15:26:11.286Z"
+    },
     "b0cfed": {
       "marks": {
         "bold": false,
