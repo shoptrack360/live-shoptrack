@@ -1394,7 +1394,7 @@ export default function ReportsSection() {
               {/* Left: live dot + label + active report name */}
               <span className="flex items-center gap-2">
                 <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
-                <span className="text-[9px] tracking-[0.28em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <span className="text-[9px] tracking-[0.28em] uppercase font-mono" style={{ color: "#0de7d4" }}>
                   Reports
                 </span>
                 <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary) / 0.5)' }}>·</span>
