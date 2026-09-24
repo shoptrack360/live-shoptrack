@@ -115,9 +115,9 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
       </div>
 
       {/* Text */}
-      <div className="flex flex-col gap-0 min-w-0">
+      <div className="flex items-baseline gap-2 min-w-0">
         <span
-          className="text-[10px] tracking-[0.18em] uppercase font-mono font-semibold leading-tight"
+          className="shrink-0 text-[10px] tracking-[0.18em] uppercase font-mono font-semibold leading-tight"
           style={{ color: locked ? `hsl(var(${accentVar}) / 0.35)` : `hsl(var(${accentVar}))` }}>
           {label}
         </span>

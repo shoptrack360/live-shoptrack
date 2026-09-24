@@ -974,6 +974,27 @@
       "classifiedAt": 1790236019994,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790236011115_file_CykuK59Ilv.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#2a2a2a",
+        "#8b7355",
+        "#ffa500",
+        "#00a8cc"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a UI component showing three navigation buttons (Visitor Guide, Admin, Product Planning) with labels and descriptive text. User is requesting a layout adjustment to move descriptive text to the right of button names to reduce button height.",
+      "fileName": "screenshot-2026-09-24T07-53-47.jpg",
+      "classifiedAt": 1790236436336,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790236428006_file_cm682A_X97.jpg"
     }
   ]
 }
