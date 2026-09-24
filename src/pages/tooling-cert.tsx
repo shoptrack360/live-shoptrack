@@ -23,14 +23,14 @@ type ToolStatus = 'current' | 'due-in-60' | 'due-soon' | 'past-due' | 'inactive'
 type StatusFilter = 'all' | ToolStatus;
 type View = 'dashboard' | 'add' | 'edit';
 
-const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
-  { key: 'all', label: 'All' },
-  { key: 'current', label: 'Current' },
-  { key: 'due-in-60', label: 'Due in 60' },
-  { key: 'due-soon', label: 'Due in 30' },
-  { key: 'past-due', label: 'Past Due' },
-  { key: 'inactive', label: 'Inactive' }
-];
+const STATUS_FILTERS: {key: StatusFilter;label: string;}[] = [
+{ key: 'all', label: 'All' },
+{ key: 'current', label: 'Current' },
+{ key: 'due-in-60', label: 'Due in 60' },
+{ key: 'due-soon', label: 'Due in 30' },
+{ key: 'past-due', label: 'Past Due' },
+{ key: 'inactive', label: 'Inactive' }];
+
 
 // ── Status logic ──────────────────────────────────────────────────────────────
 
@@ -454,14 +454,14 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
     setView('edit');
   }
 
-  const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
-    { key: 'all',       label: 'All' },
-    { key: 'current',   label: 'Current' },
-    { key: 'due-in-60', label: 'Due in 60' },
-    { key: 'due-soon',  label: 'Due in 30' },
-    { key: 'past-due',  label: 'Past Due' },
-    { key: 'inactive',  label: 'Inactive' },
-  ];
+  const STATUS_FILTERS: {key: StatusFilter;label: string;}[] = [
+  { key: 'all', label: 'All' },
+  { key: 'current', label: 'Current' },
+  { key: 'due-in-60', label: 'Due in 60' },
+  { key: 'due-soon', label: 'Due in 30' },
+  { key: 'past-due', label: 'Past Due' },
+  { key: 'inactive', label: 'Inactive' }];
+
 
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
@@ -475,9 +475,9 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/')}
-            className="text-[10px] font-mono px-2.5 py-1 rounded-sm transition-colors duration-150 flex items-center gap-1.5"
-            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}
-          >
+            className="text-sm font-mono px-2.5 py-1 rounded-sm transition-colors duration-150 flex items-center gap-1.5"
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+            
             ← Portal
           </button>
           <div className="w-7 h-7 rounded-sm flex items-center justify-center" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))' }}>
