@@ -10,6 +10,7 @@
  * This allows owner access on a fresh deployment before any users are created.
  *
  * Passcodes are stored as bcrypt hashes (cost factor 12).
+ * Account lockout: 5 consecutive failures → locked for 15 minutes.
  *
  * Returns { ok: true, username, role } on success.
  */
@@ -19,35 +20,44 @@ import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { getSecret } from '#airo/secrets';
+import { getTenant } from '../../../middleware/tenant.js';
+import { checkLockout, recordFailedAttempt, clearLockout } from '../../../lib/lockout.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
     const { username, passcode } = req.body as { username?: string; passcode?: string };
 
     if (!username?.trim()) {
-      return res.status(400).json({ error: 'Username is required' });
+      return res.status(400).json({ error: 'USERNAME_REQUIRED', message: 'Username is required' });
     }
-
     if (!passcode?.trim()) {
-      return res.status(400).json({ error: 'Passcode is required' });
+      return res.status(400).json({ error: 'PASSCODE_REQUIRED', message: 'Passcode is required' });
     }
 
     const u = username.trim();
     const p = passcode.trim();
 
-    // ── Master key bypass ────────────────────────────────────────────────────
+    // ── Master key bypass (plain-text compare, no bcrypt, no lockout) ────────
     const ownerUsername = getSecret('OWNER_USERNAME');
     const ownerPasscode = getSecret('OWNER_PASSCODE');
 
-    if (
-      ownerUsername &&
-      ownerPasscode &&
-      u === ownerUsername &&
-      p === ownerPasscode
-    ) {
+    if (ownerUsername && ownerPasscode && u === ownerUsername && p === ownerPasscode) {
       return res.json({ ok: true, username: u, role: 'admin' });
     }
-    // ────────────────────────────────────────────────────────────────────────
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const tenant = getTenant(res);
+
+    // ── Account lockout check ─────────────────────────────────────────────────
+    const lock = await checkLockout(tenant.id, u);
+    if (lock.locked) {
+      return res.status(423).json({
+        error: 'ACCOUNT_LOCKED',
+        message: `Account is temporarily locked. Try again in ${lock.minutesLeft} minute${lock.minutesLeft === 1 ? '' : 's'}.`,
+        minutesLeft: lock.minutesLeft,
+      });
+    }
+    // ─────────────────────────────────────────────────────────────────────────
 
     const rows = await db
       .select()
@@ -55,19 +65,24 @@ export default async function handler(req: Request, res: Response) {
       .where(and(eq(users.username, u), eq(users.active, true)));
 
     if (!rows.length) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      // Don't reveal whether the username exists
+      await recordFailedAttempt(tenant.id, u);
+      return res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Invalid credentials' });
     }
 
     const user = rows[0];
 
-    // bcrypt compare — works for both hashed and legacy plain-text passcodes
     const match = await bcrypt.compare(p, user.passcodeHash);
     if (!match) {
-      return res.status(401).json({ error: 'Invalid credentials' });
+      await recordFailedAttempt(tenant.id, u);
+      return res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Invalid credentials' });
     }
+
+    // Success — clear any prior failed attempts
+    await clearLockout(tenant.id, u);
 
     res.json({ ok: true, username: user.username, role: user.role });
   } catch (err) {
-    res.status(500).json({ error: 'Auth check failed', message: String(err) });
+    res.status(500).json({ error: 'AUTH_ERROR', message: String(err) });
   }
 }

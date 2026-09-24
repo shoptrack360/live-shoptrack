@@ -67,6 +67,7 @@
     "embla-carousel-autoplay": "^8.6.0",
     "embla-carousel-react": "^8.6.0",
     "express": "^5.1.0",
+    "express-rate-limit": "^8.7.0",
     "html-to-image": "^1.11.11",
     "input-otp": "^1.4.2",
     "lexical": "^0.43.0",

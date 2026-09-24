@@ -115,6 +115,8 @@ import wo_template__seed_tracker__post from "./api/wo-template/seed-tracker/POST
 import feature_flags__get from "./api/feature-flags/GET";
 import { isWoTemplateEnabled } from "./lib/featureFlags.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
+import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
+import { migrateLockout } from "./db/migrate-lockout.js";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -196,6 +198,13 @@ app.use(express.urlencoded({ extended: true }));
 
 // Tenant resolution — runs on all /api/* routes before any handler
 app.use('/api', tenantMiddleware);
+
+// Rate limiting — auth endpoints get strict limiter; all other API routes get general limiter
+app.use('/api/portal/auth', authLimiter);
+app.use('/api/ncr/auth', authLimiter);
+app.use('/api/admin/admin-auth', authLimiter);
+app.use('/api/admin/planner-auth', authLimiter);
+app.use('/api', apiLimiter);
 
 // <api-registrations>
 app.get("/api/admin/access", admin__access__get);
@@ -316,6 +325,7 @@ app.get("/api/wo-template/:id/tracker-data", wo_template__id__tracker_data__get)
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
 void migrateTenants();
+void migrateLockout();
 void migratePasscodes();
 void migrateReceiving();
 void migrateEmployeeTraining();
