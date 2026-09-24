@@ -694,6 +694,22 @@
       "classifiedAt": 1790217326419,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790217319527_file_s9PzhBvNzy.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A technical configuration form for SSH authentication and IP allowlisting on a bastion server, showing UI fields for certificate upload and network settings. This is infrastructure/backend documentation, not a website design asset.",
+      "fileName": "screenshot-2026-09-24T02-40-24.jpg",
+      "classifiedAt": 1790217634516,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790217624759_file_Hr9Ejiznlt.jpg"
     }
   ]
 }
