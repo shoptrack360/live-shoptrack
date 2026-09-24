@@ -1,9 +1,52 @@
 {
-  "seoTitle": "Live-ShopTrack — Corporate Access Portal",
-  "kicker": "Corporate Access Portal",
-  "usernamePlaceholder": "Enter corporate username",
+  "seoTitle": "Live-ShopTrack — Corporate Portal",
+  "heading": "Corporate Access Portal",
+  "subheading": "Authorized Personnel Only",
+  "kicker": "Live-ShopTrack",
+  "usernameLabel": "Username",
+  "usernamePlaceholder": "enter username",
   "passcodePlaceholder": "••••••••",
-  "authorizeButton": "⚡ Authorize Access",
-  "statusText": "Secure Connection Established",
-  "footerNote": "Authorized Personnel Only · All Access Logged · v2.4.1"
+  "authorizeButton": "Authorize",
+  "statusText": "Systems Operational",
+  "footerNote": "Unauthorized access is prohibited and monitored",
+  "helpTitle": "Help & Quick Reference",
+  "helpQrLoginTitle": "QR Login (phone sign-in)",
+  "helpQrLoginSteps": [
+    {
+      "id": "ql-1",
+      "text": "On a desktop, go to /qr-generate after logging in"
+    },
+    {
+      "id": "ql-2",
+      "text": "Enter the colleague's username and click Generate QR"
+    },
+    {
+      "id": "ql-3",
+      "text": "Show the QR code on screen — it expires in 10 minutes"
+    },
+    {
+      "id": "ql-4",
+      "text": "Colleague points their phone camera at the code to log in"
+    }
+  ],
+  "helpQrClockTitle": "QR Clock-In / Clock-Out",
+  "helpQrClockSteps": [
+    {
+      "id": "qc-1",
+      "text": "Admin prints or displays a station QR code from the WO Tracker"
+    },
+    {
+      "id": "qc-2",
+      "text": "Tech scans the QR with their phone camera at the start of a job"
+    },
+    {
+      "id": "qc-3",
+      "text": "The portal opens and records the clock-in against the work order"
+    },
+    {
+      "id": "qc-4",
+      "text": "Scan again at job end to clock out — time is logged automatically"
+    }
+  ],
+  "helpNote": "QR codes are single-use and expire after 10 minutes for security"
 }

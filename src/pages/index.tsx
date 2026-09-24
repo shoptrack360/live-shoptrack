@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
@@ -38,6 +38,7 @@ export default function HomePage() {
   const [passcode, setPasscode] = useState('');
   const [authorized, setAuthorized] = useState(false);
   const [loginTab, setLoginTab] = useState<'passcode' | 'qr'>('passcode');
+  const [helpOpen, setHelpOpen] = useState(false);
 
   // QR code state (mobile scanner tab only)
   const [isMobile, setIsMobile] = useState(false);
@@ -333,6 +334,87 @@ export default function HomePage() {
                             ⚠ {authError}
                           </p>
                         )}
+
+                        {/* ── Help accordion ── */}
+                        <div className="flex flex-col">
+                          <button
+                            type="button"
+                            onClick={() => setHelpOpen(o => !o)}
+                            className="flex items-center justify-between w-full py-2 px-3 rounded-sm text-[10px] font-mono tracking-[0.15em] uppercase transition-colors duration-150"
+                            style={{
+                              background: helpOpen ? 'hsl(var(--primary) / 0.08)' : 'transparent',
+                              border: '1px solid hsl(var(--primary) / 0.2)',
+                              color: 'hsl(var(--muted-foreground))',
+                            }}>
+                            <span className="flex items-center gap-2">
+                              <QrCode size={11} style={{ color: 'hsl(var(--primary))' }} />
+                              {home.helpTitle}
+                            </span>
+                            <motion.span
+                              animate={{ rotate: helpOpen ? 180 : 0 }}
+                              transition={{ duration: 0.2, ease: 'easeOut' as const }}>
+                              <ChevronDown size={12} />
+                            </motion.span>
+                          </button>
+
+                          <AnimatePresence initial={false}>
+                            {helpOpen && (
+                              <motion.div
+                                key="help-panel"
+                                initial={{ height: 0, opacity: 0 }}
+                                animate={{ height: 'auto', opacity: 1 }}
+                                exit={{ height: 0, opacity: 0 }}
+                                transition={{ duration: 0.22, ease: 'easeOut' as const }}
+                                style={{ overflow: 'hidden' }}>
+                                <div
+                                  className="flex flex-col gap-4 px-3 pt-3 pb-3 mt-1 rounded-sm"
+                                  style={{
+                                    background: 'hsl(var(--background))',
+                                    border: '1px solid hsl(var(--primary) / 0.15)',
+                                  }}>
+
+                                  {/* QR Login section */}
+                                  <div className="flex flex-col gap-1.5">
+                                    <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                                      {home.helpQrLoginTitle}
+                                    </p>
+                                    <ol className="flex flex-col gap-1">
+                                      {home.helpQrLoginSteps.map((step, i) => (
+                                        <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                          <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
+                                          <span>{step.text}</span>
+                                        </li>
+                                      ))}
+                                    </ol>
+                                  </div>
+
+                                  {/* Divider */}
+                                  <div style={{ height: '1px', background: 'hsl(var(--primary) / 0.1)' }} />
+
+                                  {/* QR Clock-In section */}
+                                  <div className="flex flex-col gap-1.5">
+                                    <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                                      {home.helpQrClockTitle}
+                                    </p>
+                                    <ol className="flex flex-col gap-1">
+                                      {home.helpQrClockSteps.map((step, i) => (
+                                        <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                          <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
+                                          <span>{step.text}</span>
+                                        </li>
+                                      ))}
+                                    </ol>
+                                  </div>
+
+                                  {/* Footer note */}
+                                  <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+                                    {home.helpNote}
+                                  </p>
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
                       </motion.div>
                     ) : (
                       /* ── QR tab (mobile scanner) ── */

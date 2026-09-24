@@ -3,12 +3,27 @@ export const schemas = {
   pages: {
     home: z.object({
       "seoTitle": z.string(),
+      "heading": z.string(),
+      "subheading": z.string(),
       "kicker": z.string(),
+      "usernameLabel": z.string(),
       "usernamePlaceholder": z.string(),
       "passcodePlaceholder": z.string(),
       "authorizeButton": z.string(),
       "statusText": z.string(),
-      "footerNote": z.string()
+      "footerNote": z.string(),
+      "helpTitle": z.string(),
+      "helpQrLoginTitle": z.string(),
+      "helpQrLoginSteps": z.array(z.object({
+        "id": z.string(),
+        "text": z.string()
+      })),
+      "helpQrClockTitle": z.string(),
+      "helpQrClockSteps": z.array(z.object({
+        "id": z.string(),
+        "text": z.string()
+      })),
+      "helpNote": z.string()
     }),
     workspace: z.object({
       "taskTrackerButton": z.string(),
