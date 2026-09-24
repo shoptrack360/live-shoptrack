@@ -207,23 +207,21 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
         <button
           type="button"
           onClick={onLock}
-          className="ml-auto flex items-center gap-1.5 text-[10px] tracking-[0.18em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+          className="ml-auto flex items-center gap-2 text-[12px] tracking-[0.18em] uppercase font-mono font-semibold px-4 py-2 rounded-sm transition-all duration-150"
           style={{
-            border: '1px solid hsl(var(--destructive) / 0.3)',
-            color: 'hsl(var(--destructive) / 0.6)',
-            background: 'transparent',
+            border: '1px solid hsl(var(--destructive) / 0.7)',
+            color: 'hsl(var(--destructive))',
+            background: 'hsl(var(--destructive) / 0.08)',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)';
-            e.currentTarget.style.color = 'hsl(var(--destructive))';
-            e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)';
+            e.currentTarget.style.background = 'hsl(var(--destructive) / 0.18)';
+            e.currentTarget.style.borderColor = 'hsl(var(--destructive))';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'transparent';
-            e.currentTarget.style.color = 'hsl(var(--destructive) / 0.6)';
-            e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.3)';
+            e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)';
+            e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.7)';
           }}>
-          <LogOut size={11} strokeWidth={2} />
+          <LogOut size={14} strokeWidth={2} />
           Lock Session
         </button>
       </div>
