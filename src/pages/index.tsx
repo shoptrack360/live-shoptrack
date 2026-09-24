@@ -170,6 +170,21 @@ export default function HomePage() {
           }} />
         
 
+        {/* ── Top-left logo (always visible on login screen) ── */}
+        {!authorized && (
+          <div className="absolute top-6 left-6 z-20 flex flex-col gap-1">
+            <img
+              src="/airo-assets/images/logo/horizontal"
+              alt="Live-ShopTrack"
+              className="block h-auto max-h-10 w-auto max-w-[180px] object-contain" />
+            <p
+              className="text-[10px] tracking-[0.3em] uppercase font-mono"
+              style={{ color: 'hsl(var(--primary))' }}>
+              {home.kicker}
+            </p>
+          </div>
+        )}
+
         <AnimatePresence mode="wait">
           {!authorized ? (
           /* ── LOGIN VIEW ── */
@@ -180,19 +195,6 @@ export default function HomePage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
-            
-              <img
-              src="/airo-assets/images/logo/horizontal"
-              alt="Live-ShopTrack"
-              className="block h-auto max-h-12 w-auto max-w-xs object-contain" />
-            
-
-              <p
-              className="text-xs tracking-[0.3em] uppercase font-mono -mt-4"
-              style={{ color: 'hsl(var(--primary))' }}>
-              
-                {home.kicker}
-              </p>
 
               <motion.div
               className="relative w-full max-w-sm rounded-sm p-8"
