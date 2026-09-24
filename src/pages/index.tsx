@@ -183,9 +183,7 @@ export default function HomePage() {
               
 
             
-              <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                {home.kicker}
-              </span>
+
             </div>
           </div>
         }
