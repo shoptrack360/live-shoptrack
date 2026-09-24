@@ -646,6 +646,22 @@
       "storedUploadFilename": "e8miftci25_1790216017510_file_aNtOrtMtQ_.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/gcp-progress-2"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a MySQL profile creation form showing database connection fields (hostname, port, username, password) and label management options. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-24T02-28-17.jpg",
+      "classifiedAt": 1790216904772,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790216897804_file_PDOWRtMpAN.jpg"
     }
   ]
 }
