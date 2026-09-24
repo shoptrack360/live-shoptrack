@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, FileText } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
@@ -574,7 +574,6 @@ export default function HomePage() {
                   { Icon: ClipboardCheck, label: 'RECEIVING INSPECTION', onClick: () => navigate('/receiving') },
 
                   { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER', onClick: () => navigate('/ncr') },
-                  { Icon: FileText, label: 'WO TEMPLATE', onClick: () => navigate('/wo-template') },
                   { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER', onClick: () => navigate('/tooling-cert') },
                   { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER', onClick: () => navigate('/employee-training') },
                   { Icon: Package, label: 'INVENTORY TRACKER' }] as
