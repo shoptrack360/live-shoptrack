@@ -1351,11 +1351,11 @@ export default function ReportsSection() {
           {/* ── Backdrop ── */}
           <motion.div
             className="fixed inset-0 z-40"
-            style={{ background: 'hsl(var(--background) / 0.6)', backdropFilter: 'blur(3px)' }}
+            style={{ background: 'hsl(var(--background) / 0.75)', backdropFilter: 'blur(6px)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.55, ease: 'easeInOut' as const }}
             onClick={() => setOpen(false)}
           />
 
@@ -1363,15 +1363,15 @@ export default function ReportsSection() {
           <motion.div
             className="fixed top-0 right-0 bottom-0 z-50 flex flex-col"
             style={{
-              width: 'min(92vw, 1100px)',
+              width: 'min(96vw, 1400px)',
               background: 'hsl(var(--background))',
               borderLeft: '1px solid hsl(var(--primary) / 0.4)',
-              boxShadow: '-12px 0 48px hsl(var(--background) / 0.9)',
+              boxShadow: '-16px 0 64px hsl(var(--background) / 0.95)',
             }}
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 340, damping: 36 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 34 }}
           >
             {/* ── Panel header bar ── */}
             <div

@@ -324,7 +324,7 @@ export default function HomePage() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.22, ease: 'easeInOut' as const }}
+                        transition={{ duration: 0.5, ease: 'easeInOut' as const }}
                       >
                         {workspace.metrics.map((metric, i) =>
                           <motion.div
@@ -373,7 +373,7 @@ export default function HomePage() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.22, ease: 'easeInOut' as const }}
+                        transition={{ duration: 0.5, ease: 'easeInOut' as const }}
                       >
                         {/* Report label */}
                         <span className="text-[9px] tracking-[0.22em] uppercase font-mono font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>
@@ -426,8 +426,13 @@ export default function HomePage() {
                   </AnimatePresence>
                 </div>
 
-                {/* Two-column grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Two-column grid — fades when reports panel is open */}
+                <motion.div
+                  className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                  animate={{ opacity: reportsOpen ? 0.08 : 1 }}
+                  transition={{ duration: 0.55, ease: 'easeInOut' as const }}
+                  style={{ pointerEvents: reportsOpen ? 'none' : 'auto' }}
+                >
 
                   {/* Left — tracker buttons */}
                   <motion.div
@@ -594,7 +599,7 @@ export default function HomePage() {
                     )}
                     </div>
                   </motion.div>
-                </div>
+                </motion.div>
 
                 {/* Footer */}
                 <p
