@@ -3,6 +3,7 @@ import bcrypt from 'bcryptjs';
 import { db } from '../../../../db/client.js';
 import { users } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
+import { logAudit } from '../../../../lib/audit.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -18,6 +19,18 @@ export default async function handler(req: Request, res: Response) {
       active?:      boolean;
     };
 
+    // Fetch current state for audit diff
+    const before = await db.select({
+      id:          users.id,
+      username:    users.username,
+      badgeNumber: users.badgeNumber,
+      stampNumber: users.stampNumber,
+      role:        users.role,
+      active:      users.active,
+    }).from(users).where(eq(users.id, id));
+
+    if (!before.length) return res.status(404).json({ error: 'Not found' });
+
     // Hash the new passcode if one was provided
     let passcodeHash: string | undefined;
     if (passcode !== undefined) {
@@ -27,7 +40,6 @@ export default async function handler(req: Request, res: Response) {
     await db.update(users).set({
       ...(username     !== undefined && { username:     username.trim() }),
       ...(badgeNumber  !== undefined && { badgeNumber:  badgeNumber.trim() }),
-      // stampNumber can be explicitly cleared by passing empty string
       ...(stampNumber  !== undefined && { stampNumber:  stampNumber.trim() || null }),
       ...(passcodeHash !== undefined && { passcodeHash }),
       ...(role         !== undefined && { role: role.trim() }),
@@ -45,6 +57,22 @@ export default async function handler(req: Request, res: Response) {
     }).from(users).where(eq(users.id, id));
 
     if (!rows.length) return res.status(404).json({ error: 'Not found' });
+
+    // Determine action label
+    let action = 'USER_UPDATE';
+    if (passcode !== undefined) action = 'USER_PASSCODE_CHANGE';
+    else if (role !== undefined && role.trim() !== before[0].role) action = 'USER_ROLE_CHANGE';
+    else if (active !== undefined && active !== before[0].active) action = active ? 'USER_ACTIVATE' : 'USER_DEACTIVATE';
+
+    logAudit(req, res, {
+      action,
+      entityType: 'user',
+      entityId:   String(id),
+      oldValue:   { username: before[0].username, role: before[0].role, active: before[0].active },
+      newValue:   { username: rows[0].username,   role: rows[0].role,   active: rows[0].active,
+                    passcodeChanged: passcode !== undefined },
+    });
+
     res.json(rows[0]);
   } catch (err) {
     res.status(500).json({ error: 'Failed to update user', message: String(err) });

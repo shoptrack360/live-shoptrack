@@ -246,3 +246,14 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* ── Audit log action badge colors ─────────────────────────────────────────── */
+:root {
+  --audit-success:  142 70% 45%;   /* green  — LOGIN_SUCCESS, APPROVE */
+  --audit-danger:   0 72% 51%;     /* red    — LOGIN_FAIL, DELETE, DEACTIVATE */
+  --audit-warning:  25 95% 53%;    /* orange — ACCOUNT_LOCKED */
+  --audit-info:     217 91% 60%;   /* blue   — CREATE */
+  --audit-change:   43 96% 56%;    /* amber  — UPDATE, CHANGE, ACTIVATE */
+  --audit-purple:   280 65% 60%;   /* purple — SIGN, QA */
+  --audit-teal:     180 60% 45%;   /* teal   — EMAIL, REPORT */
+}

@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
+import { logAudit } from '../../../lib/audit.js';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector', 'manufacturing_engineer', 'mrb_engineer'];
@@ -49,6 +50,13 @@ export default async function handler(req: Request, res: Response) {
       active:      users.active,
       createdAt:   users.createdAt,
     }).from(users).where(eq(users.id, row.id));
+
+    logAudit(req, res, {
+      action:     'USER_CREATE',
+      entityType: 'user',
+      entityId:   String(row.id),
+      newValue:   { username: username.trim(), role: resolvedRole, badgeNumber: badgeNumber.trim() },
+    });
 
     res.status(201).json(inserted[0]);
   } catch (err: unknown) {

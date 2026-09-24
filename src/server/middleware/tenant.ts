@@ -72,17 +72,22 @@ async function fetchTenantById(id: number): Promise<Tenant | null> {
   const cached = cacheGet(cacheKey);
   if (cached) return cached;
 
-  const rows = await db.execute(sql.raw(
+  const result = await db.execute(sql.raw(
     `SELECT id, slug, name, plan, active FROM tenants WHERE id = ${id} LIMIT 1`
-  )) as unknown as Tenant[];
-  const row = Array.isArray(rows) ? rows[0] : (rows as { rows?: Tenant[] }).rows?.[0];
+  )) as unknown;
+  // mysql2 returns [rows[], fields[]] — rows is result[0]
+  const rows: unknown[] = (Array.isArray(result) && Array.isArray(result[0]))
+    ? result[0] as unknown[]
+    : Array.isArray(result) ? result as unknown[]
+    : (result as { rows?: unknown[] }).rows ?? [];
+  const row = rows[0] as Record<string, unknown> | undefined;
   if (!row) return null;
 
   const tenant: Tenant = {
-    id: Number(row.id),
-    slug: String(row.slug),
-    name: String(row.name),
-    plan: String(row.plan),
+    id:     Number(row.id),
+    slug:   String(row.slug),
+    name:   String(row.name),
+    plan:   String(row.plan),
     active: Boolean(row.active),
   };
   cacheSet(cacheKey, tenant);
@@ -95,17 +100,21 @@ async function fetchTenantBySlug(slug: string): Promise<Tenant | null> {
   const cached = cacheGet(cacheKey);
   if (cached) return cached;
 
-  const rows = await db.execute(sql.raw(
+  const result = await db.execute(sql.raw(
     `SELECT id, slug, name, plan, active FROM tenants WHERE slug = '${slug.replace(/'/g, '')}' LIMIT 1`
-  )) as unknown as Tenant[];
-  const row = Array.isArray(rows) ? rows[0] : (rows as { rows?: Tenant[] }).rows?.[0];
+  )) as unknown;
+  const rows: unknown[] = (Array.isArray(result) && Array.isArray(result[0]))
+    ? result[0] as unknown[]
+    : Array.isArray(result) ? result as unknown[]
+    : (result as { rows?: unknown[] }).rows ?? [];
+  const row = rows[0] as Record<string, unknown> | undefined;
   if (!row) return null;
 
   const tenant: Tenant = {
-    id: Number(row.id),
-    slug: String(row.slug),
-    name: String(row.name),
-    plan: String(row.plan),
+    id:     Number(row.id),
+    slug:   String(row.slug),
+    name:   String(row.name),
+    plan:   String(row.plan),
     active: Boolean(row.active),
   };
   cacheSet(cacheKey, tenant);
@@ -120,20 +129,24 @@ async function fetchTenantByDomain(domain: string): Promise<Tenant | null> {
 
   // tenant_domains table may not exist yet — guard with try/catch
   try {
-    const rows = await db.execute(sql.raw(
+    const result = await db.execute(sql.raw(
       `SELECT t.id, t.slug, t.name, t.plan, t.active
        FROM tenants t
        JOIN tenant_domains td ON td.tenant_id = t.id
        WHERE td.domain = '${domain.replace(/'/g, '')}' LIMIT 1`
-    )) as unknown as Tenant[];
-    const row = Array.isArray(rows) ? rows[0] : (rows as { rows?: Tenant[] }).rows?.[0];
+    )) as unknown;
+    const rows: unknown[] = (Array.isArray(result) && Array.isArray(result[0]))
+      ? result[0] as unknown[]
+      : Array.isArray(result) ? result as unknown[]
+      : (result as { rows?: unknown[] }).rows ?? [];
+    const row = rows[0] as Record<string, unknown> | undefined;
     if (!row) return null;
 
     const tenant: Tenant = {
-      id: Number(row.id),
-      slug: String(row.slug),
-      name: String(row.name),
-      plan: String(row.plan),
+      id:     Number(row.id),
+      slug:   String(row.slug),
+      name:   String(row.name),
+      plan:   String(row.plan),
       active: Boolean(row.active),
     };
     cacheSet(cacheKey, tenant);

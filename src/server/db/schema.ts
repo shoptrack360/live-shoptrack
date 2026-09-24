@@ -484,3 +484,24 @@ export const ncrForms = mysqlTable('ncr_forms', {
   ncrStatus:            varchar('ncr_status', { length: 32 }).default('Open'),
   createdAt:            timestamp('created_at').defaultNow(),
 });
+
+// ── Audit Log ─────────────────────────────────────────────────────────────────
+// Immutable append-only record of every significant write in the system.
+// old_value / new_value are JSON strings (VARCHAR 4096 — enough for any row diff).
+export const auditLog = mysqlTable('audit_log', {
+  id:         int('id').primaryKey().autoincrement(),
+  tenantId:   int('tenant_id').notNull().default(1),
+  userId:     int('user_id'),
+  username:   varchar('username', { length: 128 }).notNull(),
+  action:     varchar('action', { length: 64 }).notNull(),
+  entityType: varchar('entity_type', { length: 64 }),
+  entityId:   varchar('entity_id', { length: 64 }),
+  oldValue:   varchar('old_value', { length: 4096 }),
+  newValue:   varchar('new_value', { length: 4096 }),
+  ipAddress:  varchar('ip_address', { length: 64 }),
+  userAgent:  varchar('user_agent', { length: 512 }),
+  createdAt:  timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('idx_audit_log_tenant').on(t.tenantId),
+  index('idx_audit_log_created').on(t.createdAt),
+]);

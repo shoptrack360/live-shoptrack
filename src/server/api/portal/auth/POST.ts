@@ -22,6 +22,7 @@ import { eq, and } from 'drizzle-orm';
 import { getSecret } from '#airo/secrets';
 import { getTenant } from '../../../middleware/tenant.js';
 import { checkLockout, recordFailedAttempt, clearLockout } from '../../../lib/lockout.js';
+import { logAudit } from '../../../lib/audit.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -67,6 +68,7 @@ export default async function handler(req: Request, res: Response) {
     if (!rows.length) {
       // Don't reveal whether the username exists
       await recordFailedAttempt(tenant.id, u);
+      logAudit(req, res, { action: 'LOGIN_FAIL', entityType: 'portal', usernameOverride: u, newValue: { reason: 'user_not_found' } });
       return res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Invalid credentials' });
     }
 
@@ -75,11 +77,13 @@ export default async function handler(req: Request, res: Response) {
     const match = await bcrypt.compare(p, user.passcodeHash);
     if (!match) {
       await recordFailedAttempt(tenant.id, u);
+      logAudit(req, res, { action: 'LOGIN_FAIL', entityType: 'portal', usernameOverride: u, newValue: { reason: 'bad_passcode' } });
       return res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Invalid credentials' });
     }
 
     // Success — clear any prior failed attempts
     await clearLockout(tenant.id, u);
+    logAudit(req, res, { action: 'LOGIN_SUCCESS', entityType: 'portal', entityId: String(user.id), usernameOverride: u });
 
     res.json({ ok: true, username: user.username, role: user.role });
   } catch (err) {

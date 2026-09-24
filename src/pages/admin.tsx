@@ -1,13 +1,14 @@
 import { useState, useEffect, useCallback } from 'react';
 import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
+import AuditLogTab from '../components/admin/AuditLogTab';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface ModuleAccess { key: string; label: string; approved: boolean; }
 interface UserAccess  { id: number; username: string; stampNumber: string; role: string; active: boolean; modules: ModuleAccess[]; }
 interface UserRow     { id: number; username: string; badgeNumber: string; stampNumber: string | null; hasPasscode: boolean; role: string; active: boolean; }
 
-type AdminTab = 'records' | 'users';
+type AdminTab = 'records' | 'users' | 'audit';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -824,6 +825,7 @@ export default function AdminPage() {
   const TAB_META: Record<AdminTab, { icon: string; label: string }> = {
     records:  { icon: '📋', label: 'Records' },
     users:    { icon: '👥', label: 'User Access' },
+    audit:    { icon: '🔍', label: 'Audit Log' },
   };
   const activeTab = TAB_META[tab];
 
@@ -903,6 +905,7 @@ export default function AdminPage() {
 
             {tab === 'records'  && <RecordsTab />}
             {tab === 'users'    && <UsersTab />}
+            {tab === 'audit'    && <AuditLogTab />}
           </div>
         </div>
 
