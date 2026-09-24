@@ -3,7 +3,7 @@
     "3a7d59": {
       "marks": {
         "bold": false,
-        "color": "#73e2e1",
+        "color": "#73d0e2",
         "fontSize": "0.875rem",
         "italic": false
       },
@@ -15,7 +15,7 @@
         "sourceKind": "bound-expression",
         "tagName": "span"
       },
-      "updatedAt": "2026-09-24T08:44:39.958Z"
+      "updatedAt": "2026-09-24T08:44:54.003Z"
     }
   },
   "version": 1
