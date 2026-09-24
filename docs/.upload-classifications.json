@@ -514,6 +514,22 @@
       "classifiedAt": 1790210651530,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790210644989_file_yeIfIWc8yU.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google BigQuery interface showing an untitled SQL query editor. No context provided for how this relates to website building.",
+      "fileName": "screenshot-2026-09-24T01-02-35.jpg",
+      "classifiedAt": 1790211763270,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790211756380_file_zW1MRwluzp.jpg"
     }
   ]
 }
