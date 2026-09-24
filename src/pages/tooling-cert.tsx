@@ -23,14 +23,6 @@ type ToolStatus = 'current' | 'due-in-60' | 'due-soon' | 'past-due' | 'inactive'
 type StatusFilter = 'all' | ToolStatus;
 type View = 'dashboard' | 'add' | 'edit';
 
-const STATUS_FILTERS: {key: StatusFilter;label: string;}[] = [
-{ key: 'all', label: 'All' },
-{ key: 'current', label: 'Current' },
-{ key: 'due-in-60', label: 'Due in 60' },
-{ key: 'due-soon', label: 'Due in 30' },
-{ key: 'past-due', label: 'Past Due' },
-{ key: 'inactive', label: 'Inactive' }];
-
 
 // ── Status logic ──────────────────────────────────────────────────────────────
 

@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink } from 'lucide-react';
+import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap } from 'lucide-react';
 
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 
@@ -200,7 +200,9 @@ const REPORTS: ReadonlyArray<{
 { id: 'rec-ncr', label: 'Rec NCR Log by PO', Icon: Truck, filters: ['po'] },
 { id: 'actual-hours', label: 'Actual Hours', Icon: Clock, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-activities', label: 'QA Activities Live Data', Icon: CheckSquare, filters: ['date', 'sn', 'task', 'wo'] },
-{ id: 'ncr-form', label: 'NCR Form', Icon: FilePen, filters: [] }];
+{ id: 'ncr-form', label: 'NCR Form', Icon: FilePen, filters: [] },
+{ id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },
+{ id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] }];
 
 
 type ReportId = string;
@@ -917,6 +919,104 @@ function QaActivitiesReport({ filters, period }: {filters: FilterState;period: P
 
 }
 
+// ─── Tooling Cert Status report ───────────────────────────────────────────────
+
+interface ToolingCertRow {
+  id: number;
+  toolId: string;
+  toolName: string;
+  description: string | null;
+  certificationDate: string | null;
+  expiryDate: string | null;
+  certifiedBy: string | null;
+  active: boolean;
+}
+
+function toolingCertStatus(row: ToolingCertRow): { label: string; color: string } {
+  if (!row.active) return { label: 'Inactive', color: 'hsl(var(--muted-foreground))' };
+  if (!row.expiryDate) return { label: 'Current', color: 'hsl(var(--portal-status-green))' };
+  const diff = Math.floor((new Date(row.expiryDate).getTime() - Date.now()) / 86400000);
+  if (diff < 0)   return { label: 'Past Due',   color: 'hsl(var(--portal-status-red))' };
+  if (diff <= 30) return { label: 'Due in 30',  color: 'hsl(var(--portal-status-amber))' };
+  if (diff <= 60) return { label: 'Due in 60',  color: 'hsl(var(--primary))' };
+  return { label: 'Current', color: 'hsl(var(--portal-status-green))' };
+}
+
+function ToolingCertStatusReport() {
+  const { data, loading } = useReportData<ToolingCertRow[]>('/api/admin/tooling-certs');
+  const rows = data ?? [];
+  if (loading) return <LoadingRow />;
+  return (
+    <ReportTable
+      columns={['Tool ID', 'Tool Name', 'Description', 'Cert Date', 'Expiry Date', 'Certified By', 'Status', 'Active']}
+      empty={rows.length === 0}>
+      {rows.map((row, ri) => {
+        const { label, color } = toolingCertStatus(row);
+        return (
+          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+            <RowNum n={ri} />
+            <TCell color="hsl(var(--primary))" bold>{row.toolId}</TCell>
+            <TCell bold>{row.toolName}</TCell>
+            <TCell>{row.description ?? '—'}</TCell>
+            <TCell>{row.certificationDate ? fmtDate(row.certificationDate) : '—'}</TCell>
+            <TCell>{row.expiryDate ? fmtDate(row.expiryDate) : '—'}</TCell>
+            <TCell>{row.certifiedBy ?? '—'}</TCell>
+            <TCell color={color} bold>{label}</TCell>
+            <TCell color={row.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.active ? 'Yes' : 'No'}</TCell>
+          </tr>
+        );
+      })}
+    </ReportTable>
+  );
+}
+
+// ─── Employee Training Log report ─────────────────────────────────────────────
+
+interface EmployeeTrainingRow {
+  id: number;
+  trainingId: string;
+  employeeName: string;
+  badgeNumber: string | null;
+  trainingType: string | null;
+  completionDate: string | null;
+  expiryDate: string | null;
+  instructor: string | null;
+  active: boolean;
+  department: string | null;
+  taskNumber: string | null;
+  courseName: string | null;
+}
+
+function EmployeeTrainingLogReport() {
+  const { data, loading } = useReportData<EmployeeTrainingRow[]>('/api/admin/employee-training');
+  const rows = data ?? [];
+  if (loading) return <LoadingRow />;
+  return (
+    <ReportTable
+      columns={['Training ID', 'Employee', 'Badge #', 'Department', 'Task #', 'Course', 'Type', 'Completed', 'Expires', 'Active']}
+      empty={rows.length === 0}>
+      {rows.map((row, ri) => {
+        const expired = row.expiryDate && new Date(row.expiryDate) < new Date();
+        return (
+          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+            <RowNum n={ri} />
+            <TCell color="hsl(var(--muted-foreground))">{row.trainingId}</TCell>
+            <TCell bold>{row.employeeName}</TCell>
+            <TCell>{row.badgeNumber ?? '—'}</TCell>
+            <TCell>{row.department ?? '—'}</TCell>
+            <TCell color="hsl(var(--primary))">{row.taskNumber ?? '—'}</TCell>
+            <TCell>{row.courseName ?? '—'}</TCell>
+            <TCell>{row.trainingType ?? '—'}</TCell>
+            <TCell>{row.completionDate ? fmtDate(row.completionDate) : '—'}</TCell>
+            <TCell color={expired ? 'hsl(var(--portal-status-red))' : row.expiryDate ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.expiryDate ? fmtDate(row.expiryDate) : '—'}</TCell>
+            <TCell color={row.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.active ? 'Yes' : 'No'}</TCell>
+          </tr>
+        );
+      })}
+    </ReportTable>
+  );
+}
+
 function PlaceholderReport({ label }: {label: string;}) {return (
     <div className="flex flex-col items-center justify-center py-16 gap-3">
       <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
@@ -1309,6 +1409,8 @@ export default function ReportsSection() {
       case 'qa-approvals':return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'rec-inspection':return <RecInspectionReport filters={filters} period={activePeriod} />;
       case 'qa-activities':return <QaActivitiesReport filters={filters} period={activePeriod} />;
+      case 'tooling-cert-status': return <ToolingCertStatusReport />;
+      case 'employee-training-log': return <EmployeeTrainingLogReport />;
       case 'ncr-form':return <NcrFormReport />;
       default:return <PlaceholderReport label={activeReportDef.label} />;
     }
@@ -1526,7 +1628,8 @@ export default function ReportsSection() {
             { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours'] },
             { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
             { group: 'NCR', ids: ['ncr-log'] },
-            { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory'] }] as
+            { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory'] },
+            { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] }] as
             {group: string;ids: string[];}[]).map(({ group, ids }, gi, arr) =>
             <div key={group} className="flex items-center gap-2 pr-4 mr-3 flex-wrap" style={gi < arr.length - 1 ? { borderRight: '1px solid hsl(var(--primary) / 0.15)' } : {}}>
                   <span
@@ -1617,7 +1720,7 @@ export default function ReportsSection() {
             style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
             
               <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
-                10 reports · auto-refresh 30s
+                12 reports · auto-refresh 60s
               </span>
               <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
                 Editing disabled
