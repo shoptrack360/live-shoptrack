@@ -318,7 +318,7 @@ export default function HomePage() {
               <WorkspaceView onLock={handleLock}>
 
                 {/* Metric strip */}
-                <div className="grid grid-cols-4 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {workspace.metrics.map((metric, i) => {
                     // Resolve live value for each card
                     let liveValue: string = '—';
