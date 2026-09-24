@@ -1106,7 +1106,9 @@
       "fileName": "screenshot-2026-09-24T10-35-17.jpg",
       "classifiedAt": 1790246131237,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790246118000_file_YNdCnbkesg.jpg"
+      "storedUploadFilename": "e8miftci25_1790246118000_file_YNdCnbkesg.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/clockout-ref"
     }
   ]
 }

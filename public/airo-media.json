@@ -385,5 +385,19 @@
     },
     "uploadContentHash": "935b426c051628640d893322404eb1a79351ea0e84558eb8b81feff3f5dee33e",
     "caption": "operations workspace dashboard interface system"
+  },
+  "debug/clockout-ref": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-clockout-ref-c6fe976a.jpg",
+    "searchQuery": "status filter in progress completed buttons",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T10:43:54.891Z",
+    "lastUpdated": "2026-09-24T10:43:54.891Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-clockout-ref-c6fe976a.jpg": "e8miftci25_1790246118000_file_YNdCnbkesg.jpg"
+    },
+    "uploadContentHash": "004b585252f2f453ec22c34b8351888799181c1f8f1ddb3e993eb6ce22831542",
+    "caption": "status filter in progress completed buttons"
   }
 }
