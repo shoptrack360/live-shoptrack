@@ -954,6 +954,26 @@
       "classifiedAt": 1790235675986,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790235647614_file_8wq6L13UbD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#000000",
+        "#1a1a1a",
+        "#00bfff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dashboard section showing 4 KPI metric buttons (Rework Hours, Open NCRs, Productivity, QA Approval 1st Pass %) with a dark theme. User is requesting a layout adjustment to move these buttons lower within their container.",
+      "fileName": "screenshot-2026-09-24T07-46-50.jpg",
+      "classifiedAt": 1790236019994,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790236011115_file_CykuK59Ilv.jpg"
     }
   ]
 }
