@@ -379,9 +379,11 @@ export default function HomePage() {
                             <span className="text-base font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
                               {liveKpis ? liveKpis.reworkHours : (workspace.metrics[0]?.value ?? '—')}
                             </span>
-                            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
-                              {liveKpis ? 'hrs rework' : (workspace.metrics[0]?.delta ?? '')}
-                            </span>
+                            {liveKpis && (
+                              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                                hrs rework
+                              </span>
+                            )}
                           </motion.div>
                           {/* Card 2 — Open NCRs */}
                           <motion.div
@@ -395,9 +397,11 @@ export default function HomePage() {
                             <span className="text-base font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
                               {liveKpis ? String(liveKpis.openNcrs) : (workspace.metrics[1]?.value ?? '—')}
                             </span>
-                            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
-                              {liveKpis ? 'active' : (workspace.metrics[1]?.delta ?? '')}
-                            </span>
+                            {liveKpis && (
+                              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                                active
+                              </span>
+                            )}
                           </motion.div>
                           {/* Card 3 — Productivity */}
                           <motion.div
@@ -411,9 +415,11 @@ export default function HomePage() {
                             <span className="text-base font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
                               {liveKpis ? liveKpis.productivity : (workspace.metrics[2]?.value ?? '—')}
                             </span>
-                            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
-                              {liveKpis ? 'hrs logged' : (workspace.metrics[2]?.delta ?? '')}
-                            </span>
+                            {liveKpis && (
+                              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                                hrs logged
+                              </span>
+                            )}
                           </motion.div>
                           {/* Card 4 — QA 1st Pass % */}
                           <motion.div
@@ -427,11 +433,11 @@ export default function HomePage() {
                             <span className="text-base font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
                               {liveKpis?.firstPassPct != null ? `${liveKpis.firstPassPct}%` : (workspace.metrics[3]?.value ?? '—')}
                             </span>
-                            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
-                              {liveKpis?.firstPassPct != null
-                                ? `${liveKpis.firstPassApproved}/${liveKpis.firstPassTotal}`
-                                : (workspace.metrics[3]?.delta ?? '')}
-                            </span>
+                            {liveKpis?.firstPassPct != null && (
+                              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                                {liveKpis.firstPassApproved}/{liveKpis.firstPassTotal}
+                              </span>
+                            )}
                           </motion.div>
                         </div>
                         {/* Last-updated timestamp — only shown when live data is loaded */}
