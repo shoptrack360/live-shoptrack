@@ -882,6 +882,22 @@
       "classifiedAt": 1790233847868,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790233828493_file_NYpLuU9CPi.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an existing website or interface showing a header/navigation area. The user is requesting a layout adjustment to reduce the height of this section.",
+      "fileName": "screenshot-2026-09-24T07-32-26.jpg",
+      "classifiedAt": 1790235154494,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790235146465_file_GM2v8CHuEk.jpg"
     }
   ]
 }
