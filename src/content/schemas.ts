@@ -225,6 +225,13 @@ export const schemas = {
         "brandLabel": z.string(),
         "roleNote": z.string()
       })
+    }),
+    receiving: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string(),
+        "roleNote": z.string()
+      })
     })
   }
 };

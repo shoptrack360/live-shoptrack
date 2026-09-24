@@ -533,9 +533,9 @@ export default function HomePage() {
 
                     {([
                   { Icon: Zap, label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
-                  { Icon: FilePen, label: 'WO TIMESHEET TRACKER' },
-                  { Icon: ShieldCheck, label: 'QA TASK APPROVAL TRACKER' },
-                  { Icon: ClipboardCheck, label: 'QA WO APPROVAL TRACKER' },
+                  { Icon: FilePen, label: 'WO TIMESHEET TRACKER', onClick: () => navigate('/wo-tracker') },
+                  { Icon: ShieldCheck, label: 'QA TRACKER', onClick: () => navigate('/qa-tracker') },
+                  { Icon: ClipboardCheck, label: 'RECEIVING INSPECTION', onClick: () => navigate('/receiving') },
 
                   { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER', onClick: () => navigate('/ncr') },
                   { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER' },

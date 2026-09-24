@@ -4,6 +4,7 @@ import { dirname, extname, join } from "node:path";
 import { readFileSync } from "node:fs";
 import { seedOwnerIfEmpty } from "./db/seed-owner.js";
 import { migratePasscodes } from "./auth/migrate-passcodes.js";
+import { migrateReceiving } from "./db/migrate-receiving.js";
 
 // <api-imports>
 import { datastreamAuth } from "./middleware/datastream-auth";
@@ -87,6 +88,10 @@ import qa__queue__get from "./api/qa/queue/GET";
 import qa__search__get from "./api/qa/search/GET";
 import qa__inspect__post from "./api/qa/inspect/POST";
 import qa__pending_ncr__get from "./api/qa/pending-ncr/GET";
+import receiving__log__post from "./api/receiving/log/POST";
+import receiving__log__get from "./api/receiving/log/GET";
+import receiving__po_lookup__get from "./api/receiving/po-lookup/GET";
+import receiving__rncr__post from "./api/receiving/rncr/POST";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -250,11 +255,16 @@ app.get("/api/qa/queue", qa__queue__get);
 app.get("/api/qa/search", qa__search__get);
 app.post("/api/qa/inspect", qa__inspect__post);
 app.get("/api/qa/pending-ncr", qa__pending_ncr__get);
+app.post("/api/receiving/log", receiving__log__post);
+app.get("/api/receiving/log", receiving__log__get);
+app.get("/api/receiving/po-lookup", receiving__po_lookup__get);
+app.post("/api/receiving/rncr", receiving__rncr__post);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
 void migratePasscodes();
+void migrateReceiving();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

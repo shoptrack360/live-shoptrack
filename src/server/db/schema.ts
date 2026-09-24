@@ -383,6 +383,28 @@ export const datastreamSyncLog = mysqlTable('datastream_sync_log', {
   createdAt:   timestamp('created_at').defaultNow(),
 });
 
+// ── Receiving Log (new — full intake tracker) ─────────────────────────────────
+// Every received item is anchored to a PO. Kit is optional; Part # is required.
+// result: 'PASS' | 'FAIL' | 'HOLD'
+// rncr_number: populated when a RNCR is opened from this record
+export const receivingLog = mysqlTable('receiving_log', {
+  id:              int('id').primaryKey().autoincrement(),
+  logId:           varchar('log_id', { length: 64 }).notNull().unique(),
+  inspectorName:   varchar('inspector_name', { length: 128 }).notNull(),
+  inspectorStamp:  varchar('inspector_stamp', { length: 32 }).notNull(),
+  poNumber:        varchar('po_number', { length: 64 }).notNull(),          // required — nothing received without PO
+  kitNumber:       varchar('kit_number', { length: 64 }),                   // optional
+  partNumber:      varchar('part_number', { length: 64 }).notNull(),
+  partDescription: varchar('part_description', { length: 255 }),
+  quantity:        int('quantity').notNull().default(1),
+  lotNumber:       varchar('lot_number', { length: 64 }),
+  serialNumber:    varchar('serial_number', { length: 64 }),
+  conditionNotes:  text('condition_notes'),
+  result:          varchar('result', { length: 8 }).notNull(),              // 'PASS' | 'FAIL' | 'HOLD'
+  rncrNumber:      varchar('rncr_number', { length: 32 }),                  // set when RNCR opened
+  createdAt:       timestamp('created_at').defaultNow(),
+});
+
 // ── NCR Forms ─────────────────────────────────────────────────────────────────
 export const ncrForms = mysqlTable('ncr_forms', {
   id:                   int('id').primaryKey().autoincrement(),
