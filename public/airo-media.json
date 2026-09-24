@@ -399,5 +399,61 @@
     },
     "uploadContentHash": "004b585252f2f453ec22c34b8351888799181c1f8f1ddb3e993eb6ce22831542",
     "caption": "status filter in progress completed buttons"
+  },
+  "debug/tracker-ref-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-2-71663b06.jpg",
+    "searchQuery": "tooling catalog certification tracking dashboard",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T12:00:56.913Z",
+    "lastUpdated": "2026-09-24T12:00:56.913Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-tracker-ref-2-71663b06.jpg": "e8miftci25_1790250800678_file_7prZfm-Jxf.jpg"
+    },
+    "uploadContentHash": "2a777d063653a325a8f0e9b4274dcb76511b09fd6baa7c938ea04812714fdde5",
+    "caption": "tooling catalog certification tracking dashboard"
+  },
+  "debug/tracker-ref-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-3-3cefa7d2.jpg",
+    "searchQuery": "tool details hydraulic press certification status",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T12:00:57.197Z",
+    "lastUpdated": "2026-09-24T12:00:57.197Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-tracker-ref-3-3cefa7d2.jpg": "e8miftci25_1790250922559_file_DaV4SlHkW5.jpg"
+    },
+    "uploadContentHash": "a7783c57ed0940b2a1c5abc84d3a435cfc0bf3b5fc747593acf7165f2aace3ff",
+    "caption": "tool details hydraulic press certification status"
+  },
+  "debug/tracker-ref-4": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-4-0c59eeb1.jpg",
+    "searchQuery": "past due dates report tool certification",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T12:00:57.490Z",
+    "lastUpdated": "2026-09-24T12:00:57.490Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-tracker-ref-4-0c59eeb1.jpg": "e8miftci25_1790250983760_file_yq6yA_hzBF.jpg"
+    },
+    "uploadContentHash": "d0d9842bbf33aacd2068fe8fc47e1eaec2bfb0c700e6194cae384ae8fee65763",
+    "caption": "past due dates report tool certification"
+  },
+  "debug/tracker-ref-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-1-25c4518c.jpg",
+    "searchQuery": "aircraft production dashboard metrics analytics",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T12:00:57.790Z",
+    "lastUpdated": "2026-09-24T12:00:57.790Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-tracker-ref-1-25c4518c.jpg": "e8miftci25_1790242553077_file_s1ZOAjIrxO.jpg"
+    },
+    "uploadContentHash": "558ff564e129b73f0911b9595dd754af1b59b570c0a719205a7d212ef06cbc35",
+    "caption": "aircraft production dashboard metrics analytics"
   }
 }
