@@ -101,6 +101,20 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
   const [rework, setRework] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [aircraftOptions, setAircraftOptions] = useState<string[]>([]);
+  const [taskOptions, setTaskOptions] = useState<string[]>([]);
+  const [dropdownsLoading, setDropdownsLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/timesheet/dropdowns')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then((data: { aircraft: string[]; tasks: string[] }) => {
+        setAircraftOptions(data.aircraft);
+        setTaskOptions(data.tasks);
+      })
+      .catch(() => { /* keep empty — user can still type */ })
+      .finally(() => setDropdownsLoading(false));
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -183,11 +197,12 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
+            disabled={dropdownsLoading}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {timesheet.form.fields.aircraftPlaceholder}
+              {dropdownsLoading ? 'Loading…' : timesheet.form.fields.aircraftPlaceholder}
             </option>
-            {timesheet.form.aircraftOptions.map(opt => (
+            {aircraftOptions.map(opt => (
               <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
                 {opt}
               </option>
@@ -207,11 +222,12 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
+            disabled={dropdownsLoading}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {timesheet.form.fields.taskPlaceholder}
+              {dropdownsLoading ? 'Loading…' : timesheet.form.fields.taskPlaceholder}
             </option>
-            {timesheet.form.taskOptions.map(opt => (
+            {taskOptions.map(opt => (
               <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
                 {opt}
               </option>

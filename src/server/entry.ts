@@ -75,6 +75,7 @@ import timesheet__clock_out__post from "./api/timesheet/clock-out/POST";
 import timesheet__pivot__get from "./api/timesheet/pivot/GET";
 import timesheet__pivot_wo__get from "./api/timesheet/pivot-wo/GET";
 import timesheet__tech_log__get from "./api/timesheet/tech-log/GET";
+import timesheet__dropdowns__get from "./api/timesheet/dropdowns/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -227,6 +228,7 @@ app.post("/api/timesheet/clock-out", timesheet__clock_out__post);
 app.get("/api/timesheet/pivot", timesheet__pivot__get);
 app.get("/api/timesheet/pivot-wo", timesheet__pivot_wo__get);
 app.get("/api/timesheet/tech-log", timesheet__tech_log__get);
+app.get("/api/timesheet/dropdowns", timesheet__dropdowns__get);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
