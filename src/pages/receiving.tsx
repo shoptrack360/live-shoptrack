@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { receiving } from 'virtual:content';
+import ModuleLoginGate, { clearModuleSession } from '../components/ModuleLoginGate';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -93,77 +94,6 @@ function formatDate(iso: string): string {
     month: '2-digit', day: '2-digit', year: '2-digit',
     hour: '2-digit', minute: '2-digit', hour12: true,
   });
-}
-
-// ── Login Gate ────────────────────────────────────────────────────────────────
-
-function LoginGate({ onAuth }: { onAuth: (name: string) => void }) {
-  const [username, setUsername] = useState('');
-  const [passcode, setPasscode] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    if (!username || !passcode) { setError('Username and passcode required.'); return; }
-    setLoading(true);
-    try {
-      const res = await fetch('/api/portal/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, passcode }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid credentials');
-      if (data.role !== 'receiving' && data.role !== 'qa' && data.role !== 'admin') {
-        throw new Error('Receiving Inspector role required.');
-      }
-      onAuth(data.username);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'hsl(var(--background))' }}>
-      <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: 'easeOut' as const }} className="w-full max-w-sm">
-        <div className="relative rounded-sm p-8" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
-          <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
-          <div className="flex flex-col items-center gap-2 mb-8">
-            <div className="w-10 h-10 rounded-sm flex items-center justify-center mb-1" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
-                <path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z" />
-              </svg>
-            </div>
-            <h1 className="text-lg font-semibold tracking-wide" style={{ color: 'hsl(var(--foreground))' }}>
-              <span>{receiving.meta.pageTitle.toUpperCase()}</span>
-            </h1>
-            <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              <span>{receiving.meta.roleNote}</span>
-            </p>
-          </div>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Username</label>
-              <input type="text" value={username} onChange={e => setUsername(e.target.value)} placeholder="inspector.name" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} autoComplete="username" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Passcode</label>
-              <input type="password" value={passcode} onChange={e => setPasscode(e.target.value)} placeholder="••••••" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} autoComplete="current-password" />
-            </div>
-            {error && <p className="text-xs font-mono py-2 px-3 rounded-sm" style={{ color: 'hsl(var(--portal-status-red))', background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.2)' }}>{error}</p>}
-            <button type="submit" disabled={loading} className="mt-2 py-2.5 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150" style={{ background: loading ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-              {loading ? 'Authenticating…' : 'Login'}
-            </button>
-          </form>
-        </div>
-      </motion.div>
-    </div>
-  );
 }
 
 // ── RNCR Panel (inline, shown after FAIL/HOLD submit) ─────────────────────────
@@ -595,25 +525,12 @@ function InspectionLog() {
 
 export default function ReceivingPage() {
   const navigate = useNavigate();
-  const [authed, setAuthed] = useState(false);
   const [inspectorName, setInspectorName] = useState('');
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
 
-  if (!authed) {
-    return (
-      <>
-        <Helmet>
-          <title>{receiving.meta.pageTitle} — {receiving.meta.brandLabel}</title>
-          <meta name="description" content="Receiving inspection log for Live-ShopTrack. Log incoming parts by PO, kit, and part number. Record pass, fail, or hold results and open Receiving NCRs for non-conformances." />
-          <meta name="robots" content="noindex" />
-        </Helmet>
-        <LoginGate onAuth={(name) => { setInspectorName(name); setAuthed(true); }} />
-      </>
-    );
-  }
-
   return (
-    <>
+    <ModuleLoginGate module="receiving" onAuth={(name) => setInspectorName(name)}>
+      <>
       <Helmet>
         <title>{receiving.meta.pageTitle} — {receiving.meta.brandLabel}</title>
         <meta name="description" content="Receiving inspection log for Live-ShopTrack. Log incoming parts by PO, kit, and part number. Record pass, fail, or hold results and open Receiving NCRs for non-conformances." />
@@ -641,7 +558,7 @@ export default function ReceivingPage() {
                 Inspector: <span style={{ color: 'hsl(var(--primary))' }}>{inspectorName}</span>
               </p>
             </div>
-            <button onClick={() => navigate('/')} className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+            <button onClick={() => { clearModuleSession('receiving'); navigate('/'); }} className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
               ← Portal
             </button>
           </motion.div>
@@ -678,6 +595,7 @@ export default function ReceivingPage() {
 
         </div>
       </div>
-    </>
+      </>
+    </ModuleLoginGate>
   );
 }

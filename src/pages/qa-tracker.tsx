@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { qa_tracker } from 'virtual:content';
+import ModuleLoginGate, { clearModuleSession } from '../components/ModuleLoginGate';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -103,110 +104,6 @@ function selectStyle(): React.CSSProperties {
 
 const labelClass = 'text-[10px] tracking-[0.25em] uppercase font-mono';
 const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
-
-// ── QA Login Gate ─────────────────────────────────────────────────────────────
-
-interface LoginGateProps {
-  onAuth: (username: string, role: string) => void;
-}
-
-function LoginGate({ onAuth }: LoginGateProps) {
-  const [username, setUsername] = useState('');
-  const [passcode, setPasscode] = useState('');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError('');
-    if (!username || !passcode) { setError('Username and passcode required.'); return; }
-    setLoading(true);
-    try {
-      const res = await fetch('/api/portal/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, passcode }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid credentials');
-      if (data.role !== 'qa' && data.role !== 'admin') {
-        throw new Error('QA Inspector role required to access this module.');
-      }
-      onAuth(data.username, data.role);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4"
-      style={{ background: 'hsl(var(--background))' }}>
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, ease: 'easeOut' as const }}
-        className="w-full max-w-sm"
-      >
-        <div className="relative rounded-sm p-8"
-          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
-          <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
-
-          <div className="flex flex-col items-center gap-2 mb-8">
-            <div className="w-10 h-10 rounded-sm flex items-center justify-center mb-1"
-              style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)' }}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
-                stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
-              </svg>
-            </div>
-            <h1 className="text-lg font-semibold tracking-wide" style={{ color: 'hsl(var(--foreground))' }}>
-              <span>{qa_tracker.meta.pageTitle}</span>
-            </h1>
-            <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              <span>{qa_tracker.meta.roleNote}</span>
-            </p>
-          </div>
-
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1.5">
-              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Username</label>
-              <input type="text" value={username} onChange={e => setUsername(e.target.value)}
-                placeholder="inspector.name" className={fieldClass} style={inputStyle()}
-                onFocus={onInputFocus} onBlur={onInputBlur} autoComplete="username" />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Passcode</label>
-              <input type="password" value={passcode} onChange={e => setPasscode(e.target.value)}
-                placeholder="••••••" className={fieldClass} style={inputStyle()}
-                onFocus={onInputFocus} onBlur={onInputBlur} autoComplete="current-password" />
-            </div>
-            {error && (
-              <p className="text-xs font-mono text-center py-2 px-3 rounded-sm"
-                style={{
-                  color: 'hsl(var(--portal-status-red))',
-                  background: 'hsl(var(--portal-status-red) / 0.08)',
-                  border: '1px solid hsl(var(--portal-status-red) / 0.2)',
-                }}>
-                {error}
-              </p>
-            )}
-            <button type="submit" disabled={loading}
-              className="mt-2 py-2.5 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150"
-              style={{
-                background: loading ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))',
-                color: 'hsl(var(--primary-foreground))',
-              }}>
-              {loading ? 'Authenticating…' : 'Login'}
-            </button>
-          </form>
-        </div>
-      </motion.div>
-    </div>
-  );
-}
 
 // ── Inspection Modal ──────────────────────────────────────────────────────────
 
@@ -710,7 +607,6 @@ function InspectionToast({ result, onDismiss }: ToastProps) {
 
 export default function QaTrackerPage() {
   const navigate = useNavigate();
-  const [authed, setAuthed] = useState(false);
   const [inspectorName, setInspectorName] = useState('');
   const [activeTab, setActiveTab] = useState<'queue' | 'search'>('queue');
   const [queue, setQueue] = useState<QueueItem[]>([]);
@@ -730,13 +626,8 @@ export default function QaTrackerPage() {
   }, []);
 
   useEffect(() => {
-    if (authed) loadQueue();
-  }, [authed, loadQueue]);
-
-  function handleAuth(username: string) {
-    setInspectorName(username);
-    setAuthed(true);
-  }
+    if (inspectorName) loadQueue();
+  }, [inspectorName, loadQueue]);
 
   function handleInspectionDone(result: InspectResult) {
     const inspectedId = selectedItem?.id;
@@ -747,23 +638,11 @@ export default function QaTrackerPage() {
     setSearchResults(r => r.filter(i => !(i.id === inspectedId && i.source === inspectedSource)));
   }
 
-  if (!authed) {
-    return (
-      <>
-        <Helmet>
-          <title>{qa_tracker.meta.pageTitle} — {qa_tracker.meta.brandLabel}</title>
-          <meta name="description" content="QA inspection queue for Live-ShopTrack. Approve or reject completed tasks and WO steps, flag NCRs, and trigger rework cycles." />
-          <meta name="robots" content="noindex" />
-        </Helmet>
-        <LoginGate onAuth={handleAuth} />
-      </>
-    );
-  }
-
   const displayItems = activeTab === 'queue' ? queue : searchResults;
 
   return (
-    <>
+    <ModuleLoginGate module="qa" onAuth={(name) => setInspectorName(name)}>
+      <>
       <Helmet>
         <title>{qa_tracker.meta.pageTitle} — {qa_tracker.meta.brandLabel}</title>
         <meta name="description" content="QA inspection queue for Live-ShopTrack. Approve or reject completed tasks and WO steps, flag NCRs, and trigger rework cycles." />
@@ -811,7 +690,7 @@ export default function QaTrackerPage() {
                 style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
                 ↻ Refresh
               </button>
-              <button onClick={() => navigate('/')}
+              <button onClick={() => { clearModuleSession('qa'); navigate('/'); }}
                 className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
                 style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
                 ← Portal
@@ -902,6 +781,7 @@ export default function QaTrackerPage() {
 
         </div>
       </div>
-    </>
+      </>
+    </ModuleLoginGate>
   );
 }

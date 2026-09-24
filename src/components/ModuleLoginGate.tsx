@@ -1,0 +1,357 @@
+/**
+ * ModuleLoginGate
+ *
+ * Two-step security for all tracker modules:
+ *   Step 1 — Portal session (lst_portal_user) must already exist.
+ *             If missing, the user is redirected to / to log in first.
+ *   Step 2 — Module-level passcode login. Stored in a module-specific
+ *             sessionStorage key so each tracker has its own independent lock.
+ *
+ * Role enforcement per module:
+ *   timesheet  → tech, admin
+ *   wo-tracker → tech, admin
+ *   qa         → qa, mrb, admin
+ *   receiving  → receiving, qa, admin
+ *
+ * Usage:
+ *   <ModuleLoginGate module="timesheet" onAuth={(name) => setUser(name)}>
+ *     <YourTrackerContent />
+ *   </ModuleLoginGate>
+ */
+
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router';
+import { motion } from 'motion/react';
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+export type TrackerModule = 'timesheet' | 'wo-tracker' | 'qa' | 'receiving';
+
+const PORTAL_SESSION_KEY = 'lst_portal_user';
+
+const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
+  'timesheet':   'lst_mod_timesheet',
+  'wo-tracker':  'lst_mod_wo',
+  'qa':          'lst_mod_qa',
+  'receiving':   'lst_mod_receiving',
+};
+
+// Roles allowed per module (lowercase, matches what /api/portal/auth returns)
+const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
+  'timesheet':   ['tech', 'admin'],
+  'wo-tracker':  ['tech', 'admin'],
+  'qa':          ['qa', 'mrb', 'admin'],
+  'receiving':   ['receiving', 'qa', 'admin'],
+};
+
+const MODULE_LABELS: Record<TrackerModule, string> = {
+  'timesheet':   'Task Timesheet Tracker',
+  'wo-tracker':  'WO Timesheet Tracker',
+  'qa':          'QA Tracker',
+  'receiving':   'Receiving Inspection',
+};
+
+const MODULE_ROLE_LABELS: Record<TrackerModule, string> = {
+  'timesheet':   'Tech Access Required',
+  'wo-tracker':  'Tech Access Required',
+  'qa':          'QA / MRB Access Required',
+  'receiving':   'Receiving Inspector Access Required',
+};
+
+// ── Shared style helpers ──────────────────────────────────────────────────────
+
+function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
+  const pos: Record<string, string> = {
+    tl: 'top-0 left-0 border-t border-l',
+    tr: 'top-0 right-0 border-t border-r',
+    bl: 'bottom-0 left-0 border-b border-l',
+    br: 'bottom-0 right-0 border-b border-r',
+  };
+  return (
+    <span
+      className={`absolute w-4 h-4 ${pos[corner]}`}
+      style={{ borderColor: 'hsl(var(--primary))' }}
+    />
+  );
+}
+
+function onInputFocus(e: React.FocusEvent<HTMLInputElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary))';
+  e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
+}
+function onInputBlur(e: React.FocusEvent<HTMLInputElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
+  e.currentTarget.style.boxShadow = 'none';
+}
+
+const labelClass = 'text-[10px] tracking-[0.25em] uppercase font-mono';
+const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
+
+// ── Module icon per tracker ───────────────────────────────────────────────────
+
+function ModuleIcon({ mod }: { mod: TrackerModule }) {
+  if (mod === 'timesheet') return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" />
+      <polyline points="12 6 12 12 16 14" />
+    </svg>
+  );
+  if (mod === 'wo-tracker') return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
+      <polyline points="10 9 9 9 8 9" />
+    </svg>
+  );
+  if (mod === 'qa') return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 11l3 3L22 4" />
+      <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+    </svg>
+  );
+  // receiving
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
+      <path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z" />
+    </svg>
+  );
+}
+
+// ── Step 1 redirect screen (no portal session) ────────────────────────────────
+
+function PortalRequired({ mod }: { mod: TrackerModule }) {
+  const navigate = useNavigate();
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'hsl(var(--background))' }}>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: 'easeOut' as const }}
+        className="w-full max-w-sm"
+      >
+        <div className="relative rounded-sm p-8 text-center" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+          <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+          <div className="w-10 h-10 rounded-sm flex items-center justify-center mx-auto mb-4" style={{ background: 'hsl(var(--portal-status-amber) / 0.12)', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--portal-status-amber))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0110 0v4" />
+            </svg>
+          </div>
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-2" style={{ color: 'hsl(var(--portal-status-amber))' }}>Portal Login Required</p>
+          <h2 className="text-base font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>{MODULE_LABELS[mod]}</h2>
+          <p className="text-xs font-mono mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            You must log in to the portal first before accessing this module.
+          </p>
+          <button
+            onClick={() => navigate('/')}
+            className="w-full py-2.5 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+          >
+            Go to Portal Login
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+// ── Step 2: Module login form ─────────────────────────────────────────────────
+
+interface ModuleLoginFormProps {
+  mod: TrackerModule;
+  portalUser: string;
+  onAuth: (username: string, role: string) => void;
+}
+
+function ModuleLoginForm({ mod, portalUser, onAuth }: ModuleLoginFormProps) {
+  const [passcode, setPasscode] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    if (!passcode) { setError('Passcode required.'); return; }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/portal/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: portalUser, passcode: passcode.trim() }),
+      });
+      const data = await res.json() as { ok?: boolean; error?: string; role?: string; username?: string };
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid passcode');
+
+      const role = (data.role ?? '').toLowerCase();
+      const allowed = ALLOWED_ROLES[mod];
+      if (!allowed.includes(role)) {
+        throw new Error(`${MODULE_ROLE_LABELS[mod]} — your role (${role || 'unknown'}) does not have access.`);
+      }
+
+      // Store module session
+      sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: data.username, role }));
+      onAuth(data.username ?? portalUser, role);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'hsl(var(--background))' }}>
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' as const }}
+        className="w-full max-w-sm"
+      >
+        <div className="relative rounded-sm p-8" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+          <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+
+          {/* Step indicator */}
+          <div className="flex items-center gap-2 mb-6">
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold" style={{ background: 'hsl(var(--portal-status-green))', color: 'hsl(var(--pure-white))' }}>✓</span>
+              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>PORTAL</span>
+            </div>
+            <div className="flex-1 h-px" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold" style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>2</span>
+              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>MODULE</span>
+            </div>
+          </div>
+
+          <div className="flex flex-col items-center gap-2 mb-7">
+            <div className="w-10 h-10 rounded-sm flex items-center justify-center mb-1" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+              <ModuleIcon mod={mod} />
+            </div>
+            <h1 className="text-base font-semibold tracking-wide text-center" style={{ color: 'hsl(var(--foreground))' }}>
+              {MODULE_LABELS[mod]}
+            </h1>
+            <p className="text-[10px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {MODULE_ROLE_LABELS[mod]}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {/* Pre-filled username (read-only — portal identity carries over) */}
+            <div className="flex flex-col gap-1.5">
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Username</label>
+              <input
+                type="text"
+                value={portalUser}
+                readOnly
+                className={fieldClass}
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))', opacity: 0.65, cursor: 'not-allowed' }}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Module Passcode</label>
+              <input
+                type="password"
+                value={passcode}
+                onChange={e => setPasscode(e.target.value)}
+                placeholder="••••••"
+                className={fieldClass}
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                onFocus={onInputFocus}
+                onBlur={onInputBlur}
+                autoFocus
+                autoComplete="current-password"
+              />
+            </div>
+
+            {error && (
+              <p className="text-xs font-mono py-2 px-3 rounded-sm" style={{ color: 'hsl(var(--portal-status-red))', background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.2)' }}>
+                {error}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-1 py-2.5 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150"
+              style={{ background: loading ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+            >
+              {loading ? 'Verifying…' : 'Enter Module'}
+            </button>
+          </form>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+// ── Main export ───────────────────────────────────────────────────────────────
+
+interface ModuleLoginGateProps {
+  module: TrackerModule;
+  /** Called once both steps pass. Receives the authenticated username and role. */
+  onAuth: (username: string, role: string) => void;
+  children: React.ReactNode;
+}
+
+/**
+ * Wraps a tracker page with two-step auth.
+ * Renders children only when both steps are satisfied.
+ * Exposes a `clearModuleSession(mod)` helper for lock buttons.
+ */
+export default function ModuleLoginGate({ module: mod, onAuth, children }: ModuleLoginGateProps) {
+  const [portalUser, setPortalUser] = useState<string | null>(null);
+  const [moduleAuthed, setModuleAuthed] = useState(false);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // SSR-safe: read sessionStorage only on client
+    const portal = sessionStorage.getItem(PORTAL_SESSION_KEY);
+    setPortalUser(portal);
+
+    if (portal) {
+      const raw = sessionStorage.getItem(MODULE_SESSION_KEYS[mod]);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw) as { username: string; role: string };
+          const allowed = ALLOWED_ROLES[mod];
+          if (allowed.includes(parsed.role)) {
+            setModuleAuthed(true);
+            onAuth(parsed.username, parsed.role);
+          }
+        } catch { /* invalid — re-auth */ }
+      }
+    }
+    setReady(true);
+  // onAuth is stable per render; intentionally omitted from deps to avoid loops
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mod]);
+
+  if (!ready) return null; // avoid SSR flash
+
+  // Step 1 failed — no portal session
+  if (!portalUser) return <PortalRequired mod={mod} />;
+
+  // Step 2 pending — module not yet unlocked
+  if (!moduleAuthed) {
+    return (
+      <ModuleLoginForm
+        mod={mod}
+        portalUser={portalUser}
+        onAuth={(username, role) => {
+          setModuleAuthed(true);
+          onAuth(username, role);
+        }}
+      />
+    );
+  }
+
+  // Both steps passed — render the tracker
+  return <>{children}</>;
+}
+
+/** Call from a tracker's lock/logout button to clear the module session. */
+export function clearModuleSession(mod: TrackerModule): void {
+  sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
+}

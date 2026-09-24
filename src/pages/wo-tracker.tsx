@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { wo_tracker } from 'virtual:content';
+import ModuleLoginGate from '../components/ModuleLoginGate';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -432,6 +433,7 @@ function ActiveCard({ row, onStop, stopping }: ActiveCardProps) {
 
 export default function WoTrackerPage() {
   const navigate = useNavigate();
+  
   const [activeSessions, setActiveSessions] = useState<WoRow[]>([]);
   const [allRows, setAllRows] = useState<WoRow[]>([]);
   const [stopping, setStopping] = useState<number | null>(null);
@@ -490,6 +492,7 @@ export default function WoTrackerPage() {
   }
 
   return (
+    <ModuleLoginGate module="wo-tracker" onAuth={() => {}}>
     <>
       <Helmet>
         <title>WO Tracker — Live-ShopTrack</title>
@@ -724,5 +727,6 @@ export default function WoTrackerPage() {
         </div>
       </main>
     </>
+    </ModuleLoginGate>
   );
 }

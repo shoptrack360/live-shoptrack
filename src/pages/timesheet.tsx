@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { timesheet } from 'virtual:content';
+import ModuleLoginGate from '../components/ModuleLoginGate';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -399,6 +400,7 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
 
 export default function TimesheetPage() {
   const navigate = useNavigate();
+  
   const [activeSessions, setActiveSessions] = useState<TimesheetRow[]>([]);
   const [allRows, setAllRows] = useState<TimesheetRow[]>([]);
   const [clockingOut, setClockingOut] = useState<number | null>(null);
@@ -458,6 +460,7 @@ export default function TimesheetPage() {
   }
 
   return (
+    <ModuleLoginGate module="timesheet" onAuth={() => {}}>
     <>
       <Helmet>
         <title>Task Timesheet — Live-ShopTrack</title>
@@ -692,5 +695,6 @@ export default function TimesheetPage() {
         </div>
       </main>
     </>
+    </ModuleLoginGate>
   );
 }
