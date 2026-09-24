@@ -5,11 +5,19 @@ import { recordHistory } from '../planning-history.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { trainingId, employeeName, badgeNumber, trainingType, completionDate, expiryDate, instructor, changedBy } = req.body as {
+    const {
+      trainingId, employeeName, badgeNumber, email, trainingType,
+      department, taskNumber, courseName, completionDate, expiryDate,
+      instructor, changedBy,
+    } = req.body as {
       trainingId: string;
       employeeName: string;
       badgeNumber: string;
+      email?: string;
       trainingType: string;
+      department?: string;
+      taskNumber?: string;
+      courseName?: string;
       completionDate?: string;
       expiryDate?: string;
       instructor?: string;
@@ -24,7 +32,11 @@ export default async function handler(req: Request, res: Response) {
       trainingId:     trainingId.trim(),
       employeeName:   employeeName.trim(),
       badgeNumber:    badgeNumber.trim(),
+      email:          email?.trim() || null,
       trainingType:   trainingType.trim(),
+      department:     department?.trim() || null,
+      taskNumber:     taskNumber?.trim() || null,
+      courseName:     courseName?.trim() || null,
       completionDate: completionDate?.trim() || null,
       expiryDate:     expiryDate?.trim() || null,
       instructor:     instructor?.trim() || null,

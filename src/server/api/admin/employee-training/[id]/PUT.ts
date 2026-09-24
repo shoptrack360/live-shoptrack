@@ -13,11 +13,19 @@ export default async function handler(req: Request, res: Response) {
     if (!before.length) return res.status(404).json({ error: 'Not found' });
     const prev = before[0];
 
-    const { trainingId, employeeName, badgeNumber, trainingType, completionDate, expiryDate, instructor, active, changedBy } = req.body as {
+    const {
+      trainingId, employeeName, badgeNumber, email, trainingType,
+      department, taskNumber, courseName, completionDate, expiryDate,
+      instructor, active, changedBy,
+    } = req.body as {
       trainingId?: string;
       employeeName?: string;
       badgeNumber?: string;
+      email?: string;
       trainingType?: string;
+      department?: string;
+      taskNumber?: string;
+      courseName?: string;
       completionDate?: string;
       expiryDate?: string;
       instructor?: string;
@@ -26,14 +34,18 @@ export default async function handler(req: Request, res: Response) {
     };
 
     await db.update(employeeTraining).set({
-      ...(trainingId !== undefined && { trainingId: trainingId.trim() }),
-      ...(employeeName !== undefined && { employeeName: employeeName.trim() }),
-      ...(badgeNumber !== undefined && { badgeNumber: badgeNumber.trim() }),
-      ...(trainingType !== undefined && { trainingType: trainingType.trim() }),
+      ...(trainingId    !== undefined && { trainingId:     trainingId.trim() }),
+      ...(employeeName  !== undefined && { employeeName:   employeeName.trim() }),
+      ...(badgeNumber   !== undefined && { badgeNumber:    badgeNumber.trim() }),
+      ...(email         !== undefined && { email:          email.trim() || null }),
+      ...(trainingType  !== undefined && { trainingType:   trainingType.trim() }),
+      ...(department    !== undefined && { department:     department.trim() || null }),
+      ...(taskNumber    !== undefined && { taskNumber:     taskNumber.trim() || null }),
+      ...(courseName    !== undefined && { courseName:     courseName.trim() || null }),
       ...(completionDate !== undefined && { completionDate: completionDate.trim() || null }),
-      ...(expiryDate !== undefined && { expiryDate: expiryDate.trim() || null }),
-      ...(instructor !== undefined && { instructor: instructor.trim() || null }),
-      ...(active !== undefined && { active }),
+      ...(expiryDate    !== undefined && { expiryDate:     expiryDate.trim() || null }),
+      ...(instructor    !== undefined && { instructor:     instructor.trim() || null }),
+      ...(active        !== undefined && { active }),
     }).where(eq(employeeTraining.id, id));
 
     const rows = await db.select().from(employeeTraining).where(eq(employeeTraining.id, id));
@@ -41,12 +53,10 @@ export default async function handler(req: Request, res: Response) {
     const updated = rows[0];
 
     await recordDiff(
-      'task',
-      id,
-      updated.trainingId,
-      { trainingId: prev.trainingId, employeeName: prev.employeeName, badgeNumber: prev.badgeNumber, trainingType: prev.trainingType, completionDate: prev.completionDate, expiryDate: prev.expiryDate, instructor: prev.instructor, active: prev.active },
-      { trainingId: updated.trainingId, employeeName: updated.employeeName, badgeNumber: updated.badgeNumber, trainingType: updated.trainingType, completionDate: updated.completionDate, expiryDate: updated.expiryDate, instructor: updated.instructor, active: updated.active },
-      ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'completionDate', 'expiryDate', 'instructor', 'active'],
+      'task', id, updated.trainingId,
+      { trainingId: prev.trainingId, employeeName: prev.employeeName, badgeNumber: prev.badgeNumber, trainingType: prev.trainingType, completionDate: prev.completionDate, expiryDate: prev.expiryDate, active: prev.active },
+      { trainingId: updated.trainingId, employeeName: updated.employeeName, badgeNumber: updated.badgeNumber, trainingType: updated.trainingType, completionDate: updated.completionDate, expiryDate: updated.expiryDate, active: updated.active },
+      ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'completionDate', 'expiryDate', 'active'],
       changedBy ?? null,
     );
 

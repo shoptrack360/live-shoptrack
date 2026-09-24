@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { seedOwnerIfEmpty } from "./db/seed-owner.js";
 import { migratePasscodes } from "./auth/migrate-passcodes.js";
 import { migrateReceiving } from "./db/migrate-receiving.js";
+import { migrateEmployeeTraining } from "./db/migrate-employee-training.js";
 
 // <api-imports>
 import { datastreamAuth } from "./middleware/datastream-auth";
@@ -54,6 +55,12 @@ import admin__tooling_certs__id__put from "./api/admin/tooling-certs/[id]/PUT";
 import admin__employee_training__get from "./api/admin/employee-training/GET";
 import admin__employee_training__post from "./api/admin/employee-training/POST";
 import admin__employee_training__id__put from "./api/admin/employee-training/[id]/PUT";
+import training__employees__get from "./api/training/employees/GET";
+import training__tasks__get from "./api/training/tasks/GET";
+import training__log__get from "./api/training/log/GET";
+import training__log__post from "./api/training/log/POST";
+import training__employees__name__get from "./api/training/employees/[name]/GET";
+import training__tasks__taskNumber__get from "./api/training/tasks/[taskNumber]/GET";
 import health__get from "./api/health/GET";
 import ncr__auth__post from "./api/ncr/auth/POST";
 import ncr__next_number__get from "./api/ncr/next-number/GET";
@@ -220,6 +227,12 @@ app.put("/api/admin/tooling-certs/:id",   admin__tooling_certs__id__put);
 app.get("/api/admin/employee-training",      admin__employee_training__get);
 app.post("/api/admin/employee-training",     admin__employee_training__post);
 app.put("/api/admin/employee-training/:id",  admin__employee_training__id__put);
+app.get("/api/training/employees",                        training__employees__get);
+app.get("/api/training/tasks",                            training__tasks__get);
+app.get("/api/training/log",                              training__log__get);
+app.post("/api/training/log",                             training__log__post);
+app.get("/api/training/employees/:name/records",          training__employees__name__get);
+app.get("/api/training/tasks/:taskNumber/records",        training__tasks__taskNumber__get);
 app.get("/api/admin/bq-sync-status",     bq_sync_status__get);
 app.get("/api/health", health__get);
 app.post("/api/ncr/auth", ncr__auth__post);
@@ -265,6 +278,7 @@ app.post("/api/receiving/rncr", receiving__rncr__post);
 seedOwnerIfEmpty();
 void migratePasscodes();
 void migrateReceiving();
+void migrateEmployeeTraining();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

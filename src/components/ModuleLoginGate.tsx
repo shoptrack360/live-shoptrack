@@ -8,10 +8,11 @@
  *             sessionStorage key so each tracker has its own independent lock.
  *
  * Role enforcement per module:
- *   timesheet  → tech, admin
- *   wo-tracker → tech, admin
- *   qa         → qa, admin
- *   receiving  → receiving, qa, admin
+ *   timesheet         → tech, admin
+ *   wo-tracker        → tech, admin
+ *   qa                → qa, admin
+ *   receiving         → receiving, qa, admin
+ *   employee-training → admin
  *
  * Usage:
  *   <ModuleLoginGate module="timesheet" onAuth={(name) => setUser(name)}>
@@ -25,37 +26,41 @@ import { motion } from 'motion/react';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-export type TrackerModule = 'timesheet' | 'wo-tracker' | 'qa' | 'receiving';
+export type TrackerModule = 'timesheet' | 'wo-tracker' | 'qa' | 'receiving' | 'employee-training';
 
 const PORTAL_SESSION_KEY = 'lst_portal_user';
 
 const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
-  'timesheet':   'lst_mod_timesheet',
-  'wo-tracker':  'lst_mod_wo',
-  'qa':          'lst_mod_qa',
-  'receiving':   'lst_mod_receiving',
+  'timesheet':          'lst_mod_timesheet',
+  'wo-tracker':         'lst_mod_wo',
+  'qa':                 'lst_mod_qa',
+  'receiving':          'lst_mod_receiving',
+  'employee-training':  'lst_mod_emp_training',
 };
 
 // Roles allowed per module (lowercase, matches what /api/portal/auth returns)
 const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
-  'timesheet':   ['tech', 'admin'],
-  'wo-tracker':  ['tech', 'admin'],
-  'qa':          ['qa', 'admin'],
-  'receiving':   ['receiving', 'qa', 'admin'],
+  'timesheet':          ['tech', 'admin'],
+  'wo-tracker':         ['tech', 'admin'],
+  'qa':                 ['qa', 'admin'],
+  'receiving':          ['receiving', 'qa', 'admin'],
+  'employee-training':  ['admin'],
 };
 
 const MODULE_LABELS: Record<TrackerModule, string> = {
-  'timesheet':   'Task Timesheet Tracker',
-  'wo-tracker':  'WO Timesheet Tracker',
-  'qa':          'QA Tracker',
-  'receiving':   'Receiving Inspection',
+  'timesheet':          'Task Timesheet Tracker',
+  'wo-tracker':         'WO Timesheet Tracker',
+  'qa':                 'QA Tracker',
+  'receiving':          'Receiving Inspection',
+  'employee-training':  'Learning and Development',
 };
 
 const MODULE_ROLE_LABELS: Record<TrackerModule, string> = {
-  'timesheet':   'Tech Access Required',
-  'wo-tracker':  'Tech Access Required',
-  'qa':          'QA Access Required',
-  'receiving':   'Receiving Inspector Access Required',
+  'timesheet':          'Tech Access Required',
+  'wo-tracker':         'Tech Access Required',
+  'qa':                 'QA Access Required',
+  'receiving':          'Receiving Inspector Access Required',
+  'employee-training':  'Admin Access Required',
 };
 
 // ── Shared style helpers ──────────────────────────────────────────────────────

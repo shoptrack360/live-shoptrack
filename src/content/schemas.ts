@@ -232,6 +232,10 @@ export const schemas = {
         "brandLabel": z.string(),
         "roleNote": z.string()
       })
+    }),
+    employee_training: z.object({
+      "TRAINING_TYPES": z.array(z.string()),
+      "DEPARTMENTS": z.array(z.string())
     })
   }
 };

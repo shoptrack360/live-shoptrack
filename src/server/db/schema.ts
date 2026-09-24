@@ -203,13 +203,18 @@ export const toolingCertifications = mysqlTable('tooling_certifications', {
 });
 
 // ── Employee Training ─────────────────────────────────────────────────────────
-// Columns: Training ID | Employee Name | Badge # | Training Type | Completion Date | Expiry Date | Instructor | Active
+// Columns: Training ID | Employee Name | Badge # | Email | Training Type | Department
+//          | Task # | Course Name | Completion Date | Expiry Date | Instructor | Active
 export const employeeTraining = mysqlTable('employee_training', {
   id:             int('id').primaryKey().autoincrement(),
   trainingId:     varchar('training_id', { length: 64 }).notNull().unique(),
   employeeName:   varchar('employee_name', { length: 128 }).notNull(),
   badgeNumber:    varchar('badge_number', { length: 32 }).notNull(),
+  email:          varchar('email', { length: 255 }),
   trainingType:   varchar('training_type', { length: 128 }).notNull(),
+  department:     varchar('department', { length: 128 }),
+  taskNumber:     varchar('task_number', { length: 64 }),
+  courseName:     varchar('course_name', { length: 255 }),
   completionDate: varchar('completion_date', { length: 16 }),
   expiryDate:     varchar('expiry_date', { length: 16 }),
   instructor:     varchar('instructor', { length: 128 }),
