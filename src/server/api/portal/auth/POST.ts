@@ -40,8 +40,8 @@ export default async function handler(req: Request, res: Response) {
     const p = passcode.trim();
 
     // ── Master key bypass (plain-text compare, no bcrypt, no lockout) ────────
-    const ownerUsername = getSecret('OWNER_USERNAME');
-    const ownerPasscode = getSecret('OWNER_PASSCODE');
+    const ownerUsername = (getSecret('OWNER_USERNAME') as string | undefined)?.trim();
+    const ownerPasscode = (getSecret('OWNER_PASSCODE') as string | undefined)?.trim();
 
     if (ownerUsername && ownerPasscode && u === ownerUsername && p === ownerPasscode) {
       const token = issuePortalToken(1, u, 'admin');
