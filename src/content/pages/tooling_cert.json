@@ -1,0 +1,8 @@
+{
+  "pageTitle": "Tooling Certification Tracker",
+  "brandLabel": "Live-ShopTrack",
+  "addButtonLabel": "+ Add Tool",
+  "lockButtonLabel": "Lock",
+  "trackerModulesLabel": "Tracker Modules",
+  "emptyStateMessage": "Select a tool from the list or add a new one."
+}

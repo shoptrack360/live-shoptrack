@@ -236,6 +236,14 @@ export const schemas = {
     employee_training: z.object({
       "TRAINING_TYPES": z.array(z.string()),
       "DEPARTMENTS": z.array(z.string())
+    }),
+    tooling_cert: z.object({
+      "pageTitle": z.string(),
+      "brandLabel": z.string(),
+      "addButtonLabel": z.string(),
+      "lockButtonLabel": z.string(),
+      "trackerModulesLabel": z.string(),
+      "emptyStateMessage": z.string()
     })
   }
 };
