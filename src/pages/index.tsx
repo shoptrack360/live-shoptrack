@@ -313,7 +313,7 @@ export default function HomePage() {
             
               <WorkspaceView onLock={handleLock} kpiSlot={
                 /* KPI strip / Filter summary — crossfade when reports panel opens */
-                <div className="relative flex items-end" style={{ minHeight: '56px' }}>
+                <div className="relative flex items-end" style={{ minHeight: '32px' }}>
                   <AnimatePresence mode="sync">
                     {!reportsOpen ? (
                       /* ── KPI metric cards ── */
