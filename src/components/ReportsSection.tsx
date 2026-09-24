@@ -1408,7 +1408,7 @@ export default function ReportsSection() {
 
                 {/* G-Dash */}
                 <a
-                href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9"
+                href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9?rm=minimal"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
@@ -1426,7 +1426,7 @@ export default function ReportsSection() {
 
                 {/* Puls-Dash */}
                 <a
-                href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9"
+                href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9?rm=minimal"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
