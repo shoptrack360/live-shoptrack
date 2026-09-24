@@ -1408,36 +1408,36 @@ export default function ReportsSection() {
 
                 {/* G-Dash */}
                 <a
-                  href="https://lookerstudio.google.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
-                  style={{
-                    color: 'hsl(var(--primary))',
-                    border: '1px solid hsl(var(--primary) / 0.35)',
-                    background: 'hsl(var(--primary) / 0.06)'
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.14)'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.06)'; }}
-                  aria-label="Open G-Dash in Looker Pro">
+                href="https://lookerstudio.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
+                style={{
+                  color: 'hsl(var(--primary))',
+                  border: '1px solid hsl(var(--primary) / 0.35)',
+                  background: 'hsl(var(--primary) / 0.06)'
+                }}
+                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.14)';}}
+                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.06)';}}
+                aria-label="Open G-Dash in Looker Pro">
                   <ExternalLink size={10} />
                   G-Dash
                 </a>
 
                 {/* Puls-Dash */}
                 <a
-                  href="https://lookerstudio.google.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
-                  style={{
-                    color: 'hsl(var(--portal-status-amber))',
-                    border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
-                    background: 'hsl(var(--portal-status-amber) / 0.06)'
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)'; }}
-                  aria-label="Open Puls-Dash in Looker Pro">
+                href="https://lookerstudio.google.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
+                style={{
+                  color: 'hsl(var(--portal-status-amber))',
+                  border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
+                  background: 'hsl(var(--portal-status-amber) / 0.06)'
+                }}
+                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)';}}
+                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)';}}
+                aria-label="Open Puls-Dash in Looker Pro">
                   <ExternalLink size={10} />
                   Puls-Dash
                 </a>
@@ -1447,8 +1447,8 @@ export default function ReportsSection() {
                 type="button"
                 onClick={() => setOpen(false)}
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[9px] font-mono tracking-[0.15em] uppercase transition-colors"
-                style={{
-                  color: 'hsl(var(--muted-foreground))',
+                style={{ color: "#f5f5f5",
+
                   border: '1px solid hsl(var(--primary) / 0.2)',
                   background: 'transparent'
                 }}
