@@ -46,6 +46,25 @@ export default function HomePage() {
   const [authError, setAuthError] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
 
+  // ── Live KPI state ──────────────────────────────────────────────────────────
+  interface KpiData {
+    reworkHours:       string;
+    openNcrs:          number;
+    productivity:      string;
+    firstPassPct:      number | null;
+    firstPassApproved: number;
+    firstPassTotal:    number;
+  }
+  const [kpis, setKpis] = useState<KpiData | null>(null);
+
+  useEffect(() => {
+    if (!authorized) return;
+    fetch('/api/portal/kpis')
+      .then(r => r.ok ? r.json() : null)
+      .then(data => { if (data) setKpis(data); })
+      .catch(() => {/* silently ignore — cards keep showing — */});
+  }, [authorized]);
+
   // Listen for the header's Visitor Guide toggle button
   useEffect(() => {
     function onGuideToggle() {setGuideOpen((o) => !o);}
@@ -300,7 +319,22 @@ export default function HomePage() {
 
                 {/* Metric strip */}
                 <div className="grid grid-cols-4 gap-2">
-                  {workspace.metrics.map((metric, i) =>
+                  {workspace.metrics.map((metric, i) => {
+                    // Resolve live value for each card
+                    let liveValue: string = '—';
+                    let liveDelta: string = metric.delta;
+                    if (kpis) {
+                      if (metric.id === 'm1') liveValue = `${kpis.reworkHours} hrs`;
+                      if (metric.id === 'm2') liveValue = String(kpis.openNcrs);
+                      if (metric.id === 'm3') liveValue = `${kpis.productivity} hrs`;
+                      if (metric.id === 'm4') {
+                        liveValue = kpis.firstPassPct !== null ? `${kpis.firstPassPct}%` : '—';
+                        liveDelta = kpis.firstPassTotal > 0
+                          ? `${kpis.firstPassApproved} / ${kpis.firstPassTotal}`
+                          : '';
+                      }
+                    }
+                    return (
                 <motion.div
                   key={metric.id}
                   className="relative rounded-sm px-3 py-2 flex flex-col gap-0"
@@ -323,16 +357,17 @@ export default function HomePage() {
                       </span>
                       <span
                     className="text-base font-bold font-mono leading-tight"
-                    style={{ color: 'hsl(var(--foreground))' }}>
-                        {metric.value}
+                    style={{ color: kpis ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground) / 0.4)' }}>
+                        {liveValue}
                       </span>
                       <span
                     className="text-[9px] font-mono"
                     style={{ color: 'hsl(var(--primary))' }}>
-                        {metric.delta}
+                        {liveDelta}
                       </span>
                     </motion.div>
-                )}
+                  );
+                })}
                 </div>
 
                 {/* Two-column grid */}

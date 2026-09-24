@@ -779,6 +779,28 @@
       "classifiedAt": 1790225095211,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790225088966_file_tG4DYCCvlJ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#000000",
+        "#1a1a1a",
+        "#00a8ff",
+        "#ff8c00",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an operations workspace dashboard showing tracker modules, report shortcuts, and navigation tabs with a dark theme and cyan/orange accent colors. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-24T05-25-32.jpg",
+      "classifiedAt": 1790227539800,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790227532621_file_rbjfM8Gc10.jpg"
     }
   ]
 }
