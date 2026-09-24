@@ -116,10 +116,23 @@ import feature_flags__get from "./api/feature-flags/GET";
 import { isWoTemplateEnabled } from "./lib/featureFlags.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
+import {
+  helmetMiddleware,
+  corsMiddleware,
+  permissionsPolicyMiddleware,
+  requestIdMiddleware,
+} from "./middleware/security.js";
 import { migrateLockout } from "./db/migrate-lockout.js";
 import { migrateAuditLog } from "./db/migrate-audit-log.js";
 import { migrateSuperAdmin } from "./db/migrate-super-admin.js";
 import audit_log__get from "./api/admin/audit-log/GET.js";
+import {
+  sanitizeAuth,
+  sanitizeTenantBody,
+  sanitizeOnboardingBody,
+  sanitizeUserBody,
+  runValidation,
+} from "./middleware/sanitize.js";
 import tenant_admin__auth__post from "./api/tenant-admin/auth/POST.js";
 import tenant_admin__tenants__get from "./api/tenant-admin/tenants/GET.js";
 import tenant_admin__tenants__post from "./api/tenant-admin/tenants/POST.js";
@@ -206,6 +219,12 @@ app.set("trust proxy", true);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// ── Security middleware ───────────────────────────────────────────────────────
+app.use(requestIdMiddleware);
+app.use(helmetMiddleware);
+app.use(corsMiddleware);
+app.use(permissionsPolicyMiddleware);
+
 // Tenant resolution — runs on all /api/* routes before any handler
 app.use('/api', tenantMiddleware);
 
@@ -219,18 +238,18 @@ app.use('/api', apiLimiter);
 
 // <api-registrations>
 app.get("/api/admin/audit-log", audit_log__get);
-app.post("/api/tenant-admin/auth", tenant_admin__auth__post);
+app.post("/api/tenant-admin/auth", ...sanitizeAuth, runValidation, tenant_admin__auth__post);
 app.get("/api/tenant-admin/tenants", tenant_admin__tenants__get);
-app.post("/api/tenant-admin/tenants", tenant_admin__tenants__post);
-app.put("/api/tenant-admin/tenants/:id", tenant_admin__tenants__id__put);
+app.post("/api/tenant-admin/tenants", ...sanitizeTenantBody, runValidation, tenant_admin__tenants__post);
+app.put("/api/tenant-admin/tenants/:id", ...sanitizeTenantBody, runValidation, tenant_admin__tenants__id__put);
 app.get("/api/tenant-admin/tenants/:id/audit-log", tenant_admin__tenants__id__audit_log__get);
 // Onboarding (public — no auth required)
 app.use('/api/onboarding/register', authLimiter); // rate-limit registrations
 app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
-app.post("/api/onboarding/register", onboarding__register__post);
+app.post("/api/onboarding/register", ...sanitizeOnboardingBody, runValidation, onboarding__register__post);
 app.get("/api/admin/access", admin__access__get);
 app.post("/api/admin/access", admin__access__post);
-app.post("/api/admin/admin-auth", admin__admin_auth__post);
+app.post("/api/admin/admin-auth", ...sanitizeAuth, runValidation, admin__admin_auth__post);
 app.get("/api/admin/aircraft", admin__aircraft__get);
 app.post("/api/admin/aircraft", admin__aircraft__post);
 app.delete("/api/admin/aircraft/:id", admin__aircraft__id__delete);
@@ -253,9 +272,9 @@ app.get("/api/admin/tooling-certs", admin__tooling_certs__get);
 app.post("/api/admin/tooling-certs", admin__tooling_certs__post);
 app.put("/api/admin/tooling-certs/:id", admin__tooling_certs__id__put);
 app.get("/api/admin/users", admin__users__get);
-app.post("/api/admin/users", admin__users__post);
+app.post("/api/admin/users", ...sanitizeUserBody, runValidation, admin__users__post);
 app.delete("/api/admin/users/:id", admin__users__id__delete);
-app.put("/api/admin/users/:id", admin__users__id__put);
+app.put("/api/admin/users/:id", ...sanitizeUserBody, runValidation, admin__users__id__put);
 app.get("/api/admin/work-orders", admin__work_orders__get);
 app.post("/api/admin/work-orders", admin__work_orders__post);
 app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
@@ -277,13 +296,13 @@ app.get("/api/export/user-module-access", export__user_module_access__get);
 app.get("/api/export/users", export__users__get);
 app.get("/api/export/work-orders", export__work_orders__get);
 app.get("/api/health", health__get);
-app.post("/api/ncr/auth", ncr__auth__post);
+app.post("/api/ncr/auth", ...sanitizeAuth, runValidation, ncr__auth__post);
 app.get("/api/ncr/next-number", ncr__next_number__get);
 app.get("/api/ncr/workflow", ncr__workflow__get);
 app.post("/api/ncr/workflow", ncr__workflow__post);
 app.put("/api/ncr/workflow/:id/sign", ncr__workflow__id__sign__put);
 app.post("/api/ncr/workflow/:id/supersede", ncr__workflow__id__supersede__post);
-app.post("/api/portal/auth", portal__auth__post);
+app.post("/api/portal/auth", ...sanitizeAuth, runValidation, portal__auth__post);
 app.get("/api/portal/kpis", portal__kpis__get);
 app.post("/api/qa/inspect", qa__inspect__post);
 app.get("/api/qa/pending-ncr", qa__pending_ncr__get);
