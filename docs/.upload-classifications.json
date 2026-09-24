@@ -763,6 +763,22 @@
       "classifiedAt": 1790224353062,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790224345411_file_l4Q8U3Yj5J.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud BigQuery interface showing project structure, queries, notebooks, and data tools. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-09-24T04-44-48.jpg",
+      "classifiedAt": 1790225095211,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790225088966_file_tG4DYCCvlJ.jpg"
     }
   ]
 }
