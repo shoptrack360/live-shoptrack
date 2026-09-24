@@ -321,7 +321,7 @@ export default function HomePage() {
                         key="kpi-cards"
                         className="grid grid-cols-4 gap-2"
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1, transition: { duration: 1.4, ease: 'easeInOut' as const } }}
+                        animate={{ opacity: 1, transition: { duration: 1.0, ease: 'easeInOut' as const } }}
                         exit={{ opacity: 0, transition: { duration: 1.0, ease: 'easeInOut' as const } }}
                       >
                         {workspace.metrics.map((metric, i) =>
@@ -370,7 +370,7 @@ export default function HomePage() {
                           height: '56px',
                         }}
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1, transition: { duration: 1.4, ease: 'easeInOut' as const } }}
+                        animate={{ opacity: 1, transition: { duration: 1.0, ease: 'easeInOut' as const } }}
                         exit={{ opacity: 0, transition: { duration: 1.0, ease: 'easeInOut' as const } }}
                       >
                         {/* Report label */}
