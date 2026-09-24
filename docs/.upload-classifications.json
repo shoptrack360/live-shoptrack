@@ -1087,6 +1087,26 @@
       "classifiedAt": 1790242644064,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790242553077_file_s1ZOAjIrxO.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#2a2a2a",
+        "#ffffff",
+        "#4a4a4a"
+      ],
+      "extractedPages": null,
+      "summary": "A screenshot showing a status section with two button states (In Progress, Completed) that serves as a UI reference for the clock-out button design at session end.",
+      "fileName": "screenshot-2026-09-24T10-35-17.jpg",
+      "classifiedAt": 1790246131237,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790246118000_file_YNdCnbkesg.jpg"
     }
   ]
 }

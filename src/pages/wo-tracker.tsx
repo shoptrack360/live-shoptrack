@@ -387,19 +387,39 @@ function ActiveCard({ row, onStop, stopping }: ActiveCardProps) {
         <span style={{ color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</span>
       </div>
 
-      <motion.button
-        type="button"
-        onClick={() => onStop(row.id)}
-        disabled={stopping}
-        className="w-full py-2.5 rounded-sm text-xs font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
-        style={{ background: 'transparent', border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))'}`, color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}
-        whileHover={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.12)' : 'hsl(var(--primary) / 0.12)' }}
-        whileTap={{ scale: 0.98 }}
-      >
-        {stopping
-          ? <span>{wo_tracker.activeSessions.clockingOutLabel}</span>
-          : <span>{wo_tracker.activeSessions.clockOutLabel}</span>}
-      </motion.button>
+      {/* Status buttons */}
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Status</span>
+        <div className="grid grid-cols-2 gap-0" style={{ border: '1px solid hsl(var(--primary) / 0.3)', borderRadius: '2px', overflow: 'hidden' }}>
+          {/* In Progress — active/selected state, not clickable */}
+          <div
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em]"
+            style={{
+              background: 'hsl(var(--muted) / 0.4)',
+              color: 'hsl(var(--muted-foreground))',
+              borderRight: '1px solid hsl(var(--primary) / 0.3)',
+              cursor: 'default',
+            }}
+          >
+            In Progress
+          </div>
+          {/* Completed — clock-out action */}
+          <motion.button
+            type="button"
+            onClick={() => onStop(row.id)}
+            disabled={stopping}
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
+            style={{
+              background: stopping ? 'hsl(var(--primary) / 0.15)' : 'transparent',
+              color: stopping ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
+            }}
+            whileHover={{ background: 'hsl(var(--primary) / 0.18)', color: 'hsl(var(--primary))' }}
+            whileTap={{ scale: 0.97 }}
+          >
+            {stopping ? <span>{wo_tracker.activeSessions.clockingOutLabel}</span> : 'Completed'}
+          </motion.button>
+        </div>
+      </div>
     </motion.div>
   );
 }
