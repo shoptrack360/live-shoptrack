@@ -1515,7 +1515,7 @@ export default function ReportsSection() {
                         key={id}
                         type="button"
                         onClick={() => setActiveReport(id)}
-                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.07em] uppercase whitespace-nowrap"
+                        className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.07em] uppercase whitespace-nowrap"
                         style={{
                           background: isActive ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary) / 0.05)',
                           border: isActive ? '1px solid hsl(var(--primary) / 0.7)' : '1px solid hsl(var(--primary) / 0.2)',
