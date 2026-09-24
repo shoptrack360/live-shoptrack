@@ -125,6 +125,8 @@ import tenant_admin__tenants__get from "./api/tenant-admin/tenants/GET.js";
 import tenant_admin__tenants__post from "./api/tenant-admin/tenants/POST.js";
 import tenant_admin__tenants__id__put from "./api/tenant-admin/tenants/[id]/PUT.js";
 import tenant_admin__tenants__id__audit_log__get from "./api/tenant-admin/tenants/[id]/audit-log/GET.js";
+import onboarding__check_slug__get from "./api/onboarding/check-slug/GET.js";
+import onboarding__register__post from "./api/onboarding/register/POST.js";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -222,6 +224,10 @@ app.get("/api/tenant-admin/tenants", tenant_admin__tenants__get);
 app.post("/api/tenant-admin/tenants", tenant_admin__tenants__post);
 app.put("/api/tenant-admin/tenants/:id", tenant_admin__tenants__id__put);
 app.get("/api/tenant-admin/tenants/:id/audit-log", tenant_admin__tenants__id__audit_log__get);
+// Onboarding (public — no auth required)
+app.use('/api/onboarding/register', authLimiter); // rate-limit registrations
+app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
+app.post("/api/onboarding/register", onboarding__register__post);
 app.get("/api/admin/access", admin__access__get);
 app.post("/api/admin/access", admin__access__post);
 app.post("/api/admin/admin-auth", admin__admin_auth__post);

@@ -319,6 +319,73 @@ export const schemas = {
         "submitButton": z.string(),
         "submitButtonLoading": z.string()
       })
+    }),
+    onboarding: z.object({
+      "pageTitle": z.string(),
+      "pageDescription": z.string(),
+      "topBarBrand": z.string(),
+      "topBarTagline": z.string(),
+      "backToLoginLabel": z.string(),
+      "steps": z.array(z.object({
+        "id": z.string(),
+        "number": z.number(),
+        "label": z.string()
+      })),
+      "step1": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "nameLabel": z.string(),
+        "namePlaceholder": z.string(),
+        "slugLabel": z.string(),
+        "slugNote": z.string(),
+        "slugPlaceholder": z.string(),
+        "slugAvailable": z.string(),
+        "slugTaken": z.string(),
+        "slugChecking": z.string(),
+        "nextButton": z.string()
+      }),
+      "step2": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "usernameLabel": z.string(),
+        "usernamePlaceholder": z.string(),
+        "badgeLabel": z.string(),
+        "badgePlaceholder": z.string(),
+        "passcodeLabel": z.string(),
+        "passcodePlaceholder": z.string(),
+        "emailLabel": z.string(),
+        "emailPlaceholder": z.string(),
+        "backButton": z.string(),
+        "nextButton": z.string()
+      }),
+      "step3": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "plans": z.array(z.object({
+          "id": z.string(),
+          "name": z.string(),
+          "price": z.string(),
+          "description": z.string(),
+          "features": z.array(z.string())
+        })),
+        "backButton": z.string(),
+        "nextButton": z.string(),
+        "creatingLabel": z.string()
+      }),
+      "step4": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "summaryLabels": z.object({
+          "company": z.string(),
+          "slug": z.string(),
+          "plan": z.string(),
+          "username": z.string()
+        }),
+        "seedNote": z.string(),
+        "loginButton": z.string(),
+        "loginHref": z.string()
+      }),
+      "footerText": z.string()
     })
   }
 };
