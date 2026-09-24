@@ -498,7 +498,7 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
               className="flex flex-col items-center justify-center py-3 gap-0.5 transition-colors duration-150"
               style={{
                 background: active ? 'hsl(var(--card))' : 'transparent',
-                borderBottom: active ? `2px solid ${color}` : '2px solid transparent', color: "#f5f5f5"
+                borderBottom: active ? `2px solid ${color}` : '2px solid transparent', color: "#0cede6"
               }}>
               
               <span className="text-lg font-bold font-mono leading-none" style={{ color }}>{count}</span>
