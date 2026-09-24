@@ -1437,9 +1437,9 @@ export default function ReportsSection() {
                   </button>
                 )}
               </div>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-4 gap-3">
                 {activeReportDef.filters.includes('date') && (
-                  <div className="col-span-2 lg:col-span-4 flex items-center gap-3">
+                  <div className="col-span-4 flex items-center gap-3">
                     <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>Date</label>
                     <div
                       className="flex items-center gap-2 rounded-sm px-2 py-1"
