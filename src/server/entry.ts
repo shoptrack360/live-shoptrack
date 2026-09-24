@@ -17,7 +17,9 @@ import admin__aircraft__get from "./api/admin/aircraft/GET";
 import admin__aircraft__post from "./api/admin/aircraft/POST";
 import admin__aircraft__id__delete from "./api/admin/aircraft/[id]/DELETE";
 import admin__aircraft__id__put from "./api/admin/aircraft/[id]/PUT";
+import admin__audit_log__get from "./api/admin/audit-log/GET";
 import admin__bq_sync_status__get from "./api/admin/bq-sync-status/GET";
+import admin__compliance_report__post from "./api/admin/compliance-report/POST";
 import admin__employee_training__get from "./api/admin/employee-training/GET";
 import admin__employee_training__post from "./api/admin/employee-training/POST";
 import admin__employee_training__id__put from "./api/admin/employee-training/[id]/PUT";
@@ -30,7 +32,6 @@ import admin__tasks__get from "./api/admin/tasks/GET";
 import admin__tasks__post from "./api/admin/tasks/POST";
 import admin__tasks__id__delete from "./api/admin/tasks/[id]/DELETE";
 import admin__tasks__id__put from "./api/admin/tasks/[id]/PUT";
-import admin__compliance_report__post from "./api/admin/compliance-report/POST";
 import admin__tooling_certs__get from "./api/admin/tooling-certs/GET";
 import admin__tooling_certs__post from "./api/admin/tooling-certs/POST";
 import admin__tooling_certs__id__put from "./api/admin/tooling-certs/[id]/PUT";
@@ -58,6 +59,7 @@ import export__tasks__get from "./api/export/tasks/GET";
 import export__user_module_access__get from "./api/export/user-module-access/GET";
 import export__users__get from "./api/export/users/GET";
 import export__work_orders__get from "./api/export/work-orders/GET";
+import feature_flags__get from "./api/feature-flags/GET";
 import health__get from "./api/health/GET";
 import ncr__auth__post from "./api/ncr/auth/POST";
 import ncr__next_number__get from "./api/ncr/next-number/GET";
@@ -65,10 +67,12 @@ import ncr__workflow__get from "./api/ncr/workflow/GET";
 import ncr__workflow__post from "./api/ncr/workflow/POST";
 import ncr__workflow__id__sign__put from "./api/ncr/workflow/[id]/sign/PUT";
 import ncr__workflow__id__supersede__post from "./api/ncr/workflow/[id]/supersede/POST";
+import onboarding__check_slug__get from "./api/onboarding/check-slug/GET";
+import onboarding__register__post from "./api/onboarding/register/POST";
 import portal__auth__post from "./api/portal/auth/POST";
 import portal__kpis__get from "./api/portal/kpis/GET";
-import portal__qr_token__post from "./api/portal/qr-token/POST";
 import portal__qr_login__get from "./api/portal/qr-login/GET";
+import portal__qr_token__post from "./api/portal/qr-token/POST";
 import qa__inspect__post from "./api/qa/inspect/POST";
 import qa__pending_ncr__get from "./api/qa/pending-ncr/GET";
 import qa__queue__get from "./api/qa/queue/GET";
@@ -85,6 +89,11 @@ import reports__qa_ncr__get from "./api/reports/qa-ncr/GET";
 import reports__qa_task_approvals__get from "./api/reports/qa-task-approvals/GET";
 import reports__rec_ncr__get from "./api/reports/rec-ncr/GET";
 import reports__receiving_inspection__get from "./api/reports/receiving-inspection/GET";
+import tenant_admin__auth__post from "./api/tenant-admin/auth/POST";
+import tenant_admin__tenants__get from "./api/tenant-admin/tenants/GET";
+import tenant_admin__tenants__post from "./api/tenant-admin/tenants/POST";
+import tenant_admin__tenants__id__put from "./api/tenant-admin/tenants/[id]/PUT";
+import tenant_admin__tenants__id__audit_log__get from "./api/tenant-admin/tenants/[id]/audit-log/GET";
 import timesheet__get from "./api/timesheet/GET";
 import timesheet__active__get from "./api/timesheet/active/GET";
 import timesheet__clock_in__post from "./api/timesheet/clock-in/POST";
@@ -92,8 +101,6 @@ import timesheet__clock_out__post from "./api/timesheet/clock-out/POST";
 import timesheet__dropdowns__get from "./api/timesheet/dropdowns/GET";
 import timesheet__pivot__get from "./api/timesheet/pivot/GET";
 import timesheet__pivot_wo__get from "./api/timesheet/pivot-wo/GET";
-import wo_tracker__pivot__get from "./api/wo-tracker/pivot/GET";
-import wo_tracker__fix_hours__post from "./api/wo-tracker/fix-hours/POST";
 import timesheet__tech_log__get from "./api/timesheet/tech-log/GET";
 import tooling__red_tagged__get from "./api/tooling/red-tagged/GET";
 import training__employees__get from "./api/training/employees/GET";
@@ -103,48 +110,19 @@ import training__log__post from "./api/training/log/POST";
 import training__qualified__get from "./api/training/qualified/GET";
 import training__tasks__get from "./api/training/tasks/GET";
 import training__tasks__taskNumber__get from "./api/training/tasks/[taskNumber]/GET";
-import wo_tracker__get from "./api/wo-tracker/GET";
-import wo_tracker__active__get from "./api/wo-tracker/active/GET";
-import wo_tracker__dropdowns__get from "./api/wo-tracker/dropdowns/GET";
-import wo_tracker__start__post from "./api/wo-tracker/start/POST";
-import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
 import wo_template__get from "./api/wo-template/GET";
 import wo_template__post from "./api/wo-template/POST";
 import wo_template__next_number__get from "./api/wo-template/next-number/GET";
+import wo_template__seed_tracker__post from "./api/wo-template/seed-tracker/POST";
 import wo_template__id__sign__put from "./api/wo-template/[id]/sign/PUT";
 import wo_template__id__tracker_data__get from "./api/wo-template/[id]/tracker-data/GET";
-import wo_template__seed_tracker__post from "./api/wo-template/seed-tracker/POST";
-import feature_flags__get from "./api/feature-flags/GET";
-import { isWoTemplateEnabled } from "./lib/featureFlags.js";
-import { tenantMiddleware } from "./middleware/tenant.js";
-import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
-import {
-  helmetMiddleware,
-  corsMiddleware,
-  permissionsPolicyMiddleware,
-  requestIdMiddleware,
-} from "./middleware/security.js";
-import { requireSuperAdmin } from "./middleware/super-admin-auth.js";
-import { datastreamAuth } from "./middleware/datastream-auth.js";
-import { requirePortalAuth } from "./middleware/portal-auth.js";
-import { migrateLockout } from "./db/migrate-lockout.js";
-import { migrateAuditLog } from "./db/migrate-audit-log.js";
-import { migrateSuperAdmin } from "./db/migrate-super-admin.js";
-import audit_log__get from "./api/admin/audit-log/GET.js";
-import {
-  sanitizeAuth,
-  sanitizeTenantBody,
-  sanitizeOnboardingBody,
-  sanitizeUserBody,
-  runValidation,
-} from "./middleware/sanitize.js";
-import tenant_admin__auth__post from "./api/tenant-admin/auth/POST.js";
-import tenant_admin__tenants__get from "./api/tenant-admin/tenants/GET.js";
-import tenant_admin__tenants__post from "./api/tenant-admin/tenants/POST.js";
-import tenant_admin__tenants__id__put from "./api/tenant-admin/tenants/[id]/PUT.js";
-import tenant_admin__tenants__id__audit_log__get from "./api/tenant-admin/tenants/[id]/audit-log/GET.js";
-import onboarding__check_slug__get from "./api/onboarding/check-slug/GET.js";
-import onboarding__register__post from "./api/onboarding/register/POST.js";
+import wo_tracker__get from "./api/wo-tracker/GET";
+import wo_tracker__active__get from "./api/wo-tracker/active/GET";
+import wo_tracker__dropdowns__get from "./api/wo-tracker/dropdowns/GET";
+import wo_tracker__fix_hours__post from "./api/wo-tracker/fix-hours/POST";
+import wo_tracker__pivot__get from "./api/wo-tracker/pivot/GET";
+import wo_tracker__start__post from "./api/wo-tracker/start/POST";
+import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -242,25 +220,16 @@ app.use('/api/tenant-admin/auth', authLimiter);
 app.use('/api', apiLimiter);
 
 // <api-registrations>
-app.get("/api/admin/audit-log", audit_log__get);
-app.post("/api/tenant-admin/auth", ...sanitizeAuth, runValidation, tenant_admin__auth__post);
-// All tenant-admin data endpoints require a valid server-side session token
-app.get("/api/tenant-admin/tenants", requireSuperAdmin, tenant_admin__tenants__get);
-app.post("/api/tenant-admin/tenants", requireSuperAdmin, ...sanitizeTenantBody, runValidation, tenant_admin__tenants__post);
-app.put("/api/tenant-admin/tenants/:id", requireSuperAdmin, ...sanitizeTenantBody, runValidation, tenant_admin__tenants__id__put);
-app.get("/api/tenant-admin/tenants/:id/audit-log", requireSuperAdmin, tenant_admin__tenants__id__audit_log__get);
-// Onboarding (public — no auth required)
-app.use('/api/onboarding/register', authLimiter); // rate-limit registrations
-app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
-app.post("/api/onboarding/register", ...sanitizeOnboardingBody, runValidation, onboarding__register__post);
 app.get("/api/admin/access", admin__access__get);
 app.post("/api/admin/access", admin__access__post);
-app.post("/api/admin/admin-auth", ...sanitizeAuth, runValidation, admin__admin_auth__post);
+app.post("/api/admin/admin-auth", admin__admin_auth__post);
 app.get("/api/admin/aircraft", admin__aircraft__get);
 app.post("/api/admin/aircraft", admin__aircraft__post);
 app.delete("/api/admin/aircraft/:id", admin__aircraft__id__delete);
 app.put("/api/admin/aircraft/:id", admin__aircraft__id__put);
+app.get("/api/admin/audit-log", admin__audit_log__get);
 app.get("/api/admin/bq-sync-status", admin__bq_sync_status__get);
+app.post("/api/admin/compliance-report", admin__compliance_report__post);
 app.get("/api/admin/employee-training", admin__employee_training__get);
 app.post("/api/admin/employee-training", admin__employee_training__post);
 app.put("/api/admin/employee-training/:id", admin__employee_training__id__put);
@@ -273,21 +242,18 @@ app.get("/api/admin/tasks", admin__tasks__get);
 app.post("/api/admin/tasks", admin__tasks__post);
 app.delete("/api/admin/tasks/:id", admin__tasks__id__delete);
 app.put("/api/admin/tasks/:id", admin__tasks__id__put);
-app.post("/api/admin/compliance-report", admin__compliance_report__post);
 app.get("/api/admin/tooling-certs", admin__tooling_certs__get);
 app.post("/api/admin/tooling-certs", admin__tooling_certs__post);
 app.put("/api/admin/tooling-certs/:id", admin__tooling_certs__id__put);
 app.get("/api/admin/users", admin__users__get);
-app.post("/api/admin/users", ...sanitizeUserBody, runValidation, admin__users__post);
+app.post("/api/admin/users", admin__users__post);
 app.delete("/api/admin/users/:id", admin__users__id__delete);
-app.put("/api/admin/users/:id", ...sanitizeUserBody, runValidation, admin__users__id__put);
+app.put("/api/admin/users/:id", admin__users__id__put);
 app.get("/api/admin/work-orders", admin__work_orders__get);
 app.post("/api/admin/work-orders", admin__work_orders__post);
 app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
 app.put("/api/admin/work-orders/:id", admin__work_orders__id__put);
 app.post("/api/datastream/notify", datastream__notify__post);
-// All /api/export/* routes require a valid DATASTREAM_BEARER_TOKEN
-app.use('/api/export', datastreamAuth);
 app.get("/api/export/aircraft", export__aircraft__get);
 app.get("/api/export/inventory-tracker", export__inventory_tracker__get);
 app.get("/api/export/ncr-log", export__ncr_log__get);
@@ -303,17 +269,20 @@ app.get("/api/export/tasks", export__tasks__get);
 app.get("/api/export/user-module-access", export__user_module_access__get);
 app.get("/api/export/users", export__users__get);
 app.get("/api/export/work-orders", export__work_orders__get);
+app.get("/api/feature-flags", feature_flags__get);
 app.get("/api/health", health__get);
-app.post("/api/ncr/auth", ...sanitizeAuth, runValidation, ncr__auth__post);
+app.post("/api/ncr/auth", ncr__auth__post);
 app.get("/api/ncr/next-number", ncr__next_number__get);
 app.get("/api/ncr/workflow", ncr__workflow__get);
 app.post("/api/ncr/workflow", ncr__workflow__post);
 app.put("/api/ncr/workflow/:id/sign", ncr__workflow__id__sign__put);
 app.post("/api/ncr/workflow/:id/supersede", ncr__workflow__id__supersede__post);
-app.post("/api/portal/auth", ...sanitizeAuth, runValidation, portal__auth__post);
-app.get("/api/portal/kpis", requirePortalAuth, portal__kpis__get);
-app.post("/api/portal/qr-token", portal__qr_token__post);
+app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
+app.post("/api/onboarding/register", onboarding__register__post);
+app.post("/api/portal/auth", portal__auth__post);
+app.get("/api/portal/kpis", portal__kpis__get);
 app.get("/api/portal/qr-login", portal__qr_login__get);
+app.post("/api/portal/qr-token", portal__qr_token__post);
 app.post("/api/qa/inspect", qa__inspect__post);
 app.get("/api/qa/pending-ncr", qa__pending_ncr__get);
 app.get("/api/qa/queue", qa__queue__get);
@@ -330,6 +299,11 @@ app.get("/api/reports/qa-ncr", reports__qa_ncr__get);
 app.get("/api/reports/qa-task-approvals", reports__qa_task_approvals__get);
 app.get("/api/reports/rec-ncr", reports__rec_ncr__get);
 app.get("/api/reports/receiving-inspection", reports__receiving_inspection__get);
+app.post("/api/tenant-admin/auth", tenant_admin__auth__post);
+app.get("/api/tenant-admin/tenants", tenant_admin__tenants__get);
+app.post("/api/tenant-admin/tenants", tenant_admin__tenants__post);
+app.put("/api/tenant-admin/tenants/:id", tenant_admin__tenants__id__put);
+app.get("/api/tenant-admin/tenants/:id/audit-log", tenant_admin__tenants__id__audit_log__get);
 app.get("/api/timesheet", timesheet__get);
 app.get("/api/timesheet/active", timesheet__active__get);
 app.post("/api/timesheet/clock-in", timesheet__clock_in__post);
@@ -337,8 +311,6 @@ app.post("/api/timesheet/clock-out", timesheet__clock_out__post);
 app.get("/api/timesheet/dropdowns", timesheet__dropdowns__get);
 app.get("/api/timesheet/pivot", timesheet__pivot__get);
 app.get("/api/timesheet/pivot-wo", timesheet__pivot_wo__get);
-app.get("/api/wo-tracker/pivot", wo_tracker__pivot__get);
-app.post("/api/wo-tracker/fix-hours", wo_tracker__fix_hours__post);
 app.get("/api/timesheet/tech-log", timesheet__tech_log__get);
 app.get("/api/tooling/red-tagged", tooling__red_tagged__get);
 app.get("/api/training/employees", training__employees__get);
@@ -348,28 +320,19 @@ app.post("/api/training/log", training__log__post);
 app.get("/api/training/qualified", training__qualified__get);
 app.get("/api/training/tasks", training__tasks__get);
 app.get("/api/training/tasks/:taskNumber", training__tasks__taskNumber__get);
-app.get("/api/wo-tracker", wo_tracker__get);
-app.get("/api/wo-tracker/active", wo_tracker__active__get);
-app.get("/api/wo-tracker/dropdowns", wo_tracker__dropdowns__get);
-app.post("/api/wo-tracker/start", wo_tracker__start__post);
-app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
-app.get("/api/feature-flags", feature_flags__get);
-
-// WO Template — guard all routes when WO_TEMPLATE_ENABLED=false
-app.use('/api/wo-template', (_req, res, next) => {
-  if (!isWoTemplateEnabled()) {
-    res.status(403).json({ error: 'WO_TEMPLATE_DISABLED' });
-    return;
-  }
-  next();
-});
-
 app.get("/api/wo-template", wo_template__get);
 app.post("/api/wo-template", wo_template__post);
 app.get("/api/wo-template/next-number", wo_template__next_number__get);
 app.post("/api/wo-template/seed-tracker", wo_template__seed_tracker__post);
 app.put("/api/wo-template/:id/sign", wo_template__id__sign__put);
 app.get("/api/wo-template/:id/tracker-data", wo_template__id__tracker_data__get);
+app.get("/api/wo-tracker", wo_tracker__get);
+app.get("/api/wo-tracker/active", wo_tracker__active__get);
+app.get("/api/wo-tracker/dropdowns", wo_tracker__dropdowns__get);
+app.post("/api/wo-tracker/fix-hours", wo_tracker__fix_hours__post);
+app.get("/api/wo-tracker/pivot", wo_tracker__pivot__get);
+app.post("/api/wo-tracker/start", wo_tracker__start__post);
+app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
