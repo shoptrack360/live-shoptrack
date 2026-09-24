@@ -23,6 +23,15 @@ type ToolStatus = 'current' | 'due-in-60' | 'due-soon' | 'past-due' | 'inactive'
 type StatusFilter = 'all' | ToolStatus;
 type View = 'dashboard' | 'add' | 'edit';
 
+const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'current', label: 'Current' },
+  { key: 'due-in-60', label: 'Due in 60' },
+  { key: 'due-soon', label: 'Due in 30' },
+  { key: 'past-due', label: 'Past Due' },
+  { key: 'inactive', label: 'Inactive' }
+];
+
 // ── Status logic ──────────────────────────────────────────────────────────────
 
 function getStatus(tool: ToolRecord): ToolStatus {
@@ -387,6 +396,7 @@ interface TrackerContentProps {
 }
 
 function TrackerContent({ authUser, onLock }: TrackerContentProps) {
+  const navigate = useNavigate();
   const [tools, setTools] = useState<ToolRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<StatusFilter>('all');
@@ -399,7 +409,7 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
       const res = await fetch('/api/admin/tooling-certs');
       if (res.ok) {
         const data = (await res.json()) as ToolRecord[];
-        setTools(data);
+        setTools(Array.isArray(data) ? data : []);
       }
     } finally {
       setLoading(false);
@@ -444,6 +454,15 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
     setView('edit');
   }
 
+  const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
+    { key: 'all',       label: 'All' },
+    { key: 'current',   label: 'Current' },
+    { key: 'due-in-60', label: 'Due in 60' },
+    { key: 'due-soon',  label: 'Due in 30' },
+    { key: 'past-due',  label: 'Past Due' },
+    { key: 'inactive',  label: 'Inactive' },
+  ];
+
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
       <Helmet>
@@ -454,6 +473,13 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
       {/* Top bar */}
       <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
         <div className="flex items-center gap-3">
+          <button
+            onClick={() => navigate('/')}
+            className="text-[10px] font-mono px-2.5 py-1 rounded-sm transition-colors duration-150 flex items-center gap-1.5"
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}
+          >
+            ← Portal
+          </button>
           <div className="w-7 h-7 rounded-sm flex items-center justify-center" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))' }}>
             <ToolIcon size={14} />
           </div>
@@ -482,7 +508,7 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
       </div>
       {/* KPI strip */}
       <div className="grid grid-cols-3 sm:grid-cols-6 gap-px border-b" style={{ borderColor: 'hsl(var(--primary) / 0.1)', background: 'hsl(var(--primary) / 0.05)' }}>
-        {tooling_cert.STATUS_FILTERS.map(({ key, label }) => {
+        {STATUS_FILTERS.map(({ key, label }) => {
           const count = counts[key as keyof typeof counts];
           const active = filter === key;
           const color = key === 'current' ? 'hsl(var(--portal-status-green))' :

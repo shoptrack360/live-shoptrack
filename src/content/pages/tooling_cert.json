@@ -1,34 +1,7 @@
 {
-  "STATUS_FILTERS": [
-    {
-      "key": "all",
-      "label": "All",
-      "id": "DWiVraXmpW1zqKBvv_zHb"
-    },
-    {
-      "key": "current",
-      "label": "Current",
-      "id": "A5ZZ3k8TqT-k0arOOBW5T"
-    },
-    {
-      "key": "due-in-60",
-      "label": "Due in 60",
-      "id": "SObwg_TKyPmhQbPNt-UOf"
-    },
-    {
-      "key": "due-soon",
-      "label": "Due in 30",
-      "id": "275750Gr1iorSEm4knBCM"
-    },
-    {
-      "key": "past-due",
-      "label": "Past Due",
-      "id": "_0aSK6d0himaHRQVSror7"
-    },
-    {
-      "key": "inactive",
-      "label": "Inactive",
-      "id": "GEtZWN9x9hq7sIDZmQVl1"
-    }
-  ]
+  "pageTitle": "Tooling Certification Tracker",
+  "brandLabel": "Live-ShopTrack",
+  "addButtonLabel": "+ Add Tool",
+  "lockButtonLabel": "Lock",
+  "emptyStateMessage": "Select a tool from the list or add a new one."
 }
