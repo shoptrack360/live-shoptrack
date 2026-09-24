@@ -78,6 +78,11 @@ import timesheet__pivot__get from "./api/timesheet/pivot/GET";
 import timesheet__pivot_wo__get from "./api/timesheet/pivot-wo/GET";
 import timesheet__tech_log__get from "./api/timesheet/tech-log/GET";
 import timesheet__dropdowns__get from "./api/timesheet/dropdowns/GET";
+import wo_tracker__get from "./api/wo-tracker/GET";
+import wo_tracker__active__get from "./api/wo-tracker/active/GET";
+import wo_tracker__start__post from "./api/wo-tracker/start/POST";
+import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
+import wo_tracker__dropdowns__get from "./api/wo-tracker/dropdowns/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -232,6 +237,11 @@ app.get("/api/timesheet/pivot", timesheet__pivot__get);
 app.get("/api/timesheet/pivot-wo", timesheet__pivot_wo__get);
 app.get("/api/timesheet/tech-log", timesheet__tech_log__get);
 app.get("/api/timesheet/dropdowns", timesheet__dropdowns__get);
+app.get("/api/wo-tracker", wo_tracker__get);
+app.get("/api/wo-tracker/active", wo_tracker__active__get);
+app.post("/api/wo-tracker/start", wo_tracker__start__post);
+app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
+app.get("/api/wo-tracker/dropdowns", wo_tracker__dropdowns__get);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)

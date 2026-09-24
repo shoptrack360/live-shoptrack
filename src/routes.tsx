@@ -11,6 +11,7 @@ import AdminPage from './pages/admin';
 import ProdNotFoundPage from './pages/_404';
 import PlanningPage from './pages/planning';
 import NcrPage from './pages/ncr';
+import WoTrackerPage from './pages/wo-tracker';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -24,6 +25,10 @@ export const routes: RouteObject[] = [
   {
     path: '/timesheet',
     element: <TimesheetPage />,
+  },
+  {
+    path: '/wo-tracker',
+    element: <WoTrackerPage />,
   },
   {
     path: '/admin',
@@ -45,6 +50,6 @@ export const routes: RouteObject[] = [
 ];
 
 // Types for type-safe navigation
-export type Path = '/' | '/timesheet' | '/admin' | '/planning';
+export type Path = '/' | '/timesheet' | '/wo-tracker' | '/admin' | '/planning';
 
 export type Params = Record<string, string | undefined>;

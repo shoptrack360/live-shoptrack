@@ -1,0 +1,702 @@
+import { Helmet } from '@dr.pogodin/react-helmet';
+import { motion, AnimatePresence } from 'motion/react';
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router';
+import { wo_tracker } from 'virtual:content';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface WoRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  workOrderNumber: string;
+  aircraftSN: string | null;
+  stepNumber: string;
+  rework: boolean;
+  dateTimeIn: string;
+  dateTimeOut: string | null;
+  totalHours: string | null;
+  status: string;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function formatDateTime(iso: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString('en-US', {
+    month: '2-digit', day: '2-digit', year: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: true,
+  });
+}
+
+function statusColor(s: string): string {
+  const u = s.toUpperCase();
+  if (u === 'COMPLETE') return 'hsl(var(--portal-status-green))';
+  if (u === 'IN PROGRESS') return 'hsl(var(--primary))';
+  if (u === 'REWORK') return 'hsl(var(--portal-status-amber))';
+  return 'hsl(var(--muted-foreground))';
+}
+
+function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
+  const pos: Record<string, string> = {
+    tl: 'top-0 left-0 border-t border-l',
+    tr: 'top-0 right-0 border-t border-r',
+    bl: 'bottom-0 left-0 border-b border-l',
+    br: 'bottom-0 right-0 border-b border-r',
+  };
+  return (
+    <span
+      className={`absolute w-4 h-4 ${pos[corner]}`}
+      style={{ borderColor: 'hsl(var(--primary))' }}
+    />
+  );
+}
+
+function onSelectFocus(e: React.FocusEvent<HTMLSelectElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary))';
+  e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
+}
+function onSelectBlur(e: React.FocusEvent<HTMLSelectElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
+  e.currentTarget.style.boxShadow = 'none';
+}
+function onInputFocus(e: React.FocusEvent<HTMLInputElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary))';
+  e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
+}
+function onInputBlur(e: React.FocusEvent<HTMLInputElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
+  e.currentTarget.style.boxShadow = 'none';
+}
+
+function selectStyle(): React.CSSProperties {
+  return {
+    background: 'hsl(var(--background))',
+    border: '1px solid hsl(var(--primary) / 0.3)',
+    color: 'hsl(var(--foreground))',
+    appearance: 'none',
+    WebkitAppearance: 'none',
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%230ea5e9' d='M6 8L1 3h10z'/%3E%3C/svg%3E")`,
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'right 10px center',
+    paddingRight: '28px',
+  };
+}
+
+// ── Start Form ────────────────────────────────────────────────────────────────
+
+interface StartFormProps {
+  onSuccess: (row: WoRow) => void;
+}
+
+function StartForm({ onSuccess }: StartFormProps) {
+  const [name, setName] = useState('');
+  const [stampNumber, setStampNumber] = useState('');
+  const [workOrderNumber, setWorkOrderNumber] = useState('');
+  const [aircraftSN, setAircraftSN] = useState('');
+  const [stepNumber, setStepNumber] = useState('');
+  const [rework, setRework] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [woOptions, setWoOptions] = useState<string[]>([]);
+  const [aircraftOptions, setAircraftOptions] = useState<string[]>([]);
+  const [stepOptions, setStepOptions] = useState<string[]>([]);
+  const [dropdownsLoading, setDropdownsLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/wo-tracker/dropdowns')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then((data: { workOrders: string[]; aircraft: string[]; steps: string[] }) => {
+        setWoOptions(data.workOrders);
+        setAircraftOptions(data.aircraft);
+        setStepOptions(data.steps);
+      })
+      .catch(() => { /* keep empty */ })
+      .finally(() => setDropdownsLoading(false));
+  }, []);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
+      setError('Name, Stamp #, Work Order #, and Step are required.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/wo-tracker/start', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, stampNumber, workOrderNumber, aircraftSN: aircraftSN || null, stepNumber, rework }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Start failed');
+      }
+      const row: WoRow = await res.json();
+      onSuccess(row);
+      setName(''); setStampNumber(''); setWorkOrderNumber(''); setAircraftSN(''); setStepNumber(''); setRework(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Start failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const labelClass = 'text-[10px] tracking-[0.25em] uppercase font-mono';
+  const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+        {/* Tech Name */}
+        <div className="flex flex-col gap-1.5">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+            <span>{wo_tracker.form.fields.nameLabel}</span>
+          </label>
+          <input
+            type="text"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            placeholder={wo_tracker.form.fields.namePlaceholder}
+            className={fieldClass}
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+          />
+        </div>
+
+        {/* Stamp # */}
+        <div className="flex flex-col gap-1.5">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+            <span>{wo_tracker.form.fields.stampLabel}</span>
+          </label>
+          <input
+            type="text"
+            value={stampNumber}
+            onChange={e => setStampNumber(e.target.value)}
+            placeholder={wo_tracker.form.fields.stampPlaceholder}
+            className={fieldClass}
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+          />
+        </div>
+
+        {/* Work Order # — dropdown */}
+        <div className="flex flex-col gap-1.5">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+            <span>{wo_tracker.form.fields.woLabel}</span>
+          </label>
+          <select
+            value={workOrderNumber}
+            onChange={e => setWorkOrderNumber(e.target.value)}
+            className={fieldClass}
+            style={selectStyle()}
+            onFocus={onSelectFocus}
+            onBlur={onSelectBlur}
+            disabled={dropdownsLoading}
+          >
+            <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {dropdownsLoading ? 'Loading…' : wo_tracker.form.fields.woPlaceholder}
+            </option>
+            {woOptions.map(opt => (
+              <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Aircraft S/N — optional dropdown */}
+        <div className="flex flex-col gap-1.5">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+            <span>{wo_tracker.form.fields.aircraftLabel}</span>
+          </label>
+          <select
+            value={aircraftSN}
+            onChange={e => setAircraftSN(e.target.value)}
+            className={fieldClass}
+            style={selectStyle()}
+            onFocus={onSelectFocus}
+            onBlur={onSelectBlur}
+            disabled={dropdownsLoading}
+          >
+            <option value="" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {dropdownsLoading ? 'Loading…' : wo_tracker.form.fields.aircraftPlaceholder}
+            </option>
+            {aircraftOptions.map(opt => (
+              <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {/* Step — full width */}
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+            <span>{wo_tracker.form.fields.stepLabel}</span>
+          </label>
+          <select
+            value={stepNumber}
+            onChange={e => setStepNumber(e.target.value)}
+            className={fieldClass}
+            style={selectStyle()}
+            onFocus={onSelectFocus}
+            onBlur={onSelectBlur}
+            disabled={dropdownsLoading}
+          >
+            <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {dropdownsLoading ? 'Loading…' : wo_tracker.form.fields.stepPlaceholder}
+            </option>
+            {stepOptions.map(opt => (
+              <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                {opt}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Rework toggle */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setRework(r => !r)}
+          className="relative w-10 h-5 rounded-full transition-colors duration-200 flex-shrink-0"
+          style={{ background: rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted))' }}
+          aria-pressed={rework}
+          aria-label="Toggle rework"
+        >
+          <span
+            className="absolute top-0.5 w-4 h-4 rounded-full transition-transform duration-200"
+            style={{
+              background: 'hsl(var(--foreground))',
+              transform: rework ? 'translateX(1.25rem)' : 'translateX(0.125rem)',
+            }}
+          />
+        </button>
+        <span
+          className="text-xs font-mono font-semibold"
+          style={{ color: rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}
+        >
+          {rework ? <span>{wo_tracker.form.reworkOn}</span> : <span>{wo_tracker.form.reworkOff}</span>}
+        </span>
+        {rework && (
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))' }}>
+            Hours → Rework Bucket
+          </span>
+        )}
+      </div>
+
+      {error && (
+        <p className="text-xs font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</p>
+      )}
+
+      <motion.button
+        type="submit"
+        disabled={loading}
+        className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
+        style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--portal-btn-text))' }}
+        whileHover={{ filter: 'brightness(1.15)' }}
+        whileTap={{ scale: 0.98 }}
+      >
+        {loading ? <span>{wo_tracker.form.submittingLabel}</span> : <span>{wo_tracker.form.submitLabel}</span>}
+      </motion.button>
+    </form>
+  );
+}
+
+// ── Active Session Card ────────────────────────────────────────────────────────
+
+interface ActiveCardProps {
+  row: WoRow;
+  onStop: (id: number) => void;
+  stopping: boolean;
+}
+
+function ActiveCard({ row, onStop, stopping }: ActiveCardProps) {
+  const [elapsed, setElapsed] = useState('');
+
+  useEffect(() => {
+    function tick() {
+      const diff = Date.now() - new Date(row.dateTimeIn).getTime();
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setElapsed(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
+    }
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [row.dateTimeIn]);
+
+  return (
+    <motion.div
+      className="relative rounded-sm p-5 flex flex-col gap-3"
+      style={{ background: 'hsl(var(--card))', border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.6)' : 'hsl(var(--primary) / 0.5)'}` }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.25 }}
+    >
+      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }} />
+
+      {row.rework && (
+        <div className="absolute top-2 right-2 text-[9px] font-mono font-bold tracking-[0.15em] px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>
+          REWORK
+        </div>
+      )}
+
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-0.5">
+          <span className="text-sm font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{row.name}</span>
+          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #{row.stampNumber}</span>
+        </div>
+        <div className="text-right">
+          <div className="text-xl font-bold font-mono tabular-nums" style={{ color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}>{elapsed}</div>
+          <div className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span>{wo_tracker.activeSessions.elapsedLabel}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] font-mono">
+        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{wo_tracker.activeSessions.fields.workOrder}</span>
+        <span style={{ color: 'hsl(var(--foreground))' }}>{row.workOrderNumber}</span>
+        {row.aircraftSN && (
+          <>
+            <span style={{ color: 'hsl(var(--muted-foreground))' }}>{wo_tracker.activeSessions.fields.aircraft}</span>
+            <span style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftSN}</span>
+          </>
+        )}
+        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{wo_tracker.activeSessions.fields.step}</span>
+        <span style={{ color: 'hsl(var(--foreground))' }}>{row.stepNumber}</span>
+        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{wo_tracker.activeSessions.fields.rework}</span>
+        <span style={{ color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.5)' }}>
+          {row.rework
+            ? <span>{wo_tracker.activeSessions.fields.reworkYes}</span>
+            : <span>{wo_tracker.activeSessions.fields.reworkNo}</span>}
+        </span>
+        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{wo_tracker.activeSessions.fields.timeIn}</span>
+        <span style={{ color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</span>
+      </div>
+
+      <motion.button
+        type="button"
+        onClick={() => onStop(row.id)}
+        disabled={stopping}
+        className="w-full py-2.5 rounded-sm text-xs font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
+        style={{ background: 'transparent', border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))'}`, color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}
+        whileHover={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.12)' : 'hsl(var(--primary) / 0.12)' }}
+        whileTap={{ scale: 0.98 }}
+      >
+        {stopping
+          ? <span>{wo_tracker.activeSessions.clockingOutLabel}</span>
+          : <span>{wo_tracker.activeSessions.clockOutLabel}</span>}
+      </motion.button>
+    </motion.div>
+  );
+}
+
+// ── Main Page ─────────────────────────────────────────────────────────────────
+
+export default function WoTrackerPage() {
+  const navigate = useNavigate();
+  const [activeSessions, setActiveSessions] = useState<WoRow[]>([]);
+  const [allRows, setAllRows] = useState<WoRow[]>([]);
+  const [stopping, setStopping] = useState<number | null>(null);
+  const [toast, setToast] = useState('');
+
+  const fetchActive = useCallback(async () => {
+    try {
+      const res = await fetch('/api/wo-tracker/active');
+      if (res.ok) setActiveSessions(await res.json());
+    } catch { /* silent */ }
+  }, []);
+
+  const fetchAll = useCallback(async () => {
+    try {
+      const res = await fetch('/api/wo-tracker');
+      if (res.ok) setAllRows(await res.json());
+    } catch { /* silent */ }
+  }, []);
+
+  useEffect(() => {
+    fetchActive();
+    fetchAll();
+  }, [fetchActive, fetchAll]);
+
+  function showToast(msg: string) {
+    setToast(msg);
+    setTimeout(() => setToast(''), 3000);
+  }
+
+  function handleStartSuccess(row: WoRow) {
+    setActiveSessions(prev => [row, ...prev]);
+    setAllRows(prev => [row, ...prev]);
+    showToast(`✓ ${row.name} started — ${row.logId}`);
+  }
+
+  async function handleStop(id: number) {
+    setStopping(id);
+    try {
+      const res = await fetch('/api/wo-tracker/stop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id }),
+      });
+      if (!res.ok) throw new Error('Stop failed');
+      const updated: WoRow = await res.json();
+      setActiveSessions(prev => prev.filter(r => r.id !== id));
+      setAllRows(prev => prev.map(r => r.id === id ? updated : r));
+      showToast(`✓ ${updated.name} stopped — ${updated.totalHours}h`);
+    } catch {
+      showToast('Stop failed. Try again.');
+    } finally {
+      setStopping(null);
+    }
+  }
+
+  return (
+    <>
+      <Helmet>
+        <title>WO Tracker — Live-ShopTrack</title>
+        <meta name="description" content="Module 2: Work order step time tracking for shop floor operations." />
+        <meta name="robots" content="noindex, nofollow" />
+        <link rel="canonical" href="https://live-shoptrack.com/wo-tracker" />
+      </Helmet>
+
+      <main
+        className="relative min-h-screen w-full"
+        style={{ background: 'hsl(var(--background))' }}
+      >
+        {/* Background grid */}
+        <div
+          className="fixed inset-0 pointer-events-none"
+          style={{
+            backgroundImage: `
+              linear-gradient(hsl(var(--primary) / 0.04) 1px, transparent 1px),
+              linear-gradient(90deg, hsl(var(--primary) / 0.04) 1px, transparent 1px)
+            `,
+            backgroundSize: '40px 40px',
+          }}
+        />
+
+        {/* Top bar */}
+        <div
+          className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 py-3 border-b"
+          style={{
+            background: 'hsl(var(--background) / 0.95)',
+            borderColor: 'hsl(var(--primary) / 0.2)',
+            backdropFilter: 'blur(8px)',
+          }}
+        >
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/')}
+              className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
+              style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
+              onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--muted))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
+              onMouseLeave={e => { e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}
+            >
+              <span>← {wo_tracker.topbar.backLabel}</span>
+            </button>
+            <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
+            <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+              <span>{wo_tracker.topbar.moduleLabel}</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span
+              className="inline-block w-1.5 h-1.5 rounded-full"
+              style={{ background: 'hsl(var(--portal-status-green))' }}
+            />
+            <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {activeSessions.length} Active
+            </span>
+          </div>
+        </div>
+
+        {/* Toast */}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              className="fixed top-14 left-1/2 z-50 -translate-x-1/2 px-5 py-2.5 rounded-sm text-xs font-mono font-semibold"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--portal-btn-text))' }}
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.2 }}
+            >
+              {toast}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
+
+          {/* Page heading */}
+          <div className="flex flex-col gap-1">
+            <h1 className="text-lg font-bold font-mono tracking-wide" style={{ color: 'hsl(var(--foreground))' }}>
+              <span>{wo_tracker.heading.title}</span>
+            </h1>
+            <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <span>{wo_tracker.heading.subtitle}</span>
+            </p>
+          </div>
+
+          {/* Two-column layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+            {/* Left — Start Form */}
+            <motion.div
+              className="relative rounded-sm p-6 flex flex-col gap-5"
+              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
+              initial={{ opacity: 0, x: -12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, ease: 'easeOut' as const }}
+            >
+              <Reticle corner="tl" />
+              <Reticle corner="tr" />
+              <Reticle corner="bl" />
+              <Reticle corner="br" />
+
+              <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <span>{wo_tracker.form.sectionLabel}</span>
+              </p>
+              <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
+              <StartForm onSuccess={handleStartSuccess} />
+            </motion.div>
+
+            {/* Right — Active Sessions */}
+            <motion.div
+              className="flex flex-col gap-4"
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.3, delay: 0.1, ease: 'easeOut' as const }}
+            >
+              <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <span>{wo_tracker.activeSessions.sectionLabel}</span>
+              </p>
+
+              {activeSessions.length === 0 ? (
+                <div
+                  className="rounded-sm p-6 flex items-center justify-center"
+                  style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--primary) / 0.2)' }}
+                >
+                  <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                    <span>{wo_tracker.activeSessions.emptyLabel}</span>
+                  </span>
+                </div>
+              ) : (
+                <AnimatePresence>
+                  {activeSessions.map(row => (
+                    <ActiveCard
+                      key={row.id}
+                      row={row}
+                      onStop={handleStop}
+                      stopping={stopping === row.id}
+                    />
+                  ))}
+                </AnimatePresence>
+              )}
+            </motion.div>
+          </div>
+
+          {/* Log Table */}
+          <motion.div
+            className="relative rounded-sm overflow-hidden"
+            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, delay: 0.2, ease: 'easeOut' as const }}
+          >
+            <div
+              className="flex items-center justify-between px-4 py-3 border-b"
+              style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}
+            >
+              <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                <span>{wo_tracker.log.sectionLabel}</span>
+              </span>
+              <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {allRows.length} records
+              </span>
+            </div>
+
+            <div className="overflow-x-auto" style={{ maxHeight: '400px', overflowY: 'auto', userSelect: 'none' }}>
+              <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                <thead className="sticky top-0 z-10">
+                  <tr>
+                    {wo_tracker.log.columns.map((col, i) => (
+                      <th
+                        key={i}
+                        className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b"
+                        style={{
+                          background: 'hsl(var(--card))',
+                          borderColor: 'hsl(var(--primary) / 0.15)',
+                          color: 'hsl(var(--primary))',
+                          minWidth: i === 0 ? '36px' : '100px',
+                        }}
+                      >
+                        {col}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {allRows.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={12}
+                        className="px-4 py-8 text-center"
+                        style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
+                      >
+                        <span>{wo_tracker.log.emptyLabel}</span>
+                      </td>
+                    </tr>
+                  ) : (
+                    allRows.map((row, ri) => (
+                      <tr
+                        key={row.id}
+                        style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}
+                      >
+                        <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.name}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.stampNumber}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.workOrderNumber}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.aircraftSN ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground) / 0.4)' }}>{row.aircraftSN || '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.stepNumber}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-center" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)' }}>{row.rework ? 'Yes' : '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeOut)}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.totalHours ? `${row.totalHours}h` : '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: statusColor(row.status) }}>{row.status}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </motion.div>
+
+          {/* Footer */}
+          <p
+            className="text-[10px] tracking-[0.15em] uppercase font-mono text-center"
+            style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}
+          >
+            <span>{wo_tracker.footer}</span>
+          </p>
+        </div>
+      </main>
+    </>
+  );
+}

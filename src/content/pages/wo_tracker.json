@@ -1,0 +1,64 @@
+{
+  "topbar": {
+    "backLabel": "Portal",
+    "moduleLabel": "WO Tracker · Module 2"
+  },
+  "heading": {
+    "title": "Work Order Tracker",
+    "subtitle": "Log start and stop times against work orders and steps."
+  },
+  "form": {
+    "sectionLabel": "Start Session",
+    "fields": {
+      "nameLabel": "Tech Name",
+      "namePlaceholder": "Full name",
+      "stampLabel": "Stamp #",
+      "stampPlaceholder": "e.g. 1042",
+      "woLabel": "Work Order #",
+      "woPlaceholder": "Select work order…",
+      "aircraftLabel": "Aircraft S/N (optional)",
+      "aircraftPlaceholder": "Select aircraft…",
+      "stepLabel": "Step",
+      "stepPlaceholder": "Select step…"
+    },
+    "reworkOn": "REWORK — ON",
+    "reworkOff": "REWORK — OFF",
+    "submitLabel": "START SESSION",
+    "submittingLabel": "Starting…"
+  },
+  "activeSessions": {
+    "sectionLabel": "Active Sessions",
+    "emptyLabel": "No active sessions",
+    "elapsedLabel": "Elapsed",
+    "clockOutLabel": "STOP SESSION",
+    "clockingOutLabel": "Stopping…",
+    "fields": {
+      "workOrder": "Work Order",
+      "aircraft": "Aircraft S/N",
+      "step": "Step",
+      "rework": "Rework",
+      "reworkYes": "Yes",
+      "reworkNo": "No",
+      "timeIn": "Time In"
+    }
+  },
+  "log": {
+    "sectionLabel": "Session Log",
+    "emptyLabel": "No records yet",
+    "columns": [
+      "#",
+      "Log ID",
+      "Name",
+      "Stamp #",
+      "Work Order #",
+      "Aircraft S/N",
+      "Step",
+      "Rework",
+      "Time In",
+      "Time Out",
+      "Total Hrs",
+      "Status"
+    ]
+  },
+  "footer": "Live-ShopTrack · WO Tracker · Module 2"
+}

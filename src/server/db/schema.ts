@@ -326,6 +326,24 @@ export const recNcrForms = mysqlTable('rec_ncr_forms', {
   createdAt:            timestamp('created_at').defaultNow(),
 });
 
+// ── WO Tracker ────────────────────────────────────────────────────────────────
+// Columns: Log ID | Name | Stamp # | WO # | Aircraft S/N (opt) | Step | Rework | Date/Time In | Date/Time Out | Total Hours | Status
+export const woTracker = mysqlTable('wo_tracker', {
+  id:             int('id').primaryKey().autoincrement(),
+  logId:          varchar('log_id', { length: 64 }).notNull().unique(),
+  name:           varchar('name', { length: 128 }).notNull(),
+  stampNumber:    varchar('stamp_number', { length: 32 }).notNull(),
+  workOrderNumber: varchar('work_order_number', { length: 64 }).notNull(),
+  aircraftSN:     varchar('aircraft_sn', { length: 64 }),               // optional
+  stepNumber:     varchar('step_number', { length: 64 }).notNull(),
+  rework:         boolean('rework').notNull().default(false),
+  dateTimeIn:     timestamp('date_time_in').notNull(),
+  dateTimeOut:    timestamp('date_time_out'),
+  totalHours:     decimal('total_hours', { precision: 6, scale: 2 }),
+  status:         varchar('status', { length: 32 }).notNull().default('IN PROGRESS'),
+  createdAt:      timestamp('created_at').defaultNow(),
+});
+
 // ── Datastream Sync Log ───────────────────────────────────────────────────────
 // Tracks every export batch and Datastream webhook event per table.
 // Used by the Phase 2 Sync Status panel in /admin.

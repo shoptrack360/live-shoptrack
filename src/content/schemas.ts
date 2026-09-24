@@ -167,6 +167,57 @@ export const schemas = {
       "pageTitle": z.string(),
       "tabShop": z.string(),
       "tabRec": z.string()
+    }),
+    wo_tracker: z.object({
+      "topbar": z.object({
+        "backLabel": z.string(),
+        "moduleLabel": z.string()
+      }),
+      "heading": z.object({
+        "title": z.string(),
+        "subtitle": z.string()
+      }),
+      "form": z.object({
+        "sectionLabel": z.string(),
+        "fields": z.object({
+          "nameLabel": z.string(),
+          "namePlaceholder": z.string(),
+          "stampLabel": z.string(),
+          "stampPlaceholder": z.string(),
+          "woLabel": z.string(),
+          "woPlaceholder": z.string(),
+          "aircraftLabel": z.string(),
+          "aircraftPlaceholder": z.string(),
+          "stepLabel": z.string(),
+          "stepPlaceholder": z.string()
+        }),
+        "reworkOn": z.string(),
+        "reworkOff": z.string(),
+        "submitLabel": z.string(),
+        "submittingLabel": z.string()
+      }),
+      "activeSessions": z.object({
+        "sectionLabel": z.string(),
+        "emptyLabel": z.string(),
+        "elapsedLabel": z.string(),
+        "clockOutLabel": z.string(),
+        "clockingOutLabel": z.string(),
+        "fields": z.object({
+          "workOrder": z.string(),
+          "aircraft": z.string(),
+          "step": z.string(),
+          "rework": z.string(),
+          "reworkYes": z.string(),
+          "reworkNo": z.string(),
+          "timeIn": z.string()
+        })
+      }),
+      "log": z.object({
+        "sectionLabel": z.string(),
+        "emptyLabel": z.string(),
+        "columns": z.array(z.string())
+      }),
+      "footer": z.string()
     })
   }
 };
