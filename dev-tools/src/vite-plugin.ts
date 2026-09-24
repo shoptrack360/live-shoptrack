@@ -131,6 +131,70 @@ const BOOT_SPINNER_TAGS: HtmlTagDescriptor[] = [
   { tag: 'script', children: BOOT_SPINNER_SLOW_SCRIPT, injectTo: 'body' }
 ]
 
+// rAF gate (AIROBUILD-4974): installed here, at serve time, so production builds never carry it.
+export const RAF_GATE_INSTALLER_SCRIPT = `
+      (function () {
+        var nativeRAF = window.requestAnimationFrame.bind(window);
+        var nativeCAF = window.cancelAnimationFrame.bind(window);
+        var deferred = new Map();
+        var replayed = new Map(); // syntheticId -> nativeId, from unfreeze until the callback fires or is cancelled
+        var nextId = -1;
+
+        window.__airoRafGate = {
+          frozen: false,
+          nativeRequestAnimationFrame: nativeRAF,
+          nativeCancelAnimationFrame: nativeCAF,
+        };
+
+        window.requestAnimationFrame = function (callback) {
+          if (!window.__airoRafGate.frozen) return nativeRAF(callback);
+          var id = nextId--;
+          deferred.set(id, callback);
+          return id;
+        };
+
+        window.cancelAnimationFrame = function (id) {
+          if (deferred.has(id)) {
+            deferred.delete(id);
+            return;
+          }
+          if (replayed.has(id)) {
+            var nativeId = replayed.get(id);
+            replayed.delete(id);
+            nativeCAF(nativeId);
+            return;
+          }
+          nativeCAF(id);
+        };
+
+        window.__airoRafGate.unfreeze = function () {
+          window.__airoRafGate.frozen = false;
+          var pending = Array.from(deferred.entries());
+          deferred.clear();
+          pending.forEach(function (entry) {
+            var syntheticId = entry[0];
+            var callback = entry[1];
+            var nativeId = nativeRAF(function (time) {
+              replayed.delete(syntheticId); // already ran; nothing left to cancel
+              if (window.__airoRafGate.frozen) {
+                // Re-frozen before this frame fired — re-defer under the same id, don't run it.
+                deferred.set(syntheticId, callback);
+                return;
+              }
+              callback(time);
+            });
+            replayed.set(syntheticId, nativeId);
+          });
+        };
+      })();
+    `
+
+const RAF_GATE_INSTALLER_TAG: HtmlTagDescriptor = {
+  tag: 'script',
+  children: RAF_GATE_INSTALLER_SCRIPT,
+  injectTo: 'head-prepend'
+}
+
 /**
  * Vite plugin to inject development tools only in development mode
  * This ensures the dev tools are never included in production builds
@@ -147,7 +211,7 @@ export function devToolsInjectorPlugin(): Plugin {
       handler(html) {
         return {
           html: html.replace(STATIC_MAIN_ENTRY_RE, DEV_RETRY_MAIN_ENTRY),
-          tags: BOOT_SPINNER_TAGS
+          tags: [RAF_GATE_INSTALLER_TAG, ...BOOT_SPINNER_TAGS]
         }
       }
     },

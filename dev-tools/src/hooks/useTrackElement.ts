@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { nativeCancelAnimationFrame, nativeRequestAnimationFrame } from "../utils/raf-gate";
 
 const EDGE_MARGIN = 0.1;
 
@@ -35,9 +36,9 @@ export function useTrackElement(
       }
     };
 
-    const onEvent = () => {
-      cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(update);
+    const onEvent = (): void => {
+      nativeCancelAnimationFrame(rafRef.current);
+      rafRef.current = nativeRequestAnimationFrame(update);
     };
 
     update();
@@ -46,7 +47,7 @@ export function useTrackElement(
     window.addEventListener('resize', onEvent, { passive: true });
 
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      nativeCancelAnimationFrame(rafRef.current);
       window.removeEventListener('scroll', onEvent, { capture: true });
       window.removeEventListener('resize', onEvent);
     };

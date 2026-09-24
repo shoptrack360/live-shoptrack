@@ -1,4 +1,5 @@
 import { snapshot } from 'rrweb-snapshot'
+import { nativeRequestAnimationFrame } from './raf-gate'
 
 const HMR_SETTLE_DELAY_MS: number = 500
 const HMR_MAX_WAIT_MS: number = 5000
@@ -128,7 +129,7 @@ export function waitForRouteSettle(
       settled = true
       cleanup()
       if (typeof requestAnimationFrame === 'function') {
-        requestAnimationFrame(() => resolve())
+        nativeRequestAnimationFrame(() => resolve())
       } else {
         resolve()
       }

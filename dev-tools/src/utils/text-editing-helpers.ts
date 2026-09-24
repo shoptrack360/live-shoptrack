@@ -9,6 +9,7 @@ import {
 import { isCommerceManagedContent } from "./commerce-managed-content";
 import { t } from "./translations";
 import { rgbToHex } from "./color";
+import { nativeRequestAnimationFrame } from "./raf-gate";
 
 export const INDICATOR_MS = 1500;
 
@@ -875,7 +876,7 @@ export function showIndicator(element: HTMLElement, type: "success" | "error" | 
   `;
   document.body.appendChild(indicator);
 
-  requestAnimationFrame(() => {
+  nativeRequestAnimationFrame(() => {
     indicator.style.opacity = "1";
   });
 

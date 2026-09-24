@@ -88,7 +88,7 @@ export default function CarouselSlotEditNav() {
 
   return (
     <>
-      <div data-airo-non-editable="" style={{ pointerEvents: 'none' }}>
+      <div data-airo-non-editable="" data-airo-releases-freeze-on-click="" style={{ pointerEvents: 'none' }}>
         <HoverBar style={{ ...prevStyle, pointerEvents: 'auto' }}>
           <HoverBarButton
             title="Previous slide"
@@ -98,7 +98,7 @@ export default function CarouselSlotEditNav() {
           />
         </HoverBar>
       </div>
-      <div data-airo-non-editable="" style={{ pointerEvents: 'none' }}>
+      <div data-airo-non-editable="" data-airo-releases-freeze-on-click="" style={{ pointerEvents: 'none' }}>
         <HoverBar style={{ ...nextStyle, pointerEvents: 'auto' }}>
           <HoverBarButton
             title="Next slide"

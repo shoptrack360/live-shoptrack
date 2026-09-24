@@ -30,6 +30,7 @@ import CarouselSlotEditNav from "./CarouselSlotEditNav";
 import { setCarouselSlotEdit, setCarouselToolbarPause } from "../utils/carousel-slot-edit";
 import { bindCarouselSlotPanelSync } from "../utils/carousel-slot-panel-sync";
 import { pauseEditModeTimers, resumeEditModeTimers, advancePausedCarouselTimers, getPausedCarouselTimerCount } from "../utils/edit-mode-timer-pause";
+import { installHoverScopedFreeze, uninstallHoverScopedFreeze } from "../utils/edit-mode-hover-freeze";
 import { HOVER_BAR_VIEWPORT_CHANGE_EVENT } from "../utils/hover-bar-placement";
 
 export default function DevelopmentMode() {
@@ -1329,6 +1330,11 @@ export default function DevelopmentMode() {
           window.__airoEditModeActive = true;
           document.documentElement.dataset.airoEditMode = 'true';
           window.dispatchEvent(new CustomEvent('airo:edit-mode-change', { detail: { active: true } }));
+          if (event.data.motionFreezeEnabled === true) {
+            installHoverScopedFreeze();
+          } else {
+            uninstallHoverScopedFreeze();
+          }
           return;
         }
         if (event.data && event.data.type === 'EDIT_MODE_DISABLED') {
@@ -1339,6 +1345,7 @@ export default function DevelopmentMode() {
           setCarouselSlotEdit(false);
           setCarouselToolbarPause(false);
           resumeEditModeTimers();
+          uninstallHoverScopedFreeze();
           setPausedCarouselCount(0);
           return;
         }
@@ -1355,6 +1362,7 @@ export default function DevelopmentMode() {
           setCarouselSlotEdit(false);
           setCarouselToolbarPause(false);
           resumeEditModeTimers();
+          uninstallHoverScopedFreeze();
           setPausedCarouselCount(0);
           return;
         }
@@ -1609,6 +1617,8 @@ export default function DevelopmentMode() {
       history.pushState = originalPushState
       history.replaceState = originalReplaceState
       window.removeEventListener('message', handleMessage)
+      // Safety net: an iframe unmount/reload mid-freeze must never leave the page stuck paused.
+      uninstallHoverScopedFreeze()
       window.removeEventListener('scroll', handleScroll)
       window.removeEventListener('resize', handleResize)
       document.removeEventListener('click', handlePreviewTap, true)

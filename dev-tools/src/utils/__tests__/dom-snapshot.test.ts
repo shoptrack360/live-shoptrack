@@ -146,6 +146,29 @@ describe('waitForRouteSettle', () => {
       globalThis.PerformanceObserver = original as typeof PerformanceObserver
     }
   })
+
+  it('resolves through the gate-installed native rAF, not the global one, when the gate is frozen', async () => {
+    const nativeRequestAnimationFrame = vi.fn((cb: FrameRequestCallback): number => {
+      cb(0)
+      return 42
+    })
+    ;(window as unknown as { __airoRafGate: unknown }).__airoRafGate = {
+      frozen: true,
+      unfreeze: vi.fn(),
+      nativeRequestAnimationFrame,
+      nativeCancelAnimationFrame: vi.fn(),
+    }
+    const globalRequestAnimationFrame = vi.spyOn(window, 'requestAnimationFrame')
+
+    const promise: Promise<void> = waitForRouteSettle(2000, 250)
+    await vi.advanceTimersByTimeAsync(300)
+    await promise
+
+    expect(nativeRequestAnimationFrame).toHaveBeenCalled()
+    expect(globalRequestAnimationFrame).not.toHaveBeenCalled()
+
+    delete (window as unknown as { __airoRafGate?: unknown }).__airoRafGate
+  })
 })
 
 describe('waitForHmrSettle', () => {
