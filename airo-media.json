@@ -301,5 +301,33 @@
     },
     "uploadContentHash": "f4b315c863d91802dd02da16529b2ae01e4b8ab55a816899576be9caa4a74958",
     "caption": "google datastream api documentation page"
+  },
+  "debug/gcp-progress-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gcp-progress-1-35afb3d0.jpg",
+    "searchQuery": "google datastream api product details page",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T02:27:03.516Z",
+    "lastUpdated": "2026-09-24T02:27:03.516Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gcp-progress-1-35afb3d0.jpg": "e8miftci25_1790215789632_file_4bPyvWPOoM.jpg"
+    },
+    "uploadContentHash": "91a4ffb81afc79f0917f62bc5b9432da3a9a2fcf40fc1cad52c862607b7d3223",
+    "caption": "google datastream api product details page"
+  },
+  "debug/gcp-progress-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gcp-progress-2-22e8b880.jpg",
+    "searchQuery": "connection profiles management interface table",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T02:27:03.831Z",
+    "lastUpdated": "2026-09-24T02:27:03.831Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gcp-progress-2-22e8b880.jpg": "e8miftci25_1790216017510_file_aNtOrtMtQ_.jpg"
+    },
+    "uploadContentHash": "372cfa825047999d6c7d74dc00e182c57df01397804ab580fb1f0a405f64d6fb",
+    "caption": "connection profiles management interface table"
   }
 }
