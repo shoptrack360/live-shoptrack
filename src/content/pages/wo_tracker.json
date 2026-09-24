@@ -18,7 +18,7 @@
       "woPlaceholder": "Select work order…",
       "aircraftLabel": "Aircraft S/N (optional)",
       "aircraftPlaceholder": "Select aircraft…",
-      "stepLabel": "Step",
+      "stepLabel": "Step #",
       "stepPlaceholder": "Select step…"
     },
     "reworkOn": "REWORK — ON",

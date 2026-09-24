@@ -5,12 +5,16 @@ import { asc, eq } from 'drizzle-orm';
 
 // Steps are fixed per the WO tracker spec
 const STEPS = [
-  'Step 1 — Condition Report',
-  'Step 2 — NC Description',
-  'Step 3 — Disposition & Root Cause',
-  'Step 4 — Corrective Action',
-  'Step 5 — Tech Sign-Off',
-  'Step 6 — QA Sign-Off',
+  'Step 1',
+  'Step 2',
+  'Step 3',
+  'Step 4',
+  'Step 5',
+  'Step 6',
+  'Step 7',
+  'Step 8',
+  'Step 9',
+  'Step 10',
 ];
 
 export default async function handler(_req: Request, res: Response) {
