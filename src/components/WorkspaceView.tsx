@@ -271,7 +271,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
               <ModuleButton
               icon={<BookOpen size={13} strokeWidth={1.8} />}
               label="Visitor Guide"
-              description="Portal overview & help"
               accentVar="--portal-status-amber"
               onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
               borderRight />
@@ -281,7 +280,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
               <ModuleButton
               icon={<Settings2 size={13} strokeWidth={1.8} />}
               label="Admin"
-              description="Users & audit log"
               accentVar="--primary"
               onClick={handleAdmin}
               locked={!canAdmin}
@@ -292,7 +290,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
               <ModuleButton
               icon={<ClipboardList size={13} strokeWidth={1.8} />}
               label="Product Planning"
-              description="Aircraft, tasks & records"
               accentVar="--primary"
               onClick={handlePlanning}
               locked={!canPlanning}
