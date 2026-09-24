@@ -243,6 +243,9 @@ export const schemas = {
       "addButtonLabel": z.string(),
       "lockButtonLabel": z.string(),
       "emptyStateMessage": z.string()
+    }),
+    wo_template: z.object({
+      "STATUS_FILTERS": z.array(z.string())
     })
   }
 };

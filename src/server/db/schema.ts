@@ -332,6 +332,66 @@ export const recNcrForms = mysqlTable('rec_ncr_forms', {
   createdAt:            timestamp('created_at').defaultNow(),
 });
 
+// ── WO Templates ─────────────────────────────────────────────────────────────
+// 7-step Work Order planning template.
+// WO number series: WOT-0001, WOT-0002, …
+// Print available at steps 5 (QA Inspection #1), 7 (QA Final Sign-Off), and close-out.
+// Compliance email fires on step 7 (Supervisor Close-Out → CLOSED).
+export const woTemplates = mysqlTable('wo_templates', {
+  id:                   int('id').primaryKey().autoincrement(),
+  woNumber:             varchar('wo_number', { length: 32 }).notNull().unique(), // WOT-0001 …
+  // Header
+  workOrderNumber:      varchar('work_order_number', { length: 64 }).notNull(),
+  aircraftSN:           varchar('aircraft_sn', { length: 64 }).notNull(),
+  taskNumber:           varchar('task_number', { length: 64 }).notNull(),
+  revLevel:             varchar('rev_level', { length: 16 }),
+  initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
+  // Step 1 — WO Initiation
+  woDescription:        text('wo_description'),
+  step1SignedBy:        varchar('step1_signed_by', { length: 128 }),
+  step1SignedAt:        timestamp('step1_signed_at'),
+  // Step 2 — Planning Review (scope + steps)
+  scopeNotes:           text('scope_notes'),
+  estimatedHours:       varchar('estimated_hours', { length: 16 }),
+  specialTooling:       text('special_tooling'),
+  plannedSteps:         text('planned_steps'),          // JSON array of {seq, description}
+  step2SignedBy:        varchar('step2_signed_by', { length: 128 }),
+  step2SignedAt:        timestamp('step2_signed_at'),
+  // Step 3 — Parts & Materials
+  partsNotes:           text('parts_notes'),            // free-text parts list
+  materialCertsRequired: varchar('material_certs_required', { length: 8 }),  // 'YES' | 'NO'
+  step3SignedBy:        varchar('step3_signed_by', { length: 128 }),
+  step3SignedAt:        timestamp('step3_signed_at'),
+  // Step 4 — Tech Execution
+  completionNotes:      text('completion_notes'),
+  actualHours:          varchar('actual_hours', { length: 16 }),
+  techStamp:            varchar('tech_stamp', { length: 64 }),
+  step4SignedBy:        varchar('step4_signed_by', { length: 128 }),
+  step4SignedAt:        timestamp('step4_signed_at'),
+  // Step 5 — QA Inspection #1  (print unlocks here)
+  qa1Result:            varchar('qa1_result', { length: 16 }),   // 'PASS' | 'FAIL'
+  qa1Notes:             text('qa1_notes'),
+  qa1Stamp:             varchar('qa1_stamp', { length: 64 }),
+  step5SignedBy:        varchar('step5_signed_by', { length: 128 }),
+  step5SignedAt:        timestamp('step5_signed_at'),
+  // Step 6 — QA Final Sign-Off  (print unlocks here)
+  qaFinalResult:        varchar('qa_final_result', { length: 16 }),  // 'APPROVED' | 'REJECTED'
+  qaFinalNotes:         text('qa_final_notes'),
+  qaFinalStamp:         varchar('qa_final_stamp', { length: 64 }),
+  step6SignedBy:        varchar('step6_signed_by', { length: 128 }),
+  step6SignedAt:        timestamp('step6_signed_at'),
+  // Step 7 — Supervisor Close-Out  (print + compliance email)
+  closeOutNotes:        text('close_out_notes'),
+  supervisorStamp:      varchar('supervisor_stamp', { length: 64 }),
+  step7SignedBy:        varchar('step7_signed_by', { length: 128 }),
+  step7SignedAt:        timestamp('step7_signed_at'),
+  // Workflow state
+  currentStep:          int('current_step').notNull().default(1),
+  woStatus:             varchar('wo_status', { length: 32 }).notNull().default('OPEN'),
+  // OPEN → STEP4_SIGNED → QA1_PASSED | QA1_FAILED → FINAL_APPROVED | FINAL_REJECTED → CLOSED
+  createdAt:            timestamp('created_at').defaultNow(),
+});
+
 // ── WO Tracker ────────────────────────────────────────────────────────────────
 // Columns: Log ID | Name | Stamp # | WO # | Aircraft S/N (opt) | Step | Rework | Date/Time In | Date/Time Out | Total Hours | Status | QA Status
 export const woTracker = mysqlTable('wo_tracker', {

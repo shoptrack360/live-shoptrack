@@ -16,6 +16,7 @@ import QaTrackerPage from './pages/qa-tracker';
 import ReceivingPage from './pages/receiving';
 import EmployeeTrainingPage from './pages/employee-training';
 import ToolingCertPage from './pages/tooling-cert';
+import WoTemplatePage from './pages/wo-template';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -61,6 +62,10 @@ export const routes: RouteObject[] = [
   {
     path: '/tooling-cert',
     element: <ToolingCertPage />,
+  },
+  {
+    path: '/wo-template',
+    element: <WoTemplatePage />,
   },
   {
     id: 'airo-not-found',

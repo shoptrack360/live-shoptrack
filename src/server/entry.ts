@@ -6,6 +6,7 @@ import { seedOwnerIfEmpty } from "./db/seed-owner.js";
 import { migratePasscodes } from "./auth/migrate-passcodes.js";
 import { migrateReceiving } from "./db/migrate-receiving.js";
 import { migrateEmployeeTraining } from "./db/migrate-employee-training.js";
+import { migrateWoTemplates } from "./db/migrate-wo-templates.js";
 
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";
@@ -102,6 +103,10 @@ import wo_tracker__active__get from "./api/wo-tracker/active/GET";
 import wo_tracker__dropdowns__get from "./api/wo-tracker/dropdowns/GET";
 import wo_tracker__start__post from "./api/wo-tracker/start/POST";
 import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
+import wo_template__get from "./api/wo-template/GET";
+import wo_template__post from "./api/wo-template/POST";
+import wo_template__next_number__get from "./api/wo-template/next-number/GET";
+import wo_template__id__sign__put from "./api/wo-template/[id]/sign/PUT";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -276,6 +281,10 @@ app.get("/api/wo-tracker/active", wo_tracker__active__get);
 app.get("/api/wo-tracker/dropdowns", wo_tracker__dropdowns__get);
 app.post("/api/wo-tracker/start", wo_tracker__start__post);
 app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
+app.get("/api/wo-template", wo_template__get);
+app.post("/api/wo-template", wo_template__post);
+app.get("/api/wo-template/next-number", wo_template__next_number__get);
+app.put("/api/wo-template/:id/sign", wo_template__id__sign__put);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
@@ -283,6 +292,7 @@ seedOwnerIfEmpty();
 void migratePasscodes();
 void migrateReceiving();
 void migrateEmployeeTraining();
+void migrateWoTemplates();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

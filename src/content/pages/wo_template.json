@@ -1,0 +1,11 @@
+{
+  "STATUS_FILTERS": [
+    "ALL",
+    "OPEN",
+    "STEP4_SIGNED",
+    "QA1_PASSED",
+    "QA1_FAILED",
+    "FINAL_APPROVED",
+    "CLOSED"
+  ]
+}
