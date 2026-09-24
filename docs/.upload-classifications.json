@@ -1065,6 +1065,28 @@
       "classifiedAt": 1790238957584,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790238949485_file_vAncNig-Fg.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#FF0000",
+        "#FFD700",
+        "#00FF00",
+        "#FF00FF",
+        "#0080FF"
+      ],
+      "extractedPages": null,
+      "summary": "A dashboard screenshot showing aircraft production metrics, task status, delivery dates, and inventory tracking. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-24T09-37-07.jpg",
+      "classifiedAt": 1790242644064,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790242553077_file_s1ZOAjIrxO.jpg"
     }
   ]
 }
