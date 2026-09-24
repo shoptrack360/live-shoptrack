@@ -149,9 +149,10 @@ interface WorkspaceViewProps {
   onLock: () => void;
   kpiSlot?: ReactNode;
   children: ReactNode;
+  woTemplateEnabled?: boolean;
 }
 
-export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceViewProps) {
+export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEnabled = true }: WorkspaceViewProps) {
   const navigate = useNavigate();
   const [deniedMsg, setDeniedMsg] = useState<string | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -296,12 +297,14 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
               borderRight />
 
               {/* WO Template */}
+              {woTemplateEnabled && (
               <ModuleButton
               icon={<FilePen size={13} strokeWidth={1.8} />}
               label="WO Template"
               accentVar="--secondary"
               onClick={handleWoTemplate}
               locked={!canWoTemplate} />
+              )}
             
 
             </div>

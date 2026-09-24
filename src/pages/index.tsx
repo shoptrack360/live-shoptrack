@@ -51,6 +51,15 @@ export default function HomePage() {
   const [reportFilters, setReportFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
   const [reportActiveLabel, setReportActiveLabel] = useState('Task Timesheet');
 
+  // Feature flags
+  const [woTemplateEnabled, setWoTemplateEnabled] = useState(true);
+  useEffect(() => {
+    fetch('/api/feature-flags')
+      .then((r) => r.json())
+      .then((d) => { if (typeof d.woTemplateEnabled === 'boolean') setWoTemplateEnabled(d.woTemplateEnabled); })
+      .catch(() => { /* default true on error */ });
+  }, []);
+
   // Live KPI polling — only active once the user is authorized
   const { data: liveKpis, lastUpdated: kpiUpdatedAt } = useLiveKpis(authorized);
 
@@ -321,7 +330,7 @@ export default function HomePage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
             
-              <WorkspaceView onLock={handleLock} kpiSlot={
+              <WorkspaceView onLock={handleLock} woTemplateEnabled={woTemplateEnabled} kpiSlot={
                 /* KPI strip / Filter summary — crossfade when reports panel opens */
                 <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>
 
@@ -725,7 +734,7 @@ export default function HomePage() {
                 </p>
 
                 {/* Reports drawer — fixed to bottom of viewport */}
-                <ReportsSection />
+                <ReportsSection woTemplateEnabled={woTemplateEnabled} />
 
               </WorkspaceView>
             </motion.div>)
