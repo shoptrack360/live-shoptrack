@@ -241,7 +241,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
 
           {/* ── Section label row ── */}
           <div
-            className="flex items-center px-5 py-2"
+            className="flex items-center px-5 py-4"
             style={{ borderBottom: '1px solid hsl(var(--primary) / 0.10)' }}>
             <div className="flex items-center gap-3">
               <div className="w-0.5 h-4 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
