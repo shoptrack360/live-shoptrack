@@ -3,7 +3,7 @@ import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
 
 // Roles that require a stamp number
-const STAMP_ROLES = ['tech', 'inspector'];
+const STAMP_ROLES = ['tech', 'inspector', 'manufacturing_engineer', 'mrb_engineer'];
 
 export default async function handler(req: Request, res: Response) {
   try {

@@ -13,25 +13,29 @@ type AdminTab = 'records' | 'users';
 const STAMP_ROLES = ['tech', 'inspector'];
 
 const ROLE_LABELS: Record<string, string> = {
-  tech:        'Tech',
-  inspector:   'Inspector',
-  qa:          'QA',
-  planner:     'Product Planner',
-  p_planning:  'P Planning',
-  mrb:         'MRB Eng',
-  leadership:  'Leadership',
-  admin:       'Admin',
-  portal:      'Portal',
+  tech:                   'Tech',
+  inspector:              'Inspector',
+  qa:                     'QA',
+  planner:                'Product Planner',
+  p_planning:             'P Planning',
+  mrb:                    'MRB Eng',
+  manufacturing_engineer: 'Manufacturing Engineer',
+  mrb_engineer:           'MRB Engineer',
+  leadership:             'Leadership',
+  admin:                  'Admin',
+  portal:                 'Portal',
 };
 
 function roleColor(role: string): string {
-  if (role === 'admin')      return 'hsl(var(--primary))';
-  if (role === 'planner')    return 'hsl(var(--portal-status-green))';
-  if (role === 'p_planning') return 'hsl(var(--portal-status-green))';
-  if (role === 'mrb')        return 'hsl(var(--portal-status-amber))';
-  if (role === 'leadership') return 'hsl(var(--accent))';
-  if (role === 'qa')         return 'hsl(var(--portal-status-amber))';
-  if (role === 'portal')     return 'hsl(var(--secondary))';
+  if (role === 'admin')                  return 'hsl(var(--primary))';
+  if (role === 'planner')                return 'hsl(var(--portal-status-green))';
+  if (role === 'p_planning')             return 'hsl(var(--portal-status-green))';
+  if (role === 'mrb')                    return 'hsl(var(--portal-status-amber))';
+  if (role === 'mrb_engineer')           return 'hsl(var(--portal-status-amber))';
+  if (role === 'manufacturing_engineer') return 'hsl(var(--secondary))';
+  if (role === 'leadership')             return 'hsl(var(--accent))';
+  if (role === 'qa')                     return 'hsl(var(--portal-status-amber))';
+  if (role === 'portal')                 return 'hsl(var(--secondary))';
   return 'hsl(var(--muted-foreground))';
 }
 
