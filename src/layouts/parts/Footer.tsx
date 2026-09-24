@@ -1,38 +1,33 @@
-import { Link } from 'react-router';
-
-/**
- * Footer component for website
- *
- * A simple, customizable footer with copyright and links.
- * This component is designed to be directly edited by the AI agent
- * to match the specific needs of each website.
- */
 export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="mt-auto border-t border-border bg-background">
-      <div className="container mx-auto px-4 py-6">
-        <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-          <div className="text-sm text-muted-foreground">
-            © {currentYear} App. All rights reserved.
-          </div>
-
-          <nav className="flex gap-6">
-            <Link
-              to="/privacy"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Privacy
-            </Link>
-            <Link
-              to="/terms"
-              className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Terms
-            </Link>
-          </nav>
-        </div>
+    <footer
+      className="shrink-0"
+      style={{
+        borderTop: '1px solid hsl(var(--border) / 0.4)',
+        background: 'hsl(var(--background))',
+      }}
+    >
+      <div className="max-w-5xl mx-auto px-8 py-3 flex items-center justify-between">
+        <span
+          className="text-[10px] font-mono tracking-[0.18em] uppercase"
+          style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
+        >
+          Live-ShopTrack
+        </span>
+        <span
+          className="text-[10px] font-mono"
+          style={{ color: 'hsl(var(--muted-foreground) / 0.35)' }}
+        >
+          © {currentYear} · Internal Operations Portal · All rights reserved
+        </span>
+        <span
+          className="text-[10px] font-mono tracking-[0.12em] uppercase"
+          style={{ color: 'hsl(var(--primary) / 0.4)' }}
+        >
+          Confidential
+        </span>
       </div>
     </footer>
   );
