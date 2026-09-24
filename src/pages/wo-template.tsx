@@ -5,9 +5,9 @@
  * Roles allowed: admin | qa | tech | inspector | manufacturing_engineer
  *
  * View states:
- *   'log'      — list of all WO Templates
+ *   'log'      — list of all WO Planners
  *   'new'      — creation form (admin only)
- *   'workflow' — 7-step form for a specific WO Template
+ *   'workflow' — 7-step form for a specific WO Planner
  */
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { useState, useEffect } from 'react';
@@ -90,7 +90,7 @@ export default function WoTemplatePage() {
     return (
       <>
         <Helmet>
-          <title>WO Template — Live-ShopTrack</title>
+          <title>WO Planner — Live-ShopTrack</title>
           <meta name="description" content="Work Order Template workflow — internal use only." />
           <meta name="robots" content="noindex,nofollow" />
         </Helmet>
@@ -104,8 +104,8 @@ export default function WoTemplatePage() {
   return (
     <>
       <Helmet>
-        <title>WO Template — Live-ShopTrack</title>
-        <meta name="description" content="Work Order Template workflow — internal use only." />
+        <title>WO Planner — Live-ShopTrack</title>
+        <meta name="description" content="Work Order Planner workflow — internal use only." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 

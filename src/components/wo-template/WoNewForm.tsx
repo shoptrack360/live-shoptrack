@@ -1,5 +1,5 @@
 /**
- * WoNewForm — Step 1 creation form for WO Templates (WOT-XXXX).
+ * WoNewForm — Step 1 creation form for WO Planners (WOT-XXXX).
  *
  * Header fields (matching legacy WO data schema):
  *   Work Order #, Description, Aircraft S/N, Serial Number Effectivity,
@@ -68,7 +68,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
     fetch('/api/wo-template/next-number')
       .then(r => r.json() as Promise<{ nextNumber: string }>)
       .then(d => { setNextNum(d.nextNumber); setLoading(false); })
-      .catch(() => { setError('Failed to get next WO Template number'); setLoading(false); });
+      .catch(() => { setError('Failed to get next WO Planner number'); setLoading(false); });
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -97,7 +97,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
       });
       const data = await res.json() as { ok?: boolean; id?: number; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error ?? 'Failed to create WO Template');
+        setError(data.error ?? 'Failed to create WO Planner');
         return;
       }
       onCreated(data.id!);
@@ -133,7 +133,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
       </div>
 
       {loading ? (
-        <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>Assigning WO Template number…</p>
+        <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>Assigning WO Planner number…</p>
       ) : (
         <form onSubmit={e => void handleSubmit(e)} className="flex flex-col gap-4">
 
@@ -237,7 +237,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
                 opacity: submitting ? 0.6 : 1,
               }}
             >
-              {submitting ? 'Creating…' : 'Create WO Template'}
+              {submitting ? 'Creating…' : 'Create WO Planner'}
             </button>
             <button
               type="button"

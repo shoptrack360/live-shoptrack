@@ -1,9 +1,3 @@
 {
-  "footer": {
-    "brand": "Live-ShopTrack",
-    "auditNote": "All actions are audit-logged · ShopTrack Live v2.4.1",
-    "confidential": "Confidential"
-  },
-  "pageTitle": "WO Template",
-  "srHeading": "Work Order Template"
+  "pageTitle": "WO Planner"
 }

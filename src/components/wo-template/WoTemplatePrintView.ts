@@ -195,7 +195,7 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
       </div>
     </div>
     <div class="meta-row">
-      <div class="meta-cell"><div class="meta-label">WO Template #</div><div class="meta-value">${w.woNumber}</div></div>
+      <div class="meta-cell"><div class="meta-label">WO Planner #</div><div class="meta-value">${w.woNumber}</div></div>
       <div class="meta-cell"><div class="meta-label">Work Order #</div><div class="meta-value" style="color:#111;">${fmt(w.workOrderNumber)}</div></div>
       <div class="meta-cell"><div class="meta-label">Aircraft S/N</div><div class="meta-value" style="color:#111;">${fmt(w.aircraftSN)}</div></div>
       <div class="meta-cell"><div class="meta-label">Print Date</div><div class="meta-value" style="color:#111;">${today}</div></div>
@@ -321,7 +321,7 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>${w.woNumber} — WO Template Print</title>
+  <title>${w.woNumber} — WO Planner Print</title>
   <style>${CSS}</style>
 </head>
 <body>

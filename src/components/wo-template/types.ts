@@ -1,5 +1,5 @@
 /**
- * Shared types for the WO Template module.
+ * Shared types for the WO Planner module.
  */
 
 export interface WoTemplate {

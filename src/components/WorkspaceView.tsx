@@ -192,7 +192,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
     if (canWoTemplate) {
       navigate('/wo-template');
     } else {
-      showDenied('WO Template', 'admin');
+      showDenied('WO Planner', 'admin');
     }
   }
 
@@ -296,11 +296,11 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
               locked={!canPlanning}
               borderRight />
 
-              {/* WO Template */}
+              {/* WO Planner */}
               {woTemplateEnabled && (
               <ModuleButton
               icon={<FilePen size={13} strokeWidth={1.8} />}
-              label="WO Template"
+              label="WO Planner"
               accentVar="--secondary"
               onClick={handleWoTemplate}
               locked={!canWoTemplate} />

@@ -69,7 +69,7 @@ export default function WoLogin({ onLogin }: Props) {
             className="text-sm font-semibold tracking-wide"
             style={{ color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-heading)' }}
           >
-            WO Template
+            WO Planner
           </span>
         </div>
         <a
@@ -96,7 +96,7 @@ export default function WoLogin({ onLogin }: Props) {
             className="text-xl font-bold mb-1"
             style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
           >
-            WO Template
+            WO Planner
           </h1>
           <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
             Inspector · Mfg Engineer · Tech · QA · Admin

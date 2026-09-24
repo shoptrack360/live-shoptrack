@@ -1,5 +1,5 @@
 /**
- * WoWorkflow — 7-step WO Template workflow.
+ * WoWorkflow — 7-step WO Planner workflow.
  *
  * Step 1 — WO Initiation: WO #, Aircraft S/N, S/N Effectivity, Rev, MRO Manager,
  *           Planned Date, Description. Sign locks header.
@@ -1001,7 +1001,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               className="rounded px-3 py-2 text-xs font-semibold"
               style={{ background: 'hsl(var(--success, 142 71% 45%) / 0.12)', color: 'hsl(var(--success, 142 71% 45%))', border: '1px solid hsl(var(--success, 142 71% 45%) / 0.3)' }}
             >
-              ✓ WO Template CLOSED — compliance email sent automatically
+              ✓ WO Planner CLOSED — compliance email sent automatically
             </div>
             <button
               onClick={() => openWoPrintView(wo, 'step7')}
