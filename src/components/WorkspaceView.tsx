@@ -91,7 +91,7 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
     <button
       type="button"
       onClick={onClick}
-      className="group flex-1 flex items-center gap-3 px-5 py-1.5 transition-all duration-150 text-left"
+      className="group flex-1 flex items-center gap-3 px-5 py-3 transition-all duration-150 text-left"
       style={{
         background: 'transparent',
         borderRight: borderRight ? '1px solid hsl(var(--primary) / 0.14)' : undefined
