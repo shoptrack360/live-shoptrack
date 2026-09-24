@@ -568,22 +568,22 @@ export default function HomePage() {
                     </p>
 
                     {([
-                  { Icon: Zap, label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
-                  { Icon: FilePen, label: 'WO TIMESHEET TRACKER', onClick: () => navigate('/wo-tracker') },
-                  { Icon: ShieldCheck, label: 'QA TRACKER', onClick: () => navigate('/qa-tracker') },
-                  { Icon: ClipboardCheck, label: 'RECEIVING INSPECTION', onClick: () => navigate('/receiving') },
-
-                  { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER', onClick: () => navigate('/ncr') },
-                  { Icon: FileText, label: 'WO TEMPLATE', onClick: () => navigate('/wo-template') },
-                  { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER', onClick: () => navigate('/tooling-cert') },
-                  { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER', onClick: () => navigate('/employee-training') },
-                  { Icon: Package, label: 'INVENTORY TRACKER' }] as
-                  {Icon: React.ElementType;label: string;onClick?: () => void;}[]).map(({ Icon, label, onClick }) =>
+                  { Icon: Zap, label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet'), showLabel: true },
+                  { Icon: FilePen, label: 'WO TIMESHEET TRACKER', onClick: () => navigate('/wo-tracker'), showLabel: true },
+                  { Icon: ShieldCheck, label: 'QA TRACKER', onClick: () => navigate('/qa-tracker'), showLabel: true },
+                  { Icon: ClipboardCheck, label: 'RECEIVING INSPECTION', onClick: () => navigate('/receiving'), showLabel: true },
+                  { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER', onClick: () => navigate('/ncr'), showLabel: true },
+                  { Icon: FileText, label: 'WO TEMPLATE', onClick: () => navigate('/wo-template'), showLabel: true },
+                  { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER', onClick: () => navigate('/tooling-cert'), showLabel: false },
+                  { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER', onClick: () => navigate('/employee-training'), showLabel: false },
+                  { Icon: Package, label: 'INVENTORY TRACKER', showLabel: false }] as
+                  {Icon: React.ElementType;label: string;onClick?: () => void;showLabel: boolean;}[]).map(({ Icon, label, onClick, showLabel }) =>
                   <motion.button
                     key={label}
                     type="button"
                     onClick={onClick}
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
+                    title={label}
+                    className={`w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center gap-3 py-2.5 px-4 ${showLabel ? 'justify-start' : 'justify-start'}`}
                     style={{
                       background: 'transparent',
                       border: '1px solid hsl(var(--primary) / 0.35)',
@@ -598,7 +598,7 @@ export default function HomePage() {
                     transition={{ duration: 0.15 }}>
                     
                         <Icon size={15} strokeWidth={2} className="shrink-0" />
-                        <span className="text-xs">{label}</span>
+                        {showLabel && <span className="text-xs">{label}</span>}
                       </motion.button>
                   )}
                   </motion.div>
