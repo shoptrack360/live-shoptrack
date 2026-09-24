@@ -127,7 +127,7 @@ interface FilterState {
   date: string; // YYYY-MM-DD, empty = no filter
 }
 
-type PeriodId = 'weekly' | 'cum-monthly' | 'cum-yearly';
+type PeriodId = 'weekly' | 'cum-monthly' | 'cum-yearly' | 'all-time';
 
 // ─── Report definitions ───────────────────────────────────────────────────────
 
@@ -1347,6 +1347,7 @@ export default function ReportsSection() {
     { id: 'weekly',      label: 'Weekly' },
     { id: 'cum-monthly', label: 'Cum Monthly' },
     { id: 'cum-yearly',  label: 'Cum Yearly' },
+    { id: 'all-time',    label: 'All Time' },
   ];
 
   return (
