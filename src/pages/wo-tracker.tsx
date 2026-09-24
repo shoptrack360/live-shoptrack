@@ -316,7 +316,7 @@ function StartForm({ onSuccess }: StartFormProps) {
 
 interface ActiveCardProps {
   row: WoRow;
-  onStop: (id: number) => void;
+  onStop: (id: number, status: 'IN PROGRESS' | 'COMPLETE') => void;
   stopping: boolean;
 }
 
@@ -389,28 +389,32 @@ function ActiveCard({ row, onStop, stopping }: ActiveCardProps) {
 
       {/* Status buttons */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Status</span>
+        <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Clock Out</span>
         <div className="grid grid-cols-2 gap-0" style={{ border: '1px solid hsl(var(--primary) / 0.3)', borderRadius: '2px', overflow: 'hidden' }}>
-          {/* In Progress — active/selected state, not clickable */}
-          <div
-            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em]"
-            style={{
-              background: 'hsl(var(--muted) / 0.4)',
-              color: 'hsl(var(--muted-foreground))',
-              borderRight: '1px solid hsl(var(--primary) / 0.3)',
-              cursor: 'default',
-            }}
-          >
-            In Progress
-          </div>
-          {/* Completed — clock-out action */}
+          {/* In Progress — pause, clock out but keep status as IN PROGRESS */}
           <motion.button
             type="button"
-            onClick={() => onStop(row.id)}
+            onClick={() => onStop(row.id, 'IN PROGRESS')}
             disabled={stopping}
             className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
             style={{
-              background: stopping ? 'hsl(var(--primary) / 0.15)' : 'transparent',
+              background: 'transparent',
+              color: 'hsl(var(--muted-foreground))',
+              borderRight: '1px solid hsl(var(--primary) / 0.3)',
+            }}
+            whileHover={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' }}
+            whileTap={{ scale: 0.97 }}
+          >
+            In Progress
+          </motion.button>
+          {/* Completed — clock out and mark COMPLETE */}
+          <motion.button
+            type="button"
+            onClick={() => onStop(row.id, 'COMPLETE')}
+            disabled={stopping}
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
+            style={{
+              background: 'transparent',
               color: stopping ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
             }}
             whileHover={{ background: 'hsl(var(--primary) / 0.18)', color: 'hsl(var(--primary))' }}
@@ -463,19 +467,21 @@ export default function WoTrackerPage() {
     showToast(`✓ ${row.name} started — ${row.logId}`);
   }
 
-  async function handleStop(id: number) {
+  async function handleStop(id: number, status: 'IN PROGRESS' | 'COMPLETE') {
     setStopping(id);
     try {
       const res = await fetch('/api/wo-tracker/stop', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id, status }),
       });
       if (!res.ok) throw new Error('Stop failed');
       const updated: WoRow = await res.json();
+      // Remove from active sessions regardless — worker must clock back in for a new session
       setActiveSessions(prev => prev.filter(r => r.id !== id));
       setAllRows(prev => prev.map(r => r.id === id ? updated : r));
-      showToast(`✓ ${updated.name} stopped — ${updated.totalHours}h`);
+      const label = status === 'COMPLETE' ? `✓ ${updated.name} completed — ${updated.totalHours}h` : `⏸ ${updated.name} paused — ${updated.totalHours}h`;
+      showToast(label);
     } catch {
       showToast('Stop failed. Try again.');
     } finally {

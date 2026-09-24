@@ -289,7 +289,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
 
 interface ActiveCardProps {
   row: TimesheetRow;
-  onClockOut: (id: number) => void;
+  onClockOut: (id: number, status: 'IN PROGRESS' | 'COMPLETE') => void;
   clockingOut: boolean;
 }
 
@@ -354,19 +354,43 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
         <span style={{ color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</span>
       </div>
 
-      <motion.button
-        type="button"
-        onClick={() => onClockOut(row.id)}
-        disabled={clockingOut}
-        className="w-full py-2.5 rounded-sm text-xs font-bold tracking-[0.12em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
-        style={{ background: 'transparent', border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))'}`, color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}
-        whileHover={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.12)' : 'hsl(var(--primary) / 0.12)' }}
-        whileTap={{ scale: 0.98 }}
-      >
-        {clockingOut
-          ? <span>{timesheet.activeSessions.clockingOutLabel}</span>
-          : <span>{timesheet.activeSessions.clockOutLabel}</span>}
-      </motion.button>
+      {/* Clock Out buttons */}
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Clock Out</span>
+        <div className="grid grid-cols-2 gap-0" style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}>
+          {/* In Progress — pause, clock out but keep status as IN PROGRESS */}
+          <motion.button
+            type="button"
+            onClick={() => onClockOut(row.id, 'IN PROGRESS')}
+            disabled={clockingOut}
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
+            style={{
+              background: 'transparent',
+              color: 'hsl(var(--muted-foreground))',
+              borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
+            }}
+            whileHover={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' }}
+            whileTap={{ scale: 0.97 }}
+          >
+            In Progress
+          </motion.button>
+          {/* Completed — clock out and mark COMPLETE */}
+          <motion.button
+            type="button"
+            onClick={() => onClockOut(row.id, 'COMPLETE')}
+            disabled={clockingOut}
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
+            style={{
+              background: 'transparent',
+              color: clockingOut ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
+            }}
+            whileHover={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.15)' : 'hsl(var(--primary) / 0.18)', color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}
+            whileTap={{ scale: 0.97 }}
+          >
+            {clockingOut ? <span>{timesheet.activeSessions.clockingOutLabel}</span> : 'Completed'}
+          </motion.button>
+        </div>
+      </div>
     </motion.div>
   );
 }
@@ -410,19 +434,22 @@ export default function TimesheetPage() {
     showToast(`✓ ${row.name} clocked in — ${row.logId}`);
   }
 
-  async function handleClockOut(id: number) {
+  async function handleClockOut(id: number, status: 'IN PROGRESS' | 'COMPLETE') {
     setClockingOut(id);
     try {
       const res = await fetch('/api/timesheet/clock-out', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id }),
+        body: JSON.stringify({ id, status }),
       });
       if (!res.ok) throw new Error('Clock-out failed');
       const updated: TimesheetRow = await res.json();
       setActiveSessions(prev => prev.filter(r => r.id !== id));
       setAllRows(prev => prev.map(r => r.id === id ? updated : r));
-      showToast(`✓ ${updated.name} clocked out — ${updated.totalHours}h`);
+      const label = status === 'COMPLETE'
+        ? `✓ ${updated.name} completed — ${updated.totalHours}h`
+        : `⏸ ${updated.name} paused — ${updated.totalHours}h`;
+      showToast(label);
     } catch {
       showToast('Clock-out failed. Try again.');
     } finally {

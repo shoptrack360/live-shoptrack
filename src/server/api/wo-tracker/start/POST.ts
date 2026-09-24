@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { woTracker } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, and, ne } from 'drizzle-orm';
 
 function generateLogId(): string {
   const now = new Date();
@@ -18,6 +18,22 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, stepNumber' });
     }
 
+    // Auto-rework: if any prior COMPLETE record exists for same WO# + Step, force rework = true
+    const priorComplete = await db
+      .select({ id: woTracker.id })
+      .from(woTracker)
+      .where(
+        and(
+          eq(woTracker.workOrderNumber, String(workOrderNumber).trim()),
+          eq(woTracker.stepNumber, String(stepNumber).trim()),
+          eq(woTracker.status, 'COMPLETE'),
+          ne(woTracker.rework, true),
+        )
+      )
+      .limit(1);
+
+    const isRework = Boolean(rework) || priorComplete.length > 0;
+
     const logId = generateLogId();
     const dateTimeIn = new Date();
 
@@ -28,7 +44,7 @@ export default async function handler(req: Request, res: Response) {
       workOrderNumber: String(workOrderNumber).trim(),
       aircraftSN: aircraftSN ? String(aircraftSN).trim() : null,
       stepNumber: String(stepNumber).trim(),
-      rework: Boolean(rework),
+      rework: isRework,
       dateTimeIn,
       status: 'IN PROGRESS',
     });

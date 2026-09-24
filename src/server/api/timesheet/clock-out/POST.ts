@@ -5,11 +5,14 @@ import { eq } from 'drizzle-orm';
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { id } = req.body;
+    const { id, status } = req.body;
 
     if (!id) {
       return res.status(400).json({ error: 'Missing required field: id' });
     }
+
+    // status must be 'IN PROGRESS' (pause) or 'COMPLETE'
+    const finalStatus = status === 'IN PROGRESS' ? 'IN PROGRESS' : 'COMPLETE';
 
     const [existing] = await db
       .select()
@@ -32,11 +35,7 @@ export default async function handler(req: Request, res: Response) {
 
     await db
       .update(taskTimesheets)
-      .set({
-        dateTimeOut,
-        totalHours: totalHours,
-        status: 'COMPLETE',
-      })
+      .set({ dateTimeOut, totalHours, status: finalStatus })
       .where(eq(taskTimesheets.id, Number(id)));
 
     const [updated] = await db
