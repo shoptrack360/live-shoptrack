@@ -578,6 +578,22 @@
       "classifiedAt": 1790213341896,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790213336168_file_WPx2-xszSc.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a secrets management interface showing API token and webhook configuration fields with unsaved changes. This appears to be a backend/infrastructure configuration panel, not a website design asset.",
+      "fileName": "screenshot-2026-09-24T01-31-17.jpg",
+      "classifiedAt": 1790213483779,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790213477842_file_QsG2UJQi-7.jpg"
     }
   ]
 }
