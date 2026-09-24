@@ -1,0 +1,151 @@
+Your Roadmap — Honest Assessment
+What I can see in your uploads:
+The roadmap describes a Google Cloud Datastream architecture — which is actually the correct pattern and resolves the blocker I described earlier. Here's why it works:
+
+Live-ShopTrack MySQL ──► Google Cloud Datastream ──► BigQuery (this app, already live) (CDC — Change Data Capture) (analytics warehouse)
+Google Cloud Datastream is a managed CDC (Change Data Capture) service. It connects directly to your MySQL database over a network connection — no SDK needed inside this app at all. It watches the MySQL binary log and streams every INSERT/UPDATE to BigQuery automatically.
+
+What this means for the build plan
+✅ What I build here (your app side)
+Item	Work Required
+All MySQL tables have clean primary keys	✅ Already done
+Columns map cleanly to BigQuery-compatible types	Needs audit — I'll verify each table
+MySQL binary logging enabled	Needs to be confirmed with your DB host
+Export endpoints as fallback / manual sync	I can build these
+Webhook receiver for Datastream push notifications	I can build this
+☁️ What you configure in Google Cloud (outside this app)
+Item	Where
+Create a Datastream connection profile pointing to your MySQL host	Google Cloud Console → Datastream
+Create a BigQuery destination dataset	Google Cloud Console → BigQuery
+Create a Datastream stream (MySQL → BigQuery)	Google Cloud Console → Datastream
+Select which tables to replicate	Your choice — all or subset
+The exact columns Datastream will pick up per table
+Let me audit the schema now so you know exactly what lands in BigQuery:
+
+Read File: schema.ts
+Good — full schema is clean. Here's the complete picture:
+
+Yes — your roadmap works. Here's exactly how.
+Your schema is already Datastream-ready
+Every table has:
+
+✅ id INT AUTO_INCREMENT PRIMARY KEY — required by Datastream for CDC
+✅ created_at TIMESTAMP — required for ordering/partitioning in BigQuery
+✅ No JSON blobs, no binary columns — all BigQuery-compatible types
+✅ Clean snake_case column names — land directly as BigQuery field names
+The exact BigQuery dataset Datastream will create
+MySQL Table	BigQuery Table	Key Analytics Use
+task_timesheets	live_shoptrack.task_timesheets	Hours by aircraft, tech, rework rate
+qa_task_approvals	live_shoptrack.qa_task_approvals	QA throughput, approval rates
+ncr_workflow	live_shoptrack.ncr_workflow	NCR cycle time, open NCRs by step
+rec_ncr_forms	live_shoptrack.rec_ncr_forms	Receiving NCR trends
+receiving_inspection	live_shoptrack.receiving_inspection	Inspection volume, pass/fail
+planning_history	live_shoptrack.planning_history	Full audit trail
+users	live_shoptrack.users	Workforce roster (exclude passcode_hash)
+aircraft	live_shoptrack.aircraft	Fleet reference
+tasks	live_shoptrack.tasks	Task catalog
+work_orders	live_shoptrack.work_orders	WO reference
+What I build on the app side to support this
+Phase 1 — Datastream readiness (I build now)
+/api/export/* endpoints — one per table, secured with a bearer token, returning clean JSON. Datastream can use these as a bootstrap snapshot before CDC kicks in, and you can use them for manual backfills.
+DATASTREAM_WEBHOOK_SECRET secret — a shared key so Datastream push notifications are authenticated.
+/api/datastream/notify webhook receiver — accepts Datastream event notifications (errors, lag alerts) and logs them to a datastream_sync_log table.
+datastream_sync_log table — tracks sync health: last synced timestamp per table, row counts, error messages.
+Phase 2 — Portal visibility (I build after Phase 1)
+Sync Status panel in /admin — shows last sync time per table, row count in MySQL vs. reported BigQuery count, any errors from the webhook log.
+What you do in Google Cloud (step-by-step guide I'll document)
+Enable Datastream API in your GCP project
+Create a Connection Profile → MySQL → point to your DB host/port/credentials
+Create a Connection Profile → BigQuery → select your dataset
+Create a Stream → select all tables above → full table + CDC mode
+Set the webhook notification URL to https://live-shoptrack.com/api/datastream/notify
+Ready to build Phase 1?
+I'll build all 4 items — export endpoints, webhook receiver, sync log table, and the secret setup — in one pass. Say the word and I'll start.*
+
+Completed in 30ms
+
+
+Select which tables to replicate? My answer would be yes. Correct?
+Yes, exactly right. When setting up your Datastream stream in Google Cloud Console, you'll be prompted to select which tables to replicate — and your answer is select all of them. Here's the complete list to check off:
+
+Tables to Select in Datastream
+Table	What it feeds in BigQuery
+task_timesheets	Labor hours, rework rates, tech productivity
+qa_task_approvals	QA throughput, approval volume by inspector
+ncr_workflow	NCR cycle time, open NCRs by step, severity trends
+rec_ncr_forms	Receiving NCR trends, disposition analysis
+receiving_inspection	Inspection volume, pass/fail rates by PO
+planning_history	Full audit trail of all planning changes
+users	Workforce roster (Datastream will replicate passcode_hash — you'll want to exclude that column or restrict access to the BigQuery dataset)
+aircraft	Fleet reference dimension table
+tasks	Task catalog dimension table
+work_orders	Work order reference dimension table
+ncr_log	Legacy NCR log
+rec_ncr_log	Legacy receiving NCR log
+qa_ncr_reports	QA NCR report records
+inventory_tracker	Inventory status by aircraft
+user_module_access	Module permission audit
+One important note on users
+When Datastream replicates the users table, the passcode_hash column will land in BigQuery. You should either:
+
+Restrict the BigQuery dataset to authorized GCP service accounts only (recommended), or
+Create a BigQuery view that excludes passcode_hash and share that view instead of the raw table
+Ready to build Phase 1 — the export endpoints, webhook receiver, sync log table, and secret setup? That's what makes this app fully Datastream-ready on your end.
+
+Completed in 24ms
+
+
+Before you work on the roadmap, do we need to finish all the tracker apps and be at 100% on this development, or should you start with the roadmap?
+Great strategic question. Here's my honest recommendation:
+
+You do NOT need to be at 100% first.
+Here's why — and the right order:
+
+The Datastream readiness work is infrastructure, not a feature
+What I build for Phase 1 (export endpoints, webhook receiver, sync log table) sits underneath all your tracker modules. It doesn't touch any existing UI. Every new table you add later — Tooling Certification, Employee Training, WO Timesheets — automatically gets picked up by Datastream the moment it exists in MySQL.
+
+Recommended parallel track
+Track	What's happening
+App development	Continue building remaining tracker modules, wiring dropdowns, bcryptjs, period tabs, KPI cards
+Datastream readiness	Build export endpoints + webhook receiver + sync log now — runs silently in the background
+Google Cloud setup	You configure Datastream in GCP Console pointing at the DB — can start as soon as Phase 1 is live
+The one thing that matters before Datastream goes live
+Binary logging must be enabled on your MySQL host. Datastream uses MySQL's binary log for CDC (Change Data Capture). This is a hosting-level setting — not something I configure in code. You'll want to confirm that with your DB provider before flipping Datastream on.
+
+My recommendation
+Let me build Phase 1 (Datastream readiness) right now — it's clean, non-disruptive, and gets your Google Cloud pipeline unblocked. Then we continue the remaining tracker work in parallel. You'll be streaming live data to BigQuery while the app is still being built out.
+
+Ready to proceed with Phase 1?
+
+Completed in 22ms
+
+
+Okay, start phase 1. Should I start my tasks?
+Yes — start your Google Cloud tasks in parallel while I build Phase 1 on the app side. Here's exactly what you do simultaneously:
+
+Your Google Cloud Checklist (do these now)
+Step 1 — Google Cloud Console
+
+Go to console.cloud.google.com
+Create a new project or select an existing one — name it live-shoptrack
+Enable the Datastream API (search "Datastream" → Enable)
+Enable the BigQuery API (search "BigQuery" → Enable)
+Step 2 — BigQuery
+
+Go to BigQuery → Create Dataset
+Name it live_shoptrack
+Region: pick the closest to you (e.g. us-central1)
+Step 3 — Datastream (wait until I finish Phase 1 and give you the DB credentials format)
+
+Hold here — I'll give you the exact connection profile settings when the endpoints are live
+What I'm building now
+datastream_sync_log table added to schema
+DATASTREAM_BEARER_TOKEN secret setup
+/api/export/task-timesheets — and all 14 other tables
+/api/datastream/notify webhook receiver
+Starting now:
+
+Created list: Phase 1 — Datastream Readiness
+Now building all 4 items simultaneously:
+
+Completed in 23ms
