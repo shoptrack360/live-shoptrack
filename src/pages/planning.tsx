@@ -20,7 +20,16 @@ interface HistoryRow    {
   changedBy: string | null; changedAt: string;
 }
 
-type PlanTab = 'aircraft' | 'tasks' | 'workorders' | 'records';
+interface ToolingCertRow {
+  id: number; toolId: string; toolName: string; description: string | null;
+  certificationDate: string | null; expiryDate: string | null; certifiedBy: string | null; active: boolean;
+}
+interface EmployeeTrainingRow {
+  id: number; trainingId: string; employeeName: string; badgeNumber: string;
+  trainingType: string; completionDate: string | null; expiryDate: string | null; instructor: string | null; active: boolean;
+}
+
+type PlanTab = 'aircraft' | 'tasks' | 'workorders' | 'tooling' | 'training' | 'records';
 
 // ── Shared styles ──────────────────────────────────────────────────────────────
 const fieldClass = 'w-full px-3 py-2 rounded text-sm font-mono border outline-none transition-all bg-transparent';
@@ -453,6 +462,271 @@ function WorkOrdersTab({ planner }: { planner: string }) {
   );
 }
 
+// ── Tab: Tooling Certification ─────────────────────────────────────────────────
+function ToolingCertTab({ planner }: { planner: string }) {
+  const [rows, setRows]                   = useState<ToolingCertRow[]>([]);
+  const [loading, setLoading]             = useState(true);
+  const [toolId, setToolId]               = useState('');
+  const [toolName, setToolName]           = useState('');
+  const [desc, setDesc]                   = useState('');
+  const [certDate, setCertDate]           = useState('');
+  const [expiryDate, setExpiryDate]       = useState('');
+  const [certifiedBy, setCertifiedBy]     = useState('');
+  const [adding, setAdding]               = useState(false);
+  const [err, setErr]                     = useState('');
+  const [editId, setEditId]               = useState<number | null>(null);
+  const [editToolId, setEditToolId]       = useState('');
+  const [editToolName, setEditToolName]   = useState('');
+  const [editDesc, setEditDesc]           = useState('');
+  const [editCertDate, setEditCertDate]   = useState('');
+  const [editExpiry, setEditExpiry]       = useState('');
+  const [editCertBy, setEditCertBy]       = useState('');
+  const [showReport, setShowReport]       = useState(false);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    fetch('/api/admin/tooling-certs').then(r => r.json()).then(setRows).finally(() => setLoading(false));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function handleAdd() {
+    if (!toolId.trim())   { setErr('Tool ID required'); return; }
+    if (!toolName.trim()) { setErr('Tool name required'); return; }
+    setAdding(true); setErr('');
+    const res = await fetch('/api/admin/tooling-certs', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ toolId, toolName, description: desc, certificationDate: certDate, expiryDate, certifiedBy, changedBy: planner }),
+    });
+    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
+    else { setToolId(''); setToolName(''); setDesc(''); setCertDate(''); setExpiryDate(''); setCertifiedBy(''); load(); }
+    setAdding(false);
+  }
+
+  async function handleSaveEdit(id: number) {
+    await fetch(`/api/admin/tooling-certs/${id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ toolId: editToolId, toolName: editToolName, description: editDesc, certificationDate: editCertDate, expiryDate: editExpiry, certifiedBy: editCertBy, changedBy: planner }),
+    });
+    setEditId(null); load();
+  }
+
+  async function handleToggleActive(r: ToolingCertRow) {
+    await fetch(`/api/admin/tooling-certs/${r.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: !r.active, changedBy: planner }),
+    });
+    load();
+  }
+
+  return (
+    <div>
+      {showReport && <ReportModal tab="tooling-certs" onClose={() => setShowReport(false)} />}
+      <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+        <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Tooling Certification</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+          <input placeholder="Tool ID * (e.g. TOOL-001)" value={toolId} onChange={e => setToolId(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Tool Name *" value={toolName} onChange={e => setToolName(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Description (optional)" value={desc} onChange={e => setDesc(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Cert Date (e.g. 2024-01-15)" value={certDate} onChange={e => setCertDate(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Expiry Date (e.g. 2025-01-15)" value={expiryDate} onChange={e => setExpiryDate(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Certified By (optional)" value={certifiedBy} onChange={e => setCertifiedBy(e.target.value)} className={fieldClass} style={inputStyle()} />
+        </div>
+        {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
+        <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add Certification'}</PrimaryBtn>
+      </div>
+      <div className="flex items-center justify-between mb-2">
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} certification${rows.length !== 1 ? 's' : ''}`}</p>
+        <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
+      </div>
+      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '780px' }}>
+          <thead>
+            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+              {['Tool ID','Tool Name','Description','Cert Date','Expiry Date','Certified By','Active','Actions'].map(h => (
+                <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && !loading ? (
+              <tr><td colSpan={8} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No certifications yet — add one above</td></tr>
+            ) : rows.map((r, i) => (
+              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                {editId === r.id ? (
+                  <>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editToolId} onChange={e => setEditToolId(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editToolName} onChange={e => setEditToolName(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editCertDate} onChange={e => setEditCertDate(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editExpiry} onChange={e => setEditExpiry(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editCertBy} onChange={e => setEditCertBy(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                      <div className="flex gap-1.5"><PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn><GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn></div>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.toolId}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.toolName}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.certificationDate || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.expiryDate ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>{r.expiryDate || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.certifiedBy || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                      <div className="flex gap-1.5">
+                        <GhostBtn onClick={() => { setEditId(r.id); setEditToolId(r.toolId); setEditToolName(r.toolName); setEditDesc(r.description || ''); setEditCertDate(r.certificationDate || ''); setEditExpiry(r.expiryDate || ''); setEditCertBy(r.certifiedBy || ''); }}>Edit</GhostBtn>
+                        <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
+                      </div>
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+// ── Tab: Employee Training ─────────────────────────────────────────────────────
+function EmployeeTrainingTab({ planner }: { planner: string }) {
+  const [rows, setRows]                       = useState<EmployeeTrainingRow[]>([]);
+  const [loading, setLoading]                 = useState(true);
+  const [trainingId, setTrainingId]           = useState('');
+  const [employeeName, setEmployeeName]       = useState('');
+  const [badgeNumber, setBadgeNumber]         = useState('');
+  const [trainingType, setTrainingType]       = useState('');
+  const [completionDate, setCompletionDate]   = useState('');
+  const [expiryDate, setExpiryDate]           = useState('');
+  const [instructor, setInstructor]           = useState('');
+  const [adding, setAdding]                   = useState(false);
+  const [err, setErr]                         = useState('');
+  const [editId, setEditId]                   = useState<number | null>(null);
+  const [editTrainingId, setEditTrainingId]   = useState('');
+  const [editEmpName, setEditEmpName]         = useState('');
+  const [editBadge, setEditBadge]             = useState('');
+  const [editType, setEditType]               = useState('');
+  const [editCompletion, setEditCompletion]   = useState('');
+  const [editExpiry, setEditExpiry]           = useState('');
+  const [editInstructor, setEditInstructor]   = useState('');
+  const [showReport, setShowReport]           = useState(false);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    fetch('/api/admin/employee-training').then(r => r.json()).then(setRows).finally(() => setLoading(false));
+  }, []);
+  useEffect(() => { load(); }, [load]);
+
+  async function handleAdd() {
+    if (!trainingId.trim())   { setErr('Training ID required'); return; }
+    if (!employeeName.trim()) { setErr('Employee name required'); return; }
+    if (!badgeNumber.trim())  { setErr('Badge number required'); return; }
+    if (!trainingType.trim()) { setErr('Training type required'); return; }
+    setAdding(true); setErr('');
+    const res = await fetch('/api/admin/employee-training', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trainingId, employeeName, badgeNumber, trainingType, completionDate, expiryDate, instructor, changedBy: planner }),
+    });
+    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
+    else { setTrainingId(''); setEmployeeName(''); setBadgeNumber(''); setTrainingType(''); setCompletionDate(''); setExpiryDate(''); setInstructor(''); load(); }
+    setAdding(false);
+  }
+
+  async function handleSaveEdit(id: number) {
+    await fetch(`/api/admin/employee-training/${id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ trainingId: editTrainingId, employeeName: editEmpName, badgeNumber: editBadge, trainingType: editType, completionDate: editCompletion, expiryDate: editExpiry, instructor: editInstructor, changedBy: planner }),
+    });
+    setEditId(null); load();
+  }
+
+  async function handleToggleActive(r: EmployeeTrainingRow) {
+    await fetch(`/api/admin/employee-training/${r.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: !r.active, changedBy: planner }),
+    });
+    load();
+  }
+
+  return (
+    <div>
+      {showReport && <ReportModal tab="employee-training" onClose={() => setShowReport(false)} />}
+      <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+        <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Employee Training Record</p>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+          <input placeholder="Training ID * (e.g. TRN-001)" value={trainingId} onChange={e => setTrainingId(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Employee Name *" value={employeeName} onChange={e => setEmployeeName(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Badge # *" value={badgeNumber} onChange={e => setBadgeNumber(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Training Type * (e.g. Safety, Ops)" value={trainingType} onChange={e => setTrainingType(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Completion Date (e.g. 2024-03-10)" value={completionDate} onChange={e => setCompletionDate(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Expiry Date (optional)" value={expiryDate} onChange={e => setExpiryDate(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Instructor (optional)" value={instructor} onChange={e => setInstructor(e.target.value)} className={fieldClass} style={inputStyle()} />
+        </div>
+        {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
+        <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add Training Record'}</PrimaryBtn>
+      </div>
+      <div className="flex items-center justify-between mb-2">
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} training record${rows.length !== 1 ? 's' : ''}`}</p>
+        <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
+      </div>
+      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '860px' }}>
+          <thead>
+            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+              {['Training ID','Employee','Badge #','Training Type','Completion','Expiry','Instructor','Active','Actions'].map(h => (
+                <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && !loading ? (
+              <tr><td colSpan={9} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No training records yet — add one above</td></tr>
+            ) : rows.map((r, i) => (
+              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                {editId === r.id ? (
+                  <>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editTrainingId} onChange={e => setEditTrainingId(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editEmpName} onChange={e => setEditEmpName(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editBadge} onChange={e => setEditBadge(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editType} onChange={e => setEditType(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editCompletion} onChange={e => setEditCompletion(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editExpiry} onChange={e => setEditExpiry(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editInstructor} onChange={e => setEditInstructor(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                      <div className="flex gap-1.5"><PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn><GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn></div>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.trainingId}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.employeeName}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.badgeNumber}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.trainingType}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.completionDate || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.expiryDate ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>{r.expiryDate || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.instructor || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                      <div className="flex gap-1.5">
+                        <GhostBtn onClick={() => { setEditId(r.id); setEditTrainingId(r.trainingId); setEditEmpName(r.employeeName); setEditBadge(r.badgeNumber); setEditType(r.trainingType); setEditCompletion(r.completionDate || ''); setEditExpiry(r.expiryDate || ''); setEditInstructor(r.instructor || ''); }}>Edit</GhostBtn>
+                        <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
+                      </div>
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
 // ── Tab: Records (Change Log + Registry Snapshots) ─────────────────────────────
 function RecordsTab() {
   const [history, setHistory]       = useState<HistoryRow[]>([]);
@@ -721,6 +995,8 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
     { id: 'aircraft',   icon: planning.tabAircraftIcon,   label: planning.tabAircraftLabel   },
     { id: 'tasks',      icon: planning.tabTasksIcon,      label: planning.tabTasksLabel      },
     { id: 'workorders', icon: planning.tabWorkOrdersIcon, label: planning.tabWorkOrdersLabel },
+    { id: 'tooling',    icon: '🔧',                       label: 'Tooling Certification'     },
+    { id: 'training',   icon: '🎓',                       label: 'Employee Training'         },
     { id: 'records',    icon: planning.tabRecordsIcon,    label: planning.tabRecordsLabel    },
   ];
 
@@ -786,9 +1062,11 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
             </h1>
             <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
           </div>
-          {tab === 'aircraft'   && <AircraftTab   planner={planner} />}
-          {tab === 'tasks'      && <TasksTab      planner={planner} />}
-          {tab === 'workorders' && <WorkOrdersTab planner={planner} />}
+          {tab === 'aircraft'   && <AircraftTab        planner={planner} />}
+          {tab === 'tasks'      && <TasksTab           planner={planner} />}
+          {tab === 'workorders' && <WorkOrdersTab      planner={planner} />}
+          {tab === 'tooling'    && <ToolingCertTab     planner={planner} />}
+          {tab === 'training'   && <EmployeeTrainingTab planner={planner} />}
           {tab === 'records'    && <RecordsTab />}
         </div>
       </div>

@@ -187,6 +187,35 @@ export const planningHistory = mysqlTable('planning_history', {
   changedAt:   timestamp('changed_at').defaultNow(),
 });
 
+// ── Tooling Certifications ────────────────────────────────────────────────────
+// Columns: Tool ID | Tool Name | Description | Certification Date | Expiry Date | Certified By | Active
+export const toolingCertifications = mysqlTable('tooling_certifications', {
+  id:                  int('id').primaryKey().autoincrement(),
+  toolId:              varchar('tool_id', { length: 64 }).notNull().unique(),
+  toolName:            varchar('tool_name', { length: 128 }).notNull(),
+  description:         varchar('description', { length: 255 }),
+  certificationDate:   varchar('certification_date', { length: 16 }),
+  expiryDate:          varchar('expiry_date', { length: 16 }),
+  certifiedBy:         varchar('certified_by', { length: 128 }),
+  active:              boolean('active').notNull().default(true),
+  createdAt:           timestamp('created_at').defaultNow(),
+});
+
+// ── Employee Training ─────────────────────────────────────────────────────────
+// Columns: Training ID | Employee Name | Badge # | Training Type | Completion Date | Expiry Date | Instructor | Active
+export const employeeTraining = mysqlTable('employee_training', {
+  id:             int('id').primaryKey().autoincrement(),
+  trainingId:     varchar('training_id', { length: 64 }).notNull().unique(),
+  employeeName:   varchar('employee_name', { length: 128 }).notNull(),
+  badgeNumber:    varchar('badge_number', { length: 32 }).notNull(),
+  trainingType:   varchar('training_type', { length: 128 }).notNull(),
+  completionDate: varchar('completion_date', { length: 16 }),
+  expiryDate:     varchar('expiry_date', { length: 16 }),
+  instructor:     varchar('instructor', { length: 128 }),
+  active:         boolean('active').notNull().default(true),
+  createdAt:      timestamp('created_at').defaultNow(),
+});
+
 // ── NCR Workflow (new — shop NCRs) ────────────────────────────────────────────
 // NCR # | Aircraft S/N | Task # | WO # | Initiated By | NC Type | Severity
 // | Disposition | Root Cause | Corrective Action | Step | Status
