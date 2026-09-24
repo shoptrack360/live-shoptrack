@@ -5,6 +5,23 @@ import { readFileSync } from "node:fs";
 import { seedOwnerIfEmpty } from "./db/seed-owner.js";
 
 // <api-imports>
+import { datastreamAuth } from "./middleware/datastream-auth";
+import export__task_timesheets__get from "./api/export/task-timesheets/GET";
+import export__qa_task_approvals__get from "./api/export/qa-task-approvals/GET";
+import export__ncr_workflow__get from "./api/export/ncr-workflow/GET";
+import export__rec_ncr_forms__get from "./api/export/rec-ncr-forms/GET";
+import export__receiving_inspection__get from "./api/export/receiving-inspection/GET";
+import export__planning_history__get from "./api/export/planning-history/GET";
+import export__users__get from "./api/export/users/GET";
+import export__aircraft__get from "./api/export/aircraft/GET";
+import export__tasks__get from "./api/export/tasks/GET";
+import export__work_orders__get from "./api/export/work-orders/GET";
+import export__ncr_log__get from "./api/export/ncr-log/GET";
+import export__rec_ncr_log__get from "./api/export/rec-ncr-log/GET";
+import export__qa_ncr_reports__get from "./api/export/qa-ncr-reports/GET";
+import export__inventory_tracker__get from "./api/export/inventory-tracker/GET";
+import export__user_module_access__get from "./api/export/user-module-access/GET";
+import datastream__notify__post from "./api/datastream/notify/POST";
 import admin__access__get from "./api/admin/access/GET";
 import admin__access__post from "./api/admin/access/POST";
 import admin__admin_auth__post from "./api/admin/admin-auth/POST";
@@ -132,6 +149,24 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // <api-registrations>
+// ── Datastream Export Endpoints (bearer token secured) ────────────────────────
+app.get("/api/export/task-timesheets",    datastreamAuth, export__task_timesheets__get);
+app.get("/api/export/qa-task-approvals",  datastreamAuth, export__qa_task_approvals__get);
+app.get("/api/export/ncr-workflow",       datastreamAuth, export__ncr_workflow__get);
+app.get("/api/export/rec-ncr-forms",      datastreamAuth, export__rec_ncr_forms__get);
+app.get("/api/export/receiving-inspection", datastreamAuth, export__receiving_inspection__get);
+app.get("/api/export/planning-history",   datastreamAuth, export__planning_history__get);
+app.get("/api/export/users",              datastreamAuth, export__users__get);
+app.get("/api/export/aircraft",           datastreamAuth, export__aircraft__get);
+app.get("/api/export/tasks",              datastreamAuth, export__tasks__get);
+app.get("/api/export/work-orders",        datastreamAuth, export__work_orders__get);
+app.get("/api/export/ncr-log",            datastreamAuth, export__ncr_log__get);
+app.get("/api/export/rec-ncr-log",        datastreamAuth, export__rec_ncr_log__get);
+app.get("/api/export/qa-ncr-reports",     datastreamAuth, export__qa_ncr_reports__get);
+app.get("/api/export/inventory-tracker",  datastreamAuth, export__inventory_tracker__get);
+app.get("/api/export/user-module-access", datastreamAuth, export__user_module_access__get);
+// ── Datastream Webhook Receiver ───────────────────────────────────────────────
+app.post("/api/datastream/notify", datastream__notify__post);
 app.get("/api/admin/access", admin__access__get);
 app.post("/api/admin/access", admin__access__post);
 app.post("/api/admin/admin-auth", admin__admin_auth__post);

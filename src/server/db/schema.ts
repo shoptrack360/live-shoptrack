@@ -297,6 +297,21 @@ export const recNcrForms = mysqlTable('rec_ncr_forms', {
   createdAt:            timestamp('created_at').defaultNow(),
 });
 
+// ── Datastream Sync Log ───────────────────────────────────────────────────────
+// Tracks every export batch and Datastream webhook event per table.
+// Used by the Phase 2 Sync Status panel in /admin.
+export const datastreamSyncLog = mysqlTable('datastream_sync_log', {
+  id:          int('id').primaryKey().autoincrement(),
+  tableName:   varchar('table_name', { length: 64 }).notNull(),   // e.g. 'task_timesheets'
+  eventType:   varchar('event_type', { length: 32 }).notNull(),   // 'export' | 'webhook' | 'error'
+  rowCount:    int('row_count'),                                   // rows returned / affected
+  sinceFilter: varchar('since_filter', { length: 32 }),           // ?since= value used, if any
+  statusCode:  int('status_code'),                                 // HTTP status of the export
+  message:     varchar('message', { length: 512 }),               // error message or note
+  triggeredBy: varchar('triggered_by', { length: 64 }),           // 'datastream' | 'manual' | 'webhook'
+  createdAt:   timestamp('created_at').defaultNow(),
+});
+
 // ── NCR Forms ─────────────────────────────────────────────────────────────────
 export const ncrForms = mysqlTable('ncr_forms', {
   id:                   int('id').primaryKey().autoincrement(),
