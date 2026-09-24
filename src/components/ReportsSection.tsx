@@ -1518,8 +1518,8 @@ export default function ReportsSection() {
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.07em] uppercase whitespace-nowrap"
                     style={{
                       background: isActive ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary) / 0.05)',
-                      border: isActive ? '1px solid hsl(var(--primary) / 0.7)' : '1px solid hsl(var(--primary) / 0.2)',
-                      color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.55)'
+                      border: isActive ? '1px solid hsl(var(--primary) / 0.7)' : '1px solid hsl(var(--primary) / 0.2)', color: "#0de7d4"
+
                     }}
                     whileHover={!isActive ? { background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' } : {}}
                     transition={{ duration: 0.12 }}>
