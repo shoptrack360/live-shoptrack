@@ -1,86 +1,82 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { taskTimesheets } from '../../../db/schema.js';
-import { isNotNull } from 'drizzle-orm';
+import { isNotNull, and, gte, or, eq, SQL } from 'drizzle-orm';
+import { getPeriodRange } from '../../../lib/periodRange.js';
 
 interface PivotRow {
   aircraftNumber: string;
   taskNumber: string;
-  hoursNo: number;   // rework = false
-  hoursYes: number;  // rework = true
+  hoursNo: number;
+  hoursYes: number;
   grandTotal: number;
 }
 
 interface PivotResponse {
   rows: PivotRow[];
-  totals: {
-    hoursNo: number;
-    hoursYes: number;
-    grandTotal: number;
-  };
+  totals: { hoursNo: number; hoursYes: number; grandTotal: number };
   recordCount: number;
 }
 
-export default async function handler(_req: Request, res: Response) {
+export default async function handler(req: Request, res: Response) {
   try {
-    // Only include completed records (have totalHours)
+    const { period } = req.query as Record<string, string | undefined>;
+    const range = getPeriodRange(period);
+
+    const conditions: SQL[] = [isNotNull(taskTimesheets.totalHours) as SQL];
+    if (range) {
+      if (period === 'daily') {
+        conditions.push(or(
+          gte(taskTimesheets.dateTimeIn, range.from),
+          eq(taskTimesheets.status, 'IN PROGRESS'),
+        ) as SQL);
+      } else {
+        conditions.push(gte(taskTimesheets.dateTimeIn, range.from) as SQL);
+      }
+    }
+
     const records = await db
       .select({
         aircraftNumber: taskTimesheets.aircraftNumber,
-        taskNumber: taskTimesheets.taskNumber,
-        rework: taskTimesheets.rework,
-        totalHours: taskTimesheets.totalHours,
+        taskNumber:     taskTimesheets.taskNumber,
+        rework:         taskTimesheets.rework,
+        totalHours:     taskTimesheets.totalHours,
       })
       .from(taskTimesheets)
-      .where(isNotNull(taskTimesheets.totalHours));
+      .where(and(...conditions));
 
-    // Build pivot map: key = "aircraft||task"
     const map = new Map<string, { hoursNo: number; hoursYes: number }>();
-
     for (const r of records) {
       const key = `${r.aircraftNumber}||${r.taskNumber}`;
       const hours = parseFloat(r.totalHours ?? '0') || 0;
       if (!map.has(key)) map.set(key, { hoursNo: 0, hoursYes: 0 });
       const entry = map.get(key)!;
-      if (r.rework) {
-        entry.hoursYes += hours;
-      } else {
-        entry.hoursNo += hours;
-      }
+      if (r.rework) { entry.hoursYes += hours; } else { entry.hoursNo += hours; }
     }
 
-    // Sort by aircraft then task
     const rows: PivotRow[] = Array.from(map.entries())
       .map(([key, v]) => {
         const [aircraftNumber, taskNumber] = key.split('||');
         return {
           aircraftNumber,
           taskNumber,
-          hoursNo: Math.round(v.hoursNo * 100) / 100,
-          hoursYes: Math.round(v.hoursYes * 100) / 100,
+          hoursNo:    Math.round(v.hoursNo * 100) / 100,
+          hoursYes:   Math.round(v.hoursYes * 100) / 100,
           grandTotal: Math.round((v.hoursNo + v.hoursYes) * 100) / 100,
         };
       })
-      .sort((a, b) =>
-        a.aircraftNumber.localeCompare(b.aircraftNumber) ||
-        a.taskNumber.localeCompare(b.taskNumber)
-      );
+      .sort((a, b) => a.aircraftNumber.localeCompare(b.aircraftNumber) || a.taskNumber.localeCompare(b.taskNumber));
 
     const totals = rows.reduce(
       (acc, r) => ({
-        hoursNo: Math.round((acc.hoursNo + r.hoursNo) * 100) / 100,
-        hoursYes: Math.round((acc.hoursYes + r.hoursYes) * 100) / 100,
+        hoursNo:    Math.round((acc.hoursNo    + r.hoursNo)    * 100) / 100,
+        hoursYes:   Math.round((acc.hoursYes   + r.hoursYes)   * 100) / 100,
         grandTotal: Math.round((acc.grandTotal + r.grandTotal) * 100) / 100,
       }),
       { hoursNo: 0, hoursYes: 0, grandTotal: 0 }
     );
 
-    const response: PivotResponse = {
-      rows,
-      totals,
-      recordCount: records.length,
-    };
-
+    const response: PivotResponse = { rows, totals, recordCount: records.length };
     res.json(response);
   } catch (error) {
     res.status(500).json({ error: 'Failed to compute hours pivot', message: String(error) });

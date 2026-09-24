@@ -1,8 +1,8 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { taskTimesheets } from '../../../db/schema.js';
-import { isNotNull, isNotNull as isNN } from 'drizzle-orm';
-import { and } from 'drizzle-orm';
+import { isNotNull, and, gte, or, eq, SQL } from 'drizzle-orm';
+import { getPeriodRange } from '../../../lib/periodRange.js';
 
 interface WoPivotRow {
   aircraftNumber: string;
@@ -18,8 +18,26 @@ interface WoPivotResponse {
   recordCount: number;
 }
 
-export default async function handler(_req: Request, res: Response) {
+export default async function handler(req: Request, res: Response) {
   try {
+    const { period } = req.query as Record<string, string | undefined>;
+    const range = getPeriodRange(period);
+
+    const conditions: SQL[] = [
+      isNotNull(taskTimesheets.totalHours) as SQL,
+      isNotNull(taskTimesheets.workOrder) as SQL,
+    ];
+    if (range) {
+      if (period === 'daily') {
+        conditions.push(or(
+          gte(taskTimesheets.dateTimeIn, range.from),
+          eq(taskTimesheets.status, 'IN PROGRESS'),
+        ) as SQL);
+      } else {
+        conditions.push(gte(taskTimesheets.dateTimeIn, range.from) as SQL);
+      }
+    }
+
     const records = await db
       .select({
         aircraftNumber: taskTimesheets.aircraftNumber,
@@ -28,21 +46,16 @@ export default async function handler(_req: Request, res: Response) {
         totalHours:     taskTimesheets.totalHours,
       })
       .from(taskTimesheets)
-      .where(and(isNotNull(taskTimesheets.totalHours), isNN(taskTimesheets.workOrder)));
+      .where(and(...conditions));
 
     const map = new Map<string, { hoursNo: number; hoursYes: number }>();
-
     for (const r of records) {
       const wo = r.workOrder ?? 'N/A';
       const key = `${r.aircraftNumber}||${wo}`;
       const hours = parseFloat(r.totalHours ?? '0') || 0;
       if (!map.has(key)) map.set(key, { hoursNo: 0, hoursYes: 0 });
       const entry = map.get(key)!;
-      if (r.rework) {
-        entry.hoursYes += hours;
-      } else {
-        entry.hoursNo += hours;
-      }
+      if (r.rework) { entry.hoursYes += hours; } else { entry.hoursNo += hours; }
     }
 
     const rows: WoPivotRow[] = Array.from(map.entries())
@@ -56,10 +69,7 @@ export default async function handler(_req: Request, res: Response) {
           grandTotal: Math.round((v.hoursNo + v.hoursYes) * 100) / 100,
         };
       })
-      .sort((a, b) =>
-        a.aircraftNumber.localeCompare(b.aircraftNumber) ||
-        a.workOrder.localeCompare(b.workOrder)
-      );
+      .sort((a, b) => a.aircraftNumber.localeCompare(b.aircraftNumber) || a.workOrder.localeCompare(b.workOrder));
 
     const totals = rows.reduce(
       (acc, r) => ({

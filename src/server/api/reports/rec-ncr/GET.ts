@@ -1,12 +1,32 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { recNcrLog } from '../../../db/schema.js';
-import { desc, inArray } from 'drizzle-orm';
+import { desc, inArray, and, gte, or, isNull, SQL } from 'drizzle-orm';
+import { getPeriodRange } from '../../../lib/periodRange.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { po } = req.query as Record<string, string | undefined>;
-    const poList: string[] = po ? po.split(',').map((v) => v.trim()).filter((v): v is string => v.length > 0) : [];
+    const { po, period } = req.query as Record<string, string | undefined>;
+    const poList: string[] = po ? po.split(',').map((v) => v.trim()).filter(Boolean) : [];
+
+    const range = getPeriodRange(period);
+
+    const conditions: SQL[] = [];
+    if (poList.length) conditions.push(inArray(recNcrLog.poNumber, poList));
+
+    // Daily: created today OR dateClosed IS NULL (still open); others: created >= from
+    let periodCondition: SQL | undefined;
+    if (range) {
+      if (period === 'daily') {
+        periodCondition = or(
+          gte(recNcrLog.createdAt, range.from),
+          isNull(recNcrLog.dateClosed),
+        ) as SQL;
+      } else {
+        periodCondition = gte(recNcrLog.createdAt, range.from) as SQL;
+      }
+    }
+    if (periodCondition) conditions.push(periodCondition);
 
     let query = db
       .select()
@@ -15,8 +35,8 @@ export default async function handler(req: Request, res: Response) {
       .limit(500)
       .$dynamic();
 
-    if (poList.length) {
-      query = query.where(inArray(recNcrLog.poNumber, poList));
+    if (conditions.length) {
+      query = query.where(conditions.length === 1 ? conditions[0] : and(...conditions));
     }
 
     const rows = await query;

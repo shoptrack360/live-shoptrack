@@ -1,17 +1,21 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { inventoryTracker } from '../../../db/schema.js';
-import { desc, inArray, and } from 'drizzle-orm';
+import { desc, inArray, and, gte, SQL } from 'drizzle-orm';
+import { getPeriodRange } from '../../../lib/periodRange.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { sn, po } = req.query as Record<string, string | undefined>;
-    const snList: string[] = sn ? sn.split(',').map((v) => v.trim()).filter((v): v is string => v.length > 0) : [];
-    const poList: string[] = po ? po.split(',').map((v) => v.trim()).filter((v): v is string => v.length > 0) : [];
+    const { sn, po, period } = req.query as Record<string, string | undefined>;
+    const snList: string[] = sn ? sn.split(',').map((v) => v.trim()).filter(Boolean) : [];
+    const poList: string[] = po ? po.split(',').map((v) => v.trim()).filter(Boolean) : [];
 
-    const conditions = [];
+    const range = getPeriodRange(period);
+
+    const conditions: SQL[] = [];
     if (snList.length) conditions.push(inArray(inventoryTracker.aircraftNumber, snList));
     if (poList.length) conditions.push(inArray(inventoryTracker.poNumber, poList));
+    if (range)         conditions.push(gte(inventoryTracker.createdAt, range.from) as SQL);
 
     const rows = await db
       .select()
