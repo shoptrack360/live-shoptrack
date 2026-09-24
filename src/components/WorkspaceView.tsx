@@ -299,7 +299,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
               <ModuleButton
               icon={<FilePen size={13} strokeWidth={1.8} />}
               label="WO Template"
-              description="8-step work order workflow"
               accentVar="--secondary"
               onClick={handleWoTemplate}
               locked={!canWoTemplate} />
