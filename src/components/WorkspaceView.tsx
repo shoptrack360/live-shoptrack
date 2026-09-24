@@ -38,8 +38,8 @@ function LiveClock() {
       {/* Left: live time */}
       <div className="flex flex-col gap-0.5">
         <span
-          className="text-[9px] tracking-[0.22em] uppercase font-mono"
-          style={{ color: 'hsl(var(--muted-foreground) / 0.55)' }}>
+          className="text-[10px] tracking-[0.18em] uppercase font-mono"
+          style={{ color: 'hsl(var(--muted-foreground))' }}>
           Local Time
         </span>
         <span
@@ -47,8 +47,8 @@ function LiveClock() {
           style={{ color: 'hsl(var(--primary))' }}>
           {parts.time}
           <span
-            className="text-[9px] tracking-[0.18em] ml-1"
-            style={{ color: 'hsl(var(--muted-foreground))' }}>
+            className="text-[10px] tracking-[0.18em] ml-1"
+            style={{ color: 'hsl(var(--foreground))' }}>
             {parts.ampm}
           </span>
         </span>
@@ -60,14 +60,14 @@ function LiveClock() {
       {/* Right: calendar date */}
       <div className="flex flex-col gap-0.5">
         <span
-          className="text-[9px] tracking-[0.22em] uppercase font-mono"
-          style={{ color: 'hsl(var(--muted-foreground) / 0.55)' }}>
+          className="text-[10px] tracking-[0.18em] uppercase font-mono"
+          style={{ color: 'hsl(var(--muted-foreground))' }}>
           {parts.day}
         </span>
         <span
           className="text-[15px] tracking-[0.08em] font-mono tabular-nums"
-          style={{ color: 'hsl(var(--muted-foreground))' }}>
-          {parts.month} {parts.date} <span className="text-[10px]">'{parts.year}</span>
+          style={{ color: 'hsl(var(--foreground))' }}>
+          {parts.month} {parts.date} <span className="text-[11px]">'{parts.year}</span>
         </span>
       </div>
 
