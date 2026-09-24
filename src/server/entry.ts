@@ -83,6 +83,10 @@ import wo_tracker__active__get from "./api/wo-tracker/active/GET";
 import wo_tracker__start__post from "./api/wo-tracker/start/POST";
 import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
 import wo_tracker__dropdowns__get from "./api/wo-tracker/dropdowns/GET";
+import qa__queue__get from "./api/qa/queue/GET";
+import qa__search__get from "./api/qa/search/GET";
+import qa__inspect__post from "./api/qa/inspect/POST";
+import qa__pending_ncr__get from "./api/qa/pending-ncr/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -242,6 +246,10 @@ app.get("/api/wo-tracker/active", wo_tracker__active__get);
 app.post("/api/wo-tracker/start", wo_tracker__start__post);
 app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
 app.get("/api/wo-tracker/dropdowns", wo_tracker__dropdowns__get);
+app.get("/api/qa/queue", qa__queue__get);
+app.get("/api/qa/search", qa__search__get);
+app.post("/api/qa/inspect", qa__inspect__post);
+app.get("/api/qa/pending-ncr", qa__pending_ncr__get);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)

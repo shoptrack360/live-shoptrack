@@ -1,0 +1,907 @@
+import { Helmet } from '@dr.pogodin/react-helmet';
+import { motion, AnimatePresence } from 'motion/react';
+import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router';
+import { qa_tracker } from 'virtual:content';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface QueueItem {
+  source: 'TASK' | 'WO_STEP';
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  aircraftSN: string | null;
+  taskNumber: string | null;
+  workOrderNumber: string | null;
+  stepNumber: string | null;
+  rework: boolean;
+  dateTimeIn: string;
+  dateTimeOut: string | null;
+  totalHours: string | null;
+  qaStatus: string;
+}
+
+interface InspectResult {
+  ok: boolean;
+  inspectionId: string;
+  result: 'APPROVED' | 'REJECTED';
+  ncrRequired: boolean;
+  ncrType: string | null;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function formatDateTime(iso: string | null): string {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString('en-US', {
+    month: '2-digit', day: '2-digit', year: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: true,
+  });
+}
+
+function formatHours(h: string | null): string {
+  if (!h) return '—';
+  return parseFloat(h).toFixed(2) + ' hrs';
+}
+
+function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
+  const pos: Record<string, string> = {
+    tl: 'top-0 left-0 border-t border-l',
+    tr: 'top-0 right-0 border-t border-r',
+    bl: 'bottom-0 left-0 border-b border-l',
+    br: 'bottom-0 right-0 border-b border-r',
+  };
+  return (
+    <span
+      className={`absolute w-4 h-4 ${pos[corner]}`}
+      style={{ borderColor: 'hsl(var(--primary))' }}
+    />
+  );
+}
+
+function onInputFocus(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary))';
+  e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
+}
+function onInputBlur(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
+  e.currentTarget.style.boxShadow = 'none';
+}
+function onSelectFocus(e: React.FocusEvent<HTMLSelectElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary))';
+  e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
+}
+function onSelectBlur(e: React.FocusEvent<HTMLSelectElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
+  e.currentTarget.style.boxShadow = 'none';
+}
+
+function inputStyle(): React.CSSProperties {
+  return {
+    background: 'hsl(var(--background))',
+    border: '1px solid hsl(var(--primary) / 0.3)',
+    color: 'hsl(var(--foreground))',
+  };
+}
+
+function selectStyle(): React.CSSProperties {
+  return {
+    background: 'hsl(var(--background))',
+    border: '1px solid hsl(var(--primary) / 0.3)',
+    color: 'hsl(var(--foreground))',
+    appearance: 'none',
+    WebkitAppearance: 'none',
+    backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%230ea5e9' d='M6 8L1 3h10z'/%3E%3C/svg%3E")`,
+    backgroundRepeat: 'no-repeat',
+    backgroundPosition: 'right 10px center',
+    paddingRight: '28px',
+  };
+}
+
+const labelClass = 'text-[10px] tracking-[0.25em] uppercase font-mono';
+const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
+
+// ── QA Login Gate ─────────────────────────────────────────────────────────────
+
+interface LoginGateProps {
+  onAuth: (username: string, role: string) => void;
+}
+
+function LoginGate({ onAuth }: LoginGateProps) {
+  const [username, setUsername] = useState('');
+  const [passcode, setPasscode] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    if (!username || !passcode) { setError('Username and passcode required.'); return; }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/portal/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, passcode }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid credentials');
+      if (data.role !== 'qa' && data.role !== 'admin') {
+        throw new Error('QA Inspector role required to access this module.');
+      }
+      onAuth(data.username, data.role);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Login failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center px-4"
+      style={{ background: 'hsl(var(--background))' }}>
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' as const }}
+        className="w-full max-w-sm"
+      >
+        <div className="relative rounded-sm p-8"
+          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+          <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+
+          <div className="flex flex-col items-center gap-2 mb-8">
+            <div className="w-10 h-10 rounded-sm flex items-center justify-center mb-1"
+              style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"
+                stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+              </svg>
+            </div>
+            <h1 className="text-lg font-semibold tracking-wide" style={{ color: 'hsl(var(--foreground))' }}>
+              <span>{qa_tracker.meta.pageTitle}</span>
+            </h1>
+            <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <span>{qa_tracker.meta.roleNote}</span>
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Username</label>
+              <input type="text" value={username} onChange={e => setUsername(e.target.value)}
+                placeholder="inspector.name" className={fieldClass} style={inputStyle()}
+                onFocus={onInputFocus} onBlur={onInputBlur} autoComplete="username" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Passcode</label>
+              <input type="password" value={passcode} onChange={e => setPasscode(e.target.value)}
+                placeholder="••••••" className={fieldClass} style={inputStyle()}
+                onFocus={onInputFocus} onBlur={onInputBlur} autoComplete="current-password" />
+            </div>
+            {error && (
+              <p className="text-xs font-mono text-center py-2 px-3 rounded-sm"
+                style={{
+                  color: 'hsl(var(--portal-status-red))',
+                  background: 'hsl(var(--portal-status-red) / 0.08)',
+                  border: '1px solid hsl(var(--portal-status-red) / 0.2)',
+                }}>
+                {error}
+              </p>
+            )}
+            <button type="submit" disabled={loading}
+              className="mt-2 py-2.5 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150"
+              style={{
+                background: loading ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))',
+                color: 'hsl(var(--primary-foreground))',
+              }}>
+              {loading ? 'Authenticating…' : 'Login'}
+            </button>
+          </form>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+// ── Inspection Modal ──────────────────────────────────────────────────────────
+
+interface InspectionModalProps {
+  item: QueueItem;
+  inspectorName: string;
+  onClose: () => void;
+  onDone: (result: InspectResult) => void;
+}
+
+function InspectionModal({ item, inspectorName, onClose, onDone }: InspectionModalProps) {
+  const [stamp, setStamp] = useState('');
+  const [result, setResult] = useState<'APPROVED' | 'REJECTED' | ''>('');
+  const [ncrRequired, setNcrRequired] = useState(false);
+  const [ncrType, setNcrType] = useState<'SHOP' | 'RECEIVING' | ''>('');
+  const [notes, setNotes] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    if (!stamp) { setError('Inspector stamp number is required.'); return; }
+    if (!result) { setError('Select Approved or Rejected.'); return; }
+    if (result === 'REJECTED' && ncrRequired && !ncrType) {
+      setError('Select NCR type (Shop or Receiving).'); return;
+    }
+    setLoading(true);
+    try {
+      const res = await fetch('/api/qa/inspect', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inspectorName,
+          inspectorStamp: stamp,
+          inspectionType: item.source,
+          sourceId: item.id,
+          result,
+          ncrRequired: result === 'REJECTED' ? ncrRequired : false,
+          ncrType: result === 'REJECTED' && ncrRequired ? ncrType : null,
+          notes,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Inspection failed');
+      onDone(data as InspectResult);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Submission failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const isTask = item.source === 'TASK';
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4"
+      style={{ background: 'hsl(var(--background) / 0.85)', backdropFilter: 'blur(4px)' }}>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 16 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.96, y: 16 }}
+        transition={{ duration: 0.22, ease: 'easeOut' as const }}
+        className="w-full max-w-lg rounded-sm p-6 relative"
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
+      >
+        <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+
+        {/* Header */}
+        <div className="flex items-start justify-between mb-5">
+          <div>
+            <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-1"
+              style={{ color: 'hsl(var(--primary))' }}>
+              {isTask ? 'Task Inspection' : 'WO Step Inspection'}
+            </p>
+            <h2 className="text-base font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+              {isTask
+                ? `${item.aircraftSN} · Task ${item.taskNumber}`
+                : `WO ${item.workOrderNumber} · Step ${item.stepNumber}`}
+            </h2>
+            <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Tech: {item.name} · Stamp {item.stampNumber}
+              {item.rework && (
+                <span className="ml-2 px-1.5 py-0.5 rounded-sm text-[10px]"
+                  style={{
+                    background: 'hsl(var(--portal-status-amber) / 0.15)',
+                    color: 'hsl(var(--portal-status-amber))',
+                  }}>
+                  REWORK
+                </span>
+              )}
+            </p>
+          </div>
+          <button onClick={onClose}
+            className="text-xs font-mono px-2 py-1 rounded-sm transition-colors"
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+            ✕
+          </button>
+        </div>
+
+        {/* Details strip */}
+        <div className="grid grid-cols-3 gap-3 mb-5 p-3 rounded-sm"
+          style={{ background: 'hsl(var(--primary) / 0.05)', border: '1px solid hsl(var(--primary) / 0.1)' }}>
+          <div>
+            <p className="text-[9px] tracking-widest uppercase font-mono mb-0.5"
+              style={{ color: 'hsl(var(--muted-foreground))' }}>Clocked In</p>
+            <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>
+              {formatDateTime(item.dateTimeIn)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[9px] tracking-widest uppercase font-mono mb-0.5"
+              style={{ color: 'hsl(var(--muted-foreground))' }}>Clocked Out</p>
+            <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>
+              {formatDateTime(item.dateTimeOut)}
+            </p>
+          </div>
+          <div>
+            <p className="text-[9px] tracking-widest uppercase font-mono mb-0.5"
+              style={{ color: 'hsl(var(--muted-foreground))' }}>Total Hours</p>
+            <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>
+              {formatHours(item.totalHours)}
+            </p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          {/* Inspector stamp confirmation */}
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+              Inspector Stamp # <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
+            </label>
+            <input type="text" value={stamp} onChange={e => setStamp(e.target.value)}
+              placeholder="Confirm your stamp number" className={fieldClass} style={inputStyle()}
+              onFocus={onInputFocus} onBlur={onInputBlur} />
+            <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Logged in as: <span style={{ color: 'hsl(var(--primary))' }}>{inspectorName}</span>
+            </p>
+          </div>
+
+          {/* Approve / Reject */}
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+              Inspection Result <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button"
+                onClick={() => { setResult('APPROVED'); setNcrRequired(false); setNcrType(''); }}
+                className="py-3 rounded-sm text-sm font-semibold tracking-wider uppercase transition-all duration-150"
+                style={{
+                  background: result === 'APPROVED'
+                    ? 'hsl(var(--portal-status-green))'
+                    : 'hsl(var(--portal-status-green) / 0.08)',
+                  color: result === 'APPROVED'
+                    ? 'hsl(var(--pure-white))'
+                    : 'hsl(var(--portal-status-green))',
+                  border: `1px solid hsl(var(--portal-status-green) / ${result === 'APPROVED' ? '1' : '0.3'})`,
+                }}>
+                ✓ Approved
+              </button>
+              <button type="button"
+                onClick={() => setResult('REJECTED')}
+                className="py-3 rounded-sm text-sm font-semibold tracking-wider uppercase transition-all duration-150"
+                style={{
+                  background: result === 'REJECTED'
+                    ? 'hsl(var(--portal-status-red))'
+                    : 'hsl(var(--portal-status-red) / 0.08)',
+                  color: result === 'REJECTED'
+                    ? 'hsl(var(--pure-white))'
+                    : 'hsl(var(--portal-status-red))',
+                  border: `1px solid hsl(var(--portal-status-red) / ${result === 'REJECTED' ? '1' : '0.3'})`,
+                }}>
+                ✕ Rejected
+              </button>
+            </div>
+          </div>
+
+          {/* NCR options — only on REJECTED */}
+          <AnimatePresence>
+            {result === 'REJECTED' && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <div className="flex flex-col gap-3 p-3 rounded-sm"
+                  style={{
+                    background: 'hsl(var(--portal-status-red) / 0.06)',
+                    border: '1px solid hsl(var(--portal-status-red) / 0.2)',
+                  }}>
+                  <label className="flex items-center gap-2.5 cursor-pointer">
+                    <input type="checkbox" checked={ncrRequired}
+                      onChange={e => { setNcrRequired(e.target.checked); if (!e.target.checked) setNcrType(''); }}
+                      className="w-4 h-4 rounded-sm" />
+                    <span className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>
+                      NCR Required — flag for NCR workflow
+                    </span>
+                  </label>
+                  <AnimatePresence>
+                    {ncrRequired && (
+                      <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.15 }}
+                        className="overflow-hidden"
+                      >
+                        <div className="flex flex-col gap-1.5 pt-1">
+                          <label className={labelClass} style={{ color: 'hsl(var(--portal-status-red))' }}>
+                            NCR Type
+                          </label>
+                          <select value={ncrType}
+                            onChange={e => setNcrType(e.target.value as 'SHOP' | 'RECEIVING')}
+                            className={fieldClass} style={selectStyle()}
+                            onFocus={onSelectFocus} onBlur={onSelectBlur}>
+                            <option value="">— Select NCR Type —</option>
+                            <option value="SHOP">Shop NCR</option>
+                            <option value="RECEIVING">Receiving NCR</option>
+                          </select>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Notes */}
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+              Notes (optional)
+            </label>
+            <textarea value={notes} onChange={e => setNotes(e.target.value)}
+              placeholder="Inspection notes, discrepancy details…"
+              rows={2}
+              className={`${fieldClass} resize-none`}
+              style={inputStyle()}
+              onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+
+          {error && (
+            <p className="text-xs font-mono py-2 px-3 rounded-sm"
+              style={{
+                color: 'hsl(var(--portal-status-red))',
+                background: 'hsl(var(--portal-status-red) / 0.08)',
+                border: '1px solid hsl(var(--portal-status-red) / 0.2)',
+              }}>
+              {error}
+            </p>
+          )}
+
+          <div className="flex gap-3 mt-1">
+            <button type="button" onClick={onClose}
+              className="flex-1 py-2.5 rounded-sm text-sm font-mono transition-all duration-150"
+              style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+              Cancel
+            </button>
+            <button type="submit" disabled={loading || !result}
+              className="flex-1 py-2.5 rounded-sm text-sm font-semibold tracking-wider uppercase transition-all duration-150"
+              style={{
+                background: !result || loading ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))',
+                color: 'hsl(var(--primary-foreground))',
+              }}>
+              {loading ? 'Submitting…' : 'Submit Inspection'}
+            </button>
+          </div>
+        </form>
+      </motion.div>
+    </div>
+  );
+}
+
+// ── Queue Item Card ───────────────────────────────────────────────────────────
+
+interface QueueCardProps {
+  item: QueueItem;
+  onInspect: (item: QueueItem) => void;
+}
+
+function QueueCard({ item, onInspect }: QueueCardProps) {
+  const isTask = item.source === 'TASK';
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.25 }}
+      className="relative rounded-sm p-4 flex flex-col sm:flex-row sm:items-center gap-3"
+      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}
+    >
+      {/* Type badge */}
+      <div className="flex-shrink-0">
+        <span className="text-[9px] tracking-[0.2em] uppercase font-mono px-2 py-1 rounded-sm"
+          style={{
+            background: isTask ? 'hsl(var(--primary) / 0.12)' : 'hsl(var(--secondary) / 0.12)',
+            color: isTask ? 'hsl(var(--primary))' : 'hsl(var(--secondary))',
+            border: `1px solid ${isTask ? 'hsl(var(--primary) / 0.25)' : 'hsl(var(--secondary) / 0.25)'}`,
+          }}>
+          {isTask ? 'Task' : 'WO Step'}
+        </span>
+      </div>
+
+      {/* Main info */}
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-semibold font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>
+          {isTask
+            ? `${item.aircraftSN} · Task ${item.taskNumber}`
+            : `WO ${item.workOrderNumber} · Step ${item.stepNumber}`}
+        </p>
+        <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {item.name} · Stamp {item.stampNumber}
+          {item.rework && (
+            <span className="ml-2 px-1.5 py-0.5 rounded-sm text-[9px]"
+              style={{
+                background: 'hsl(var(--portal-status-amber) / 0.15)',
+                color: 'hsl(var(--portal-status-amber))',
+              }}>
+              REWORK
+            </span>
+          )}
+        </p>
+      </div>
+
+      {/* Hours */}
+      <div className="text-right flex-shrink-0 hidden sm:block">
+        <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Completed</p>
+        <p className="text-sm font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+          {formatHours(item.totalHours)}
+        </p>
+        <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {formatDateTime(item.dateTimeOut)}
+        </p>
+      </div>
+
+      {/* Inspect button */}
+      <button onClick={() => onInspect(item)}
+        className="flex-shrink-0 px-4 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-all duration-150"
+        style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+        Inspect
+      </button>
+    </motion.div>
+  );
+}
+
+// ── Search Panel ──────────────────────────────────────────────────────────────
+
+interface SearchPanelProps {
+  onResults: (items: QueueItem[]) => void;
+}
+
+function SearchPanel({ onResults }: SearchPanelProps) {
+  const [searchType, setSearchType] = useState<'TASK' | 'WO_STEP'>('TASK');
+  const [aircraftSN, setAircraftSN] = useState('');
+  const [taskNumber, setTaskNumber] = useState('');
+  const [workOrderNumber, setWorkOrderNumber] = useState('');
+  const [stepNumber, setStepNumber] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({ type: searchType });
+      if (searchType === 'TASK') {
+        if (aircraftSN) params.set('aircraftSN', aircraftSN);
+        if (taskNumber) params.set('taskNumber', taskNumber);
+      } else {
+        if (workOrderNumber) params.set('workOrderNumber', workOrderNumber);
+        if (stepNumber) params.set('stepNumber', stepNumber);
+      }
+      const res = await fetch(`/api/qa/search?${params}`);
+      if (!res.ok) { const d = await res.json(); throw new Error(d.error || 'Search failed'); }
+      const data: QueueItem[] = await res.json();
+      onResults(data);
+      if (data.length === 0) setError('No completed records found for those criteria.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Search failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={handleSearch} className="flex flex-col gap-4">
+      {/* Type toggle */}
+      <div className="flex gap-2">
+        {(['TASK', 'WO_STEP'] as const).map((t) => (
+          <button key={t} type="button" onClick={() => setSearchType(t)}
+            className="flex-1 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-all duration-150"
+            style={{
+              background: searchType === t ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)',
+              color: searchType === t ? 'hsl(var(--primary-foreground))' : 'hsl(var(--primary))',
+              border: `1px solid hsl(var(--primary) / ${searchType === t ? '1' : '0.25'})`,
+            }}>
+            {t === 'TASK' ? 'Task (Aircraft + Task #)' : 'WO Step (WO # + Step)'}
+          </button>
+        ))}
+      </div>
+
+      {searchType === 'TASK' ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Aircraft S/N</label>
+            <input type="text" value={aircraftSN} onChange={e => setAircraftSN(e.target.value)}
+              placeholder="e.g. SN-12345" className={fieldClass} style={inputStyle()}
+              onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Task #</label>
+            <input type="text" value={taskNumber} onChange={e => setTaskNumber(e.target.value)}
+              placeholder="e.g. T-001" className={fieldClass} style={inputStyle()}
+              onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>WO #</label>
+            <input type="text" value={workOrderNumber} onChange={e => setWorkOrderNumber(e.target.value)}
+              placeholder="e.g. WO-2024-001" className={fieldClass} style={inputStyle()}
+              onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Step #</label>
+            <input type="text" value={stepNumber} onChange={e => setStepNumber(e.target.value)}
+              placeholder="e.g. Step 3" className={fieldClass} style={inputStyle()}
+              onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+        </div>
+      )}
+
+      {error && (
+        <p className="text-xs font-mono py-2 px-3 rounded-sm"
+          style={{
+            color: 'hsl(var(--portal-status-red))',
+            background: 'hsl(var(--portal-status-red) / 0.08)',
+            border: '1px solid hsl(var(--portal-status-red) / 0.2)',
+          }}>
+          {error}
+        </p>
+      )}
+
+      <button type="submit" disabled={loading}
+        className="py-2.5 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150"
+        style={{
+          background: loading ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))',
+          color: 'hsl(var(--primary-foreground))',
+        }}>
+        {loading ? 'Searching…' : 'Search Records'}
+      </button>
+    </form>
+  );
+}
+
+// ── Success Toast ─────────────────────────────────────────────────────────────
+
+interface ToastProps {
+  result: InspectResult;
+  onDismiss: () => void;
+}
+
+function InspectionToast({ result, onDismiss }: ToastProps) {
+  useEffect(() => {
+    const t = setTimeout(onDismiss, 5000);
+    return () => clearTimeout(t);
+  }, [onDismiss]);
+
+  const approved = result.result === 'APPROVED';
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -20 }}
+      transition={{ duration: 0.25 }}
+      className="fixed top-4 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-sm flex items-center gap-3 shadow-lg"
+      style={{
+        background: approved ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))',
+        color: 'hsl(var(--pure-white))',
+        minWidth: '280px',
+      }}
+    >
+      <span className="text-lg">{approved ? '✓' : '✕'}</span>
+      <div>
+        <p className="text-sm font-semibold">
+          {approved ? 'Inspection Approved' : 'Inspection Rejected'}
+        </p>
+        {!approved && result.ncrRequired && (
+          <p className="text-xs opacity-90">NCR flagged — {result.ncrType} NCR incoming</p>
+        )}
+      </div>
+      <button onClick={onDismiss} className="ml-auto opacity-70 hover:opacity-100 text-xs">✕</button>
+    </motion.div>
+  );
+}
+
+// ── Main Page ─────────────────────────────────────────────────────────────────
+
+export default function QaTrackerPage() {
+  const navigate = useNavigate();
+  const [authed, setAuthed] = useState(false);
+  const [inspectorName, setInspectorName] = useState('');
+  const [activeTab, setActiveTab] = useState<'queue' | 'search'>('queue');
+  const [queue, setQueue] = useState<QueueItem[]>([]);
+  const [searchResults, setSearchResults] = useState<QueueItem[]>([]);
+  const [queueLoading, setQueueLoading] = useState(false);
+  const [selectedItem, setSelectedItem] = useState<QueueItem | null>(null);
+  const [toast, setToast] = useState<InspectResult | null>(null);
+
+  const loadQueue = useCallback(async () => {
+    setQueueLoading(true);
+    try {
+      const res = await fetch('/api/qa/queue');
+      if (res.ok) setQueue(await res.json());
+    } finally {
+      setQueueLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (authed) loadQueue();
+  }, [authed, loadQueue]);
+
+  function handleAuth(username: string) {
+    setInspectorName(username);
+    setAuthed(true);
+  }
+
+  function handleInspectionDone(result: InspectResult) {
+    const inspectedId = selectedItem?.id;
+    const inspectedSource = selectedItem?.source;
+    setSelectedItem(null);
+    setToast(result);
+    setQueue(q => q.filter(i => !(i.id === inspectedId && i.source === inspectedSource)));
+    setSearchResults(r => r.filter(i => !(i.id === inspectedId && i.source === inspectedSource)));
+  }
+
+  if (!authed) {
+    return (
+      <>
+        <Helmet>
+          <title>{qa_tracker.meta.pageTitle} — {qa_tracker.meta.brandLabel}</title>
+          <meta name="description" content="QA inspection queue for Live-ShopTrack. Approve or reject completed tasks and WO steps, flag NCRs, and trigger rework cycles." />
+          <meta name="robots" content="noindex" />
+        </Helmet>
+        <LoginGate onAuth={handleAuth} />
+      </>
+    );
+  }
+
+  const displayItems = activeTab === 'queue' ? queue : searchResults;
+
+  return (
+    <>
+      <Helmet>
+        <title>{qa_tracker.meta.pageTitle} — {qa_tracker.meta.brandLabel}</title>
+        <meta name="description" content="QA inspection queue for Live-ShopTrack. Approve or reject completed tasks and WO steps, flag NCRs, and trigger rework cycles." />
+        <meta name="robots" content="noindex" />
+      </Helmet>
+
+      <AnimatePresence>
+        {toast && <InspectionToast result={toast} onDismiss={() => setToast(null)} />}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {selectedItem && (
+          <InspectionModal
+            item={selectedItem}
+            inspectorName={inspectorName}
+            onClose={() => setSelectedItem(null)}
+            onDone={handleInspectionDone}
+          />
+        )}
+      </AnimatePresence>
+
+      <div className="min-h-screen px-4 py-8" style={{ background: 'hsl(var(--background))' }}>
+        <div className="max-w-3xl mx-auto">
+
+          {/* Page header */}
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35 }}
+            className="flex items-center justify-between mb-8"
+          >
+            <div>
+              <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1"
+                style={{ color: 'hsl(var(--primary))' }}><span>{qa_tracker.meta.brandLabel}</span></p>
+              <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
+                <span>{qa_tracker.meta.pageTitle}</span>
+              </h1>
+              <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Inspector: <span style={{ color: 'hsl(var(--primary))' }}>{inspectorName}</span>
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={loadQueue}
+                className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
+                style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+                ↻ Refresh
+              </button>
+              <button onClick={() => navigate('/')}
+                className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
+                style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                ← Portal
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Tabs */}
+          <div className="flex gap-1 mb-6 p-1 rounded-sm"
+            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+            {(['queue', 'search'] as const).map((tab) => (
+              <button key={tab} onClick={() => setActiveTab(tab)}
+                className="flex-1 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-all duration-150"
+                style={{
+                  background: activeTab === tab ? 'hsl(var(--primary))' : 'transparent',
+                  color: activeTab === tab ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                }}>
+                {tab === 'queue'
+                  ? `Pending Queue${queue.length > 0 ? ` (${queue.length})` : ''}`
+                  : 'Search Records'}
+              </button>
+            ))}
+          </div>
+
+          {/* Search panel */}
+          <AnimatePresence mode="wait">
+            {activeTab === 'search' && (
+              <motion.div
+                key="search"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.2 }}
+                className="relative rounded-sm p-5 mb-6"
+                style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+              >
+                <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+                <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-4"
+                  style={{ color: 'hsl(var(--primary))' }}>Search Completed Records</p>
+                <SearchPanel onResults={setSearchResults} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Items list */}
+          <div className="flex flex-col gap-3">
+            {activeTab === 'queue' && queueLoading && (
+              <div className="text-center py-12">
+                <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Loading queue…
+                </p>
+              </div>
+            )}
+
+            {!queueLoading && displayItems.length === 0 && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="text-center py-16 rounded-sm"
+                style={{ border: '1px dashed hsl(var(--primary) / 0.2)' }}
+              >
+                <div className="w-10 h-10 rounded-sm flex items-center justify-center mx-auto mb-3"
+                  style={{ background: 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M9 11l3 3L22 4" />
+                    <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
+                  </svg>
+                </div>
+                <p className="text-sm font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  {activeTab === 'queue'
+                    ? 'No tasks pending QA inspection'
+                    : 'No results — run a search above'}
+                </p>
+              </motion.div>
+            )}
+
+            <AnimatePresence>
+              {displayItems.map((item) => (
+                <QueueCard
+                  key={`${item.source}-${item.id}`}
+                  item={item}
+                  onInspect={setSelectedItem}
+                />
+              ))}
+            </AnimatePresence>
+          </div>
+
+        </div>
+      </div>
+    </>
+  );
+}

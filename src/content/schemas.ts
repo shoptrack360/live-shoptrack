@@ -218,6 +218,13 @@ export const schemas = {
         "columns": z.array(z.string())
       }),
       "footer": z.string()
+    }),
+    qa_tracker: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string(),
+        "roleNote": z.string()
+      })
     })
   }
 };

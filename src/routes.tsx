@@ -12,6 +12,7 @@ import ProdNotFoundPage from './pages/_404';
 import PlanningPage from './pages/planning';
 import NcrPage from './pages/ncr';
 import WoTrackerPage from './pages/wo-tracker';
+import QaTrackerPage from './pages/qa-tracker';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -41,6 +42,10 @@ export const routes: RouteObject[] = [
   {
     path: '/ncr',
     element: <NcrPage />,
+  },
+  {
+    path: '/qa-tracker',
+    element: <QaTrackerPage />,
   },
   {
     id: 'airo-not-found',

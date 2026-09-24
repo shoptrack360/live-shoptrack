@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { taskTimesheets } from '../../../db/schema.js';
-import { eq, and, ne } from 'drizzle-orm';
+import { taskTimesheets, qaInspections } from '../../../db/schema.js';
+import { eq, and } from 'drizzle-orm';
 
 function generateLogId(): string {
   const now = new Date();
@@ -18,21 +18,22 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, aircraftNumber, taskNumber' });
     }
 
-    // Auto-rework: if any prior COMPLETE record exists for same Aircraft + Task, force rework = true
-    const priorComplete = await db
-      .select({ id: taskTimesheets.id })
-      .from(taskTimesheets)
+    // Auto-rework: check for an open QA REJECTED record for this Aircraft + Task
+    // (QA rejection is the correct trigger — not a prior COMPLETE record)
+    const qaRejection = await db
+      .select({ id: qaInspections.id })
+      .from(qaInspections)
       .where(
         and(
-          eq(taskTimesheets.aircraftNumber, String(aircraftNumber).trim()),
-          eq(taskTimesheets.taskNumber, String(taskNumber).trim()),
-          eq(taskTimesheets.status, 'COMPLETE'),
-          ne(taskTimesheets.rework, true),
+          eq(qaInspections.inspectionType, 'TASK'),
+          eq(qaInspections.aircraftSN, String(aircraftNumber).trim()),
+          eq(qaInspections.taskNumber, String(taskNumber).trim()),
+          eq(qaInspections.result, 'REJECTED'),
         )
       )
       .limit(1);
 
-    const isRework = Boolean(rework) || priorComplete.length > 0;
+    const isRework = Boolean(rework) || qaRejection.length > 0;
 
     const logId = generateLogId();
     const dateTimeIn = new Date();

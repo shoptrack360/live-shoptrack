@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { woTracker } from '../../../db/schema.js';
-import { eq, and, ne } from 'drizzle-orm';
+import { woTracker, qaInspections } from '../../../db/schema.js';
+import { eq, and } from 'drizzle-orm';
 
 function generateLogId(): string {
   const now = new Date();
@@ -18,21 +18,22 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, stepNumber' });
     }
 
-    // Auto-rework: if any prior COMPLETE record exists for same WO# + Step, force rework = true
-    const priorComplete = await db
-      .select({ id: woTracker.id })
-      .from(woTracker)
+    // Auto-rework: check for an open QA REJECTED record for this WO# + Step
+    // (QA rejection is the correct trigger — not a prior COMPLETE record)
+    const qaRejection = await db
+      .select({ id: qaInspections.id })
+      .from(qaInspections)
       .where(
         and(
-          eq(woTracker.workOrderNumber, String(workOrderNumber).trim()),
-          eq(woTracker.stepNumber, String(stepNumber).trim()),
-          eq(woTracker.status, 'COMPLETE'),
-          ne(woTracker.rework, true),
+          eq(qaInspections.inspectionType, 'WO_STEP'),
+          eq(qaInspections.workOrderNumber, String(workOrderNumber).trim()),
+          eq(qaInspections.stepNumber, String(stepNumber).trim()),
+          eq(qaInspections.result, 'REJECTED'),
         )
       )
       .limit(1);
 
-    const isRework = Boolean(rework) || priorComplete.length > 0;
+    const isRework = Boolean(rework) || qaRejection.length > 0;
 
     const logId = generateLogId();
     const dateTimeIn = new Date();

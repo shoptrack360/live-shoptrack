@@ -26,6 +26,7 @@ export const taskTimesheets = mysqlTable('task_timesheets', {
   dateTimeOut: timestamp('date_time_out'),
   totalHours:  decimal('total_hours', { precision: 6, scale: 2 }),
   status:      varchar('status', { length: 32 }).notNull().default('IN PROGRESS'),
+  qaStatus:    varchar('qa_status', { length: 16 }).notNull().default('PENDING_QA'),
   createdAt:   timestamp('created_at').defaultNow(),
 });
 
@@ -327,7 +328,7 @@ export const recNcrForms = mysqlTable('rec_ncr_forms', {
 });
 
 // ── WO Tracker ────────────────────────────────────────────────────────────────
-// Columns: Log ID | Name | Stamp # | WO # | Aircraft S/N (opt) | Step | Rework | Date/Time In | Date/Time Out | Total Hours | Status
+// Columns: Log ID | Name | Stamp # | WO # | Aircraft S/N (opt) | Step | Rework | Date/Time In | Date/Time Out | Total Hours | Status | QA Status
 export const woTracker = mysqlTable('wo_tracker', {
   id:             int('id').primaryKey().autoincrement(),
   logId:          varchar('log_id', { length: 64 }).notNull().unique(),
@@ -341,7 +342,30 @@ export const woTracker = mysqlTable('wo_tracker', {
   dateTimeOut:    timestamp('date_time_out'),
   totalHours:     decimal('total_hours', { precision: 6, scale: 2 }),
   status:         varchar('status', { length: 32 }).notNull().default('IN PROGRESS'),
+  qaStatus:       varchar('qa_status', { length: 16 }).notNull().default('PENDING_QA'),
   createdAt:      timestamp('created_at').defaultNow(),
+});
+
+// ── QA Inspections ────────────────────────────────────────────────────────────
+// One record per QA inspection event — links to task_timesheets or wo_tracker
+// inspection_type: 'TASK' | 'WO_STEP'
+// result: 'APPROVED' | 'REJECTED'
+// ncr_type: 'SHOP' | 'RECEIVING' | null
+export const qaInspections = mysqlTable('qa_inspections', {
+  id:               int('id').primaryKey().autoincrement(),
+  inspectionId:     varchar('inspection_id', { length: 64 }).notNull().unique(),
+  inspectorName:    varchar('inspector_name', { length: 128 }).notNull(),
+  inspectorStamp:   varchar('inspector_stamp', { length: 32 }).notNull(),
+  inspectionType:   varchar('inspection_type', { length: 16 }).notNull(),   // 'TASK' | 'WO_STEP'
+  aircraftSN:       varchar('aircraft_sn', { length: 64 }),
+  taskNumber:       varchar('task_number', { length: 64 }),
+  workOrderNumber:  varchar('work_order_number', { length: 64 }),
+  stepNumber:       varchar('step_number', { length: 64 }),
+  result:           varchar('result', { length: 16 }).notNull(),             // 'APPROVED' | 'REJECTED'
+  ncrRequired:      boolean('ncr_required').notNull().default(false),
+  ncrType:          varchar('ncr_type', { length: 16 }),                     // 'SHOP' | 'RECEIVING' | null
+  notes:            text('notes'),
+  createdAt:        timestamp('created_at').defaultNow(),
 });
 
 // ── Datastream Sync Log ───────────────────────────────────────────────────────
