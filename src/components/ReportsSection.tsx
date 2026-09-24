@@ -1408,7 +1408,7 @@ export default function ReportsSection() {
 
                 {/* G-Dash */}
                 <a
-                href="https://lookerstudio.google.com"
+                href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
@@ -1419,14 +1419,14 @@ export default function ReportsSection() {
                 }}
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.06)';}}
-                aria-label="Open G-Dash in Looker Pro">
+                aria-label="Open G-Dash in Looker Studio">
                   <ExternalLink size={10} />
                   G-Dash
                 </a>
 
                 {/* Puls-Dash */}
                 <a
-                href="https://lookerstudio.google.com"
+                href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
@@ -1437,7 +1437,7 @@ export default function ReportsSection() {
                 }}
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)';}}
-                aria-label="Open Puls-Dash in Looker Pro">
+                aria-label="Open Puls-Dash in Looker Studio">
                   <ExternalLink size={10} />
                   Puls-Dash
                 </a>
