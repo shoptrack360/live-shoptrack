@@ -330,7 +330,7 @@ export default function HomePage() {
                             key={metric.id}
                             className="relative rounded-sm px-3 py-1 flex flex-col gap-0"
                             style={{
-                              background: 'hsl(var(--background))',
+                              background: 'transparent',
                               border: '1px solid hsl(var(--primary) / 0.2)'
                             }}
                             initial={{ opacity: 0, y: 12 }}
