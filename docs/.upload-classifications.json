@@ -742,6 +742,27 @@
       "classifiedAt": 1790222516212,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790222510736_file_tfU9CUm_XK.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0099FF",
+        "#1A1A1A",
+        "#00CC00",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a corporate login portal for ShopTrack, showing a dark-themed interface with cyan accents, username/password fields, and an authorization button. Provides visual reference for design style and layout.",
+      "fileName": "screenshot-2026-09-24T04-32-24.jpg",
+      "classifiedAt": 1790224353062,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790224345411_file_l4Q8U3Yj5J.jpg"
     }
   ]
 }
