@@ -178,7 +178,7 @@ export default function HomePage() {
             <img
             src="/airo-assets/images/logo/horizontal"
             alt="Live-ShopTrack"
-            className="block h-auto max-h-8 w-auto max-w-[140px] object-contain" />
+              className="block h-auto max-h-14 w-auto max-w-[200px] object-contain" />
             <div className="flex flex-col leading-tight">
               
 
