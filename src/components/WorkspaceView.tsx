@@ -190,7 +190,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
 
       {/* ── Main workspace content ── */}
       <motion.div
-        className="w-full max-w-5xl mx-auto px-8 py-10 flex flex-col gap-8"
+        className="w-full max-w-5xl mx-auto px-8 py-4 flex flex-col gap-4"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' as const }}>
