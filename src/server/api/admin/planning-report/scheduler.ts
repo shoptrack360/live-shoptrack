@@ -2,13 +2,13 @@
  * Daily Product Planning Report Scheduler
  *
  * Fires once per day at the configured time (default: 5:00 PM MST / 00:00 UTC).
- * Builds the combined Aircraft + Tasks CSV and logs it.
- * When an email integration is added, swap the console.log for the send call.
+ * Builds the combined Aircraft + Tasks CSV and emails it to PLANNING_REPORT_EMAIL.
  *
  * Called once at server startup from src/server/entry.ts.
  */
 
 import { buildPlanningCSV } from './POST.js';
+import { sendEmail } from '@/server/email';
 
 // Target hour in UTC (0 = midnight UTC = 5 PM MST / 6 PM MDT)
 const DAILY_REPORT_HOUR_UTC = 0;
@@ -27,21 +27,42 @@ async function runDailyReport() {
   try {
     const { csv, filename, aircraftCount, taskCount } = await buildPlanningCSV();
     const timestamp = new Date().toISOString();
+    const dateLabel = timestamp.slice(0, 10);
 
-    // ── Email hook ─────────────────────────────────────────────────────────────
-    // When the email skill is connected, replace this block with the send call:
-    //
-    //   await sendEmail({
-    //     to: getSecret('PLANNING_REPORT_EMAIL'),
-    //     subject: `ShopTrack Daily Planning Report — ${timestamp.slice(0, 10)}`,
-    //     text: `Attached: ${filename}\nAircraft: ${aircraftCount} | Tasks: ${taskCount}`,
-    //     attachments: [{ filename, content: csv, contentType: 'text/csv' }],
-    //   });
-    //
-    // For now, log the intent so it is visible in the server console / ops dashboard.
-    console.log(
-      `[planning-report/daily] ${timestamp} | aircraft: ${aircraftCount} | tasks: ${taskCount} | file: ${filename} | rows: ${csv.split('\n').length - 1}`
-    );
+    const recipient = process.env.PLANNING_REPORT_EMAIL;
+    if (!recipient) {
+      console.error('[planning-report/daily] PLANNING_REPORT_EMAIL not configured — skipping email send');
+    } else {
+      await sendEmail({
+        fromName: 'Live-ShopTrack',
+        to: recipient,
+        subject: `ShopTrack Daily Planning Report — ${dateLabel}`,
+        text: `Daily planning report attached.\n\nAircraft: ${aircraftCount} | Tasks: ${taskCount}\nGenerated: ${timestamp}`,
+        html: `
+          <p style="font-family:sans-serif;font-size:14px;">
+            <strong>ShopTrack Daily Planning Report</strong><br/>
+            Date: ${dateLabel}<br/>
+            Aircraft records: ${aircraftCount}<br/>
+            Task records: ${taskCount}<br/>
+            Generated: ${timestamp}
+          </p>
+          <p style="font-family:sans-serif;font-size:13px;color:#666;">
+            The full report is attached as a CSV file.
+          </p>
+        `,
+        attachments: [
+          {
+            filename,
+            content: Buffer.from(csv, 'utf-8'),
+            contentType: 'text/csv',
+          },
+        ],
+      });
+
+      console.log(
+        `[planning-report/daily] ${timestamp} | aircraft: ${aircraftCount} | tasks: ${taskCount} | emailed to: ${recipient} | file: ${filename}`
+      );
+    }
   } catch (err) {
     console.error('[planning-report/daily] Failed to run daily report', err);
   }

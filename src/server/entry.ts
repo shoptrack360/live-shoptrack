@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, extname, join } from "node:path";
 import { readFileSync } from "node:fs";
 import { seedOwnerIfEmpty } from "./db/seed-owner.js";
+import { migratePasscodes } from "./auth/migrate-passcodes.js";
 
 // <api-imports>
 import { datastreamAuth } from "./middleware/datastream-auth";
@@ -235,6 +236,7 @@ app.get("/api/timesheet/dropdowns", timesheet__dropdowns__get);
 
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
+void migratePasscodes();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

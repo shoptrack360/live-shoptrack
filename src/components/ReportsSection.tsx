@@ -1416,9 +1416,9 @@ export default function ReportsSection() {
                   G-Dash
                 </a>
 
-                {/* Puls-Dash */}
+                {/* Puls-Dash — TODO: swap PULS_DASH_URL_PLACEHOLDER for the real Looker Studio URL when ready */}
                 <a
-                href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9?rm=minimal"
+                href="https://datastudio.google.com/reporting/PULS_DASH_URL_PLACEHOLDER?rm=minimal"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"

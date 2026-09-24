@@ -7,8 +7,11 @@
  *
  * MASTER KEY: OWNER_USERNAME + OWNER_PASSCODE bypass the DB lookup and
  * always grant admin access (works on a fresh empty deployment).
+ *
+ * Passcodes are stored as bcrypt hashes (cost factor 12).
  */
 import type { Request, Response } from 'express';
+import bcrypt from 'bcryptjs';
 import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
@@ -48,7 +51,7 @@ export default async function handler(req: Request, res: Response) {
       return res.status(403).json({ error: 'Access denied — admin role required' });
     }
 
-    const match = p === user.passcodeHash;
+    const match = await bcrypt.compare(p, user.passcodeHash);
     if (!match) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }

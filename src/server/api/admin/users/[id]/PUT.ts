@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import bcrypt from 'bcryptjs';
 import { db } from '../../../../db/client.js';
 import { users } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
@@ -17,14 +18,20 @@ export default async function handler(req: Request, res: Response) {
       active?:      boolean;
     };
 
+    // Hash the new passcode if one was provided
+    let passcodeHash: string | undefined;
+    if (passcode !== undefined) {
+      passcodeHash = await bcrypt.hash(passcode.trim(), 12);
+    }
+
     await db.update(users).set({
-      ...(username    !== undefined && { username:    username.trim() }),
-      ...(badgeNumber !== undefined && { badgeNumber: badgeNumber.trim() }),
+      ...(username     !== undefined && { username:     username.trim() }),
+      ...(badgeNumber  !== undefined && { badgeNumber:  badgeNumber.trim() }),
       // stampNumber can be explicitly cleared by passing empty string
-      ...(stampNumber !== undefined && { stampNumber: stampNumber.trim() || null }),
-      ...(passcode    !== undefined && { passcodeHash: passcode.trim() }),
-      ...(role        !== undefined && { role: role.trim() }),
-      ...(active      !== undefined && { active }),
+      ...(stampNumber  !== undefined && { stampNumber:  stampNumber.trim() || null }),
+      ...(passcodeHash !== undefined && { passcodeHash }),
+      ...(role         !== undefined && { role: role.trim() }),
+      ...(active       !== undefined && { active }),
     }).where(eq(users.id, id));
 
     const rows = await db.select({

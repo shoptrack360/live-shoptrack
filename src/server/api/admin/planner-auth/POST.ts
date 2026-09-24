@@ -2,19 +2,18 @@
  * POST /api/admin/planner-auth
  *
  * Validates a planner login (username + passcode).
- * Accepts users whose role is 'planner' or 'admin' and who are active.
+ * Accepts users whose role is 'planner', 'p_planning', or 'admin' and who are active.
  *
  * MASTER KEY: If the supplied credentials match OWNER_USERNAME / OWNER_PASSCODE
  * secrets, access is granted immediately with role "admin" — no DB lookup needed.
  * This allows owner access on a fresh deployment before any users are created.
  *
- * NOTE: Passcodes are currently stored as plain text (demo mode).
- * When bcryptjs is installed, replace the plain-text compare with:
- *   const match = await bcrypt.compare(passcode.trim(), user.passcodeHash);
+ * Passcodes are stored as bcrypt hashes (cost factor 12).
  *
  * Returns { ok: true, username, role } on success.
  */
 import type { Request, Response } from 'express';
+import bcrypt from 'bcryptjs';
 import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
@@ -32,7 +31,6 @@ export default async function handler(req: Request, res: Response) {
     const p = passcode.trim();
 
     // ── Master key bypass ────────────────────────────────────────────────────
-    // Checked before any DB query so it works even on a completely empty DB.
     const ownerUsername = getSecret('OWNER_USERNAME');
     const ownerPasscode = getSecret('OWNER_PASSCODE');
 
@@ -63,8 +61,7 @@ export default async function handler(req: Request, res: Response) {
       return res.status(403).json({ error: 'Access denied — planner or admin role required' });
     }
 
-    // Plain-text compare (demo mode — swap for bcrypt.compare when hashing is enabled)
-    const match = p === user.passcodeHash;
+    const match = await bcrypt.compare(p, user.passcodeHash);
     if (!match) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }

@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import bcrypt from 'bcryptjs';
 import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
 
@@ -26,12 +27,14 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'Stamp number is required for Tech and Inspector roles' });
     }
 
-    // Store passcode as plain text for now (demo mode); swap for bcryptjs hash when real auth lands
+    // Hash the passcode before storing
+    const passcodeHash = await bcrypt.hash(passcode.trim(), 12);
+
     const [row] = await db.insert(users).values({
       username:    username.trim(),
       badgeNumber: badgeNumber.trim(),
       stampNumber: stampNumber?.trim() || null,
-      passcodeHash: passcode.trim(),
+      passcodeHash,
       role:        resolvedRole,
       active:      true,
     }).$returningId();
