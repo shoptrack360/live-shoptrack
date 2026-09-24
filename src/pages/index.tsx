@@ -303,7 +303,7 @@ export default function HomePage() {
                     type="button"
                     onClick={handleAuthorize}
                     className="w-full py-3 rounded-md text-sm font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-2"
-                    style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+                    style={{ background: 'transparent', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary))' }}
                     whileHover={{ filter: 'brightness(1.12)' }}
                     whileTap={{ scale: 0.98 }}>
                       <Zap size={15} />
