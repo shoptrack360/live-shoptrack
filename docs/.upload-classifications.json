@@ -546,6 +546,22 @@
       "classifiedAt": 1790212588499,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790212582298_file_OcgCQRGB3j.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a secrets management UI showing input fields for key names and values with a deployed status indicator. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-09-24T01-26-53.jpg",
+      "classifiedAt": 1790213221383,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790213215172_file_ygUJPady8p.jpg"
     }
   ]
 }
