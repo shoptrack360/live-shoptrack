@@ -386,6 +386,23 @@ export const schemas = {
       "errorFallback": z.string(),
       "connectionError": z.string(),
       "backToLogin": z.string()
+    }),
+    qr_generate: z.object({
+      "pageTitle": z.string(),
+      "pageDescription": z.string(),
+      "heading": z.string(),
+      "subheading": z.string(),
+      "usernameLabel": z.string(),
+      "usernamePlaceholder": z.string(),
+      "generateBtn": z.string(),
+      "refreshBtn": z.string(),
+      "instructions": z.string(),
+      "singleUseNote": z.string(),
+      "backLink": z.string(),
+      "steps": z.array(z.object({
+        "id": z.string(),
+        "text": z.string()
+      }))
     })
   }
 };

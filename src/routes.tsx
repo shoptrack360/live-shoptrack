@@ -20,6 +20,7 @@ import WoTemplatePage from './pages/wo-template';
 import TenantAdminPage from './pages/tenant-admin';
 import OnboardingPage from './pages/onboarding';
 import QrLoginPage from './pages/qr-login';
+import QrGeneratePage from './pages/qr-generate';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -81,6 +82,10 @@ export const routes: RouteObject[] = [
   {
     path: '/qr-login',
     element: <QrLoginPage />,
+  },
+  {
+    path: '/qr-generate',
+    element: <QrGeneratePage />,
   },
   {
     id: 'airo-not-found',

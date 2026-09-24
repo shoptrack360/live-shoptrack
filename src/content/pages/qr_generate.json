@@ -1,0 +1,31 @@
+{
+  "pageTitle": "Generate QR Login — Live-ShopTrack",
+  "pageDescription": "Generate a single-use QR login code for a colleague to scan on their phone.",
+  "heading": "QR Login Generator",
+  "subheading": "Generate a code for a colleague to scan on their phone",
+  "usernameLabel": "Username",
+  "usernamePlaceholder": "enter username",
+  "generateBtn": "Generate QR",
+  "refreshBtn": "Refresh QR",
+  "instructions": "Enter username above then click Generate",
+  "singleUseNote": "single use",
+  "backLink": "← Back to portal",
+  "steps": [
+    {
+      "id": "step-1",
+      "text": "Open the portal on a desktop or laptop"
+    },
+    {
+      "id": "step-2",
+      "text": "Go to /qr-generate and enter your username"
+    },
+    {
+      "id": "step-3",
+      "text": "A QR code will appear on screen"
+    },
+    {
+      "id": "step-4",
+      "text": "Point your phone camera at the code to log in"
+    }
+  ]
+}

@@ -1,10 +1,9 @@
 import React from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, RefreshCw } from 'lucide-react';
-import QRCode from 'qrcode';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
@@ -40,14 +39,8 @@ export default function HomePage() {
   const [authorized, setAuthorized] = useState(false);
   const [loginTab, setLoginTab] = useState<'passcode' | 'qr'>('passcode');
 
-  // QR code state
-  const [qrDataUrl, setQrDataUrl]         = useState('');
-  const [qrLoading, setQrLoading]         = useState(false);
-  const [qrError, setQrError]             = useState('');
-  const [qrExpiry, setQrExpiry]           = useState<number | null>(null);
-  const [qrSecondsLeft, setQrSecondsLeft] = useState(0);
-  const [isMobile, setIsMobile]           = useState(false);
-  const qrTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // QR code state (mobile scanner tab only)
+  const [isMobile, setIsMobile] = useState(false);
 
   // Detect mobile on mount — QR tab is desktop-only (can't scan your own screen).
   // Uses screen width + UA rather than pointer:coarse which can misfire in iframes.
@@ -149,68 +142,11 @@ export default function HomePage() {
     window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
   }
 
-  // ── QR code generation ────────────────────────────────────────────────────
-  const generateQr = useCallback(async (user: string) => {
-    if (!user.trim()) { setQrError('Enter a username first.'); return; }
-    setQrLoading(true);
-    setQrError('');
-    setQrDataUrl('');
-    try {
-      const portalToken = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? '';
-      const res = await fetch('/api/portal/qr-token', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Portal-Token': portalToken },
-        body: JSON.stringify({ username: user.trim() }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        // If not authed yet, generate a guest QR using the public endpoint
-        if (res.status === 401) {
-          // Fall back: encode the login URL with username pre-filled only
-          const url = `${window.location.origin}/?user=${encodeURIComponent(user.trim())}`;
-          const dataUrl = await QRCode.toDataURL(url, { width: 220, margin: 1, color: { dark: '#0ea5e9', light: '#00000000' } });
-          setQrDataUrl(dataUrl);
-          setQrExpiry(null);
-          setQrSecondsLeft(0);
-        } else {
-          setQrError(data.message ?? 'Failed to generate QR code.');
-        }
-        return;
-      }
-      const dataUrl = await QRCode.toDataURL(data.url, { width: 220, margin: 1, color: { dark: '#0ea5e9', light: '#00000000' } });
-      setQrDataUrl(dataUrl);
-      const expiry = Date.now() + data.expiresInSeconds * 1000;
-      setQrExpiry(expiry);
-      setQrSecondsLeft(data.expiresInSeconds);
-    } catch {
-      setQrError('Connection error. Please try again.');
-    } finally {
-      setQrLoading(false);
-    }
-  }, []);
 
-  // Countdown timer for QR expiry
+  // Auto-switch back to passcode tab if somehow on QR tab on desktop
   useEffect(() => {
-    if (qrTimerRef.current) clearInterval(qrTimerRef.current);
-    if (!qrExpiry) return;
-    qrTimerRef.current = setInterval(() => {
-      const left = Math.max(0, Math.round((qrExpiry - Date.now()) / 1000));
-      setQrSecondsLeft(left);
-      if (left === 0) {
-        clearInterval(qrTimerRef.current!);
-        setQrDataUrl('');
-        setQrError('QR code expired. Click refresh to generate a new one.');
-      }
-    }, 1000);
-    return () => { if (qrTimerRef.current) clearInterval(qrTimerRef.current); };
-  }, [qrExpiry]);
-
-  // Auto-generate QR when switching to QR tab (if username is filled)
-  useEffect(() => {
-    if (loginTab === 'qr' && username.trim() && !qrDataUrl && !qrLoading) {
-      generateQr(username);
-    }
-  }, [loginTab, username, qrDataUrl, qrLoading, generateQr]);
+    if (loginTab === 'qr' && !isMobile) setLoginTab('passcode');
+  }, [isMobile, loginTab]);
 
   return (
     <>
@@ -301,9 +237,9 @@ export default function HomePage() {
 
                 <div className="flex flex-col gap-6">
 
-                  {/* ── Tab switcher — QR tab hidden on mobile ── */}
+                  {/* ── Tab switcher — QR tab shown on mobile only (phone scans the code) ── */}
                   <div className="flex rounded-sm overflow-hidden" style={{ border: '1px solid hsl(var(--primary) / 0.3)' }}>
-                    {(['passcode', 'qr'] as const).filter(tab => tab === 'passcode' || !isMobile).map((tab) => (
+                    {(['passcode', 'qr'] as const).filter(tab => tab === 'passcode' || isMobile).map((tab) => (
                       <button
                         key={tab}
                         type="button"
@@ -399,78 +335,45 @@ export default function HomePage() {
                         )}
                       </motion.div>
                     ) : (
-                      /* ── QR tab (desktop only) ── */
+                      /* ── QR tab (mobile scanner) ── */
                       <motion.div
                         key="qr-tab"
-                        className="flex flex-col items-center gap-4"
+                        className="flex flex-col items-center gap-5 w-full"
                         initial={{ opacity: 0, x: 10 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: 10 }}
                         transition={{ duration: 0.18, ease: 'easeOut' as const }}>
 
-                        {/* QR canvas area */}
+                        {/* Instruction card */}
                         <div
-                          className="relative flex items-center justify-center rounded-sm"
+                          className="w-full rounded-sm p-4 flex flex-col gap-2"
                           style={{
-                            width: 220, height: 220,
                             background: 'hsl(var(--background))',
-                            border: '1px solid hsl(var(--primary) / 0.3)',
+                            border: '1px solid hsl(var(--primary) / 0.25)',
                           }}>
-                          {qrLoading && (
-                            <motion.div
-                              animate={{ rotate: 360 }}
-                              transition={{ duration: 1, repeat: Infinity, ease: 'linear' as const }}>
-                              <RefreshCw size={28} style={{ color: 'hsl(var(--primary))' }} />
-                            </motion.div>
-                          )}
-                          {!qrLoading && qrDataUrl && (
-                            <img src={qrDataUrl} alt="QR login code" width={220} height={220} />
-                          )}
-                          {!qrLoading && !qrDataUrl && !qrError && (
-                            <div className="flex flex-col items-center gap-2">
-                              <QrCode size={36} style={{ color: 'hsl(var(--primary) / 0.3)' }} />
-                              <p className="text-[10px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                Enter username above<br />then click Generate
-                              </p>
-                            </div>
-                          )}
-                          {!qrLoading && qrError && (
-                            <p className="text-[10px] font-mono text-center px-4" style={{ color: 'hsl(var(--destructive))' }}>
-                              {qrError}
+                          <div className="flex items-center gap-2">
+                            <QrCode size={16} style={{ color: 'hsl(var(--primary))' }} />
+                            <p className="text-[11px] font-mono font-semibold tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
+                              How to use QR login
                             </p>
-                          )}
+                          </div>
+                          <ol className="flex flex-col gap-1 pl-1">
+                            {[
+                              'Open the portal on a desktop or laptop',
+                              'Go to /qr-generate and enter your username',
+                              'A QR code will appear on screen',
+                              'Point your phone camera at the code to log in',
+                            ].map((step, i) => (
+                              <li key={i} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
+                                {step}
+                              </li>
+                            ))}
+                          </ol>
                         </div>
 
-                        {/* Expiry countdown */}
-                        {qrDataUrl && qrExpiry && (
-                          <p className="text-[10px] font-mono tracking-[0.15em]" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                            Expires in{' '}
-                            <span style={{ color: qrSecondsLeft < 60 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))' }}>
-                              {Math.floor(qrSecondsLeft / 60)}:{String(qrSecondsLeft % 60).padStart(2, '0')}
-                            </span>
-                            {' '}· single use
-                          </p>
-                        )}
-
-                        {/* Generate / Refresh button */}
-                        <motion.button
-                          type="button"
-                          onClick={() => generateQr(username)}
-                          disabled={qrLoading}
-                          className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-2 transition-all duration-150"
-                          style={{
-                            background: 'hsl(var(--primary))',
-                            color: 'hsl(var(--portal-btn-text))',
-                            opacity: qrLoading ? 0.6 : 1,
-                          }}
-                          whileHover={{ filter: 'brightness(1.15)' }}
-                          whileTap={{ scale: 0.98 }}>
-                          <QrCode size={14} />
-                          {qrDataUrl ? 'Refresh QR' : 'Generate QR'}
-                        </motion.button>
-
                         <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-                          Scan with your phone camera to log in
+                          Use your phone's native camera app to scan
                         </p>
                       </motion.div>
                     )}
