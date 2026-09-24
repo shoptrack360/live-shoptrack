@@ -293,7 +293,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
 
           {/* KPI strip slot — rendered by parent via children prop */}
           {kpiSlot &&
-          <div className="px-4 pt-1 pb-3">
+          <div className="px-4 pt-0 pb-2">
               {kpiSlot}
             </div>
           }
