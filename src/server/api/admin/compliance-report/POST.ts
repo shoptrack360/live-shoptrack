@@ -16,13 +16,10 @@ import { db } from '../../../db/client.js';
 import { toolingCertifications, employeeTraining } from '../../../db/schema.js';
 import { asc } from 'drizzle-orm';
 import { sendEmail } from '../../../email.js';
+import { getComplianceRecipients } from '../../../lib/compliance-recipients.js';
 
-// ── Recipient placeholders — swap when client is onboarded ───────────────────
-const COMPLIANCE_RECIPIENTS: [string, string] = [
-  'admin@shoptracksoft.com',          // Recipient 1 — placeholder
-  'admin@shoptracksoft.com',          // Recipient 2 — placeholder (replace with client address)
-];
-// ─────────────────────────────────────────────────────────────────────────────
+// Recipients are managed in src/server/lib/compliance-recipients.ts
+// — update that file when a client is onboarded.
 
 function toCSV(rows: Record<string, unknown>[]): string {
   if (!rows.length) return '';
@@ -108,7 +105,7 @@ export default async function handler(req: Request, res: Response) {
     });
 
     // Deduplicate recipients in case both slots are the same address
-    const recipients = [...new Set(COMPLIANCE_RECIPIENTS.filter(Boolean))];
+    const recipients = getComplianceRecipients();
 
     const hasRows = csvContent.trim().length > 0;
 
