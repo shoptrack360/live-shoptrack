@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, Package, FilePen } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection from '@/components/ReportsSection';
@@ -45,25 +45,6 @@ export default function HomePage() {
   }, []);
   const [authError, setAuthError] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
-
-  // ── Live KPI state ──────────────────────────────────────────────────────────
-  interface KpiData {
-    reworkHours:       string;
-    openNcrs:          number;
-    productivity:      string;
-    firstPassPct:      number | null;
-    firstPassApproved: number;
-    firstPassTotal:    number;
-  }
-  const [kpis, setKpis] = useState<KpiData | null>(null);
-
-  useEffect(() => {
-    if (!authorized) return;
-    fetch('/api/portal/kpis')
-      .then(r => r.ok ? r.json() : null)
-      .then(data => { if (data) setKpis(data); })
-      .catch(() => {/* silently ignore — cards keep showing — */});
-  }, [authorized]);
 
   // Listen for the header's Visitor Guide toggle button
   useEffect(() => {
@@ -318,23 +299,8 @@ export default function HomePage() {
               <WorkspaceView onLock={handleLock}>
 
                 {/* Metric strip */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                  {workspace.metrics.map((metric, i) => {
-                    // Resolve live value for each card
-                    let liveValue: string = '—';
-                    let liveDelta: string = metric.delta;
-                    if (kpis) {
-                      if (metric.id === 'm1') liveValue = `${kpis.reworkHours} hrs`;
-                      if (metric.id === 'm2') liveValue = String(kpis.openNcrs);
-                      if (metric.id === 'm3') liveValue = `${kpis.productivity} hrs`;
-                      if (metric.id === 'm4') {
-                        liveValue = kpis.firstPassPct !== null ? `${kpis.firstPassPct}%` : '—';
-                        liveDelta = kpis.firstPassTotal > 0
-                          ? `${kpis.firstPassApproved} / ${kpis.firstPassTotal}`
-                          : '';
-                      }
-                    }
-                    return (
+                <div className="grid grid-cols-4 gap-2">
+                  {workspace.metrics.map((metric, i) =>
                 <motion.div
                   key={metric.id}
                   className="relative rounded-sm px-3 py-2 flex flex-col gap-0"
@@ -357,33 +323,88 @@ export default function HomePage() {
                       </span>
                       <span
                     className="text-base font-bold font-mono leading-tight"
-                    style={{ color: kpis ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground) / 0.4)' }}>
-                        {liveValue}
+                    style={{ color: 'hsl(var(--foreground))' }}>
+                        {metric.value}
                       </span>
                       <span
                     className="text-[9px] font-mono"
                     style={{ color: 'hsl(var(--primary))' }}>
-                        {liveDelta}
+                        {metric.delta}
                       </span>
                     </motion.div>
-                  );
-                })}
+                )}
                 </div>
 
-                {/* Tracker Modules — full width */}
-                <motion.div
+                {/* Two-column grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                  {/* Left — tracker buttons */}
+                  <motion.div
+                  className="relative rounded-sm p-6 flex flex-col gap-2"
+                  style={{
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--primary) / 0.25)'
+                  }}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.35, delay: 0.3, ease: 'easeOut' as const }}>
+                  
+                    <p
+                    className="text-[10px] tracking-[0.25em] uppercase font-mono mb-2"
+                    style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    
+                      Tracker Modules
+                    </p>
+
+                    {([
+                  { Icon: Zap, label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
+                  { Icon: FilePen, label: 'WO TIMESHEET TRACKER' },
+                  { Icon: ShieldCheck, label: 'QA TASK APPROVAL TRACKER' },
+                  { Icon: ClipboardCheck, label: 'QA WO APPROVAL TRACKER' },
+
+                  { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER', onClick: () => navigate('/ncr') },
+                  { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER' },
+                  { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER' },
+                  { Icon: Package, label: 'INVENTORY TRACKER' }] as
+                  {Icon: React.ElementType;label: string;onClick?: () => void;}[]).map(({ Icon, label, onClick }) =>
+                  <motion.button
+                    key={label}
+                    type="button"
+                    onClick={onClick}
+                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
+                    style={{
+                      background: 'transparent',
+                      border: '1px solid hsl(var(--primary) / 0.35)',
+                      color: 'hsl(var(--primary) / 0.65)'
+                    }}
+                    whileHover={{
+                      borderColor: 'hsl(var(--primary))',
+                      color: 'hsl(var(--primary))',
+                      background: 'hsl(var(--primary) / 0.10)'
+                    }}
+                    whileTap={{ scale: 0.98 }}
+                    transition={{ duration: 0.15 }}>
+                    
+                        <Icon size={15} strokeWidth={2} className="shrink-0" />
+                        <span className="text-xs">{label}</span>
+                      </motion.button>
+                  )}
+                  </motion.div>
+
+                  {/* Right — Report shortcuts + collapsible Visitor Guide */}
+                  <motion.div
                   className="relative rounded-sm overflow-hidden flex flex-col"
                   style={{
                     background: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--primary) / 0.25)'
                   }}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: 0.3, ease: 'easeOut' as const }}>
+                  initial={{ opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.35, delay: 0.35, ease: 'easeOut' as const }}>
 
-                  {/* Visitor Guide panel — slides in when open */}
-                  <AnimatePresence initial={false}>
-                    {guideOpen &&
+                    {/* Visitor Guide panel — slides in when open */}
+                    <AnimatePresence initial={false}>
+                      {guideOpen &&
                     <motion.div
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
@@ -391,15 +412,18 @@ export default function HomePage() {
                       transition={{ duration: 0.22, ease: 'easeInOut' as const }}
                       className="overflow-hidden"
                       style={{ borderBottom: '1px solid hsl(var(--portal-status-amber) / 0.25)' }}>
-                      <div className="px-5 pt-4 pb-4 flex flex-col gap-3"
-                        style={{ background: 'hsl(var(--portal-guide-card))' }}>
-                        <div className="flex items-center justify-between">
-                          <p
+                      
+                          <div className="px-5 pt-4 pb-4 flex flex-col gap-3"
+                      style={{ background: 'hsl(var(--portal-guide-card))' }}>
+                            <div className="flex items-center justify-between">
+                              <p
                             className="text-[10px] tracking-[0.25em] uppercase font-mono"
                             style={{ color: 'hsl(var(--portal-status-amber))' }}>
-                            {workspace.guideTitle}
-                          </p>
-                          <button
+                            
+                                {workspace.guideTitle}
+                              </p>
+                              {/* Retract button */}
+                              <button
                             type="button"
                             onClick={() => setGuideOpen(false)}
                             className="text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm transition-all duration-150"
@@ -408,67 +432,78 @@ export default function HomePage() {
                               border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
                               background: 'transparent'
                             }}
-                            onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.12)'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
-                            ✕ Retract
-                          </button>
-                        </div>
-                        <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
-                        <ol className="flex flex-col gap-2.5">
-                          {workspace.guideInstructions.map((item) =>
-                            <li
-                              key={item.id}
-                              className="text-xs font-mono leading-relaxed"
-                              style={{ color: 'hsl(var(--muted-foreground))' }}>
-                              {item.text}
-                            </li>
+                            onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.12)';}}
+                            onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';}}>
+                            
+                                ✕ Retract
+                              </button>
+                            </div>
+                            <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
+                            <ol className="flex flex-col gap-2.5">
+                              {workspace.guideInstructions.map((item) =>
+                          <li
+                            key={item.id}
+                            className="text-xs font-mono leading-relaxed"
+                            style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            
+                                  {item.text}
+                                </li>
                           )}
-                        </ol>
-                      </div>
-                    </motion.div>
+                            </ol>
+                          </div>
+                        </motion.div>
                     }
-                  </AnimatePresence>
+                    </AnimatePresence>
 
-                  {/* Tracker buttons — 2-column grid */}
-                  <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <p
-                      className="text-[10px] tracking-[0.25em] uppercase font-mono mb-1 col-span-full"
+                    {/* Report shortcut buttons */}
+                    <div className="p-6 flex flex-col gap-2">
+                      <p
+                      className="text-[10px] tracking-[0.25em] uppercase font-mono mb-2"
                       style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      Tracker Modules
-                    </p>
-                    {([
-                      { Icon: Zap,            label: 'TASK TIMESHEET TRACKER',      onClick: () => navigate('/timesheet') },
-                      { Icon: FilePen,        label: 'WO TIMESHEET TRACKER' },
-                      { Icon: ShieldCheck,    label: 'QA TASK APPROVAL TRACKER' },
-                      { Icon: ClipboardCheck, label: 'QA WO APPROVAL TRACKER' },
-                      { Icon: AlertTriangle,  label: 'NCR PROCESS TRACKER',         onClick: () => navigate('/ncr') },
-                      { Icon: Wrench,         label: 'TOOLING CERTIFICATION TRACKER' },
-                      { Icon: GraduationCap,  label: 'EMPLOYEE TRAINING TRACKER' },
-                      { Icon: Package,        label: 'INVENTORY TRACKER' },
-                    ] as { Icon: React.ElementType; label: string; onClick?: () => void }[]).map(({ Icon, label, onClick }) =>
-                      <motion.button
-                        key={label}
-                        type="button"
-                        onClick={onClick}
-                        className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
-                        style={{
-                          background: 'transparent',
-                          border: '1px solid hsl(var(--primary) / 0.35)',
-                          color: 'hsl(var(--primary) / 0.65)'
-                        }}
-                        whileHover={{
-                          borderColor: 'hsl(var(--primary))',
-                          color: 'hsl(var(--primary))',
-                          background: 'hsl(var(--primary) / 0.10)'
-                        }}
-                        whileTap={{ scale: 0.98 }}
-                        transition={{ duration: 0.15 }}>
-                        <Icon size={15} strokeWidth={2} className="shrink-0" />
-                        <span className="text-xs">{label}</span>
-                      </motion.button>
+                      
+                        Report Shortcuts
+                      </p>
+                      {([
+                    { Icon: Zap, label: 'TASK TIMESHEET', id: 'task-timesheet' },
+                    { Icon: Timer, label: 'WO TIMESHEET', id: 'wo-timesheet' },
+                    { Icon: ShieldCheck, label: 'QA TASK REPORT', id: 'qa-task' },
+                    { Icon: ClipboardList, label: 'QA NCR REPORT', id: 'qa-ncr' },
+                    { Icon: FileWarning, label: 'NCR LOG', id: 'ncr-log' },
+                    { Icon: Truck, label: 'REC NCR LOG', id: 'rec-ncr' },
+                    { Icon: Clock, label: 'ACTUAL HOURS', id: 'actual-hours' },
+                    { Icon: CheckSquare, label: 'QA ACTIVITIES LIVE DATA', id: 'qa-activities' }] as
+                    {Icon: React.ElementType;label: string;id: string;}[]).map(({ Icon, label, id }) =>
+                    <motion.button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        if (id === 'ncr-form') {
+                          window.location.href = '/ncr';
+                          return;
+                        }
+                        window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));
+                      }}
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
+                      style={{
+                        background: 'transparent',
+                        border: '1px solid hsl(var(--primary) / 0.35)',
+                        color: 'hsl(var(--primary) / 0.65)'
+                      }}
+                      whileHover={{
+                        borderColor: 'hsl(var(--primary))',
+                        color: 'hsl(var(--primary))',
+                        background: 'hsl(var(--primary) / 0.10)'
+                      }}
+                      whileTap={{ scale: 0.98 }}
+                      transition={{ duration: 0.15 }}>
+                      
+                          <Icon size={15} strokeWidth={2} className="shrink-0" />
+                          <span className="text-xs">{label}</span>
+                        </motion.button>
                     )}
-                  </div>
-                </motion.div>
+                    </div>
+                  </motion.div>
+                </div>
 
                 {/* Footer */}
                 <p
@@ -478,7 +513,7 @@ export default function HomePage() {
                   All actions are audit-logged &nbsp;·&nbsp; ShopTrack Live v2.4.1
                 </p>
 
-                {/* Reports — inline panel */}
+                {/* Reports drawer — fixed to bottom of viewport */}
                 <ReportsSection />
 
               </WorkspaceView>
