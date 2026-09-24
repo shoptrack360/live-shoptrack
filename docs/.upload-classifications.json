@@ -710,6 +710,22 @@
       "classifiedAt": 1790217634516,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790217624759_file_Hr9Ejiznlt.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an SSH key configuration form showing certificate upload/manual entry options with a validation error message. This appears to be infrastructure/deployment documentation, not a website design asset.",
+      "fileName": "screenshot-2026-09-24T02-44-39.jpg",
+      "classifiedAt": 1790217888362,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790217879671_file_SKAhYsybmJ.jpg"
     }
   ]
 }
