@@ -247,7 +247,7 @@ export default function HomePage() {
                         <input
                         id="username"
                         type="text"
-                        autoComplete="username"
+                        autoComplete="off"
                         value={username}
                         onChange={(e) => {setUsername(e.target.value);}}
                         onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
@@ -276,7 +276,7 @@ export default function HomePage() {
                         id="passcode"
                         type="password"
                         inputMode="numeric"
-                        autoComplete="current-password"
+                        autoComplete="off"
                         value={passcode}
                         onChange={(e) => setPasscode(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
