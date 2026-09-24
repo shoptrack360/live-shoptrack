@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight } from 'lucide-react';
+import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 
 // Days/months for the clock display
@@ -143,6 +143,7 @@ const SESSION_ROLE_KEY = 'lst_portal_role';
 
 const ADMIN_ROLES = ['admin'];
 const PLANNING_ROLES = ['planner', 'p_planning', 'admin'];
+const WO_ROLES = ['admin'];
 
 interface WorkspaceViewProps {
   onLock: () => void;
@@ -163,6 +164,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
 
   const canAdmin = ADMIN_ROLES.includes(role);
   const canPlanning = PLANNING_ROLES.includes(role);
+  const canWoTemplate = WO_ROLES.includes(role);
 
   function showDenied(module: string, required: string) {
     setDeniedMsg(`Access denied — ${module} requires ${required} authorization.`);
@@ -182,6 +184,14 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
       navigate('/planning');
     } else {
       showDenied('Product Planning', 'planner or admin');
+    }
+  }
+
+  function handleWoTemplate() {
+    if (canWoTemplate) {
+      navigate('/wo-template');
+    } else {
+      showDenied('WO Template', 'admin');
     }
   }
 
@@ -285,7 +295,17 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
               description="Aircraft, tasks & records"
               accentVar="--primary"
               onClick={handlePlanning}
-              locked={!canPlanning} />
+              locked={!canPlanning}
+              borderRight />
+
+              {/* WO Template */}
+              <ModuleButton
+              icon={<FilePen size={13} strokeWidth={1.8} />}
+              label="WO Template"
+              description="8-step work order workflow"
+              accentVar="--secondary"
+              onClick={handleWoTemplate}
+              locked={!canWoTemplate} />
             
 
             </div>
