@@ -329,5 +329,61 @@
     },
     "uploadContentHash": "372cfa825047999d6c7d74dc00e182c57df01397804ab580fb1f0a405f64d6fb",
     "caption": "connection profiles management interface table"
+  },
+  "debug/reports-ref-4": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-reports-ref-4-b8a2e549.jpg",
+    "searchQuery": "dashboard metrics rework hours productivity approval",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T08:07:33.589Z",
+    "lastUpdated": "2026-09-24T08:07:33.589Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-reports-ref-4-b8a2e549.jpg": "e8miftci25_1790236011115_file_CykuK59Ilv.jpg"
+    },
+    "uploadContentHash": "aaa76ad0e35e4266891c2227d7a67185533a3555efe4163f159c3670612999ba",
+    "caption": "dashboard metrics rework hours productivity approval"
+  },
+  "debug/reports-ref-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-reports-ref-3-63d20493.jpg",
+    "searchQuery": "website navigation menu three sections",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T08:07:33.841Z",
+    "lastUpdated": "2026-09-24T08:07:33.841Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-reports-ref-3-63d20493.jpg": "e8miftci25_1790236428006_file_cm682A_X97.jpg"
+    },
+    "uploadContentHash": "18d9bf8fd19b01bbf47f133d477346dbfcc6fff81c418076f6ebba38fab2f3b1",
+    "caption": "website navigation menu three sections"
+  },
+  "debug/reports-ref-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-reports-ref-1-bc19efcb.jpg",
+    "searchQuery": "admin dashboard with productivity metrics",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T08:07:34.090Z",
+    "lastUpdated": "2026-09-24T08:07:34.090Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-reports-ref-1-bc19efcb.jpg": "e8miftci25_1790236903899_file_LZwG--dE6x.jpg"
+    },
+    "uploadContentHash": "d23db6de0b0017c5e7238d5788334740d946018cbceb738f803da2a94a88593e",
+    "caption": "admin dashboard with productivity metrics"
+  },
+  "debug/reports-ref-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-reports-ref-2-fe82794a.jpg",
+    "searchQuery": "operations workspace dashboard interface system",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T08:07:34.368Z",
+    "lastUpdated": "2026-09-24T08:07:34.368Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-reports-ref-2-fe82794a.jpg": "e8miftci25_1790236870911_file_AxV52H4sex.jpg"
+    },
+    "uploadContentHash": "935b426c051628640d893322404eb1a79351ea0e84558eb8b81feff3f5dee33e",
+    "caption": "operations workspace dashboard interface system"
   }
 }

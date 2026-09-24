@@ -1485,7 +1485,7 @@ export default function ReportsSection() {
 
             {/* ── Report pill nav ── */}
             <div
-              className="pl-5 pr-8 py-2 border-b shrink-0"
+              className="pl-5 pr-8 py-2.5 border-b shrink-0 flex items-center gap-0 flex-wrap"
               style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}
             >
               {([
@@ -1493,11 +1493,11 @@ export default function ReportsSection() {
                 { group: 'QA',        ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
                 { group: 'NCR',       ids: ['ncr-log'] },
                 { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory'] },
-              ] as { group: string; ids: string[] }[]).map(({ group, ids }) => (
-                <div key={group} className="flex items-center gap-2 flex-wrap mb-1.5 last:mb-0">
+              ] as { group: string; ids: string[] }[]).map(({ group, ids }, gi, arr) => (
+                <div key={group} className="flex items-center gap-2 pr-4 mr-3 flex-wrap" style={gi < arr.length - 1 ? { borderRight: '1px solid hsl(var(--primary) / 0.15)' } : {}}>
                   <span
-                    className="text-[8px] tracking-[0.22em] uppercase font-mono shrink-0 w-16 text-right pr-2"
-                    style={{ color: 'hsl(var(--muted-foreground) / 0.4)', borderRight: '1px solid hsl(var(--primary) / 0.15)' }}
+                    className="text-[8px] tracking-[0.22em] uppercase font-mono shrink-0"
+                    style={{ color: 'hsl(var(--muted-foreground) / 0.35)' }}
                   >
                     {group}
                   </span>
