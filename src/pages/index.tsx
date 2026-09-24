@@ -245,9 +245,9 @@ export default function HomePage() {
 
                     {/* Portal ID field */}
                     <div className="flex flex-col gap-1.5">
-                      <label htmlFor="username" className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        Portal ID
-                      </label>
+                      <label htmlFor="username" className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>WorkSpace ID
+
+                    </label>
                       <div className="relative">
                         <span className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }}>
                           <KeyRound size={15} />
