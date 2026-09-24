@@ -41,8 +41,8 @@ export const sanitizeAuth: ValidationChain[] = [
 export const sanitizeUserBody: ValidationChain[] = [
   body('username').optional().trim().stripLow().isLength({ max: 80 }),
   body('badge_number').optional().trim().stripLow().isLength({ max: 40 }),
-  body('passcode').optional().trim().isLength({ min: 6, max: 200 })
-    .withMessage('passcode must be at least 6 characters'),
+  body('passcode').optional().trim().isLength({ min: 4, max: 200 })
+    .withMessage('passcode must be at least 4 characters'),
   body('role').optional().trim()
     .isIn(['admin', 'qa', 'tech', 'receiving'])
     .withMessage('role must be admin, qa, tech, or receiving'),
