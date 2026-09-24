@@ -199,7 +199,9 @@ const REPORTS: ReadonlyArray<{
 { id: 'inventory', label: 'Inventory Tracker', Icon: Package, filters: ['sn', 'po'] },
 { id: 'rec-ncr', label: 'Rec NCR Log by PO', Icon: Truck, filters: ['po'] },
 { id: 'actual-hours', label: 'Actual Hours', Icon: Clock, filters: ['sn', 'task', 'wo'] },
+{ id: 'qa-approvals', label: 'QA Approvals', Icon: CheckSquare, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-activities', label: 'QA Activities Live Data', Icon: CheckSquare, filters: ['date', 'sn', 'task', 'wo'] },
+{ id: 'rec-inspection', label: 'Rec Inspection', Icon: Truck, filters: ['sn', 'po'] },
 { id: 'ncr-form', label: 'NCR Form', Icon: FilePen, filters: [] },
 { id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },
 { id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] }];
