@@ -187,7 +187,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
   return (
     <div className="relative z-10 w-full flex flex-col">
 
-      {/* ── Slim top header: logo · divider · live clock ── */}
+      {/* ── Slim top header: logo · divider · live clock · divider · lock ── */}
       <div
         className="w-full flex items-center px-8 gap-3"
         style={{
@@ -202,6 +202,30 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
         />
         <div className="self-stretch py-2.5 w-px" style={{ background: 'hsl(var(--border) / 0.4)' }} />
         <LiveClock />
+        <div className="self-stretch py-2.5 w-px ml-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+        {/* Lock Session */}
+        <button
+          type="button"
+          onClick={onLock}
+          className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+          style={{
+            border: '1px solid hsl(var(--destructive) / 0.3)',
+            color: 'hsl(var(--destructive) / 0.6)',
+            background: 'transparent',
+          }}
+          onMouseEnter={(e) => {
+            e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)';
+            e.currentTarget.style.color = 'hsl(var(--destructive))';
+            e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)';
+          }}
+          onMouseLeave={(e) => {
+            e.currentTarget.style.background = 'transparent';
+            e.currentTarget.style.color = 'hsl(var(--destructive) / 0.6)';
+            e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.3)';
+          }}>
+          <LogOut size={11} strokeWidth={2} />
+          Lock Session
+        </button>
       </div>
 
       {/* ── Main workspace content ── */}
@@ -221,7 +245,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
           {/* Title row */}
           <div
-            className="flex items-center justify-between px-5 py-3"
+            className="flex items-center px-5 py-3"
             style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
             <div className="flex items-center gap-3">
               {/* Left accent bar */}
@@ -232,29 +256,6 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
                 Operations Workspace
               </span>
             </div>
-            {/* Lock Session — far right, destructive */}
-            <button
-              type="button"
-              onClick={onLock}
-              className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-              style={{
-                border: '1px solid hsl(var(--destructive) / 0.35)',
-                color: 'hsl(var(--destructive) / 0.7)',
-                background: 'transparent',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)';
-                e.currentTarget.style.color = 'hsl(var(--destructive))';
-                e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'transparent';
-                e.currentTarget.style.color = 'hsl(var(--destructive) / 0.7)';
-                e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.35)';
-              }}>
-              <LogOut size={11} strokeWidth={2} />
-              Lock Session
-            </button>
           </div>
 
           {/* Module nav row */}
