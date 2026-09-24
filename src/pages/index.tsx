@@ -13,18 +13,6 @@ import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
 
-function Reticle({ corner }: {corner: 'tl' | 'tr' | 'bl' | 'br';}) {
-  const positions: Record<string, string> = {
-    tl: 'top-0 left-0 border-t border-l',
-    tr: 'top-0 right-0 border-t border-r',
-    bl: 'bottom-0 left-0 border-b border-l',
-    br: 'bottom-0 right-0 border-b border-r'
-  };
-  return (
-    <span
-      className={`absolute w-4 h-4 ${positions[corner]}`}
-      style={{ borderColor: 'hsl(var(--primary))' }} />);
-}
 
 const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
@@ -209,23 +197,9 @@ export default function HomePage() {
               <motion.div
               className="relative w-full max-w-sm rounded-sm p-8"
               style={{
-                background: 'hsl(var(--card))',
-                border: '1px solid hsl(var(--primary) / 0.6)'
-              }}
-              animate={{
-                boxShadow: [
-                '0 0 16px hsl(var(--primary) / 0.15), 0 0 40px hsl(var(--primary) / 0.06)',
-                '0 0 28px hsl(var(--primary) / 0.3), 0 0 64px hsl(var(--primary) / 0.12)',
-                '0 0 16px hsl(var(--primary) / 0.15), 0 0 40px hsl(var(--primary) / 0.06)']
-
-              }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' as const }}>
+                background: 'hsl(var(--card))'
+              }}>
               
-                <Reticle corner="tl" />
-                <Reticle corner="tr" />
-                <Reticle corner="bl" />
-                <Reticle corner="br" />
-
                 {/* Visually hidden h1 for SEO */}
                 <h1 className="sr-only">{home.seoTitle}</h1>
 
