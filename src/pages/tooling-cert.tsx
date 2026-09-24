@@ -31,33 +31,33 @@ function getStatus(tool: ToolRecord): ToolStatus {
   const now = new Date();
   const expiry = new Date(tool.expiryDate);
   const diffDays = Math.floor((expiry.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-  if (diffDays < 0)   return 'past-due';
+  if (diffDays < 0) return 'past-due';
   if (diffDays <= 30) return 'due-soon';
   if (diffDays <= 60) return 'due-in-60';
   return 'current';
 }
 
 function statusLabel(s: ToolStatus) {
-  if (s === 'current')   return 'Current';
+  if (s === 'current') return 'Current';
   if (s === 'due-in-60') return 'Due in 60';
-  if (s === 'due-soon')  return 'Due in 30';
-  if (s === 'past-due')  return 'Past Due';
+  if (s === 'due-soon') return 'Due in 30';
+  if (s === 'past-due') return 'Past Due';
   return 'Inactive';
 }
 
 function statusColor(s: ToolStatus): string {
-  if (s === 'current')   return 'hsl(var(--portal-status-green))';
+  if (s === 'current') return 'hsl(var(--portal-status-green))';
   if (s === 'due-in-60') return 'hsl(var(--primary))';
-  if (s === 'due-soon')  return 'hsl(var(--portal-status-amber))';
-  if (s === 'past-due')  return 'hsl(var(--portal-status-red))';
+  if (s === 'due-soon') return 'hsl(var(--portal-status-amber))';
+  if (s === 'past-due') return 'hsl(var(--portal-status-red))';
   return 'hsl(var(--muted-foreground))';
 }
 
 function statusBg(s: ToolStatus): string {
-  if (s === 'current')   return 'hsl(var(--portal-status-green) / 0.1)';
+  if (s === 'current') return 'hsl(var(--portal-status-green) / 0.1)';
   if (s === 'due-in-60') return 'hsl(var(--primary) / 0.1)';
-  if (s === 'due-soon')  return 'hsl(var(--portal-status-amber) / 0.1)';
-  if (s === 'past-due')  return 'hsl(var(--portal-status-red) / 0.1)';
+  if (s === 'due-soon') return 'hsl(var(--portal-status-amber) / 0.1)';
+  if (s === 'past-due') return 'hsl(var(--portal-status-red) / 0.1)';
   return 'hsl(var(--muted) / 0.5)';
 }
 
@@ -78,34 +78,34 @@ const fieldCls = 'w-full px-3 py-2 rounded-sm text-xs font-mono bg-transparent o
 const fieldStyle = (focused: boolean) => ({
   border: `1px solid hsl(var(--primary) / ${focused ? '0.6' : '0.2'})`,
   color: 'hsl(var(--foreground))',
-  background: 'hsl(var(--background))',
+  background: 'hsl(var(--background))'
 });
 
-function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
+function Reticle({ corner }: {corner: 'tl' | 'tr' | 'bl' | 'br';}) {
   const pos: Record<string, string> = {
     tl: 'top-0 left-0', tr: 'top-0 right-0',
-    bl: 'bottom-0 left-0', br: 'bottom-0 right-0',
+    bl: 'bottom-0 left-0', br: 'bottom-0 right-0'
   };
   return (
     <div className={`absolute ${pos[corner]} w-3 h-3 pointer-events-none`}
-      style={{
-        borderTop:    corner.startsWith('b') ? 'none' : '1px solid hsl(var(--primary) / 0.5)',
-        borderBottom: corner.startsWith('t') ? 'none' : '1px solid hsl(var(--primary) / 0.5)',
-        borderLeft:   corner.endsWith('r')   ? 'none' : '1px solid hsl(var(--primary) / 0.5)',
-        borderRight:  corner.endsWith('l')   ? 'none' : '1px solid hsl(var(--primary) / 0.5)',
-      }}
-    />
-  );
+    style={{
+      borderTop: corner.startsWith('b') ? 'none' : '1px solid hsl(var(--primary) / 0.5)',
+      borderBottom: corner.startsWith('t') ? 'none' : '1px solid hsl(var(--primary) / 0.5)',
+      borderLeft: corner.endsWith('r') ? 'none' : '1px solid hsl(var(--primary) / 0.5)',
+      borderRight: corner.endsWith('l') ? 'none' : '1px solid hsl(var(--primary) / 0.5)'
+    }} />);
+
+
 }
 
 // ── Focused input helper ──────────────────────────────────────────────────────
 
 function FocusedInput({
-  label, value, onChange, type = 'text', placeholder, required,
-}: {
-  label: string; value: string; onChange: (v: string) => void;
-  type?: string; placeholder?: string; required?: boolean;
-}) {
+  label, value, onChange, type = 'text', placeholder, required
+
+
+
+}: {label: string;value: string;onChange: (v: string) => void;type?: string;placeholder?: string;required?: boolean;}) {
   const [focused, setFocused] = useState(false);
   return (
     <div className="flex flex-col gap-1">
@@ -113,39 +113,39 @@ function FocusedInput({
       <input
         type={type}
         value={value}
-        onChange={e => onChange(e.target.value)}
+        onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         required={required}
         className={fieldCls}
         style={fieldStyle(focused)}
         onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-      />
-    </div>
-  );
+        onBlur={() => setFocused(false)} />
+      
+    </div>);
+
 }
 
 // ── Status chip ───────────────────────────────────────────────────────────────
 
-function StatusChip({ status }: { status: ReturnType<typeof getStatus> }) {
+function StatusChip({ status }: {status: ReturnType<typeof getStatus>;}) {
   return (
     <span
       className="text-[9px] font-mono font-semibold tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm"
-      style={{ color: statusColor(status), background: statusBg(status), border: `1px solid ${statusColor(status)}33` }}
-    >
+      style={{ color: statusColor(status), background: statusBg(status), border: `1px solid ${statusColor(status)}33` }}>
+      
       {statusLabel(status)}
-    </span>
-  );
+    </span>);
+
 }
 
 // ── Tool icon ─────────────────────────────────────────────────────────────────
 
-function ToolIcon({ size = 16 }: { size?: number }) {
+function ToolIcon({ size = 16 }: {size?: number;}) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z" />
-    </svg>
-  );
+    </svg>);
+
 }
 
 // ── Add / Edit Form ───────────────────────────────────────────────────────────
@@ -158,21 +158,21 @@ interface ToolFormProps {
 }
 
 function ToolForm({ initial, onSave, onCancel, authUser }: ToolFormProps) {
-  const [toolId, setToolId]                   = useState(initial?.toolId ?? '');
-  const [toolName, setToolName]               = useState(initial?.toolName ?? '');
-  const [description, setDescription]         = useState(initial?.description ?? '');
-  const [certificationDate, setCertDate]      = useState(initial?.certificationDate ?? '');
-  const [expiryDate, setExpiryDate]           = useState(initial?.expiryDate ?? '');
-  const [certifiedBy, setCertifiedBy]         = useState(initial?.certifiedBy ?? '');
-  const [active, setActive]                   = useState(initial?.active ?? true);
-  const [saving, setSaving]                   = useState(false);
-  const [error, setError]                     = useState('');
+  const [toolId, setToolId] = useState(initial?.toolId ?? '');
+  const [toolName, setToolName] = useState(initial?.toolName ?? '');
+  const [description, setDescription] = useState(initial?.description ?? '');
+  const [certificationDate, setCertDate] = useState(initial?.certificationDate ?? '');
+  const [expiryDate, setExpiryDate] = useState(initial?.expiryDate ?? '');
+  const [certifiedBy, setCertifiedBy] = useState(initial?.certifiedBy ?? '');
+  const [active, setActive] = useState(initial?.active ?? true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!toolId.trim()) { setError('Tool ID is required.'); return; }
-    if (!toolName.trim()) { setError('Tool name is required.'); return; }
+    if (!toolId.trim()) {setError('Tool ID is required.');return;}
+    if (!toolName.trim()) {setError('Tool name is required.');return;}
     setSaving(true);
     try {
       const isEdit = !!initial;
@@ -189,10 +189,10 @@ function ToolForm({ initial, onSave, onCancel, authUser }: ToolFormProps) {
           expiryDate: expiryDate.trim() || null,
           certifiedBy: certifiedBy.trim() || null,
           active,
-          changedBy: authUser,
-        }),
+          changedBy: authUser
+        })
       });
-      const data = await res.json() as ToolRecord & { error?: string };
+      const data = (await res.json()) as ToolRecord & {error?: string;};
       if (!res.ok) throw new Error(data.error ?? 'Save failed');
       onSave(data);
     } catch (err) {
@@ -209,8 +209,8 @@ function ToolForm({ initial, onSave, onCancel, authUser }: ToolFormProps) {
       exit={{ opacity: 0, y: -8 }}
       transition={{ duration: 0.25, ease: 'easeOut' as const }}
       className="relative rounded-sm p-6 flex flex-col gap-5"
-      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}
-    >
+      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+      
       <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
 
       {/* Header */}
@@ -224,7 +224,7 @@ function ToolForm({ initial, onSave, onCancel, authUser }: ToolFormProps) {
           </span>
         </div>
         <button onClick={onCancel} className="text-xs font-mono px-3 py-1 rounded-sm transition-colors duration-150"
-          style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+        style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
           Cancel
         </button>
       </div>
@@ -245,40 +245,40 @@ function ToolForm({ initial, onSave, onCancel, authUser }: ToolFormProps) {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            onClick={() => setActive(v => !v)}
+            onClick={() => setActive((v) => !v)}
             className="relative w-9 h-5 rounded-full transition-colors duration-200 flex-shrink-0"
-            style={{ background: active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.4)' }}
-          >
+            style={{ background: active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.4)' }}>
+            
             <span
               className="absolute top-0.5 w-4 h-4 rounded-full transition-transform duration-200"
-              style={{ background: 'hsl(var(--background))', transform: active ? 'translateX(18px)' : 'translateX(2px)' }}
-            />
+              style={{ background: 'hsl(var(--background))', transform: active ? 'translateX(18px)' : 'translateX(2px)' }} />
+            
           </button>
           <span className={labelCls} style={{ color: active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
             {active ? 'Active' : 'Inactive'}
           </span>
         </div>
 
-        {error && (
-          <p className="text-xs font-mono px-3 py-2 rounded-sm"
-            style={{ color: 'hsl(var(--portal-status-red))', background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.2)' }}>
+        {error &&
+        <p className="text-xs font-mono px-3 py-2 rounded-sm"
+        style={{ color: 'hsl(var(--portal-status-red))', background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.2)' }}>
             {error}
           </p>
-        )}
+        }
 
         <div className="flex gap-2 pt-1">
           <button
             type="submit"
             disabled={saving}
             className="flex-1 py-2 rounded-sm text-xs font-semibold tracking-widest uppercase transition-all duration-150"
-            style={{ background: saving ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
-          >
+            style={{ background: saving ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+            
             {saving ? 'Saving…' : initial ? 'Save Changes' : 'Add Tool'}
           </button>
         </div>
       </form>
-    </motion.div>
-  );
+    </motion.div>);
+
 }
 
 // ── Tool Detail Panel ─────────────────────────────────────────────────────────
@@ -293,16 +293,16 @@ function ToolDetail({ tool, onEdit, onBack }: ToolDetailProps) {
   const status = getStatus(tool);
   const days = daysUntilExpiry(tool.expiryDate);
 
-  const rows: { label: string; value: string | null }[] = [
-    { label: 'Tool ID',            value: tool.toolId },
-    { label: 'Tool Name',          value: tool.toolName },
-    { label: 'Description',        value: tool.description },
-    { label: 'Certification Date', value: tool.certificationDate },
-    { label: 'Expiry Date',        value: tool.expiryDate },
-    { label: 'Certified By',       value: tool.certifiedBy },
-    { label: 'Days Remaining',     value: days },
-    { label: 'Record Created',     value: tool.createdAt ? new Date(tool.createdAt).toLocaleDateString() : null },
-  ];
+  const rows: {label: string;value: string | null;}[] = [
+  { label: 'Tool ID', value: tool.toolId },
+  { label: 'Tool Name', value: tool.toolName },
+  { label: 'Description', value: tool.description },
+  { label: 'Certification Date', value: tool.certificationDate },
+  { label: 'Expiry Date', value: tool.expiryDate },
+  { label: 'Certified By', value: tool.certifiedBy },
+  { label: 'Days Remaining', value: days },
+  { label: 'Record Created', value: tool.createdAt ? new Date(tool.createdAt).toLocaleDateString() : null }];
+
 
   return (
     <motion.div
@@ -312,8 +312,8 @@ function ToolDetail({ tool, onEdit, onBack }: ToolDetailProps) {
       exit={{ opacity: 0, x: -8 }}
       transition={{ duration: 0.22, ease: 'easeOut' as const }}
       className="relative rounded-sm p-5 flex flex-col gap-4"
-      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}
-    >
+      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+      
       <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
 
       {/* Header row */}
@@ -329,11 +329,11 @@ function ToolDetail({ tool, onEdit, onBack }: ToolDetailProps) {
         </div>
         <div className="flex gap-2 flex-shrink-0">
           <button onClick={onBack} className="text-[10px] font-mono px-2.5 py-1 rounded-sm transition-colors duration-150"
-            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+          style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
             ← Back
           </button>
           <button onClick={onEdit} className="text-[10px] font-mono px-2.5 py-1 rounded-sm transition-colors duration-150"
-            style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', background: 'hsl(var(--primary) / 0.06)' }}>
+          style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', background: 'hsl(var(--primary) / 0.06)' }}>
             Edit
           </button>
         </div>
@@ -341,7 +341,7 @@ function ToolDetail({ tool, onEdit, onBack }: ToolDetailProps) {
 
       {/* Status bar */}
       <div className="rounded-sm px-4 py-3 flex items-center justify-between"
-        style={{ background: statusBg(status), border: `1px solid ${statusColor(status)}33` }}>
+      style={{ background: statusBg(status), border: `1px solid ${statusColor(status)}33` }}>
         <span className="text-xs font-mono font-semibold" style={{ color: statusColor(status) }}>
           {statusLabel(status)}
         </span>
@@ -352,30 +352,30 @@ function ToolDetail({ tool, onEdit, onBack }: ToolDetailProps) {
 
       {/* Detail rows */}
       <div className="flex flex-col gap-2.5">
-        {rows.map(({ label, value }) => (
-          <div key={label} className="flex flex-col gap-0.5">
+        {rows.map(({ label, value }) =>
+        <div key={label} className="flex flex-col gap-0.5">
             <span className={labelCls} style={{ color: 'hsl(var(--primary) / 0.7)' }}>{label}</span>
             <span className="text-xs font-mono" style={{ color: value ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>
               {value ?? '—'}
             </span>
           </div>
-        ))}
+        )}
       </div>
 
       {/* Active badge */}
       <div className="flex items-center gap-2 pt-1">
         <span className={labelCls} style={{ color: 'hsl(var(--muted-foreground))' }}>Status</span>
         <span className="text-[9px] font-mono font-semibold tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm"
-          style={{
-            color: tool.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))',
-            background: tool.active ? 'hsl(var(--portal-status-green) / 0.1)' : 'hsl(var(--muted) / 0.5)',
-            border: `1px solid ${tool.active ? 'hsl(var(--portal-status-green) / 0.3)' : 'hsl(var(--muted-foreground) / 0.2)'}`,
-          }}>
+        style={{
+          color: tool.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))',
+          background: tool.active ? 'hsl(var(--portal-status-green) / 0.1)' : 'hsl(var(--muted) / 0.5)',
+          border: `1px solid ${tool.active ? 'hsl(var(--portal-status-green) / 0.3)' : 'hsl(var(--muted-foreground) / 0.2)'}`
+        }}>
           {tool.active ? 'Active' : 'Inactive'}
         </span>
       </div>
-    </motion.div>
-  );
+    </motion.div>);
+
 }
 
 // ── Main tracker content ──────────────────────────────────────────────────────
@@ -387,18 +387,18 @@ interface TrackerContentProps {
 }
 
 function TrackerContent({ authUser, onLock }: TrackerContentProps) {
-  const [tools, setTools]               = useState<ToolRecord[]>([]);
-  const [loading, setLoading]           = useState(true);
-  const [filter, setFilter]             = useState<StatusFilter>('all');
-  const [selected, setSelected]         = useState<ToolRecord | null>(null);
-  const [view, setView]                 = useState<View>('dashboard');
-  const [editTarget, setEditTarget]     = useState<ToolRecord | null>(null);
+  const [tools, setTools] = useState<ToolRecord[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<StatusFilter>('all');
+  const [selected, setSelected] = useState<ToolRecord | null>(null);
+  const [view, setView] = useState<View>('dashboard');
+  const [editTarget, setEditTarget] = useState<ToolRecord | null>(null);
 
   const fetchTools = useCallback(async () => {
     try {
       const res = await fetch('/api/admin/tooling-certs');
       if (res.ok) {
-        const data = await res.json() as ToolRecord[];
+        const data = (await res.json()) as ToolRecord[];
         setTools(data);
       }
     } finally {
@@ -406,27 +406,27 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
     }
   }, []);
 
-  useEffect(() => { void fetchTools(); }, [fetchTools]);
+  useEffect(() => {void fetchTools();}, [fetchTools]);
 
   // Derived filtered list
-  const filtered = tools.filter(t => {
+  const filtered = tools.filter((t) => {
     if (filter === 'all') return true;
     return getStatus(t) === filter;
   });
 
   // KPI counts
   const counts = {
-    all:         tools.length,
-    current:     tools.filter(t => getStatus(t) === 'current').length,
-    'due-in-60': tools.filter(t => getStatus(t) === 'due-in-60').length,
-    'due-soon':  tools.filter(t => getStatus(t) === 'due-soon').length,
-    'past-due':  tools.filter(t => getStatus(t) === 'past-due').length,
-    inactive:    tools.filter(t => getStatus(t) === 'inactive').length,
+    all: tools.length,
+    current: tools.filter((t) => getStatus(t) === 'current').length,
+    'due-in-60': tools.filter((t) => getStatus(t) === 'due-in-60').length,
+    'due-soon': tools.filter((t) => getStatus(t) === 'due-soon').length,
+    'past-due': tools.filter((t) => getStatus(t) === 'past-due').length,
+    inactive: tools.filter((t) => getStatus(t) === 'inactive').length
   };
 
   function handleSave(record: ToolRecord) {
-    setTools(prev => {
-      const idx = prev.findIndex(t => t.id === record.id);
+    setTools((prev) => {
+      const idx = prev.findIndex((t) => t.id === record.id);
       if (idx >= 0) {
         const next = [...prev];
         next[idx] = record;
@@ -465,17 +465,17 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
         <div className="flex items-center gap-3">
           <span className="text-[10px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>{authUser}</span>
           <button
-            onClick={() => { setView('add'); setEditTarget(null); setSelected(null); }}
+            onClick={() => {setView('add');setEditTarget(null);setSelected(null);}}
             className="text-[10px] font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
-          >
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+            
             {tooling_cert.addButtonLabel}
           </button>
           <button
             onClick={onLock}
             className="text-[10px] font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
-          >
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+            
             {tooling_cert.lockButtonLabel}
           </button>
         </div>
@@ -485,12 +485,12 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
         {tooling_cert.STATUS_FILTERS.map(({ key, label }) => {
           const count = counts[key as keyof typeof counts];
           const active = filter === key;
-          const color = key === 'current'   ? 'hsl(var(--portal-status-green))'
-            : key === 'due-in-60' ? 'hsl(var(--primary))'
-            : key === 'due-soon'  ? 'hsl(var(--portal-status-amber))'
-            : key === 'past-due'  ? 'hsl(var(--portal-status-red))'
-            : key === 'inactive'  ? 'hsl(var(--muted-foreground))'
-            : 'hsl(var(--primary))';
+          const color = key === 'current' ? 'hsl(var(--portal-status-green))' :
+          key === 'due-in-60' ? 'hsl(var(--primary))' :
+          key === 'due-soon' ? 'hsl(var(--portal-status-amber))' :
+          key === 'past-due' ? 'hsl(var(--portal-status-red))' :
+          key === 'inactive' ? 'hsl(var(--muted-foreground))' :
+          'hsl(var(--primary))';
           return (
             <button
               key={key}
@@ -498,13 +498,13 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
               className="flex flex-col items-center justify-center py-3 gap-0.5 transition-colors duration-150"
               style={{
                 background: active ? 'hsl(var(--card))' : 'transparent',
-                borderBottom: active ? `2px solid ${color}` : '2px solid transparent',
-              }}
-            >
+                borderBottom: active ? `2px solid ${color}` : '2px solid transparent', color: "#f5f5f5"
+              }}>
+              
               <span className="text-lg font-bold font-mono leading-none" style={{ color }}>{count}</span>
               <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: active ? color : 'hsl(var(--muted-foreground))' }}>{label}</span>
-            </button>
-          );
+            </button>);
+
         })}
       </div>
       {/* Body */}
@@ -512,92 +512,92 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
 
         {/* Left — tool list */}
         <div className="w-full lg:w-72 xl:w-80 flex-shrink-0 border-b lg:border-b-0 lg:border-r overflow-y-auto"
-          style={{ borderColor: 'hsl(var(--primary) / 0.1)', maxHeight: 'calc(100vh - 130px)' }}>
-          {loading ? (
-            <div className="flex items-center justify-center py-16">
+        style={{ borderColor: 'hsl(var(--primary) / 0.1)', maxHeight: 'calc(100vh - 130px)' }}>
+          {loading ?
+          <div className="flex items-center justify-center py-16">
               <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</span>
-            </div>
-          ) : filtered.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-2 px-6 text-center">
+            </div> :
+          filtered.length === 0 ?
+          <div className="flex flex-col items-center justify-center py-16 gap-2 px-6 text-center">
               <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 {filter === 'all' ? 'No tools in database.' : `No ${filter.replace('-', ' ')} tools.`}
               </span>
-            </div>
-          ) : (
-            <div className="flex flex-col">
-              {filtered.map(tool => {
-                const status = getStatus(tool);
-                const isSelected = selected?.id === tool.id;
-                return (
-                  <button
-                    key={tool.id}
-                    onClick={() => { setSelected(tool); setView('dashboard'); }}
-                    className="w-full text-left px-4 py-3 flex items-start gap-3 transition-colors duration-100 border-b"
-                    style={{
-                      borderColor: 'hsl(var(--primary) / 0.08)',
-                      background: isSelected ? 'hsl(var(--primary) / 0.07)' : 'transparent',
-                      borderLeft: isSelected ? `2px solid ${statusColor(status)}` : '2px solid transparent',
-                    }}
-                  >
+            </div> :
+
+          <div className="flex flex-col">
+              {filtered.map((tool) => {
+              const status = getStatus(tool);
+              const isSelected = selected?.id === tool.id;
+              return (
+                <button
+                  key={tool.id}
+                  onClick={() => {setSelected(tool);setView('dashboard');}}
+                  className="w-full text-left px-4 py-3 flex items-start gap-3 transition-colors duration-100 border-b"
+                  style={{
+                    borderColor: 'hsl(var(--primary) / 0.08)',
+                    background: isSelected ? 'hsl(var(--primary) / 0.07)' : 'transparent',
+                    borderLeft: isSelected ? `2px solid ${statusColor(status)}` : '2px solid transparent'
+                  }}>
+                  
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
                         <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{tool.toolId}</span>
                         <StatusChip status={status} />
                       </div>
                       <p className="text-xs font-medium truncate" style={{ color: 'hsl(var(--foreground))' }}>{tool.toolName}</p>
-                      {tool.expiryDate && (
-                        <p className="text-[10px] font-mono mt-0.5" style={{ color: statusColor(status) }}>
+                      {tool.expiryDate &&
+                    <p className="text-[10px] font-mono mt-0.5" style={{ color: statusColor(status) }}>
                           {daysUntilExpiry(tool.expiryDate)}
                         </p>
-                      )}
+                    }
                     </div>
-                  </button>
-                );
-              })}
+                  </button>);
+
+            })}
             </div>
-          )}
+          }
         </div>
 
         {/* Right — detail / form */}
         <div className="flex-1 p-4 overflow-y-auto" style={{ maxHeight: 'calc(100vh - 130px)' }}>
           <AnimatePresence mode="wait">
-            {view === 'add' && (
-              <ToolForm
-                key="add"
-                authUser={authUser}
-                onSave={handleSave}
-                onCancel={() => setView('dashboard')}
-              />
-            )}
-            {view === 'edit' && editTarget && (
-              <ToolForm
-                key={`edit-${editTarget.id}`}
-                initial={editTarget}
-                authUser={authUser}
-                onSave={rec => {
-                  handleSave(rec);
-                  setSelected(rec);
-                }}
-                onCancel={() => { setView('dashboard'); }}
-              />
-            )}
-            {view === 'dashboard' && selected && (
-              <ToolDetail
-                key={`detail-${selected.id}`}
-                tool={tools.find(t => t.id === selected.id) ?? selected}
-                onEdit={() => handleEdit(selected)}
-                onBack={() => setSelected(null)}
-              />
-            )}
-            {view === 'dashboard' && !selected && (
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                className="flex flex-col items-center justify-center h-64 gap-3"
-              >
+            {view === 'add' &&
+            <ToolForm
+              key="add"
+              authUser={authUser}
+              onSave={handleSave}
+              onCancel={() => setView('dashboard')} />
+
+            }
+            {view === 'edit' && editTarget &&
+            <ToolForm
+              key={`edit-${editTarget.id}`}
+              initial={editTarget}
+              authUser={authUser}
+              onSave={(rec) => {
+                handleSave(rec);
+                setSelected(rec);
+              }}
+              onCancel={() => {setView('dashboard');}} />
+
+            }
+            {view === 'dashboard' && selected &&
+            <ToolDetail
+              key={`detail-${selected.id}`}
+              tool={tools.find((t) => t.id === selected.id) ?? selected}
+              onEdit={() => handleEdit(selected)}
+              onBack={() => setSelected(null)} />
+
+            }
+            {view === 'dashboard' && !selected &&
+            <motion.div
+              key="empty"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex flex-col items-center justify-center h-64 gap-3">
+              
                 <div className="w-10 h-10 rounded-sm flex items-center justify-center" style={{ background: 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary) / 0.5)' }}>
                   <ToolIcon size={18} />
                 </div>
@@ -605,12 +605,12 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
                   {tooling_cert.emptyStateMessage}
                 </p>
               </motion.div>
-            )}
+            }
           </AnimatePresence>
         </div>
       </div>
-    </div>
-  );
+    </div>);
+
 }
 
 // ── Page export ───────────────────────────────────────────────────────────────
@@ -628,9 +628,9 @@ export default function ToolingCertPage() {
   return (
     <ModuleLoginGate
       module="tooling-cert"
-      onAuth={(username, role) => { setAuthUser(username); setAuthRole(role); }}
-    >
+      onAuth={(username, role) => {setAuthUser(username);setAuthRole(role);}}>
+      
       <TrackerContent authUser={authUser} authRole={authRole} onLock={handleLock} />
-    </ModuleLoginGate>
-  );
+    </ModuleLoginGate>);
+
 }
