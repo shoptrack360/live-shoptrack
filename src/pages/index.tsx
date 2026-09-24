@@ -7,6 +7,7 @@ import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, G
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
+import { useLiveKpis } from '@/hooks/useLiveKpis';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
@@ -48,6 +49,11 @@ export default function HomePage() {
   const [reportsOpen, setReportsOpen] = useState(false);
   const [reportFilters, setReportFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
   const [reportActiveLabel, setReportActiveLabel] = useState('Task Timesheet');
+
+  // Live KPI polling — only active once the user is authorized
+  const { data: liveKpis, lastUpdated: kpiUpdatedAt } = useLiveKpis(authorized);
+
+
 
   // Listen for the header's Visitor Guide toggle button
   useEffect(() => {
@@ -319,39 +325,92 @@ export default function HomePage() {
                       /* ── KPI metric cards ── */
                       <motion.div
                         key="kpi-cards"
-                        className="grid grid-cols-4 gap-2"
+                        className="flex flex-col gap-1"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0, position: 'absolute', top: 0, left: 0, right: 0 } as never}
                         transition={{ duration: 1.8, ease: 'easeInOut' as const }}
                       >
-                        {workspace.metrics.map((metric, i) =>
+                        <div className="grid grid-cols-4 gap-2">
+                          {/* Card 1 — Rework Hours */}
                           <motion.div
-                            key={metric.id}
                             className="relative rounded-sm px-3 py-1 flex flex-col gap-0"
-                            style={{
-                              background: 'transparent',
-                              border: '1px solid hsl(var(--primary) / 0.2)'
-                            }}
-                            initial={{ opacity: 0, y: 12 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3, delay: i * 0.07, ease: 'easeOut' as const }}>
-                            <span
-                              className="text-[9px] tracking-[0.2em] uppercase font-mono truncate"
-                              style={{ color: 'hsl(var(--muted-foreground))' }}>
-                              {metric.label}
+                            style={{ background: 'transparent', border: '1px solid hsl(var(--primary) / 0.2)' }}
+                            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: 0, ease: 'easeOut' as const }}>
+                            <span className="text-[9px] tracking-[0.2em] uppercase font-mono truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                              {workspace.metrics[0]?.label ?? 'Rework Hours'}
                             </span>
-                            <span
-                              className="text-base font-bold font-mono leading-tight"
-                              style={{ color: 'hsl(var(--foreground))' }}>
-                              {metric.value}
+                            <span className="text-base font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
+                              {liveKpis ? liveKpis.reworkHours : (workspace.metrics[0]?.value ?? '—')}
                             </span>
-                            <span
-                              className="text-[9px] font-mono"
-                              style={{ color: 'hsl(var(--primary))' }}>
-                              {metric.delta}
+                            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                              {liveKpis ? 'hrs rework' : (workspace.metrics[0]?.delta ?? '')}
                             </span>
                           </motion.div>
+                          {/* Card 2 — Open NCRs */}
+                          <motion.div
+                            className="relative rounded-sm px-3 py-1 flex flex-col gap-0"
+                            style={{ background: 'transparent', border: '1px solid hsl(var(--primary) / 0.2)' }}
+                            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: 0.07, ease: 'easeOut' as const }}>
+                            <span className="text-[9px] tracking-[0.2em] uppercase font-mono truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                              {workspace.metrics[1]?.label ?? 'Open NCRs'}
+                            </span>
+                            <span className="text-base font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
+                              {liveKpis ? String(liveKpis.openNcrs) : (workspace.metrics[1]?.value ?? '—')}
+                            </span>
+                            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                              {liveKpis ? 'active' : (workspace.metrics[1]?.delta ?? '')}
+                            </span>
+                          </motion.div>
+                          {/* Card 3 — Productivity */}
+                          <motion.div
+                            className="relative rounded-sm px-3 py-1 flex flex-col gap-0"
+                            style={{ background: 'transparent', border: '1px solid hsl(var(--primary) / 0.2)' }}
+                            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: 0.14, ease: 'easeOut' as const }}>
+                            <span className="text-[9px] tracking-[0.2em] uppercase font-mono truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                              {workspace.metrics[2]?.label ?? 'Productivity'}
+                            </span>
+                            <span className="text-base font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
+                              {liveKpis ? liveKpis.productivity : (workspace.metrics[2]?.value ?? '—')}
+                            </span>
+                            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                              {liveKpis ? 'hrs logged' : (workspace.metrics[2]?.delta ?? '')}
+                            </span>
+                          </motion.div>
+                          {/* Card 4 — QA 1st Pass % */}
+                          <motion.div
+                            className="relative rounded-sm px-3 py-1 flex flex-col gap-0"
+                            style={{ background: 'transparent', border: '1px solid hsl(var(--primary) / 0.2)' }}
+                            initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: 0.21, ease: 'easeOut' as const }}>
+                            <span className="text-[9px] tracking-[0.2em] uppercase font-mono truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                              {workspace.metrics[3]?.label ?? 'QA 1st Pass %'}
+                            </span>
+                            <span className="text-base font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
+                              {liveKpis?.firstPassPct != null ? `${liveKpis.firstPassPct}%` : (workspace.metrics[3]?.value ?? '—')}
+                            </span>
+                            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                              {liveKpis?.firstPassPct != null
+                                ? `${liveKpis.firstPassApproved}/${liveKpis.firstPassTotal}`
+                                : (workspace.metrics[3]?.delta ?? '')}
+                            </span>
+                          </motion.div>
+                        </div>
+                        {/* Last-updated timestamp — only shown when live data is loaded */}
+                        {kpiUpdatedAt && (
+                          <div className="flex items-center justify-end gap-1 pr-0.5">
+                            <span
+                              className="inline-block w-1.5 h-1.5 rounded-full"
+                              style={{ background: 'hsl(var(--primary))' }} />
+                            <span
+                              className="text-[8px] font-mono tracking-[0.12em]"
+                              style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+                              LIVE · UPDATED {kpiUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
+                            </span>
+                          </div>
                         )}
                       </motion.div>
                     ) : (
