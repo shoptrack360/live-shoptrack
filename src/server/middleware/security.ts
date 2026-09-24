@@ -51,7 +51,7 @@ export const helmetMiddleware = helmet({
 });
 
 // ── 2. CORS — locked to *.live-shoptrack.com + localhost dev ─────────────────
-const ALLOWED_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/([a-z0-9-]+\.)?live-shoptrack\.com$/;
+const ALLOWED_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/([a-z0-9-]+\.)?live-shoptrack\.com$|^https:\/\/[a-z0-9]+\.preview\.c24\.airoapp\.ai$/;
 
 const corsOptions: CorsOptions = {
   origin(origin, callback) {
@@ -61,7 +61,7 @@ const corsOptions: CorsOptions = {
     callback(new Error(`CORS: origin not allowed — ${origin}`));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Portal-User', 'X-Request-ID'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Portal-User', 'X-Portal-Token', 'X-Request-ID'],
   exposedHeaders: ['X-Request-ID'],
   credentials: true,
   maxAge: 600, // 10-minute preflight cache
