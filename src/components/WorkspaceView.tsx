@@ -189,37 +189,37 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
       {/* ── Slim top header: logo · divider · live clock · divider · lock ── */}
       <div
-        className="w-full flex items-center px-8 gap-3"
+        className="w-full flex items-center px-8 py-3 gap-3"
         style={{
           background: 'hsl(var(--card))',
           borderBottom: '1px solid hsl(var(--border) / 0.35)',
-          minHeight: '48px',
+          minHeight: '56px',
         }}>
         <img
           src="/airo-assets/images/logo/horizontal"
           alt="Live-ShopTrack"
           className="h-7 w-auto object-contain self-center"
         />
-        <div className="self-stretch py-2.5 w-px" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+        <div className="self-stretch w-px" style={{ background: 'hsl(var(--border) / 0.4)' }} />
         <LiveClock />
-        <div className="self-stretch py-2.5 w-px ml-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-        {/* Lock Session — pushed to far right */}
+        <div className="self-stretch w-px ml-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+        {/* Lock Session — pushed to far right, no border at rest */}
         <button
           type="button"
           onClick={onLock}
           className="ml-auto flex items-center gap-2 text-[12px] tracking-[0.18em] uppercase font-mono font-semibold px-4 py-2 rounded-sm transition-all duration-150"
           style={{
-            border: '1px solid hsl(var(--destructive) / 0.7)',
+            border: '1px solid transparent',
             color: 'hsl(var(--destructive))',
-            background: 'hsl(var(--destructive) / 0.08)',
+            background: 'transparent',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'hsl(var(--destructive) / 0.18)';
-            e.currentTarget.style.borderColor = 'hsl(var(--destructive))';
+            e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)';
+            e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)';
           }}
           onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)';
-            e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.7)';
+            e.currentTarget.style.background = 'transparent';
+            e.currentTarget.style.borderColor = 'transparent';
           }}>
           <LogOut size={14} strokeWidth={2} />
           Lock Session
