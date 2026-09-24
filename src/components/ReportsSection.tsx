@@ -1,8 +1,10 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail } from 'lucide-react';
+import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer } from 'lucide-react';
 
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
+import { openWoTrackerPrint } from '@/lib/woTrackerPrint';
+import type { WoTrackerPivotData } from '@/lib/woTrackerPrint';
 
 // ─── Auto-refresh hook ────────────────────────────────────────────────────────
 // Polls a URL every 60 s. Only updates state when the response JSON actually
@@ -703,29 +705,14 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
 
 // ─── WO Tracker Hours Report ─────────────────────────────────────────────────
 
-interface WoTrackerPivotStep {
-  workOrderNumber: string;
-  stepNumber: string;
-  hoursNo: number;
-  hoursYes: number;
-  grandTotal: number;
-}
+// Module-level ref so the Print button in the panel header can read the latest data
+// without prop-drilling through the report switch.
+const woTrackerPrintRef = { data: null as WoTrackerPivotData | null, period: 'all-time' };
 
-interface WoTrackerPivotWo {
-  workOrderNumber: string;
-  steps: WoTrackerPivotStep[];
-  subtotalNo: number;
-  subtotalYes: number;
-  subtotal: number;
-}
-
-interface WoTrackerPivotResponse {
-  wos: WoTrackerPivotWo[];
-  grandTotalNo: number;
-  grandTotalYes: number;
-  grandTotal: number;
-  recordCount: number;
-}
+// Local aliases matching the imported WoTrackerPivotData shape
+type WoTrackerPivotStep = WoTrackerPivotData['wos'][number]['steps'][number];
+type WoTrackerPivotWo   = WoTrackerPivotData['wos'][number];
+type WoTrackerPivotResponse = WoTrackerPivotData;
 
 /** Format decimal hours as H:MM:SS */
 function fmtHms(h: number): string {
@@ -739,6 +726,14 @@ function fmtHms(h: number): string {
 function WoTrackerHoursReport({ filters, period }: { filters: FilterState; period: PeriodId }) {
   const params = new URLSearchParams({ period });
   const { data, loading } = useReportData<WoTrackerPivotResponse>(`/api/wo-tracker/pivot?${params}`, [period]);
+
+  // Keep the module-level ref up to date so the Print button can access it
+  useEffect(() => {
+    if (data) {
+      woTrackerPrintRef.data   = data;
+      woTrackerPrintRef.period = period;
+    }
+  }, [data, period]);
 
   if (loading) return <LoadingRow />;
 
@@ -1852,6 +1847,27 @@ export default function ReportsSection() {
                   }}>
                   <Mail size={10} strokeWidth={2} className="shrink-0" />
                   {emailSending ? 'Sending…' : emailStatus === 'sent' ? 'Sent ✓' : emailStatus === 'error' ? 'Failed ✗' : 'Email Report'}
+                </button>
+              )}
+
+              {/* Print button — WO Tracker Hours report only */}
+              {activeReport === 'wo-tracker-hours' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (woTrackerPrintRef.data) {
+                      openWoTrackerPrint(woTrackerPrintRef.data, woTrackerPrintRef.period);
+                    }
+                  }}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
+                  style={{
+                    background: 'hsl(var(--primary) / 0.08)',
+                    border: '1px solid hsl(var(--primary) / 0.25)',
+                    color: 'hsl(var(--primary) / 0.7)',
+                    cursor: 'pointer',
+                  }}>
+                  <Printer size={10} strokeWidth={2} className="shrink-0" />
+                  Print
                 </button>
               )}
 
