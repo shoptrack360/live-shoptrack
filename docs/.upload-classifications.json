@@ -801,6 +801,26 @@
       "classifiedAt": 1790227539800,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790227532621_file_rbjfM8Gc10.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0a0e27",
+        "#00d4ff",
+        "#ff8c00"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an operations workspace dashboard showing tracker modules and report shortcuts. User intends this as a reference for how to organize records/data without cluttering the main view.",
+      "fileName": "screenshot-2026-09-24T05-27-55.jpg",
+      "classifiedAt": 1790227692063,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790227532621_file_rbjfM8Gc10.jpg"
     }
   ]
 }
