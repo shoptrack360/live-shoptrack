@@ -1,5 +1,22 @@
 {
   "overrides": {
+    "3b3de5": {
+      "marks": {
+        "bold": false,
+        "color": null,
+        "fontSize": "0.875rem",
+        "italic": false
+      },
+      "target": {
+        "contentKey": "tooling_cert.addButtonLabel",
+        "contentKeyTemplate": null,
+        "expressionHash": null,
+        "file": "src/pages/tooling-cert.tsx",
+        "sourceKind": "content-key",
+        "tagName": "button"
+      },
+      "updatedAt": "2026-09-24T15:26:17.240Z"
+    },
     "3b3de6": {
       "marks": {
         "bold": false,
