@@ -380,6 +380,12 @@ export const schemas = {
         "loginHref": z.string()
       }),
       "footerText": z.string()
+    }),
+    qr_login: z.object({
+      "verifyingMessage": z.string(),
+      "errorFallback": z.string(),
+      "connectionError": z.string(),
+      "backToLogin": z.string()
     })
   }
 };

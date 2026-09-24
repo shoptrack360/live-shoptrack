@@ -1,9 +1,10 @@
 import React from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer } from 'lucide-react';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, RefreshCw } from 'lucide-react';
+import QRCode from 'qrcode';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
@@ -32,10 +33,20 @@ const SESSION_TOKEN_KEY = 'lst_portal_token';
 
 export default function HomePage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const [authorized, setAuthorized] = useState(false);
+  const [loginTab, setLoginTab] = useState<'passcode' | 'qr'>('passcode');
+
+  // QR code state
+  const [qrDataUrl, setQrDataUrl]     = useState('');
+  const [qrLoading, setQrLoading]     = useState(false);
+  const [qrError, setQrError]         = useState('');
+  const [qrExpiry, setQrExpiry]       = useState<number | null>(null); // ms timestamp
+  const [qrSecondsLeft, setQrSecondsLeft] = useState(0);
+  const qrTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Restore session from sessionStorage on client mount (safe — no SSR access).
   useEffect(() => {
@@ -45,8 +56,12 @@ export default function HomePage() {
       setUsername(stored);
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
+      return;
     }
-  }, []);
+    // Pre-fill username from ?user= query param (e.g. from a username-only QR code)
+    const userParam = searchParams.get('user');
+    if (userParam) setUsername(userParam);
+  }, [searchParams]);
   const [authError, setAuthError] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
@@ -123,6 +138,69 @@ export default function HomePage() {
     setAuthError('');
     window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
   }
+
+  // ── QR code generation ────────────────────────────────────────────────────
+  const generateQr = useCallback(async (user: string) => {
+    if (!user.trim()) { setQrError('Enter a username first.'); return; }
+    setQrLoading(true);
+    setQrError('');
+    setQrDataUrl('');
+    try {
+      const portalToken = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? '';
+      const res = await fetch('/api/portal/qr-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Portal-Token': portalToken },
+        body: JSON.stringify({ username: user.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        // If not authed yet, generate a guest QR using the public endpoint
+        if (res.status === 401) {
+          // Fall back: encode the login URL with username pre-filled only
+          const url = `${window.location.origin}/?user=${encodeURIComponent(user.trim())}`;
+          const dataUrl = await QRCode.toDataURL(url, { width: 220, margin: 1, color: { dark: '#0ea5e9', light: '#00000000' } });
+          setQrDataUrl(dataUrl);
+          setQrExpiry(null);
+          setQrSecondsLeft(0);
+        } else {
+          setQrError(data.message ?? 'Failed to generate QR code.');
+        }
+        return;
+      }
+      const dataUrl = await QRCode.toDataURL(data.url, { width: 220, margin: 1, color: { dark: '#0ea5e9', light: '#00000000' } });
+      setQrDataUrl(dataUrl);
+      const expiry = Date.now() + data.expiresInSeconds * 1000;
+      setQrExpiry(expiry);
+      setQrSecondsLeft(data.expiresInSeconds);
+    } catch {
+      setQrError('Connection error. Please try again.');
+    } finally {
+      setQrLoading(false);
+    }
+  }, []);
+
+  // Countdown timer for QR expiry
+  useEffect(() => {
+    if (qrTimerRef.current) clearInterval(qrTimerRef.current);
+    if (!qrExpiry) return;
+    qrTimerRef.current = setInterval(() => {
+      const left = Math.max(0, Math.round((qrExpiry - Date.now()) / 1000));
+      setQrSecondsLeft(left);
+      if (left === 0) {
+        clearInterval(qrTimerRef.current!);
+        setQrDataUrl('');
+        setQrError('QR code expired. Click refresh to generate a new one.');
+      }
+    }, 1000);
+    return () => { if (qrTimerRef.current) clearInterval(qrTimerRef.current); };
+  }, [qrExpiry]);
+
+  // Auto-generate QR when switching to QR tab (if username is filled)
+  useEffect(() => {
+    if (loginTab === 'qr' && username.trim() && !qrDataUrl && !qrLoading) {
+      generateQr(username);
+    }
+  }, [loginTab, username, qrDataUrl, qrLoading, generateQr]);
 
   return (
     <>
@@ -212,92 +290,181 @@ export default function HomePage() {
                 </div>
 
                 <div className="flex flex-col gap-6">
+
+                  {/* ── Tab switcher ── */}
+                  <div className="flex rounded-sm overflow-hidden" style={{ border: '1px solid hsl(var(--primary) / 0.3)' }}>
+                    {(['passcode', 'qr'] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        onClick={() => { setLoginTab(tab); setAuthError(''); setQrError(''); }}
+                        className="flex-1 flex items-center justify-center gap-2 py-2 text-[10px] tracking-[0.2em] uppercase font-mono transition-all duration-150"
+                        style={{
+                          background: loginTab === tab ? 'hsl(var(--primary))' : 'transparent',
+                          color: loginTab === tab ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                        }}>
+                        {tab === 'passcode' ? <KeyRound size={11} /> : <QrCode size={11} />}
+                        {tab === 'passcode' ? 'Passcode' : 'QR Code'}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* ── Username field — shared across both tabs ── */}
                   <div className="flex flex-col gap-2">
                     <label
-                    htmlFor="username"
-                    className="text-[10px] tracking-[0.25em] uppercase font-mono"
-                    style={{ color: 'hsl(var(--primary))' }}>
-                    
+                      htmlFor="username"
+                      className="text-[10px] tracking-[0.25em] uppercase font-mono"
+                      style={{ color: 'hsl(var(--primary))' }}>
                       Username
                     </label>
                     <input
-                    id="username"
-                    type="text"
-                    autoComplete="username"
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
-                    className="w-full rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
-                    style={{
-                      background: 'hsl(var(--background))',
-                      border: '1px solid hsl(var(--primary) / 0.3)',
-                      color: 'hsl(var(--foreground))'
-                    }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.border = '1px solid hsl(var(--primary))';
-                      e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
-                    placeholder={home.usernamePlaceholder} />
-                  
+                      id="username"
+                      type="text"
+                      autoComplete="username"
+                      value={username}
+                      onChange={(e) => { setUsername(e.target.value); setQrDataUrl(''); setQrError(''); }}
+                      onKeyDown={(e) => e.key === 'Enter' && loginTab === 'passcode' && handleAuthorize()}
+                      className="w-full rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
+                      style={{
+                        background: 'hsl(var(--background))',
+                        border: '1px solid hsl(var(--primary) / 0.3)',
+                        color: 'hsl(var(--foreground))'
+                      }}
+                      onFocus={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
+                      onBlur={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)'; e.currentTarget.style.boxShadow = 'none'; }}
+                      placeholder={home.usernamePlaceholder} />
                   </div>
 
-                  <div className="flex flex-col gap-2">
-                    <label
-                    htmlFor="passcode"
-                    className="text-[10px] tracking-[0.25em] uppercase font-mono"
-                    style={{ color: 'hsl(var(--primary))' }}>
-                    
-                      Passcode
-                    </label>
-                    <input
-                    id="passcode"
-                    type="password"
-                    inputMode="numeric"
-                    autoComplete="current-password"
-                    value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
-                    className="w-full rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
-                    style={{
-                      background: 'hsl(var(--background))',
-                      border: '1px solid hsl(var(--primary) / 0.3)',
-                      color: 'hsl(var(--foreground))'
-                    }}
-                    onFocus={(e) => {
-                      e.currentTarget.style.border = '1px solid hsl(var(--primary))';
-                      e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
-                    }}
-                    onBlur={(e) => {
-                      e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
-                      e.currentTarget.style.boxShadow = 'none';
-                    }}
-                    placeholder={home.passcodePlaceholder} />
-                  
-                  </div>
+                  <AnimatePresence mode="wait">
+                    {loginTab === 'passcode' ? (
+                      /* ── Passcode tab ── */
+                      <motion.div
+                        key="passcode-tab"
+                        className="flex flex-col gap-6"
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -10 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' as const }}>
 
-                  <motion.button
-                  type="button"
-                  onClick={handleAuthorize}
-                  className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono transition-all duration-150"
-                  style={{
-                    background: 'hsl(var(--primary))',
-                    color: 'hsl(var(--portal-btn-text))'
-                  }}
-                  whileHover={{ filter: 'brightness(1.15)' }}
-                  whileTap={{ scale: 0.98 }}>
-                  
-                    {home.authorizeButton}
-                  </motion.button>
+                        <div className="flex flex-col gap-2">
+                          <label
+                            htmlFor="passcode"
+                            className="text-[10px] tracking-[0.25em] uppercase font-mono"
+                            style={{ color: 'hsl(var(--primary))' }}>
+                            Passcode
+                          </label>
+                          <input
+                            id="passcode"
+                            type="password"
+                            inputMode="numeric"
+                            autoComplete="current-password"
+                            value={passcode}
+                            onChange={(e) => setPasscode(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
+                            className="w-full rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
+                            style={{
+                              background: 'hsl(var(--background))',
+                              border: '1px solid hsl(var(--primary) / 0.3)',
+                              color: 'hsl(var(--foreground))'
+                            }}
+                            onFocus={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
+                            onBlur={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)'; e.currentTarget.style.boxShadow = 'none'; }}
+                            placeholder={home.passcodePlaceholder} />
+                        </div>
 
-                  {authError &&
-                <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
-                      ⚠ {authError}
-                    </p>
-                }
+                        <motion.button
+                          type="button"
+                          onClick={handleAuthorize}
+                          className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono transition-all duration-150"
+                          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--portal-btn-text))' }}
+                          whileHover={{ filter: 'brightness(1.15)' }}
+                          whileTap={{ scale: 0.98 }}>
+                          {home.authorizeButton}
+                        </motion.button>
+
+                        {authError && (
+                          <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
+                            ⚠ {authError}
+                          </p>
+                        )}
+                      </motion.div>
+                    ) : (
+                      /* ── QR tab ── */
+                      <motion.div
+                        key="qr-tab"
+                        className="flex flex-col items-center gap-4"
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: 10 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' as const }}>
+
+                        {/* QR canvas area */}
+                        <div
+                          className="relative flex items-center justify-center rounded-sm"
+                          style={{
+                            width: 220, height: 220,
+                            background: 'hsl(var(--background))',
+                            border: '1px solid hsl(var(--primary) / 0.3)',
+                          }}>
+                          {qrLoading && (
+                            <motion.div
+                              animate={{ rotate: 360 }}
+                              transition={{ duration: 1, repeat: Infinity, ease: 'linear' as const }}>
+                              <RefreshCw size={28} style={{ color: 'hsl(var(--primary))' }} />
+                            </motion.div>
+                          )}
+                          {!qrLoading && qrDataUrl && (
+                            <img src={qrDataUrl} alt="QR login code" width={220} height={220} />
+                          )}
+                          {!qrLoading && !qrDataUrl && !qrError && (
+                            <div className="flex flex-col items-center gap-2">
+                              <QrCode size={36} style={{ color: 'hsl(var(--primary) / 0.3)' }} />
+                              <p className="text-[10px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                Enter username above<br />then click Generate
+                              </p>
+                            </div>
+                          )}
+                          {!qrLoading && qrError && (
+                            <p className="text-[10px] font-mono text-center px-4" style={{ color: 'hsl(var(--destructive))' }}>
+                              {qrError}
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Expiry countdown */}
+                        {qrDataUrl && qrExpiry && (
+                          <p className="text-[10px] font-mono tracking-[0.15em]" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            Expires in{' '}
+                            <span style={{ color: qrSecondsLeft < 60 ? 'hsl(var(--destructive))' : 'hsl(var(--primary))' }}>
+                              {Math.floor(qrSecondsLeft / 60)}:{String(qrSecondsLeft % 60).padStart(2, '0')}
+                            </span>
+                            {' '}· single use
+                          </p>
+                        )}
+
+                        {/* Generate / Refresh button */}
+                        <motion.button
+                          type="button"
+                          onClick={() => generateQr(username)}
+                          disabled={qrLoading}
+                          className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-2 transition-all duration-150"
+                          style={{
+                            background: 'hsl(var(--primary))',
+                            color: 'hsl(var(--portal-btn-text))',
+                            opacity: qrLoading ? 0.6 : 1,
+                          }}
+                          whileHover={{ filter: 'brightness(1.15)' }}
+                          whileTap={{ scale: 0.98 }}>
+                          <QrCode size={14} />
+                          {qrDataUrl ? 'Refresh QR' : 'Generate QR'}
+                        </motion.button>
+
+                        <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                          Scan with your phone camera to log in
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
 
                   <div className="flex items-center justify-center gap-2 pt-1">
                     <span

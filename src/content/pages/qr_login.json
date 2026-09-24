@@ -1,0 +1,6 @@
+{
+  "verifyingMessage": "Verifying QR code…",
+  "errorFallback": "No token found. Please scan a fresh QR code.",
+  "connectionError": "Connection error. Please try again.",
+  "backToLogin": "Back to Login"
+}

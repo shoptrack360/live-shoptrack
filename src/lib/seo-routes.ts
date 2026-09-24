@@ -43,4 +43,5 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/wo-template", changefreq: "monthly", priority: 0.8 },
   { path: "/tenant-admin", changefreq: "monthly", priority: 0.8 },
   { path: "/onboarding", changefreq: "monthly", priority: 0.8 },
+  { path: "/qr-login", changefreq: "monthly", priority: 0.8 },
 ];
