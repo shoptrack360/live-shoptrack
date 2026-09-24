@@ -1310,6 +1310,13 @@ export default function ReportsSection() {
     return () => window.removeEventListener(EVT_REPORTS_OPEN, onOpen);
   }, []);
 
+  // Listen for external clear-filters event (from KPI bar Clear All button)
+  useEffect(() => {
+    function onClear() { clearAll(); }
+    window.addEventListener('lst:reports-clear-filters', onClear);
+    return () => window.removeEventListener('lst:reports-clear-filters', onClear);
+  }, []);
+
   // Lock body scroll when panel is open
   useEffect(() => {
     if (open) {
@@ -1355,7 +1362,7 @@ export default function ReportsSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: 'easeInOut' as const }}
+            transition={{ duration: 1.1, ease: 'easeInOut' as const }}
             onClick={() => setOpen(false)}
           />
 
@@ -1365,7 +1372,7 @@ export default function ReportsSection() {
             style={{
               width: 'min(96vw, 1400px)',
               background: 'hsl(var(--background))',
-              borderLeft: '1px solid hsl(var(--primary) / 0.4)',
+              borderLeft: '4px solid hsl(var(--panel-edge))',
               boxShadow: '-16px 0 64px hsl(var(--background) / 0.95)',
             }}
             initial={{ x: '100%' }}

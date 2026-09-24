@@ -324,7 +324,7 @@ export default function HomePage() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.5, ease: 'easeInOut' as const }}
+                        transition={{ duration: 0.9, ease: 'easeInOut' as const }}
                       >
                         {workspace.metrics.map((metric, i) =>
                           <motion.div
@@ -364,16 +364,17 @@ export default function HomePage() {
                       /* ── Active filter summary bar ── */
                       <motion.div
                         key="filter-bar"
-                        className="w-full rounded-sm px-4 py-3 flex items-center gap-3 flex-wrap"
+                        className="w-full rounded-sm px-4 flex items-center gap-2"
                         style={{
                           background: 'hsl(var(--card))',
                           border: '1px solid hsl(var(--primary) / 0.35)',
                           borderTop: '2px solid hsl(var(--primary) / 0.7)',
+                          height: '56px',
                         }}
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        transition={{ duration: 0.5, ease: 'easeInOut' as const }}
+                        transition={{ duration: 0.9, ease: 'easeInOut' as const }}
                       >
                         {/* Report label */}
                         <span className="text-[9px] tracking-[0.22em] uppercase font-mono font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>
@@ -381,44 +382,68 @@ export default function HomePage() {
                         </span>
                         <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--primary) / 0.3)' }}>·</span>
 
-                        {/* Active filter chips */}
-                        {[
-                          ...reportFilters.sn.map((v) => ({ label: `S/N: ${v}`, key: 'sn' })),
-                          ...reportFilters.task.map((v) => ({ label: `Task: ${v}`, key: 'task' })),
-                          ...reportFilters.wo.map((v) => ({ label: `WO: ${v}`, key: 'wo' })),
-                          ...reportFilters.po.map((v) => ({ label: `PO: ${v}`, key: 'po' })),
-                          ...(reportFilters.date ? [{ label: `Date: ${reportFilters.date}`, key: 'date' }] : []),
-                        ].length === 0 ? (
-                          <span className="text-[9px] font-mono italic" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-                            No filters active
-                          </span>
-                        ) : (
-                          [
-                            ...reportFilters.sn.map((v) => ({ label: `S/N: ${v}` })),
-                            ...reportFilters.task.map((v) => ({ label: `Task: ${v}` })),
-                            ...reportFilters.wo.map((v) => ({ label: `WO: ${v}` })),
-                            ...reportFilters.po.map((v) => ({ label: `PO: ${v}` })),
-                            ...(reportFilters.date ? [{ label: `Date: ${reportFilters.date}` }] : []),
-                          ].map(({ label }) => (
-                            <span
-                              key={label}
-                              className="px-2 py-0.5 rounded-sm text-[9px] font-mono font-semibold"
-                              style={{
-                                background: 'hsl(var(--primary) / 0.12)',
-                                border: '1px solid hsl(var(--primary) / 0.4)',
-                                color: 'hsl(var(--primary))',
-                              }}
-                            >
-                              {label}
-                            </span>
-                          ))
+                        {/* Up to 5 active filter chips */}
+                        {(() => {
+                          const chips = [
+                            ...reportFilters.sn.map((v) => `S/N: ${v}`),
+                            ...reportFilters.task.map((v) => `Task: ${v}`),
+                            ...reportFilters.wo.map((v) => `WO: ${v}`),
+                            ...reportFilters.po.map((v) => `PO: ${v}`),
+                            ...(reportFilters.date ? [`Date: ${reportFilters.date}`] : []),
+                          ];
+                          if (chips.length === 0) {
+                            return (
+                              <span className="text-[9px] font-mono italic" style={{ color: 'hsl(var(--muted-foreground) / 0.45)' }}>
+                                No filters active
+                              </span>
+                            );
+                          }
+                          const visible = chips.slice(0, 5);
+                          const overflow = chips.length - visible.length;
+                          return (
+                            <>
+                              {visible.map((lbl) => (
+                                <span
+                                  key={lbl}
+                                  className="px-2 py-0.5 rounded-sm text-[9px] font-mono font-semibold shrink-0"
+                                  style={{
+                                    background: 'hsl(var(--primary) / 0.12)',
+                                    border: '1px solid hsl(var(--primary) / 0.4)',
+                                    color: 'hsl(var(--primary))',
+                                  }}
+                                >
+                                  {lbl}
+                                </span>
+                              ))}
+                              {overflow > 0 && (
+                                <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                                  +{overflow} more
+                                </span>
+                              )}
+                            </>
+                          );
+                        })()}
+
+                        {/* Spacer */}
+                        <span className="flex-1" />
+
+                        {/* Clear All — only when filters are active */}
+                        {(reportFilters.sn.length + reportFilters.task.length + reportFilters.wo.length + reportFilters.po.length + (reportFilters.date ? 1 : 0)) > 0 && (
+                          <button
+                            type="button"
+                            onClick={() => window.dispatchEvent(new CustomEvent('lst:reports-clear-filters'))}
+                            className="shrink-0 text-[9px] font-mono px-2.5 py-1 rounded-sm tracking-[0.12em] uppercase"
+                            style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)', background: 'transparent' }}
+                          >
+                            Clear All
+                          </button>
                         )}
 
-                        {/* Right: live indicator */}
-                        <span className="ml-auto flex items-center gap-1.5 shrink-0">
+                        {/* Live indicator */}
+                        <span className="flex items-center gap-1.5 shrink-0 ml-2">
                           <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
-                          <span className="text-[9px] tracking-[0.18em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-                            Reports Live
+                          <span className="text-[9px] tracking-[0.18em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.45)' }}>
+                            Live
                           </span>
                         </span>
                       </motion.div>
@@ -430,7 +455,7 @@ export default function HomePage() {
                 <motion.div
                   className="grid grid-cols-1 md:grid-cols-2 gap-6"
                   animate={{ opacity: reportsOpen ? 0.08 : 1 }}
-                  transition={{ duration: 0.55, ease: 'easeInOut' as const }}
+                  transition={{ duration: 1.1, ease: 'easeInOut' as const }}
                   style={{ pointerEvents: reportsOpen ? 'none' : 'auto' }}
                 >
 
