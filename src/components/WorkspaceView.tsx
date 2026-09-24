@@ -146,10 +146,11 @@ const PLANNING_ROLES = ['planner', 'p_planning', 'admin'];
 
 interface WorkspaceViewProps {
   onLock: () => void;
+  kpiSlot?: ReactNode;
   children: ReactNode;
 }
 
-export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) {
+export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceViewProps) {
   const navigate = useNavigate();
   const [deniedMsg, setDeniedMsg] = useState<string | null>(null);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -258,7 +259,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
           {/* Module nav row */}
           {isLoggedIn && (
-            <div className="flex items-stretch">
+            <div className="flex items-stretch" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
 
               {/* Visitor Guide */}
               <ModuleButton
@@ -291,6 +292,13 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
                 locked={!canPlanning}
               />
 
+            </div>
+          )}
+
+          {/* KPI strip slot — rendered by parent via children prop */}
+          {kpiSlot && (
+            <div className="px-4 py-3">
+              {kpiSlot}
             </div>
           )}
         </div>

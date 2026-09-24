@@ -311,9 +311,8 @@ export default function HomePage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
             
-              <WorkspaceView onLock={handleLock}>
-
-                {/* KPI strip / Filter summary — crossfade when reports panel opens */}
+              <WorkspaceView onLock={handleLock} kpiSlot={
+                /* KPI strip / Filter summary — crossfade when reports panel opens */
                 <div className="relative" style={{ minHeight: '56px' }}>
                   <AnimatePresence mode="wait">
                     {!reportsOpen ? (
@@ -330,8 +329,8 @@ export default function HomePage() {
                             key={metric.id}
                             className="relative rounded-sm px-3 py-2 flex flex-col gap-0"
                             style={{
-                              background: 'hsl(var(--card))',
-                              border: '1px solid hsl(var(--primary) / 0.25)'
+                              background: 'hsl(var(--background))',
+                              border: '1px solid hsl(var(--primary) / 0.2)'
                             }}
                             initial={{ opacity: 0, y: 12 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -365,7 +364,7 @@ export default function HomePage() {
                         key="filter-bar"
                         className="w-full rounded-sm px-4 flex items-center gap-2"
                         style={{
-                          background: 'hsl(var(--card))',
+                          background: 'hsl(var(--background))',
                           border: '1px solid hsl(var(--primary) / 0.35)',
                           borderTop: '2px solid hsl(var(--primary) / 0.7)',
                           height: '56px',
@@ -448,6 +447,7 @@ export default function HomePage() {
                     )}
                   </AnimatePresence>
                 </div>
+              }>
 
                 {/* Two-column grid — fades when reports panel is open */}
                 <motion.div
