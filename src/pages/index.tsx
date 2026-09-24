@@ -336,11 +336,6 @@ export default function HomePage() {
                             initial={{ opacity: 0, y: 12 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.3, delay: i * 0.07, ease: 'easeOut' as const }}>
-
-                            <div
-                              className="absolute top-0 left-0 right-0 h-px rounded-t-sm"
-                              style={{ background: 'hsl(var(--primary) / 0.5)' }} />
-
                             <span
                               className="text-[9px] tracking-[0.2em] uppercase font-mono truncate"
                               style={{ color: 'hsl(var(--muted-foreground))' }}>
