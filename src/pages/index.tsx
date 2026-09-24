@@ -478,7 +478,7 @@ export default function HomePage() {
                   All actions are audit-logged &nbsp;·&nbsp; ShopTrack Live v2.4.1
                 </p>
 
-                {/* Reports drawer — fixed to bottom of viewport */}
+                {/* Reports — inline panel */}
                 <ReportsSection />
 
               </WorkspaceView>
