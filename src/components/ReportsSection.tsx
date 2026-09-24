@@ -233,7 +233,7 @@ function ChipInput({
   const atMax = chips.length >= MAX_CHIPS;
 
   return (
-    <div className="flex flex-col gap-1" style={{ opacity: dimmed ? 0.35 : 1, minWidth: 0 }}>
+    <div className="flex flex-col gap-1" style={{ opacity: dimmed ? 0.32 : 1, minWidth: 0 }}>
       {/* Label row */}
       <div className="flex items-center justify-between gap-1">
         <span
@@ -254,9 +254,9 @@ function ChipInput({
         )}
       </div>
 
-      {/* Input box */}
+      {/* Input box — identical border + background whether dimmed or not */}
       <div
-        className="flex flex-wrap items-center gap-1 min-h-[30px] rounded-sm px-2 py-1"
+        className="flex flex-wrap items-center gap-1 min-h-[32px] rounded-sm px-2 py-1"
         style={{
           background: 'hsl(var(--background))',
           border: '1px solid hsl(var(--primary) / 0.35)',
@@ -1021,7 +1021,7 @@ function NcrSection({ title, open, onToggle, children }: {
             exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: 'easeInOut' as const }}
             style={{ overflow: 'hidden' }}
           >
-            <div className="px-4 py-4 grid grid-cols-1 md:grid-cols-2 gap-4"
+            <div className="pl-5 pr-8 py-4 grid grid-cols-1 md:grid-cols-2 gap-4"
               style={{ borderTop: '1px solid hsl(var(--primary) / 0.12)', background: 'hsl(var(--background))' }}>
               {children}
             </div>
@@ -1087,7 +1087,7 @@ function NcrFormReport() {
   }
 
   return (
-    <div className="px-4 py-4 max-w-4xl mx-auto">
+    <div className="pl-5 pr-8 py-4 max-w-4xl mx-auto">
       <div className="flex items-center justify-between mb-4">
         <div>
           <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>
@@ -1382,7 +1382,7 @@ export default function ReportsSection() {
           >
             {/* ── Panel header bar ── */}
             <div
-              className="flex items-center justify-between px-4 shrink-0"
+              className="flex items-center justify-between pl-5 pr-8 shrink-0"
               style={{
                 height: '44px',
                 background: 'hsl(var(--card))',
@@ -1422,7 +1422,7 @@ export default function ReportsSection() {
 
             {/* ── Filters row ── */}
             <div
-              className="px-4 py-3 border-b shrink-0"
+              className="pl-5 pr-8 py-3 border-b shrink-0"
               style={{ background: 'hsl(var(--card) / 0.5)', borderColor: 'hsl(var(--primary) / 0.15)' }}
             >
               <div className="flex items-center justify-between mb-2">
@@ -1441,24 +1441,33 @@ export default function ReportsSection() {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 {activeReportDef.filters.includes('date') && (
                   <div className="col-span-2 lg:col-span-4 flex items-center gap-3">
-                    <label className="text-[9px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>Date</label>
-                    <input
-                      type="date"
-                      value={filters.date}
-                      onChange={(e) => setFilters((f) => ({ ...f, date: e.target.value }))}
-                      className="text-xs font-mono px-2 py-1 rounded border"
-                      style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
-                    />
-                    {filters.date && (
-                      <button
-                        type="button"
-                        onClick={() => setFilters((f) => ({ ...f, date: '' }))}
-                        className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
-                        style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
-                      >
-                        Clear
-                      </button>
-                    )}
+                    <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>Date</label>
+                    <div
+                      className="flex items-center gap-2 rounded-sm px-2 py-1"
+                      style={{
+                        background: 'hsl(var(--background))',
+                        border: '1px solid hsl(var(--primary) / 0.35)',
+                        minHeight: '32px',
+                      }}
+                    >
+                      <input
+                        type="date"
+                        value={filters.date}
+                        onChange={(e) => setFilters((f) => ({ ...f, date: e.target.value }))}
+                        className="bg-transparent text-[10px] font-mono outline-none"
+                        style={{ color: 'hsl(var(--foreground))' }}
+                      />
+                      {filters.date && (
+                        <button
+                          type="button"
+                          onClick={() => setFilters((f) => ({ ...f, date: '' }))}
+                          className="opacity-60 hover:opacity-100 transition-opacity"
+                          aria-label="Clear date"
+                        >
+                          <X size={9} style={{ color: 'hsl(var(--portal-status-red))' }} />
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
                 <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" dimmed={!activeReportDef.filters.includes('sn')} />
@@ -1470,7 +1479,7 @@ export default function ReportsSection() {
 
             {/* ── Report pill nav ── */}
             <div
-              className="px-4 py-2 border-b shrink-0"
+              className="pl-5 pr-8 py-2 border-b shrink-0"
               style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}
             >
               {([
@@ -1516,7 +1525,7 @@ export default function ReportsSection() {
 
             {/* ── Data panel header ── */}
             <div
-              className="flex items-center justify-between px-4 py-2 border-b gap-3 shrink-0"
+              className="flex items-center justify-between pl-5 pr-8 py-2 border-b gap-3 shrink-0"
               style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.12)' }}
             >
               <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
@@ -1564,7 +1573,7 @@ export default function ReportsSection() {
 
             {/* ── Footer ── */}
             <div
-              className="flex items-center justify-between px-4 py-2 border-t shrink-0"
+              className="flex items-center justify-between pl-5 pr-8 py-2 border-t shrink-0"
               style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}
             >
               <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
