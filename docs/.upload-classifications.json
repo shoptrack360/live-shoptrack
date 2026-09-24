@@ -562,6 +562,22 @@
       "classifiedAt": 1790213221383,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790213215172_file_ygUJPady8p.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A UI mockup or screenshot showing a secrets management interface with fields for a bearer token and secret key configuration. This appears to be a technical/backend configuration screen rather than a website design asset.",
+      "fileName": "screenshot-2026-09-24T01-28-55.jpg",
+      "classifiedAt": 1790213341896,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790213336168_file_WPx2-xszSc.jpg"
     }
   ]
 }
