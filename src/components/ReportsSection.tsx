@@ -1376,7 +1376,7 @@ export default function ReportsSection() {
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 300, damping: 34 }}
+            transition={{ type: 'tween', duration: 1.6, ease: [0.25, 0.1, 0.1, 1.0] }}
           >
             {/* ── Panel header bar ── */}
             <div
