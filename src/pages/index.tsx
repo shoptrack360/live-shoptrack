@@ -314,15 +314,16 @@ export default function HomePage() {
               <WorkspaceView onLock={handleLock} kpiSlot={
                 /* KPI strip / Filter summary — crossfade when reports panel opens */
                 <div className="relative" style={{ minHeight: '56px' }}>
-                  <AnimatePresence mode="wait">
+                  <AnimatePresence mode="sync">
                     {!reportsOpen ? (
                       /* ── KPI metric cards ── */
                       <motion.div
                         key="kpi-cards"
                         className="grid grid-cols-4 gap-2"
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1, transition: { duration: 1.6, ease: 'easeInOut' as const } }}
-                        exit={{ opacity: 0, transition: { duration: 1.6, ease: 'easeInOut' as const } }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0, position: 'absolute', top: 0, left: 0, right: 0 } as never}
+                        transition={{ duration: 1.8, ease: 'easeInOut' as const }}
                       >
                         {workspace.metrics.map((metric, i) =>
                           <motion.div
@@ -370,8 +371,9 @@ export default function HomePage() {
                           height: '56px',
                         }}
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1, transition: { duration: 1.6, ease: 'easeInOut' as const } }}
-                        exit={{ opacity: 0, transition: { duration: 1.6, ease: 'easeInOut' as const } }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 1.8, ease: 'easeInOut' as const }}
                       >
                         {/* Report label */}
                         <span className="text-[9px] tracking-[0.22em] uppercase font-mono font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>
