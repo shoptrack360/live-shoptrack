@@ -285,7 +285,6 @@ void migrateEmployeeTraining();
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
 import { startBqSyncScheduler } from "./bigquery-sync/scheduler";
-import bq_sync_status__get from "./api/admin/bq-sync-status/GET";
 startDailyReportScheduler();
 void startBqSyncScheduler();
 
