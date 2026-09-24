@@ -898,6 +898,22 @@
       "classifiedAt": 1790235154494,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790235146465_file_GM2v8CHuEk.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a header area showing layout and styling reference. The user is clarifying this is a header, not a footer, suggesting it serves as a visual reference for how the header should be structured or styled.",
+      "fileName": "screenshot-2026-09-24T07-33-56.jpg",
+      "classifiedAt": 1790235247386,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790235146465_file_GM2v8CHuEk.jpg"
     }
   ]
 }

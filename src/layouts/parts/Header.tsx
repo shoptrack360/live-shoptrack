@@ -67,7 +67,7 @@ export default function Header() {
         borderColor:    'hsl(var(--primary) / 0.18)',
       }}
     >
-      <div className="flex h-14 items-center justify-between px-4 gap-3">
+      <div className="flex h-10 items-center justify-between px-4 gap-3">
 
         {/* ── Brand ── */}
         <Link to="/" className="shrink-0 flex items-center">
