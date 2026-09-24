@@ -530,6 +530,22 @@
       "classifiedAt": 1790211763270,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790211756380_file_zW1MRwluzp.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a database query interface (Airo) showing an untitled query with a webhook secret reference. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-09-24T01-16-21.jpg",
+      "classifiedAt": 1790212588499,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790212582298_file_OcgCQRGB3j.jpg"
     }
   ]
 }
