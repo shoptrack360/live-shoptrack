@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap } from 'lucide-react';
+import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail } from 'lucide-react';
 
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 
@@ -1334,6 +1334,8 @@ export default function ReportsSection() {
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
   const [activePeriod, setActivePeriod] = useState<PeriodId>('daily');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
+  const [emailSending, setEmailSending] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
 
   const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
   const filterCount = filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0);
@@ -1358,6 +1360,28 @@ export default function ReportsSection() {
   function clearAll() {
     setFilters({ sn: [], task: [], wo: [], po: [], date: '' });
   }
+
+  async function sendComplianceReport() {
+    const reportKey = activeReport === 'tooling-cert-status' ? 'tooling-certs' : 'employee-training';
+    setEmailSending(true);
+    setEmailStatus('idle');
+    try {
+      const res = await fetch('/api/admin/compliance-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ report: reportKey }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      setEmailStatus('sent');
+    } catch {
+      setEmailStatus('error');
+    } finally {
+      setEmailSending(false);
+      setTimeout(() => setEmailStatus('idle'), 4000);
+    }
+  }
+
+  const isComplianceReport = activeReport === 'tooling-cert-status' || activeReport === 'employee-training-log';
 
   const handleSelectReport = useCallback((id: ReportId) => {
     setActiveReport(id);
@@ -1676,7 +1700,39 @@ export default function ReportsSection() {
               <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
                 {activeReportDef.label}
               </span>
-              <div className="flex items-center gap-1">
+
+              {/* Email button — compliance reports only */}
+              {isComplianceReport && (
+                <button
+                  type="button"
+                  onClick={sendComplianceReport}
+                  disabled={emailSending}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
+                  style={{
+                    background: emailStatus === 'sent'
+                      ? 'hsl(var(--portal-status-green) / 0.15)'
+                      : emailStatus === 'error'
+                        ? 'hsl(var(--destructive) / 0.12)'
+                        : 'hsl(var(--primary) / 0.08)',
+                    border: emailStatus === 'sent'
+                      ? '1px solid hsl(var(--portal-status-green) / 0.5)'
+                      : emailStatus === 'error'
+                        ? '1px solid hsl(var(--destructive) / 0.5)'
+                        : '1px solid hsl(var(--primary) / 0.25)',
+                    color: emailStatus === 'sent'
+                      ? 'hsl(var(--portal-status-green))'
+                      : emailStatus === 'error'
+                        ? 'hsl(var(--destructive))'
+                        : 'hsl(var(--primary) / 0.7)',
+                    opacity: emailSending ? 0.6 : 1,
+                    cursor: emailSending ? 'not-allowed' : 'pointer',
+                  }}>
+                  <Mail size={10} strokeWidth={2} className="shrink-0" />
+                  {emailSending ? 'Sending…' : emailStatus === 'sent' ? 'Sent ✓' : emailStatus === 'error' ? 'Failed ✗' : 'Email Report'}
+                </button>
+              )}
+
+              <div className="flex items-center gap-1 ml-auto">
                 {PERIODS.map(({ id, label }) => {
                 const isActive = activePeriod === id;
                 return (
