@@ -321,8 +321,8 @@ export default function HomePage() {
                         key="kpi-cards"
                         className="grid grid-cols-4 gap-2"
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1, transition: { duration: 1.0, ease: 'easeInOut' as const } }}
-                        exit={{ opacity: 0, transition: { duration: 1.0, ease: 'easeInOut' as const } }}
+                        animate={{ opacity: 1, transition: { duration: 1.6, ease: 'easeInOut' as const } }}
+                        exit={{ opacity: 0, transition: { duration: 1.6, ease: 'easeInOut' as const } }}
                       >
                         {workspace.metrics.map((metric, i) =>
                           <motion.div
@@ -370,8 +370,8 @@ export default function HomePage() {
                           height: '56px',
                         }}
                         initial={{ opacity: 0 }}
-                        animate={{ opacity: 1, transition: { duration: 1.0, ease: 'easeInOut' as const } }}
-                        exit={{ opacity: 0, transition: { duration: 1.0, ease: 'easeInOut' as const } }}
+                        animate={{ opacity: 1, transition: { duration: 1.6, ease: 'easeInOut' as const } }}
+                        exit={{ opacity: 0, transition: { duration: 1.6, ease: 'easeInOut' as const } }}
                       >
                         {/* Report label */}
                         <span className="text-[9px] tracking-[0.22em] uppercase font-mono font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>
@@ -453,7 +453,7 @@ export default function HomePage() {
                 <motion.div
                   className="grid grid-cols-1 md:grid-cols-2 gap-6"
                   animate={{ opacity: reportsOpen ? 0.08 : 1 }}
-                  transition={{ duration: 1.8, ease: 'easeInOut' as const }}
+                  transition={{ duration: 2.4, ease: 'easeInOut' as const }}
                   style={{ pointerEvents: reportsOpen ? 'none' : 'auto' }}
                 >
 
