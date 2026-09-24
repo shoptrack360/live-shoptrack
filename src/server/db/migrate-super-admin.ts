@@ -32,10 +32,11 @@ export async function migrateSuperAdmin(): Promise<void> {
     if (cnt === 0) {
       const ownerUsername = getSecret('OWNER_USERNAME');
       const ownerPasscode = getSecret('OWNER_PASSCODE');
-      if (ownerUsername && ownerPasscode) {
-        const hash = await bcrypt.hash(ownerPasscode, 12);
+      if (typeof ownerUsername === 'string' && ownerUsername && typeof ownerPasscode === 'string' && ownerPasscode) {
+        const hash = await bcrypt.hash(ownerPasscode as string, 12);
+        const safeUser = (ownerUsername as string).replace(/'/g, "''");
         await db.execute(sql.raw(
-          `INSERT IGNORE INTO super_admins (username, passcode_hash) VALUES ('${ownerUsername.replace(/'/g, "''")}', '${hash}')`
+          `INSERT IGNORE INTO super_admins (username, passcode_hash) VALUES ('${safeUser}', '${hash}')`
         ));
         console.log(`[migrate-super-admin] Seeded super_admin: ${ownerUsername}`);
       }

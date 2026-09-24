@@ -243,7 +243,7 @@ export default function HomePage() {
                       <button
                         key={tab}
                         type="button"
-                        onClick={() => { setLoginTab(tab); setAuthError(''); setQrError(''); }}
+                        onClick={() => { setLoginTab(tab); setAuthError(''); }}
                         className="flex-1 flex items-center justify-center gap-2 py-2 text-[10px] tracking-[0.2em] uppercase font-mono transition-all duration-150"
                         style={{
                           background: loginTab === tab ? 'hsl(var(--primary))' : 'transparent',
@@ -268,7 +268,7 @@ export default function HomePage() {
                       type="text"
                       autoComplete="username"
                       value={username}
-                      onChange={(e) => { setUsername(e.target.value); setQrDataUrl(''); setQrError(''); }}
+                      onChange={(e) => { setUsername(e.target.value); }}
                       onKeyDown={(e) => e.key === 'Enter' && loginTab === 'passcode' && handleAuthorize()}
                       className="w-full rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150"
                       style={{

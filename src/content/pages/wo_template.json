@@ -1,3 +1,9 @@
 {
-  "pageTitle": "WO Planner"
+  "pageTitle": "WO Planner",
+  "srHeading": "Work Order Planner",
+  "footer": {
+    "brand": "Live-ShopTrack",
+    "auditNote": "All sign-offs are audit-logged and tamper-evident",
+    "confidential": "Confidential — Authorized Use Only"
+  }
 }

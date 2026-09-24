@@ -8,6 +8,11 @@ import { migrateReceiving } from "./db/migrate-receiving.js";
 import { migrateEmployeeTraining } from "./db/migrate-employee-training.js";
 import { migrateWoTemplates } from "./db/migrate-wo-templates.js";
 import { migrateTenants } from "./db/migrate-tenants.js";
+import { migrateLockout } from "./db/migrate-lockout.js";
+import { migrateAuditLog } from "./db/migrate-audit-log.js";
+import { migrateSuperAdmin } from "./db/migrate-super-admin.js";
+import { tenantMiddleware } from "./middleware/tenant.js";
+import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";
@@ -133,6 +138,12 @@ import {
 import { loadIndexNowKey } from "./indexnow-key";
 import { isSystemHost } from "./seo-host";
 import { llmsTxtHandler } from "./llms-txt";
+import {
+	requestIdMiddleware,
+	helmetMiddleware,
+	corsMiddleware,
+	permissionsPolicyMiddleware,
+} from "./middleware/security.js";
 
 export interface SsrRenderResult {
 	html: string;

@@ -245,7 +245,13 @@ export const schemas = {
       "emptyStateMessage": z.string()
     }),
     wo_template: z.object({
-      "pageTitle": z.string()
+      "pageTitle": z.string(),
+      "srHeading": z.string(),
+      "footer": z.object({
+        "brand": z.string(),
+        "auditNote": z.string(),
+        "confidential": z.string()
+      })
     }),
     tenant_admin: z.object({
       "pageTitle": z.string(),
