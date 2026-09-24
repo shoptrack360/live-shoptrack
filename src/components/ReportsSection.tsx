@@ -1428,7 +1428,7 @@ export default function ReportsSection() {
             style={{ background: 'hsl(var(--card) / 0.5)', borderColor: 'hsl(var(--primary) / 0.15)' }}>
             
               <div className="flex items-center justify-between mb-2">
-                <span className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.45)' }}>Filters</span>
+                <span className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: "#f5f5f5" }}>Filters</span>
                 {hasAnyFilter &&
               <button
                 type="button"
