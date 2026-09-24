@@ -610,6 +610,22 @@
       "storedUploadFilename": "e8miftci25_1790213477842_file_QsG2UJQi-7.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/screenshot-latest"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud product details page for Datastream API, showing overview, pricing, and documentation tabs with service description and metadata.",
+      "fileName": "screenshot-2026-09-24T02-09-49.jpg",
+      "classifiedAt": 1790215797838,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790215789632_file_4bPyvWPOoM.jpg"
     }
   ]
 }
