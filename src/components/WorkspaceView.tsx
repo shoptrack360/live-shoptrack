@@ -101,124 +101,132 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
   }
 
   return (
-    <motion.div
-      className="relative z-10 w-full max-w-5xl mx-auto px-4 py-10 flex flex-col gap-8"
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: 'easeOut' as const }}>
-      
-      {/* Top bar — label left, controls right */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="relative z-10 w-full flex flex-col">
 
-        {/* Left: logo + live clock */}
-        <div className="flex items-center gap-3">
-          <img
-            src="/airo-assets/images/logo/horizontal"
-            alt="Live-ShopTrack"
-            className="h-auto w-auto object-contain self-center"
-            style={{ maxHeight: '32px' }}
-          />
-          <div
-            className="w-px self-stretch"
-            style={{ background: 'hsl(var(--primary) / 0.2)' }}
-          />
-          <LiveClock />
-        </div>
+      {/* ── Slim top header: logo · divider · live clock ── */}
+      <div
+        className="w-full flex items-center px-4 gap-3"
+        style={{
+          background: 'hsl(var(--card))',
+          borderBottom: '1px solid hsl(var(--border) / 0.35)',
+          minHeight: '48px',
+        }}>
+        <img
+          src="/airo-assets/images/logo/horizontal"
+          alt="Live-ShopTrack"
+          className="h-7 w-auto object-contain self-center"
+        />
+        <div
+          className="self-stretch py-2.5 w-px"
+          style={{ background: 'hsl(var(--border) / 0.4)' }}
+        />
+        <LiveClock />
+      </div>
 
-        {/* Right-side controls */}
-        <div className="flex items-center gap-2 flex-wrap">
+      {/* ── Main workspace content ── */}
+      <motion.div
+        className="w-full max-w-5xl mx-auto px-4 py-10 flex flex-col gap-8"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, ease: 'easeOut' as const }}>
 
-          {/* Visitor Guide — amber */}
-          {isLoggedIn &&
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
-            className="flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-            style={{
-              border: '1px solid hsl(var(--portal-status-amber) / 0.45)',
-              color: 'hsl(var(--portal-status-amber))',
-              background: 'hsl(var(--portal-status-amber) / 0.08)'
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.18)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.08)';
-            }}>
-            
+        {/* Top bar — label left, controls right */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+
+          {/* Left: workspace label */}
+          <p
+            className="text-sm tracking-[0.25em] uppercase font-mono"
+            style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Operations Workspace
+          </p>
+
+          {/* Right-side controls */}
+          <div className="flex items-center gap-2 flex-wrap">
+
+            {/* Visitor Guide — amber */}
+            {isLoggedIn &&
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
+              className="flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+              style={{
+                border: '1px solid hsl(var(--portal-status-amber) / 0.45)',
+                color: 'hsl(var(--portal-status-amber))',
+                background: 'hsl(var(--portal-status-amber) / 0.08)'
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.18)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.08)'; }}>
               <BookOpen size={11} strokeWidth={2} />
               Visitor Guide
             </button>
-          }
-          {/* Admin */}
-          {isLoggedIn &&
-          <button
-            type="button"
-            onClick={handleAdmin}
-            className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-            style={btnBase}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}>
-            
+            }
+
+            {/* Admin */}
+            {isLoggedIn &&
+            <button
+              type="button"
+              onClick={handleAdmin}
+              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+              style={btnBase}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}>
               ⚙ Admin
             </button>
-          }
+            }
 
-          {/* Product Planning */}
-          {isLoggedIn &&
-          <button
-            type="button"
-            onClick={handlePlanning}
-            className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-            style={btnBase}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}>
-            
+            {/* Product Planning */}
+            {isLoggedIn &&
+            <button
+              type="button"
+              onClick={handlePlanning}
+              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+              style={btnBase}
+              onMouseEnter={handleMouseEnter}
+              onMouseLeave={handleMouseLeave}>
               ⚙ Product Planning
             </button>
-          }
+            }
 
-          {/* Lock Session */}
-          <button
-            type="button"
-            onClick={onLock}
-            className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+            {/* Lock Session */}
+            <button
+              type="button"
+              onClick={onLock}
+              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+              style={{
+                border: '1px solid hsl(var(--destructive) / 0.5)',
+                color: 'hsl(var(--destructive))',
+                background: 'transparent'
+              }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+              ⎋ Lock Session
+            </button>
+          </div>
+        </div>
+
+        {/* Access Denied toast */}
+        <AnimatePresence>
+          {deniedMsg &&
+          <motion.div
+            key="denied-toast"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2, ease: 'easeOut' as const }}
+            className="w-full rounded-sm px-4 py-2.5 text-[11px] font-mono tracking-wide text-center"
             style={{
               border: '1px solid hsl(var(--destructive) / 0.5)',
-              color: 'hsl(var(--destructive))',
-              background: 'transparent'
-            }}
-            onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)';}}
-            onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';}}>
-            
-            ⎋ Lock Session
-          </button>
-        </div>
-      </div>
-
-      {/* Access Denied toast */}
-      <AnimatePresence>
-        {deniedMsg &&
-        <motion.div
-          key="denied-toast"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.2, ease: 'easeOut' as const }}
-          className="w-full rounded-sm px-4 py-2.5 text-[11px] font-mono tracking-wide text-center"
-          style={{
-            border: '1px solid hsl(var(--destructive) / 0.5)',
-            background: 'hsl(var(--destructive) / 0.08)',
-            color: 'hsl(var(--destructive))'
-          }}>
-          
+              background: 'hsl(var(--destructive) / 0.08)',
+              color: 'hsl(var(--destructive))'
+            }}>
             ⛔ {deniedMsg}
           </motion.div>
-        }
-      </AnimatePresence>
+          }
+        </AnimatePresence>
 
-      {/* Page-supplied content (metrics, grid, footer) */}
-      {children}
-    </motion.div>);
-
+        {/* Page-supplied content (metrics, grid, footer) */}
+        {children}
+      </motion.div>
+    </div>
+  );
 }
