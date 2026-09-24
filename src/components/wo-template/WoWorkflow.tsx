@@ -1,19 +1,18 @@
 /**
  * WoWorkflow — 7-step WO Template workflow.
  *
- * Changes from original spec:
- *   Step 1 — WO Initiation: Task # removed. Fields: WO #, Aircraft S/N, Rev Level, Description.
- *   Step 2 — Planning Review: Material Certs removed. Fields: Scope Notes, Special Tooling,
- *             Estimated Hours, Planned Steps (up to 10).
- *   Step 3 — Parts & Materials: Fully optional — just a notes textarea, no required fields.
- *   Step 4 — Tech Execution: Renders each planned step from Step 2 as its own row.
- *             Each row: step description (read-only), tech notes (editable), tech stamp
- *             (auto from session), QA stamp (pulled live from wo_tracker + qa_inspections).
- *             No "Actual Hours" field.
- *   Step 5 — QA Inspection #1: Per-step results table pulled from qa_inspections for this WO.
- *             Each planned step shows its tracker QA result (APPROVED / REJECTED / PENDING).
- *             Overall result + notes + QA stamp still signed here.
- *   Steps 6 & 7 — unchanged.
+ * Step 1 — WO Initiation: WO #, Aircraft S/N, S/N Effectivity, Rev, MRO Manager,
+ *           Planned Date, Description. Sign locks header.
+ * Step 2 — Planning Review: Scope Notes, Estimated Hours, Planned Work Steps (up to 10),
+ *           Maintenance Manual + Manual # + Chapters (up to 10), Drawings (up to 10),
+ *           Tools Required (up to 10).
+ * Step 3 — Parts & Materials: Structured parts table (Part #, Description, Qty × up to 10)
+ *           + optional free-text notes. Fully optional — no required fields.
+ * Step 4 — Tech Execution: Per-step rows from Step 2 planned steps. Each row has
+ *           tech notes, tech stamp (from tracker or session), QA stamp (from qa_inspections).
+ * Step 5 — QA Inspection #1: Per-step results table + overall PASS/FAIL + notes + stamp.
+ * Step 6 — QA Final Sign-Off: APPROVED/REJECTED + notes + stamp.
+ * Step 7 — Supervisor Close-Out: Notes + stamp → CLOSED + compliance email.
  */
 import { useState, useEffect, useCallback } from 'react';
 import type { WoTemplate, WoSession, TrackerData, WoTrackerRow, QaInspRow } from './types';
@@ -29,7 +28,9 @@ interface Props {
   onRefresh: (updated: WoTemplate) => void;
 }
 
-interface PlannedStep { seq: number; description: string; }
+interface PlannedStep   { seq: number; description: string; }
+interface ListItem      { seq: number; description: string; }
+interface PartItem      { seq: number; partNumber: string; description: string; quantity: string; }
 interface StepExecution { seq: number; description: string; techNotes: string; techStamp: string; qaStamp: string; }
 
 // ── Colour helpers ────────────────────────────────────────────────────────────
@@ -40,14 +41,30 @@ function stepActiveColor(step: number): string {
   if (step <= 6)  return 'hsl(var(--primary))';
   return 'hsl(var(--success, 142 71% 45%))';
 }
-
 function stepSignedColor(step: number): string {
   if (step >= 6) return 'hsl(var(--success, 142 71% 45%))';
   if (step === 5) return 'hsl(var(--info, 210 100% 56%))';
   return 'hsl(var(--muted-foreground))';
 }
 
-// ── Stable sub-components ─────────────────────────────────────────────────────
+// ── Shared input styles ───────────────────────────────────────────────────────
+function inputStyle(locked: boolean): React.CSSProperties {
+  return {
+    background: locked ? 'hsl(var(--muted) / 0.5)' : 'hsl(var(--background))',
+    border: '1px solid hsl(var(--border) / 0.4)',
+    color: 'hsl(var(--foreground))',
+    borderRadius: '4px',
+    padding: '6px 10px',
+    fontSize: '13px',
+    width: '100%',
+    outline: 'none',
+  };
+}
+function textareaStyle(locked: boolean): React.CSSProperties {
+  return { ...inputStyle(locked), minHeight: '72px', resize: 'vertical' as const };
+}
+
+// ── Sub-components (defined at module scope — never inside render) ─────────────
 
 function SectionHeader({
   step, label, roleLabel, signed, signedBy, signedAt, color,
@@ -95,6 +112,7 @@ function ReadonlyField({ value }: { value: string | null | undefined }) {
         color: 'hsl(var(--foreground))',
         border: '1px solid hsl(var(--border) / 0.2)',
         minHeight: '36px',
+        whiteSpace: 'pre-wrap',
       }}
     >
       {value ?? '—'}
@@ -102,24 +120,6 @@ function ReadonlyField({ value }: { value: string | null | undefined }) {
   );
 }
 
-function inputStyle(locked: boolean): React.CSSProperties {
-  return {
-    background: locked ? 'hsl(var(--muted) / 0.5)' : 'hsl(var(--background))',
-    border: '1px solid hsl(var(--border) / 0.4)',
-    color: 'hsl(var(--foreground))',
-    borderRadius: '4px',
-    padding: '6px 10px',
-    fontSize: '13px',
-    width: '100%',
-    outline: 'none',
-  };
-}
-
-function textareaStyle(locked: boolean): React.CSSProperties {
-  return { ...inputStyle(locked), minHeight: '80px', resize: 'vertical' as const };
-}
-
-// ── Section wrapper ───────────────────────────────────────────────────────────
 function Section({ step, wo, children }: { step: number; wo: WoTemplate; children: React.ReactNode }) {
   const signed = !!(wo as unknown as Record<string, unknown>)[`step${step}SignedBy`];
   const active = wo.currentStep === step;
@@ -155,7 +155,6 @@ function Section({ step, wo, children }: { step: number; wo: WoTemplate; childre
   );
 }
 
-// ── Sign button ───────────────────────────────────────────────────────────────
 function SignButton({
   step, canSign, confirmStep, signing, signError,
   onRequestConfirm, onConfirm, onCancel, username,
@@ -215,32 +214,125 @@ function SignButton({
   );
 }
 
-// ── Planned steps editor (Step 2) ─────────────────────────────────────────────
-function PlannedStepsEditor({ value, onChange, locked }: { value: string; onChange: (v: string) => void; locked: boolean }) {
-  let steps: PlannedStep[] = [];
-  try { steps = JSON.parse(value) as PlannedStep[]; } catch { steps = []; }
-  if (!steps.length) steps = [{ seq: 1, description: '' }];
+// ── Generic list editor (steps, chapters, drawings, tools) ────────────────────
+function ListEditor({
+  label, value, onChange, locked, placeholder, maxItems = 10,
+}: {
+  label: string; value: string; onChange: (v: string) => void;
+  locked: boolean; placeholder?: string; maxItems?: number;
+}) {
+  let items: ListItem[] = [];
+  try { items = JSON.parse(value) as ListItem[]; } catch { items = []; }
+  if (!items.length) items = [{ seq: 1, description: '' }];
 
   function update(idx: number, desc: string) {
-    const next = steps.map((s, i) => i === idx ? { ...s, description: desc } : s);
+    const next = items.map((s, i) => i === idx ? { ...s, description: desc } : s);
     onChange(JSON.stringify(next));
   }
-  function addStep() {
-    if (steps.length >= 10) return;
-    onChange(JSON.stringify([...steps, { seq: steps.length + 1, description: '' }]));
+  function add() {
+    if (items.length >= maxItems) return;
+    onChange(JSON.stringify([...items, { seq: items.length + 1, description: '' }]));
   }
-  function removeStep(idx: number) {
-    const next = steps.filter((_, i) => i !== idx).map((s, i) => ({ ...s, seq: i + 1 }));
+  function remove(idx: number) {
+    const next = items.filter((_, i) => i !== idx).map((s, i) => ({ ...s, seq: i + 1 }));
     onChange(JSON.stringify(next));
   }
 
   if (locked) {
     return (
-      <div className="flex flex-col gap-1">
-        {steps.map(s => (
-          <div key={s.seq} className="flex gap-2 text-sm" style={{ color: 'hsl(var(--foreground))' }}>
-            <span className="shrink-0 font-mono text-xs pt-0.5 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
-            <span>{s.description || '—'}</span>
+      <FieldRow label={label}>
+        <div className="flex flex-col gap-1">
+          {items.map(s => (
+            <div key={s.seq} className="flex gap-2 text-sm" style={{ color: 'hsl(var(--foreground))' }}>
+              <span className="shrink-0 font-mono text-xs pt-0.5 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
+              <span>{s.description || '—'}</span>
+            </div>
+          ))}
+        </div>
+      </FieldRow>
+    );
+  }
+
+  return (
+    <FieldRow label={label}>
+      <div className="flex flex-col gap-2">
+        {items.map((s, idx) => (
+          <div key={s.seq} className="flex items-center gap-2">
+            <span className="text-xs font-mono shrink-0 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
+            <input
+              value={s.description}
+              onChange={e => update(idx, e.target.value)}
+              placeholder={placeholder ?? `Item ${s.seq}`}
+              style={inputStyle(false)}
+            />
+            {items.length > 1 && (
+              <button
+                onClick={() => remove(idx)}
+                className="shrink-0 text-xs px-2 py-1 rounded"
+                style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}
+              >✕</button>
+            )}
+          </div>
+        ))}
+        {items.length < maxItems && (
+          <button
+            onClick={add}
+            className="self-start text-xs px-3 py-1 rounded mt-1"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}
+          >+ Add</button>
+        )}
+      </div>
+    </FieldRow>
+  );
+}
+
+// ── Parts table editor (Step 3) ───────────────────────────────────────────────
+function PartsEditor({
+  value, onChange, locked,
+}: {
+  value: string; onChange: (v: string) => void; locked: boolean;
+}) {
+  let parts: PartItem[] = [];
+  try { parts = JSON.parse(value) as PartItem[]; } catch { parts = []; }
+  if (!parts.length) parts = [{ seq: 1, partNumber: '', description: '', quantity: '' }];
+
+  function update(idx: number, patch: Partial<PartItem>) {
+    const next = parts.map((p, i) => i === idx ? { ...p, ...patch } : p);
+    onChange(JSON.stringify(next));
+  }
+  function add() {
+    if (parts.length >= 10) return;
+    onChange(JSON.stringify([...parts, { seq: parts.length + 1, partNumber: '', description: '', quantity: '' }]));
+  }
+  function remove(idx: number) {
+    const next = parts.filter((_, i) => i !== idx).map((p, i) => ({ ...p, seq: i + 1 }));
+    onChange(JSON.stringify(next));
+  }
+
+  if (locked) {
+    return (
+      <div className="rounded-lg overflow-hidden" style={{ border: '1px solid hsl(var(--border) / 0.3)' }}>
+        <div
+          className="grid text-xs font-semibold px-3 py-2"
+          style={{ gridTemplateColumns: '2rem 1fr 2fr 5rem', gap: '8px', background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+        >
+          <span>#</span><span>Part Number</span><span>Description</span><span>Qty</span>
+        </div>
+        {parts.map((p, idx) => (
+          <div
+            key={p.seq}
+            className="grid px-3 py-2 text-sm"
+            style={{
+              gridTemplateColumns: '2rem 1fr 2fr 5rem', gap: '8px',
+              background: idx % 2 === 0 ? 'hsl(var(--card))' : 'hsl(var(--muted) / 0.2)',
+              borderTop: '1px solid hsl(var(--border) / 0.15)',
+              color: 'hsl(var(--foreground))',
+            }}
+          >
+            <span className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{p.seq}</span>
+            <span>{p.partNumber || '—'}</span>
+            <span>{p.description || '—'}</span>
+            <span>{p.quantity || '—'}</span>
           </div>
         ))}
       </div>
@@ -249,30 +341,49 @@ function PlannedStepsEditor({ value, onChange, locked }: { value: string; onChan
 
   return (
     <div className="flex flex-col gap-2">
-      {steps.map((s, idx) => (
-        <div key={s.seq} className="flex items-center gap-2">
-          <span className="text-xs font-mono shrink-0 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
+      {/* Column headers */}
+      <div
+        className="grid text-xs font-semibold px-1"
+        style={{ gridTemplateColumns: '2rem 1fr 2fr 5rem 2rem', gap: '6px', color: 'hsl(var(--muted-foreground))' }}
+      >
+        <span>#</span><span>Part Number</span><span>Description</span><span>Qty</span><span></span>
+      </div>
+      {parts.map((p, idx) => (
+        <div key={p.seq} className="grid items-center" style={{ gridTemplateColumns: '2rem 1fr 2fr 5rem 2rem', gap: '6px' }}>
+          <span className="text-xs font-mono text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{p.seq}.</span>
           <input
-            value={s.description}
-            onChange={e => update(idx, e.target.value)}
-            placeholder={`Step ${s.seq} description`}
+            value={p.partNumber}
+            onChange={e => update(idx, { partNumber: e.target.value })}
+            placeholder="Part #"
             style={inputStyle(false)}
           />
-          {steps.length > 1 && (
+          <input
+            value={p.description}
+            onChange={e => update(idx, { description: e.target.value })}
+            placeholder="Description"
+            style={inputStyle(false)}
+          />
+          <input
+            value={p.quantity}
+            onChange={e => update(idx, { quantity: e.target.value })}
+            placeholder="Qty"
+            style={inputStyle(false)}
+          />
+          {parts.length > 1 ? (
             <button
-              onClick={() => removeStep(idx)}
-              className="shrink-0 text-xs px-2 py-1 rounded"
+              onClick={() => remove(idx)}
+              className="text-xs px-1 py-1 rounded"
               style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}
             >✕</button>
-          )}
+          ) : <span />}
         </div>
       ))}
-      {steps.length < 10 && (
+      {parts.length < 10 && (
         <button
-          onClick={addStep}
+          onClick={add}
           className="self-start text-xs px-3 py-1 rounded mt-1"
           style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}
-        >+ Add Step</button>
+        >+ Add Part</button>
       )}
     </div>
   );
@@ -299,20 +410,15 @@ function StepExecutionRows({
       qaStamp: '',
     };
   }
-
   function updateExec(seq: number, patch: Partial<StepExecution>) {
     const existing = getExec(seq);
     const updated = { ...existing, ...patch };
     const rest = executions.filter(e => e.seq !== seq);
     onChange([...rest, updated].sort((a, b) => a.seq - b.seq));
   }
-
-  // Find tracker row for a given step number
   function trackerForStep(seq: number): WoTrackerRow | undefined {
     return trackerRows.find(r => r.stepNumber === String(seq) || r.stepNumber === `Step ${seq}`);
   }
-
-  // Find QA inspection for a given step number
   function qaForStep(seq: number): QaInspRow | undefined {
     return qaRows.find(r => r.stepNumber === String(seq) || r.stepNumber === `Step ${seq}`);
   }
@@ -328,16 +434,8 @@ function StepExecutionRows({
         const techStampVal = tracker?.stampNumber ?? exec.techStamp ?? sessionStamp;
 
         return (
-          <div
-            key={ps.seq}
-            className="rounded-lg overflow-hidden"
-            style={{ border: '1px solid hsl(var(--border) / 0.3)' }}
-          >
-            {/* Step header */}
-            <div
-              className="px-3 py-2 flex items-center gap-2"
-              style={{ background: 'hsl(var(--muted) / 0.5)' }}
-            >
+          <div key={ps.seq} className="rounded-lg overflow-hidden" style={{ border: '1px solid hsl(var(--border) / 0.3)' }}>
+            <div className="px-3 py-2 flex items-center gap-2" style={{ background: 'hsl(var(--muted) / 0.5)' }}>
               <span
                 className="text-xs font-bold font-mono px-2 py-0.5 rounded"
                 style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}
@@ -359,10 +457,7 @@ function StepExecutionRows({
                 </span>
               )}
             </div>
-
-            {/* Body */}
             <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {/* Tech notes */}
               <div className="sm:col-span-2">
                 <FieldRow label="Tech Notes / Work Performed">
                   {locked ? (
@@ -377,17 +472,10 @@ function StepExecutionRows({
                   )}
                 </FieldRow>
               </div>
-
-              {/* Tech stamp — from tracker if available, else session */}
               <FieldRow label="Tech Stamp #">
                 <div
                   className="rounded px-3 py-2 text-sm flex items-center gap-2"
-                  style={{
-                    background: 'hsl(var(--muted) / 0.5)',
-                    border: '1px solid hsl(var(--border) / 0.2)',
-                    color: 'hsl(var(--foreground))',
-                    minHeight: '36px',
-                  }}
+                  style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.2)', color: 'hsl(var(--foreground))', minHeight: '36px' }}
                 >
                   <span>{techStampVal || '—'}</span>
                   {tracker && (
@@ -397,35 +485,23 @@ function StepExecutionRows({
                   )}
                 </div>
               </FieldRow>
-
-              {/* QA stamp — from qa_inspections if available */}
               <FieldRow label="QA Stamp #">
                 <div
                   className="rounded px-3 py-2 text-sm flex items-center gap-2"
                   style={{
-                    background: qaResult === 'APPROVED'
-                      ? 'hsl(var(--success, 142 71% 45%) / 0.1)'
-                      : qaResult === 'REJECTED'
-                        ? 'hsl(var(--destructive) / 0.08)'
-                        : 'hsl(var(--muted) / 0.5)',
+                    background: qaResult === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%) / 0.1)' : qaResult === 'REJECTED' ? 'hsl(var(--destructive) / 0.08)' : 'hsl(var(--muted) / 0.5)',
                     border: `1px solid ${qaResult === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%) / 0.3)' : qaResult === 'REJECTED' ? 'hsl(var(--destructive) / 0.3)' : 'hsl(var(--border) / 0.2)'}`,
                     color: 'hsl(var(--foreground))',
                     minHeight: '36px',
                   }}
                 >
                   <span>{qaStampVal || '—'}</span>
-                  {qaResult && (
-                    <span
-                      className="ml-auto text-xs font-bold"
-                      style={{ color: qaResult === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%))' : 'hsl(var(--destructive))' }}
-                    >
+                  {qaResult ? (
+                    <span className="ml-auto text-xs font-bold" style={{ color: qaResult === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%))' : 'hsl(var(--destructive))' }}>
                       {qaResult}
                     </span>
-                  )}
-                  {!qaResult && (
-                    <span className="ml-auto text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      Pending QA
-                    </span>
+                  ) : (
+                    <span className="ml-auto text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>Pending QA</span>
                   )}
                 </div>
               </FieldRow>
@@ -438,50 +514,32 @@ function StepExecutionRows({
 }
 
 // ── Step 5: QA results table per planned step ─────────────────────────────────
-function QaResultsTable({
-  plannedSteps, trackerRows, qaRows,
-}: {
-  plannedSteps: PlannedStep[];
-  trackerRows: WoTrackerRow[];
-  qaRows: QaInspRow[];
+function QaResultsTable({ plannedSteps, trackerRows, qaRows }: {
+  plannedSteps: PlannedStep[]; trackerRows: WoTrackerRow[]; qaRows: QaInspRow[];
 }) {
   if (!plannedSteps.length) {
-    return <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No planned steps defined in Step 2.</p>;
+    return <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No planned steps defined in Step 2.</p>;
   }
-
   return (
-    <div className="rounded-lg overflow-hidden mb-3" style={{ border: '1px solid hsl(var(--border) / 0.3)' }}>
-      {/* Header row */}
+    <div className="rounded-lg overflow-hidden mb-4" style={{ border: '1px solid hsl(var(--border) / 0.3)' }}>
       <div
         className="grid text-xs font-semibold px-3 py-2"
-        style={{
-          gridTemplateColumns: '2rem 1fr 6rem 6rem 1fr',
-          background: 'hsl(var(--muted))',
-          color: 'hsl(var(--muted-foreground))',
-          gap: '8px',
-        }}
+        style={{ gridTemplateColumns: '2rem 1fr 6rem 6rem 1fr', gap: '8px', background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
       >
-        <span>#</span>
-        <span>Planned Step</span>
-        <span>Tech Stamp</span>
-        <span>QA Stamp</span>
-        <span>Result</span>
+        <span>#</span><span>Planned Step</span><span>Tech Stamp</span><span>QA Stamp</span><span>Result</span>
       </div>
-
       {plannedSteps.map((ps, idx) => {
         const tracker = trackerRows.find(r => r.stepNumber === String(ps.seq) || r.stepNumber === `Step ${ps.seq}`);
         const qa = qaRows.find(r => r.stepNumber === String(ps.seq) || r.stepNumber === `Step ${ps.seq}`);
         const result = qa?.result ?? (tracker?.qaStatus === 'APPROVED' ? 'APPROVED' : tracker?.qaStatus === 'REJECTED' ? 'REJECTED' : 'PENDING');
         const techStamp = tracker?.stampNumber ?? '—';
         const qaStamp = qa?.inspectorStamp ?? '—';
-
         return (
           <div
             key={ps.seq}
             className="grid px-3 py-2 text-sm items-center"
             style={{
-              gridTemplateColumns: '2rem 1fr 6rem 6rem 1fr',
-              gap: '8px',
+              gridTemplateColumns: '2rem 1fr 6rem 6rem 1fr', gap: '8px',
               background: idx % 2 === 0 ? 'hsl(var(--card))' : 'hsl(var(--muted) / 0.2)',
               borderTop: '1px solid hsl(var(--border) / 0.15)',
             }}
@@ -492,11 +550,7 @@ function QaResultsTable({
             <span className="font-mono text-xs" style={{ color: 'hsl(var(--foreground))' }}>{qaStamp}</span>
             <span
               className="text-xs font-bold"
-              style={{
-                color: result === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%))' :
-                       result === 'REJECTED' ? 'hsl(var(--destructive))' :
-                       'hsl(var(--muted-foreground))',
-              }}
+              style={{ color: result === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%))' : result === 'REJECTED' ? 'hsl(var(--destructive))' : 'hsl(var(--muted-foreground))' }}
             >
               {result}
             </span>
@@ -517,17 +571,13 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
   const [confirmStep, setConfirmStep] = useState<number | null>(null);
   const [trackerData, setTrackerData] = useState<TrackerData>({ trackerRows: [], qaRows: [] });
 
-  // Parse planned steps from Step 2
   const plannedSteps: PlannedStep[] = (() => {
     try { return JSON.parse(wo.plannedSteps ?? '[]') as PlannedStep[]; } catch { return []; }
   })();
-
-  // Parse step executions from Step 4
   const stepExecutions: StepExecution[] = (() => {
     try { return JSON.parse(wo.stepExecutions ?? '[]') as StepExecution[]; } catch { return []; }
   })();
 
-  // Load tracker data for this WO
   const loadTrackerData = useCallback(async () => {
     try {
       const res = await fetch(`/api/wo-template/${wo.id}/tracker-data`);
@@ -604,11 +654,13 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
             </span>
             <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
               WO #{wo.workOrderNumber} · {wo.aircraftSN}
-              {wo.revLevel ? ` · ${wo.revLevel}` : ''}
+              {wo.revLevel ? ` · Rev ${wo.revLevel}` : ''}
+              {wo.mroManager ? ` · ${wo.mroManager}` : ''}
             </span>
           </div>
           <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
             Initiated by {wo.initiatedBy}
+            {wo.plannedDate ? ` · Planned: ${wo.plannedDate}` : ''}
           </p>
         </div>
         <span
@@ -627,11 +679,14 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       <Section step={1} wo={wo}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <FieldRow label="Work Order #"><ReadonlyField value={wo.workOrderNumber} /></FieldRow>
+          <FieldRow label="Revision"><ReadonlyField value={wo.revLevel} /></FieldRow>
           <FieldRow label="Aircraft S/N"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
-          <FieldRow label="Rev Level"><ReadonlyField value={wo.revLevel} /></FieldRow>
+          <FieldRow label="Serial Number Effectivity"><ReadonlyField value={wo.serialNumberEffectivity} /></FieldRow>
+          <FieldRow label="MRO Manager"><ReadonlyField value={wo.mroManager} /></FieldRow>
+          <FieldRow label="Planned Date"><ReadonlyField value={wo.plannedDate} /></FieldRow>
           <FieldRow label="Initiated By"><ReadonlyField value={wo.initiatedBy} /></FieldRow>
         </div>
-        <FieldRow label="Work Order Description">
+        <FieldRow label="Description">
           {stepSigned(1) ? (
             <ReadonlyField value={wo.woDescription} />
           ) : (
@@ -649,77 +704,146 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
 
       {/* ── Step 2 — Planning Review ───────────────────────────────────────── */}
       <Section step={2} wo={wo}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <FieldRow label="Estimated Hours">
-            {stepSigned(2) ? (
-              <ReadonlyField value={wo.estimatedHours} />
-            ) : (
-              <input
-                value={d('estimatedHours', wo.estimatedHours)}
-                onChange={e => set('estimatedHours', e.target.value)}
-                disabled={!canSign(2)}
-                style={inputStyle(!canSign(2))}
-                placeholder="e.g. 12.5"
-              />
-            )}
-          </FieldRow>
-        </div>
-        <div className="flex flex-col gap-3">
-          <FieldRow label="Scope Notes">
-            {stepSigned(2) ? (
-              <ReadonlyField value={wo.scopeNotes} />
-            ) : (
-              <textarea
-                value={d('scopeNotes', wo.scopeNotes)}
-                onChange={e => set('scopeNotes', e.target.value)}
-                disabled={!canSign(2)}
-                style={textareaStyle(!canSign(2))}
-                placeholder="Define the scope of work…"
-              />
-            )}
-          </FieldRow>
-          <FieldRow label="Special Tooling Required">
-            {stepSigned(2) ? (
-              <ReadonlyField value={wo.specialTooling} />
-            ) : (
-              <textarea
-                value={d('specialTooling', wo.specialTooling)}
-                onChange={e => set('specialTooling', e.target.value)}
-                disabled={!canSign(2)}
-                style={{ ...textareaStyle(!canSign(2)), minHeight: '56px' }}
-                placeholder="List any special tools or equipment needed…"
-              />
-            )}
-          </FieldRow>
-          <FieldRow label="Planned Work Steps (max 10)">
-            <PlannedStepsEditor
-              value={d('plannedSteps', wo.plannedSteps)}
-              onChange={v => set('plannedSteps', v)}
+        <div className="flex flex-col gap-4">
+
+          {/* Scope + Hours */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="sm:col-span-2">
+              <FieldRow label="Scope Notes">
+                {stepSigned(2) ? (
+                  <ReadonlyField value={wo.scopeNotes} />
+                ) : (
+                  <textarea
+                    value={d('scopeNotes', wo.scopeNotes)}
+                    onChange={e => set('scopeNotes', e.target.value)}
+                    disabled={!canSign(2)}
+                    style={textareaStyle(!canSign(2))}
+                    placeholder="Define the scope of work…"
+                  />
+                )}
+              </FieldRow>
+            </div>
+            <FieldRow label="Estimated Hours">
+              {stepSigned(2) ? (
+                <ReadonlyField value={wo.estimatedHours} />
+              ) : (
+                <input
+                  value={d('estimatedHours', wo.estimatedHours)}
+                  onChange={e => set('estimatedHours', e.target.value)}
+                  disabled={!canSign(2)}
+                  style={inputStyle(!canSign(2))}
+                  placeholder="e.g. 12.5"
+                />
+              )}
+            </FieldRow>
+          </div>
+
+          {/* Planned Work Steps */}
+          <ListEditor
+            label="Planned Work Steps (up to 10)"
+            value={d('plannedSteps', wo.plannedSteps)}
+            onChange={v => set('plannedSteps', v)}
+            locked={stepSigned(2) || !canSign(2)}
+            placeholder="Step description…"
+            maxItems={10}
+          />
+
+          {/* Maintenance Manual reference */}
+          <div
+            className="rounded-lg p-3 flex flex-col gap-3"
+            style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border) / 0.2)' }}
+          >
+            <p className="text-xs font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Reference — Maintenance Manual
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <FieldRow label="Maintenance Manual">
+                {stepSigned(2) ? (
+                  <ReadonlyField value={wo.maintenanceManual} />
+                ) : (
+                  <input
+                    value={d('maintenanceManual', wo.maintenanceManual)}
+                    onChange={e => set('maintenanceManual', e.target.value)}
+                    disabled={!canSign(2)}
+                    style={inputStyle(!canSign(2))}
+                    placeholder="e.g. Cessna 750 Maintenance Manual Rev B"
+                  />
+                )}
+              </FieldRow>
+              <FieldRow label="Manual Number">
+                {stepSigned(2) ? (
+                  <ReadonlyField value={wo.maintenanceManualNumber} />
+                ) : (
+                  <input
+                    value={d('maintenanceManualNumber', wo.maintenanceManualNumber)}
+                    onChange={e => set('maintenanceManualNumber', e.target.value)}
+                    disabled={!canSign(2)}
+                    style={inputStyle(!canSign(2))}
+                    placeholder="e.g. #22"
+                  />
+                )}
+              </FieldRow>
+            </div>
+            <ListEditor
+              label="Chapters Referenced (up to 10)"
+              value={d('chapters', wo.chapters)}
+              onChange={v => set('chapters', v)}
               locked={stepSigned(2) || !canSign(2)}
+              placeholder="e.g. Chapter #8 — Propulsion"
+              maxItems={10}
             />
-          </FieldRow>
+          </div>
+
+          {/* Drawings */}
+          <ListEditor
+            label="Drawing List (up to 10)"
+            value={d('drawings', wo.drawings)}
+            onChange={v => set('drawings', v)}
+            locked={stepSigned(2) || !canSign(2)}
+            placeholder="Drawing number or description"
+            maxItems={10}
+          />
+
+          {/* Tools Required */}
+          <ListEditor
+            label="Tools Required (up to 10)"
+            value={d('specialTooling', wo.specialTooling)}
+            onChange={v => set('specialTooling', v)}
+            locked={stepSigned(2) || !canSign(2)}
+            placeholder="Tool name or part number"
+            maxItems={10}
+          />
         </div>
         <SignButton step={2} canSign={canSign(2)} {...signProps} />
       </Section>
 
-      {/* ── Step 3 — Parts & Materials (optional) ─────────────────────────── */}
+      {/* ── Step 3 — Parts & Materials (optional, structured) ─────────────── */}
       <Section step={3} wo={wo}>
         <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Optional — list parts, part numbers, and quantities if applicable.
+          Optional — list parts, part numbers, and quantities. All fields are optional.
         </p>
-        <FieldRow label="Parts List">
-          {stepSigned(3) ? (
-            <ReadonlyField value={wo.partsNotes} />
-          ) : (
-            <textarea
-              value={d('partsNotes', wo.partsNotes)}
-              onChange={e => set('partsNotes', e.target.value)}
-              disabled={!canSign(3)}
-              style={{ ...textareaStyle(!canSign(3)), minHeight: '100px' }}
-              placeholder="Optional — list parts, part numbers, and quantities…"
+        <div className="flex flex-col gap-4">
+          <FieldRow label="List of Materials (up to 10 parts)">
+            <PartsEditor
+              value={d('parts', wo.parts)}
+              onChange={v => set('parts', v)}
+              locked={stepSigned(3)}
             />
-          )}
-        </FieldRow>
+          </FieldRow>
+          <FieldRow label="Additional Notes">
+            {stepSigned(3) ? (
+              <ReadonlyField value={wo.partsNotes} />
+            ) : (
+              <textarea
+                value={d('partsNotes', wo.partsNotes)}
+                onChange={e => set('partsNotes', e.target.value)}
+                disabled={!canSign(3)}
+                style={{ ...textareaStyle(!canSign(3)), minHeight: '56px' }}
+                placeholder="Optional notes on parts sourcing, substitutions, etc."
+              />
+            )}
+          </FieldRow>
+        </div>
         <SignButton step={3} canSign={canSign(3)} {...signProps} />
       </Section>
 

@@ -1,8 +1,8 @@
 /**
  * POST /api/wo-template
  * Creates a new WO Template record (Step 1 initiation).
- * Body: { woNumber, workOrderNumber, aircraftSN, taskNumber, revLevel,
- *         initiatedBy, woDescription }
+ * Required: woNumber, workOrderNumber, aircraftSN, initiatedBy
+ * Optional: revLevel, serialNumberEffectivity, mroManager, plannedDate, woDescription
  */
 import type { Request, Response } from 'express';
 import { db } from '../../db/client.js';
@@ -11,20 +11,23 @@ import { woTemplates } from '../../db/schema.js';
 export default async function handler(req: Request, res: Response) {
   try {
     const {
-      woNumber, workOrderNumber, aircraftSN, taskNumber,
-      revLevel, initiatedBy, woDescription,
+      woNumber, workOrderNumber, aircraftSN,
+      revLevel, serialNumberEffectivity, mroManager, plannedDate,
+      initiatedBy, woDescription,
     } = req.body as {
       woNumber: string;
       workOrderNumber: string;
       aircraftSN: string;
-      taskNumber: string;
       revLevel?: string;
+      serialNumberEffectivity?: string;
+      mroManager?: string;
+      plannedDate?: string;
       initiatedBy: string;
       woDescription?: string;
     };
 
-    if (!woNumber || !workOrderNumber || !aircraftSN || !taskNumber || !initiatedBy) {
-      return res.status(400).json({ error: 'woNumber, workOrderNumber, aircraftSN, taskNumber, and initiatedBy are required' });
+    if (!woNumber || !workOrderNumber || !aircraftSN || !initiatedBy) {
+      return res.status(400).json({ error: 'woNumber, workOrderNumber, aircraftSN, and initiatedBy are required' });
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -32,8 +35,11 @@ export default async function handler(req: Request, res: Response) {
       woNumber,
       workOrderNumber,
       aircraftSN,
-      taskNumber,
+      taskNumber: '',
       revLevel: revLevel ?? null,
+      serialNumberEffectivity: serialNumberEffectivity ?? null,
+      mroManager: mroManager ?? null,
+      plannedDate: plannedDate ?? null,
       initiatedBy,
       woDescription: woDescription ?? null,
       currentStep: 1,

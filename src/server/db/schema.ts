@@ -345,25 +345,33 @@ export const woTemplates = mysqlTable('wo_templates', {
   aircraftSN:           varchar('aircraft_sn', { length: 64 }).notNull(),
   taskNumber:           varchar('task_number', { length: 64 }).notNull(),
   revLevel:             varchar('rev_level', { length: 16 }),
+  serialNumberEffectivity: varchar('serial_number_effectivity', { length: 64 }),
+  mroManager:           varchar('mro_manager', { length: 128 }),
+  plannedDate:          varchar('planned_date', { length: 32 }),
   initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
   // Step 1 — WO Initiation
   woDescription:        text('wo_description'),
   step1SignedBy:        varchar('step1_signed_by', { length: 128 }),
   step1SignedAt:        timestamp('step1_signed_at'),
-  // Step 2 — Planning Review (scope + steps)
+  // Step 2 — Planning Review (scope + steps + references)
   scopeNotes:           text('scope_notes'),
   estimatedHours:       varchar('estimated_hours', { length: 16 }),
-  specialTooling:       text('special_tooling'),
-  plannedSteps:         text('planned_steps'),          // JSON array of {seq, description}
+  plannedSteps:         text('planned_steps'),          // JSON: [{seq, description}]
+  maintenanceManual:    varchar('maintenance_manual', { length: 256 }),
+  maintenanceManualNumber: varchar('maintenance_manual_number', { length: 128 }),
+  chapters:             text('chapters'),               // JSON: [{seq, description}]
+  drawings:             text('drawings'),               // JSON: [{seq, description}]
+  specialTooling:       text('special_tooling'),        // JSON: [{seq, description}] (tools list)
   step2SignedBy:        varchar('step2_signed_by', { length: 128 }),
   step2SignedAt:        timestamp('step2_signed_at'),
-  // Step 3 — Parts & Materials (optional)
-  partsNotes:           text('parts_notes'),            // free-text parts list (optional)
-  materialCertsRequired: varchar('material_certs_required', { length: 8 }),  // 'YES' | 'NO'
+  // Step 3 — Parts & Materials (optional, structured)
+  parts:                text('parts'),                  // JSON: [{seq, partNumber, description, quantity}]
+  partsNotes:           text('parts_notes'),            // free-text notes (optional)
+  materialCertsRequired: varchar('material_certs_required', { length: 8 }),
   step3SignedBy:        varchar('step3_signed_by', { length: 128 }),
   step3SignedAt:        timestamp('step3_signed_at'),
   // Step 4 — Tech Execution (per planned step)
-  stepExecutions:       text('step_executions'),        // JSON: [{seq, techNotes, techStamp, qaStamp}]
+  stepExecutions:       text('step_executions'),        // JSON: [{seq, description, techNotes, techStamp, qaStamp}]
   completionNotes:      text('completion_notes'),
   actualHours:          varchar('actual_hours', { length: 16 }),
   techStamp:            varchar('tech_stamp', { length: 64 }),

@@ -5,10 +5,14 @@
 export interface WoTemplate {
   id: number;
   woNumber: string;
+  // Header
   workOrderNumber: string;
   aircraftSN: string;
   taskNumber: string;
   revLevel: string | null;
+  serialNumberEffectivity: string | null;
+  mroManager: string | null;
+  plannedDate: string | null;
   initiatedBy: string;
   // Step 1
   woDescription: string | null;
@@ -17,17 +21,22 @@ export interface WoTemplate {
   // Step 2
   scopeNotes: string | null;
   estimatedHours: string | null;
-  specialTooling: string | null;
-  plannedSteps: string | null;   // JSON string: [{seq, description}]
+  plannedSteps: string | null;           // JSON: [{seq, description}]
+  maintenanceManual: string | null;
+  maintenanceManualNumber: string | null;
+  chapters: string | null;               // JSON: [{seq, description}]
+  drawings: string | null;               // JSON: [{seq, description}]
+  specialTooling: string | null;         // JSON: [{seq, description}] (tools list)
   step2SignedBy: string | null;
   step2SignedAt: string | null;
   // Step 3
+  parts: string | null;                  // JSON: [{seq, partNumber, description, quantity}]
   partsNotes: string | null;
   materialCertsRequired: string | null;
   step3SignedBy: string | null;
   step3SignedAt: string | null;
   // Step 4
-  stepExecutions: string | null;  // JSON: [{seq, description, techNotes, techStamp, qaStamp}]
+  stepExecutions: string | null;         // JSON: [{seq, description, techNotes, techStamp, qaStamp}]
   completionNotes: string | null;
   actualHours: string | null;
   techStamp: string | null;
