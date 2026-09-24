@@ -1253,6 +1253,10 @@ function NcrFormReport() {
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export const EVT_REPORTS_OPEN = 'lst:reports-open';
+/** Fired whenever the panel opens or closes. detail: { open: boolean, filters: FilterState, activeReport: ReportId, activePeriod: PeriodId } */
+export const EVT_REPORTS_STATE = 'lst:reports-state';
+
+export type { FilterState, ReportId, PeriodId };
 
 export default function ReportsSection() {
   const [open, setOpen] = useState(false);
@@ -1263,6 +1267,13 @@ export default function ReportsSection() {
   const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
   const filterCount = filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0);
   const hasAnyFilter = filterCount > 0;
+
+  // Broadcast state to workspace (KPI crossfade)
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(EVT_REPORTS_STATE, {
+      detail: { open, filters, activeReport, activePeriod }
+    }));
+  }, [open, filters, activeReport, activePeriod]);
 
   function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
     setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));

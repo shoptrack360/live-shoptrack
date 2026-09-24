@@ -6,7 +6,7 @@ import { useNavigate } from 'react-router';
 import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
-import ReportsSection from '@/components/ReportsSection';
+import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
@@ -45,12 +45,27 @@ export default function HomePage() {
   }, []);
   const [authError, setAuthError] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
+  const [reportsOpen, setReportsOpen] = useState(false);
+  const [reportFilters, setReportFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
+  const [reportActiveLabel, setReportActiveLabel] = useState('Task Timesheet');
 
   // Listen for the header's Visitor Guide toggle button
   useEffect(() => {
     function onGuideToggle() {setGuideOpen((o) => !o);}
     window.addEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
     return () => window.removeEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
+  }, []);
+
+  // Mirror reports panel state for KPI crossfade
+  useEffect(() => {
+    function onReportsState(e: Event) {
+      const d = (e as CustomEvent<{ open: boolean; filters: FilterState; activeReport: string; activePeriod: string }>).detail;
+      setReportsOpen(d.open);
+      setReportFilters(d.filters);
+      setReportActiveLabel(d.activeReport.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()));
+    }
+    window.addEventListener(EVT_REPORTS_STATE, onReportsState);
+    return () => window.removeEventListener(EVT_REPORTS_STATE, onReportsState);
   }, []);
 
   async function handleAuthorize() {
@@ -298,41 +313,117 @@ export default function HomePage() {
             
               <WorkspaceView onLock={handleLock}>
 
-                {/* Metric strip */}
-                <div className="grid grid-cols-4 gap-2">
-                  {workspace.metrics.map((metric, i) =>
-                <motion.div
-                  key={metric.id}
-                  className="relative rounded-sm px-3 py-2 flex flex-col gap-0"
-                  style={{
-                    background: 'hsl(var(--card))',
-                    border: '1px solid hsl(var(--primary) / 0.25)'
-                  }}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.3, delay: i * 0.07, ease: 'easeOut' as const }}>
+                {/* KPI strip / Filter summary — crossfade when reports panel opens */}
+                <div className="relative" style={{ minHeight: '56px' }}>
+                  <AnimatePresence mode="wait">
+                    {!reportsOpen ? (
+                      /* ── KPI metric cards ── */
+                      <motion.div
+                        key="kpi-cards"
+                        className="grid grid-cols-4 gap-2"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.22, ease: 'easeInOut' as const }}
+                      >
+                        {workspace.metrics.map((metric, i) =>
+                          <motion.div
+                            key={metric.id}
+                            className="relative rounded-sm px-3 py-2 flex flex-col gap-0"
+                            style={{
+                              background: 'hsl(var(--card))',
+                              border: '1px solid hsl(var(--primary) / 0.25)'
+                            }}
+                            initial={{ opacity: 0, y: 12 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.3, delay: i * 0.07, ease: 'easeOut' as const }}>
 
-                      <div
-                    className="absolute top-0 left-0 right-0 h-px rounded-t-sm"
-                    style={{ background: 'hsl(var(--primary) / 0.5)' }} />
+                            <div
+                              className="absolute top-0 left-0 right-0 h-px rounded-t-sm"
+                              style={{ background: 'hsl(var(--primary) / 0.5)' }} />
 
-                      <span
-                    className="text-[9px] tracking-[0.2em] uppercase font-mono truncate"
-                    style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {metric.label}
-                      </span>
-                      <span
-                    className="text-base font-bold font-mono leading-tight"
-                    style={{ color: 'hsl(var(--foreground))' }}>
-                        {metric.value}
-                      </span>
-                      <span
-                    className="text-[9px] font-mono"
-                    style={{ color: 'hsl(var(--primary))' }}>
-                        {metric.delta}
-                      </span>
-                    </motion.div>
-                )}
+                            <span
+                              className="text-[9px] tracking-[0.2em] uppercase font-mono truncate"
+                              style={{ color: 'hsl(var(--muted-foreground))' }}>
+                              {metric.label}
+                            </span>
+                            <span
+                              className="text-base font-bold font-mono leading-tight"
+                              style={{ color: 'hsl(var(--foreground))' }}>
+                              {metric.value}
+                            </span>
+                            <span
+                              className="text-[9px] font-mono"
+                              style={{ color: 'hsl(var(--primary))' }}>
+                              {metric.delta}
+                            </span>
+                          </motion.div>
+                        )}
+                      </motion.div>
+                    ) : (
+                      /* ── Active filter summary bar ── */
+                      <motion.div
+                        key="filter-bar"
+                        className="w-full rounded-sm px-4 py-3 flex items-center gap-3 flex-wrap"
+                        style={{
+                          background: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--primary) / 0.35)',
+                          borderTop: '2px solid hsl(var(--primary) / 0.7)',
+                        }}
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.22, ease: 'easeInOut' as const }}
+                      >
+                        {/* Report label */}
+                        <span className="text-[9px] tracking-[0.22em] uppercase font-mono font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>
+                          {reportActiveLabel}
+                        </span>
+                        <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--primary) / 0.3)' }}>·</span>
+
+                        {/* Active filter chips */}
+                        {[
+                          ...reportFilters.sn.map((v) => ({ label: `S/N: ${v}`, key: 'sn' })),
+                          ...reportFilters.task.map((v) => ({ label: `Task: ${v}`, key: 'task' })),
+                          ...reportFilters.wo.map((v) => ({ label: `WO: ${v}`, key: 'wo' })),
+                          ...reportFilters.po.map((v) => ({ label: `PO: ${v}`, key: 'po' })),
+                          ...(reportFilters.date ? [{ label: `Date: ${reportFilters.date}`, key: 'date' }] : []),
+                        ].length === 0 ? (
+                          <span className="text-[9px] font-mono italic" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                            No filters active
+                          </span>
+                        ) : (
+                          [
+                            ...reportFilters.sn.map((v) => ({ label: `S/N: ${v}` })),
+                            ...reportFilters.task.map((v) => ({ label: `Task: ${v}` })),
+                            ...reportFilters.wo.map((v) => ({ label: `WO: ${v}` })),
+                            ...reportFilters.po.map((v) => ({ label: `PO: ${v}` })),
+                            ...(reportFilters.date ? [{ label: `Date: ${reportFilters.date}` }] : []),
+                          ].map(({ label }) => (
+                            <span
+                              key={label}
+                              className="px-2 py-0.5 rounded-sm text-[9px] font-mono font-semibold"
+                              style={{
+                                background: 'hsl(var(--primary) / 0.12)',
+                                border: '1px solid hsl(var(--primary) / 0.4)',
+                                color: 'hsl(var(--primary))',
+                              }}
+                            >
+                              {label}
+                            </span>
+                          ))
+                        )}
+
+                        {/* Right: live indicator */}
+                        <span className="ml-auto flex items-center gap-1.5 shrink-0">
+                          <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
+                          <span className="text-[9px] tracking-[0.18em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                            Reports Live
+                          </span>
+                        </span>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Two-column grid */}
