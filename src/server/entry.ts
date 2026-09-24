@@ -107,6 +107,7 @@ import wo_template__get from "./api/wo-template/GET";
 import wo_template__post from "./api/wo-template/POST";
 import wo_template__next_number__get from "./api/wo-template/next-number/GET";
 import wo_template__id__sign__put from "./api/wo-template/[id]/sign/PUT";
+import wo_template__id__tracker_data__get from "./api/wo-template/[id]/tracker-data/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -285,6 +286,7 @@ app.get("/api/wo-template", wo_template__get);
 app.post("/api/wo-template", wo_template__post);
 app.get("/api/wo-template/next-number", wo_template__next_number__get);
 app.put("/api/wo-template/:id/sign", wo_template__id__sign__put);
+app.get("/api/wo-template/:id/tracker-data", wo_template__id__tracker_data__get);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)

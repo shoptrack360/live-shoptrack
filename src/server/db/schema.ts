@@ -357,12 +357,13 @@ export const woTemplates = mysqlTable('wo_templates', {
   plannedSteps:         text('planned_steps'),          // JSON array of {seq, description}
   step2SignedBy:        varchar('step2_signed_by', { length: 128 }),
   step2SignedAt:        timestamp('step2_signed_at'),
-  // Step 3 — Parts & Materials
-  partsNotes:           text('parts_notes'),            // free-text parts list
+  // Step 3 — Parts & Materials (optional)
+  partsNotes:           text('parts_notes'),            // free-text parts list (optional)
   materialCertsRequired: varchar('material_certs_required', { length: 8 }),  // 'YES' | 'NO'
   step3SignedBy:        varchar('step3_signed_by', { length: 128 }),
   step3SignedAt:        timestamp('step3_signed_at'),
-  // Step 4 — Tech Execution
+  // Step 4 — Tech Execution (per planned step)
+  stepExecutions:       text('step_executions'),        // JSON: [{seq, techNotes, techStamp, qaStamp}]
   completionNotes:      text('completion_notes'),
   actualHours:          varchar('actual_hours', { length: 16 }),
   techStamp:            varchar('tech_stamp', { length: 64 }),

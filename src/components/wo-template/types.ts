@@ -27,6 +27,7 @@ export interface WoTemplate {
   step3SignedBy: string | null;
   step3SignedAt: string | null;
   // Step 4
+  stepExecutions: string | null;  // JSON: [{seq, description, techNotes, techStamp, qaStamp}]
   completionNotes: string | null;
   actualHours: string | null;
   techStamp: string | null;
@@ -59,6 +60,45 @@ export interface WoSession {
   username: string;
   role: string;
   stampNumber?: string;
+}
+
+// ── Tracker data pulled from wo_tracker + qa_inspections ─────────────────────
+export interface WoTrackerRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  workOrderNumber: string;
+  aircraftSN: string | null;
+  stepNumber: string;
+  rework: boolean;
+  dateTimeIn: string;
+  dateTimeOut: string | null;
+  totalHours: string | null;
+  status: string;
+  qaStatus: string;
+}
+
+export interface QaInspRow {
+  id: number;
+  inspectionId: string;
+  inspectorName: string;
+  inspectorStamp: string;
+  inspectionType: string;
+  aircraftSN: string | null;
+  taskNumber: string | null;
+  workOrderNumber: string | null;
+  stepNumber: string | null;
+  result: string;
+  ncrRequired: boolean;
+  ncrType: string | null;
+  notes: string | null;
+  createdAt: string | null;
+}
+
+export interface TrackerData {
+  trackerRows: WoTrackerRow[];
+  qaRows: QaInspRow[];
 }
 
 // ── Status helpers ────────────────────────────────────────────────────────────

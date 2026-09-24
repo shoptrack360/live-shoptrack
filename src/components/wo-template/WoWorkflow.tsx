@@ -1,21 +1,22 @@
 /**
- * WoWorkflow — 7-step WO Template form for a single WO record.
+ * WoWorkflow — 7-step WO Template workflow.
  *
- * Section locking: once a step is signed it is permanently locked.
- * Role gates:
- *   Step 1 — inspector | admin
- *   Step 2 — manufacturing_engineer | admin
- *   Step 3 — manufacturing_engineer | admin
- *   Step 4 — tech | admin
- *   Step 5 — qa | admin
- *   Step 6 — qa | admin
- *   Step 7 — admin
- *
- * Print unlocks at steps 5, 6, and 7 (QA milestones).
- * Compliance email fires automatically on step 7 sign (server-side).
+ * Changes from original spec:
+ *   Step 1 — WO Initiation: Task # removed. Fields: WO #, Aircraft S/N, Rev Level, Description.
+ *   Step 2 — Planning Review: Material Certs removed. Fields: Scope Notes, Special Tooling,
+ *             Estimated Hours, Planned Steps (up to 10).
+ *   Step 3 — Parts & Materials: Fully optional — just a notes textarea, no required fields.
+ *   Step 4 — Tech Execution: Renders each planned step from Step 2 as its own row.
+ *             Each row: step description (read-only), tech notes (editable), tech stamp
+ *             (auto from session), QA stamp (pulled live from wo_tracker + qa_inspections).
+ *             No "Actual Hours" field.
+ *   Step 5 — QA Inspection #1: Per-step results table pulled from qa_inspections for this WO.
+ *             Each planned step shows its tracker QA result (APPROVED / REJECTED / PENDING).
+ *             Overall result + notes + QA stamp still signed here.
+ *   Steps 6 & 7 — unchanged.
  */
-import { useState } from 'react';
-import type { WoTemplate, WoSession } from './types';
+import { useState, useEffect, useCallback } from 'react';
+import type { WoTemplate, WoSession, TrackerData, WoTrackerRow, QaInspRow } from './types';
 import {
   WO_STEP_ROLE_GATES, WO_STEP_LABELS, WO_STEP_ROLE_LABELS,
   woStatusLabel, woStatusColor, formatDT,
@@ -28,22 +29,25 @@ interface Props {
   onRefresh: (updated: WoTemplate) => void;
 }
 
-// ── Colour helpers (mirrors NcrWorkflow exactly) ──────────────────────────────
+interface PlannedStep { seq: number; description: string; }
+interface StepExecution { seq: number; description: string; techNotes: string; techStamp: string; qaStamp: string; }
+
+// ── Colour helpers ────────────────────────────────────────────────────────────
 function stepActiveColor(step: number): string {
-  if (step === 1) return 'hsl(var(--portal-status-red))';
-  if (step <= 3)  return 'hsl(var(--portal-status-amber))';
-  if (step === 4) return 'hsl(var(--info))';
+  if (step === 1) return 'hsl(var(--portal-status-red, 0 72% 51%))';
+  if (step <= 3)  return 'hsl(var(--portal-status-amber, 38 92% 50%))';
+  if (step === 4) return 'hsl(var(--info, 210 100% 56%))';
   if (step <= 6)  return 'hsl(var(--primary))';
-  return 'hsl(var(--success))';
+  return 'hsl(var(--success, 142 71% 45%))';
 }
 
 function stepSignedColor(step: number): string {
-  if (step >= 6) return 'hsl(var(--success))';
-  if (step === 5) return 'hsl(var(--info))';
+  if (step >= 6) return 'hsl(var(--success, 142 71% 45%))';
+  if (step === 5) return 'hsl(var(--info, 210 100% 56%))';
   return 'hsl(var(--muted-foreground))';
 }
 
-// ── Stable sub-components (defined OUTSIDE the main component) ────────────────
+// ── Stable sub-components ─────────────────────────────────────────────────────
 
 function SectionHeader({
   step, label, roleLabel, signed, signedBy, signedAt, color,
@@ -111,21 +115,14 @@ function inputStyle(locked: boolean): React.CSSProperties {
   };
 }
 
-function selectStyle(locked: boolean): React.CSSProperties {
-  return { ...inputStyle(locked), cursor: locked ? 'default' : 'pointer' };
-}
-
 function textareaStyle(locked: boolean): React.CSSProperties {
   return { ...inputStyle(locked), minHeight: '80px', resize: 'vertical' as const };
 }
 
 // ── Section wrapper ───────────────────────────────────────────────────────────
-function Section({
-  step, wo, children,
-}: { step: number; wo: WoTemplate; children: React.ReactNode }) {
+function Section({ step, wo, children }: { step: number; wo: WoTemplate; children: React.ReactNode }) {
   const signed = !!(wo as unknown as Record<string, unknown>)[`step${step}SignedBy`];
   const active = wo.currentStep === step;
-
   let color: string;
   if (signed) color = stepSignedColor(step);
   else if (active) color = stepActiveColor(step);
@@ -163,18 +160,14 @@ function SignButton({
   step, canSign, confirmStep, signing, signError,
   onRequestConfirm, onConfirm, onCancel, username,
 }: {
-  step: number;
-  canSign: boolean;
-  confirmStep: number | null;
-  signing: boolean;
-  signError: string;
-  onRequestConfirm: (step: number) => void;
-  onConfirm: (step: number) => void;
+  step: number; canSign: boolean; confirmStep: number | null;
+  signing: boolean; signError: string;
+  onRequestConfirm: (s: number) => void;
+  onConfirm: (s: number) => void;
   onCancel: () => void;
   username: string;
 }) {
   if (!canSign) return null;
-
   if (confirmStep === step) {
     return (
       <div
@@ -182,8 +175,7 @@ function SignButton({
         style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border) / 0.3)' }}
       >
         <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-          Sign Step {step} as{' '}
-          <span style={{ color: 'hsl(var(--primary))' }}>{username}</span>?
+          Sign Step {step} as <span style={{ color: 'hsl(var(--primary))' }}>{username}</span>?
           {' '}This action is permanent and cannot be undone.
           {step === 7 && (
             <span className="block mt-1 text-xs font-normal" style={{ color: 'hsl(var(--muted-foreground))' }}>
@@ -191,19 +183,13 @@ function SignButton({
             </span>
           )}
         </p>
-        {signError && (
-          <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>{signError}</p>
-        )}
+        {signError && <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>{signError}</p>}
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => onConfirm(step)}
             disabled={signing}
             className="px-4 py-2 rounded text-sm font-semibold"
-            style={{
-              background: 'hsl(var(--primary))',
-              color: 'hsl(var(--primary-foreground))',
-              opacity: signing ? 0.6 : 1,
-            }}
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: signing ? 0.6 : 1 }}
           >
             {signing ? 'Signing…' : 'Confirm & Sign'}
           </button>
@@ -218,7 +204,6 @@ function SignButton({
       </div>
     );
   }
-
   return (
     <button
       onClick={() => onRequestConfirm(step)}
@@ -230,12 +215,8 @@ function SignButton({
   );
 }
 
-// ── Planned steps editor ──────────────────────────────────────────────────────
-interface PlannedStep { seq: number; description: string; }
-
-function PlannedStepsEditor({
-  value, onChange, locked,
-}: { value: string; onChange: (v: string) => void; locked: boolean }) {
+// ── Planned steps editor (Step 2) ─────────────────────────────────────────────
+function PlannedStepsEditor({ value, onChange, locked }: { value: string; onChange: (v: string) => void; locked: boolean }) {
   let steps: PlannedStep[] = [];
   try { steps = JSON.parse(value) as PlannedStep[]; } catch { steps = []; }
   if (!steps.length) steps = [{ seq: 1, description: '' }];
@@ -244,12 +225,10 @@ function PlannedStepsEditor({
     const next = steps.map((s, i) => i === idx ? { ...s, description: desc } : s);
     onChange(JSON.stringify(next));
   }
-
   function addStep() {
     if (steps.length >= 10) return;
     onChange(JSON.stringify([...steps, { seq: steps.length + 1, description: '' }]));
   }
-
   function removeStep(idx: number) {
     const next = steps.filter((_, i) => i !== idx).map((s, i) => ({ ...s, seq: i + 1 }));
     onChange(JSON.stringify(next));
@@ -260,9 +239,7 @@ function PlannedStepsEditor({
       <div className="flex flex-col gap-1">
         {steps.map(s => (
           <div key={s.seq} className="flex gap-2 text-sm" style={{ color: 'hsl(var(--foreground))' }}>
-            <span className="shrink-0 font-mono text-xs pt-0.5 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {s.seq}.
-            </span>
+            <span className="shrink-0 font-mono text-xs pt-0.5 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
             <span>{s.description || '—'}</span>
           </div>
         ))}
@@ -274,9 +251,7 @@ function PlannedStepsEditor({
     <div className="flex flex-col gap-2">
       {steps.map((s, idx) => (
         <div key={s.seq} className="flex items-center gap-2">
-          <span className="text-xs font-mono shrink-0 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {s.seq}.
-          </span>
+          <span className="text-xs font-mono shrink-0 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
           <input
             value={s.description}
             onChange={e => update(idx, e.target.value)}
@@ -288,9 +263,7 @@ function PlannedStepsEditor({
               onClick={() => removeStep(idx)}
               className="shrink-0 text-xs px-2 py-1 rounded"
               style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}
-            >
-              ✕
-            </button>
+            >✕</button>
           )}
         </div>
       ))}
@@ -298,15 +271,238 @@ function PlannedStepsEditor({
         <button
           onClick={addStep}
           className="self-start text-xs px-3 py-1 rounded mt-1"
-          style={{
-            background: 'hsl(var(--muted))',
-            color: 'hsl(var(--muted-foreground))',
-            border: '1px solid hsl(var(--border) / 0.3)',
-          }}
-        >
-          + Add Step
-        </button>
+          style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}
+        >+ Add Step</button>
       )}
+    </div>
+  );
+}
+
+// ── Step 4: per-step execution rows ──────────────────────────────────────────
+function StepExecutionRows({
+  plannedSteps, executions, onChange, locked, trackerRows, qaRows, sessionStamp,
+}: {
+  plannedSteps: PlannedStep[];
+  executions: StepExecution[];
+  onChange: (execs: StepExecution[]) => void;
+  locked: boolean;
+  trackerRows: WoTrackerRow[];
+  qaRows: QaInspRow[];
+  sessionStamp: string;
+}) {
+  function getExec(seq: number): StepExecution {
+    return executions.find(e => e.seq === seq) ?? {
+      seq,
+      description: plannedSteps.find(p => p.seq === seq)?.description ?? '',
+      techNotes: '',
+      techStamp: sessionStamp,
+      qaStamp: '',
+    };
+  }
+
+  function updateExec(seq: number, patch: Partial<StepExecution>) {
+    const existing = getExec(seq);
+    const updated = { ...existing, ...patch };
+    const rest = executions.filter(e => e.seq !== seq);
+    onChange([...rest, updated].sort((a, b) => a.seq - b.seq));
+  }
+
+  // Find tracker row for a given step number
+  function trackerForStep(seq: number): WoTrackerRow | undefined {
+    return trackerRows.find(r => r.stepNumber === String(seq) || r.stepNumber === `Step ${seq}`);
+  }
+
+  // Find QA inspection for a given step number
+  function qaForStep(seq: number): QaInspRow | undefined {
+    return qaRows.find(r => r.stepNumber === String(seq) || r.stepNumber === `Step ${seq}`);
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {plannedSteps.map(ps => {
+        const exec = getExec(ps.seq);
+        const tracker = trackerForStep(ps.seq);
+        const qa = qaForStep(ps.seq);
+        const qaResult = qa?.result ?? (tracker?.qaStatus === 'APPROVED' ? 'APPROVED' : tracker?.qaStatus === 'REJECTED' ? 'REJECTED' : null);
+        const qaStampVal = qa?.inspectorStamp ?? exec.qaStamp ?? '';
+        const techStampVal = tracker?.stampNumber ?? exec.techStamp ?? sessionStamp;
+
+        return (
+          <div
+            key={ps.seq}
+            className="rounded-lg overflow-hidden"
+            style={{ border: '1px solid hsl(var(--border) / 0.3)' }}
+          >
+            {/* Step header */}
+            <div
+              className="px-3 py-2 flex items-center gap-2"
+              style={{ background: 'hsl(var(--muted) / 0.5)' }}
+            >
+              <span
+                className="text-xs font-bold font-mono px-2 py-0.5 rounded"
+                style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}
+              >
+                Step {ps.seq}
+              </span>
+              <span className="text-sm font-medium" style={{ color: 'hsl(var(--foreground))' }}>
+                {ps.description || '—'}
+              </span>
+              {tracker && (
+                <span
+                  className="ml-auto text-xs px-2 py-0.5 rounded-full font-semibold shrink-0"
+                  style={{
+                    background: tracker.status === 'COMPLETED' ? 'hsl(var(--success, 142 71% 45%) / 0.15)' : 'hsl(var(--muted))',
+                    color: tracker.status === 'COMPLETED' ? 'hsl(var(--success, 142 71% 45%))' : 'hsl(var(--muted-foreground))',
+                  }}
+                >
+                  {tracker.status}
+                </span>
+              )}
+            </div>
+
+            {/* Body */}
+            <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {/* Tech notes */}
+              <div className="sm:col-span-2">
+                <FieldRow label="Tech Notes / Work Performed">
+                  {locked ? (
+                    <ReadonlyField value={exec.techNotes} />
+                  ) : (
+                    <textarea
+                      value={exec.techNotes}
+                      onChange={e => updateExec(ps.seq, { techNotes: e.target.value })}
+                      placeholder="Describe work performed for this step…"
+                      style={{ ...textareaStyle(false), minHeight: '60px' }}
+                    />
+                  )}
+                </FieldRow>
+              </div>
+
+              {/* Tech stamp — from tracker if available, else session */}
+              <FieldRow label="Tech Stamp #">
+                <div
+                  className="rounded px-3 py-2 text-sm flex items-center gap-2"
+                  style={{
+                    background: 'hsl(var(--muted) / 0.5)',
+                    border: '1px solid hsl(var(--border) / 0.2)',
+                    color: 'hsl(var(--foreground))',
+                    minHeight: '36px',
+                  }}
+                >
+                  <span>{techStampVal || '—'}</span>
+                  {tracker && (
+                    <span className="text-xs ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      from tracker · {tracker.name}
+                    </span>
+                  )}
+                </div>
+              </FieldRow>
+
+              {/* QA stamp — from qa_inspections if available */}
+              <FieldRow label="QA Stamp #">
+                <div
+                  className="rounded px-3 py-2 text-sm flex items-center gap-2"
+                  style={{
+                    background: qaResult === 'APPROVED'
+                      ? 'hsl(var(--success, 142 71% 45%) / 0.1)'
+                      : qaResult === 'REJECTED'
+                        ? 'hsl(var(--destructive) / 0.08)'
+                        : 'hsl(var(--muted) / 0.5)',
+                    border: `1px solid ${qaResult === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%) / 0.3)' : qaResult === 'REJECTED' ? 'hsl(var(--destructive) / 0.3)' : 'hsl(var(--border) / 0.2)'}`,
+                    color: 'hsl(var(--foreground))',
+                    minHeight: '36px',
+                  }}
+                >
+                  <span>{qaStampVal || '—'}</span>
+                  {qaResult && (
+                    <span
+                      className="ml-auto text-xs font-bold"
+                      style={{ color: qaResult === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%))' : 'hsl(var(--destructive))' }}
+                    >
+                      {qaResult}
+                    </span>
+                  )}
+                  {!qaResult && (
+                    <span className="ml-auto text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      Pending QA
+                    </span>
+                  )}
+                </div>
+              </FieldRow>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Step 5: QA results table per planned step ─────────────────────────────────
+function QaResultsTable({
+  plannedSteps, trackerRows, qaRows,
+}: {
+  plannedSteps: PlannedStep[];
+  trackerRows: WoTrackerRow[];
+  qaRows: QaInspRow[];
+}) {
+  if (!plannedSteps.length) {
+    return <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No planned steps defined in Step 2.</p>;
+  }
+
+  return (
+    <div className="rounded-lg overflow-hidden mb-3" style={{ border: '1px solid hsl(var(--border) / 0.3)' }}>
+      {/* Header row */}
+      <div
+        className="grid text-xs font-semibold px-3 py-2"
+        style={{
+          gridTemplateColumns: '2rem 1fr 6rem 6rem 1fr',
+          background: 'hsl(var(--muted))',
+          color: 'hsl(var(--muted-foreground))',
+          gap: '8px',
+        }}
+      >
+        <span>#</span>
+        <span>Planned Step</span>
+        <span>Tech Stamp</span>
+        <span>QA Stamp</span>
+        <span>Result</span>
+      </div>
+
+      {plannedSteps.map((ps, idx) => {
+        const tracker = trackerRows.find(r => r.stepNumber === String(ps.seq) || r.stepNumber === `Step ${ps.seq}`);
+        const qa = qaRows.find(r => r.stepNumber === String(ps.seq) || r.stepNumber === `Step ${ps.seq}`);
+        const result = qa?.result ?? (tracker?.qaStatus === 'APPROVED' ? 'APPROVED' : tracker?.qaStatus === 'REJECTED' ? 'REJECTED' : 'PENDING');
+        const techStamp = tracker?.stampNumber ?? '—';
+        const qaStamp = qa?.inspectorStamp ?? '—';
+
+        return (
+          <div
+            key={ps.seq}
+            className="grid px-3 py-2 text-sm items-center"
+            style={{
+              gridTemplateColumns: '2rem 1fr 6rem 6rem 1fr',
+              gap: '8px',
+              background: idx % 2 === 0 ? 'hsl(var(--card))' : 'hsl(var(--muted) / 0.2)',
+              borderTop: '1px solid hsl(var(--border) / 0.15)',
+            }}
+          >
+            <span className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{ps.seq}</span>
+            <span style={{ color: 'hsl(var(--foreground))' }}>{ps.description || '—'}</span>
+            <span className="font-mono text-xs" style={{ color: 'hsl(var(--foreground))' }}>{techStamp}</span>
+            <span className="font-mono text-xs" style={{ color: 'hsl(var(--foreground))' }}>{qaStamp}</span>
+            <span
+              className="text-xs font-bold"
+              style={{
+                color: result === 'APPROVED' ? 'hsl(var(--success, 142 71% 45%))' :
+                       result === 'REJECTED' ? 'hsl(var(--destructive))' :
+                       'hsl(var(--muted-foreground))',
+              }}
+            >
+              {result}
+            </span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -319,21 +515,37 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
   const [signing, setSigning] = useState(false);
   const [signError, setSignError] = useState('');
   const [confirmStep, setConfirmStep] = useState<number | null>(null);
+  const [trackerData, setTrackerData] = useState<TrackerData>({ trackerRows: [], qaRows: [] });
+
+  // Parse planned steps from Step 2
+  const plannedSteps: PlannedStep[] = (() => {
+    try { return JSON.parse(wo.plannedSteps ?? '[]') as PlannedStep[]; } catch { return []; }
+  })();
+
+  // Parse step executions from Step 4
+  const stepExecutions: StepExecution[] = (() => {
+    try { return JSON.parse(wo.stepExecutions ?? '[]') as StepExecution[]; } catch { return []; }
+  })();
+
+  // Load tracker data for this WO
+  const loadTrackerData = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/wo-template/${wo.id}/tracker-data`);
+      if (res.ok) setTrackerData(await res.json() as TrackerData);
+    } catch { /* non-blocking */ }
+  }, [wo.id]);
+
+  useEffect(() => { void loadTrackerData(); }, [loadTrackerData]);
 
   function d(key: string, fallback?: string | null): string {
     return draft[key] ?? (wo as unknown as Record<string, string>)[key] ?? fallback ?? '';
   }
-
-  function set(key: string, val: string) {
-    setDraft(prev => ({ ...prev, [key]: val }));
-  }
+  function set(key: string, val: string) { setDraft(prev => ({ ...prev, [key]: val })); }
 
   function canSign(step: number): boolean {
     if (wo.currentStep !== step) return false;
-    const allowed = WO_STEP_ROLE_GATES[step] ?? [];
-    return allowed.includes(session.role);
+    return (WO_STEP_ROLE_GATES[step] ?? []).includes(session.role);
   }
-
   function stepSigned(step: number): boolean {
     return !!(wo as unknown as Record<string, unknown>)[`step${step}SignedBy`];
   }
@@ -348,12 +560,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       const res = await fetch(`/api/wo-template/${wo.id}/sign`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          step,
-          signedBy: session.username,
-          stampNumber: session.stampNumber,
-          fields,
-        }),
+        body: JSON.stringify({ step, signedBy: session.username, stampNumber: session.stampNumber, fields }),
       });
       if (!res.ok) {
         const data = await res.json() as { error?: string };
@@ -396,7 +603,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               {wo.woNumber}
             </span>
             <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              WO #{wo.workOrderNumber} · {wo.aircraftSN} · Task {wo.taskNumber}
+              WO #{wo.workOrderNumber} · {wo.aircraftSN}
               {wo.revLevel ? ` · ${wo.revLevel}` : ''}
             </span>
           </div>
@@ -421,7 +628,6 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <FieldRow label="Work Order #"><ReadonlyField value={wo.workOrderNumber} /></FieldRow>
           <FieldRow label="Aircraft S/N"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
-          <FieldRow label="Task #"><ReadonlyField value={wo.taskNumber} /></FieldRow>
           <FieldRow label="Rev Level"><ReadonlyField value={wo.revLevel} /></FieldRow>
           <FieldRow label="Initiated By"><ReadonlyField value={wo.initiatedBy} /></FieldRow>
         </div>
@@ -457,21 +663,6 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               />
             )}
           </FieldRow>
-          <FieldRow label="Material Certs Required">
-            {stepSigned(2) ? (
-              <ReadonlyField value={wo.materialCertsRequired} />
-            ) : (
-              <select
-                value={d('materialCertsRequired', wo.materialCertsRequired) || 'NO'}
-                onChange={e => set('materialCertsRequired', e.target.value)}
-                disabled={!canSign(2)}
-                style={selectStyle(!canSign(2))}
-              >
-                <option value="NO">No</option>
-                <option value="YES">Yes</option>
-              </select>
-            )}
-          </FieldRow>
         </div>
         <div className="flex flex-col gap-3">
           <FieldRow label="Scope Notes">
@@ -500,7 +691,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               />
             )}
           </FieldRow>
-          <FieldRow label="Planned Steps (max 10)">
+          <FieldRow label="Planned Work Steps (max 10)">
             <PlannedStepsEditor
               value={d('plannedSteps', wo.plannedSteps)}
               onChange={v => set('plannedSteps', v)}
@@ -511,9 +702,12 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
         <SignButton step={2} canSign={canSign(2)} {...signProps} />
       </Section>
 
-      {/* ── Step 3 — Parts & Materials ─────────────────────────────────────── */}
+      {/* ── Step 3 — Parts & Materials (optional) ─────────────────────────── */}
       <Section step={3} wo={wo}>
-        <FieldRow label="Parts List (Part #, Description, Qty)">
+        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Optional — list parts, part numbers, and quantities if applicable.
+        </p>
+        <FieldRow label="Parts List">
           {stepSigned(3) ? (
             <ReadonlyField value={wo.partsNotes} />
           ) : (
@@ -522,53 +716,50 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               onChange={e => set('partsNotes', e.target.value)}
               disabled={!canSign(3)}
               style={{ ...textareaStyle(!canSign(3)), minHeight: '100px' }}
-              placeholder="List parts, part numbers, and quantities…"
+              placeholder="Optional — list parts, part numbers, and quantities…"
             />
           )}
         </FieldRow>
         <SignButton step={3} canSign={canSign(3)} {...signProps} />
       </Section>
 
-      {/* ── Step 4 — Tech Execution ────────────────────────────────────────── */}
+      {/* ── Step 4 — Tech Execution (per planned step) ────────────────────── */}
       <Section step={4} wo={wo}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <FieldRow label="Actual Hours">
-            {stepSigned(4) ? (
-              <ReadonlyField value={wo.actualHours} />
-            ) : (
-              <input
-                value={d('actualHours', wo.actualHours)}
-                onChange={e => set('actualHours', e.target.value)}
-                disabled={!canSign(4)}
-                style={inputStyle(!canSign(4))}
-                placeholder="e.g. 11.0"
-              />
-            )}
-          </FieldRow>
-          <FieldRow label="Tech Stamp #">
-            <ReadonlyField value={stepSigned(4) ? wo.techStamp : (session.stampNumber ?? null)} />
-          </FieldRow>
-        </div>
-        <FieldRow label="Completion Notes">
-          {stepSigned(4) ? (
-            <ReadonlyField value={wo.completionNotes} />
-          ) : (
-            <textarea
-              value={d('completionNotes', wo.completionNotes)}
-              onChange={e => set('completionNotes', e.target.value)}
-              disabled={!canSign(4)}
-              style={textareaStyle(!canSign(4))}
-              placeholder="Describe work performed and any deviations…"
+        {plannedSteps.length === 0 ? (
+          <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            No planned steps defined in Step 2. Complete Step 2 first.
+          </p>
+        ) : (
+          <>
+            <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Complete each planned work step. Tech and QA stamps are pulled from the WO Tracker automatically when available.
+            </p>
+            <StepExecutionRows
+              plannedSteps={plannedSteps}
+              executions={stepExecutions}
+              onChange={execs => set('stepExecutions', JSON.stringify(execs))}
+              locked={stepSigned(4)}
+              trackerRows={trackerData.trackerRows}
+              qaRows={trackerData.qaRows}
+              sessionStamp={session.stampNumber ?? ''}
             />
-          )}
-        </FieldRow>
+          </>
+        )}
         <SignButton step={4} canSign={canSign(4)} {...signProps} />
       </Section>
 
       {/* ── Step 5 — QA Inspection #1 ─────────────────────────────────────── */}
       <Section step={5} wo={wo}>
+        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          QA results per planned step are pulled from the WO Tracker. Review each step result before signing.
+        </p>
+        <QaResultsTable
+          plannedSteps={plannedSteps}
+          trackerRows={trackerData.trackerRows}
+          qaRows={trackerData.qaRows}
+        />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <FieldRow label="Inspection Result">
+          <FieldRow label="Overall Inspection Result">
             {stepSigned(5) ? (
               <ReadonlyField value={wo.qa1Result} />
             ) : (
@@ -576,7 +767,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
                 value={d('qa1Result', wo.qa1Result) || 'PASS'}
                 onChange={e => set('qa1Result', e.target.value)}
                 disabled={!canSign(5)}
-                style={selectStyle(!canSign(5))}
+                style={{ ...inputStyle(!canSign(5)), cursor: !canSign(5) ? 'default' : 'pointer' }}
               >
                 <option value="PASS">PASS</option>
                 <option value="FAIL">FAIL</option>
@@ -596,21 +787,16 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               onChange={e => set('qa1Notes', e.target.value)}
               disabled={!canSign(5)}
               style={textareaStyle(!canSign(5))}
-              placeholder="Inspection findings, observations…"
+              placeholder="Overall inspection findings and observations…"
             />
           )}
         </FieldRow>
         <SignButton step={5} canSign={canSign(5)} {...signProps} />
-        {/* Print unlocks after step 5 is signed */}
         {stepSigned(5) && (
           <button
             onClick={() => openWoPrintView(wo, 'step5')}
             className="mt-3 text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
-            style={{
-              background: 'hsl(var(--muted) / 0.5)',
-              border: '1px solid hsl(var(--border) / 0.4)',
-              color: 'hsl(var(--foreground))',
-            }}
+            style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}
           >
             🖨 Print / View (QA1 Signed)
           </button>
@@ -628,7 +814,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
                 value={d('qaFinalResult', wo.qaFinalResult) || 'APPROVED'}
                 onChange={e => set('qaFinalResult', e.target.value)}
                 disabled={!canSign(6)}
-                style={selectStyle(!canSign(6))}
+                style={{ ...inputStyle(!canSign(6)), cursor: !canSign(6) ? 'default' : 'pointer' }}
               >
                 <option value="APPROVED">APPROVED</option>
                 <option value="REJECTED">REJECTED</option>
@@ -653,16 +839,11 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           )}
         </FieldRow>
         <SignButton step={6} canSign={canSign(6)} {...signProps} />
-        {/* Print unlocks after step 6 is signed */}
         {stepSigned(6) && (
           <button
             onClick={() => openWoPrintView(wo, 'step6')}
             className="mt-3 text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
-            style={{
-              background: 'hsl(var(--muted) / 0.5)',
-              border: '1px solid hsl(var(--border) / 0.4)',
-              color: 'hsl(var(--foreground))',
-            }}
+            style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}
           >
             🖨 Print / View (QA Final Signed)
           </button>
@@ -690,27 +871,18 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           )}
         </FieldRow>
         {!isClosed && <SignButton step={7} canSign={canSign(7)} {...signProps} />}
-        {/* Print + closed banner after step 7 */}
         {isClosed && (
           <div className="flex flex-col gap-2 mt-3">
             <div
               className="rounded px-3 py-2 text-xs font-semibold"
-              style={{
-                background: 'hsl(var(--success) / 0.12)',
-                color: 'hsl(var(--success))',
-                border: '1px solid hsl(var(--success) / 0.3)',
-              }}
+              style={{ background: 'hsl(var(--success, 142 71% 45%) / 0.12)', color: 'hsl(var(--success, 142 71% 45%))', border: '1px solid hsl(var(--success, 142 71% 45%) / 0.3)' }}
             >
               ✓ WO Template CLOSED — compliance email sent automatically
             </div>
             <button
               onClick={() => openWoPrintView(wo, 'step7')}
               className="self-start text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
-              style={{
-                background: 'hsl(var(--muted) / 0.5)',
-                border: '1px solid hsl(var(--border) / 0.4)',
-                color: 'hsl(var(--foreground))',
-              }}
+              style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}
             >
               🖨 Print / View Full Document
             </button>

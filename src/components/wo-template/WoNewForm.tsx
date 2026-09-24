@@ -1,6 +1,7 @@
 /**
  * WoNewForm — Step 1 creation form for WO Templates (WOT-XXXX).
- * Fields: Work Order #, Aircraft S/N, Task #, Rev Level, Description.
+ * Fields: Work Order #, Aircraft S/N, Rev Level, Description.
+ * Task # removed per design spec — not required at initiation.
  * Only admin may reach this.
  */
 import { useState, useEffect } from 'react';
@@ -42,7 +43,6 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
 
   const [workOrderNumber, setWorkOrderNumber] = useState('');
   const [aircraftSN, setAircraftSN] = useState('');
-  const [taskNumber, setTaskNumber] = useState('');
   const [revLevel, setRevLevel] = useState('');
   const [woDescription, setWoDescription] = useState('');
 
@@ -55,8 +55,8 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!workOrderNumber.trim() || !aircraftSN.trim() || !taskNumber.trim()) {
-      setError('Work Order #, Aircraft S/N, and Task # are required.');
+    if (!workOrderNumber.trim() || !aircraftSN.trim()) {
+      setError('Work Order # and Aircraft S/N are required.');
       return;
     }
     setError('');
@@ -69,7 +69,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
           woNumber: nextNum,
           workOrderNumber: workOrderNumber.trim(),
           aircraftSN: aircraftSN.trim(),
-          taskNumber: taskNumber.trim(),
+          taskNumber: '',           // not collected at initiation
           revLevel: revLevel.trim() || null,
           initiatedBy: session.username,
           woDescription: woDescription.trim() || null,
@@ -145,15 +145,6 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
                 value={aircraftSN}
                 onChange={e => setAircraftSN(e.target.value)}
                 placeholder="e.g. SN-12345"
-                style={inp}
-              />
-            </Field>
-            <Field label="Task #" required>
-              <input
-                required
-                value={taskNumber}
-                onChange={e => setTaskNumber(e.target.value)}
-                placeholder="e.g. T-101"
                 style={inp}
               />
             </Field>

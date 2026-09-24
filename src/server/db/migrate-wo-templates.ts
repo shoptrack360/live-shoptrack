@@ -1,7 +1,8 @@
 /**
  * migrate-wo-templates.ts
  *
- * Idempotent migration: creates the wo_templates table if it does not exist.
+ * Idempotent migration: creates the wo_templates table if it does not exist,
+ * then adds any missing columns introduced in later revisions.
  * Called once at server startup from entry.ts.
  */
 import { db } from './client.js';
@@ -15,7 +16,7 @@ export async function migrateWoTemplates(): Promise<void> {
         wo_number               VARCHAR(32)  NOT NULL UNIQUE,
         work_order_number       VARCHAR(64)  NOT NULL,
         aircraft_sn             VARCHAR(64)  NOT NULL,
-        task_number             VARCHAR(64)  NOT NULL,
+        task_number             VARCHAR(64)  NOT NULL DEFAULT '',
         rev_level               VARCHAR(16),
         initiated_by            VARCHAR(128) NOT NULL,
         wo_description          TEXT,
@@ -31,6 +32,7 @@ export async function migrateWoTemplates(): Promise<void> {
         material_certs_required VARCHAR(8),
         step3_signed_by         VARCHAR(128),
         step3_signed_at         TIMESTAMP NULL,
+        step_executions         TEXT,
         completion_notes        TEXT,
         actual_hours            VARCHAR(16),
         tech_stamp              VARCHAR(64),
@@ -55,8 +57,22 @@ export async function migrateWoTemplates(): Promise<void> {
         created_at              TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+    // Idempotent column additions for existing tables
+    const addCols = [
+      `ALTER TABLE wo_templates ADD COLUMN step_executions TEXT`,
+    ];
+    for (const stmt of addCols) {
+      try {
+        await db.execute(sql.raw(stmt));
+      } catch {
+        // Column already exists — ignore
+      }
+    }
+
     console.log('[migrate-wo-templates] wo_templates table ready');
   } catch (err) {
     console.error('[migrate-wo-templates] failed:', String(err));
   }
 }
+
