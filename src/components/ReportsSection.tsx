@@ -1,6 +1,7 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer } from 'lucide-react';
+
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -1255,7 +1256,6 @@ export const EVT_REPORTS_OPEN = 'lst:reports-open';
 
 export default function ReportsSection() {
   const [open, setOpen] = useState(false);
-  const [hasBeenOpened, setHasBeenOpened] = useState(false);
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
   const [activePeriod, setActivePeriod] = useState<PeriodId>('weekly');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
@@ -1280,10 +1280,9 @@ export default function ReportsSection() {
   const handleSelectReport = useCallback((id: ReportId) => {
     setActiveReport(id);
     setOpen(true);
-    setHasBeenOpened(true);
   }, []);
 
-  // Listen for right-column quick-jump events — opens drawer and selects report
+  // Listen for right-column quick-jump events — opens panel and selects report
   useEffect(() => {
     function onReportSelect(e: Event) {
       const id = (e as CustomEvent<{ id: string }>).detail?.id;
@@ -1299,6 +1298,16 @@ export default function ReportsSection() {
     window.addEventListener(EVT_REPORTS_OPEN, onOpen);
     return () => window.removeEventListener(EVT_REPORTS_OPEN, onOpen);
   }, []);
+
+  // Lock body scroll when panel is open
+  useEffect(() => {
+    if (open) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [open]);
 
   function renderReport() {
     switch (activeReport) {
@@ -1325,99 +1334,75 @@ export default function ReportsSection() {
   ];
 
   return (
-    <>
-      {/* ── Backdrop ── */}
-      <AnimatePresence>
-        {open && (
+    <AnimatePresence>
+      {open && (
+        <>
+          {/* ── Backdrop ── */}
           <motion.div
             className="fixed inset-0 z-40"
-            style={{ background: 'hsl(var(--background) / 0.5)', backdropFilter: 'blur(2px)' }}
+            style={{ background: 'hsl(var(--background) / 0.6)', backdropFilter: 'blur(3px)' }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.25 }}
             onClick={() => setOpen(false)}
           />
-        )}
-      </AnimatePresence>
 
-      {/* ── Drawer ── */}
-      <motion.div
-        className="fixed bottom-0 left-0 right-0 z-50 flex flex-col"
-        style={{
-          background: 'hsl(var(--background))',
-          borderTop: '1px solid hsl(var(--primary) / 0.35)',
-          boxShadow: '0 -8px 32px hsl(var(--background) / 0.8)',
-          maxHeight: '85vh',
-        }}
-        initial={false}
-        animate={{ y: open ? 0 : 'calc(100% - 36px)' }}
-        transition={{ type: 'spring', stiffness: 320, damping: 34 }}
-      >
-        {/* ── Handle / collapsed bar ── */}
-        <motion.button
-          type="button"
-          onClick={() => { setOpen((v) => !v); setHasBeenOpened(true); }}
-          className="flex items-center justify-between w-full px-4 shrink-0 cursor-pointer select-none relative"
-          style={{
-            height: '36px',
-            background: 'hsl(var(--card))',
-            borderBottom: open ? '1px solid hsl(var(--primary) / 0.2)' : 'none',
-          }}
-          animate={!hasBeenOpened && !open ? {
-            boxShadow: [
-              '0 -2px 8px hsl(var(--primary) / 0)',
-              '0 -2px 18px hsl(var(--primary) / 0.4)',
-              '0 -2px 8px hsl(var(--primary) / 0)',
-            ],
-          } : { boxShadow: '0 -2px 8px hsl(var(--primary) / 0)' }}
-          transition={!hasBeenOpened && !open ? { duration: 2, repeat: 3, ease: 'easeInOut' as const } : {}}
-          aria-label={open ? 'Collapse reports drawer' : 'Expand reports drawer'}
-        >
-          {/* Left: label + live dot */}
-          <span className="flex items-center gap-2">
-            <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
-            <span className="text-[9px] tracking-[0.28em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              Reports
-            </span>
-            {!open && activeReport && (
-              <span className="text-[9px] font-mono ml-1" style={{ color: 'hsl(var(--primary))' }}>
-                · {activeReportDef.label}
-              </span>
-            )}
-          </span>
-
-          {/* Center: drag pill */}
-          <span className="absolute left-1/2 -translate-x-1/2 w-8 h-1 rounded-full" style={{ background: 'hsl(var(--primary) / 0.35)' }} />
-
-          {/* Right: hint + chevron */}
-          <span className="flex items-center gap-2">
-            {!open && (
-              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
-                click to expand
-              </span>
-            )}
-            {open && (
-              <span className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
-                click to collapse
-              </span>
-            )}
-            <motion.span
-              className="text-[10px] font-mono"
-              style={{ color: 'hsl(var(--foreground))', display: 'inline-block' }}
-              animate={open ? { rotate: 180 } : { rotate: 0 }}
-              transition={{ duration: 0.25, ease: 'easeInOut' as const }}
+          {/* ── Right-side slide-over panel ── */}
+          <motion.div
+            className="fixed top-0 right-0 bottom-0 z-50 flex flex-col"
+            style={{
+              width: 'min(92vw, 1100px)',
+              background: 'hsl(var(--background))',
+              borderLeft: '1px solid hsl(var(--primary) / 0.4)',
+              boxShadow: '-12px 0 48px hsl(var(--background) / 0.9)',
+            }}
+            initial={{ x: '100%' }}
+            animate={{ x: 0 }}
+            exit={{ x: '100%' }}
+            transition={{ type: 'spring', stiffness: 340, damping: 36 }}
+          >
+            {/* ── Panel header bar ── */}
+            <div
+              className="flex items-center justify-between px-4 shrink-0"
+              style={{
+                height: '44px',
+                background: 'hsl(var(--card))',
+                borderBottom: '1px solid hsl(var(--primary) / 0.25)',
+              }}
             >
-              ▲
-            </motion.span>
-          </span>
-        </motion.button>
+              {/* Left: live dot + label + active report name */}
+              <span className="flex items-center gap-2">
+                <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
+                <span className="text-[9px] tracking-[0.28em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Reports
+                </span>
+                <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary) / 0.5)' }}>·</span>
+                <span className="text-[9px] font-mono font-semibold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                  {activeReportDef.label}
+                </span>
+              </span>
 
-        {/* ── Drawer body (only rendered when open) ── */}
-        {open && (
-          <div className="flex flex-col overflow-hidden flex-1 min-h-0">
+              {/* Right: close button */}
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[9px] font-mono tracking-[0.15em] uppercase transition-colors"
+                style={{
+                  color: 'hsl(var(--muted-foreground))',
+                  border: '1px solid hsl(var(--primary) / 0.2)',
+                  background: 'transparent',
+                }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}
+                aria-label="Close reports panel"
+              >
+                <X size={11} />
+                Close
+              </button>
+            </div>
 
-            {/* Filters row */}
+            {/* ── Filters row ── */}
             <div
               className="px-4 py-3 border-b shrink-0"
               style={{ background: 'hsl(var(--card) / 0.5)', borderColor: 'hsl(var(--primary) / 0.15)' }}
@@ -1465,28 +1450,16 @@ export default function ReportsSection() {
               </div>
             </div>
 
-            {/* Go To pill row */}
+            {/* ── Report pill nav ── */}
             <div
               className="px-4 py-2 border-b shrink-0"
               style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}
             >
               {([
-                {
-                  group: 'Timesheet',
-                  ids: ['task-timesheet', 'wo-timesheet', 'actual-hours'],
-                },
-                {
-                  group: 'QA',
-                  ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'],
-                },
-                {
-                  group: 'NCR',
-                  ids: ['ncr-log'],
-                },
-                {
-                  group: 'Receiving',
-                  ids: ['rec-ncr', 'rec-inspection', 'inventory'],
-                },
+                { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours'] },
+                { group: 'QA',        ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
+                { group: 'NCR',       ids: ['ncr-log'] },
+                { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory'] },
               ] as { group: string; ids: string[] }[]).map(({ group, ids }) => (
                 <div key={group} className="flex items-center gap-2 flex-wrap mb-1.5 last:mb-0">
                   <span
@@ -1523,7 +1496,7 @@ export default function ReportsSection() {
               ))}
             </div>
 
-            {/* Data panel header */}
+            {/* ── Data panel header ── */}
             <div
               className="flex items-center justify-between px-4 py-2 border-b gap-3 shrink-0"
               style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.12)' }}
@@ -1556,13 +1529,13 @@ export default function ReportsSection() {
               )}
             </div>
 
-            {/* Scrollable data area */}
+            {/* ── Scrollable data area ── */}
             <div className="flex-1 overflow-auto min-h-0">
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`${activeReport}-${activePeriod}`}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: 0.15, ease: 'easeOut' as const }}
                 >
@@ -1571,7 +1544,7 @@ export default function ReportsSection() {
               </AnimatePresence>
             </div>
 
-            {/* Footer */}
+            {/* ── Footer ── */}
             <div
               className="flex items-center justify-between px-4 py-2 border-t shrink-0"
               style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}
@@ -1583,12 +1556,9 @@ export default function ReportsSection() {
                 Editing disabled
               </span>
             </div>
-          </div>
-        )}
-      </motion.div>
-
-      {/* ── Bottom padding so workspace content isn't hidden behind the collapsed bar ── */}
-      <div style={{ height: '36px' }} />
-    </>
+          </motion.div>
+        </>
+      )}
+    </AnimatePresence>
   );
 }
