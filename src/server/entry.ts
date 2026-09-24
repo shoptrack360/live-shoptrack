@@ -208,7 +208,7 @@ const app = express();
 // reflect the public-facing values. Express-maintained parsing respects the
 // existing trust-proxy config; direct header reads would let a client spoof
 // the sitemap origin in robots.txt.
-app.set("trust proxy", true);
+app.set("trust proxy", 1);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
