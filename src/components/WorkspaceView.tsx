@@ -188,45 +188,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
   return (
     <div className="relative z-10 w-full flex flex-col">
 
-      {/* ── Slim top header: logo · divider · live clock · divider · lock ── */}
-      <div
-        className="w-full flex items-center px-8 py-3 gap-3"
-        style={{
-          background: 'hsl(var(--card))',
-          borderBottom: '1px solid hsl(var(--border) / 0.35)',
-          minHeight: '56px',
-        }}>
-        <img
-          src="/airo-assets/images/logo/horizontal"
-          alt="Live-ShopTrack"
-          className="h-7 w-auto object-contain self-center"
-        />
-        <div className="self-stretch w-px" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-        <LiveClock />
-        <div className="self-stretch w-px ml-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-        {/* Lock Session — pushed to far right, no border at rest */}
-        <button
-          type="button"
-          onClick={onLock}
-          className="ml-auto flex items-center gap-2 text-[12px] tracking-[0.18em] uppercase font-mono font-semibold px-4 py-2 rounded-sm transition-all duration-150"
-          style={{
-            border: '1px solid transparent',
-            color: 'hsl(var(--destructive))',
-            background: 'transparent',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)';
-            e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'transparent';
-            e.currentTarget.style.borderColor = 'transparent';
-          }}>
-          <LogOut size={14} strokeWidth={2} />
-          Lock Session
-        </button>
-      </div>
-
       {/* ── Main workspace content ── */}
       <motion.div
         className="w-full max-w-5xl mx-auto px-8 py-10 flex flex-col gap-8"
@@ -234,7 +195,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' as const }}>
 
-        {/* ── Section header strip ── */}
+        {/* ── Unified card: header bar + module nav + KPI strip ── */}
         <div
           className="rounded-sm overflow-hidden"
           style={{
@@ -242,16 +203,51 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
             background: 'hsl(var(--card))',
           }}>
 
-          {/* Title row */}
+          {/* ── Top row: logo · clock · lock ── */}
           <div
-            className="flex items-center px-5 py-3"
-            style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+            className="flex items-center px-5 py-3 gap-3"
+            style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)', minHeight: '56px' }}>
+
+            <img
+              src="/airo-assets/images/logo/horizontal"
+              alt="Live-ShopTrack"
+              className="h-7 w-auto object-contain self-center"
+            />
+            <div className="self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+            <LiveClock />
+
+            {/* Lock Session — far right, no border at rest */}
+            <button
+              type="button"
+              onClick={onLock}
+              className="ml-auto flex items-center gap-2 text-[12px] tracking-[0.18em] uppercase font-mono font-semibold px-4 py-2 rounded-sm transition-all duration-150"
+              style={{
+                border: '1px solid transparent',
+                color: 'hsl(var(--destructive))',
+                background: 'transparent',
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)';
+                e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.borderColor = 'transparent';
+              }}>
+              <LogOut size={14} strokeWidth={2} />
+              Lock Session
+            </button>
+          </div>
+
+          {/* ── Section label row ── */}
+          <div
+            className="flex items-center px-5 py-2"
+            style={{ borderBottom: '1px solid hsl(var(--primary) / 0.10)' }}>
             <div className="flex items-center gap-3">
-              {/* Left accent bar */}
-              <div className="w-0.5 h-5 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
+              <div className="w-0.5 h-4 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
               <span
-                className="text-[11px] tracking-[0.28em] uppercase font-mono font-semibold"
-                style={{ color: 'hsl(var(--foreground))' }}>
+                className="text-[10px] tracking-[0.28em] uppercase font-mono font-semibold"
+                style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Operations Workspace
               </span>
             </div>
