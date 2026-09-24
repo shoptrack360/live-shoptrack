@@ -1,10 +1,7 @@
 /**
- * WoTemplateWorkflow — 7-step WO Template form.
+ * WoWorkflow — 7-step WO Template form for a single WO record.
  *
  * Section locking: once a step is signed it is permanently locked.
- * Print buttons unlock at steps 5, 6, and 7 (QA-approved milestones).
- * Compliance email fires automatically on step 7 sign (server-side).
- *
  * Role gates:
  *   Step 1 — inspector | admin
  *   Step 2 — manufacturing_engineer | admin
@@ -13,6 +10,9 @@
  *   Step 5 — qa | admin
  *   Step 6 — qa | admin
  *   Step 7 — admin
+ *
+ * Print unlocks at steps 5, 6, and 7 (QA milestones).
+ * Compliance email fires automatically on step 7 sign (server-side).
  */
 import { useState } from 'react';
 import type { WoTemplate, WoSession } from './types';
@@ -28,22 +28,22 @@ interface Props {
   onRefresh: (updated: WoTemplate) => void;
 }
 
-// ── Colour helpers ────────────────────────────────────────────────────────────
+// ── Colour helpers (mirrors NcrWorkflow exactly) ──────────────────────────────
 function stepActiveColor(step: number): string {
-  if (step === 1) return 'hsl(var(--portal-status-red, 0 72% 51%))';
-  if (step <= 3)  return 'hsl(var(--portal-status-amber, 38 92% 50%))';
-  if (step === 4) return 'hsl(var(--info, 210 100% 56%))';
+  if (step === 1) return 'hsl(var(--portal-status-red))';
+  if (step <= 3)  return 'hsl(var(--portal-status-amber))';
+  if (step === 4) return 'hsl(var(--info))';
   if (step <= 6)  return 'hsl(var(--primary))';
-  return 'hsl(var(--success, 142 71% 45%))';
+  return 'hsl(var(--success))';
 }
 
 function stepSignedColor(step: number): string {
-  if (step >= 5) return 'hsl(var(--success, 142 71% 45%))';
-  if (step === 4) return 'hsl(var(--info, 210 100% 56%))';
+  if (step >= 6) return 'hsl(var(--success))';
+  if (step === 5) return 'hsl(var(--info))';
   return 'hsl(var(--muted-foreground))';
 }
 
-// ── Sub-components (defined at module scope — never inside render) ─────────────
+// ── Stable sub-components (defined OUTSIDE the main component) ────────────────
 
 function SectionHeader({
   step, label, roleLabel, signed, signedBy, signedAt, color,
@@ -98,7 +98,7 @@ function ReadonlyField({ value }: { value: string | null | undefined }) {
   );
 }
 
-function iStyle(locked: boolean): React.CSSProperties {
+function inputStyle(locked: boolean): React.CSSProperties {
   return {
     background: locked ? 'hsl(var(--muted) / 0.5)' : 'hsl(var(--background))',
     border: '1px solid hsl(var(--border) / 0.4)',
@@ -111,14 +111,15 @@ function iStyle(locked: boolean): React.CSSProperties {
   };
 }
 
-function taStyle(locked: boolean): React.CSSProperties {
-  return { ...iStyle(locked), minHeight: '80px', resize: 'vertical' as const };
+function selectStyle(locked: boolean): React.CSSProperties {
+  return { ...inputStyle(locked), cursor: locked ? 'default' : 'pointer' };
 }
 
-function selStyle(locked: boolean): React.CSSProperties {
-  return { ...iStyle(locked), cursor: locked ? 'default' : 'pointer' };
+function textareaStyle(locked: boolean): React.CSSProperties {
+  return { ...inputStyle(locked), minHeight: '80px', resize: 'vertical' as const };
 }
 
+// ── Section wrapper ───────────────────────────────────────────────────────────
 function Section({
   step, wo, children,
 }: { step: number; wo: WoTemplate; children: React.ReactNode }) {
@@ -157,14 +158,18 @@ function Section({
   );
 }
 
+// ── Sign button ───────────────────────────────────────────────────────────────
 function SignButton({
   step, canSign, confirmStep, signing, signError,
   onRequestConfirm, onConfirm, onCancel, username,
 }: {
-  step: number; canSign: boolean; confirmStep: number | null;
-  signing: boolean; signError: string;
-  onRequestConfirm: (s: number) => void;
-  onConfirm: (s: number) => void;
+  step: number;
+  canSign: boolean;
+  confirmStep: number | null;
+  signing: boolean;
+  signError: string;
+  onRequestConfirm: (step: number) => void;
+  onConfirm: (step: number) => void;
   onCancel: () => void;
   username: string;
 }) {
@@ -225,26 +230,6 @@ function SignButton({
   );
 }
 
-function PrintButton({ wo, mode, label }: {
-  wo: WoTemplate;
-  mode: 'step5' | 'step6' | 'step7';
-  label: string;
-}) {
-  return (
-    <button
-      onClick={() => openWoPrintView(wo, mode)}
-      className="mt-3 px-4 py-1.5 rounded text-xs font-semibold flex items-center gap-1.5"
-      style={{
-        background: 'hsl(var(--muted) / 0.5)',
-        border: '1px solid hsl(var(--border) / 0.4)',
-        color: 'hsl(var(--foreground))',
-      }}
-    >
-      🖨 {label}
-    </button>
-  );
-}
-
 // ── Planned steps editor ──────────────────────────────────────────────────────
 interface PlannedStep { seq: number; description: string; }
 
@@ -262,8 +247,7 @@ function PlannedStepsEditor({
 
   function addStep() {
     if (steps.length >= 10) return;
-    const next = [...steps, { seq: steps.length + 1, description: '' }];
-    onChange(JSON.stringify(next));
+    onChange(JSON.stringify([...steps, { seq: steps.length + 1, description: '' }]));
   }
 
   function removeStep(idx: number) {
@@ -276,7 +260,9 @@ function PlannedStepsEditor({
       <div className="flex flex-col gap-1">
         {steps.map(s => (
           <div key={s.seq} className="flex gap-2 text-sm" style={{ color: 'hsl(var(--foreground))' }}>
-            <span className="shrink-0 font-mono text-xs pt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
+            <span className="shrink-0 font-mono text-xs pt-0.5 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {s.seq}.
+            </span>
             <span>{s.description || '—'}</span>
           </div>
         ))}
@@ -288,12 +274,14 @@ function PlannedStepsEditor({
     <div className="flex flex-col gap-2">
       {steps.map((s, idx) => (
         <div key={s.seq} className="flex items-center gap-2">
-          <span className="text-xs font-mono shrink-0 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
+          <span className="text-xs font-mono shrink-0 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {s.seq}.
+          </span>
           <input
             value={s.description}
             onChange={e => update(idx, e.target.value)}
             placeholder={`Step ${s.seq} description`}
-            style={iStyle(false)}
+            style={inputStyle(false)}
           />
           {steps.length > 1 && (
             <button
@@ -310,7 +298,11 @@ function PlannedStepsEditor({
         <button
           onClick={addStep}
           className="self-start text-xs px-3 py-1 rounded mt-1"
-          style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}
+          style={{
+            background: 'hsl(var(--muted))',
+            color: 'hsl(var(--muted-foreground))',
+            border: '1px solid hsl(var(--border) / 0.3)',
+          }}
         >
           + Add Step
         </button>
@@ -320,14 +312,16 @@ function PlannedStepsEditor({
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
-export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
+export default function WoWorkflow({ wo, session, onRefresh }: Props) {
+  const isClosed = wo.woStatus === 'CLOSED';
+
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [signing, setSigning] = useState(false);
   const [signError, setSignError] = useState('');
   const [confirmStep, setConfirmStep] = useState<number | null>(null);
 
-  function d(key: string, fallback: string | null | undefined): string {
-    return draft[key] !== undefined ? draft[key] : (fallback ?? '');
+  function d(key: string, fallback?: string | null): string {
+    return draft[key] ?? (wo as unknown as Record<string, string>)[key] ?? fallback ?? '';
   }
 
   function set(key: string, val: string) {
@@ -344,40 +338,12 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
     return !!(wo as unknown as Record<string, unknown>)[`step${step}SignedBy`];
   }
 
-  async function doSign(step: number) {
+  async function handleSign(step: number) {
     setSigning(true);
     setSignError('');
     try {
       const fields: Record<string, unknown> = {};
-
-      if (step === 1) {
-        fields.woDescription = d('woDescription', wo.woDescription);
-      }
-      if (step === 2) {
-        fields.scopeNotes      = d('scopeNotes', wo.scopeNotes);
-        fields.estimatedHours  = d('estimatedHours', wo.estimatedHours);
-        fields.specialTooling  = d('specialTooling', wo.specialTooling);
-        fields.plannedSteps    = d('plannedSteps', wo.plannedSteps);
-      }
-      if (step === 3) {
-        fields.partsNotes             = d('partsNotes', wo.partsNotes);
-        fields.materialCertsRequired  = d('materialCertsRequired', wo.materialCertsRequired);
-      }
-      if (step === 4) {
-        fields.completionNotes = d('completionNotes', wo.completionNotes);
-        fields.actualHours     = d('actualHours', wo.actualHours);
-      }
-      if (step === 5) {
-        fields.qa1Result = d('qa1Result', wo.qa1Result) || 'PASS';
-        fields.qa1Notes  = d('qa1Notes', wo.qa1Notes);
-      }
-      if (step === 6) {
-        fields.qaFinalResult = d('qaFinalResult', wo.qaFinalResult) || 'APPROVED';
-        fields.qaFinalNotes  = d('qaFinalNotes', wo.qaFinalNotes);
-      }
-      if (step === 7) {
-        fields.closeOutNotes = d('closeOutNotes', wo.closeOutNotes);
-      }
+      Object.entries(draft).forEach(([k, v]) => { if (v !== undefined) fields[k] = v; });
 
       const res = await fetch(`/api/wo-template/${wo.id}/sign`, {
         method: 'PUT',
@@ -389,53 +355,61 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
           fields,
         }),
       });
-
       if (!res.ok) {
-        const err = await res.json() as { error?: string };
-        throw new Error(err.error ?? 'Sign failed');
+        const data = await res.json() as { error?: string };
+        setSignError(data.error ?? 'Sign failed');
+        return;
       }
-
-      // Reload the record
       const refreshRes = await fetch(`/api/wo-template?id=${wo.id}`);
       const updated = await refreshRes.json() as WoTemplate;
       setDraft({});
       setConfirmStep(null);
       onRefresh(updated);
-    } catch (err) {
-      setSignError(String(err));
+    } catch {
+      setSignError('Network error');
     } finally {
       setSigning(false);
     }
   }
 
   const signProps = {
-    confirmStep, signing, signError,
+    confirmStep,
+    signing,
+    signError,
     onRequestConfirm: (s: number) => { setConfirmStep(s); setSignError(''); },
-    onConfirm: (s: number) => void doSign(s),
+    onConfirm: (s: number) => void handleSign(s),
     onCancel: () => setConfirmStep(null),
     username: session.username,
   };
 
-  const isClosed = wo.woStatus === 'CLOSED';
-
   return (
-    <div className="max-w-3xl mx-auto px-4 py-6">
-      {/* Status bar */}
-      <div className="flex items-center justify-between mb-5 flex-wrap gap-3">
-        <div>
-          <h2 className="text-lg font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>
-            {wo.woNumber}
-          </h2>
-          <p className="text-xs mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            WO #{wo.workOrderNumber} &nbsp;·&nbsp; Aircraft {wo.aircraftSN} &nbsp;·&nbsp; Task {wo.taskNumber}
+    <div className="p-4 max-w-3xl mx-auto">
+
+      {/* WO identity bar */}
+      <div
+        className="rounded-lg px-4 py-3 mb-5 flex items-center justify-between gap-3 flex-wrap"
+        style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border) / 0.2)' }}
+      >
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-bold font-mono text-base" style={{ color: 'hsl(var(--primary))' }}>
+              {wo.woNumber}
+            </span>
+            <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              WO #{wo.workOrderNumber} · {wo.aircraftSN} · Task {wo.taskNumber}
+              {wo.revLevel ? ` · ${wo.revLevel}` : ''}
+            </span>
+          </div>
+          <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Initiated by {wo.initiatedBy}
           </p>
         </div>
         <span
-          className="px-3 py-1 rounded-full text-xs font-bold font-mono"
+          className="px-3 py-1 rounded-full text-xs font-semibold shrink-0"
           style={{
             background: `${woStatusColor(wo.woStatus)}22`,
             color: woStatusColor(wo.woStatus),
-            border: `1px solid ${woStatusColor(wo.woStatus)}55`,
+            border: `1px solid ${woStatusColor(wo.woStatus)}44`,
           }}
         >
           {woStatusLabel(wo.woStatus)}
@@ -459,7 +433,7 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
               value={d('woDescription', wo.woDescription)}
               onChange={e => set('woDescription', e.target.value)}
               disabled={!canSign(1)}
-              style={taStyle(!canSign(1))}
+              style={textareaStyle(!canSign(1))}
               placeholder="Describe the scope of this work order…"
             />
           )}
@@ -478,7 +452,7 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
                 value={d('estimatedHours', wo.estimatedHours)}
                 onChange={e => set('estimatedHours', e.target.value)}
                 disabled={!canSign(2)}
-                style={iStyle(!canSign(2))}
+                style={inputStyle(!canSign(2))}
                 placeholder="e.g. 12.5"
               />
             )}
@@ -491,7 +465,7 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
                 value={d('materialCertsRequired', wo.materialCertsRequired) || 'NO'}
                 onChange={e => set('materialCertsRequired', e.target.value)}
                 disabled={!canSign(2)}
-                style={selStyle(!canSign(2))}
+                style={selectStyle(!canSign(2))}
               >
                 <option value="NO">No</option>
                 <option value="YES">Yes</option>
@@ -499,20 +473,20 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
             )}
           </FieldRow>
         </div>
-        <FieldRow label="Scope Notes">
-          {stepSigned(2) ? (
-            <ReadonlyField value={wo.scopeNotes} />
-          ) : (
-            <textarea
-              value={d('scopeNotes', wo.scopeNotes)}
-              onChange={e => set('scopeNotes', e.target.value)}
-              disabled={!canSign(2)}
-              style={taStyle(!canSign(2))}
-              placeholder="Define the scope of work…"
-            />
-          )}
-        </FieldRow>
-        <div className="mt-3">
+        <div className="flex flex-col gap-3">
+          <FieldRow label="Scope Notes">
+            {stepSigned(2) ? (
+              <ReadonlyField value={wo.scopeNotes} />
+            ) : (
+              <textarea
+                value={d('scopeNotes', wo.scopeNotes)}
+                onChange={e => set('scopeNotes', e.target.value)}
+                disabled={!canSign(2)}
+                style={textareaStyle(!canSign(2))}
+                placeholder="Define the scope of work…"
+              />
+            )}
+          </FieldRow>
           <FieldRow label="Special Tooling Required">
             {stepSigned(2) ? (
               <ReadonlyField value={wo.specialTooling} />
@@ -521,21 +495,18 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
                 value={d('specialTooling', wo.specialTooling)}
                 onChange={e => set('specialTooling', e.target.value)}
                 disabled={!canSign(2)}
-                style={{ ...taStyle(!canSign(2)), minHeight: '56px' }}
+                style={{ ...textareaStyle(!canSign(2)), minHeight: '56px' }}
                 placeholder="List any special tools or equipment needed…"
               />
             )}
           </FieldRow>
-        </div>
-        <div className="mt-3">
-          <label className="text-xs font-semibold block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Planned Steps (max 10)
-          </label>
-          <PlannedStepsEditor
-            value={d('plannedSteps', wo.plannedSteps)}
-            onChange={v => set('plannedSteps', v)}
-            locked={stepSigned(2) || !canSign(2)}
-          />
+          <FieldRow label="Planned Steps (max 10)">
+            <PlannedStepsEditor
+              value={d('plannedSteps', wo.plannedSteps)}
+              onChange={v => set('plannedSteps', v)}
+              locked={stepSigned(2) || !canSign(2)}
+            />
+          </FieldRow>
         </div>
         <SignButton step={2} canSign={canSign(2)} {...signProps} />
       </Section>
@@ -550,7 +521,7 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
               value={d('partsNotes', wo.partsNotes)}
               onChange={e => set('partsNotes', e.target.value)}
               disabled={!canSign(3)}
-              style={{ ...taStyle(!canSign(3)), minHeight: '100px' }}
+              style={{ ...textareaStyle(!canSign(3)), minHeight: '100px' }}
               placeholder="List parts, part numbers, and quantities…"
             />
           )}
@@ -569,13 +540,13 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
                 value={d('actualHours', wo.actualHours)}
                 onChange={e => set('actualHours', e.target.value)}
                 disabled={!canSign(4)}
-                style={iStyle(!canSign(4))}
+                style={inputStyle(!canSign(4))}
                 placeholder="e.g. 11.0"
               />
             )}
           </FieldRow>
           <FieldRow label="Tech Stamp #">
-            <ReadonlyField value={session.stampNumber ?? wo.techStamp} />
+            <ReadonlyField value={stepSigned(4) ? wo.techStamp : (session.stampNumber ?? null)} />
           </FieldRow>
         </div>
         <FieldRow label="Completion Notes">
@@ -586,7 +557,7 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
               value={d('completionNotes', wo.completionNotes)}
               onChange={e => set('completionNotes', e.target.value)}
               disabled={!canSign(4)}
-              style={taStyle(!canSign(4))}
+              style={textareaStyle(!canSign(4))}
               placeholder="Describe work performed and any deviations…"
             />
           )}
@@ -605,7 +576,7 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
                 value={d('qa1Result', wo.qa1Result) || 'PASS'}
                 onChange={e => set('qa1Result', e.target.value)}
                 disabled={!canSign(5)}
-                style={selStyle(!canSign(5))}
+                style={selectStyle(!canSign(5))}
               >
                 <option value="PASS">PASS</option>
                 <option value="FAIL">FAIL</option>
@@ -624,7 +595,7 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
               value={d('qa1Notes', wo.qa1Notes)}
               onChange={e => set('qa1Notes', e.target.value)}
               disabled={!canSign(5)}
-              style={taStyle(!canSign(5))}
+              style={textareaStyle(!canSign(5))}
               placeholder="Inspection findings, observations…"
             />
           )}
@@ -632,7 +603,17 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
         <SignButton step={5} canSign={canSign(5)} {...signProps} />
         {/* Print unlocks after step 5 is signed */}
         {stepSigned(5) && (
-          <PrintButton wo={wo} mode="step5" label="Print / View (QA1 Signed)" />
+          <button
+            onClick={() => openWoPrintView(wo, 'step5')}
+            className="mt-3 text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
+            style={{
+              background: 'hsl(var(--muted) / 0.5)',
+              border: '1px solid hsl(var(--border) / 0.4)',
+              color: 'hsl(var(--foreground))',
+            }}
+          >
+            🖨 Print / View (QA1 Signed)
+          </button>
         )}
       </Section>
 
@@ -647,7 +628,7 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
                 value={d('qaFinalResult', wo.qaFinalResult) || 'APPROVED'}
                 onChange={e => set('qaFinalResult', e.target.value)}
                 disabled={!canSign(6)}
-                style={selStyle(!canSign(6))}
+                style={selectStyle(!canSign(6))}
               >
                 <option value="APPROVED">APPROVED</option>
                 <option value="REJECTED">REJECTED</option>
@@ -666,7 +647,7 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
               value={d('qaFinalNotes', wo.qaFinalNotes)}
               onChange={e => set('qaFinalNotes', e.target.value)}
               disabled={!canSign(6)}
-              style={taStyle(!canSign(6))}
+              style={textareaStyle(!canSign(6))}
               placeholder="Final QA observations and approval notes…"
             />
           )}
@@ -674,7 +655,17 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
         <SignButton step={6} canSign={canSign(6)} {...signProps} />
         {/* Print unlocks after step 6 is signed */}
         {stepSigned(6) && (
-          <PrintButton wo={wo} mode="step6" label="Print / View (QA Final Signed)" />
+          <button
+            onClick={() => openWoPrintView(wo, 'step6')}
+            className="mt-3 text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
+            style={{
+              background: 'hsl(var(--muted) / 0.5)',
+              border: '1px solid hsl(var(--border) / 0.4)',
+              color: 'hsl(var(--foreground))',
+            }}
+          >
+            🖨 Print / View (QA Final Signed)
+          </button>
         )}
       </Section>
 
@@ -693,26 +684,36 @@ export default function WoTemplateWorkflow({ wo, session, onRefresh }: Props) {
               value={d('closeOutNotes', wo.closeOutNotes)}
               onChange={e => set('closeOutNotes', e.target.value)}
               disabled={!canSign(7)}
-              style={taStyle(!canSign(7))}
+              style={textareaStyle(!canSign(7))}
               placeholder="Final supervisor remarks…"
             />
           )}
         </FieldRow>
         {!isClosed && <SignButton step={7} canSign={canSign(7)} {...signProps} />}
-        {/* Print unlocks after step 7 (close-out) */}
+        {/* Print + closed banner after step 7 */}
         {isClosed && (
           <div className="flex flex-col gap-2 mt-3">
             <div
               className="rounded px-3 py-2 text-xs font-semibold"
               style={{
-                background: 'hsl(var(--success, 142 71% 45%) / 0.12)',
-                color: 'hsl(var(--success, 142 71% 45%))',
-                border: '1px solid hsl(var(--success, 142 71% 45%) / 0.3)',
+                background: 'hsl(var(--success) / 0.12)',
+                color: 'hsl(var(--success))',
+                border: '1px solid hsl(var(--success) / 0.3)',
               }}
             >
               ✓ WO Template CLOSED — compliance email sent automatically
             </div>
-            <PrintButton wo={wo} mode="step7" label="Print / View Full Document" />
+            <button
+              onClick={() => openWoPrintView(wo, 'step7')}
+              className="self-start text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
+              style={{
+                background: 'hsl(var(--muted) / 0.5)',
+                border: '1px solid hsl(var(--border) / 0.4)',
+                color: 'hsl(var(--foreground))',
+              }}
+            >
+              🖨 Print / View Full Document
+            </button>
           </div>
         )}
       </Section>

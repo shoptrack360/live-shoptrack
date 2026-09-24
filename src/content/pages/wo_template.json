@@ -1,11 +1,9 @@
 {
-  "STATUS_FILTERS": [
-    "ALL",
-    "OPEN",
-    "STEP4_SIGNED",
-    "QA1_PASSED",
-    "QA1_FAILED",
-    "FINAL_APPROVED",
-    "CLOSED"
-  ]
+  "footer": {
+    "brand": "Live-ShopTrack",
+    "auditNote": "All actions are audit-logged · ShopTrack Live v2.4.1",
+    "confidential": "Confidential"
+  },
+  "pageTitle": "WO Template",
+  "srHeading": "Work Order Template"
 }

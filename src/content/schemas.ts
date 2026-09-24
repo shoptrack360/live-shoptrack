@@ -245,7 +245,13 @@ export const schemas = {
       "emptyStateMessage": z.string()
     }),
     wo_template: z.object({
-      "STATUS_FILTERS": z.array(z.string())
+      "footer": z.object({
+        "brand": z.string(),
+        "auditNote": z.string(),
+        "confidential": z.string()
+      }),
+      "pageTitle": z.string(),
+      "srHeading": z.string()
     })
   }
 };
