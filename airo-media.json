@@ -86,45 +86,54 @@
   },
   "debug/screenshot-latest": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest-633ecfdd.jpg",
-    "searchQuery": "all-time task timesheet spreadsheet data",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest-16750472.jpg",
+    "searchQuery": "api credentials and secret keys interface",
+    "alternatives": [
+      "/airo-assets/uploads/debug-screenshot-latest-633ecfdd.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-09-22T03:57:04.109Z",
-    "lastUpdated": "2026-09-22T03:57:04.109Z",
+    "lastUpdated": "2026-09-24T01:34:43.773Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-latest-633ecfdd.jpg": "e8miftci25_1790047275107_file_SyN7yFS5Xa.jpg"
+      "/airo-assets/uploads/debug-screenshot-latest-633ecfdd.jpg": "e8miftci25_1790047275107_file_SyN7yFS5Xa.jpg",
+      "/airo-assets/uploads/debug-screenshot-latest-16750472.jpg": "e8miftci25_1790213477842_file_QsG2UJQi-7.jpg"
     },
-    "uploadContentHash": "ed798381f06c0dde7ef3175136ef9ad18f18f7d8efeaaf47b0b0160497acda22",
-    "caption": "all-time task timesheet spreadsheet data"
+    "uploadContentHash": "82e8456a5c239f8ae0ae47a8a82ebb8e988e480f20d6687b06ab860efe04e4b5",
+    "caption": "api credentials and secret keys interface"
   },
   "debug/screenshot-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-1-89e8efed.jpg",
-    "searchQuery": "aircraft maintenance hours tracking table",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-1-c5332ca7.jpg",
+    "searchQuery": "secret key management interface form",
+    "alternatives": [
+      "/airo-assets/uploads/debug-screenshot-1-89e8efed.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-09-22T04:01:24.268Z",
-    "lastUpdated": "2026-09-22T04:01:24.268Z",
+    "lastUpdated": "2026-09-24T01:34:44.394Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-1-89e8efed.jpg": "e8miftci25_1790047096638_file_Yo57TlQ_5d.jpg"
+      "/airo-assets/uploads/debug-screenshot-1-89e8efed.jpg": "e8miftci25_1790047096638_file_Yo57TlQ_5d.jpg",
+      "/airo-assets/uploads/debug-screenshot-1-c5332ca7.jpg": "e8miftci25_1790213215172_file_ygUJPady8p.jpg"
     },
-    "uploadContentHash": "59a4bed9991288586c0b894e055b2633bc78e2ea642cd63c82898d019ee98ebe",
-    "caption": "aircraft maintenance hours tracking table"
+    "uploadContentHash": "116ea37ce38feb87492809ece95f628df4aa34366348eedbd4922b72033d05fd",
+    "caption": "secret key management interface form"
   },
   "debug/screenshot-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-2-16234137.jpg",
-    "searchQuery": "qa task approvals database table list",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-2-99a5ad1d.jpg",
+    "searchQuery": "database query editor interface with code",
+    "alternatives": [
+      "/airo-assets/uploads/debug-screenshot-2-16234137.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-09-22T04:01:24.531Z",
-    "lastUpdated": "2026-09-22T04:01:24.531Z",
+    "lastUpdated": "2026-09-24T01:34:44.692Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-2-16234137.jpg": "e8miftci25_1790047139138_file_Hex67rpRov.jpg"
+      "/airo-assets/uploads/debug-screenshot-2-16234137.jpg": "e8miftci25_1790047139138_file_Hex67rpRov.jpg",
+      "/airo-assets/uploads/debug-screenshot-2-99a5ad1d.jpg": "e8miftci25_1790212582298_file_OcgCQRGB3j.jpg"
     },
-    "uploadContentHash": "dc16d9b532c3f1ccedffc18661c2a20cbb188dd862a5b5af20ae3ba768da5046",
-    "caption": "qa task approvals database table list"
+    "uploadContentHash": "8a9e071ef92c30b69ab32dfa51e57d70d2533fe8277c12ff542e43b0c8a73a86",
+    "caption": "database query editor interface with code"
   },
   "debug/screenshot-3": {
     "mediaType": "image",
@@ -156,17 +165,20 @@
   },
   "debug/screenshot-latest2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest2-096563b5.jpg",
-    "searchQuery": "visitor simulation guide instructions text",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest2-975b083f.jpg",
+    "searchQuery": "api token secret management interface",
+    "alternatives": [
+      "/airo-assets/uploads/debug-screenshot-latest2-096563b5.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-09-22T04:11:35.872Z",
-    "lastUpdated": "2026-09-22T04:11:35.872Z",
+    "lastUpdated": "2026-09-24T01:34:44.032Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-latest2-096563b5.jpg": "e8miftci25_1790050100645_file_OBf12c5IQg.jpg"
+      "/airo-assets/uploads/debug-screenshot-latest2-096563b5.jpg": "e8miftci25_1790050100645_file_OBf12c5IQg.jpg",
+      "/airo-assets/uploads/debug-screenshot-latest2-975b083f.jpg": "e8miftci25_1790213336168_file_WPx2-xszSc.jpg"
     },
-    "uploadContentHash": "a4883d0428571a87f856bda6bd136c4ce83999eee073a88bbaeb7e4ff87e2dcb",
-    "caption": "visitor simulation guide instructions text"
+    "uploadContentHash": "588c657730af89fdd05002cfdd63a0a4ad58b5381dc27f3c337bb594023667f7",
+    "caption": "api token secret management interface"
   },
   "logo/primary": {
     "lightSurfaceUrl": "/airo-assets/uploads/logo-primary-34e252c0.png",
