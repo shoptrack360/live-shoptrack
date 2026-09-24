@@ -1,7 +1,8 @@
 import { motion, AnimatePresence } from 'motion/react';
+
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 
 // Days/months for the clock display
@@ -75,6 +76,68 @@ function LiveClock() {
   );
 }
 
+interface ModuleButtonProps {
+  icon: ReactNode;
+  label: string;
+  description: string;
+  accentVar: string;
+  onClick: () => void;
+  locked?: boolean;
+  borderRight?: boolean;
+}
+
+function ModuleButton({ icon, label, description, accentVar, onClick, locked, borderRight }: ModuleButtonProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group flex-1 flex items-center gap-3 px-5 py-3 transition-all duration-150 text-left"
+      style={{
+        background: 'transparent',
+        borderRight: borderRight ? '1px solid hsl(var(--primary) / 0.14)' : undefined,
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = `hsl(var(${accentVar}) / 0.06)`;
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = 'transparent';
+      }}>
+
+      {/* Icon box */}
+      <div
+        className="shrink-0 flex items-center justify-center w-7 h-7 rounded-sm transition-all duration-150"
+        style={{
+          background: `hsl(var(${accentVar}) / ${locked ? '0.06' : '0.12'})`,
+          border: `1px solid hsl(var(${accentVar}) / ${locked ? '0.2' : '0.35'})`,
+          color: `hsl(var(${accentVar}) / ${locked ? '0.4' : '1'})`,
+        }}>
+        {icon}
+      </div>
+
+      {/* Text */}
+      <div className="flex flex-col gap-0 min-w-0">
+        <span
+          className="text-[10px] tracking-[0.18em] uppercase font-mono font-semibold leading-tight"
+          style={{ color: locked ? `hsl(var(${accentVar}) / 0.35)` : `hsl(var(${accentVar}))` }}>
+          {label}
+        </span>
+        <span
+          className="text-[9px] font-mono leading-tight truncate"
+          style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+          {locked ? 'Insufficient access' : description}
+        </span>
+      </div>
+
+      {/* Chevron */}
+      <ChevronRight
+        size={11}
+        className="ml-auto shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+        style={{ color: locked ? 'hsl(var(--muted-foreground) / 0.2)' : `hsl(var(${accentVar}) / 0.5)` }}
+      />
+    </button>
+  );
+}
+
 const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
 
@@ -89,9 +152,14 @@ interface WorkspaceViewProps {
 export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) {
   const navigate = useNavigate();
   const [deniedMsg, setDeniedMsg] = useState<string | null>(null);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [role, setRole] = useState('');
 
-  const isLoggedIn = !!sessionStorage.getItem(SESSION_KEY);
-  const role = sessionStorage.getItem(SESSION_ROLE_KEY) ?? '';
+  useEffect(() => {
+    setIsLoggedIn(!!sessionStorage.getItem(SESSION_KEY));
+    setRole(sessionStorage.getItem(SESSION_ROLE_KEY) ?? '');
+  }, []);
+
   const canAdmin = ADMIN_ROLES.includes(role);
   const canPlanning = PLANNING_ROLES.includes(role);
 
@@ -116,19 +184,6 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
     }
   }
 
-  const btnBase: React.CSSProperties = {
-    border: '1px solid hsl(var(--primary) / 0.4)',
-    color: 'hsl(var(--primary))',
-    background: 'transparent'
-  };
-
-  function handleMouseEnter(e: React.MouseEvent<HTMLButtonElement>) {
-    e.currentTarget.style.background = 'hsl(var(--primary) / 0.1)';
-  }
-  function handleMouseLeave(e: React.MouseEvent<HTMLButtonElement>) {
-    e.currentTarget.style.background = 'transparent';
-  }
-
   return (
     <div className="relative z-10 w-full flex flex-col">
 
@@ -145,10 +200,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
           alt="Live-ShopTrack"
           className="h-7 w-auto object-contain self-center"
         />
-        <div
-          className="self-stretch py-2.5 w-px"
-          style={{ background: 'hsl(var(--border) / 0.4)' }}
-        />
+        <div className="self-stretch py-2.5 w-px" style={{ background: 'hsl(var(--border) / 0.4)' }} />
         <LiveClock />
       </div>
 
@@ -159,78 +211,89 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' as const }}>
 
-        {/* Top bar — label left, controls right */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* ── Section header strip ── */}
+        <div
+          className="rounded-sm overflow-hidden"
+          style={{
+            border: '1px solid hsl(var(--primary) / 0.18)',
+            background: 'hsl(var(--card))',
+          }}>
 
-          {/* Left: workspace label */}
-          <p
-            className="text-sm tracking-[0.25em] uppercase font-mono"
-            style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Operations Workspace
-          </p>
-
-          {/* Right-side controls */}
-          <div className="flex items-center gap-2 flex-wrap">
-
-            {/* Visitor Guide — amber */}
-            {isLoggedIn &&
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
-              className="flex items-center gap-1.5 text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-              style={{
-                border: '1px solid hsl(var(--portal-status-amber) / 0.45)',
-                color: 'hsl(var(--portal-status-amber))',
-                background: 'hsl(var(--portal-status-amber) / 0.08)'
-              }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.18)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.08)'; }}>
-              <BookOpen size={11} strokeWidth={2} />
-              Visitor Guide
-            </button>
-            }
-
-            {/* Admin */}
-            {isLoggedIn &&
-            <button
-              type="button"
-              onClick={handleAdmin}
-              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-              style={btnBase}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}>
-              ⚙ Admin
-            </button>
-            }
-
-            {/* Product Planning */}
-            {isLoggedIn &&
-            <button
-              type="button"
-              onClick={handlePlanning}
-              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-              style={btnBase}
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}>
-              ⚙ Product Planning
-            </button>
-            }
-
-            {/* Lock Session */}
+          {/* Title row */}
+          <div
+            className="flex items-center justify-between px-5 py-3"
+            style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+            <div className="flex items-center gap-3">
+              {/* Left accent bar */}
+              <div className="w-0.5 h-5 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
+              <span
+                className="text-[11px] tracking-[0.28em] uppercase font-mono font-semibold"
+                style={{ color: 'hsl(var(--foreground))' }}>
+                Operations Workspace
+              </span>
+            </div>
+            {/* Lock Session — far right, destructive */}
             <button
               type="button"
               onClick={onLock}
-              className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+              className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
               style={{
-                border: '1px solid hsl(var(--destructive) / 0.5)',
-                color: 'hsl(var(--destructive))',
-                background: 'transparent'
+                border: '1px solid hsl(var(--destructive) / 0.35)',
+                color: 'hsl(var(--destructive) / 0.7)',
+                background: 'transparent',
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)'; }}
-              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
-              ⎋ Lock Session
+              onMouseEnter={(e) => {
+                e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)';
+                e.currentTarget.style.color = 'hsl(var(--destructive))';
+                e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)';
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = 'transparent';
+                e.currentTarget.style.color = 'hsl(var(--destructive) / 0.7)';
+                e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.35)';
+              }}>
+              <LogOut size={11} strokeWidth={2} />
+              Lock Session
             </button>
           </div>
+
+          {/* Module nav row */}
+          {isLoggedIn && (
+            <div className="flex items-stretch">
+
+              {/* Visitor Guide */}
+              <ModuleButton
+                icon={<BookOpen size={13} strokeWidth={1.8} />}
+                label="Visitor Guide"
+                description="Portal overview & help"
+                accentVar="--portal-status-amber"
+                onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
+                borderRight
+              />
+
+              {/* Admin */}
+              <ModuleButton
+                icon={<Settings2 size={13} strokeWidth={1.8} />}
+                label="Admin"
+                description="Users & audit log"
+                accentVar="--primary"
+                onClick={handleAdmin}
+                locked={!canAdmin}
+                borderRight
+              />
+
+              {/* Product Planning */}
+              <ModuleButton
+                icon={<ClipboardList size={13} strokeWidth={1.8} />}
+                label="Product Planning"
+                description="Aircraft, tasks & records"
+                accentVar="--primary"
+                onClick={handlePlanning}
+                locked={!canPlanning}
+              />
+
+            </div>
+          )}
         </div>
 
         {/* Access Denied toast */}
