@@ -106,10 +106,7 @@ export default function HomePage() {
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
     } catch {
-      sessionStorage.setItem(SESSION_KEY, username.trim());
-      sessionStorage.setItem(SESSION_ROLE_KEY, '');
-      setAuthorized(true);
-      window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
+      setAuthError('Connection error — please try again.');
     }
   }
 

@@ -709,9 +709,6 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
 // without prop-drilling through the report switch.
 const woTrackerPrintRef = { data: null as WoTrackerPivotData | null, period: 'all-time' };
 
-// Local aliases matching the imported WoTrackerPivotData shape
-type WoTrackerPivotStep = WoTrackerPivotData['wos'][number]['steps'][number];
-type WoTrackerPivotWo   = WoTrackerPivotData['wos'][number];
 type WoTrackerPivotResponse = WoTrackerPivotData;
 
 /** Format decimal hours as H:MM:SS */

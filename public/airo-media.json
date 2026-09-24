@@ -478,5 +478,47 @@
     },
     "uploadContentHash": "23701e85d6fc6e35f46023d3d3aa1be24327de171cd1a63f5e571ecaa2a418b2",
     "caption": "employee training certification form interface"
+  },
+  "debug/login-issue-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-login-issue-1-2ddfb741.jpg",
+    "searchQuery": "corporate access portal login screen interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T18:36:17.639Z",
+    "lastUpdated": "2026-09-24T18:36:17.639Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-login-issue-1-2ddfb741.jpg": "e8miftci25_1790272815035_file_VzlftX7Uql.jpg"
+    },
+    "uploadContentHash": "68e2927592fef9ab89f4fe7c7265f42f863dba9969368febb07dbf8de9292c9c",
+    "caption": "corporate access portal login screen interface"
+  },
+  "debug/login-issue-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-login-issue-2-e90a3408.jpg",
+    "searchQuery": "gcp service account configuration settings interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T18:36:21.093Z",
+    "lastUpdated": "2026-09-24T18:36:21.093Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-login-issue-2-e90a3408.jpg": "e8miftci25_1790273278289_file_E6avg2Rmeh.jpg"
+    },
+    "uploadContentHash": "decec29abb26cbeb5bca98dcf5eaac747d783d92d8f831e857a03e415c5b2fbd",
+    "caption": "gcp service account configuration settings interface"
+  },
+  "debug/login-issue-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-login-issue-3-389b83ba.jpg",
+    "searchQuery": "navigation menu with three portal options",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T18:36:24.141Z",
+    "lastUpdated": "2026-09-24T18:36:24.141Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-login-issue-3-389b83ba.jpg": "e8miftci25_1790273959182_file_ONr4cQq0uK.jpg"
+    },
+    "uploadContentHash": "b27f02909c3207b4bfcc0cf3e5f8b2b572acb04b2f127ebf9e3dd47440f45064",
+    "caption": "navigation menu with three portal options"
   }
 }

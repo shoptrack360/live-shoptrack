@@ -79,7 +79,7 @@ function LiveClock() {
 interface ModuleButtonProps {
   icon: ReactNode;
   label: string;
-  description: string;
+  description?: string;
   accentVar: string;
   onClick: () => void;
   locked?: boolean;
@@ -124,7 +124,7 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
         <span
           className="text-[9px] font-mono leading-tight truncate"
           style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-          {locked ? 'Insufficient access' : description}
+          {locked ? 'Insufficient access' : (description ?? '')}
         </span>
       </div>
 

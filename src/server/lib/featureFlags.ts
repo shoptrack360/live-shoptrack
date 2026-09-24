@@ -5,9 +5,11 @@
  */
 import { getSecret } from '#airo/secrets';
 
-function parseBool(raw: string | undefined, defaultValue: boolean): boolean {
-  if (raw === undefined || raw === null || raw.trim() === '') return defaultValue;
-  return raw.trim().toLowerCase() !== 'false';
+function parseBool(raw: string | object | null | undefined, defaultValue: boolean): boolean {
+  if (raw === undefined || raw === null) return defaultValue;
+  const s = String(raw).trim();
+  if (s === '') return defaultValue;
+  return s.toLowerCase() !== 'false';
 }
 
 export function isWoTemplateEnabled(): boolean {
