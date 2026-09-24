@@ -55,6 +55,9 @@ export default function Header() {
     window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE));
   }
 
+  // Home page has its own full workspace header — hide the global nav there
+  if (isHome) return null;
+
   return (
     <header
       className="sticky top-0 z-50 border-b"

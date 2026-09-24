@@ -203,11 +203,11 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
         <div className="self-stretch py-2.5 w-px" style={{ background: 'hsl(var(--border) / 0.4)' }} />
         <LiveClock />
         <div className="self-stretch py-2.5 w-px ml-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-        {/* Lock Session */}
+        {/* Lock Session — pushed to far right */}
         <button
           type="button"
           onClick={onLock}
-          className="flex items-center gap-1.5 text-[10px] tracking-[0.18em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+          className="ml-auto flex items-center gap-1.5 text-[10px] tracking-[0.18em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
           style={{
             border: '1px solid hsl(var(--destructive) / 0.3)',
             color: 'hsl(var(--destructive) / 0.6)',
