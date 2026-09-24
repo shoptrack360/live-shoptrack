@@ -1,7 +1,18 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { woTracker, qaInspections } from '../../../db/schema.js';
+import { woTracker, qaInspections, toolingCertifications } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
+
+function isExpired(dateStr: string | null): boolean {
+  if (!dateStr) return false;
+  const parts = dateStr.split('/');
+  if (parts.length !== 3) return false;
+  const [mm, dd, yyyy] = parts;
+  const expiry = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return expiry < today;
+}
 
 function generateLogId(): string {
   const now = new Date();
@@ -16,6 +27,23 @@ export default async function handler(req: Request, res: Response) {
 
     if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, stepNumber' });
+    }
+
+    // ── Red-tag check ─────────────────────────────────────────────────────────
+    // Block clock-in if any active tools are past their expiry date.
+    const allTools = await db
+      .select({ toolId: toolingCertifications.toolId, toolName: toolingCertifications.toolName, expiryDate: toolingCertifications.expiryDate })
+      .from(toolingCertifications)
+      .where(eq(toolingCertifications.active, true));
+
+    const redTagged = allTools.filter(t => isExpired(t.expiryDate));
+    if (redTagged.length > 0) {
+      const toolList = redTagged.map(t => t.toolId).join(', ');
+      return res.status(403).json({
+        error: `Clock-in blocked: ${redTagged.length} red-tagged tool(s) require recertification before work can proceed: ${toolList}`,
+        code: 'RED_TAGGED_TOOLS',
+        redTaggedTools: redTagged,
+      });
     }
 
     // Auto-rework: check for an open QA REJECTED record for this WO# + Step

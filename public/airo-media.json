@@ -402,45 +402,54 @@
   },
   "debug/tracker-ref-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-2-71663b06.jpg",
-    "searchQuery": "tooling catalog certification tracking dashboard",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-2-59a95d51.jpg",
+    "searchQuery": "employee details profile information screen",
+    "alternatives": [
+      "/airo-assets/uploads/debug-tracker-ref-2-71663b06.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-09-24T12:00:56.913Z",
-    "lastUpdated": "2026-09-24T12:00:56.913Z",
+    "lastUpdated": "2026-09-24T12:18:17.999Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-tracker-ref-2-71663b06.jpg": "e8miftci25_1790250800678_file_7prZfm-Jxf.jpg"
+      "/airo-assets/uploads/debug-tracker-ref-2-71663b06.jpg": "e8miftci25_1790250800678_file_7prZfm-Jxf.jpg",
+      "/airo-assets/uploads/debug-tracker-ref-2-59a95d51.jpg": "e8miftci25_1790251505918_file_G12aokYKMt.jpg"
     },
-    "uploadContentHash": "2a777d063653a325a8f0e9b4274dcb76511b09fd6baa7c938ea04812714fdde5",
-    "caption": "tooling catalog certification tracking dashboard"
+    "uploadContentHash": "80772ef2023dd2b796f392116dbff1492986d72825f438f10b4e0df38a22d286",
+    "caption": "employee details profile information screen"
   },
   "debug/tracker-ref-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-3-3cefa7d2.jpg",
-    "searchQuery": "tool details hydraulic press certification status",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-3-1c780fbe.jpg",
+    "searchQuery": "task list employees trained management interface",
+    "alternatives": [
+      "/airo-assets/uploads/debug-tracker-ref-3-3cefa7d2.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-09-24T12:00:57.197Z",
-    "lastUpdated": "2026-09-24T12:00:57.197Z",
+    "lastUpdated": "2026-09-24T12:18:23.508Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-tracker-ref-3-3cefa7d2.jpg": "e8miftci25_1790250922559_file_DaV4SlHkW5.jpg"
+      "/airo-assets/uploads/debug-tracker-ref-3-3cefa7d2.jpg": "e8miftci25_1790250922559_file_DaV4SlHkW5.jpg",
+      "/airo-assets/uploads/debug-tracker-ref-3-1c780fbe.jpg": "e8miftci25_1790251576446_file_WTgMbWicHu.jpg"
     },
-    "uploadContentHash": "a7783c57ed0940b2a1c5abc84d3a435cfc0bf3b5fc747593acf7165f2aace3ff",
-    "caption": "tool details hydraulic press certification status"
+    "uploadContentHash": "e81c04596f5ec9fef4b61b10003695600700fd351eaa1a1b317cfc7fac800d16",
+    "caption": "task list employees trained management interface"
   },
   "debug/tracker-ref-4": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-4-0c59eeb1.jpg",
-    "searchQuery": "past due dates report tool certification",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-4-efed9769.jpg",
+    "searchQuery": "task details interface with empty items list",
+    "alternatives": [
+      "/airo-assets/uploads/debug-tracker-ref-4-0c59eeb1.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-09-24T12:00:57.490Z",
-    "lastUpdated": "2026-09-24T12:00:57.490Z",
+    "lastUpdated": "2026-09-24T12:18:27.025Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-tracker-ref-4-0c59eeb1.jpg": "e8miftci25_1790250983760_file_yq6yA_hzBF.jpg"
+      "/airo-assets/uploads/debug-tracker-ref-4-0c59eeb1.jpg": "e8miftci25_1790250983760_file_yq6yA_hzBF.jpg",
+      "/airo-assets/uploads/debug-tracker-ref-4-efed9769.jpg": "e8miftci25_1790251615402_file_ZSBWZb5-ar.jpg"
     },
-    "uploadContentHash": "d0d9842bbf33aacd2068fe8fc47e1eaec2bfb0c700e6194cae384ae8fee65763",
-    "caption": "past due dates report tool certification"
+    "uploadContentHash": "92cbe712355cef0d5f0c536f25357598a67ac3fea6ae0beaa2dc7e16fe53b268",
+    "caption": "task details interface with empty items list"
   },
   "debug/tracker-ref-1": {
     "mediaType": "image",
@@ -455,5 +464,19 @@
     },
     "uploadContentHash": "558ff564e129b73f0911b9595dd754af1b59b570c0a719205a7d212ef06cbc35",
     "caption": "aircraft production dashboard metrics analytics"
+  },
+  "debug/tracker-ref-5": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-5-911e3864.jpg",
+    "searchQuery": "employee training certification form interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-24T12:18:30.341Z",
+    "lastUpdated": "2026-09-24T12:18:30.341Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-tracker-ref-5-911e3864.jpg": "e8miftci25_1790251663325_file_siGrV7sUET.jpg"
+    },
+    "uploadContentHash": "23701e85d6fc6e35f46023d3d3aa1be24327de171cd1a63f5e571ecaa2a418b2",
+    "caption": "employee training certification form interface"
   }
 }

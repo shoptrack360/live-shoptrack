@@ -1,7 +1,18 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { taskTimesheets, qaInspections } from '../../../db/schema.js';
+import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
+
+function isExpired(dateStr: string | null): boolean {
+  if (!dateStr) return false;
+  const parts = dateStr.split('/');
+  if (parts.length !== 3) return false;
+  const [mm, dd, yyyy] = parts;
+  const expiry = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return expiry < today;
+}
 
 function generateLogId(): string {
   const now = new Date();
@@ -16,6 +27,44 @@ export default async function handler(req: Request, res: Response) {
 
     if (!name || !stampNumber || !aircraftNumber || !taskNumber) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, aircraftNumber, taskNumber' });
+    }
+
+    // ── Qualification check ───────────────────────────────────────────────────
+    // Tech must have at least one active training record for this task.
+    const qualified = await db
+      .select({ id: employeeTraining.id })
+      .from(employeeTraining)
+      .where(
+        and(
+          eq(employeeTraining.employeeName, String(name).trim()),
+          eq(employeeTraining.taskNumber, String(taskNumber).trim()),
+          eq(employeeTraining.active, true),
+        )
+      )
+      .limit(1);
+
+    if (qualified.length === 0) {
+      return res.status(403).json({
+        error: `${String(name).trim()} is not qualified for task ${String(taskNumber).trim()}. Training record required before clocking in.`,
+        code: 'NOT_QUALIFIED',
+      });
+    }
+
+    // ── Red-tag check ─────────────────────────────────────────────────────────
+    // Block clock-in if any active tools are past their expiry date.
+    const allTools = await db
+      .select({ toolId: toolingCertifications.toolId, toolName: toolingCertifications.toolName, expiryDate: toolingCertifications.expiryDate })
+      .from(toolingCertifications)
+      .where(eq(toolingCertifications.active, true));
+
+    const redTagged = allTools.filter(t => isExpired(t.expiryDate));
+    if (redTagged.length > 0) {
+      const toolList = redTagged.map(t => t.toolId).join(', ');
+      return res.status(403).json({
+        error: `Clock-in blocked: ${redTagged.length} red-tagged tool(s) require recertification before work can proceed: ${toolList}`,
+        code: 'RED_TAGGED_TOOLS',
+        redTaggedTools: redTagged,
+      });
     }
 
     // Auto-rework: check for an open QA REJECTED record for this Aircraft + Task

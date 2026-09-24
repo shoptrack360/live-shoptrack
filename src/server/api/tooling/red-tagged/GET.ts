@@ -1,0 +1,35 @@
+/**
+ * GET /api/tooling/red-tagged
+ * Returns all tools whose expiry date has passed today (red-tagged).
+ * Date format stored: MM/DD/YYYY
+ */
+import type { Request, Response } from 'express';
+import { db } from '../../../db/client.js';
+import { toolingCertifications } from '../../../db/schema.js';
+import { eq } from 'drizzle-orm';
+
+function isExpired(dateStr: string | null): boolean {
+  if (!dateStr) return false;
+  // Stored as MM/DD/YYYY
+  const parts = dateStr.split('/');
+  if (parts.length !== 3) return false;
+  const [mm, dd, yyyy] = parts;
+  const expiry = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return expiry < today;
+}
+
+export default async function handler(_req: Request, res: Response) {
+  try {
+    const rows = await db
+      .select()
+      .from(toolingCertifications)
+      .where(eq(toolingCertifications.active, true));
+
+    const redTagged = rows.filter(r => isExpired(r.expiryDate));
+    res.json(redTagged);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to fetch red-tagged tools', message: String(err) });
+  }
+}

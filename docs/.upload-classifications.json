@@ -1198,7 +1198,9 @@
       "fileName": "screenshot-2026-09-24T12-06-54.jpg",
       "classifiedAt": 1790251832581,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790251615402_file_ZSBWZb5-ar.jpg"
+      "storedUploadFilename": "e8miftci25_1790251615402_file_ZSBWZb5-ar.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/tracker-ref-4"
     },
     {
       "variant": "adaptive",
@@ -1230,7 +1232,9 @@
       "fileName": "screenshot-2026-09-24T12-06-15.jpg",
       "classifiedAt": 1790251832782,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790251576446_file_WTgMbWicHu.jpg"
+      "storedUploadFilename": "e8miftci25_1790251576446_file_WTgMbWicHu.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/tracker-ref-3"
     },
     {
       "variant": "adaptive",
@@ -1250,7 +1254,9 @@
       "fileName": "screenshot-2026-09-24T12-05-05.jpg",
       "classifiedAt": 1790251832830,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790251505918_file_G12aokYKMt.jpg"
+      "storedUploadFilename": "e8miftci25_1790251505918_file_G12aokYKMt.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/tracker-ref-2"
     },
     {
       "variant": "adaptive",
@@ -1266,7 +1272,9 @@
       "fileName": "screenshot-2026-09-24T12-07-42.jpg",
       "classifiedAt": 1790251833224,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790251663325_file_siGrV7sUET.jpg"
+      "storedUploadFilename": "e8miftci25_1790251663325_file_siGrV7sUET.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/tracker-ref-5"
     },
     {
       "variant": "adaptive",
