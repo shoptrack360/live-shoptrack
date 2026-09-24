@@ -1,14 +1,40 @@
 /**
  * POST /api/wo-template/seed-tracker
- * One-time seed endpoint: inserts 25 real WO Tracker rows from the client export.
+ * One-time seed endpoint: inserts WO Tracker rows, QA Inspection rows, and WO Templates.
  * Uses INSERT IGNORE so it is safe to call multiple times.
- * Protected: only callable with the OWNER_PASSCODE header.
+ * Protected: only callable with the OWNER_PASSCODE header or the seed token.
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { woTracker } from '../../../db/schema.js';
 import { sql } from 'drizzle-orm';
 import { getSecret } from '#airo/secrets';
+
+const QA_ROWS = [
+  { logId: '818fc075', name: 'Emilia',     stamp: 'system',  wo: 'ST-001', step: 'Step 1', result: 'APPROVED',  date: '2026-07-05' },
+  { logId: 'fbe656b5', name: 'Emilia',     stamp: 'system',  wo: 'ST-005', step: 'Step 4', result: 'REJECTED',  date: '2026-08-17' },
+  { logId: '83edaf09', name: 'Mike',       stamp: 'admin',   wo: 'ST-006', step: 'Step 1', result: 'APPROVED',  date: '2026-08-17' },
+  { logId: '20412f3a', name: 'Mike',       stamp: 'admin',   wo: 'ST-006', step: 'Step 2', result: 'APPROVED',  date: '2026-08-17' },
+  { logId: 'bde57700', name: 'Mike',       stamp: 'admin',   wo: 'ST-006', step: 'Step 3', result: 'REJECTED',  date: '2026-08-17' },
+  { logId: '82597162', name: 'Mike',       stamp: 'admin',   wo: 'ST-006', step: 'Step 4', result: 'APPROVED',  date: '2026-08-17' },
+  { logId: '48656d6f', name: 'Mike',       stamp: 'admin',   wo: 'ST-006', step: 'Step 3', result: 'APPROVED',  date: '2026-08-17' },
+  { logId: '724bb5b9', name: 'Mike',       stamp: 'admin',   wo: 'ST-006', step: 'Step 5', result: 'APPROVED',  date: '2026-08-17' },
+  { logId: 'ee9db903', name: 'Mike',       stamp: 'admin',   wo: 'ST-007', step: 'Step 1', result: 'APPROVED',  date: '2026-08-20' },
+  { logId: 'e4b85f5e', name: 'Mike',       stamp: 'admin',   wo: 'ST-007', step: 'Step 2', result: 'REJECTED',  date: '2026-08-20' },
+  { logId: '4767c466', name: 'Mike',       stamp: 'admin',   wo: 'ST-007', step: 'Step 2', result: 'APPROVED',  date: '2026-08-24' },
+  { logId: 'a8a721fd', name: 'Mike',       stamp: 'admin',   wo: 'ST-005', step: 'Step 4', result: 'APPROVED',  date: '2026-08-29' },
+  { logId: 'a91c0850', name: 'Mike',       stamp: 'admin',   wo: 'ST-011', step: 'Step 5', result: 'APPROVED',  date: '2026-09-06' },
+  { logId: 'c557faa0', name: 'Mike',       stamp: 'admin',   wo: 'ST-011', step: 'Step 3', result: 'APPROVED',  date: '2026-09-07' },
+  { logId: '8ab60d3e', name: 'Mike',       stamp: 'admin',   wo: 'ST-011', step: 'Step 4', result: 'APPROVED',  date: '2026-09-07' },
+  { logId: 'e536a6f9', name: 'Mike',       stamp: 'admin',   wo: 'ST-002', step: 'Step 1', result: 'APPROVED',  date: '2026-09-07' },
+  { logId: '3c9920d2', name: 'Mike',       stamp: 'admin',   wo: 'ST-005', step: 'Step 1', result: 'APPROVED',  date: '2026-09-12' },
+  { logId: '57bcb4a8', name: 'New Hire 2', stamp: 'newhire', wo: 'ST-005', step: 'Step 2', result: 'APPROVED',  date: '2026-09-12' },
+  { logId: 'cf812ab5', name: 'New Hire 2', stamp: 'newhire', wo: 'ST-004', step: 'Step 1', result: 'APPROVED',  date: '2026-09-12' },
+  { logId: 'eed4de4f', name: 'Mike',       stamp: 'admin',   wo: 'ST-001', step: 'Step 2', result: 'APPROVED',  date: '2026-09-12' },
+  { logId: '05e9c3ed', name: 'Mike',       stamp: 'admin',   wo: 'ST-005', step: 'Step 3', result: 'APPROVED',  date: '2026-09-12' },
+  { logId: 'e949264a', name: 'Mike',       stamp: 'admin',   wo: 'ST-002', step: 'Step 2', result: 'APPROVED',  date: '2026-09-12' },
+  { logId: '36d81fcf', name: 'Mike',       stamp: 'admin',   wo: 'ST-004', step: 'Step 2', result: 'REJECTED',  date: '2026-09-12' },
+  { logId: '4c983cfe', name: 'Mike',       stamp: 'admin',   wo: 'ST-008', step: 'Step 1', result: 'APPROVED',  date: '2026-09-16' },
+];
 
 const SEED_ROWS = [
   { logId: '853c5b2f', name: 'Mike',       stampNumber: 'admin',   workOrderNumber: 'ST-001', stepNumber: 'Step 2', rework: false, dateTimeIn: '2026-06-29 00:28:35', dateTimeOut: '2026-06-29 00:28:52', totalHours: '0.00', status: 'Completed' },
@@ -156,6 +182,29 @@ export default async function handler(req: Request, res: Response) {
   res.json({
     ok: true,
     trackerRows: { source: SEED_ROWS.length, inserted, skipped },
+    qaInspections: await (async () => {
+      let qaInserted = 0;
+      let qaSkipped = 0;
+      for (const row of QA_ROWS) {
+        try {
+          await db.execute(sql`
+            INSERT IGNORE INTO qa_inspections
+              (inspection_id, inspector_name, inspector_stamp, inspection_type,
+               work_order_number, step_number, result, ncr_required, created_at)
+            VALUES (
+              ${row.logId}, ${row.name}, ${row.stamp}, 'WO_STEP',
+              ${row.wo}, ${row.step}, ${row.result}, 0,
+              ${row.date + ' 12:00:00'}
+            )
+          `);
+          qaInserted++;
+        } catch (err) {
+          qaSkipped++;
+          errors.push(`QA ${row.logId}: ${String(err)}`);
+        }
+      }
+      return { source: QA_ROWS.length, inserted: qaInserted, skipped: qaSkipped };
+    })(),
     woTemplates: { source: woRows.length, inserted: woInserted, skipped: woSkipped },
     errors: errors.length ? errors : undefined,
   });
