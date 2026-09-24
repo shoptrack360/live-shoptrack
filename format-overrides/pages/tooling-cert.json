@@ -16,6 +16,23 @@
         "tagName": "p"
       },
       "updatedAt": "2026-09-24T15:25:40.764Z"
+    },
+    "c6a496": {
+      "marks": {
+        "bold": false,
+        "color": null,
+        "fontSize": "1rem",
+        "italic": false
+      },
+      "target": {
+        "contentKey": "tooling_cert.pageTitle",
+        "contentKeyTemplate": null,
+        "expressionHash": null,
+        "file": "src/pages/tooling-cert.tsx",
+        "sourceKind": "content-key",
+        "tagName": "h1"
+      },
+      "updatedAt": "2026-09-24T15:25:49.947Z"
     }
   },
   "version": 1
