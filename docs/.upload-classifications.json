@@ -498,6 +498,22 @@
       "classifiedAt": 1790210399560,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790210393158_file_ylMqLZbXBq.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud BigQuery API management console showing service details, metrics, and configuration options. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-24T00-44-04.jpg",
+      "classifiedAt": 1790210651530,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790210644989_file_yeIfIWc8yU.jpg"
     }
   ]
 }
