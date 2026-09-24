@@ -134,7 +134,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
       {/* ── Slim top header: logo · divider · live clock ── */}
       <div
-        className="w-full flex items-center px-4 gap-3"
+        className="w-full flex items-center px-8 gap-3"
         style={{
           background: 'hsl(var(--card))',
           borderBottom: '1px solid hsl(var(--border) / 0.35)',
@@ -154,7 +154,7 @@ export default function WorkspaceView({ onLock, children }: WorkspaceViewProps) 
 
       {/* ── Main workspace content ── */}
       <motion.div
-        className="w-full max-w-5xl mx-auto px-4 py-10 flex flex-col gap-8"
+        className="w-full max-w-5xl mx-auto px-8 py-10 flex flex-col gap-8"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' as const }}>
