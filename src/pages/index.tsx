@@ -377,13 +377,8 @@ export default function HomePage() {
                               {workspace.metrics[0]?.label ?? 'Rework Hours'}
                             </span>
                             <span className="text-base font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
-                              {liveKpis ? liveKpis.reworkHours : (workspace.metrics[0]?.value ?? '—')}
+                              {liveKpis ? `${liveKpis.reworkHours} hrs` : (workspace.metrics[0]?.value ?? '—')}
                             </span>
-                            {liveKpis && (
-                              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
-                                hrs rework
-                              </span>
-                            )}
                           </motion.div>
                           {/* Card 2 — Open NCRs */}
                           <motion.div
