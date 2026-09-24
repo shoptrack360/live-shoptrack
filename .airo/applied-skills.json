@@ -6,6 +6,9 @@
     },
     "database": {
       "installedAt": "2026-09-21T20:36:40.762Z"
+    },
+    "email": {
+      "installedAt": "2026-09-24T10:04:38.299Z"
     }
   }
 }
