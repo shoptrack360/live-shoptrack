@@ -199,6 +199,7 @@ const REPORTS: ReadonlyArray<{
 { id: 'inventory', label: 'Inventory Tracker', Icon: Package, filters: ['sn', 'po'] },
 { id: 'rec-ncr', label: 'Rec NCR Log by PO', Icon: Truck, filters: ['po'] },
 { id: 'actual-hours', label: 'Actual Hours', Icon: Clock, filters: ['sn', 'task', 'wo'] },
+{ id: 'wo-tracker-hours', label: 'WO Tracker Hours', Icon: Timer, filters: ['wo'] },
 { id: 'qa-approvals', label: 'QA Approvals', Icon: CheckSquare, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-activities', label: 'QA Activities Live Data', Icon: CheckSquare, filters: ['date', 'sn', 'task', 'wo'] },
 { id: 'rec-inspection', label: 'Rec Inspection', Icon: Truck, filters: ['sn', 'po'] },
@@ -698,6 +699,127 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
       }
     </div>);
 
+}
+
+// ─── WO Tracker Hours Report ─────────────────────────────────────────────────
+
+interface WoTrackerPivotStep {
+  workOrderNumber: string;
+  stepNumber: string;
+  hoursNo: number;
+  hoursYes: number;
+  grandTotal: number;
+}
+
+interface WoTrackerPivotWo {
+  workOrderNumber: string;
+  steps: WoTrackerPivotStep[];
+  subtotalNo: number;
+  subtotalYes: number;
+  subtotal: number;
+}
+
+interface WoTrackerPivotResponse {
+  wos: WoTrackerPivotWo[];
+  grandTotalNo: number;
+  grandTotalYes: number;
+  grandTotal: number;
+  recordCount: number;
+}
+
+/** Format decimal hours as H:MM:SS */
+function fmtHms(h: number): string {
+  const totalSec = Math.round(h * 3600);
+  const hh = Math.floor(totalSec / 3600);
+  const mm = Math.floor((totalSec % 3600) / 60);
+  const ss = totalSec % 60;
+  return `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
+
+function WoTrackerHoursReport({ filters, period }: { filters: FilterState; period: PeriodId }) {
+  const params = new URLSearchParams({ period });
+  const { data, loading } = useReportData<WoTrackerPivotResponse>(`/api/wo-tracker/pivot?${params}`, [period]);
+
+  if (loading) return <LoadingRow />;
+
+  const filteredWos = (data?.wos ?? []).filter((w) => {
+    if (filters.wo.length && !filters.wo.includes(w.workOrderNumber.toUpperCase())) return false;
+    return true;
+  });
+
+  const grandNo  = filteredWos.reduce((s, w) => s + w.subtotalNo, 0);
+  const grandYes = filteredWos.reduce((s, w) => s + w.subtotalYes, 0);
+  const grand    = grandNo + grandYes;
+
+  const thStyle    = { background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' };
+  const thSubStyle = { background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' };
+
+  return (
+    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+      <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+        <thead>
+          <tr>
+            <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
+            <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '120px' }}>Work Order #</th>
+            <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '90px' }}>Step #</th>
+            <th colSpan={2} className="px-3 py-2 text-center font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>Rework</th>
+            <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '110px' }}>Grand Total</th>
+          </tr>
+          <tr>
+            <th className="sticky left-0 z-10 w-8 px-2 py-1 border-r border-b select-none" style={thSubStyle} />
+            <th className="px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+            <th className="px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+            <th className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-green))', minWidth: '90px' }}>No</th>
+            <th className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-amber))', minWidth: '90px' }}>Yes</th>
+            <th className="px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+          </tr>
+        </thead>
+        <tbody>
+          {filteredWos.length === 0 ? (
+            <tr>
+              <td colSpan={6} className="px-4 py-10 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.45)' }}>
+                {data === null ? 'No WO tracker records yet.' : 'No records match the active filters.'}
+              </td>
+            </tr>
+          ) : (
+            <>
+              {filteredWos.map((wo) => (
+                <React.Fragment key={wo.workOrderNumber}>
+                  {/* Step rows */}
+                  {wo.steps.map((step, si) => (
+                    <tr key={`${wo.workOrderNumber}-${step.stepNumber}`} style={{ background: si % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                      <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }} />
+                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-medium" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{step.workOrderNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{step.stepNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: step.hoursNo > 0 ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{step.hoursNo > 0 ? fmtHms(step.hoursNo) : '—'}</td>
+                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: step.hoursYes > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{step.hoursYes > 0 ? fmtHms(step.hoursYes) : '—'}</td>
+                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{fmtHms(step.grandTotal)}</td>
+                    </tr>
+                  ))}
+                  {/* WO subtotal row */}
+                  <tr style={{ background: 'hsl(var(--primary) / 0.04)' }}>
+                    <td className="sticky left-0 z-10 px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)' }} />
+                    <td colSpan={2} className="px-3 py-1.5 border-r border-b font-bold tracking-[0.07em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>{wo.workOrderNumber} Total</td>
+                    <td className="px-3 py-1.5 border-r border-b text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-green))' }}>{wo.subtotalNo > 0 ? fmtHms(wo.subtotalNo) : '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-amber))' }}>{wo.subtotalYes > 0 ? fmtHms(wo.subtotalYes) : '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--foreground))' }}>{fmtHms(wo.subtotal)}</td>
+                  </tr>
+                </React.Fragment>
+              ))}
+              {/* Grand total */}
+              <tr style={{ background: 'hsl(var(--primary) / 0.08)' }}>
+                <td className="sticky left-0 z-10 px-2 py-2 border-r border-t select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
+                <td colSpan={2} className="px-3 py-2 border-r border-t font-bold tracking-[0.08em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>Grand Total</td>
+                <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-green))' }}>{fmtHms(grandNo)}</td>
+                <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>{grandYes > 0 ? fmtHms(grandYes) : '—'}</td>
+                <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>{fmtHms(grand)}</td>
+              </tr>
+            </>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
 }
 
 function QaTaskApprovalsReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
@@ -1432,6 +1554,7 @@ export default function ReportsSection() {
       case 'inventory':return <InventoryReport filters={filters} period={activePeriod} />;
       case 'rec-ncr':return <RecNcrReport filters={filters} period={activePeriod} />;
       case 'actual-hours':return <ActualHoursReport filters={filters} period={activePeriod} />;
+      case 'wo-tracker-hours':return <WoTrackerHoursReport filters={filters} period={activePeriod} />;
       case 'qa-approvals':return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'rec-inspection':return <RecInspectionReport filters={filters} period={activePeriod} />;
       case 'qa-activities':return <QaActivitiesReport filters={filters} period={activePeriod} />;
@@ -1651,7 +1774,7 @@ export default function ReportsSection() {
             style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}>
             
               {([
-            { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours'] },
+            { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', 'wo-tracker-hours'] },
             { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
             { group: 'NCR', ids: ['ncr-log'] },
             { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory'] },

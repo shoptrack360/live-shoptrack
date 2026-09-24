@@ -414,7 +414,7 @@ export const woTracker = mysqlTable('wo_tracker', {
   rework:         boolean('rework').notNull().default(false),
   dateTimeIn:     timestamp('date_time_in').notNull(),
   dateTimeOut:    timestamp('date_time_out'),
-  totalHours:     decimal('total_hours', { precision: 6, scale: 2 }),
+  totalHours:     decimal('total_hours', { precision: 10, scale: 6 }),
   status:         varchar('status', { length: 32 }).notNull().default('IN PROGRESS'),
   qaStatus:       varchar('qa_status', { length: 16 }).notNull().default('PENDING_QA'),
   createdAt:      timestamp('created_at').defaultNow(),
