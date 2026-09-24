@@ -328,7 +328,7 @@ export default function HomePage() {
                         {workspace.metrics.map((metric, i) =>
                           <motion.div
                             key={metric.id}
-                            className="relative rounded-sm px-3 py-2 flex flex-col gap-0"
+                            className="relative rounded-sm px-3 py-1 flex flex-col gap-0"
                             style={{
                               background: 'hsl(var(--background))',
                               border: '1px solid hsl(var(--primary) / 0.2)'
