@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer } from 'lucide-react';
+import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink } from 'lucide-react';
 
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 
@@ -1403,23 +1403,62 @@ export default function ReportsSection() {
                 </span>
               </span>
 
-              {/* Right: close button */}
-              <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[9px] font-mono tracking-[0.15em] uppercase transition-colors"
-              style={{
-                color: 'hsl(var(--muted-foreground))',
-                border: '1px solid hsl(var(--primary) / 0.2)',
-                background: 'transparent'
-              }}
-              onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';e.currentTarget.style.color = 'hsl(var(--foreground))';}}
-              onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'hsl(var(--muted-foreground))';}}
-              aria-label="Close reports panel">
-              
-                <X size={11} />
-                Close
-              </button>
+              {/* Right: Looker dashboard buttons + close */}
+              <span className="flex items-center gap-2">
+
+                {/* G-Dash */}
+                <a
+                  href="https://lookerstudio.google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
+                  style={{
+                    color: 'hsl(var(--primary))',
+                    border: '1px solid hsl(var(--primary) / 0.35)',
+                    background: 'hsl(var(--primary) / 0.06)'
+                  }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.14)'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.06)'; }}
+                  aria-label="Open G-Dash in Looker Pro">
+                  <ExternalLink size={10} />
+                  G-Dash
+                </a>
+
+                {/* Puls-Dash */}
+                <a
+                  href="https://lookerstudio.google.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors"
+                  style={{
+                    color: 'hsl(var(--portal-status-amber))',
+                    border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
+                    background: 'hsl(var(--portal-status-amber) / 0.06)'
+                  }}
+                  onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)'; }}
+                  onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)'; }}
+                  aria-label="Open Puls-Dash in Looker Pro">
+                  <ExternalLink size={10} />
+                  Puls-Dash
+                </a>
+
+                {/* Close */}
+                <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[9px] font-mono tracking-[0.15em] uppercase transition-colors"
+                style={{
+                  color: 'hsl(var(--muted-foreground))',
+                  border: '1px solid hsl(var(--primary) / 0.2)',
+                  background: 'transparent'
+                }}
+                onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';e.currentTarget.style.color = 'hsl(var(--foreground))';}}
+                onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'hsl(var(--muted-foreground))';}}
+                aria-label="Close reports panel">
+                  <X size={11} />
+                  Close
+                </button>
+              </span>
             </div>
 
             {/* ── Filters row ── */}
