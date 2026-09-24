@@ -122,6 +122,7 @@ import {
   permissionsPolicyMiddleware,
   requestIdMiddleware,
 } from "./middleware/security.js";
+import { requireSuperAdmin } from "./middleware/super-admin-auth.js";
 import { migrateLockout } from "./db/migrate-lockout.js";
 import { migrateAuditLog } from "./db/migrate-audit-log.js";
 import { migrateSuperAdmin } from "./db/migrate-super-admin.js";
@@ -239,10 +240,11 @@ app.use('/api', apiLimiter);
 // <api-registrations>
 app.get("/api/admin/audit-log", audit_log__get);
 app.post("/api/tenant-admin/auth", ...sanitizeAuth, runValidation, tenant_admin__auth__post);
-app.get("/api/tenant-admin/tenants", tenant_admin__tenants__get);
-app.post("/api/tenant-admin/tenants", ...sanitizeTenantBody, runValidation, tenant_admin__tenants__post);
-app.put("/api/tenant-admin/tenants/:id", ...sanitizeTenantBody, runValidation, tenant_admin__tenants__id__put);
-app.get("/api/tenant-admin/tenants/:id/audit-log", tenant_admin__tenants__id__audit_log__get);
+// All tenant-admin data endpoints require a valid server-side session token
+app.get("/api/tenant-admin/tenants", requireSuperAdmin, tenant_admin__tenants__get);
+app.post("/api/tenant-admin/tenants", requireSuperAdmin, ...sanitizeTenantBody, runValidation, tenant_admin__tenants__post);
+app.put("/api/tenant-admin/tenants/:id", requireSuperAdmin, ...sanitizeTenantBody, runValidation, tenant_admin__tenants__id__put);
+app.get("/api/tenant-admin/tenants/:id/audit-log", requireSuperAdmin, tenant_admin__tenants__id__audit_log__get);
 // Onboarding (public — no auth required)
 app.use('/api/onboarding/register', authLimiter); // rate-limit registrations
 app.get("/api/onboarding/check-slug", onboarding__check_slug__get);

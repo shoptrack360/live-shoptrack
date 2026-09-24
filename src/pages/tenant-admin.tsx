@@ -10,8 +10,15 @@ import { tenant_admin } from 'virtual:content';
 
 // ── Session keys ──────────────────────────────────────────────────────────────
 const SA_SESSION_KEY = 'sa_user';
+const SA_TOKEN_KEY   = 'sa_token';
 const SA_TAB_KEY     = 'sa_tab';
 const SA_IMPERSONATE = 'sa_impersonate_tenant';
+
+/** Return Authorization header for all tenant-admin API calls. */
+function saHeaders(extra?: Record<string, string>): Record<string, string> {
+  const token = sessionStorage.getItem(SA_TOKEN_KEY) ?? '';
+  return { 'Content-Type': 'application/json', Authorization: `Bearer ${token}`, ...extra };
+}
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Tenant {
@@ -119,7 +126,9 @@ function TenantAuditDrawer({ tenant, onClose }: { tenant: Tenant; onClose: () =>
   const load = useCallback(async (p: number) => {
     setLoading(true);
     try {
-      const r = await fetch(`/api/tenant-admin/tenants/${tenant.id}/audit-log?page=${p}&limit=${LIMIT}`);
+      const r = await fetch(`/api/tenant-admin/tenants/${tenant.id}/audit-log?page=${p}&limit=${LIMIT}`, {
+        headers: saHeaders(),
+      });
       const d = await r.json();
       setRows(d.rows ?? []);
       setTotal(d.total ?? 0);
@@ -269,7 +278,7 @@ function TenantsTab({ superAdmin }: { superAdmin: string }) {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const r = await fetch('/api/tenant-admin/tenants');
+      const r = await fetch('/api/tenant-admin/tenants', { headers: saHeaders() });
       setTenants(await r.json());
     } finally { setLoading(false); }
   }, []);
@@ -279,7 +288,7 @@ function TenantsTab({ superAdmin }: { superAdmin: string }) {
   async function toggleActive(t: Tenant) {
     await fetch(`/api/tenant-admin/tenants/${t.id}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json', 'X-Portal-User': superAdmin },
+      headers: saHeaders({ 'X-Portal-User': superAdmin }),
       body: JSON.stringify({ active: !t.active }),
     });
     setConfirmId(null);
@@ -443,7 +452,7 @@ function CreateTenantTab({ superAdmin, onCreated }: { superAdmin: string; onCrea
     try {
       const r = await fetch('/api/tenant-admin/tenants', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Portal-User': superAdmin },
+        headers: saHeaders({ 'X-Portal-User': superAdmin }),
         body: JSON.stringify(form),
       });
       const d = await r.json();
@@ -555,6 +564,7 @@ function SuperAdminLogin({ onUnlock }: { onUnlock: (username: string) => void })
       });
       const d = await r.json();
       if (!r.ok) { setError(d.message ?? 'Invalid credentials'); return; }
+      if (d.token) sessionStorage.setItem(SA_TOKEN_KEY, d.token);
       onUnlock(d.username);
     } catch {
       setError('Connection error — please try again');
@@ -621,6 +631,7 @@ export default function TenantAdminPage() {
 
   function handleSignOut() {
     sessionStorage.removeItem(SA_SESSION_KEY);
+    sessionStorage.removeItem(SA_TOKEN_KEY);
     sessionStorage.removeItem(SA_TAB_KEY);
     sessionStorage.removeItem(SA_IMPERSONATE);
     setSuperAdmin(null);
