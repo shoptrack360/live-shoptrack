@@ -203,6 +203,7 @@ app.put("/api/admin/tooling-certs/:id",   admin__tooling_certs__id__put);
 app.get("/api/admin/employee-training",      admin__employee_training__get);
 app.post("/api/admin/employee-training",     admin__employee_training__post);
 app.put("/api/admin/employee-training/:id",  admin__employee_training__id__put);
+app.get("/api/admin/bq-sync-status",     bq_sync_status__get);
 app.get("/api/health", health__get);
 app.post("/api/ncr/auth", ncr__auth__post);
 app.get("/api/ncr/next-number", ncr__next_number__get);
@@ -230,6 +231,13 @@ app.get("/api/timesheet/tech-log", timesheet__tech_log__get);
 
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
+
+// ── Schedulers ────────────────────────────────────────────────────────────────
+import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
+import { startBqSyncScheduler } from "./bigquery-sync/scheduler";
+import bq_sync_status__get from "./api/admin/bq-sync-status/GET";
+startDailyReportScheduler();
+void startBqSyncScheduler();
 
 // Error middleware must be registered AFTER the routes it protects; Express
 // only passes errors to middleware defined later in the stack.

@@ -1,0 +1,165 @@
+/**
+ * BigQuery 1-Minute Sync Scheduler
+ *
+ * Runs every 60 seconds. For each of the 15 MySQL tables:
+ *   1. Reads the last-synced timestamp from an in-memory watermark map
+ *   2. Queries MySQL for rows newer than that watermark
+ *   3. Pushes them to BigQuery via streaming insertAll
+ *   4. Advances the watermark to the latest row's timestamp
+ *
+ * On first boot, watermarks default to 30 days ago so existing data
+ * is backfilled without overwhelming BigQuery.
+ *
+ * Called once at server startup from src/server/entry.ts.
+ */
+
+import mysql from 'mysql2/promise';
+import { getDatabaseCredentials } from '../db/config.js';
+import { bqInsertAll, ensureTable } from './bq-client.js';
+import { TABLE_DEFS } from './tables.js';
+
+const DATASET_ID = 'live_shoptrack';
+const SYNC_INTERVAL_MS = 60_000; // 1 minute
+const BACKFILL_DAYS = 30;
+
+// ── Watermark map: tableId → last synced Date ──────────────────────────────────
+const watermarks = new Map<string, Date>();
+
+function getWatermark(tableId: string): Date {
+  if (!watermarks.has(tableId)) {
+    const d = new Date();
+    d.setDate(d.getDate() - BACKFILL_DAYS);
+    watermarks.set(tableId, d);
+  }
+  return watermarks.get(tableId)!;
+}
+
+// ── Shared pool for raw queries ────────────────────────────────────────────────
+let pool: mysql.Pool | null = null;
+
+function getPool(): mysql.Pool {
+  if (!pool) {
+    const cfg = getDatabaseCredentials();
+    pool = mysql.createPool({
+      host: cfg.host, port: cfg.port, user: cfg.user,
+      password: cfg.password, database: cfg.database,
+      ssl: { rejectUnauthorized: false },
+      waitForConnections: true, connectionLimit: 3,
+    });
+  }
+  return pool;
+}
+
+
+let totalRowsSynced = 0;
+let lastSyncAt: string | null = null;
+let syncErrors = 0;
+
+export function getBqSyncStats() {
+  return { totalRowsSynced, lastSyncAt, syncErrors, tables: TABLE_DEFS.length };
+}
+
+// ── Table setup (run once on start) ───────────────────────────────────────────
+let tablesInitialized = false;
+
+async function initTables(): Promise<void> {
+  if (tablesInitialized) return;
+  console.log('[bq-sync] Initializing BigQuery tables...');
+  for (const def of TABLE_DEFS) {
+    try {
+      await ensureTable(DATASET_ID, def.bqTableId, def.schema);
+    } catch (err) {
+      console.error(`[bq-sync] Failed to init table ${def.bqTableId}:`, err);
+    }
+  }
+  tablesInitialized = true;
+  console.log(`[bq-sync] ${TABLE_DEFS.length} tables ready in dataset ${DATASET_ID}`);
+}
+
+// ── Single sync cycle ──────────────────────────────────────────────────────────
+async function syncTable(def: typeof TABLE_DEFS[0]): Promise<number> {
+  const watermark = getWatermark(def.bqTableId);
+
+  const [rows] = await getPool().execute<mysql.RowDataPacket[]>(def.mysqlQuery, [watermark]);
+
+  if (!Array.isArray(rows) || rows.length === 0) return 0;
+
+  const bqRows = rows.map(def.toRow);
+  await bqInsertAll(DATASET_ID, def.bqTableId, bqRows);
+
+  // Advance watermark to the latest created_at / changed_at / updated_at in this batch
+  const tsKeys = ['created_at', 'changed_at', 'updated_at'];
+  let latest = watermark;
+  for (const row of rows) {
+    for (const key of tsKeys) {
+      const val = row[key];
+      if (val instanceof Date && val > latest) latest = val;
+      else if (typeof val === 'string') {
+        const d = new Date(val);
+        if (!isNaN(d.getTime()) && d > latest) latest = d;
+      }
+    }
+  }
+  watermarks.set(def.bqTableId, latest);
+
+  return rows.length;
+}
+
+async function runSyncCycle(): Promise<void> {
+  let cycleRows = 0;
+  for (const def of TABLE_DEFS) {
+    try {
+      const count = await syncTable(def);
+      cycleRows += count;
+    } catch (err) {
+      syncErrors++;
+      console.error(`[bq-sync] Error syncing ${def.bqTableId}:`, err);
+    }
+  }
+  totalRowsSynced += cycleRows;
+  lastSyncAt = new Date().toISOString();
+  if (cycleRows > 0) {
+    console.log(`[bq-sync] ${lastSyncAt} — pushed ${cycleRows} rows across ${TABLE_DEFS.length} tables`);
+  }
+}
+
+// ── Scheduler lifecycle ────────────────────────────────────────────────────────
+let syncTimer: ReturnType<typeof setInterval> | null = null;
+
+export async function startBqSyncScheduler(): Promise<void> {
+  if (syncTimer !== null) return; // already running
+
+  // Check secret is present before starting
+  try {
+    const { getSecret } = await import('#airo/secrets');
+    const key = getSecret('GCP_SERVICE_ACCOUNT_JSON');
+    if (!key) {
+      console.warn('[bq-sync] GCP_SERVICE_ACCOUNT_JSON not set — BigQuery sync disabled');
+      return;
+    }
+  } catch {
+    console.warn('[bq-sync] Could not read GCP_SERVICE_ACCOUNT_JSON — BigQuery sync disabled');
+    return;
+  }
+
+  console.log(`[bq-sync] Starting 1-minute BigQuery sync (dataset: ${DATASET_ID})`);
+
+  // Init tables first, then start the interval
+  try {
+    await initTables();
+  } catch (err) {
+    console.error('[bq-sync] Table init failed — sync will retry on next cycle:', err);
+  }
+
+  // Run immediately on start, then every 60 s
+  void runSyncCycle();
+  syncTimer = setInterval(() => { void runSyncCycle(); }, SYNC_INTERVAL_MS);
+}
+
+export function stopBqSyncScheduler(): void {
+  if (syncTimer !== null) {
+    clearInterval(syncTimer);
+    syncTimer = null;
+    console.log('[bq-sync] Scheduler stopped');
+  }
+}
