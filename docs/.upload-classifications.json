@@ -626,6 +626,22 @@
       "classifiedAt": 1790215797838,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790215789632_file_4bPyvWPOoM.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a connection profiles management interface showing a data location configuration panel with filter, create, and delete options.",
+      "fileName": "screenshot-2026-09-24T02-13-37.jpg",
+      "classifiedAt": 1790216024064,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790216017510_file_aNtOrtMtQ_.jpg"
     }
   ]
 }
