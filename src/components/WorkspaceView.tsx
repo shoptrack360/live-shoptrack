@@ -9,7 +9,7 @@ import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-function pad(n: number) { return String(n).padStart(2, '0'); }
+function pad(n: number) {return String(n).padStart(2, '0');}
 
 function getClockParts() {
   const now = new Date();
@@ -30,7 +30,7 @@ function LiveClock() {
 
   useEffect(() => {
     timerRef.current = setInterval(() => setParts(getClockParts()), 1000);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {if (timerRef.current) clearInterval(timerRef.current);};
   }, []);
 
   return (
@@ -72,8 +72,8 @@ function LiveClock() {
         </span>
       </div>
 
-    </div>
-  );
+    </div>);
+
 }
 
 interface ModuleButtonProps {
@@ -94,7 +94,7 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
       className="group flex-1 flex items-center gap-3 px-5 py-3 transition-all duration-150 text-left"
       style={{
         background: 'transparent',
-        borderRight: borderRight ? '1px solid hsl(var(--primary) / 0.14)' : undefined,
+        borderRight: borderRight ? '1px solid hsl(var(--primary) / 0.14)' : undefined
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.background = `hsl(var(${accentVar}) / 0.06)`;
@@ -109,7 +109,7 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
         style={{
           background: `hsl(var(${accentVar}) / ${locked ? '0.06' : '0.12'})`,
           border: `1px solid hsl(var(${accentVar}) / ${locked ? '0.2' : '0.35'})`,
-          color: `hsl(var(${accentVar}) / ${locked ? '0.4' : '1'})`,
+          color: `hsl(var(${accentVar}) / ${locked ? '0.4' : '1'})`
         }}>
         {icon}
       </div>
@@ -132,10 +132,10 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
       <ChevronRight
         size={11}
         className="ml-auto shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
-        style={{ color: locked ? 'hsl(var(--muted-foreground) / 0.2)' : `hsl(var(${accentVar}) / 0.5)` }}
-      />
-    </button>
-  );
+        style={{ color: locked ? 'hsl(var(--muted-foreground) / 0.2)' : `hsl(var(${accentVar}) / 0.5)` }} />
+      
+    </button>);
+
 }
 
 const SESSION_KEY = 'lst_portal_user';
@@ -200,7 +200,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
           className="rounded-sm overflow-hidden"
           style={{
             border: '1px solid hsl(var(--primary) / 0.18)',
-            background: 'hsl(var(--card))',
+            background: 'hsl(var(--card))'
           }}>
 
           {/* ── Top row: logo · clock · lock ── */}
@@ -211,8 +211,8 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
             <img
               src="/airo-assets/images/logo/horizontal"
               alt="Live-ShopTrack"
-              className="h-7 w-auto object-contain self-center"
-            />
+              className="h-7 w-auto object-contain self-center" />
+            
             <div className="self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
             <LiveClock />
 
@@ -224,7 +224,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
               style={{
                 border: '1px solid transparent',
                 color: 'hsl(var(--destructive))',
-                background: 'transparent',
+                background: 'transparent'
               }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)';
@@ -246,7 +246,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
             <div className="flex items-center gap-3">
               <div className="w-0.5 h-4 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
               <span
-                className="text-[10px] tracking-[0.28em] uppercase font-mono font-semibold"
+                className="text-sm tracking-[0.28em] uppercase font-mono font-semibold"
                 style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Operations Workspace
               </span>
@@ -254,49 +254,49 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
           </div>
 
           {/* Module nav row */}
-          {isLoggedIn && (
-            <div className="flex items-stretch" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+          {isLoggedIn &&
+          <div className="flex items-stretch" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
 
               {/* Visitor Guide */}
               <ModuleButton
-                icon={<BookOpen size={13} strokeWidth={1.8} />}
-                label="Visitor Guide"
-                description="Portal overview & help"
-                accentVar="--portal-status-amber"
-                onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
-                borderRight
-              />
+              icon={<BookOpen size={13} strokeWidth={1.8} />}
+              label="Visitor Guide"
+              description="Portal overview & help"
+              accentVar="--portal-status-amber"
+              onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
+              borderRight />
+            
 
               {/* Admin */}
               <ModuleButton
-                icon={<Settings2 size={13} strokeWidth={1.8} />}
-                label="Admin"
-                description="Users & audit log"
-                accentVar="--primary"
-                onClick={handleAdmin}
-                locked={!canAdmin}
-                borderRight
-              />
+              icon={<Settings2 size={13} strokeWidth={1.8} />}
+              label="Admin"
+              description="Users & audit log"
+              accentVar="--primary"
+              onClick={handleAdmin}
+              locked={!canAdmin}
+              borderRight />
+            
 
               {/* Product Planning */}
               <ModuleButton
-                icon={<ClipboardList size={13} strokeWidth={1.8} />}
-                label="Product Planning"
-                description="Aircraft, tasks & records"
-                accentVar="--primary"
-                onClick={handlePlanning}
-                locked={!canPlanning}
-              />
+              icon={<ClipboardList size={13} strokeWidth={1.8} />}
+              label="Product Planning"
+              description="Aircraft, tasks & records"
+              accentVar="--primary"
+              onClick={handlePlanning}
+              locked={!canPlanning} />
+            
 
             </div>
-          )}
+          }
 
           {/* KPI strip slot — rendered by parent via children prop */}
-          {kpiSlot && (
-            <div className="px-4 py-3">
+          {kpiSlot &&
+          <div className="px-4 py-3">
               {kpiSlot}
             </div>
-          )}
+          }
         </div>
 
         {/* Access Denied toast */}
@@ -322,6 +322,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
         {/* Page-supplied content (metrics, grid, footer) */}
         {children}
       </motion.div>
-    </div>
-  );
+    </div>);
+
 }
