@@ -10,7 +10,7 @@
  * Role enforcement per module:
  *   timesheet  → tech, admin
  *   wo-tracker → tech, admin
- *   qa         → qa, mrb, admin
+ *   qa         → qa, admin
  *   receiving  → receiving, qa, admin
  *
  * Usage:
@@ -40,7 +40,7 @@ const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
 const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
   'timesheet':   ['tech', 'admin'],
   'wo-tracker':  ['tech', 'admin'],
-  'qa':          ['qa', 'mrb', 'admin'],
+  'qa':          ['qa', 'admin'],
   'receiving':   ['receiving', 'qa', 'admin'],
 };
 
@@ -54,7 +54,7 @@ const MODULE_LABELS: Record<TrackerModule, string> = {
 const MODULE_ROLE_LABELS: Record<TrackerModule, string> = {
   'timesheet':   'Tech Access Required',
   'wo-tracker':  'Tech Access Required',
-  'qa':          'QA / MRB Access Required',
+  'qa':          'QA Access Required',
   'receiving':   'Receiving Inspector Access Required',
 };
 
