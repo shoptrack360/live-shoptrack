@@ -4,6 +4,55 @@ import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, Ch
 
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 
+// ─── Auto-refresh hook ────────────────────────────────────────────────────────
+// Polls a URL every 60 s. Only updates state when the response JSON actually
+// changes — no flicker or re-render when data is identical to the last fetch.
+const REPORT_POLL_MS = 60_000;
+
+function useReportData<T>(
+  url: string | null,
+  deps: unknown[] = []
+): { data: T | null; loading: boolean } {
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(false);
+  const prevRef = React.useRef<string>('');
+  const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Rebuild the fetch whenever url or deps change
+  const urlKey = url ?? '';
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const doFetch = useCallback(async () => {
+    if (!url) return;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const json: T = await res.json();
+      const serialized = JSON.stringify(json);
+      if (serialized !== prevRef.current) {
+        prevRef.current = serialized;
+        setData(json);
+      }
+    } catch {
+      // Keep last known data on network error
+    } finally {
+      setLoading(false);
+    }
+  // deps spread intentionally — callers pass stable primitives
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlKey, ...deps]);
+
+  useEffect(() => {
+    if (!url) return;
+    prevRef.current = '';
+    setLoading(true);
+    doFetch();
+    timerRef.current = setInterval(doFetch, REPORT_POLL_MS);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [url, doFetch]);
+
+  return { data, loading };
+}
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface PivotRow {
@@ -376,18 +425,9 @@ function TCell({ children, color, bold }: {children: React.ReactNode;color?: str
 // ─── Individual report panels ─────────────────────────────────────────────────
 
 function TaskTimesheetReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const [rows, setRows] = useState<TechLogRow[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    fetch(`/api/timesheet/tech-log?${params}`).
-    then((r) => r.ok ? r.json() : []).
-    then(setRows).
-    catch(() => setRows([])).
-    finally(() => setLoading(false));
-  }, [period]);
+  const params = new URLSearchParams({ period });
+  const { data, loading } = useReportData<TechLogRow[]>(`/api/timesheet/tech-log?${params}`, [period]);
+  const rows = data ?? [];
 
   const filtered = rows.filter((r) => {
     if (filters.sn.length && !filters.sn.includes(r.aircraftNumber.toUpperCase())) return false;
@@ -430,18 +470,9 @@ function TaskTimesheetReport({ filters, period }: {filters: FilterState;period: 
 
 
 function WoTimesheetReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const [rows, setRows] = useState<TechLogRow[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    fetch(`/api/timesheet/tech-log?${params}`).
-    then((r) => r.ok ? r.json() : []).
-    then((all: TechLogRow[]) => setRows(all.filter((r) => r.workOrder && r.workOrder.trim() !== ''))).
-    catch(() => setRows([])).
-    finally(() => setLoading(false));
-  }, [period]);
+  const params = new URLSearchParams({ period });
+  const { data, loading } = useReportData<TechLogRow[]>(`/api/timesheet/tech-log?${params}`, [period]);
+  const rows = (data ?? []).filter((r) => r.workOrder && r.workOrder.trim() !== '');
 
   const filtered = rows.filter((r) => {
     if (filters.sn.length && !filters.sn.includes(r.aircraftNumber.toUpperCase())) return false;
@@ -495,21 +526,10 @@ interface WoPivotRow {
 
 function ActualHoursReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const [tab, setTab] = useState<'task' | 'wo'>('task');
-  const [taskData, setTaskData] = useState<PivotData | null>(null);
-  const [woData, setWoData] = useState<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;};} | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    Promise.all([
-    fetch(`/api/timesheet/pivot?${params}`).then((r) => r.ok ? r.json() : null),
-    fetch(`/api/timesheet/pivot-wo?${params}`).then((r) => r.ok ? r.json() : null)]
-    ).
-    then(([td, wd]) => {setTaskData(td);setWoData(wd);}).
-    catch(() => {setTaskData(null);setWoData(null);}).
-    finally(() => setLoading(false));
-  }, [period]);
+  const params = new URLSearchParams({ period });
+  const { data: taskData, loading: loadingTask } = useReportData<PivotData>(`/api/timesheet/pivot?${params}`, [period]);
+  const { data: woData, loading: loadingWo } = useReportData<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;}}>(`/api/timesheet/pivot-wo?${params}`, [period]);
+  const loading = loadingTask || loadingWo;
 
   if (loading) return <LoadingRow />;
 
@@ -673,19 +693,11 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
 }
 
 function QaTaskApprovalsReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const [rows, setRows] = useState<QaTaskApprovalRow[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    if (filters.sn.length) params.set('sn', filters.sn.join(','));
-    if (filters.task.length) params.set('task', filters.task.join(','));
-    fetch(`/api/reports/qa-task-approvals?${params}`).
-    then((r) => r.ok ? r.json() : []).
-    then(setRows).catch(() => setRows([])).
-    finally(() => setLoading(false));
-  }, [period, filters.sn, filters.task]);
+  const params = new URLSearchParams({ period });
+  if (filters.sn.length) params.set('sn', filters.sn.join(','));
+  if (filters.task.length) params.set('task', filters.task.join(','));
+  const { data, loading } = useReportData<QaTaskApprovalRow[]>(`/api/reports/qa-task-approvals?${params}`, [period, filters.sn.join(','), filters.task.join(',')]);
+  const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
 
@@ -712,19 +724,11 @@ function QaTaskApprovalsReport({ filters, period }: {filters: FilterState;period
 }
 
 function QaNcrReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const [rows, setRows] = useState<QaNcrRow[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    if (filters.sn.length) params.set('sn', filters.sn.join(','));
-    if (filters.task.length) params.set('task', filters.task.join(','));
-    fetch(`/api/reports/qa-ncr?${params}`).
-    then((r) => r.ok ? r.json() : []).
-    then(setRows).catch(() => setRows([])).
-    finally(() => setLoading(false));
-  }, [period, filters.sn, filters.task]);
+  const params = new URLSearchParams({ period });
+  if (filters.sn.length) params.set('sn', filters.sn.join(','));
+  if (filters.task.length) params.set('task', filters.task.join(','));
+  const { data, loading } = useReportData<QaNcrRow[]>(`/api/reports/qa-ncr?${params}`, [period, filters.sn.join(','), filters.task.join(',')]);
+  const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
 
@@ -751,19 +755,11 @@ function QaNcrReport({ filters, period }: {filters: FilterState;period: PeriodId
 }
 
 function NcrLogReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const [rows, setRows] = useState<NcrLogRow[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    if (filters.sn.length) params.set('sn', filters.sn.join(','));
-    if (filters.task.length) params.set('task', filters.task.join(','));
-    fetch(`/api/reports/ncr-log?${params}`).
-    then((r) => r.ok ? r.json() : []).
-    then(setRows).catch(() => setRows([])).
-    finally(() => setLoading(false));
-  }, [period, filters.sn, filters.task]);
+  const params = new URLSearchParams({ period });
+  if (filters.sn.length) params.set('sn', filters.sn.join(','));
+  if (filters.task.length) params.set('task', filters.task.join(','));
+  const { data, loading } = useReportData<NcrLogRow[]>(`/api/reports/ncr-log?${params}`, [period, filters.sn.join(','), filters.task.join(',')]);
+  const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
 
@@ -790,19 +786,11 @@ function NcrLogReport({ filters, period }: {filters: FilterState;period: PeriodI
 }
 
 function InventoryReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const [rows, setRows] = useState<InventoryRow[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    if (filters.sn.length) params.set('sn', filters.sn.join(','));
-    if (filters.po.length) params.set('po', filters.po.join(','));
-    fetch(`/api/reports/inventory?${params}`).
-    then((r) => r.ok ? r.json() : []).
-    then(setRows).catch(() => setRows([])).
-    finally(() => setLoading(false));
-  }, [period, filters.sn, filters.po]);
+  const params = new URLSearchParams({ period });
+  if (filters.sn.length) params.set('sn', filters.sn.join(','));
+  if (filters.po.length) params.set('po', filters.po.join(','));
+  const { data, loading } = useReportData<InventoryRow[]>(`/api/reports/inventory?${params}`, [period, filters.sn.join(','), filters.po.join(',')]);
+  const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
 
@@ -828,18 +816,10 @@ function InventoryReport({ filters, period }: {filters: FilterState;period: Peri
 }
 
 function RecNcrReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const [rows, setRows] = useState<RecNcrRow[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    if (filters.po.length) params.set('po', filters.po.join(','));
-    fetch(`/api/reports/rec-ncr?${params}`).
-    then((r) => r.ok ? r.json() : []).
-    then(setRows).catch(() => setRows([])).
-    finally(() => setLoading(false));
-  }, [period, filters.po]);
+  const params = new URLSearchParams({ period });
+  if (filters.po.length) params.set('po', filters.po.join(','));
+  const { data, loading } = useReportData<RecNcrRow[]>(`/api/reports/rec-ncr?${params}`, [period, filters.po.join(',')]);
+  const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
 
@@ -864,19 +844,11 @@ function RecNcrReport({ filters, period }: {filters: FilterState;period: PeriodI
 }
 
 function RecInspectionReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const [rows, setRows] = useState<RecInspectionRow[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    if (filters.sn.length) params.set('sn', filters.sn.join(','));
-    if (filters.po.length) params.set('po', filters.po.join(','));
-    fetch(`/api/reports/receiving-inspection?${params}`).
-    then((r) => r.ok ? r.json() : []).
-    then(setRows).catch(() => setRows([])).
-    finally(() => setLoading(false));
-  }, [period, filters.sn, filters.po]);
+  const params = new URLSearchParams({ period });
+  if (filters.sn.length) params.set('sn', filters.sn.join(','));
+  if (filters.po.length) params.set('po', filters.po.join(','));
+  const { data, loading } = useReportData<RecInspectionRow[]>(`/api/reports/receiving-inspection?${params}`, [period, filters.sn.join(','), filters.po.join(',')]);
+  const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
 
@@ -903,21 +875,13 @@ function RecInspectionReport({ filters, period }: {filters: FilterState;period: 
 }
 
 function QaActivitiesReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const [rows, setRows] = useState<QaActivitiesRow[]>([]);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    setLoading(true);
-    const params = new URLSearchParams({ period });
-    if (filters.date) params.set('date', filters.date);
-    if (filters.sn.length) params.set('sn', filters.sn.join(','));
-    if (filters.task.length) params.set('task', filters.task.join(','));
-    if (filters.wo.length) params.set('wo', filters.wo.join(','));
-    fetch(`/api/reports/qa-activities?${params}`).
-    then((r) => r.ok ? r.json() : []).
-    then(setRows).catch(() => setRows([])).
-    finally(() => setLoading(false));
-  }, [period, filters.date, filters.sn, filters.task, filters.wo]);
+  const params = new URLSearchParams({ period });
+  if (filters.date) params.set('date', filters.date);
+  if (filters.sn.length) params.set('sn', filters.sn.join(','));
+  if (filters.task.length) params.set('task', filters.task.join(','));
+  if (filters.wo.length) params.set('wo', filters.wo.join(','));
+  const { data, loading } = useReportData<QaActivitiesRow[]>(`/api/reports/qa-activities?${params}`, [period, filters.date, filters.sn.join(','), filters.task.join(','), filters.wo.join(',')]);
+  const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
 
