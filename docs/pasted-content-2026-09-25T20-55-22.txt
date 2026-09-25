@@ -1,0 +1,156 @@
+Below is the complete engineering specification, subdomain routing middleware, and the automated 60-second delta sync cron service to establish our multi-tenant SaaS data pipeline between MySQL and Google Cloud BigQuery.
+
+======================================================================
+1. CORE DATA ARCHITECTURE & TENANT ROUTING SPECIFICATION
+======================================================================
+Target Stack: React 19, Node.js/Express, MySQL (Managed), Drizzle ORM, Google Cloud BigQuery.
+
+Global Tenant Registry Table Schema (MySQL + Drizzle):
+-----------------------------------------------------------
+import { mysqlTable, varchar, boolean, timestamp } from 'drizzle-orm/mysql-core';
+
+export const globalTenants = mysqlTable('global_tenants', {
+tenantId: varchar('tenant_id', { length: 36 }).primaryKey(), // UUID v4
+companyName: varchar('company_name', { length: 150 }).notNull(),
+subdomainPrefix: varchar('subdomain_prefix', { length: 50 }).unique().notNull(), // e.g., 'acme'
+customDomain: varchar('custom_domain', { length: 255 }).unique(), // e.g., 'https://www.google.com/url?q=http://portal.acme.com&source=gmail&ust=1790443845097000&sa=E'
+planTier: varchar('plan_tier', { length: 20 }).default('professional').notNull(),
+isActive: boolean('is_active').default(true).notNull(),
+createdAt: timestamp('created_at').defaultNow()
+});
+
+Express.js Tenant Routing Middleware Engine:
+-----------------------------------------------------------
+import { db } from '../db';
+import { globalTenants } from '../db/schema';
+import { eq } from 'drizzle-orm';
+
+export async function tenantContextMiddleware(req, res, next) {
+const host = req.headers.host;
+let tenantPrefix = null;
+
+try {
+if (host.endsWith('.https://www.google.com/url?q=http://live-shoptrack.com&source=gmail&ust=1790443845097000&sa=E')) {
+tenantPrefix = host.replace('.https://www.google.com/url?q=http://live-shoptrack.com&source=gmail&ust=1790443845097000&sa=E', '').toLowerCase();
+}
+
+const matchedTenant = await db.select()
+.from(globalTenants)
+.where(
+tenantPrefix
+? eq(globalTenants.subdomainPrefix, tenantPrefix)
+: eq(globalTenants.customDomain, host.toLowerCase())
+)
+.limit(1);
+
+if (matchedTenant.length === 0 || !matchedTenant[0].isActive) {
+return res.status(403).json({
+error: "Authorization Denied",
+message: "Invalid or inactive client tenant infrastructure."
+});
+}
+
+req.tenantId = matchedTenant[0].tenantId;
+req.tenantPlan = matchedTenant[0].planTier;
+
+return next();
+} catch (error) {
+console.error("Critical Tenant Resolution Failover:", error);
+return res.status(500).json({ error: "Internal Server Processing Error" });
+}
+}
+
+======================================================================
+2. 60-SECOND DELTA SYNC PIPELINE (NODE.JS + BIGQUERY REST API)
+======================================================================
+This background worker executes every 60 seconds. It reads a local watermark tracking table in MySQL, pulls newly modified rows via Drizzle ORM, and streams them efficiently to BigQuery using streaming inserts via the REST client.
+
+Delta Sync Implementation Engine:
+-----------------------------------------------------------
+import cron from 'node-cron';
+import { BigQuery } from '@google-cloud/bigquery';
+import { db } from '../db';
+import { workOrders, syncWatermarks } from '../db/schema';
+import { gte, sql } from 'drizzle-orm';
+
+const bigquery = new BigQuery({
+projectId: process.env.GCP_PROJECT_ID,
+keyFilename: process.env.GCP_KEYFILE_PATH,
+});
+
+async function runDeltaSync() {
+console.log('🔄 Initiating 60-second delta sync process...');
+
+try {
+// 1. Fetch last successful sync timestamp (watermark)
+const watermarkRecord = await db.select()
+.from(syncWatermarks)
+.where(eq(syncWatermarks.tableName, 'work_orders'))
+.limit(1);
+
+const lastSyncTime = watermarkRecord[0]?.lastSyncedAt || new Date(0);
+const newSyncCheckpoint = new Date();
+
+// 2. Query delta rows altered since last watermark execution
+const deltaRows = await db.select()
+.from(workOrders)
+.where(gte(workOrders.updatedAt, lastSyncTime));
+
+if (deltaRows.length === 0) {
+console.log('✅ No new tracking mutations identified. Staging clear.');
+return;
+}
+
+// 3. Format payload payload structure for BigQuery BigQuery Streaming API
+const rowsToStream = deltaRows.map(row => ({
+insertId: `${row.tenantId}_${row.workOrderId}_${row.updatedAt.getTime()}`,
+json: {
+tenant_id: row.tenantId,
+work_order_id: row.workOrderId,
+serial_number: row.serialNumber,
+qa_status: row.qaStatus,
+cycle_time_hours: parseFloat(row.cycleTimeHours),
+completion_timestamp: row.completionTimestamp?.toISOString() || null,
+updated_at: row.updatedAt.toISOString(),
+}
+}));
+
+// 4. Stream record arrays directly via REST ingestion gateway
+await bigquery
+.dataset('shoptrack_analytics')
+.table('master_work_orders')
+.insert(rowsToStream);
+
+// 5. Commit updated high-watermark timestamp back to MySQL
+await db.insert(syncWatermarks)
+.values({ tableName: 'work_orders', lastSyncedAt: newSyncCheckpoint })
+.onDuplicateKeyUpdate({ set: { lastSyncedAt: newSyncCheckpoint } });
+
+console.log(`🚀 Successfully synchronized ${deltaRows.length} tracking entries to BigQuery.`);
+} catch (error) {
+console.error('❌ Critical Pipeline Failure during Delta Sync Execution:', error);
+}
+}
+
+// Orchestrate scheduled job looping every 60 seconds strictly
+cron.schedule('*/1 * * * *', () => {
+runDeltaSync();
+});
+
+======================================================================
+3. BIGQUERY MULTI-TENANT AUTHORIZED VIEW TEMPLATE
+======================================================================
+CREATE OR REPLACE VIEW `your_gcp_project.tenant_view_acme_aviation.work_orders_live` AS (
+SELECT
+work_order_id,
+serial_number,
+qa_status,
+cycle_time_hours,
+completion_timestamp
+FROM
+`your_gcp_project.shoptrack_analytics.master_work_orders`
+WHERE
+tenant_id = 'c303d7b4-2321-4f81-bf96-a81fb60c2302'
+);
+
+Please deploy this configuration inside your local workspace directory. Let me know if you hit any snags during initial test runs.
