@@ -1,0 +1,166 @@
+demo/demo.js — the script
+demo/README.md — full instructions
+
+The sequence it runs:
+
+Opens the login page (3s countdown so you can hit record first)
+Types your username and passcode with human-speed keystrokes
+Clicks Authorize → waits for the workspace to load
+Cursor tours the KPI cards
+Opens the Timesheet module
+Navigates to WO Tracker and scrolls the table
+Returns home and clicks Lock Session
+Holds 4 seconds then closes — you stop recording
+To run it:
+
+npm install -D playwright
+npx playwright install chromium
+node demo/demo.js
+Edit lines 30–31 in demo/demo.js with your username and passcode first. On Mac, Cmd+Shift+5 is all you need to record — no extra software. The cursor moves smoothly on its own, no touching the mouse.
+
+Validate Code
+Completed in 1m 32s
+
+
+Open the script in a browser?
+The script runs in a terminal, not a browser — it opens its own Chromium window automatically. Here's the exact sequence:
+
+Step 1 — One-time setup (terminal):
+
+npm install -D playwright
+npx playwright install chromium
+Step 2 — Add your credentials: Open demo/demo.js, find lines 30–31, fill in your owner username and passcode.
+
+Step 3 — Start your screen recorder first:
+
+Mac: Cmd + Shift + 5 → Record Entire Screen → click Record
+Windows: Win + G → hit the record button
+Step 4 — Run the script:
+
+node demo/demo.js
+A real Chromium browser window pops open on your screen and drives itself through the portal. You watch it happen — cursor moves, types, clicks — while your screen recorder captures it. When it finishes and closes, you stop recording.
+
+The terminal is just the launch pad. Everything visible happens in that browser window.
+
+Completed in 9s
+
+
+I do it on the live site?
+Yes — the script runs against the live site (https://live-shoptrack.com) by default. That's already set as BASE_URL in the script.
+
+The only thing you need to do before running it:
+
+Open demo/demo.js and fill in lines 30–31 with your owner credentials:
+
+const DEMO_USERNAME = 'your-owner-username';
+const DEMO_PASSCODE = 'your-owner-passcode';
+Those are the same credentials you use to log into the portal normally. The script types them in just like you would.
+
+One thing worth knowing: the script runs against the live production database — so any clicks that create records (like starting a timesheet or opening a WO) will create real records. The demo sequence I wrote is mostly read-only (login → look around → lock session), but if you want to be safe you could:
+
+Run it against a test account with limited permissions, or
+Tell me which modules you want to demo and I can make sure the script only navigates and scrolls — no form submissions
+Want me to also add a --local flag so you can switch between live and local with one argument, like:
+
+node demo/demo.js           # hits live-shoptrack.com
+node demo/demo.js --local   # hits localhost:5173
+Completed in 10s
+
+
+where do you open this? Open demo/demo.js and fill in lines 30–31 with your owner credentials:
+You open it right here in the builder. Look at the file tree on the left side of your screen — you should see a demo/ folder. Click it to expand, then click demo.js to open it.
+
+Lines 30–31 look like this:
+
+const DEMO_USERNAME = 'owner';   // ← edit or set env var
+const DEMO_PASSCODE = '';        // ← edit or set env var
+Actually — since your OWNER_USERNAME and OWNER_PASSCODE are already saved as secrets in this project, I can wire the script to read them automatically so you never have to type them in the file at all. Want me to do that instead? You'd just run node demo/demo.js and it picks them up on its own.
+
+Completed in 7s
+
+
+I don't see it.
+You're looking at the live preview in the right panel — that won't show project files. You need to open the file in the code editor.
+
+Look at the very top-left of the builder interface — there should be a row of icons on the far left sidebar. Look for one that looks like two overlapping files or a folder icon. Click that to open the file tree.
+
+Then navigate to:
+
+demo/ └── demo.js ← click this
+If you can't find the file tree, the quickest alternative is — I can just wire the credentials directly into the script right now using the OWNER_USERNAME and OWNER_PASSCODE secrets that are already saved in this project. Then you never need to open the file at all. The script would read them automatically at runtime.
+
+Want me to do that instead? You'd just run node demo/demo.js from a terminal in the project folder and it works.
+
+Completed in 8s
+
+
+Do it, please.
+Let me check the exact selectors in the login page and workspace so the script targets real elements:
+
+
+Worked on 4 items
+I have everything I need — real element IDs, button text, and the exact navigation flow. Now I'll rewrite the script with precise selectors:
+
+Created: demo.js +241
+Now wire in the secrets so you never have to type credentials in the file:
+
+Edit: demo.js +15 -3
+Done. Here's exactly what to do right now:
+
+Step 1 — Install Playwright (terminal, one time):
+
+npm install -D playwright
+npx playwright install chromium
+Step 2 — Start your screen recorder:
+
+Mac: Cmd + Shift + 5 → Record Entire Screen → Record
+Windows: Win + G → record button
+Step 3 — Run the script:
+
+node demo/demo.js
+That's it. The script automatically picks up your OWNER_USERNAME and OWNER_PASSCODE from the project secrets — you don't need to edit anything.
+
+What you'll see (9 scenes, ~90 seconds):
+
+Scene	What happens
+1	Login page loads, cursor pans across the header
+2–3	Username and passcode typed with human-speed keystrokes
+4	Authorize clicked → workspace loads
+5	Cursor tours the KPI cards left to right
+6	Cursor hovers each tracker button in sequence
+7	Opens Task Timesheet Tracker, scrolls the table
+8	Navigates to WO Tracker, scrolls
+9	Returns home, clicks Lock Session → back to login
+Validate Code
+Completed in 1m 36s
+
+
+why I don't see the buttons on the left side of the builder? how do you instal the Open demo/demo.js and fill in lines 30–31 with your owner credentials:
+Let me check what you're seeing right now.
+
+You're on the Site Editor (preview) right now — that's why you don't see a file tree. The file tree lives in the Code panel. Let me take you there and show you exactly where to look.
+
+
+Code
+You should now be on the Code panel — you'll see the file tree on the right side of your screen.
+
+To find demo.js:
+
+Look for a folder called demo in the file tree
+Click it to expand
+Click demo.js to open it
+But you actually don't need to open it at all — I already wired it to read your OWNER_USERNAME and OWNER_PASSCODE secrets automatically. The credentials are already in there. You don't need to edit anything.
+
+The only two things you need to do are in a terminal on your own computer (not in the builder):
+
+# 1. Install Playwright once
+npm install -D playwright
+npx playwright install chromium
+
+# 2. Run the demo
+node demo/demo.js
+The builder is just where the script file lives — you run it locally from the project folder on your machine, not from inside the builder itself.
+
+Completed in 20s
+
+
