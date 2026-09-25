@@ -122,6 +122,9 @@ export default function HomePage() {
       sessionStorage.setItem(SESSION_KEY, data.username);
       sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
       if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+      // Clear passcode before flipping authorized so the field is empty when
+      // the login form unmounts — prevents Chrome's save-password prompt.
+      setPasscode('');
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
     } catch {
@@ -283,9 +286,12 @@ export default function HomePage() {
                         </span>
                         <input
                         id="passcode"
-                        type="password"
+                        type="text"
                         inputMode="numeric"
-                        autoComplete="off"
+                        autoComplete="new-password"
+                        autoCorrect="off"
+                        autoCapitalize="off"
+                        spellCheck={false}
                         value={passcode}
                         onChange={(e) => setPasscode(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
@@ -293,8 +299,10 @@ export default function HomePage() {
                         style={{
                           background: 'hsl(var(--background))',
                           border: '1px solid hsl(var(--border))',
-                          color: 'hsl(var(--foreground))'
-                        }}
+                          color: 'hsl(var(--foreground))',
+                          WebkitTextSecurity: 'disc',
+                          letterSpacing: '0.2em'
+                        } as React.CSSProperties}
                         onFocus={(e) => {e.currentTarget.style.border = '1px solid hsl(var(--primary))';e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';}}
                         onBlur={(e) => {e.currentTarget.style.border = '1px solid hsl(var(--border))';e.currentTarget.style.boxShadow = 'none';}}
                         placeholder={home.passcodePlaceholder} />
