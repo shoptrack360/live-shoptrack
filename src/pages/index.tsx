@@ -29,16 +29,16 @@ export default function HomePage() {
   const [helpOpen, setHelpOpen] = useState(false);
 
   // QR code state (mobile scanner tab only)
-  const [isMobile, setIsMobile] = useState(false);
-
-  // Detect mobile on mount — QR tab is desktop-only (can't scan your own screen).
-  // Uses screen width + UA rather than pointer:coarse which can misfire in iframes.
-  useEffect(() => {
+  // Lazy initializer runs synchronously on first render (client-only, no SSR window access needed
+  // because this component only mounts in the browser). Avoids the flash caused by a false→true
+  // flip on the first useEffect tick, which shifted the card layout and made the passcode box jump.
+  const [isMobile] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
     const ua = navigator.userAgent;
     const uaMobile = /Android|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
     const narrowScreen = window.screen.width <= 768;
-    setIsMobile(uaMobile || narrowScreen);
-  }, []);
+    return uaMobile || narrowScreen;
+  });
 
   // Restore session from sessionStorage on client mount (safe — no SSR access).
   useEffect(() => {
