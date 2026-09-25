@@ -22,9 +22,21 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [username, setUsername] = useState('');
+  // Lazy initializers — read sessionStorage synchronously on first render so the
+  // component mounts already in the correct authorized/username state. This eliminates
+  // the false→true flip that was causing the login card to flash and jump on every
+  // page load for users who already had a valid session.
+  const [username, setUsername] = useState<string>(() => {
+    if (typeof window === 'undefined') return '';
+    return sessionStorage.getItem(SESSION_KEY) ?? '';
+  });
   const [passcode, setPasscode] = useState('');
-  const [authorized, setAuthorized] = useState(false);
+  const [authorized, setAuthorized] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    const stored = sessionStorage.getItem(SESSION_KEY);
+    const storedToken = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    return !!(stored && storedToken);
+  });
   const [loginTab, setLoginTab] = useState<'passcode' | 'qr'>('passcode');
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -40,20 +52,17 @@ export default function HomePage() {
     return uaMobile || narrowScreen;
   });
 
-  // Restore session from sessionStorage on client mount (safe — no SSR access).
+  // On mount: fire the session-change event if already authorized (so the header
+  // updates), and pre-fill username from ?user= query param if not already set.
   useEffect(() => {
-    const stored = sessionStorage.getItem(SESSION_KEY);
-    const storedToken = sessionStorage.getItem(SESSION_TOKEN_KEY);
-    if (stored && storedToken) {
-      setUsername(stored);
-      setAuthorized(true);
+    if (authorized) {
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
       return;
     }
     // Pre-fill username from ?user= query param (e.g. from a username-only QR code)
     const userParam = searchParams.get('user');
     if (userParam) setUsername(userParam);
-  }, [searchParams]);
+  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
   const [authError, setAuthError] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
