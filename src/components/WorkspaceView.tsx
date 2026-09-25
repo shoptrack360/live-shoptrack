@@ -223,7 +223,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
             <img
               src="/airo-assets/images/logo/horizontal"
               alt="Live-ShopTrack"
-              className="h-7 w-auto object-contain self-start md:self-center" />
+              className="h-9 w-auto object-contain self-start md:self-center" />
 
             {/* Row 2 (mobile): clock + lock side by side */}
             <div className="flex items-center gap-3 md:contents">
