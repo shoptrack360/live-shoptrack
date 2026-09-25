@@ -864,9 +864,22 @@ export default function HomePage() {
                 {/* Footer */}
                 <p
                 className="text-[10px] tracking-[0.15em] uppercase font-mono text-center"
-                style={{ color: "#c0c4cb" }}>
-                
+                style={{ color: 'hsl(var(--muted-foreground))' }}>
                   All actions are audit-logged &nbsp;·&nbsp; ShopTrack Live v2.4.1
+                  <br />
+                  <span style={{ color: 'hsl(var(--muted-foreground) / 0.6)', letterSpacing: '0.1em' }}>
+                    Engineered by{' '}
+                    <a
+                      href="https://shoptracksoft.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: 'hsl(var(--foreground))', textDecoration: 'none' }}
+                      onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))'; }}
+                      onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))'; }}
+                    >
+                      ShopTrack Soft
+                    </a>
+                  </span>
                 </p>
 
                 {/* Reports drawer — fixed to bottom of viewport */}

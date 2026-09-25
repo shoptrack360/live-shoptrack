@@ -17,8 +17,8 @@ function extractRows(result: unknown): Array<Record<string, unknown>> {
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const tenantId = parseInt(req.params.id, 10);
-    const domainId = parseInt(req.params.domainId, 10);
+    const tenantId = parseInt(req.params.id as string, 10);
+    const domainId = parseInt(req.params.domainId as string, 10);
     if (isNaN(tenantId) || isNaN(domainId)) return res.status(400).json({ error: 'INVALID_ID' });
 
     const { verified } = req.body as { verified?: boolean };
