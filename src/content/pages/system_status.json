@@ -150,5 +150,104 @@
       "desc": "Users, aircraft, tasks, work orders",
       "id": "f9SAiLwTutaopfz30OjL8"
     }
+  ],
+  "ONBOARDING_STEPS": [
+    {
+      "id": "step-1",
+      "number": "01",
+      "phase": "Agreement & Preparation",
+      "title": "Agreement signed — prepare the account",
+      "accentVar": "--primary",
+      "tasks": [
+        "Confirm the client's company name, primary contact, and preferred subdomain slug (e.g. acme → acme.live-shoptrack.com)",
+        "Decide on plan tier: Starter, Professional, or Enterprise — this determines which modules are available",
+        "Collect the list of users who will need access and their intended roles (Tech, QA, Receiving, Admin)",
+        "Confirm whether the client wants a custom domain (portal.acme.com) in addition to the subdomain"
+      ]
+    },
+    {
+      "id": "step-2",
+      "number": "02",
+      "phase": "Tenant Provisioning",
+      "title": "Create the tenant via the onboarding wizard",
+      "accentVar": "--secondary",
+      "tasks": [
+        "Navigate to live-shoptrack.com/onboarding — this is the self-service 4-step wizard",
+        "Enter the company name, choose a unique slug, and set the plan tier",
+        "Create the owner account: username and passcode for the first admin user",
+        "Submit — the system creates the tenant and owner account in a single transaction",
+        "Verify: the new tenant appears in the Super-Admin portal at /tenant-admin"
+      ]
+    },
+    {
+      "id": "step-3",
+      "number": "03",
+      "phase": "Domain & Access Setup",
+      "title": "Configure the domain and verify access",
+      "accentVar": "--accent",
+      "tasks": [
+        "The subdomain (slug.live-shoptrack.com) is active immediately — no DNS work required",
+        "For a custom domain: go to /tenant-admin → Domains tab → add the client's domain",
+        "Share the portal URL with the client and confirm they can reach the login screen",
+        "Log in with the owner account to verify the workspace loads correctly"
+      ]
+    },
+    {
+      "id": "step-4",
+      "number": "04",
+      "phase": "User Accounts",
+      "title": "Create all user accounts in the Admin panel",
+      "accentVar": "--primary",
+      "tasks": [
+        "Log in to the portal at the client's URL and navigate to /admin",
+        "Use the Users tab → Add User form to create each team member",
+        "Assign the correct role: Tech (timesheet/WO), QA (inspection/NCR), Receiving, or Admin",
+        "Tech and Inspector roles require a stamp number — collect these in advance",
+        "Set a temporary passcode for each user — they can change it after first login",
+        "Use the Module Access Matrix to grant or restrict specific module access per user"
+      ]
+    },
+    {
+      "id": "step-5",
+      "number": "05",
+      "phase": "Data Seeding",
+      "title": "Seed reference data for the client's operation",
+      "accentVar": "--secondary",
+      "tasks": [
+        "Add aircraft tail numbers and work order templates relevant to the client's fleet",
+        "Import or enter tooling certification records into the Tooling Cert Tracker",
+        "Enter employee training records and qualification data into the Training Tracker",
+        "Verify all reference data appears correctly in the portal before going live"
+      ]
+    },
+    {
+      "id": "step-6",
+      "number": "06",
+      "phase": "Dry-Run & Training",
+      "title": "Walk through every module with the client",
+      "accentVar": "--accent",
+      "tasks": [
+        "Timesheet: have a tech clock in and out on a real task — confirm the record saves",
+        "NCR: create a test non-conformance, walk through all 6 steps, verify compliance email fires",
+        "Receiving: log a test inbound part and confirm it appears in the inspection queue",
+        "WO Planner: create a test work order, complete all 7 sign-off steps, verify the PDF",
+        "Reports: open the Reports panel and confirm all 15 report types load correctly",
+        "Admin: confirm the audit log captured every action taken during the dry-run"
+      ]
+    },
+    {
+      "id": "step-7",
+      "number": "07",
+      "phase": "Go-Live",
+      "title": "Client is operational — hand off and monitor",
+      "accentVar": "--primary",
+      "tasks": [
+        "Delete or archive any test records created during the dry-run",
+        "Share the System Architecture page (live-shoptrack.com/system-status) with the client's IT contact",
+        "Confirm the BigQuery sync is running — check the Looker Studio dashboards show live data",
+        "Provide the client with the Admin panel URL and confirm they can manage their own users",
+        "Schedule a 30-day check-in to review usage, address questions, and confirm all modules are in active use"
+      ]
+    }
   ]
 }

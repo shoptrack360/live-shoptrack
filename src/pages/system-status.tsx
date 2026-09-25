@@ -327,6 +327,53 @@ export default function SystemStatusPage() {
             </motion.div>
           </motion.section>
 
+          {/* ── Client Onboarding Roadmap ── */}
+          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
+            <motion.div variants={fadeUp}>
+              <SectionLabel>Client Onboarding Roadmap</SectionLabel>
+              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+                From signed agreement to fully operational
+              </h2>
+              <p className="text-sm mb-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                A new client can be provisioned, trained, and live on the platform in a single session.
+                The following seven steps cover everything from tenant creation through go-live handoff.
+              </p>
+            </motion.div>
+            <motion.div variants={stagger} className="flex flex-col gap-4">
+              {system_status.ONBOARDING_STEPS.map(step => (
+                <motion.div key={step.id} variants={fadeUp}
+                  className="rounded-xl p-5 flex flex-col gap-3"
+                  style={{ background: 'hsl(var(--card))', border: `1px solid hsl(var(${step.accentVar}) / 0.2)` }}>
+                  <div className="flex items-start gap-4">
+                    <div className="shrink-0 w-10 h-10 rounded-lg flex items-center justify-center font-bold text-sm font-mono"
+                      style={{ background: `hsl(var(${step.accentVar}) / 0.12)`, color: `hsl(var(${step.accentVar}))`, border: `1px solid hsl(var(${step.accentVar}) / 0.25)` }}>
+                      {step.number}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="text-[10px] font-bold tracking-widest uppercase font-mono mb-0.5"
+                        style={{ color: `hsl(var(${step.accentVar}))` }}>
+                        {step.phase}
+                      </div>
+                      <div className="text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>
+                        {step.title}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="h-px ml-14" style={{ background: `hsl(var(${step.accentVar}) / 0.12)` }} />
+                  <ul className="flex flex-col gap-1.5 ml-14">
+                    {step.tasks.map((task, i) => (
+                      <li key={i} className="flex items-start gap-2 text-[12px]"
+                        style={{ color: 'hsl(var(--foreground) / 0.85)' }}>
+                        <span className="shrink-0 mt-0.5" style={{ color: `hsl(var(${step.accentVar}))` }}>▸</span>
+                        <span>{task}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.section>
+
           {/* ── Footer CTA ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
             <div className="rounded-2xl p-8 text-center"

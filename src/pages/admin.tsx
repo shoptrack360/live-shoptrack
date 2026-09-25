@@ -8,7 +8,7 @@ interface ModuleAccess { key: string; label: string; approved: boolean; }
 interface UserAccess  { id: number; username: string; stampNumber: string; role: string; active: boolean; modules: ModuleAccess[]; }
 interface UserRow     { id: number; username: string; badgeNumber: string; stampNumber: string | null; hasPasscode: boolean; role: string; active: boolean; }
 
-type AdminTab = 'records' | 'users' | 'audit';
+type AdminTab = 'records' | 'users' | 'audit' | 'system-status';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -675,6 +675,107 @@ function UsersTab() {
   );
 }
 
+// ── System Status Tab ──────────────────────────────────────────────────────────
+function SystemStatusTab() {
+  const url = 'https://live-shoptrack.com/system-status';
+  const previewUrl = 'https://e8miftci25.preview.c24.airoapp.ai/system-status';
+
+  return (
+    <div className="flex flex-col gap-6 max-w-2xl">
+      {/* Header */}
+      <div>
+        <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>
+          🌐 Client-Facing Document
+        </p>
+        <h2 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
+          System Architecture Overview
+        </h2>
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          A public, shareable technical overview of the Live-ShopTrack platform. Safe to send to any
+          client, stakeholder, or IT contact — no login required to view it.
+        </p>
+      </div>
+
+      {/* Primary link card */}
+      <div className="rounded-xl border p-5 flex flex-col gap-4"
+        style={{ background: 'hsl(var(--primary) / 0.05)', borderColor: 'hsl(var(--primary) / 0.25)' }}>
+        <div className="flex items-center gap-2">
+          <span className="text-xl">🔗</span>
+          <div>
+            <p className="text-xs font-bold" style={{ color: 'hsl(var(--foreground))' }}>Production URL</p>
+            <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Always reflects the latest published version
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <code className="text-xs font-mono px-3 py-2 rounded flex-1"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>
+            {url}
+          </code>
+          <a
+            href={url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 rounded text-xs font-bold tracking-wider whitespace-nowrap transition-all"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+          >
+            Open →
+          </a>
+        </div>
+      </div>
+
+      {/* Preview link card */}
+      <div className="rounded-xl border p-5 flex flex-col gap-4"
+        style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--border))' }}>
+        <div className="flex items-center gap-2">
+          <span className="text-xl">🔧</span>
+          <div>
+            <p className="text-xs font-bold" style={{ color: 'hsl(var(--foreground))' }}>Preview URL</p>
+            <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Builder draft — reflects unpublished changes
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <code className="text-xs font-mono px-3 py-2 rounded flex-1 break-all"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
+            {previewUrl}
+          </code>
+          <a
+            href={previewUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="px-4 py-2 rounded text-xs font-bold tracking-wider whitespace-nowrap transition-all"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}
+          >
+            Open →
+          </a>
+        </div>
+      </div>
+
+      {/* Usage notes */}
+      <div className="rounded-lg p-4 text-xs flex flex-col gap-2"
+        style={{ background: 'hsl(var(--muted) / 0.4)', border: '1px solid hsl(var(--border))' }}>
+        <p className="font-bold text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+          Usage Notes
+        </p>
+        {[
+          'Share the Production URL with clients, prospects, and IT contacts — it requires no login.',
+          'The page includes: technology stack, data flow diagram, all 10 modules, SaaS architecture, security posture, and the client onboarding roadmap.',
+          'To update the content, ask Airo to edit the system-status page — changes go live on next publish.',
+          'The page is indexed by search engines but contains no sensitive operational data.',
+        ].map((note, i) => (
+          <div key={i} className="flex items-start gap-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span className="shrink-0 mt-0.5" style={{ color: 'hsl(var(--primary))' }}>▸</span>
+            <span>{note}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Planner Login Gate ─────────────────────────────────────────────────────────
 // Validates username + passcode against the users table (role: planner or admin)
 
@@ -823,9 +924,10 @@ export default function AdminPage() {
   if (!planner) return <PinGate onUnlock={handleUnlock} />;
 
   const TAB_META: Record<AdminTab, { icon: string; label: string }> = {
-    records:  { icon: '📋', label: 'Records' },
-    users:    { icon: '👥', label: 'User Access' },
-    audit:    { icon: '🔍', label: 'Audit Log' },
+    records:        { icon: '📋', label: 'Records' },
+    users:          { icon: '👥', label: 'User Access' },
+    audit:          { icon: '🔍', label: 'Audit Log' },
+    'system-status': { icon: '🌐', label: 'System Status' },
   };
   const activeTab = TAB_META[tab];
 
@@ -903,9 +1005,10 @@ export default function AdminPage() {
               <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
             </div>
 
-            {tab === 'records'  && <RecordsTab />}
-            {tab === 'users'    && <UsersTab />}
-            {tab === 'audit'    && <AuditLogTab />}
+            {tab === 'records'        && <RecordsTab />}
+            {tab === 'users'          && <UsersTab />}
+            {tab === 'audit'          && <AuditLogTab />}
+            {tab === 'system-status'  && <SystemStatusTab />}
           </div>
         </div>
 
