@@ -203,7 +203,7 @@ const REPORTS: ReadonlyArray<{
 { id: 'actual-hours', label: 'Actual Hours', Icon: Clock, filters: ['sn', 'task', 'wo'] },
 { id: 'wo-tracker-hours', label: 'WO Tracker Hours', Icon: Timer, filters: ['wo'] },
 { id: 'qa-approvals', label: 'QA Approvals', Icon: CheckSquare, filters: ['sn', 'task', 'wo'] },
-{ id: 'qa-activities', label: 'QA Activities Live Data', Icon: CheckSquare, filters: ['date', 'sn', 'task', 'wo'] },
+{ id: 'qa-activities', label: 'QA Live Data', Icon: CheckSquare, filters: ['date', 'sn', 'task', 'wo'] },
 { id: 'rec-inspection', label: 'Rec Inspection', Icon: Truck, filters: ['sn', 'po'] },
 { id: 'ncr-form', label: 'NCR Form', Icon: FilePen, filters: [] },
 { id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },

@@ -216,38 +216,42 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
 
           {/* ── Top row: logo · clock · lock ── */}
           <div
-            className="flex items-center px-5 py-3 gap-3"
+            className="flex flex-col md:flex-row md:items-center px-5 py-3 gap-3"
             style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)', minHeight: '56px' }}>
 
+            {/* Row 1 (mobile): logo */}
             <img
               src="/airo-assets/images/logo/horizontal"
               alt="Live-ShopTrack"
-              className="h-7 w-auto object-contain self-center" />
-            
-            <div className="self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-            <LiveClock />
+              className="h-7 w-auto object-contain self-start md:self-center" />
 
-            {/* Lock Session — far right, no border at rest */}
-            <button
-              type="button"
-              onClick={onLock}
-              className="ml-auto flex items-center gap-2 text-[12px] tracking-[0.18em] uppercase font-mono font-semibold px-4 py-2 rounded-sm transition-all duration-150"
-              style={{
-                border: '1px solid transparent',
-                color: 'hsl(var(--destructive))',
-                background: 'transparent'
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)';
-                e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.background = 'transparent';
-                e.currentTarget.style.borderColor = 'transparent';
-              }}>
-              <LogOut size={14} strokeWidth={2} />
-              Lock Session
-            </button>
+            {/* Row 2 (mobile): clock + lock side by side */}
+            <div className="flex items-center gap-3 md:contents">
+              <div className="hidden md:block self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+              <LiveClock />
+
+              {/* Lock Session — far right on desktop, inline on mobile */}
+              <button
+                type="button"
+                onClick={onLock}
+                className="md:ml-auto flex items-center gap-2 text-[12px] tracking-[0.18em] uppercase font-mono font-semibold px-4 py-2 rounded-sm transition-all duration-150"
+                style={{
+                  border: '1px solid transparent',
+                  color: 'hsl(var(--destructive))',
+                  background: 'transparent'
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)';
+                  e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = 'transparent';
+                  e.currentTarget.style.borderColor = 'transparent';
+                }}>
+                <LogOut size={14} strokeWidth={2} />
+                Lock Session
+              </button>
+            </div>
           </div>
 
           {/* ── Section label row ── */}
