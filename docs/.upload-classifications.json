@@ -1383,6 +1383,22 @@
       "storedUploadFilename": "e8miftci25_1790291073395_file_WrowwwnU7N.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/button-ref"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack application header showing logo, lock session button, and time display. User is asking a question about layout behavior, not requesting any site changes.",
+      "fileName": "screenshot-2026-09-25T03-52-05.jpg",
+      "classifiedAt": 1790308335911,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790308325564_file_EbXo8S18Sd.jpg"
     }
   ]
 }
