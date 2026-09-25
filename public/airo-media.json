@@ -537,5 +537,19 @@
     },
     "uploadContentHash": "9505558bd7ee02388cb1943c8a3df059c5c675e9095dbda0fa16b73cb3275451",
     "caption": "shoptrack live secure internet login portal"
+  },
+  "debug/domain-dropdown": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-domain-dropdown-d583438e.jpg",
+    "searchQuery": "domain management list with status indicators",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-25T22:17:32.285Z",
+    "lastUpdated": "2026-09-25T22:17:32.285Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-domain-dropdown-d583438e.jpg": "e8miftci25_1790374451472_file_blJdhRv1B6.jpg"
+    },
+    "uploadContentHash": "c9e7654033ef3bf1391859bf4db49c26bfc7893029d5034ee03ae14435f4fb81",
+    "caption": "domain management list with status indicators"
   }
 }
