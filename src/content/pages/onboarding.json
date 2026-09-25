@@ -1,7 +1,7 @@
 {
-  "pageTitle": "Get Started — Live-ShopTrack",
-  "pageDescription": "Set up your Live-ShopTrack portal in minutes. Create your account, choose a plan, and start tracking.",
-  "topBarBrand": "Live-ShopTrack",
+  "pageTitle": "Get Started — ShopTrack 360",
+  "pageDescription": "Set up your ShopTrack 360 portal in minutes. Create your account, choose a plan, and start tracking.",
+  "topBarBrand": "ShopTrack 360",
   "topBarTagline": "Corporate Portal Hub",
   "backToLoginLabel": "← Sign In",
   "steps": [
@@ -110,5 +110,5 @@
     "loginButton": "Go to Portal →",
     "loginHref": "/"
   },
-  "footerText": "Live-ShopTrack · Corporate Portal Hub"
+  "footerText": "ShopTrack 360 · Corporate Portal Hub"
 }

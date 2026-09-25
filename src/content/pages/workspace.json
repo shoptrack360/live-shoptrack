@@ -35,7 +35,7 @@
   "guideInstructions": [
     {
       "id": "g1",
-      "text": "Step 1 — You are now inside the Live-ShopTrack workspace. The metric strip above reflects live operational KPIs: active jobs, open NCRs, floor hours logged, and QA pass rate."
+      "text": "Step 1 — You are now inside the ShopTrack 360 workspace. The metric strip above reflects live operational KPIs: active jobs, open NCRs, floor hours logged, and QA pass rate."
     },
     {
       "id": "g2",

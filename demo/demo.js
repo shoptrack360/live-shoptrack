@@ -1,5 +1,5 @@
 /**
- * Live-ShopTrack — Playwright Demo Script
+ * ShopTrack 360 — Playwright Demo Script
  * ─────────────────────────────────────────────────────────────────────────────
  * Runs a fully automated, cursor-driven walkthrough of the portal for screen
  * recording. Opens a real Chromium window and drives itself — you just record
@@ -134,7 +134,7 @@ async function scrollAndReturn(page, distance = 500, pauseMs = PAUSE_MED) {
 
 // ── Demo sequence ─────────────────────────────────────────────────────────────
 (async () => {
-  console.log('\n🎬  Live-ShopTrack Demo Script');
+  console.log('\n🎬  ShopTrack 360 Demo Script');
   console.log('─────────────────────────────────────────────');
   console.log(`   URL      : ${BASE_URL}`);
   console.log(`   Username : ${DEMO_USERNAME}`);

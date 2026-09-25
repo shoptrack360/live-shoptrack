@@ -1,5 +1,5 @@
 /**
- * Live-ShopTrack — Browser Console Demo Script
+ * ShopTrack 360 — Browser Console Demo Script
  * ─────────────────────────────────────────────────────────────────────────────
  * Paste this entire script into your browser's DevTools console while on
  * https://live-shoptrack.com and press Enter.
@@ -112,7 +112,7 @@ async function highlight(el, durationMs = 600) {
 
 // ── Demo sequence ─────────────────────────────────────────────────────────────
 (async () => {
-  console.log('%c🎬 Live-ShopTrack Browser Demo Starting…', 'color:#0ea5e9;font-size:14px;font-weight:bold');
+  console.log('%c🎬 ShopTrack 360 Browser Demo Starting…', 'color:#0ea5e9;font-size:14px;font-weight:bold');
   console.log(`%c⏳ Starting in ${PAUSE_INTRO / 1000}s — start your screen recorder NOW`, 'color:#f59e0b;font-size:12px');
   await sleep(PAUSE_INTRO);
 

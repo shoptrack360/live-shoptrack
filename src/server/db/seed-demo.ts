@@ -4,7 +4,6 @@
  * Safe to re-run: uses INSERT IGNORE so duplicates are skipped.
  */
 import { db } from './client.js';
-import { toolingCertifications, employeeTraining } from './schema.js';
 import { sql } from 'drizzle-orm';
 
 const TENANT_ID = 1;

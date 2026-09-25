@@ -1,5 +1,5 @@
 {
-  "pageTitle": "Tenant Admin — Live-ShopTrack",
+  "pageTitle": "Tenant Admin — ShopTrack 360",
   "pageDescription": "Super-admin tenant management portal.",
   "loginHeading": "Tenant Admin Portal",
   "loginSubtitle": "Super-admin access only",
@@ -12,7 +12,7 @@
   "superAdminBadge": "SUPER ADMIN",
   "signOutLabel": "Sign Out",
   "backToPortalLabel": "← Portal",
-  "footerText": "Live-ShopTrack · Tenant Admin Portal · Super-admin access only",
+  "footerText": "ShopTrack 360 · Tenant Admin Portal · Super-admin access only",
   "tabs": {
     "tenants": {
       "icon": "🏢",

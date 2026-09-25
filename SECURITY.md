@@ -1,4 +1,4 @@
-# SECURITY.md — Live-ShopTrack Security Hardening
+# SECURITY.md — ShopTrack 360 Security Hardening
 
 _Last updated: 2026-09-24_
 

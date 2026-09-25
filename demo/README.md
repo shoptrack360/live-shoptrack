@@ -1,4 +1,4 @@
-# Live-ShopTrack — Demo Recording Script
+# ShopTrack 360 — Demo Recording Script
 
 Automated browser walkthrough for screen recording. The script opens a real
 Chromium window, moves the cursor smoothly through the portal, and closes when
