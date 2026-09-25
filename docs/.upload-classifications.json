@@ -1399,6 +1399,22 @@
       "classifiedAt": 1790308335911,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790308325564_file_EbXo8S18Sd.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a domain management interface showing multiple domain registrations and their status. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-25T22-14-10.jpg",
+      "classifiedAt": 1790374457693,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790374451472_file_blJdhRv1B6.jpg"
     }
   ]
 }
