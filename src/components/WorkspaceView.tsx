@@ -219,21 +219,17 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
 
           {/* ── Top row: logo · clock · lock ── */}
           <div
-            className="flex flex-col md:flex-row md:items-center px-5 py-3 gap-3"
+            className="flex flex-col md:flex-row md:items-center px-5 py-3 gap-2 md:gap-3"
             style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)', minHeight: '56px' }}>
 
-            {/* Row 1 (mobile): logo */}
-            <img
-              src="/airo-assets/images/logo/horizontal"
-              alt="Live-ShopTrack"
-              className="h-10 w-auto object-contain self-start md:self-center" />
+            {/* Row 1: logo (left) + Lock Session (right) — both mobile and desktop */}
+            <div className="flex items-center justify-between md:contents">
+              <img
+                src="/airo-assets/images/logo/horizontal"
+                alt="Live-ShopTrack"
+                className="h-10 w-auto object-contain" />
 
-            {/* Row 2 (mobile): clock + lock side by side */}
-            <div className="flex items-center gap-3 md:contents">
-              <div className="hidden md:block self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-              <LiveClock />
-
-              {/* Lock Session — far right on desktop, inline on mobile */}
+              {/* Lock Session — inline on mobile row 1, pushed far-right on desktop */}
               <button
                 type="button"
                 onClick={onLock}
@@ -254,6 +250,12 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
                 <LogOut size={14} strokeWidth={2} />
                 Lock Session
               </button>
+            </div>
+
+            {/* Row 2 (mobile): clock — full width below logo row */}
+            <div className="flex items-center gap-3 md:contents">
+              <div className="hidden md:block self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+              <LiveClock />
             </div>
           </div>
 
