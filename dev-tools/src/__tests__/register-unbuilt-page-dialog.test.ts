@@ -21,6 +21,9 @@ function dispatchUnbuiltPageClickWithSource(path: string, sourceHref: unknown, s
 }
 
 async function waitForDialog(): Promise<void> {
+  await act(async (): Promise<void> => {
+    await vi.dynamicImportSettled();
+  });
   await waitFor(() => {
     expect(screen.getByText('Close')).not.toBeNull();
   });
@@ -88,9 +91,7 @@ describe('registerUnbuiltPageDialogListener', () => {
     act(() => {
       dispatchUnbuiltPageClick('/about');
     });
-    await waitFor(() => {
-      expect(screen.getByText('Close')).not.toBeNull();
-    });
+    await waitForDialog();
 
     act(() => {
       window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
