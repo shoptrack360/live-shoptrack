@@ -1,0 +1,141 @@
+Good news — you can already see it! The Code panel is open on the right side of your screen right now, showing the file tree.
+
+Look for the demo folder in that file tree — click the arrow next to it to expand it, then click demo.js inside it.
+
+But as I mentioned — you don't need to edit it at all. The script already reads your OWNER_USERNAME and OWNER_PASSCODE secrets automatically. They're confirmed saved in your project right now (I can see them in the secrets list).
+
+The only thing left is running it on your own computer. Do you have:
+
+Mac — open Terminal (search "Terminal" in Spotlight with Cmd + Space)
+Windows — open Command Prompt or PowerShell (search "cmd" in the Start menu)
+Once you have a terminal open, navigate to your project folder and run:
+
+npm install -D playwright
+npx playwright install chromium
+node demo/demo.js
+Are you on Mac or Windows? I can walk you through opening the terminal and getting to the right folder step by step.
+
+Completed in 9s
+
+
+on the window.
+Here's exactly how to run the demo script on Windows:
+
+Step 1 — Open PowerShell
+
+Press the Windows key, type powershell, hit Enter
+Step 2 — Download your project
+
+In the builder, click the Project Settings tab (in the panel tabs you can see now)
+Look for a Download ZIP or Clone option — download your project to your computer
+Unzip it somewhere easy, like C:\Users\YourName\Desktop\live-shoptrack
+Step 3 — Navigate to the project folder in PowerShell
+
+cd C:\Users\YourName\Desktop\live-shoptrack
+(adjust the path to wherever you unzipped it)
+
+Step 4 — Install Node.js if you don't have it
+
+Go to nodejs.org and download the LTS version
+Run the installer, then restart PowerShell
+Step 5 — Install Playwright and run the demo
+
+npm install -D playwright
+npx playwright install chromium
+node demo/demo.js
+Step 6 — Record your screen while it runs
+
+Press Win + G to open Xbox Game Bar
+Hit the record button before running the script
+The script runs for about 90 seconds automatically
+The script will log into your live site, tour all the modules, and close — all hands-free. Your OWNER_USERNAME and OWNER_PASSCODE are already baked in via the secrets, so no editing needed.
+
+Completed in 13s
+
+
+I am not figuring this out. I will get help tomorrow.
+No worries at all — take a break and come back to it fresh tomorrow.
+
+Everything is saved and ready for you. When you're back, just pick up where you left off — the demo script, your credentials, and the project are all exactly as you left them.
+
+Completed for free in 5s
+
+
+The sidebar is gone. How can I get it back?
+Let me look at the current state of the app.
+
+
+Worked on 8 items
+Now let me look at what children is being passed in index.tsx — specifically the tracker buttons grid:
+
+
+Worked on 3 items
+Good — I can see the full layout. The tracker buttons are in the left column of a two-column grid (grid-cols-1 md:grid-cols-2). On mobile it collapses to one column, so the left panel stacks below the KPI cards. The code is intact — nothing is missing.
+
+Can you tell me a bit more about what you're seeing? Specifically:
+
+Are you logged in to the portal when the sidebar is gone, or does it disappear before/after login?
+What device/screen size are you viewing it on — desktop, tablet, or phone?
+What do you see instead — is the right column (reports/visitor guide) still there but the left tracker buttons column
+You stopped the response
+The current work has been paused. To resume, tell Airo to continue working in the chat.
+
+Completed in 29s
+
+
+I was talking about the sidebar in the builder view.
+Got it — you mean the builder's left sidebar, not anything in your portal app itself.
+
+The tabs across the top of the right panel are your navigation — that's the builder's sidebar equivalent. You're currently on the Database tab.
+
+The tabs you have available are:
+
+Site Editor · Code · Media · Analytics · Campaigns · Connectors · Domains · Database · Secrets · Security · Backups · Automations · Logo · Project Settings
+
+They're all there — just spread across the top of the right panel rather than down the left side. Click any of them to switch views. Is there a specific one you were trying to get to?
+
+Completed for free in 10s
+
+
+I don't see the one that you opened for me?
+You're looking for the Chat position button — that controls whether the chat panel is docked to the side or floating over the canvas.
+
+Look at the very bottom of the chat panel — there's a small toolbar row right at the bottom edge. You should see a layout/position icon there. That's the Chat position toggle that docks or undocks the chat panel.
+
+When the chat is floating (undocked), it covers the right panel and the tabs disappear behind it. Clicking that button pins the chat to the side so the tabs stay visible.
+
+It's in the bottom toolbar of the chat, alongside the Version history and Projects switcher buttons. Try clicking it and the panel tabs should reappear on the right.
+
+Completed in 13s
+
+
+I want to find that Demo button.
+
+Website
+The Site Editor (preview) doesn't expose individual page elements like a Demo button for highlighting — it just shows the live preview iframe. The Demo button would be somewhere on your portal's home page (/).
+
+Could you tell me a bit more about what you're looking for? Are you asking:
+
+Where the Demo button is in the code — so you can find/edit it?
+Why it's not visible on the page right now?
+Something else about it?
+I can pull up the relevant file in the code view if you want to locate it quickly.
+
+Completed in 17s
+
+
+No, the demo button ;Good news — you can already see it! The Code panel is open on the right side of your screen right now, showing the file tree.
+
+Look for the demo folder in that file tree — click the arrow next to it to expand it, then click demo.js inside
+Let me look at the actual page you're viewing to find the Demo button.
+
+
+Worked on 2 items
+There's no Demo button on your portal's home page — it only exists in DemoContent.tsx, which is a leftover placeholder component from the original template. It's not wired into any page.
+
+Were you thinking of a specific button you wanted to add — like a "Run Demo" button on the portal that triggers the Playwright walkthrough, or something else entirely?
+
+Completed in 12s
+
+
+
