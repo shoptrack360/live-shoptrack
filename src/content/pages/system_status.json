@@ -1,0 +1,154 @@
+{
+  "STACK_CARDS": [
+    {
+      "icon": "⚙️",
+      "title": "Application Platform",
+      "subtitle": "Modern full-stack web application",
+      "accentVar": "--primary",
+      "points": [
+        "React 19 + TypeScript frontend — fast, type-safe, and maintainable",
+        "Node.js / Express server — handles all API requests and business logic",
+        "Server-side rendering (SSR) — pages load instantly, even on first visit",
+        "Vite build pipeline — optimized production bundles with code splitting",
+        "Tailwind CSS design system — consistent, responsive UI across all devices"
+      ],
+      "id": "DldCem48ZYbpOeU9svzMy"
+    },
+    {
+      "icon": "🗄️",
+      "title": "Data Storage",
+      "subtitle": "Managed relational database",
+      "accentVar": "--secondary",
+      "points": [
+        "MySQL — industry-standard relational database, fully managed and backed up",
+        "Drizzle ORM — type-safe query layer; no raw SQL in application code",
+        "26 purpose-built tables covering every operational domain",
+        "Automatic schema migrations on every deployment — zero manual DB work",
+        "All data scoped by tenant — complete isolation between client accounts"
+      ],
+      "id": "ZBAc8pjJF5YLbiKbI_ycd"
+    },
+    {
+      "icon": "☁️",
+      "title": "Google Cloud Platform",
+      "subtitle": "Real-time analytics pipeline",
+      "accentVar": "--accent",
+      "points": [
+        "BigQuery — Google's enterprise data warehouse for analytics at scale",
+        "Automated sync every 60 seconds — operational data flows to BigQuery continuously",
+        "Delta sync (watermark-based) — only new records are transferred; no full reloads",
+        "Pure REST API integration — no native SDK dependencies; runs on any infrastructure",
+        "Service account authentication — secure, credential-based GCP access"
+      ],
+      "id": "95zKtOdL6KxW9TONeYrg5"
+    },
+    {
+      "icon": "📊",
+      "title": "Reporting & Dashboards",
+      "subtitle": "Looker Studio connected to live data",
+      "accentVar": "--primary",
+      "points": [
+        "Looker Studio (Google Data Studio) — professional, shareable dashboards",
+        "Dashboards pull directly from BigQuery — always reflecting the latest sync",
+        "G-Dash — operations overview dashboard (productivity, WO status, QA metrics)",
+        "Puls-Dash — real-time pulse dashboard for management visibility",
+        "15 on-demand report types available within the portal"
+      ],
+      "id": "bPEn8lGKxgnV-dRsXkq2h"
+    },
+    {
+      "icon": "🏢",
+      "title": "Multi-Tenant SaaS Architecture",
+      "subtitle": "Built to scale across multiple client sites",
+      "accentVar": "--secondary",
+      "points": [
+        "Every client account is a fully isolated tenant — data never crosses boundaries",
+        "Subdomain routing: each client gets their own URL (client.live-shoptrack.com)",
+        "Custom domain support — clients can use their own domain (portal.acme.com)",
+        "Three plan tiers: Starter, Professional, Enterprise — features gate by plan",
+        "Self-service onboarding wizard — new tenants can be provisioned in minutes",
+        "Super-admin portal for platform management — separate from shop-floor access"
+      ],
+      "id": "SVmTNfYM9iz8nH3nTLPge"
+    },
+    {
+      "icon": "🔐",
+      "title": "Security & Compliance",
+      "subtitle": "Enterprise-grade security posture",
+      "accentVar": "--accent",
+      "points": [
+        "Role-based access control — Tech, QA, Receiving, Admin roles with strict gating",
+        "bcrypt password hashing (cost factor 12) — industry-standard credential storage",
+        "Account lockout after 5 failed attempts — 15-minute automatic lock",
+        "Session tokens (256-bit, 8-hour TTL) — stored client-side, never in cookies",
+        "Full HTTP security headers — CSP, X-Frame-Options, HSTS, referrer policy",
+        "Rate limiting on all endpoints — auth endpoints strictly throttled",
+        "Immutable audit log — every write action recorded with user, timestamp, and IP",
+        "CORS locked to your domain — no cross-origin access from unknown sources"
+      ],
+      "id": "JNNEE07Fd1mV4LPXFLzUE"
+    }
+  ],
+  "MODULES": [
+    {
+      "icon": "⏱️",
+      "name": "Task Timesheet Tracker",
+      "desc": "Clock in/out by task and aircraft",
+      "id": "oXHrZdwVOCLyQ1Q_-ckCD"
+    },
+    {
+      "icon": "📋",
+      "name": "WO Timesheet Tracker",
+      "desc": "Work order time tracking",
+      "id": "8mFKeaJ_tLOvR4v1GggnE"
+    },
+    {
+      "icon": "📝",
+      "name": "WO Planner",
+      "desc": "7-step sign-off workflow",
+      "id": "kD1beW23dz-nqdVf_bc7c"
+    },
+    {
+      "icon": "🔍",
+      "name": "QA Tracker",
+      "desc": "Inspection queue and approvals",
+      "id": "0bigTVKSRByEhabEYodgA"
+    },
+    {
+      "icon": "⚠️",
+      "name": "NCR Process Tracker",
+      "desc": "6-step non-conformance workflow",
+      "id": "7R6RF1uuylNyhzwLsr6Y-"
+    },
+    {
+      "icon": "📦",
+      "name": "Receiving Inspection",
+      "desc": "Inbound parts and NCR logging",
+      "id": "CucX65fEIKbzpj6Q4UsVC"
+    },
+    {
+      "icon": "🔧",
+      "name": "Tooling Cert Tracker",
+      "desc": "Tool certification status and expiry",
+      "id": "V_iWNFR_GMtmEu4BHXjS9"
+    },
+    {
+      "icon": "🎓",
+      "name": "Employee Training Tracker",
+      "desc": "Training records and qualification status",
+      "id": "TWEC8w1ROXDhk3wTLtpm2"
+    },
+    {
+      "icon": "📐",
+      "name": "Planning Dashboard",
+      "desc": "WO planning history and reporting",
+      "id": "C8Qp6eGMPIJ9dL1bH6fFq"
+    },
+    {
+      "icon": "⚙️",
+      "name": "Admin Panel",
+      "desc": "Users, aircraft, tasks, work orders",
+      "id": "f9SAiLwTutaopfz30OjL8"
+    }
+  ]
+}

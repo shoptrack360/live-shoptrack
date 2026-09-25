@@ -43,7 +43,7 @@ interface AuditRow {
   created_at:  string;
 }
 
-type Tab = 'tenants' | 'create';
+type Tab = 'tenants' | 'create' | 'domains';
 
 // ── Shared style factories (not user-visible text — pure CSS) ─────────────────
 function makeTableCell(extra?: React.CSSProperties): React.CSSProperties {
@@ -547,6 +547,214 @@ function CreateTenantTab({ superAdmin, onCreated }: { superAdmin: string; onCrea
   );
 }
 
+// ── Domains Tab ───────────────────────────────────────────────────────────────
+
+interface DomainRow {
+  id:         number;
+  tenant_id:  number;
+  domain:     string;
+  verified:   number | boolean;
+  created_at: string;
+}
+
+function DomainsTab({ superAdmin }: { superAdmin: string }) {
+  const [tenants,    setTenants]    = useState<Tenant[]>([]);
+  const [selected,   setSelected]   = useState<number | ''>('');
+  const [domains,    setDomains]    = useState<DomainRow[]>([]);
+  const [newDomain,  setNewDomain]  = useState('');
+  const [loading,    setLoading]    = useState(false);
+  const [saving,     setSaving]     = useState(false);
+  const [error,      setError]      = useState('');
+  const [success,    setSuccess]    = useState('');
+
+  // Load tenant list once
+  useEffect(() => {
+    fetch('/api/tenant-admin/tenants', { headers: saHeaders() })
+      .then(r => r.json())
+      .then(setTenants)
+      .catch(() => {});
+  }, []);
+
+  const loadDomains = useCallback(async (tid: number) => {
+    setLoading(true);
+    setError(''); setSuccess('');
+    try {
+      const r = await fetch(`/api/tenant-admin/tenants/${tid}/domains`, { headers: saHeaders() });
+      setDomains(await r.json());
+    } finally { setLoading(false); }
+  }, []);
+
+  function handleTenantChange(tid: number | '') {
+    setSelected(tid);
+    setDomains([]);
+    setNewDomain('');
+    setError(''); setSuccess('');
+    if (tid !== '') loadDomains(tid);
+  }
+
+  async function addDomain(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selected || !newDomain.trim()) return;
+    setError(''); setSuccess(''); setSaving(true);
+    try {
+      const r = await fetch(`/api/tenant-admin/tenants/${selected}/domains`, {
+        method: 'POST',
+        headers: saHeaders({ 'X-Portal-User': superAdmin }),
+        body: JSON.stringify({ domain: newDomain.trim() }),
+      });
+      const d = await r.json();
+      if (!r.ok) { setError(d.message ?? d.error ?? 'Failed'); return; }
+      setSuccess(`Domain "${d.domain}" added`);
+      setNewDomain('');
+      loadDomains(selected);
+    } finally { setSaving(false); }
+  }
+
+  async function removeDomain(domainId: number, domainStr: string) {
+    if (!selected) return;
+    if (!window.confirm(`Remove domain "${domainStr}"?`)) return;
+    setError(''); setSuccess('');
+    try {
+      const r = await fetch(`/api/tenant-admin/tenants/${selected}/domains/${domainId}`, {
+        method: 'DELETE',
+        headers: saHeaders({ 'X-Portal-User': superAdmin }),
+      });
+      if (!r.ok) { const d = await r.json(); setError(d.message ?? 'Failed'); return; }
+      setSuccess(`Domain "${domainStr}" removed`);
+      loadDomains(selected);
+    } catch { setError('Connection error'); }
+  }
+
+  async function toggleVerified(row: DomainRow) {
+    if (!selected) return;
+    const newVal = !row.verified;
+    try {
+      await fetch(`/api/tenant-admin/tenants/${selected}/domains/${row.id}`, {
+        method: 'PUT',
+        headers: saHeaders({ 'X-Portal-User': superAdmin }),
+        body: JSON.stringify({ verified: newVal }),
+      });
+      loadDomains(selected);
+    } catch { setError('Update failed'); }
+  }
+
+  const selectedTenant = tenants.find(t => t.id === selected);
+
+  return (
+    <div style={{ maxWidth: 640 }}>
+      {/* Tenant selector */}
+      <div className="mb-5">
+        <label style={makeFormLabel()}>Select Tenant</label>
+        <select
+          value={selected}
+          onChange={e => handleTenantChange(e.target.value === '' ? '' : parseInt(e.target.value, 10))}
+          className="px-3 py-2 rounded text-sm border"
+          style={makeTextInput()}
+        >
+          <option value="">— choose a tenant —</option>
+          {tenants.map(t => (
+            <option key={t.id} value={t.id}>{t.name} ({t.slug})</option>
+          ))}
+        </select>
+      </div>
+
+      {selected !== '' && (
+        <>
+          {/* Add domain form */}
+          <form onSubmit={addDomain} className="flex gap-2 mb-5">
+            <input
+              value={newDomain}
+              onChange={e => setNewDomain(e.target.value)}
+              placeholder="acme.com or portal.acme.com"
+              className="flex-1 px-3 py-2 rounded text-sm border font-mono"
+              style={makeTextInput()}
+              required
+            />
+            <button type="submit" disabled={saving}
+              className="px-4 py-2 rounded text-sm font-bold disabled:opacity-50 whitespace-nowrap"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+              {saving ? 'Adding…' : '+ Add Domain'}
+            </button>
+          </form>
+
+          {error && (
+            <div className="px-3 py-2 rounded text-xs font-bold mb-3"
+              style={{ background: 'hsl(var(--audit-danger) / 0.1)', color: 'hsl(var(--audit-danger))', border: '1px solid hsl(var(--audit-danger) / 0.3)' }}>
+              ✕ {error}
+            </div>
+          )}
+          {success && (
+            <div className="px-3 py-2 rounded text-xs font-bold mb-3"
+              style={{ background: 'hsl(var(--audit-success) / 0.1)', color: 'hsl(var(--audit-success))', border: '1px solid hsl(var(--audit-success) / 0.3)' }}>
+              ✓ {success}
+            </div>
+          )}
+
+          {/* Domain list */}
+          {loading && <p className="text-xs py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>}
+          {!loading && (
+            <div className="rounded overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
+              <div className="px-3 py-2 text-[10px] font-bold tracking-widest uppercase"
+                style={{ background: 'hsl(var(--muted) / 0.6)', color: 'hsl(var(--muted-foreground))', borderBottom: '1px solid hsl(var(--border))' }}>
+                Custom Domains — {selectedTenant?.name}
+              </div>
+              {domains.length === 0 ? (
+                <div className="px-4 py-6 text-xs text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  No custom domains assigned. Add one above.
+                </div>
+              ) : (
+                <table className="w-full border-collapse">
+                  <thead>
+                    <tr style={{ background: 'hsl(var(--muted) / 0.4)' }}>
+                      {['Domain', 'Verified', 'Added', ''].map(h => (
+                        <th key={h} style={makeTableCell({ fontWeight: 700, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))' })}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {domains.map(row => (
+                      <tr key={row.id}>
+                        <td style={makeTableCell({ fontFamily: 'monospace', fontSize: 12, color: 'hsl(var(--foreground))' })}>{row.domain}</td>
+                        <td style={makeTableCell()}>
+                          <button
+                            onClick={() => toggleVerified(row)}
+                            className="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                            style={{
+                              background: row.verified ? 'hsl(var(--audit-success) / 0.13)' : 'hsl(var(--audit-warning) / 0.13)',
+                              color:      row.verified ? 'hsl(var(--audit-success))' : 'hsl(var(--audit-warning))',
+                              border:     `1px solid hsl(var(${row.verified ? '--audit-success' : '--audit-warning'}) / 0.3)`,
+                              cursor: 'pointer',
+                            }}>
+                            {row.verified ? '✓ Verified' : '⏳ Pending'}
+                          </button>
+                        </td>
+                        <td style={makeTableCell({ fontSize: 11, color: 'hsl(var(--muted-foreground))' })}>{formatTs(row.created_at)}</td>
+                        <td style={makeTableCell()}>
+                          <button
+                            onClick={() => removeDomain(row.id, row.domain)}
+                            className="px-2 py-1 rounded text-[10px] font-bold"
+                            style={{ background: 'hsl(var(--audit-danger) / 0.1)', color: 'hsl(var(--audit-danger))', border: '1px solid hsl(var(--audit-danger) / 0.25)' }}>
+                            Remove
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          )}
+
+          <div className="mt-4 px-3 py-2 rounded text-[11px]"
+            style={{ background: 'hsl(var(--muted) / 0.4)', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
+            <strong>How it works:</strong> Once a domain is added and DNS is pointed at this server, the tenant middleware automatically routes all requests from that hostname to this tenant. Toggle "Verified" once DNS is confirmed.
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
 function SuperAdminLogin({ onUnlock }: { onUnlock: (username: string) => void }) {
   const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
@@ -642,6 +850,7 @@ export default function TenantAdminPage() {
   const tabDefs: Record<Tab, { icon: string; label: string }> = {
     tenants: { icon: tenant_admin.tabs.tenants.icon, label: tenant_admin.tabs.tenants.label },
     create:  { icon: tenant_admin.tabs.create.icon,  label: tenant_admin.tabs.create.label  },
+    domains: { icon: '🌐', label: 'Custom Domains' },
   };
 
   return (
@@ -720,6 +929,7 @@ export default function TenantAdminPage() {
                 onCreated={() => handleTab('tenants')}
               />
             )}
+            {tab === 'domains' && <DomainsTab superAdmin={superAdmin} />}
           </div>
         </div>
 

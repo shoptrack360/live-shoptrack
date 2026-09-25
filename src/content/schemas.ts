@@ -424,6 +424,22 @@ export const schemas = {
         "id": z.string(),
         "text": z.string()
       }))
+    }),
+    system_status: z.object({
+      "STACK_CARDS": z.array(z.object({
+        "icon": z.string(),
+        "title": z.string(),
+        "subtitle": z.string(),
+        "accentVar": z.string(),
+        "points": z.array(z.string()),
+        "id": z.string()
+      })),
+      "MODULES": z.array(z.object({
+        "icon": z.string(),
+        "name": z.string(),
+        "desc": z.string(),
+        "id": z.string()
+      }))
     })
   }
 };

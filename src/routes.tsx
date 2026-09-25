@@ -21,6 +21,7 @@ import TenantAdminPage from './pages/tenant-admin';
 import OnboardingPage from './pages/onboarding';
 import QrLoginPage from './pages/qr-login';
 import QrGeneratePage from './pages/qr-generate';
+import SystemStatusPage from './pages/system-status';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -86,6 +87,10 @@ export const routes: RouteObject[] = [
   {
     path: '/qr-generate',
     element: <QrGeneratePage />,
+  },
+  {
+    path: '/system-status',
+    element: <SystemStatusPage />,
   },
   {
     id: 'airo-not-found',
