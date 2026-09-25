@@ -155,13 +155,16 @@ interface WorkspaceViewProps {
 export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEnabled = true }: WorkspaceViewProps) {
   const navigate = useNavigate();
   const [deniedMsg, setDeniedMsg] = useState<string | null>(null);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [role, setRole] = useState('');
 
-  useEffect(() => {
-    setIsLoggedIn(!!sessionStorage.getItem(SESSION_KEY));
-    setRole(sessionStorage.getItem(SESSION_ROLE_KEY) ?? '');
-  }, []);
+  // Lazy initializers — read sessionStorage synchronously on first render so role-gated
+  // module buttons render in their correct state immediately, with no useEffect flip that
+  // causes the workspace layout to jump/flash after mount.
+  const [isLoggedIn] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? !!sessionStorage.getItem(SESSION_KEY) : false
+  );
+  const [role] = useState<string>(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem(SESSION_ROLE_KEY) ?? '') : ''
+  );
 
   const canAdmin = ADMIN_ROLES.includes(role);
   const canPlanning = PLANNING_ROLES.includes(role);
