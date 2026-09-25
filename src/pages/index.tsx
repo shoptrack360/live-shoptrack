@@ -22,6 +22,12 @@ export default function HomePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  // Hydration guard — SSR always renders authorized=false (no sessionStorage on server),
+  // which causes the login card to flash briefly before React hydrates and reads the
+  // real session. Suppress all auth-dependent rendering until the first client paint.
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => { setHydrated(true); }, []);
+
   // Lazy initializers — read sessionStorage synchronously on first render so the
   // component mounts already in the correct authorized/username state. This eliminates
   // the false→true flip that was causing the login card to flash and jump on every
@@ -183,7 +189,7 @@ export default function HomePage() {
         
 
         {/* ── Top-left logo box ── */}
-        {!authorized &&
+        {hydrated && !authorized &&
         <div
           className="absolute top-4 left-4 z-20 flex items-center gap-3 px-3 py-2 rounded-sm"
           style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
@@ -195,7 +201,10 @@ export default function HomePage() {
         }
 
         <AnimatePresence mode="wait">
-          {!authorized ? (
+          {!hydrated ? (
+          /* ── PRE-HYDRATION: blank slate — no flash of login card ── */
+          <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }} />
+          ) : !authorized ? (
           /* ── LOGIN VIEW ── */
           <motion.div
             key="login"
