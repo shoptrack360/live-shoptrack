@@ -533,7 +533,7 @@ export default function ReceivingPage() {
       <>
       <Helmet>
         <title>{receiving.meta.pageTitle} — {receiving.meta.brandLabel}</title>
-        <meta name="description" content="Receiving inspection log for Live-ShopTrack. Log incoming parts by PO, kit, and part number. Record pass, fail, or hold results and open Receiving NCRs for non-conformances." />
+        <meta name="description" content="Receiving inspection log for ShopTrack 360. Log incoming parts by PO, kit, and part number. Record pass, fail, or hold results and open Receiving NCRs for non-conformances." />
         <meta name="robots" content="noindex" />
       </Helmet>
 

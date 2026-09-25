@@ -55,7 +55,7 @@ export default function NcrLogin({ onLogin }: Props) {
         <div className="flex items-center gap-3">
           <img
             src="/airo-assets/images/logo/horizontal"
-            alt="Live-ShopTrack"
+            alt="ShopTrack 360"
             className="h-8 w-auto object-contain"
           />
           <span

@@ -10,11 +10,11 @@ import {
 } from 'drizzle-orm/mysql-core';
 
 // ── Tenants ───────────────────────────────────────────────────────────────────
-// One row per client organisation. tenant_id = 1 is always Live-ShopTrack.
+// One row per client organisation. tenant_id = 1 is always ShopTrack 360.
 // plan: 'starter' | 'professional' | 'enterprise'
 export const tenants = mysqlTable('tenants', {
   id:        int('id').primaryKey().autoincrement(),
-  slug:      varchar('slug', { length: 64 }).notNull().unique(),   // e.g. 'live-shoptrack'
+  slug:      varchar('slug', { length: 64 }).notNull().unique(),   // e.g. 'shoptrack360'
   name:      varchar('name', { length: 128 }).notNull(),
   plan:      varchar('plan', { length: 32 }).notNull().default('starter'),
   active:    boolean('active').notNull().default(true),

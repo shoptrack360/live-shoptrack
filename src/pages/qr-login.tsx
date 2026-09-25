@@ -63,8 +63,8 @@ export default function QrLoginPage() {
   return (
     <>
       <Helmet>
-        <title>QR Login — Live-ShopTrack</title>
-        <meta name="description" content="Secure QR code login for the Live-ShopTrack corporate portal. Authorized personnel only." />
+        <title>QR Login — ShopTrack 360</title>
+        <meta name="description" content="Secure QR code login for the ShopTrack 360 corporate portal. Authorized personnel only." />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
 
@@ -91,10 +91,10 @@ export default function QrLoginPage() {
 
           <img
             src="/airo-assets/images/logo/horizontal"
-            alt="Live-ShopTrack"
+            alt="ShopTrack 360"
             className="block h-auto max-h-10 w-auto max-w-[200px] object-contain" />
 
-          <h1 className="sr-only">QR Code Login — Live-ShopTrack Portal</h1>
+          <h1 className="sr-only">QR Code Login — ShopTrack 360 Portal</h1>
 
           <div
             className="w-full rounded-sm p-8 flex flex-col items-center gap-5"

@@ -227,7 +227,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
               <div className="flex items-center justify-between">
                 <img
                   src="/airo-assets/images/logo/horizontal"
-                  alt="Live-ShopTrack"
+                  alt="ShopTrack 360"
                   className="h-10 w-auto object-contain" />
                 <button
                   type="button"
@@ -247,7 +247,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
             <div className="hidden md:flex items-center gap-3 h-full" style={{ minHeight: '32px' }}>
               <img
                 src="/airo-assets/images/logo/horizontal"
-                alt="Live-ShopTrack"
+                alt="ShopTrack 360"
                 className="h-10 w-auto object-contain shrink-0" />
               <div className="self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
               <LiveClock />

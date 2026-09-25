@@ -5,7 +5,7 @@ export function NcrLogSeo() {
   return (
     <>
       <Helmet>
-        <title>NCR Log — Live-ShopTrack</title>
+        <title>NCR Log — ShopTrack 360</title>
         <meta name="description" content="NCR Log — internal use only." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>

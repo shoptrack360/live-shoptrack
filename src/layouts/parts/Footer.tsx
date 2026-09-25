@@ -17,13 +17,13 @@ export default function Footer({ companyName }: FooterProps = {}) {
           className="text-[10px] font-mono tracking-[0.18em] uppercase shrink-0"
           style={{ color: 'hsl(var(--primary))' }}
         >
-          Live-ShopTrack
+          ShopTrack 360
         </span>
         <span
           className="text-[10px] font-mono text-center"
           style={{ color: 'hsl(var(--muted-foreground))' }}
         >
-          All actions are audit-logged · ShopTrack Live v2.4.1
+          All actions are audit-logged · ShopTrack 360 v2.4.1
         </span>
         <span
           className="text-[10px] font-mono tracking-[0.12em] uppercase shrink-0"
@@ -50,7 +50,7 @@ export default function Footer({ companyName }: FooterProps = {}) {
               Operations Portal
             </>
           ) : (
-            <>&copy; {new Date().getFullYear()} ShopTrack Live Operations Portal</>
+            <>&copy; {new Date().getFullYear()} ShopTrack 360 Operations Portal</>
           )}
         </span>
 

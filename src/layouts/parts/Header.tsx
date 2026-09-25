@@ -79,7 +79,7 @@ export default function Header() {
         <Link to="/" className="shrink-0 flex items-center">
           <img
             src="/airo-assets/images/logo/horizontal"
-            alt="Live-ShopTrack"
+            alt="ShopTrack 360"
             className="h-8 w-auto object-contain"
           />
         </Link>

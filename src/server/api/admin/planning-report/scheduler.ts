@@ -34,7 +34,7 @@ async function runDailyReport() {
       console.error('[planning-report/daily] PLANNING_REPORT_EMAIL not configured — skipping email send');
     } else {
       await sendEmail({
-        fromName: 'Live-ShopTrack',
+        fromName: 'ShopTrack 360',
         to: recipient,
         subject: `ShopTrack Daily Planning Report — ${dateLabel}`,
         text: `Daily planning report attached.\n\nAircraft: ${aircraftCount} | Tasks: ${taskCount}\nGenerated: ${timestamp}`,

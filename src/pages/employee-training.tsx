@@ -555,8 +555,8 @@ export default function EmployeeTrainingPage() {
     <ModuleLoginGate module="employee-training" onAuth={() => {}}>
       <>
         <Helmet>
-          <title>Employee Training — Live-ShopTrack</title>
-          <meta name="description" content="Employee training tracker for Live-ShopTrack. Log training records by employee and task." />
+          <title>Employee Training — ShopTrack 360</title>
+          <meta name="description" content="Employee training tracker for ShopTrack 360. Log training records by employee and task." />
           <meta name="robots" content="noindex" />
         </Helmet>
 
@@ -567,7 +567,7 @@ export default function EmployeeTrainingPage() {
             <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
               className="flex items-center justify-between mb-8">
               <div>
-                <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>Live-ShopTrack</p>
+                <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>ShopTrack 360</p>
                 <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>Learning and Development</h1>
               </div>
               <button onClick={() => navigate('/')}

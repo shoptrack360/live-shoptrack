@@ -33,7 +33,7 @@ export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Pr
       <div className="flex items-center gap-3">
         <img
           src="/airo-assets/images/logo/horizontal"
-          alt="Live-ShopTrack"
+          alt="ShopTrack 360"
           className="h-7 w-auto object-contain"
         />
         <span

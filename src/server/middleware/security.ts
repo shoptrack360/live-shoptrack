@@ -3,7 +3,7 @@
  *
  * Centralised security middleware stack:
  *   1. helmet   — HTTP security headers (CSP, X-Frame-Options, etc.)
- *   2. cors     — Origin whitelist locked to *.live-shoptrack.com + custom domains
+ *   2. cors     — Origin whitelist locked to *.shoptrack360.com + *.live-shoptrack.com + custom domains
  *   3. requestId — X-Request-ID on every response for log correlation
  */
 import helmet from 'helmet';
@@ -24,7 +24,8 @@ export const helmetMiddleware = helmet({
       fontSrc:        ["'self'", 'https://fonts.gstatic.com', 'data:'],
       imgSrc:         ["'self'", 'data:', 'blob:', 'https:'],
       connectSrc:     ["'self'", 'https://www.google-analytics.com',
-                       'https://*.live-shoptrack.com'],
+                       'https://*.live-shoptrack.com',
+                       'https://*.shoptrack360.com'],
       frameSrc:       ["'self'", 'https://lookerstudio.google.com',
                        'https://datastudio.google.com'],
       frameAncestors: ["'none'"],
@@ -50,8 +51,8 @@ export const helmetMiddleware = helmet({
   crossOriginEmbedderPolicy: false, // Looker Studio iframes need this off
 });
 
-// ── 2. CORS — locked to *.live-shoptrack.com + localhost dev ─────────────────
-const ALLOWED_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/([a-z0-9-]+\.)?live-shoptrack\.com$|^https:\/\/[a-z0-9]+\.preview\.c24\.airoapp\.ai$/;
+// ── 2. CORS — locked to *.shoptrack360.com + *.live-shoptrack.com + localhost dev ──
+const ALLOWED_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/([a-z0-9-]+\.)?live-shoptrack\.com$|^https:\/\/([a-z0-9-]+\.)?shoptrack360\.com$|^https:\/\/[a-z0-9]+\.preview\.c24\.airoapp\.ai$/;
 
 const corsOptions: CorsOptions = {
   origin(origin, callback) {

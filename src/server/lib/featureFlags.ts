@@ -7,7 +7,7 @@
  *
  * Plan tiers (ascending capability):
  *   starter      — single-tenant, core modules only
- *   professional — full module suite + reports + BigQuery sync (current Live-ShopTrack plan)
+ *   professional — full module suite + reports + BigQuery sync (current ShopTrack 360 plan)
  *   enterprise   — everything + multi-tenant management + custom domains + advanced compliance
  */
 import { getSecret } from '#airo/secrets';

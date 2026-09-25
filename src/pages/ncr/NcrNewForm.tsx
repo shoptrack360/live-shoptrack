@@ -5,7 +5,7 @@ export function NcrNewFormSeo() {
   return (
     <>
       <Helmet>
-        <title>New NCR — Live-ShopTrack</title>
+        <title>New NCR — ShopTrack 360</title>
         <meta name="description" content="Initiate a new NCR — internal use only." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>

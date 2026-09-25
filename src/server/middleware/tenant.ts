@@ -7,10 +7,10 @@
  *
  * Resolution order:
  *  1. X-Tenant-ID header (internal service-to-service calls, e.g. BigQuery sync)
- *  2. Subdomain pattern: <slug>.live-shoptrack.com
+ *  2. Subdomain pattern: <slug>.shoptrack360.com or <slug>.live-shoptrack.com
  *  3. Exact custom domain match in tenant_domains table
- *  4. Fallback: tenant_id = 1 (Live-ShopTrack) for the apex domain
- *     live-shoptrack.com and all preview/localhost environments.
+ *  4. Fallback: tenant_id = 1 (ShopTrack 360) for the apex domains
+ *     shoptrack360.com, live-shoptrack.com and all preview/localhost environments.
  *
  * The fallback (4) ensures zero disruption to the current single-tenant
  * deployment while the multi-tenant routing infrastructure is being built.
@@ -159,11 +159,14 @@ async function fetchTenantByDomain(domain: string): Promise<Tenant | null> {
 // ── Middleware ────────────────────────────────────────────────────────────────
 
 const APEX_DOMAINS = new Set([
+  'shoptrack360.com',
+  'www.shoptrack360.com',
   'live-shoptrack.com',
   'www.live-shoptrack.com',
 ]);
 
-const SAAS_ROOT = 'live-shoptrack.com';
+const SAAS_ROOT = 'shoptrack360.com';
+const SAAS_ROOT_LEGACY = 'live-shoptrack.com';
 
 export async function tenantMiddleware(
   req: Request,
@@ -186,9 +189,10 @@ export async function tenantMiddleware(
 
     const host = (req.headers.host ?? '').toLowerCase().split(':')[0]; // strip port
 
-    // 2. Subdomain: <slug>.live-shoptrack.com
-    if (host.endsWith(`.${SAAS_ROOT}`)) {
-      const slug = host.slice(0, host.length - SAAS_ROOT.length - 1);
+    // 2. Subdomain: <slug>.shoptrack360.com or <slug>.live-shoptrack.com
+    if (host.endsWith(`.${SAAS_ROOT}`) || host.endsWith(`.${SAAS_ROOT_LEGACY}`)) {
+      const root = host.endsWith(`.${SAAS_ROOT}`) ? SAAS_ROOT : SAAS_ROOT_LEGACY;
+      const slug = host.slice(0, host.length - root.length - 1);
       if (slug && slug !== 'www') {
         const tenant = await fetchTenantBySlug(slug);
         if (tenant) {
@@ -228,7 +232,7 @@ export async function tenantMiddleware(
   } catch (err) {
     console.error('[tenantMiddleware] error:', String(err));
     // Fail open to tenant 1 on DB error — keeps the portal alive
-    res.locals.tenant = { id: 1, slug: 'live-shoptrack', name: 'Live-ShopTrack', plan: 'professional', active: true };
+    res.locals.tenant = { id: 1, slug: 'shoptrack360', name: 'ShopTrack 360', plan: 'professional', active: true };
     next();
   }
 }

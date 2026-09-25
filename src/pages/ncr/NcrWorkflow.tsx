@@ -5,7 +5,7 @@ export function NcrWorkflowSeo() {
   return (
     <>
       <Helmet>
-        <title>NCR Workflow — Live-ShopTrack</title>
+        <title>NCR Workflow — ShopTrack 360</title>
         <meta name="description" content="NCR 6-step workflow — internal use only." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>

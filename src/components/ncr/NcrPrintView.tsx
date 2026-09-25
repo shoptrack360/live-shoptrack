@@ -10,7 +10,7 @@
  * Step 6 print : Full NCR — all 6 sections with signed data
  *
  * Logo swap:
- *   • Left  = Live-ShopTrack logo  (always)
+ *   • Left  = ShopTrack 360 logo  (always)
  *   • Right = Client logo slot     (/airo-assets/images/ncr-template/client-logo)
  *             Falls back to a dashed placeholder box when the slot is empty.
  *
@@ -292,7 +292,7 @@ function buildShopHtml(ncr: ShopNcr, mode: 'step4' | 'step6'): string {
   const header = `
     <div class="doc-header">
       <div class="logo-cell">
-        <img src="${LST_LOGO}" alt="Live-ShopTrack" />
+        <img src="${LST_LOGO}" alt="ShopTrack 360" />
       </div>
       <div class="title-cell">
         <div class="doc-title">Non-Conformance Report</div>
@@ -410,7 +410,7 @@ function buildShopHtml(ncr: ShopNcr, mode: 'step4' | 'step6'): string {
 
   const footer = `
     <div class="doc-footer">
-      <span>Live-ShopTrack &nbsp;·&nbsp; Non-Conformance Report &nbsp;·&nbsp; Shop / Manufacturing</span>
+      <span>ShopTrack 360 &nbsp;·&nbsp; Non-Conformance Report &nbsp;·&nbsp; Shop / Manufacturing</span>
       <span>${ncrNum} &nbsp;·&nbsp; Rev 1 &nbsp;·&nbsp; ${today}</span>
     </div>`;
 
@@ -432,7 +432,7 @@ function buildRecHtml(ncr: RecNcr, mode: 'step4' | 'step6'): string {
   const header = `
     <div class="doc-header">
       <div class="logo-cell">
-        <img src="${LST_LOGO}" alt="Live-ShopTrack" />
+        <img src="${LST_LOGO}" alt="ShopTrack 360" />
       </div>
       <div class="title-cell">
         <div class="doc-title">Non-Conformance Report</div>
@@ -553,7 +553,7 @@ function buildRecHtml(ncr: RecNcr, mode: 'step4' | 'step6'): string {
 
   const footer = `
     <div class="doc-footer">
-      <span>Live-ShopTrack &nbsp;·&nbsp; Non-Conformance Report &nbsp;·&nbsp; Receiving Inspection</span>
+      <span>ShopTrack 360 &nbsp;·&nbsp; Non-Conformance Report &nbsp;·&nbsp; Receiving Inspection</span>
       <span>${ncrNum} &nbsp;·&nbsp; Rev 1 &nbsp;·&nbsp; ${today}</span>
     </div>`;
 

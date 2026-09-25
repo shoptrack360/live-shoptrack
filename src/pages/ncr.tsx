@@ -114,7 +114,7 @@ export default function NcrPage() {
     return (
       <>
         <Helmet>
-          <title>NCR Workflow — Live-ShopTrack</title>
+          <title>NCR Workflow — ShopTrack 360</title>
           <meta name="robots" content="noindex,nofollow" />
         </Helmet>
         <NcrLogin onLogin={handleLogin} />
@@ -129,7 +129,7 @@ export default function NcrPage() {
   return (
     <>
       <Helmet>
-        <title>NCR Workflow — Live-ShopTrack</title>
+        <title>NCR Workflow — ShopTrack 360</title>
         <meta name="description" content="Non-Conformance Report workflow — internal use only." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
@@ -248,13 +248,13 @@ export default function NcrPage() {
               className="text-[10px] font-mono tracking-[0.18em] uppercase shrink-0"
               style={{ color: 'hsl(var(--primary))' }}
             >
-              Live-ShopTrack
+              ShopTrack 360
             </span>
             <span
               className="text-[10px] font-mono text-center"
               style={{ color: 'hsl(var(--muted-foreground))' }}
             >
-              All actions are audit-logged · ShopTrack Live v2.4.1
+              All actions are audit-logged · ShopTrack 360 v2.4.1
             </span>
             <span
               className="text-[10px] font-mono tracking-[0.12em] uppercase shrink-0"

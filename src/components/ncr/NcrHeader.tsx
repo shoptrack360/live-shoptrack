@@ -34,7 +34,7 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
       <div className="flex items-center gap-3">
         <img
           src="/airo-assets/images/logo/horizontal"
-          alt="Live-ShopTrack"
+          alt="ShopTrack 360"
           className="h-7 w-auto object-contain" />
         
         <span

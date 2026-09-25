@@ -92,14 +92,14 @@ export default async function handler(req: Request, res: Response) {
     if (ownerEmail?.trim()) {
       sendEmail({
         to: ownerEmail.trim(),
-        subject: `Welcome to Live-ShopTrack — ${cleanName} is ready`,
+        subject: `Welcome to ShopTrack 360 — ${cleanName} is ready`,
         html: `
           <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:32px 24px;">
-            <h1 style="font-size:22px;margin-bottom:8px;color:#0ea5e9;">Welcome to Live-ShopTrack</h1>
+            <h1 style="font-size:22px;margin-bottom:8px;color:#0ea5e9;">Welcome to ShopTrack 360</h1>
             <p style="color:#555;margin-bottom:24px;">Your portal for <strong>${cleanName}</strong> has been created and is ready to use.</p>
             <table style="width:100%;border-collapse:collapse;margin-bottom:24px;">
               <tr><td style="padding:8px 12px;background:#f4f8ff;border:1px solid #dde8f5;font-weight:700;width:140px;">Portal URL</td>
-                  <td style="padding:8px 12px;border:1px solid #dde8f5;"><a href="https://live-shoptrack.com" style="color:#0ea5e9;">live-shoptrack.com</a></td></tr>
+                  <td style="padding:8px 12px;border:1px solid #dde8f5;"><a href="https://shoptrack360.com" style="color:#0ea5e9;">shoptrack360.com</a></td></tr>
               <tr><td style="padding:8px 12px;background:#f4f8ff;border:1px solid #dde8f5;font-weight:700;">Username</td>
                   <td style="padding:8px 12px;border:1px solid #dde8f5;">${ownerUsername.trim()}</td></tr>
               <tr><td style="padding:8px 12px;background:#f4f8ff;border:1px solid #dde8f5;font-weight:700;">Plan</td>
@@ -107,7 +107,7 @@ export default async function handler(req: Request, res: Response) {
             </table>
             <p style="color:#888;font-size:13px;">Two demo aircraft and tasks have been seeded so you can explore the portal immediately. Replace them from the Admin panel whenever you're ready.</p>
             <hr style="border:none;border-top:1px solid #eee;margin:24px 0;">
-            <p style="color:#aaa;font-size:12px;">Live-ShopTrack · Corporate Portal Hub</p>
+            <p style="color:#aaa;font-size:12px;">ShopTrack 360 · Corporate Portal Hub</p>
           </div>
         `,
       }).catch(() => { /* non-blocking — ignore send errors */ });

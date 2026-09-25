@@ -50,7 +50,7 @@ export default async function handler(req: Request, res: Response) {
     // Build the login URL — use the request origin or fall back to the live domain
     const origin = req.headers.origin || req.headers.host
       ? `${req.protocol}://${req.headers.host}`
-      : 'https://live-shoptrack.com';
+      : 'https://shoptrack360.com';
 
     const url = `${origin}/qr-login?token=${token}`;
 

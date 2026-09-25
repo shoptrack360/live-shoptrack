@@ -67,13 +67,13 @@ async function sendWoClosureEmail(
 
     await sendEmail({
       to: recipients,
-      subject: `[Live-ShopTrack] WO Template CLOSED — ${w.woNumber} — ${dateStr}`,
-      fromName: 'Live-ShopTrack Compliance',
+      subject: `[ShopTrack 360] WO Template CLOSED — ${w.woNumber} — ${dateStr}`,
+      fromName: 'ShopTrack 360 Compliance',
       sameDomainFallback: true,
       html: `
         <div style="font-family:monospace;font-size:13px;color:#111;max-width:560px;">
           <p style="margin:0 0 12px;">
-            <strong>Live-ShopTrack — Work Order Template Closed</strong>
+            <strong>ShopTrack 360 — Work Order Template Closed</strong>
           </p>
           <p style="margin:0 0 16px;font-size:12px;color:#444;">
             The following Work Order Template has completed all workflow steps and has been
@@ -85,12 +85,12 @@ async function sendWoClosureEmail(
           <hr style="border:none;border-top:1px solid #ddd;margin:16px 0;" />
           <p style="font-size:11px;color:#888;">
             This notification was sent automatically when Step 7 (Supervisor Close-Out) was
-            completed in the Live-ShopTrack portal.
+            completed in the ShopTrack 360 portal.
           </p>
         </div>
       `,
       text: [
-        `Live-ShopTrack — Work Order Template CLOSED`,
+        `ShopTrack 360 — Work Order Template CLOSED`,
         ``,
         ...summaryLines,
         ``,

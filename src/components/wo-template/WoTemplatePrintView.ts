@@ -8,7 +8,7 @@
  *   'step7'  — after Supervisor Close-Out        (Full document, all 7 sections)
  *
  * Logo layout mirrors NCR print view:
- *   Left  = Live-ShopTrack logo
+ *   Left  = ShopTrack 360 logo
  *   Right = Client logo slot  (/airo-assets/images/ncr-template/client-logo)
  */
 import type { WoTemplate } from './types';
@@ -183,7 +183,7 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
 
   const header = `
     <div class="doc-header">
-      <div class="logo-cell"><img src="${LST_LOGO}" alt="Live-ShopTrack" /></div>
+      <div class="logo-cell"><img src="${LST_LOGO}" alt="ShopTrack 360" /></div>
       <div class="title-cell">
         <div class="doc-title">Work Order Template</div>
         <div class="doc-subtitle">Shop / Manufacturing</div>
@@ -306,7 +306,7 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
 
   const footer = `
     <div class="doc-footer">
-      <span>Live-ShopTrack &nbsp;·&nbsp; Work Order Template &nbsp;·&nbsp; Shop / Manufacturing</span>
+      <span>ShopTrack 360 &nbsp;·&nbsp; Work Order Template &nbsp;·&nbsp; Shop / Manufacturing</span>
       <span>${w.woNumber} &nbsp;·&nbsp; ${w.woStatus} &nbsp;·&nbsp; ${today}</span>
     </div>`;
 

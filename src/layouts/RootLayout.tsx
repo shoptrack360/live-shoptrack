@@ -13,8 +13,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <Website>
       <Helmet>
-        <title>ShopTrack Live — Secure Portal</title>
-        <meta name="description" content="ShopTrack Live corporate access portal. Authorized personnel only." />
+        <title>ShopTrack 360 — Secure Portal</title>
+        <meta name="description" content="ShopTrack 360 corporate access portal. Authorized personnel only." />
         <link rel="preconnect" href="https://datastudio.google.com" />
         <link rel="preconnect" href="https://lookerstudio.google.com" />
       </Helmet>

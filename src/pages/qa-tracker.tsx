@@ -645,7 +645,7 @@ export default function QaTrackerPage() {
       <>
       <Helmet>
         <title>{qa_tracker.meta.pageTitle} — {qa_tracker.meta.brandLabel}</title>
-        <meta name="description" content="QA inspection queue for Live-ShopTrack. Approve or reject completed tasks and WO steps, flag NCRs, and trigger rework cycles." />
+        <meta name="description" content="QA inspection queue for ShopTrack 360. Approve or reject completed tasks and WO steps, flag NCRs, and trigger rework cycles." />
         <meta name="robots" content="noindex" />
       </Helmet>
 

@@ -495,10 +495,10 @@ export default function WoTrackerPage() {
     <ModuleLoginGate module="wo-tracker" onAuth={() => {}}>
     <>
       <Helmet>
-        <title>WO Tracker — Live-ShopTrack</title>
+        <title>WO Tracker — ShopTrack 360</title>
         <meta name="description" content="Module 2: Work order step time tracking for shop floor operations." />
         <meta name="robots" content="noindex, nofollow" />
-        <link rel="canonical" href="https://live-shoptrack.com/wo-tracker" />
+        <link rel="canonical" href="https://shoptrack360.com/wo-tracker" />
       </Helmet>
 
       <main

@@ -159,9 +159,9 @@ export default function HomePage() {
     <>
       <Helmet>
         <title>{home.seoTitle}</title>
-        <meta name="description" content="Live-ShopTrack corporate access portal. Authorized personnel only." />
+        <meta name="description" content="ShopTrack 360 corporate access portal. Authorized personnel only." />
         <meta name="robots" content="noindex, nofollow" />
-        <link rel="canonical" href="https://live-shoptrack.com" />
+        <link rel="canonical" href="https://shoptrack360.com" />
       </Helmet>
 
       <main
@@ -195,7 +195,7 @@ export default function HomePage() {
           style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
             <img
             src="/airo-assets/images/logo/horizontal"
-            alt="Live-ShopTrack"
+            alt="ShopTrack 360"
             className="block h-auto max-h-10 md:max-h-20 w-auto max-w-[140px] md:max-w-[260px] object-contain" />
           </div>
         }
@@ -865,7 +865,7 @@ export default function HomePage() {
                 <p
                 className="text-[10px] tracking-[0.15em] uppercase font-mono text-center"
                 style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  All actions are audit-logged &nbsp;·&nbsp; ShopTrack Live v2.4.1
+                  All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v2.4.1
                   <br />
                   <span style={{ color: 'hsl(var(--muted-foreground) / 0.6)', letterSpacing: '0.1em' }}>
                     Engineered by{' '}

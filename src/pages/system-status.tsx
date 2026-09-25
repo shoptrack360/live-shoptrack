@@ -16,7 +16,7 @@ interface FlowStep {
 
 const FLOW_STEPS: FlowStep[] = [
   { icon: '👷', label: 'Shop Floor',       sub: 'Technicians, QA, Receiving' },
-  { icon: '🖥️', label: 'Portal',           sub: 'Live-ShopTrack web app' },
+  { icon: '🖥️', label: 'Portal',           sub: 'ShopTrack 360 web app' },
   { icon: '🗄️', label: 'MySQL Database',   sub: 'Source of truth' },
   { icon: '☁️', label: 'BigQuery',         sub: 'GCP analytics warehouse' },
   { icon: '📊', label: 'Looker Studio',    sub: 'Management dashboards' },
@@ -46,10 +46,10 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function SystemStatusPage() {
-  const siteUrl     = 'https://live-shoptrack.com';
+  const siteUrl     = 'https://shoptrack360.com';
   const pageUrl     = `${siteUrl}/system-status`;
-  const title       = 'System Architecture — Live-ShopTrack';
-  const description = 'Technical overview of the Live-ShopTrack platform: cloud infrastructure, GCP BigQuery integration, multi-tenant SaaS architecture, security posture, and operational modules.';
+  const title       = 'System Architecture — ShopTrack 360';
+  const description = 'Technical overview of the ShopTrack 360 platform: cloud infrastructure, GCP BigQuery integration, multi-tenant SaaS architecture, security posture, and operational modules.';
 
   return (
     <>
@@ -82,7 +82,7 @@ export default function SystemStatusPage() {
               <motion.div variants={fadeUp}>
                 <div className="text-[11px] font-bold tracking-widest uppercase mb-3"
                   style={{ color: 'hsl(var(--primary))' }}>
-                  Live-ShopTrack · Technical Overview
+                  ShopTrack 360 · Technical Overview
                 </div>
                 <h1 className="text-3xl md:text-4xl font-bold mb-4 leading-tight"
                   style={{ color: 'hsl(var(--foreground))' }}>
@@ -90,7 +90,7 @@ export default function SystemStatusPage() {
                   <span style={{ color: 'hsl(var(--primary))' }}>Engineered for the cloud.</span>
                 </h1>
                 <p className="text-base max-w-2xl" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  Live-ShopTrack is a custom-built, cloud-native operations portal designed specifically
+                  ShopTrack 360 is a custom-built, cloud-native operations portal designed specifically
                   for aviation MRO and manufacturing environments. This document outlines the technical
                   architecture, integrations, and security design of the platform.
                 </p>
@@ -247,7 +247,7 @@ export default function SystemStatusPage() {
                 {
                   icon: '🌐',
                   title: 'Custom Domains',
-                  body: 'Each tenant can operate on their own subdomain (client.live-shoptrack.com) or a fully custom domain (portal.client.com). DNS routing is handled automatically.',
+                  body: 'Each tenant can operate on their own subdomain (client.shoptrack360.com) or a fully custom domain (portal.client.com). DNS routing is handled automatically.',
                 },
                 {
                   icon: '📦',
@@ -380,10 +380,10 @@ export default function SystemStatusPage() {
               style={{ background: 'hsl(var(--primary) / 0.07)', border: '1px solid hsl(var(--primary) / 0.2)' }}>
               <div className="text-2xl mb-3">🛠️</div>
               <h2 className="text-lg font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                Built by ShopTrackSoft
+                Built by ShopTrack Soft
               </h2>
               <p className="text-sm max-w-xl mx-auto mb-5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Live-ShopTrack is a custom-developed platform by ShopTrackSoft, designed from the ground up
+                ShopTrack 360 is a custom-developed platform by ShopTrack Soft, designed from the ground up
                 for aviation MRO and precision manufacturing operations. Every feature was built to solve
                 real problems on the shop floor — not adapted from a generic template.
               </p>
@@ -400,7 +400,7 @@ export default function SystemStatusPage() {
         {/* Page footer */}
         <div className="border-t py-6 text-center text-[11px]"
           style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
-          Live-ShopTrack · live-shoptrack.com · Confidential — for authorized recipients only
+          ShopTrack 360 · shoptrack360.com · Confidential — for authorized recipients only
         </div>
       </main>
     </>

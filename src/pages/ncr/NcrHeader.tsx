@@ -5,7 +5,7 @@ export function NcrHeaderSeo() {
   return (
     <>
       <Helmet>
-        <title>NCR Header — Live-ShopTrack</title>
+        <title>NCR Header — ShopTrack 360</title>
         <meta name="description" content="NCR Workflow header — internal use only." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>

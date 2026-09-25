@@ -463,10 +463,10 @@ export default function TimesheetPage() {
     <ModuleLoginGate module="timesheet" onAuth={() => {}}>
     <>
       <Helmet>
-        <title>Task Timesheet — Live-ShopTrack</title>
+        <title>Task Timesheet — ShopTrack 360</title>
         <meta name="description" content="Module 1: Tech clock-in and clock-out time tracking for shop floor tasks." />
         <meta name="robots" content="noindex, nofollow" />
-        <link rel="canonical" href="https://live-shoptrack.com/timesheet" />
+        <link rel="canonical" href="https://shoptrack360.com/timesheet" />
       </Helmet>
 
       <main

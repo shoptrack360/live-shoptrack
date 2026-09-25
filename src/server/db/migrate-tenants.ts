@@ -5,7 +5,7 @@
  *
  * What it does:
  *  1. Creates the `tenants` table if it does not exist.
- *  2. Seeds tenant id=1 (Live-ShopTrack) if the table is empty.
+ *  2. Seeds tenant id=1 (ShopTrack 360) if the table is empty.
  *  3. Adds a `tenant_id INT NOT NULL DEFAULT 1` column to every operational
  *     table that does not already have it.
  *  4. Back-fills all existing rows with tenant_id = 1.
@@ -74,10 +74,10 @@ export async function migrateTenants(): Promise<void> {
       )
     `);
 
-    // ── 2. Seed Live-ShopTrack as tenant id=1 ───────────────────────────────
+    // ── 2. Seed ShopTrack 360 as tenant id=1 ────────────────────────────────
     await db.execute(sql`
       INSERT IGNORE INTO tenants (id, slug, name, plan, active)
-      VALUES (1, 'live-shoptrack', 'Live-ShopTrack', 'professional', 1)
+      VALUES (1, 'shoptrack360', 'ShopTrack 360', 'professional', 1)
     `);
 
     // ── 3 + 4 + 5. Add tenant_id column, back-fill, index — per table ───────
@@ -120,7 +120,7 @@ export async function migrateTenants(): Promise<void> {
       }
     }
 
-    console.log('[migrate-tenants] Tenant schema migration complete — tenant_id=1 (Live-ShopTrack) is the active tenant');
+    console.log('[migrate-tenants] Tenant schema migration complete — tenant_id=1 (ShopTrack 360) is the active tenant');
   } catch (err) {
     console.error('[migrate-tenants] Migration failed:', String(err));
   }

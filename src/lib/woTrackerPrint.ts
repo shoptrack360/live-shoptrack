@@ -156,7 +156,7 @@ export function openWoTrackerPrint(data: WoTrackerPivotData, period: string): vo
 
   const header = `
     <div class="doc-header">
-      <div class="logo-cell"><img src="${LST_LOGO}" alt="Live-ShopTrack" /></div>
+      <div class="logo-cell"><img src="${LST_LOGO}" alt="ShopTrack 360" /></div>
       <div class="title-cell">
         <div class="doc-title">WO Tracker Hours</div>
         <div class="doc-subtitle">Hours by Work Order &amp; Step — Rework Split</div>
@@ -235,7 +235,7 @@ export function openWoTrackerPrint(data: WoTrackerPivotData, period: string): vo
 
   const footer = `
     <div class="doc-footer">
-      <span>Live-ShopTrack &nbsp;·&nbsp; WO Tracker Hours Report</span>
+      <span>ShopTrack 360 &nbsp;·&nbsp; WO Tracker Hours Report</span>
       <span>${periodLabel} &nbsp;·&nbsp; ${today}</span>
     </div>`;
 

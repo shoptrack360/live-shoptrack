@@ -5,7 +5,7 @@ export function NcrPrintViewSeo() {
   return (
     <>
       <Helmet>
-        <title>NCR Print — Live-ShopTrack</title>
+        <title>NCR Print — ShopTrack 360</title>
         <meta name="description" content="NCR Print view — internal use only." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>

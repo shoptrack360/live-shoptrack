@@ -458,8 +458,8 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
   return (
     <div className="min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
       <Helmet>
-        <title>Tooling Cert Tracker — Live-ShopTrack</title>
-        <meta name="description" content="Tooling certification tracker for Live-ShopTrack. Admin access required." />
+        <title>Tooling Cert Tracker — ShopTrack 360</title>
+        <meta name="description" content="Tooling certification tracker for ShopTrack 360. Admin access required." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
       {/* Top bar */}

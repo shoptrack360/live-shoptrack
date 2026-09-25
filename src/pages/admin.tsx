@@ -677,7 +677,7 @@ function UsersTab() {
 
 // ── System Status Tab ──────────────────────────────────────────────────────────
 function SystemStatusTab() {
-  const url = 'https://live-shoptrack.com/system-status';
+  const url = 'https://shoptrack360.com/system-status';
   const previewUrl = 'https://e8miftci25.preview.c24.airoapp.ai/system-status';
 
   return (
@@ -691,7 +691,7 @@ function SystemStatusTab() {
           System Architecture Overview
         </h2>
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          A public, shareable technical overview of the Live-ShopTrack platform. Safe to send to any
+          A public, shareable technical overview of the ShopTrack 360 platform. Safe to send to any
           client, stakeholder, or IT contact — no login required to view it.
         </p>
       </div>
@@ -934,8 +934,8 @@ export default function AdminPage() {
   return (
     <>
       <Helmet>
-        <title>Admin Panel — Live-ShopTrack</title>
-        <meta name="description" content="Live-ShopTrack admin panel — manage users and access records." />
+        <title>Admin Panel — ShopTrack 360</title>
+        <meta name="description" content="ShopTrack 360 admin panel — manage users and access records." />
         <link rel="canonical" href="/admin" />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
@@ -967,7 +967,7 @@ export default function AdminPage() {
             </span>
             <span style={{ color: 'hsl(var(--primary) / 0.2)' }}>|</span>
             <span className="text-xs font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--foreground))' }}>
-              Live-ShopTrack
+              ShopTrack 360
             </span>
           </div>
         </div>

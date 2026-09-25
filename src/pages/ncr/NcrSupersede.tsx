@@ -5,7 +5,7 @@ export function NcrSupersedeSeo() {
   return (
     <>
       <Helmet>
-        <title>Supersede NCR — Live-ShopTrack</title>
+        <title>Supersede NCR — ShopTrack 360</title>
         <meta name="description" content="NCR supersession flow — internal use only." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>

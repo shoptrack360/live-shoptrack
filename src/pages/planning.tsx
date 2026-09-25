@@ -1104,7 +1104,7 @@ export default function PlanningPage() {
       <Helmet>
         <title>{planning.seoTitle}</title>
         <meta name="description" content="Product Planning module — authorized personnel only." />
-        <link rel="canonical" href="https://live-shoptrack.com/planning" />
+        <link rel="canonical" href="https://shoptrack360.com/planning" />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       {planner

@@ -111,22 +111,22 @@ export default async function handler(req: Request, res: Response) {
 
     await sendEmail({
       to: recipients,
-      subject: `[Live-ShopTrack] ${subjectLabel} — ${dateStr}`,
-      fromName: 'Live-ShopTrack Compliance',
+      subject: `[ShopTrack 360] ${subjectLabel} — ${dateStr}`,
+      fromName: 'ShopTrack 360 Compliance',
       sameDomainFallback: true,
       html: `
         <div style="font-family:monospace;font-size:13px;color:#111;">
-          <p><strong>Live-ShopTrack — ${subjectLabel}</strong></p>
+          <p><strong>ShopTrack 360 — ${subjectLabel}</strong></p>
           <p>Report generated: ${now.toISOString()}</p>
           ${hasRows
             ? `<p>The attached CSV contains the current ${subjectLabel.toLowerCase()} snapshot exported from the portal.</p>`
             : `<p><em>No records found in the database at the time of this report. The table is currently empty.</em></p>`
           }
           <hr style="border:none;border-top:1px solid #ddd;margin:16px 0;" />
-          <p style="font-size:11px;color:#888;">This report was sent from the Live-ShopTrack Compliance panel.</p>
+          <p style="font-size:11px;color:#888;">This report was sent from the ShopTrack 360 Compliance panel.</p>
         </div>
       `,
-      text: `Live-ShopTrack — ${subjectLabel}\nGenerated: ${now.toISOString()}\n\n${hasRows ? `See attached CSV for the current ${subjectLabel.toLowerCase()} snapshot.` : 'No records found — the table is currently empty.'}`,
+      text: `ShopTrack 360 — ${subjectLabel}\nGenerated: ${now.toISOString()}\n\n${hasRows ? `See attached CSV for the current ${subjectLabel.toLowerCase()} snapshot.` : 'No records found — the table is currently empty.'}`,
       ...(hasRows ? {
         attachments: [
           {
