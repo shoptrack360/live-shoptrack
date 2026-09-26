@@ -730,7 +730,7 @@ export default function HomePage() {
                   { Icon: ClipboardCheck, label: 'RECEIVING INSPECTION', onClick: () => navigate('/receiving') },
 
                   { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER', onClick: () => navigate('/ncr') },
-                  { Icon: Wrench, label: 'TOOLING CERTIFICATION TRACKER', onClick: () => navigate('/tooling-cert') },
+                  { Icon: Wrench, label: 'TOOLING CERT TRACKER', onClick: () => navigate('/tooling-cert') },
                   { Icon: GraduationCap, label: 'EMPLOYEE TRAINING TRACKER', onClick: () => navigate('/employee-training') },
                   { Icon: Package, label: 'INVENTORY TRACKER' }] as
                   {Icon: React.ElementType;label: string;onClick?: () => void;}[]).map(({ Icon, label, onClick }) =>
