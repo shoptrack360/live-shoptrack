@@ -202,6 +202,34 @@ export async function migrateNcr(): Promise<void> {
     `);
     console.log('[migrate-ncr] team_hours table ready');
 
+    // ── aircraft_summary ──────────────────────────────────────────────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS aircraft_summary (
+        id                    INT AUTO_INCREMENT PRIMARY KEY,
+        tenant_id             INT          NOT NULL DEFAULT 1,
+        aircraft_number       VARCHAR(64)  NOT NULL UNIQUE,
+        productivity_per_sn   VARCHAR(16),
+        ncr_count             INT          NOT NULL DEFAULT 0,
+        qa_inspector          INT          NOT NULL DEFAULT 0,
+        mfg_eng               INT          NOT NULL DEFAULT 0,
+        mrb_eng               INT          NOT NULL DEFAULT 0,
+        mfg_eng_plan          INT          NOT NULL DEFAULT 0,
+        correction_by         INT          NOT NULL DEFAULT 0,
+        qa_approval           INT          NOT NULL DEFAULT 0,
+        closed_ncrs           INT          NOT NULL DEFAULT 0,
+        inv_in_stock          INT          NOT NULL DEFAULT 0,
+        inv_temp_unavailable  INT          NOT NULL DEFAULT 0,
+        inv_repurchase_needed INT          NOT NULL DEFAULT 0,
+        inv_stock_room        INT          NOT NULL DEFAULT 0,
+        inv_moved_to_shop     INT          NOT NULL DEFAULT 0,
+        inv_quarantine        INT          NOT NULL DEFAULT 0,
+        promise_delivery_date VARCHAR(16)  NOT NULL DEFAULT '05-10-2026',
+        created_at            TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_aircraft_summary_tenant (tenant_id)
+      )
+    `);
+    console.log('[migrate-ncr] aircraft_summary table ready');
+
   } catch (err) {
     console.error('[migrate-ncr] failed:', String(err));
   }

@@ -566,6 +566,35 @@ export const teamHours = mysqlTable('team_hours', {
   createdAt:      timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_team_hours_tenant').on(t.tenantId)]);
 
+// ── Aircraft Summary (KPI dashboard source) ───────────────────────────────────
+// Columns: Aircraft S/N # | Productivity per S/N | # of NCRs | QA Inspector |
+//          Mfg Eng | MRB Eng | Mfg Eng Plan | Correction By | QA Approval |
+//          Closed NCRs | In stock | Temporarily unavailable | Re-purchase needed |
+//          Stock Room | Moved to Shop | Quarantine | Promise Delivery Date
+// One row per aircraft S/N; 50 aircraft (1050–1099).
+export const aircraftSummary = mysqlTable('aircraft_summary', {
+  id:                    int('id').primaryKey().autoincrement(),
+  tenantId:              int('tenant_id').notNull().default(1),
+  aircraftNumber:        varchar('aircraft_number', { length: 64 }).notNull().unique(),
+  productivityPerSn:     varchar('productivity_per_sn', { length: 16 }),
+  ncrCount:              int('ncr_count').notNull().default(0),
+  qaInspector:           int('qa_inspector').notNull().default(0),
+  mfgEng:                int('mfg_eng').notNull().default(0),
+  mrbEng:                int('mrb_eng').notNull().default(0),
+  mfgEngPlan:            int('mfg_eng_plan').notNull().default(0),
+  correctionBy:          int('correction_by').notNull().default(0),
+  qaApproval:            int('qa_approval').notNull().default(0),
+  closedNcrs:            int('closed_ncrs').notNull().default(0),
+  invInStock:            int('inv_in_stock').notNull().default(0),
+  invTempUnavailable:    int('inv_temp_unavailable').notNull().default(0),
+  invRepurchaseNeeded:   int('inv_repurchase_needed').notNull().default(0),
+  invStockRoom:          int('inv_stock_room').notNull().default(0),
+  invMovedToShop:        int('inv_moved_to_shop').notNull().default(0),
+  invQuarantine:         int('inv_quarantine').notNull().default(0),
+  promiseDeliveryDate:   varchar('promise_delivery_date', { length: 16 }).notNull().default('05-10-2026'),
+  createdAt:             timestamp('created_at').defaultNow(),
+}, (t) => [index('idx_aircraft_summary_tenant').on(t.tenantId)]);
+
 // ── Super-admin users ─────────────────────────────────────────────────────────
 // Separate table from shop-floor users — no role escalation possible.
 // super_admin accounts are global (no tenant_id) and can manage all tenants.

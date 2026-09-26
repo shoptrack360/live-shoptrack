@@ -19,6 +19,7 @@
  *   - receiving_inspection     (7 rows — real production data)
  *   - task_planning            (22 rows — real production data, G-Dash source)
  *   - team_hours               (67 rows — real production data, Puls-Dash source)
+ *   - aircraft_summary         (50 rows — real production data, KPI dashboard source)
  *   - inventory_tracker        (17 rows — real production data)
  *   - work_orders              (8 rows — unique WO headers from real WO timesheet data)
  *   - wo_timesheets            (25 rows — real production data)
@@ -39,6 +40,7 @@ import {
   inventoryTracker,
   taskPlanning,
   teamHours,
+  aircraftSummary,
   workOrders,
   woTimesheets,
 } from './schema.js';
@@ -293,6 +295,45 @@ const taskPlanningRows: PlanningRow[] = [
   { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0300', team: 'Team 4', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '0:30:00', productivity: null,      target: '90.00%' },
   { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0400', team: 'Team 4', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '0:15:00', productivity: null,      target: '90.00%' },
   { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '05-0100', team: 'Team 3', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '1:00:00', productivity: null,      target: '90.00%' },
+];
+
+// ── aircraft_summary rows (KPI dashboard — real production data — 50 rows) ─────
+
+type AircraftSummaryRow = typeof aircraftSummary.$inferInsert;
+
+// Helper: zero-row for aircraft with no activity yet
+const zeroSn = (sn: string): AircraftSummaryRow => ({
+  tenantId: 1, aircraftNumber: sn,
+  productivityPerSn: null,
+  ncrCount: 0, qaInspector: 0, mfgEng: 0, mrbEng: 0, mfgEngPlan: 0,
+  correctionBy: 0, qaApproval: 0, closedNcrs: 0,
+  invInStock: 0, invTempUnavailable: 0, invRepurchaseNeeded: 0,
+  invStockRoom: 0, invMovedToShop: 0, invQuarantine: 0,
+  promiseDeliveryDate: '05-10-2026',
+});
+
+const aircraftSummaryRows: AircraftSummaryRow[] = [
+  // S/N 1050 — real production data
+  {
+    tenantId: 1, aircraftNumber: 'S/N 1050',
+    productivityPerSn: '5.43%',
+    ncrCount: 4, qaInspector: 0, mfgEng: 0, mrbEng: 0, mfgEngPlan: 0,
+    correctionBy: 1, qaApproval: 1, closedNcrs: 2,
+    invInStock: 17, invTempUnavailable: 3, invRepurchaseNeeded: 3,
+    invStockRoom: 12, invMovedToShop: 5, invQuarantine: 3,
+    promiseDeliveryDate: '05-10-2026',
+  },
+  // S/N 1051–1099 — zero rows (not yet started)
+  ...(['S/N 1051','S/N 1052','S/N 1053','S/N 1054','S/N 1055',
+       'S/N 1056','S/N 1057','S/N 1058','S/N 1059','S/N 1060',
+       'S/N 1061','S/N 1062','S/N 1063','S/N 1064','S/N 1065',
+       'S/N 1066','S/N 1067','S/N 1068','S/N 1069','S/N 1070',
+       'S/N 1071','S/N 1072','S/N 1073','S/N 1074','S/N 1075',
+       'S/N 1076','S/N 1077','S/N 1078','S/N 1079','S/N 1080',
+       'S/N 1081','S/N 1082','S/N 1083','S/N 1084','S/N 1085',
+       'S/N 1086','S/N 1087','S/N 1088','S/N 1089','S/N 1090',
+       'S/N 1091','S/N 1092','S/N 1093','S/N 1094','S/N 1095',
+       'S/N 1096','S/N 1097','S/N 1098','S/N 1099'] as const).map(zeroSn),
 ];
 
 // ── team_hours rows (Puls-Dash source — real production data — 67 rows) ────────
@@ -1142,7 +1183,27 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 12. Inventory Tracker (real production data)
+    // 12. Aircraft Summary / KPI dashboard (real production data)
+    for (const row of aircraftSummaryRows) {
+      await db.execute(sql`
+        INSERT IGNORE INTO aircraft_summary
+          (tenant_id, aircraft_number, productivity_per_sn,
+           ncr_count, qa_inspector, mfg_eng, mrb_eng, mfg_eng_plan,
+           correction_by, qa_approval, closed_ncrs,
+           inv_in_stock, inv_temp_unavailable, inv_repurchase_needed,
+           inv_stock_room, inv_moved_to_shop, inv_quarantine,
+           promise_delivery_date)
+        VALUES
+          (${row.tenantId}, ${row.aircraftNumber}, ${row.productivityPerSn ?? null},
+           ${row.ncrCount}, ${row.qaInspector}, ${row.mfgEng}, ${row.mrbEng}, ${row.mfgEngPlan},
+           ${row.correctionBy}, ${row.qaApproval}, ${row.closedNcrs},
+           ${row.invInStock}, ${row.invTempUnavailable}, ${row.invRepurchaseNeeded},
+           ${row.invStockRoom}, ${row.invMovedToShop}, ${row.invQuarantine},
+           ${row.promiseDeliveryDate})
+      `);
+    }
+
+    // 13. Inventory Tracker (real production data)
     for (const row of inventoryRows) {
       await db.execute(sql`
         INSERT IGNORE INTO inventory_tracker
@@ -1153,7 +1214,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 13. Work Order headers
+    // 14. Work Order headers
     for (const row of workOrderRows) {
       await db.execute(sql`
         INSERT IGNORE INTO work_orders
@@ -1183,7 +1244,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 13. Tooling Certifications
+    // 15. Tooling Certifications
     for (const row of toolingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO tooling_certifications
@@ -1196,7 +1257,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 14. Employee Training
+    // 16. Employee Training
     for (const row of trainingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO employee_training
@@ -1212,7 +1273,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(22), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), rec_inspection(7), task_planning(22), team_hours(67), inventory(17), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(22), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), rec_inspection(7), task_planning(22), team_hours(67), aircraft_summary(50), inventory(17), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }
