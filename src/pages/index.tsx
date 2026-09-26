@@ -605,7 +605,7 @@ export default function HomePage() {
                         style={{ background: 'hsl(var(--primary))' }} />
                               <span
                         className="text-[8px] font-mono tracking-[0.12em]"
-                        style={{ color: "#f5f5f5" }}>
+                        style={{ color: "hsl(var(--label-soft))" }}>
                                 LIVE · UPDATED {kpiUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
                               </span>
                             </div> :
@@ -615,17 +615,15 @@ export default function HomePage() {
                             onClick={() => window.dispatchEvent(new Event('lst:reports-clear-shortcut'))}
                             className="text-[9px] flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-all whitespace-nowrap"
                             style={{
-                              color: reportsShortcutMode ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                              color: 'hsl(var(--label-soft))',
                               border: 'none',
                               background: reportsShortcutMode ? 'hsl(var(--primary) / 0.08)' : 'transparent',
                             }}
                             onMouseEnter={e => {
                               e.currentTarget.style.background = 'hsl(var(--primary) / 0.12)';
-                              e.currentTarget.style.color = 'hsl(var(--primary))';
                             }}
                             onMouseLeave={e => {
                               e.currentTarget.style.background = reportsShortcutMode ? 'hsl(var(--primary) / 0.08)' : 'transparent';
-                              e.currentTarget.style.color = reportsShortcutMode ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))';
                             }}>
                             ← All Reports
                           </button>

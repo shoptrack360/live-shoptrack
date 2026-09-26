@@ -8,6 +8,7 @@
   :root {
     /* Core Colors */
     --background: 240 10% 4%;
+    --label-soft: 0 0% 96%;
     --foreground: 0 0% 96%;
     --card: 240 6% 10%;
     --card-foreground: 240 5% 96%;
