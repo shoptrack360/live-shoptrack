@@ -753,7 +753,7 @@ export default function HomePage() {
                     transition={{ duration: 0.15 }}>
                     
                         <Icon size={15} strokeWidth={2} className="shrink-0" />
-                        <span className="text-xs">{label}</span>
+                        <span className="text-[10px] truncate">{label}</span>
                       </motion.button>
                   )}
                   </motion.div>
