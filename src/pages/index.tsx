@@ -902,10 +902,9 @@ export default function HomePage() {
 
                 {/* Footer */}
                 <p
-                className="text-[10px] tracking-[0.15em] uppercase font-mono text-center"
+                className="text-[10px] tracking-[0.15em] uppercase font-mono text-center whitespace-nowrap"
                 style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v2.4.1
-                  <br />
+                  All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v2.4.1 &nbsp;·&nbsp;{' '}
                   <span style={{ color: 'hsl(var(--muted-foreground) / 0.6)', letterSpacing: '0.1em' }}>
                     Engineered by{' '}
                     <a
@@ -915,7 +914,6 @@ export default function HomePage() {
                     style={{ color: 'hsl(var(--foreground))', textDecoration: 'none' }}
                     onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))';}}
                     onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))';}}>
-                    
                       ShopTrack Soft
                     </a>
                   </span>
