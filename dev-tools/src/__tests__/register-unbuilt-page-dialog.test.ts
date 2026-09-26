@@ -152,7 +152,7 @@ describe('registerUnbuiltPageDialogListener', () => {
     const section: HTMLElement = document.createElement('section');
     section.id = 'menu';
     document.body.appendChild(section);
-    const scrollSpy: ReturnType<typeof vi.fn> = vi.fn();
+    const scrollSpy: Mock<Element['scrollIntoView']> = vi.fn<Element['scrollIntoView']>();
     section.scrollIntoView = scrollSpy;
 
     unregister = registerUnbuiltPageDialogListener();
@@ -246,7 +246,7 @@ describe('registerUnbuiltPageDialogListener', () => {
   });
 
   it('does not scroll on dismiss when scrollToId is absent', async () => {
-    const scrollSpy: ReturnType<typeof vi.fn> = vi.fn();
+    const scrollSpy: Mock<Element['scrollIntoView']> = vi.fn<Element['scrollIntoView']>();
     Element.prototype.scrollIntoView = scrollSpy;
 
     unregister = registerUnbuiltPageDialogListener();
