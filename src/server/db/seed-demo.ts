@@ -1,16 +1,27 @@
 /**
  * seed-demo.ts
  *
- * Inserts demo rows for Tooling Certifications (8 rows) and Employee Training
- * (12 rows) on every server startup using INSERT IGNORE — safe to run
- * repeatedly; existing rows (matched by unique tool_id / training_id) are
- * silently skipped.
+ * Inserts demo rows on every server startup using INSERT IGNORE — safe to run
+ * repeatedly; existing rows (matched by unique key) are silently skipped.
  *
  * All rows belong to tenant_id = 1 (ShopTrack 360 seed tenant).
+ *
+ * Tables covered:
+ *   - tooling_certifications  (8 rows — synthetic)
+ *   - employee_training        (12 rows — synthetic)
+ *   - aircraft                 (4 rows — derived from real timesheet S/Ns)
+ *   - tasks                    (unique task numbers from real timesheet data)
+ *   - task_timesheets          (40 rows — real production data)
  */
 
 import { db } from './client.js';
-import { toolingCertifications, employeeTraining } from './schema.js';
+import {
+  toolingCertifications,
+  employeeTraining,
+  aircraft,
+  tasks,
+  taskTimesheets,
+} from './schema.js';
 import { sql } from 'drizzle-orm';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -25,6 +36,187 @@ function daysAgo(days: number): string {
   return daysFromNow(-days);
 }
 
+/** Parse a datetime string like "2/5/2026 16:42:29" → MySQL DATETIME string */
+function parseDateTime(s: string): string {
+  const d = new Date(s);
+  return d.toISOString().slice(0, 19).replace('T', ' ');
+}
+
+/** Compute decimal hours between two datetime strings, rounded to 2dp */
+function hoursDecimal(inStr: string, outStr: string): string {
+  const ms = new Date(outStr).getTime() - new Date(inStr).getTime();
+  return (ms / 3_600_000).toFixed(2);
+}
+
+// ── aircraft rows (derived from real S/Ns in timesheet data) ─────────────────
+
+const aircraftRows: (typeof aircraft.$inferInsert)[] = [
+  {
+    tenantId: 1,
+    serialNumber: 'S/N 1050',
+    model: 'Regional Turboprop',
+    description: 'Primary MRO aircraft — active maintenance program',
+    active: true,
+  },
+  {
+    tenantId: 1,
+    serialNumber: 'S/N 1051',
+    model: 'Regional Turboprop',
+    description: 'Secondary MRO aircraft — phase inspection',
+    active: true,
+  },
+  {
+    tenantId: 1,
+    serialNumber: 'S/N 1053',
+    model: 'Regional Turboprop',
+    description: 'Line maintenance aircraft',
+    active: true,
+  },
+  {
+    tenantId: 1,
+    serialNumber: 'S/N 1054',
+    model: 'Regional Turboprop',
+    description: 'Heavy check aircraft',
+    active: true,
+  },
+];
+
+// ── tasks rows (unique task numbers from real timesheet data) ─────────────────
+
+const taskRows: (typeof tasks.$inferInsert)[] = [
+  { tenantId: 1, taskNumber: '01-0300', revLevel: 'Rev A', description: 'Initial inspection — section 1 panel removal', active: true },
+  { tenantId: 1, taskNumber: '01-0400', revLevel: 'Rev A', description: 'Structural fastener inspection', active: true },
+  { tenantId: 1, taskNumber: '01-0500', revLevel: 'Rev B', description: 'Corrosion treatment — forward section', active: true },
+  { tenantId: 1, taskNumber: '01-0600', revLevel: 'Rev A', description: 'Seal replacement — access panels', active: true },
+  { tenantId: 1, taskNumber: '01-0700', revLevel: 'Rev A', description: 'Wiring harness inspection — zone 1', active: true },
+  { tenantId: 1, taskNumber: '02-0100', revLevel: 'Rev C', description: 'Engine mount inspection', active: true },
+  { tenantId: 1, taskNumber: '02-0200', revLevel: 'Rev A', description: 'Fuel system leak check', active: true },
+  { tenantId: 1, taskNumber: '02-0300', revLevel: 'Rev B', description: 'Hydraulic line inspection — main gear', active: true },
+  { tenantId: 1, taskNumber: '02-0400', revLevel: 'Rev A', description: 'Landing gear actuator check', active: true },
+  { tenantId: 1, taskNumber: '02-0500', revLevel: 'Rev A', description: 'Brake assembly inspection', active: true },
+  { tenantId: 1, taskNumber: '02-0600', revLevel: 'Rev A', description: 'Tire and wheel assembly check', active: true },
+  { tenantId: 1, taskNumber: '03-0100', revLevel: 'Rev A', description: 'Avionics bay inspection', active: true },
+  { tenantId: 1, taskNumber: '03-0110', revLevel: 'Rev A', description: 'Nav/comm system functional test', active: true },
+  { tenantId: 1, taskNumber: '03-0120', revLevel: 'Rev B', description: 'Flight management system check', active: true },
+  { tenantId: 1, taskNumber: '03-0130', revLevel: 'Rev A', description: 'Autopilot system verification', active: true },
+  { tenantId: 1, taskNumber: '04-0100', revLevel: 'Rev A', description: 'Interior cabin inspection', active: true },
+  { tenantId: 1, taskNumber: '04-0110', revLevel: 'Rev A', description: 'Emergency equipment check', active: true },
+];
+
+// ── task_timesheets rows (real production data — 40 rows) ─────────────────────
+
+type TimesheetRow = typeof taskTimesheets.$inferInsert;
+
+// Helper: build a completed row
+function completed(
+  logId: string,
+  name: string,
+  stamp: string,
+  acNum: string,
+  taskNum: string,
+  rework: boolean,
+  dtIn: string,
+  dtOut: string,
+): TimesheetRow {
+  return {
+    tenantId: 1,
+    logId,
+    name,
+    stampNumber: stamp,
+    aircraftNumber: acNum,
+    taskNumber: taskNum,
+    rework,
+    dateTimeIn: new Date(dtIn),
+    dateTimeOut: new Date(dtOut),
+    totalHours: hoursDecimal(dtIn, dtOut),
+    status: 'COMPLETED',
+    qaStatus: 'QA_APPROVED',
+  };
+}
+
+// Helper: build an in-progress row (no clock-out)
+function inProgress(
+  logId: string,
+  name: string,
+  stamp: string,
+  acNum: string,
+  taskNum: string,
+  rework: boolean,
+  dtIn: string,
+  dtOut: string,
+): TimesheetRow {
+  return {
+    tenantId: 1,
+    logId,
+    name,
+    stampNumber: stamp,
+    aircraftNumber: acNum,
+    taskNumber: taskNum,
+    rework,
+    dateTimeIn: new Date(dtIn),
+    dateTimeOut: new Date(dtOut),
+    totalHours: hoursDecimal(dtIn, dtOut),
+    status: 'IN PROGRESS',
+    qaStatus: 'PENDING_QA',
+  };
+}
+
+const timesheetRows: TimesheetRow[] = [
+  // ── S/N 1050 — Feb 2026 ──────────────────────────────────────────────────
+  completed ('7b890b25', 'Admin (Old)', 'admin (old)', 'S/N 1050', '01-0500', false, '2/5/2026 16:42:29',  '2/5/2026 16:44:31'),
+  completed ('c7447018', 'Admin (Old)', 'admin (old)', 'S/N 1050', '01-0300', false, '2/5/2026 17:10:20',  '2/5/2026 17:10:43'),
+  inProgress('5027660b', 'Admin (Old)', 'admin (old)', 'S/N 1050', '01-0600', true,  '2/6/2026 18:04:06',  '2/6/2026 18:04:45'),
+  completed ('829ebc59', 'Admin (Old)', 'admin (old)', 'S/N 1050', '01-0600', false, '2/6/2026 18:04:47',  '2/6/2026 18:05:10'),
+  inProgress('3477ae73', 'Admin (Old)', 'admin (old)', 'S/N 1050', '01-0700', false, '2/6/2026 18:11:30',  '2/6/2026 18:12:36'),
+  completed ('f4280b45', 'Admin (Old)', 'admin (old)', 'S/N 1050', '01-0700', false, '2/6/2026 18:17:59',  '2/6/2026 18:18:24'),
+  completed ('894bffcf', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0100', false, '2/7/2026 14:51:08',  '2/7/2026 14:52:25'),
+  inProgress('751bfe1d', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0200', false, '2/7/2026 15:55:51',  '2/7/2026 15:56:23'),
+
+  // ── S/N 1050 — Feb 21 (Test User) ───────────────────────────────────────
+  completed ('82c0b943', 'Test User',   'Test001',     'S/N 1050', '02-0100', false, '2/21/2026 20:34:08', '2/21/2026 20:34:26'),
+
+  // ── S/N 1050 — Mar 2026 ──────────────────────────────────────────────────
+  completed ('8ac839df', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0300', false, '3/21/2026 0:28:28',  '3/21/2026 0:29:14'),
+  completed ('11a5f8f6', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0400', false, '3/21/2026 1:17:19',  '3/21/2026 1:18:09'),
+  completed ('6829a284', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0400', false, '3/21/2026 1:29:51',  '3/21/2026 1:30:25'),
+  inProgress('8f67b9cb', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0300', true,  '3/24/2026 19:39:58', '3/24/2026 19:43:34'),
+  completed ('aac601e8', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0300', false, '3/24/2026 19:52:47', '3/24/2026 19:53:47'),
+  completed ('d55d4ac3', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0200', false, '3/24/2026 20:19:32', '3/24/2026 20:25:27'),
+  completed ('860452f2', 'Admin (Old)', 'admin (old)', 'S/N 1050', '03-0100', false, '3/26/2026 17:11:10', '3/26/2026 17:12:04'),
+  completed ('819bd02a', 'Admin (Old)', 'admin (old)', 'S/N 1050', '03-0100', false, '3/26/2026 17:19:09', '3/26/2026 17:19:44'),
+  inProgress('ba399c57', 'Admin (Old)', 'admin (old)', 'S/N 1050', '03-0110', false, '3/27/2026 7:40:41',  '3/27/2026 7:41:24'),
+  inProgress('9c7f5db7', 'Admin (Old)', 'admin (old)', 'S/N 1050', '03-0120', false, '3/27/2026 14:52:41', '3/27/2026 14:53:49'),
+  inProgress('5f2d7136', 'Admin (Old)', 'admin (old)', 'S/N 1050', '03-0130', false, '3/27/2026 14:53:12', '3/27/2026 14:53:56'),
+  inProgress('f95b03e8', 'Admin (Old)', 'admin (old)', 'S/N 1050', '04-0100', true,  '3/27/2026 14:53:59', '3/27/2026 14:55:52'),
+  completed ('f0756b24', 'Admin (Old)', 'admin (old)', 'S/N 1050', '03-0120', false, '3/27/2026 15:21:47', '3/27/2026 15:22:21'),
+  completed ('f61fe403', 'Admin (Old)', 'admin (old)', 'S/N 1050', '04-0110', false, '3/27/2026 15:23:03', '3/27/2026 15:23:37'),
+  inProgress('e515d7c9', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0500', true,  '3/27/2026 18:42:08', '3/27/2026 18:55:48'),
+  completed ('99ca3699', 'Admin (Old)', 'admin (old)', 'S/N 1050', '02-0600', true,  '3/27/2026 18:42:32', '3/27/2026 18:55:55'),
+
+  // ── S/N 1051 — Mar 2026 ──────────────────────────────────────────────────
+  completed ('dc2548ed', 'Admin (Old)', 'admin (old)', 'S/N 1051', '01-0300', false, '3/28/2026 15:40:29', '3/28/2026 15:43:30'),
+  inProgress('4ff3be5c', 'Admin (Old)', 'admin (old)', 'S/N 1051', '01-0400', false, '3/28/2026 15:40:43', '3/28/2026 15:43:38'),
+  completed ('d7c446c0', 'Admin (Old)', 'admin (old)', 'S/N 1051', '01-0500', true,  '3/28/2026 15:40:57', '3/28/2026 15:43:44'),
+  completed ('2242c1b4', 'Admin (Old)', 'admin (old)', 'S/N 1051', '01-0400', false, '3/28/2026 15:48:06', '3/28/2026 15:48:31'),
+  completed ('1e299fd5', 'Admin (Old)', 'admin (old)', 'S/N 1051', '01-0500', false, '3/28/2026 15:49:13', '3/28/2026 15:49:45'),
+
+  // ── S/N 1054 — May–Jun 2026 ──────────────────────────────────────────────
+  completed ('fb0edc9e', 'Admin (Old)', 'admin (old)', 'S/N 1054', '02-0100', false, '5/29/2026 14:27:33', '6/3/2026 16:54:11'),
+
+  // ── S/N 1053 — Jul 2026 ──────────────────────────────────────────────────
+  completed ('85b57578', 'Admin (Old)', 'admin (old)', 'S/N 1053', '01-0300', false, '7/18/2026 11:32:41', '7/18/2026 11:33:32'),
+  inProgress('fb2e69b7', 'Admin (Old)', 'admin (old)', 'S/N 1053', '01-0500', false, '7/18/2026 11:34:15', '7/18/2026 11:34:54'),
+  completed ('524b344f', 'Admin (Old)', 'admin (old)', 'S/N 1053', '01-0500', false, '7/18/2026 11:35:06', '7/18/2026 11:35:32'),
+  completed ('3a970d6a', 'Admin (Old)', 'admin (old)', 'S/N 1053', '01-0500', false, '7/18/2026 11:37:00', '7/18/2026 11:37:30'),
+  completed ('71aa8122', 'Admin (Old)', 'admin (old)', 'S/N 1053', '01-0500', false, '7/18/2026 11:39:45', '7/18/2026 11:40:28'),
+  completed ('cc0445b3', 'Admin (Old)', 'admin (old)', 'S/N 1054', '01-0700', false, '7/18/2026 11:41:44', '7/18/2026 11:45:08'),
+
+  // ── S/N 1050 — Sep 2026 (most recent) ───────────────────────────────────
+  inProgress('1838c587', 'Admin (Old)', 'admin (old)', 'S/N 1050', '03-0120', false, '9/18/2026 15:29:43', '9/18/2026 15:30:19'),
+  completed ('10a7f8ca', 'Admin',       'admin',       'S/N 1050', '03-0120', false, '9/18/2026 15:31:20', '9/18/2026 15:31:38'),
+  completed ('3efc2e27', 'Admin',       'admin',       'S/N 1050', '03-0130', false, '9/22/2026 11:04:21', '9/22/2026 11:04:55'),
+];
+
 // ── tooling cert demo rows ────────────────────────────────────────────────────
 
 const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
@@ -34,7 +226,7 @@ const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
     toolName: 'Torque Wrench Set — 50–250 Nm',
     description: 'Snap-on TECH3FR250 series; calibrated to ASME B107.300',
     certificationDate: daysAgo(180),
-    expiryDate: daysFromNow(185),   // valid — expires in ~6 months
+    expiryDate: daysFromNow(185),
     certifiedBy: 'R. Castillo',
     active: true,
   },
@@ -44,7 +236,7 @@ const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
     toolName: 'Digital Micrometer — 0–25 mm',
     description: 'Mitutoyo 293-831-30; resolution 0.001 mm',
     certificationDate: daysAgo(90),
-    expiryDate: daysFromNow(275),   // valid
+    expiryDate: daysFromNow(275),
     certifiedBy: 'M. Torres',
     active: true,
   },
@@ -54,7 +246,7 @@ const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
     toolName: 'Hydraulic Press — 20-Ton',
     description: 'Enerpac P-Series; annual recertification required',
     certificationDate: daysAgo(400),
-    expiryDate: daysAgo(35),        // EXPIRED
+    expiryDate: daysAgo(35),
     certifiedBy: 'J. Nguyen',
     active: true,
   },
@@ -64,7 +256,7 @@ const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
     toolName: 'CMM Probe — Renishaw TP20',
     description: 'Coordinate measuring machine stylus; ISO 10360-5',
     certificationDate: daysAgo(60),
-    expiryDate: daysFromNow(12),    // EXPIRING SOON (within 30 days)
+    expiryDate: daysFromNow(12),
     certifiedBy: 'R. Castillo',
     active: true,
   },
@@ -74,7 +266,7 @@ const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
     toolName: 'Ultrasonic Thickness Gauge',
     description: 'Olympus 38DL PLUS; calibrated per ASTM E797',
     certificationDate: daysAgo(30),
-    expiryDate: daysFromNow(335),   // valid
+    expiryDate: daysFromNow(335),
     certifiedBy: 'S. Patel',
     active: true,
   },
@@ -84,7 +276,7 @@ const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
     toolName: 'Dial Indicator — 0.001" Resolution',
     description: 'Starrett 25-441J; used on fixture verification jigs',
     certificationDate: daysAgo(120),
-    expiryDate: daysFromNow(245),   // valid
+    expiryDate: daysFromNow(245),
     certifiedBy: 'M. Torres',
     active: true,
   },
@@ -94,7 +286,7 @@ const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
     toolName: 'Hardness Tester — Rockwell HRC',
     description: 'Wilson Series 500; ASTM E18 compliance',
     certificationDate: daysAgo(200),
-    expiryDate: daysFromNow(165),   // valid
+    expiryDate: daysFromNow(165),
     certifiedBy: 'J. Nguyen',
     active: true,
   },
@@ -104,7 +296,7 @@ const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
     toolName: 'Laser Alignment System',
     description: 'PRÜFTECHNIK ROTALIGN Ultra; shaft alignment',
     certificationDate: daysAgo(15),
-    expiryDate: daysFromNow(350),   // valid
+    expiryDate: daysFromNow(350),
     certifiedBy: 'S. Patel',
     active: true,
   },
@@ -113,189 +305,101 @@ const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
 // ── employee training demo rows ───────────────────────────────────────────────
 
 const trainingRows: (typeof employeeTraining.$inferInsert)[] = [
-  // Quality Assurance
   {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-001',
-    employeeName: 'Ana Reyes',
-    badgeNumber: 'B-1042',
-    email: 'a.reyes@shoptrack360.com',
-    trainingType: 'Certification',
-    department: 'Quality Assurance',
-    taskNumber: 'QA-101',
-    courseName: 'AS9100D Internal Auditor',
-    completionDate: daysAgo(45),
-    expiryDate: daysFromNow(320),
-    instructor: 'R. Castillo',
-    active: true,
+    tenantId: 1, trainingId: 'DEMO-TRN-001', employeeName: 'Ana Reyes',
+    badgeNumber: 'B-1042', email: 'a.reyes@shoptrack360.com',
+    trainingType: 'Certification', department: 'Quality Assurance',
+    taskNumber: 'QA-101', courseName: 'AS9100D Internal Auditor',
+    completionDate: daysAgo(45), expiryDate: daysFromNow(320),
+    instructor: 'R. Castillo', active: true,
   },
   {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-002',
-    employeeName: 'Derek Holt',
-    badgeNumber: 'B-1078',
-    email: 'd.holt@shoptrack360.com',
-    trainingType: 'On-the-Job',
-    department: 'Quality Assurance',
-    taskNumber: 'QA-204',
-    courseName: 'First Article Inspection (FAI) — AS9102',
-    completionDate: daysAgo(10),
-    expiryDate: daysFromNow(355),
-    instructor: 'M. Torres',
-    active: true,
+    tenantId: 1, trainingId: 'DEMO-TRN-002', employeeName: 'Derek Holt',
+    badgeNumber: 'B-1078', email: 'd.holt@shoptrack360.com',
+    trainingType: 'On-the-Job', department: 'Quality Assurance',
+    taskNumber: 'QA-204', courseName: 'First Article Inspection (FAI) — AS9102',
+    completionDate: daysAgo(10), expiryDate: daysFromNow(355),
+    instructor: 'M. Torres', active: true,
   },
   {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-003',
-    employeeName: 'Priya Nair',
-    badgeNumber: 'B-1055',
-    email: 'p.nair@shoptrack360.com',
-    trainingType: 'Refresher',
-    department: 'Quality Assurance',
-    taskNumber: 'QA-101',
-    courseName: 'AS9100D Internal Auditor',
-    completionDate: daysAgo(380),
-    expiryDate: daysAgo(15),        // EXPIRED
-    instructor: 'R. Castillo',
-    active: true,
-  },
-  // Manufacturing
-  {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-004',
-    employeeName: 'Carlos Mendez',
-    badgeNumber: 'B-2011',
-    email: 'c.mendez@shoptrack360.com',
-    trainingType: 'Certification',
-    department: 'Manufacturing',
-    taskNumber: 'MFG-310',
-    courseName: 'CNC Mill Operation — Haas VF-2',
-    completionDate: daysAgo(60),
-    expiryDate: daysFromNow(305),
-    instructor: 'J. Nguyen',
-    active: true,
+    tenantId: 1, trainingId: 'DEMO-TRN-003', employeeName: 'Priya Nair',
+    badgeNumber: 'B-1055', email: 'p.nair@shoptrack360.com',
+    trainingType: 'Refresher', department: 'Quality Assurance',
+    taskNumber: 'QA-101', courseName: 'AS9100D Internal Auditor',
+    completionDate: daysAgo(380), expiryDate: daysAgo(15),
+    instructor: 'R. Castillo', active: true,
   },
   {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-005',
-    employeeName: 'Tanya Brooks',
-    badgeNumber: 'B-2034',
-    email: 't.brooks@shoptrack360.com',
-    trainingType: 'On-the-Job',
-    department: 'Manufacturing',
-    taskNumber: 'MFG-415',
-    courseName: 'Composite Layup — Wet Process',
-    completionDate: daysAgo(25),
-    expiryDate: daysFromNow(340),
-    instructor: 'S. Patel',
-    active: true,
+    tenantId: 1, trainingId: 'DEMO-TRN-004', employeeName: 'Carlos Mendez',
+    badgeNumber: 'B-2011', email: 'c.mendez@shoptrack360.com',
+    trainingType: 'Certification', department: 'Manufacturing',
+    taskNumber: 'MFG-310', courseName: 'CNC Mill Operation — Haas VF-2',
+    completionDate: daysAgo(60), expiryDate: daysFromNow(305),
+    instructor: 'J. Nguyen', active: true,
   },
   {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-006',
-    employeeName: 'Luis Vargas',
-    badgeNumber: 'B-2067',
-    email: 'l.vargas@shoptrack360.com',
-    trainingType: 'Refresher',
-    department: 'Manufacturing',
-    taskNumber: 'MFG-310',
-    courseName: 'CNC Mill Operation — Haas VF-2',
-    completionDate: daysAgo(5),
-    expiryDate: daysFromNow(20),    // EXPIRING SOON
-    instructor: 'J. Nguyen',
-    active: true,
-  },
-  // Engineering
-  {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-007',
-    employeeName: 'Sarah Kim',
-    badgeNumber: 'B-3008',
-    email: 's.kim@shoptrack360.com',
-    trainingType: 'Certification',
-    department: 'Engineering',
-    taskNumber: 'ENG-502',
-    courseName: 'GD&T — ASME Y14.5 Fundamentals',
-    completionDate: daysAgo(90),
-    expiryDate: daysFromNow(275),
-    instructor: 'M. Torres',
-    active: true,
+    tenantId: 1, trainingId: 'DEMO-TRN-005', employeeName: 'Tanya Brooks',
+    badgeNumber: 'B-2034', email: 't.brooks@shoptrack360.com',
+    trainingType: 'On-the-Job', department: 'Manufacturing',
+    taskNumber: 'MFG-415', courseName: 'Composite Layup — Wet Process',
+    completionDate: daysAgo(25), expiryDate: daysFromNow(340),
+    instructor: 'S. Patel', active: true,
   },
   {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-008',
-    employeeName: 'Omar Farouk',
-    badgeNumber: 'B-3021',
-    email: 'o.farouk@shoptrack360.com',
-    trainingType: 'On-the-Job',
-    department: 'Engineering',
-    taskNumber: 'ENG-610',
-    courseName: 'DFM Review Process',
-    completionDate: daysAgo(120),
-    expiryDate: daysFromNow(245),
-    instructor: 'R. Castillo',
-    active: true,
+    tenantId: 1, trainingId: 'DEMO-TRN-006', employeeName: 'Luis Vargas',
+    badgeNumber: 'B-2067', email: 'l.vargas@shoptrack360.com',
+    trainingType: 'Refresher', department: 'Manufacturing',
+    taskNumber: 'MFG-310', courseName: 'CNC Mill Operation — Haas VF-2',
+    completionDate: daysAgo(5), expiryDate: daysFromNow(20),
+    instructor: 'J. Nguyen', active: true,
   },
   {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-009',
-    employeeName: 'Mei Lin',
-    badgeNumber: 'B-3045',
-    email: 'm.lin@shoptrack360.com',
-    trainingType: 'Certification',
-    department: 'Engineering',
-    taskNumber: 'ENG-502',
-    courseName: 'GD&T — ASME Y14.5 Fundamentals',
-    completionDate: daysAgo(200),
-    expiryDate: daysFromNow(165),
-    instructor: 'M. Torres',
-    active: true,
-  },
-  // Operations
-  {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-010',
-    employeeName: 'James Okafor',
-    badgeNumber: 'B-4003',
-    email: 'j.okafor@shoptrack360.com',
-    trainingType: 'Certification',
-    department: 'Operations',
-    taskNumber: 'OPS-701',
-    courseName: 'Forklift Operator — OSHA 29 CFR 1910.178',
-    completionDate: daysAgo(30),
-    expiryDate: daysFromNow(335),
-    instructor: 'S. Patel',
-    active: true,
+    tenantId: 1, trainingId: 'DEMO-TRN-007', employeeName: 'Sarah Kim',
+    badgeNumber: 'B-3008', email: 's.kim@shoptrack360.com',
+    trainingType: 'Certification', department: 'Engineering',
+    taskNumber: 'ENG-502', courseName: 'GD&T — ASME Y14.5 Fundamentals',
+    completionDate: daysAgo(90), expiryDate: daysFromNow(275),
+    instructor: 'M. Torres', active: true,
   },
   {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-011',
-    employeeName: 'Rachel Gomez',
-    badgeNumber: 'B-4019',
-    email: 'r.gomez@shoptrack360.com',
-    trainingType: 'Refresher',
-    department: 'Operations',
-    taskNumber: 'OPS-701',
-    courseName: 'Forklift Operator — OSHA 29 CFR 1910.178',
-    completionDate: daysAgo(370),
-    expiryDate: daysAgo(5),         // EXPIRED
-    instructor: 'S. Patel',
-    active: true,
+    tenantId: 1, trainingId: 'DEMO-TRN-008', employeeName: 'Omar Farouk',
+    badgeNumber: 'B-3021', email: 'o.farouk@shoptrack360.com',
+    trainingType: 'On-the-Job', department: 'Engineering',
+    taskNumber: 'ENG-610', courseName: 'DFM Review Process',
+    completionDate: daysAgo(120), expiryDate: daysFromNow(245),
+    instructor: 'R. Castillo', active: true,
   },
   {
-    tenantId: 1,
-    trainingId: 'DEMO-TRN-012',
-    employeeName: 'Kevin Tran',
-    badgeNumber: 'B-4031',
-    email: 'k.tran@shoptrack360.com',
-    trainingType: 'On-the-Job',
-    department: 'Operations',
-    taskNumber: 'OPS-820',
-    courseName: 'Receiving Inspection Procedure',
-    completionDate: daysAgo(15),
-    expiryDate: daysFromNow(350),
-    instructor: 'J. Nguyen',
-    active: true,
+    tenantId: 1, trainingId: 'DEMO-TRN-009', employeeName: 'Mei Lin',
+    badgeNumber: 'B-3045', email: 'm.lin@shoptrack360.com',
+    trainingType: 'Certification', department: 'Engineering',
+    taskNumber: 'ENG-502', courseName: 'GD&T — ASME Y14.5 Fundamentals',
+    completionDate: daysAgo(200), expiryDate: daysFromNow(165),
+    instructor: 'M. Torres', active: true,
+  },
+  {
+    tenantId: 1, trainingId: 'DEMO-TRN-010', employeeName: 'James Okafor',
+    badgeNumber: 'B-4003', email: 'j.okafor@shoptrack360.com',
+    trainingType: 'Certification', department: 'Operations',
+    taskNumber: 'OPS-701', courseName: 'Forklift Operator — OSHA 29 CFR 1910.178',
+    completionDate: daysAgo(30), expiryDate: daysFromNow(335),
+    instructor: 'S. Patel', active: true,
+  },
+  {
+    tenantId: 1, trainingId: 'DEMO-TRN-011', employeeName: 'Rachel Gomez',
+    badgeNumber: 'B-4019', email: 'r.gomez@shoptrack360.com',
+    trainingType: 'Refresher', department: 'Operations',
+    taskNumber: 'OPS-701', courseName: 'Forklift Operator — OSHA 29 CFR 1910.178',
+    completionDate: daysAgo(370), expiryDate: daysAgo(5),
+    instructor: 'S. Patel', active: true,
+  },
+  {
+    tenantId: 1, trainingId: 'DEMO-TRN-012', employeeName: 'Kevin Tran',
+    badgeNumber: 'B-4031', email: 'k.tran@shoptrack360.com',
+    trainingType: 'On-the-Job', department: 'Operations',
+    taskNumber: 'OPS-820', courseName: 'Receiving Inspection Procedure',
+    completionDate: daysAgo(15), expiryDate: daysFromNow(350),
+    instructor: 'J. Nguyen', active: true,
   },
 ];
 
@@ -303,7 +407,51 @@ const trainingRows: (typeof employeeTraining.$inferInsert)[] = [
 
 export async function seedDemoData(): Promise<void> {
   try {
-    // INSERT IGNORE via raw SQL so duplicate unique keys are silently skipped
+    // 1. Aircraft
+    for (const row of aircraftRows) {
+      await db.execute(sql`
+        INSERT IGNORE INTO aircraft
+          (tenant_id, serial_number, model, description, active)
+        VALUES
+          (${row.tenantId}, ${row.serialNumber}, ${row.model ?? null},
+           ${row.description ?? null}, ${row.active ? 1 : 0})
+      `);
+    }
+
+    // 2. Tasks
+    for (const row of taskRows) {
+      await db.execute(sql`
+        INSERT IGNORE INTO tasks
+          (tenant_id, task_number, rev_level, description, active)
+        VALUES
+          (${row.tenantId}, ${row.taskNumber}, ${row.revLevel},
+           ${row.description ?? null}, ${row.active ? 1 : 0})
+      `);
+    }
+
+    // 3. Task Timesheets (real production data)
+    for (const row of timesheetRows) {
+      const dtIn  = row.dateTimeIn instanceof Date
+        ? row.dateTimeIn.toISOString().slice(0, 19).replace('T', ' ')
+        : row.dateTimeIn;
+      const dtOut = row.dateTimeOut instanceof Date
+        ? (row.dateTimeOut as Date).toISOString().slice(0, 19).replace('T', ' ')
+        : row.dateTimeOut ?? null;
+
+      await db.execute(sql`
+        INSERT IGNORE INTO task_timesheets
+          (tenant_id, log_id, name, stamp_number, aircraft_number,
+           task_number, rework, date_time_in, date_time_out,
+           total_hours, status, qa_status)
+        VALUES
+          (${row.tenantId}, ${row.logId}, ${row.name}, ${row.stampNumber},
+           ${row.aircraftNumber}, ${row.taskNumber}, ${row.rework ? 1 : 0},
+           ${dtIn}, ${dtOut},
+           ${row.totalHours ?? null}, ${row.status}, ${row.qaStatus})
+      `);
+    }
+
+    // 4. Tooling Certifications
     for (const row of toolingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO tooling_certifications
@@ -316,6 +464,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
+    // 5. Employee Training
     for (const row of trainingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO employee_training
@@ -331,7 +480,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded (INSERT IGNORE — duplicates skipped).');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }
