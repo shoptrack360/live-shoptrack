@@ -326,7 +326,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
 
           {/* KPI strip slot — rendered by parent via children prop */}
           {kpiSlot &&
-          <div className="px-4 pt-3 pb-2">
+          <div className="px-4 pt-0 pb-2">
               {kpiSlot}
             </div>
           }
