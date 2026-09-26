@@ -398,9 +398,9 @@ export default function SystemStatusPage() {
         </div>
 
         {/* Page footer */}
-        <div className="border-t py-6 text-center text-[11px]"
+        <div className="border-t py-1 text-center text-[10px] shrink-0 whitespace-nowrap overflow-hidden text-ellipsis"
           style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
-          ShopTrack 360 · shoptrack360.com · Confidential — for authorized recipients only
+          All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v2.4.1 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
         </div>
       </main>
     </>

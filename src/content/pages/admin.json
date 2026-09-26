@@ -1,7 +1,7 @@
 {
   "pageTitle": "Admin Control Panel",
-  "pageSubtitle": "ShopTrack Live",
-  "footerNote": "Admin Panel · ShopTrack Live · All changes are audit-logged",
+  "pageSubtitle": "ShopTrack 360",
+  "footerNote": "All actions are audit-logged · ShopTrack 360 v2.4.1 · Engineered by ShopTrack Soft · Confidential",
   "tabs": [
     {
       "id": "records",

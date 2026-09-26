@@ -12,7 +12,7 @@
   "superAdminBadge": "SUPER ADMIN",
   "signOutLabel": "Sign Out",
   "backToPortalLabel": "← Workspace",
-  "footerText": "ShopTrack 360 · Tenant Admin Portal · Super-admin access only",
+  "footerText": "All actions are audit-logged · ShopTrack 360 v2.4.1 · Engineered by ShopTrack Soft · Confidential",
   "tabs": {
     "tenants": {
       "icon": "🏢",
