@@ -187,6 +187,21 @@ export async function migrateNcr(): Promise<void> {
     `);
     console.log('[migrate-ncr] task_planning table ready');
 
+    // ── team_hours ────────────────────────────────────────────────────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS team_hours (
+        id               INT AUTO_INCREMENT PRIMARY KEY,
+        tenant_id        INT          NOT NULL DEFAULT 1,
+        team             VARCHAR(64)  NOT NULL,
+        aircraft_number  VARCHAR(64)  NOT NULL,
+        actual_hours     VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
+        planned_hours    VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
+        created_at       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_team_hours_tenant (tenant_id)
+      )
+    `);
+    console.log('[migrate-ncr] team_hours table ready');
+
   } catch (err) {
     console.error('[migrate-ncr] failed:', String(err));
   }

@@ -552,6 +552,20 @@ export const taskPlanning = mysqlTable('task_planning', {
   createdAt:       timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_task_planning_tenant').on(t.tenantId)]);
 
+// ── Team Hours (Puls-Dash source) ─────────────────────────────────────────────
+// Columns: Team | Aircraft S/N # | Actual Hours | Planned Hours
+// One row per Team × Aircraft combination; "Don't change the data below" note
+// in source — this is a reference/planning baseline, not a live-computed view.
+export const teamHours = mysqlTable('team_hours', {
+  id:             int('id').primaryKey().autoincrement(),
+  tenantId:       int('tenant_id').notNull().default(1),
+  team:           varchar('team', { length: 64 }).notNull(),
+  aircraftNumber: varchar('aircraft_number', { length: 64 }).notNull(),
+  actualHours:    varchar('actual_hours', { length: 16 }).notNull().default('0:00:00'),
+  plannedHours:   varchar('planned_hours', { length: 16 }).notNull().default('0:00:00'),
+  createdAt:      timestamp('created_at').defaultNow(),
+}, (t) => [index('idx_team_hours_tenant').on(t.tenantId)]);
+
 // ── Super-admin users ─────────────────────────────────────────────────────────
 // Separate table from shop-floor users — no role escalation possible.
 // super_admin accounts are global (no tenant_id) and can manage all tenants.

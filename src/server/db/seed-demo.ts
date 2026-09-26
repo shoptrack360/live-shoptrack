@@ -18,6 +18,7 @@
  *   - rec_ncr_log              (2 rows — real production data: Rec_NCR-0001, Rec_NCR-0002)
  *   - receiving_inspection     (7 rows — real production data)
  *   - task_planning            (22 rows — real production data, G-Dash source)
+ *   - team_hours               (67 rows — real production data, Puls-Dash source)
  *   - inventory_tracker        (17 rows — real production data)
  *   - work_orders              (8 rows — unique WO headers from real WO timesheet data)
  *   - wo_timesheets            (25 rows — real production data)
@@ -37,6 +38,7 @@ import {
   receivingInspection,
   inventoryTracker,
   taskPlanning,
+  teamHours,
   workOrders,
   woTimesheets,
 } from './schema.js';
@@ -291,6 +293,95 @@ const taskPlanningRows: PlanningRow[] = [
   { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0300', team: 'Team 4', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '0:30:00', productivity: null,      target: '90.00%' },
   { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0400', team: 'Team 4', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '0:15:00', productivity: null,      target: '90.00%' },
   { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '05-0100', team: 'Team 3', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '1:00:00', productivity: null,      target: '90.00%' },
+];
+
+// ── team_hours rows (Puls-Dash source — real production data — 67 rows) ────────
+
+type TeamHoursRow = typeof teamHours.$inferInsert;
+
+const teamHoursRows: TeamHoursRow[] = [
+  // S/N 1050
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1050', actualHours: '1:15:15',   plannedHours: '10:45:00' },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1050', actualHours: '0:02:27',   plannedHours: '3:50:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1050', actualHours: '0:00:00',   plannedHours: '6:25:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1050', actualHours: '0:00:00',   plannedHours: '6:05:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1050', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1051
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1051', actualHours: '0:06:21',   plannedHours: '8:55:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1051', actualHours: '0:00:00',   plannedHours: '7:30:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1051', actualHours: '0:00:00',   plannedHours: '3:50:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1051', actualHours: '0:00:00',   plannedHours: '6:05:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1051', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1052
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1052', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1052', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1052', actualHours: '0:00:00',   plannedHours: '7:30:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1052', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1052', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1053
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1053', actualHours: '0:00:51',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1053', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1053', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1053', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1053', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1054
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1054', actualHours: '122:30:02', plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1054', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1054', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1054', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1054', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1055
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1055', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1055', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1055', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1055', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1055', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1056
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1056', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1056', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1056', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1056', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1056', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1057
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1057', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1057', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1057', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1057', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1057', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1058
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1058', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1058', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1058', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1058', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1058', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1059
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1059', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1059', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1059', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1059', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1059', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1060
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1060', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1060', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1060', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1060', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1060', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1061
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1061', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1061', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1061', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1061', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1061', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1062
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1062', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1062', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1062', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
+  { tenantId: 1, team: 'Team 2', aircraftNumber: 'S/N 1062', actualHours: '0:00:00',   plannedHours: '6:50:00'  },
+  { tenantId: 1, team: 'Team 1', aircraftNumber: 'S/N 1062', actualHours: '0:00:00',   plannedHours: '1:35:00'  },
+  // S/N 1063 (2 rows provided — seeding exactly what was given)
+  { tenantId: 1, team: 'Team 5', aircraftNumber: 'S/N 1063', actualHours: '0:00:00',   plannedHours: '7:55:00'  },
+  { tenantId: 1, team: 'Team 4', aircraftNumber: 'S/N 1063', actualHours: '0:00:00',   plannedHours: '4:05:00'  },
+  { tenantId: 1, team: 'Team 3', aircraftNumber: 'S/N 1063', actualHours: '0:00:00',   plannedHours: '6:45:00'  },
 ];
 
 // ── inventory_tracker rows (real production data — 17 rows) ──────────────────
@@ -1040,7 +1131,18 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 11. Inventory Tracker (real production data)
+    // 11. Team Hours / Puls-Dash (real production data)
+    for (const row of teamHoursRows) {
+      await db.execute(sql`
+        INSERT IGNORE INTO team_hours
+          (tenant_id, team, aircraft_number, actual_hours, planned_hours)
+        VALUES
+          (${row.tenantId}, ${row.team}, ${row.aircraftNumber},
+           ${row.actualHours}, ${row.plannedHours})
+      `);
+    }
+
+    // 12. Inventory Tracker (real production data)
     for (const row of inventoryRows) {
       await db.execute(sql`
         INSERT IGNORE INTO inventory_tracker
@@ -1051,7 +1153,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 12. Work Order headers
+    // 13. Work Order headers
     for (const row of workOrderRows) {
       await db.execute(sql`
         INSERT IGNORE INTO work_orders
@@ -1110,7 +1212,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(22), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), rec_inspection(7), task_planning(22), inventory(17), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(22), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), rec_inspection(7), task_planning(22), team_hours(67), inventory(17), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }
