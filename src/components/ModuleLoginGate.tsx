@@ -176,6 +176,7 @@ interface ModuleLoginFormProps {
 }
 
 function ModuleLoginForm({ mod, portalUser, onAuth }: ModuleLoginFormProps) {
+  const navigate = useNavigate();
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -220,6 +221,19 @@ function ModuleLoginForm({ mod, portalUser, onAuth }: ModuleLoginFormProps) {
       >
         <div className="relative rounded-sm p-8" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
           <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+
+          {/* Back to workspace */}
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
+            style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+            Back to Workspace
+          </button>
 
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-6">

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown } from 'lucide-react';
 
@@ -71,6 +71,7 @@ export default function HomePage() {
   }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
   const [authError, setAuthError] = useState('');
   const [guideOpen, setGuideOpen] = useState(false);
+  const guidePanelRef = useRef<HTMLDivElement>(null);
   const [reportsOpen, setReportsOpen] = useState(false);
   const [reportFilters, setReportFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
   const [reportActiveLabel, setReportActiveLabel] = useState('Task Timesheet');
@@ -94,7 +95,17 @@ export default function HomePage() {
 
   // Listen for the header's Visitor Guide toggle button
   useEffect(() => {
-    function onGuideToggle() {setGuideOpen((o) => !o);}
+    function onGuideToggle() {
+      setGuideOpen((o) => {
+        const next = !o;
+        if (next) {
+          setTimeout(() => {
+            guidePanelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 50);
+        }
+        return next;
+      });
+    }
     window.addEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
     return () => window.removeEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
   }, []);
@@ -749,6 +760,7 @@ export default function HomePage() {
 
                   {/* Right — Report shortcuts + collapsible Visitor Guide */}
                   <motion.div
+                  ref={guidePanelRef}
                   className="relative rounded-sm overflow-hidden flex flex-col"
                   style={{
                     background: 'hsl(var(--card))',
