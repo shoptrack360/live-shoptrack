@@ -101,6 +101,25 @@ export const workOrders = mysqlTable('work_orders', {
   createdAt:    timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_work_orders_tenant').on(t.tenantId)]);
 
+// ── WO Timesheets ─────────────────────────────────────────────────────────────
+// Step-level time entries for work orders (WO Planner tracker)
+// Columns: Log ID | Name | Stamp # | Work Order # | Step # | Rework | Date/Time In | Date/Time Out | Total Hours | Status
+export const woTimesheets = mysqlTable('wo_timesheets', {
+  id:          int('id').primaryKey().autoincrement(),
+  tenantId:    int('tenant_id').notNull().default(1),
+  logId:       varchar('log_id', { length: 64 }).notNull().unique(),
+  name:        varchar('name', { length: 128 }).notNull(),
+  stampNumber: varchar('stamp_number', { length: 32 }).notNull(),
+  workOrder:   varchar('work_order', { length: 64 }).notNull(),
+  stepNumber:  varchar('step_number', { length: 32 }).notNull(),
+  rework:      boolean('rework').notNull().default(false),
+  dateTimeIn:  timestamp('date_time_in').notNull(),
+  dateTimeOut: timestamp('date_time_out'),
+  totalHours:  decimal('total_hours', { precision: 8, scale: 2 }),
+  status:      varchar('status', { length: 32 }).notNull().default('COMPLETED'),
+  createdAt:   timestamp('created_at').defaultNow(),
+}, (t) => [index('idx_wo_timesheets_tenant').on(t.tenantId)]);
+
 // ── QA Task Approvals ─────────────────────────────────────────────────────────
 // Columns: Log ID | Name | Stamp # | Aircraft # | Task # | NCR # | Status | Date/Time
 export const qaTaskApprovals = mysqlTable('qa_task_approvals', {

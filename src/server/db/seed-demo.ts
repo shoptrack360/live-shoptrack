@@ -10,8 +10,11 @@
  *   - tooling_certifications  (8 rows — synthetic)
  *   - employee_training        (12 rows — synthetic)
  *   - aircraft                 (4 rows — derived from real timesheet S/Ns)
- *   - tasks                    (unique task numbers from real timesheet data)
+ *   - tasks                    (17 rows — unique task numbers from real timesheet data)
  *   - task_timesheets          (40 rows — real production data)
+ *   - qa_task_approvals        (23 rows — real production data)
+ *   - work_orders              (8 rows — unique WO headers from real WO timesheet data)
+ *   - wo_timesheets            (25 rows — real production data)
  */
 
 import { db } from './client.js';
@@ -22,6 +25,8 @@ import {
   tasks,
   taskTimesheets,
   qaTaskApprovals,
+  workOrders,
+  woTimesheets,
 } from './schema.js';
 import { sql } from 'drizzle-orm';
 
@@ -240,6 +245,84 @@ const qaApprovalRows: QaApprovalRow[] = [
   { logId: 'd930d0ce', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1054', taskNumber: '01-0300', ncrNumber: '1054-035', status: 'Approved',          dateTime: new Date('4/11/2026 8:09:09')  },
   { logId: 'de98bbc9', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '03-0120', ncrNumber: null,     status: 'Approved',            dateTime: new Date('9/18/2026 15:32:22') },
   { logId: 'e622e66c', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '03-0130', ncrNumber: null,     status: 'Approved',            dateTime: new Date('9/22/2026 11:07:20') },
+];
+
+// ── work_orders header rows (unique WOs from real timesheet data) ─────────────
+
+const workOrderRows: (typeof workOrders.$inferInsert)[] = [
+  { tenantId: 1, orderNumber: 'ST-001', customerName: 'ShopTrack Demo', description: 'Assembly work order — multi-step build sequence', active: true },
+  { tenantId: 1, orderNumber: 'ST-002', customerName: 'ShopTrack Demo', description: 'Rework order — corrective action sequence',          active: true },
+  { tenantId: 1, orderNumber: 'ST-004', customerName: 'ShopTrack Demo', description: 'Inspection work order — receiving/verification',      active: true },
+  { tenantId: 1, orderNumber: 'ST-005', customerName: 'ShopTrack Demo', description: 'Process work order — multi-technician flow',          active: true },
+  { tenantId: 1, orderNumber: 'ST-006', customerName: 'ShopTrack Demo', description: 'Full-cycle work order — 5-step production run',       active: true },
+  { tenantId: 1, orderNumber: 'ST-007', customerName: 'ShopTrack Demo', description: 'Short-run work order — 2-step assembly',              active: true },
+  { tenantId: 1, orderNumber: 'ST-008', customerName: 'ShopTrack Demo', description: 'Single-step work order — initial entry',              active: true },
+  { tenantId: 1, orderNumber: 'ST-011', customerName: 'ShopTrack Demo', description: 'Multi-step work order — steps 3–5 active',            active: true },
+];
+
+// ── wo_timesheets rows (real production data — 25 rows) ───────────────────────
+
+type WoTimesheetRow = typeof woTimesheets.$inferInsert;
+
+function woRow(
+  logId: string,
+  name: string,
+  stamp: string,
+  workOrder: string,
+  stepNumber: string,
+  rework: boolean,
+  dtIn: string,
+  dtOut: string,
+): WoTimesheetRow {
+  return {
+    tenantId: 1,
+    logId,
+    name,
+    stampNumber: stamp,
+    workOrder,
+    stepNumber,
+    rework,
+    dateTimeIn:  new Date(dtIn),
+    dateTimeOut: new Date(dtOut),
+    totalHours:  hoursDecimal(dtIn, dtOut),
+    status:      'COMPLETED',
+  };
+}
+
+const woTimesheetRows: WoTimesheetRow[] = [
+  // ── ST-001 ───────────────────────────────────────────────────────────────
+  woRow('8466f16d', 'Mike',       'admin',   'ST-001', 'Step 1', false, '6/28/2026 17:55:11', '6/28/2026 17:55:34'),
+  woRow('47433b3a', 'Mike',       'admin',   'ST-001', 'Step 2', false, '6/28/2026 18:19:33', '6/28/2026 18:20:01'),
+  woRow('853c5b2f', 'Mike',       'admin',   'ST-001', 'Step 2', false, '6/29/2026 0:28:35',  '6/29/2026 0:28:52'),
+  woRow('0d36ab80', 'Mike',       'admin',   'ST-001', 'Step 2', false, '9/12/2026 8:13:06',  '9/12/2026 8:13:25'),
+  // ── ST-002 ───────────────────────────────────────────────────────────────
+  woRow('1b6cbbc5', 'Mike',       'admin',   'ST-002', 'Step 1', true,  '9/1/2026 17:30:45',  '9/1/2026 17:32:05'),
+  woRow('5ecd6288', 'Mike',       'admin',   'ST-002', 'Step 2', false, '9/12/2026 13:06:00', '9/12/2026 13:06:23'),
+  // ── ST-004 ───────────────────────────────────────────────────────────────
+  woRow('6a6a4023', 'New Hire 2', 'newhire', 'ST-004', 'Step 1', false, '9/2/2026 6:03:56',   '9/2/2026 6:04:34'),
+  woRow('fa25893a', 'Mike',       'admin',   'ST-004', 'Step 2', false, '9/12/2026 23:35:02', '9/12/2026 23:35:31'),
+  // ── ST-005 ───────────────────────────────────────────────────────────────
+  woRow('fec9d420', 'Emilia',     'system',  'ST-005', 'Step 4', false, '8/17/2026 18:43:36', '8/17/2026 18:43:48'),
+  woRow('2c931dd0', 'New Hire',   'Test',    'ST-005', 'Step 1', false, '9/12/2026 7:49:53',  '9/12/2026 7:50:40'),
+  woRow('d34aeb1e', 'New Hire 2', 'newhire', 'ST-005', 'Step 2', false, '9/12/2026 7:52:31',  '9/12/2026 7:53:12'),
+  woRow('069fb9e9', 'Mike',       'admin',   'ST-005', 'Step 3', false, '9/12/2026 8:38:12',  '9/12/2026 8:38:32'),
+  // ── ST-006 ───────────────────────────────────────────────────────────────
+  woRow('a31ee7cb', 'Mike',       'admin',   'ST-006', 'Step 1', false, '8/17/2026 8:17:41',  '8/17/2026 8:23:35'),
+  woRow('118a81b7', 'Mike',       'admin',   'ST-006', 'Step 2', false, '8/17/2026 8:17:59',  '8/17/2026 8:23:42'),
+  woRow('fed9b646', 'New hire',   'Test',    'ST-006', 'Step 3', false, '8/17/2026 8:21:24',  '8/17/2026 8:23:52'),
+  woRow('965d016f', 'Mike',       'admin',   'ST-006', 'Step 4', false, '8/17/2026 8:22:00',  '8/17/2026 8:24:00'),
+  woRow('30a17ee3', 'Mike',       'admin',   'ST-006', 'Step 5', false, '8/17/2026 8:22:35',  '8/17/2026 8:24:06'),
+  woRow('dddd15e4', 'Mike',       'admin',   'ST-006', 'Step 5', false, '8/17/2026 8:30:42',  '8/17/2026 8:31:09'),
+  // ── ST-007 ───────────────────────────────────────────────────────────────
+  woRow('5f66cdcf', 'Mike',       'admin',   'ST-007', 'Step 1', false, '8/20/2026 12:23:09', '8/20/2026 12:23:42'),
+  woRow('f827eb94', 'Mike',       'admin',   'ST-007', 'Step 2', false, '8/20/2026 12:23:26', '8/20/2026 12:23:56'),
+  woRow('3c1d5d9f', 'Mike',       'admin',   'ST-007', 'Step 2', false, '8/24/2026 19:34:37', '8/24/2026 19:35:04'),
+  // ── ST-008 ───────────────────────────────────────────────────────────────
+  woRow('58858778', 'Mike',       'admin',   'ST-008', 'Step 1', false, '9/16/2026 1:52:53',  '9/16/2026 1:53:11'),
+  // ── ST-011 ───────────────────────────────────────────────────────────────
+  woRow('ddae2f0c', 'Mike',       'admin',   'ST-011', 'Step 5', false, '9/6/2026 19:58:33',  '9/6/2026 19:59:01'),
+  woRow('5bd084ff', 'Mike',       'admin',   'ST-011', 'Step 3', false, '9/7/2026 12:50:26',  '9/7/2026 12:50:48'),
+  woRow('40bddc1b', 'Mike',       'admin',   'ST-011', 'Step 4', false, '9/7/2026 15:42:45',  '9/7/2026 15:43:11'),
 ];
 
 const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
@@ -488,7 +571,37 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 5. Tooling Certifications
+    // 5. Work Order headers
+    for (const row of workOrderRows) {
+      await db.execute(sql`
+        INSERT IGNORE INTO work_orders
+          (tenant_id, order_number, customer_name, description, active)
+        VALUES
+          (${row.tenantId}, ${row.orderNumber}, ${row.customerName ?? null},
+           ${row.description ?? null}, ${row.active ? 1 : 0})
+      `);
+    }
+
+    // 6. WO Timesheets (real production data)
+    for (const row of woTimesheetRows) {
+      const dtIn  = row.dateTimeIn instanceof Date
+        ? row.dateTimeIn.toISOString().slice(0, 19).replace('T', ' ')
+        : row.dateTimeIn;
+      const dtOut = row.dateTimeOut instanceof Date
+        ? (row.dateTimeOut as Date).toISOString().slice(0, 19).replace('T', ' ')
+        : row.dateTimeOut ?? null;
+      await db.execute(sql`
+        INSERT IGNORE INTO wo_timesheets
+          (tenant_id, log_id, name, stamp_number, work_order, step_number,
+           rework, date_time_in, date_time_out, total_hours, status)
+        VALUES
+          (${row.tenantId}, ${row.logId}, ${row.name}, ${row.stampNumber},
+           ${row.workOrder}, ${row.stepNumber}, ${row.rework ? 1 : 0},
+           ${dtIn}, ${dtOut}, ${row.totalHours ?? null}, ${row.status})
+      `);
+    }
+
+    // 7. Tooling Certifications
     for (const row of toolingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO tooling_certifications
@@ -501,7 +614,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 6. Employee Training
+    // 8. Employee Training
     for (const row of trainingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO employee_training
@@ -517,7 +630,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }

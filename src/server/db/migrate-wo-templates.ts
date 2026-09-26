@@ -87,6 +87,27 @@ export async function migrateWoTemplates(): Promise<void> {
     }
 
     console.log('[migrate-wo-templates] wo_templates table ready');
+
+    // ── wo_timesheets ─────────────────────────────────────────────────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS wo_timesheets (
+        id            INT AUTO_INCREMENT PRIMARY KEY,
+        tenant_id     INT          NOT NULL DEFAULT 1,
+        log_id        VARCHAR(64)  NOT NULL UNIQUE,
+        name          VARCHAR(128) NOT NULL,
+        stamp_number  VARCHAR(32)  NOT NULL,
+        work_order    VARCHAR(64)  NOT NULL,
+        step_number   VARCHAR(32)  NOT NULL,
+        rework        TINYINT(1)   NOT NULL DEFAULT 0,
+        date_time_in  TIMESTAMP    NOT NULL,
+        date_time_out TIMESTAMP    NULL,
+        total_hours   DECIMAL(8,2) NULL,
+        status        VARCHAR(32)  NOT NULL DEFAULT 'COMPLETED',
+        created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_wo_timesheets_tenant (tenant_id)
+      )
+    `);
+    console.log('[migrate-wo-templates] wo_timesheets table ready');
   } catch (err) {
     console.error('[migrate-wo-templates] failed:', String(err));
   }
