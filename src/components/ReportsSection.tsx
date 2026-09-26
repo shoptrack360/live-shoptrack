@@ -1616,10 +1616,10 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                 </span>
               </span>
 
-              {/* Right: back to portal + Looker dashboard buttons + close */}
+              {/* Right: back to workspace + Looker dashboard buttons + close */}
               <span className="flex items-center gap-2 shrink-0 flex-wrap">
 
-                {/* ← Portal */}
+                {/* ← Workspace */}
                 <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -1637,8 +1637,8 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                   e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)';
                   e.currentTarget.style.borderColor = 'hsl(var(--border))';
                 }}
-                aria-label="Close reports panel and return to portal">
-                  ← Portal
+                aria-label="Close reports panel and return to workspace">
+                  ← Workspace
                 </button>
 
                 {/* G-Dash */}

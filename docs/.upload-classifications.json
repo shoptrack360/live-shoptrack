@@ -1574,6 +1574,28 @@
       "classifiedAt": 1790400735462,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790400729602_file_wXTBvRLx2m.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00D9A3",
+        "#1A1A1A",
+        "#FFFFFF",
+        "#FF9500",
+        "#4A90E2"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a navigation/header bar showing a Reports section with Task Timesheet tab and Portal, G-Dash, and Puls-Dash buttons. Provides visual reference for UI styling and navigation structure.",
+      "fileName": "screenshot-2026-09-26T06-46-28.jpg",
+      "classifiedAt": 1790405196676,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790405188741_file_XwlMmlf1D1.jpg"
     }
   ]
 }
