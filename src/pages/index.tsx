@@ -613,7 +613,7 @@ export default function HomePage() {
                           <button
                       type="button"
                       onClick={() => window.dispatchEvent(new Event('lst:reports-clear-shortcut'))}
-                      className="text-sm flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+                      className="text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
                       style={{
                         color: reportsShortcutMode ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground) / 0.35)',
                         border: `1px solid hsl(var(--primary) / ${reportsShortcutMode ? '0.2' : '0.1'})`,
