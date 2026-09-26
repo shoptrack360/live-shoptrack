@@ -611,16 +611,24 @@ export default function HomePage() {
                             </div> :
                     <span />}
                           <button
-                      type="button"
-                      onClick={() => window.dispatchEvent(new Event('lst:reports-clear-shortcut'))}
-                      className="text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                      style={{ color: "#f5f5f5",
-
-                        border: `1px solid hsl(var(--primary) / ${reportsShortcutMode ? '0.2' : '0.1'})`,
-                        background: 'transparent'
-                      }}
-                      onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';e.currentTarget.style.color = 'hsl(var(--foreground))';}}
-                      onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = reportsShortcutMode ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground) / 0.35)';}}>
+                            type="button"
+                            onClick={() => window.dispatchEvent(new Event('lst:reports-clear-shortcut'))}
+                            className="text-[9px] flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-all whitespace-nowrap"
+                            style={{
+                              color: reportsShortcutMode ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                              border: `1px solid ${reportsShortcutMode ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--border))'}`,
+                              background: reportsShortcutMode ? 'hsl(var(--primary) / 0.08)' : 'transparent',
+                            }}
+                            onMouseEnter={e => {
+                              e.currentTarget.style.background = 'hsl(var(--primary) / 0.12)';
+                              e.currentTarget.style.color = 'hsl(var(--primary))';
+                              e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.6)';
+                            }}
+                            onMouseLeave={e => {
+                              e.currentTarget.style.background = reportsShortcutMode ? 'hsl(var(--primary) / 0.08)' : 'transparent';
+                              e.currentTarget.style.color = reportsShortcutMode ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))';
+                              e.currentTarget.style.borderColor = reportsShortcutMode ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--border))';
+                            }}>
                             ← All Reports
                           </button>
                         </div>
