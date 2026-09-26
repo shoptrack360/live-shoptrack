@@ -39,9 +39,9 @@ deps: unknown[] = [])
       }
     } catch {
 
+
       // Keep last known data on network error
-    } finally {setLoading(false);
-    }
+    } finally {setLoading(false);}
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlKey, ...deps]);
 
@@ -1778,7 +1778,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 <button
               type="button"
               onClick={() => setShortcutMode(false)}
-              className="text-sm flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+              className="text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
               style={{
                 color: 'hsl(var(--muted-foreground))',
                 border: '1px solid hsl(var(--primary) / 0.2)',
