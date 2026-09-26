@@ -12,9 +12,9 @@ import type { WoTrackerPivotData } from '@/lib/woTrackerPrint';
 const REPORT_POLL_MS = 60_000;
 
 function useReportData<T>(
-  url: string | null,
-  deps: unknown[] = []
-): { data: T | null; loading: boolean } {
+url: string | null,
+deps: unknown[] = [])
+: {data: T | null;loading: boolean;} {
   const [data, setData] = useState<T | null>(null);
   // loading is only true on the very first fetch (no data yet) — never flashes
   // when switching periods/filters because we keep showing the previous data
@@ -38,11 +38,11 @@ function useReportData<T>(
         setData(json);
       }
     } catch {
+
       // Keep last known data on network error
-    } finally {
-      setLoading(false);
+    } finally {setLoading(false);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlKey, ...deps]);
 
   useEffect(() => {
@@ -52,7 +52,7 @@ function useReportData<T>(
     if (!hasDataRef.current) setLoading(true);
     doFetch();
     timerRef.current = setInterval(doFetch, REPORT_POLL_MS);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {if (timerRef.current) clearInterval(timerRef.current);};
   }, [url, doFetch]);
 
   return { data, loading };
@@ -538,9 +538,9 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
   const [tab, setTab] = useState<'task' | 'wo'>('task');
   const params = new URLSearchParams({ period });
   const { data: taskData, loading: loadingTask } = useReportData<PivotData>(`/api/timesheet/pivot?${params}`, [period]);
-  const { data: woData, loading: loadingWo } = useReportData<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;}}>(`/api/timesheet/pivot-wo?${params}`, [period]);
+  const { data: woData, loading: loadingWo } = useReportData<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;};}>(`/api/timesheet/pivot-wo?${params}`, [period]);
   // Only show spinner when both have no data yet — avoids flash on period switch
-  const loading = (loadingTask && !taskData) || (loadingWo && !woData);
+  const loading = loadingTask && !taskData || loadingWo && !woData;
 
   if (loading) return <LoadingRow />;
 
@@ -715,19 +715,19 @@ type WoTrackerPivotResponse = WoTrackerPivotData;
 function fmtHms(h: number): string {
   const totalSec = Math.round(h * 3600);
   const hh = Math.floor(totalSec / 3600);
-  const mm = Math.floor((totalSec % 3600) / 60);
+  const mm = Math.floor(totalSec % 3600 / 60);
   const ss = totalSec % 60;
   return `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
 }
 
-function WoTrackerHoursReport({ filters, period }: { filters: FilterState; period: PeriodId }) {
+function WoTrackerHoursReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   const { data, loading } = useReportData<WoTrackerPivotResponse>(`/api/wo-tracker/pivot?${params}`, [period]);
 
   // Keep the module-level ref up to date so the Print button can access it
   useEffect(() => {
     if (data) {
-      woTrackerPrintRef.data   = data;
+      woTrackerPrintRef.data = data;
       woTrackerPrintRef.period = period;
     }
   }, [data, period]);
@@ -739,11 +739,11 @@ function WoTrackerHoursReport({ filters, period }: { filters: FilterState; perio
     return true;
   });
 
-  const grandNo  = filteredWos.reduce((s, w) => s + w.subtotalNo, 0);
+  const grandNo = filteredWos.reduce((s, w) => s + w.subtotalNo, 0);
   const grandYes = filteredWos.reduce((s, w) => s + w.subtotalYes, 0);
-  const grand    = grandNo + grandYes;
+  const grand = grandNo + grandYes;
 
-  const thStyle    = { background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' };
+  const thStyle = { background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' };
   const thSubStyle = { background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' };
 
   return (
@@ -767,19 +767,19 @@ function WoTrackerHoursReport({ filters, period }: { filters: FilterState; perio
           </tr>
         </thead>
         <tbody>
-          {filteredWos.length === 0 ? (
-            <tr>
+          {filteredWos.length === 0 ?
+          <tr>
               <td colSpan={6} className="px-4 py-10 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.45)' }}>
                 {data === null ? 'No WO tracker records yet.' : 'No records match the active filters.'}
               </td>
-            </tr>
-          ) : (
-            <>
-              {filteredWos.map((wo) => (
-                <React.Fragment key={wo.workOrderNumber}>
+            </tr> :
+
+          <>
+              {filteredWos.map((wo) =>
+            <React.Fragment key={wo.workOrderNumber}>
                   {/* Step rows */}
-                  {wo.steps.map((step, si) => (
-                    <tr key={`${wo.workOrderNumber}-${step.stepNumber}`} style={{ background: si % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                  {wo.steps.map((step, si) =>
+              <tr key={`${wo.workOrderNumber}-${step.stepNumber}`} style={{ background: si % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
                       <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }} />
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-medium" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{step.workOrderNumber}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{step.stepNumber}</td>
@@ -787,7 +787,7 @@ function WoTrackerHoursReport({ filters, period }: { filters: FilterState; perio
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: step.hoursYes > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{step.hoursYes > 0 ? fmtHms(step.hoursYes) : '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{fmtHms(step.grandTotal)}</td>
                     </tr>
-                  ))}
+              )}
                   {/* WO subtotal row */}
                   <tr style={{ background: 'hsl(var(--primary) / 0.04)' }}>
                     <td className="sticky left-0 z-10 px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)' }} />
@@ -797,7 +797,7 @@ function WoTrackerHoursReport({ filters, period }: { filters: FilterState; perio
                     <td className="px-3 py-1.5 border-r border-b text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--foreground))' }}>{fmtHms(wo.subtotal)}</td>
                   </tr>
                 </React.Fragment>
-              ))}
+            )}
               {/* Grand total */}
               <tr style={{ background: 'hsl(var(--primary) / 0.08)' }}>
                 <td className="sticky left-0 z-10 px-2 py-2 border-r border-t select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
@@ -807,11 +807,11 @@ function WoTrackerHoursReport({ filters, period }: { filters: FilterState; perio
                 <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>{fmtHms(grand)}</td>
               </tr>
             </>
-          )}
+          }
         </tbody>
       </table>
-    </div>
-  );
+    </div>);
+
 }
 
 function QaTaskApprovalsReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
@@ -1048,13 +1048,13 @@ interface ToolingCertRow {
   active: boolean;
 }
 
-function toolingCertStatus(row: ToolingCertRow): { label: string; color: string } {
+function toolingCertStatus(row: ToolingCertRow): {label: string;color: string;} {
   if (!row.active) return { label: 'Inactive', color: 'hsl(var(--muted-foreground))' };
   if (!row.expiryDate) return { label: 'Current', color: 'hsl(var(--portal-status-green))' };
   const diff = Math.floor((new Date(row.expiryDate).getTime() - Date.now()) / 86400000);
-  if (diff < 0)   return { label: 'Past Due',   color: 'hsl(var(--portal-status-red))' };
-  if (diff <= 30) return { label: 'Due in 30',  color: 'hsl(var(--portal-status-amber))' };
-  if (diff <= 60) return { label: 'Due in 60',  color: 'hsl(var(--primary))' };
+  if (diff < 0) return { label: 'Past Due', color: 'hsl(var(--portal-status-red))' };
+  if (diff <= 30) return { label: 'Due in 30', color: 'hsl(var(--portal-status-amber))' };
+  if (diff <= 60) return { label: 'Due in 60', color: 'hsl(var(--primary))' };
   return { label: 'Current', color: 'hsl(var(--portal-status-green))' };
 }
 
@@ -1079,11 +1079,11 @@ function ToolingCertStatusReport() {
             <TCell>{row.certifiedBy ?? '—'}</TCell>
             <TCell color={color} bold>{label}</TCell>
             <TCell color={row.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.active ? 'Yes' : 'No'}</TCell>
-          </tr>
-        );
+          </tr>);
+
       })}
-    </ReportTable>
-  );
+    </ReportTable>);
+
 }
 
 // ─── Employee Training Log report ─────────────────────────────────────────────
@@ -1126,11 +1126,11 @@ function EmployeeTrainingLogReport() {
             <TCell>{row.completionDate ? fmtDate(row.completionDate) : '—'}</TCell>
             <TCell color={expired ? 'hsl(var(--portal-status-red))' : row.expiryDate ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.expiryDate ? fmtDate(row.expiryDate) : '—'}</TCell>
             <TCell color={row.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.active ? 'Yes' : 'No'}</TCell>
-          </tr>
-        );
+          </tr>);
+
       })}
-    </ReportTable>
-  );
+    </ReportTable>);
+
 }
 
 function PlaceholderReport({ label }: {label: string;}) {return (
@@ -1443,7 +1443,7 @@ export const EVT_REPORTS_STATE = 'lst:reports-state';
 
 export type { FilterState, ReportId, PeriodId };
 
-export default function ReportsSection({ woTemplateEnabled = true }: { woTemplateEnabled?: boolean }) {
+export default function ReportsSection({ woTemplateEnabled = true }: {woTemplateEnabled?: boolean;}) {
   const [open, setOpen] = useState(false);
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
   const [activePeriod, setActivePeriod] = useState<PeriodId>('daily');
@@ -1466,7 +1466,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
 
   // Allow workspace to clear shortcut mode remotely
   useEffect(() => {
-    function onClearShortcut() { setShortcutMode(false); }
+    function onClearShortcut() {setShortcutMode(false);}
     window.addEventListener('lst:reports-clear-shortcut', onClearShortcut);
     return () => window.removeEventListener('lst:reports-clear-shortcut', onClearShortcut);
   }, []);
@@ -1492,7 +1492,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
       const res = await fetch('/api/admin/compliance-report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ report: reportKey }),
+        body: JSON.stringify({ report: reportKey })
       });
       if (!res.ok) throw new Error(await res.text());
       setEmailStatus('sent');
@@ -1524,7 +1524,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
 
   // Listen for generic open event
   useEffect(() => {
-    function onOpen() { setShortcutMode(false); setOpen(true); }
+    function onOpen() {setShortcutMode(false);setOpen(true);}
     window.addEventListener(EVT_REPORTS_OPEN, onOpen);
     return () => window.removeEventListener(EVT_REPORTS_OPEN, onOpen);
   }, []);
@@ -1560,8 +1560,8 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
       case 'qa-approvals':return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'rec-inspection':return <RecInspectionReport filters={filters} period={activePeriod} />;
       case 'qa-activities':return <QaActivitiesReport filters={filters} period={activePeriod} />;
-      case 'tooling-cert-status': return <ToolingCertStatusReport />;
-      case 'employee-training-log': return <EmployeeTrainingLogReport />;
+      case 'tooling-cert-status':return <ToolingCertStatusReport />;
+      case 'employee-training-log':return <EmployeeTrainingLogReport />;
       case 'ncr-form':return <NcrFormReport />;
       default:return <PlaceholderReport label={activeReportDef.label} />;
     }
@@ -1586,7 +1586,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.35, ease: 'easeInOut' as const }}
-          onClick={() => { setOpen(false); setShortcutMode(false); }} />
+          onClick={() => {setOpen(false);setShortcutMode(false);}} />
         
 
           {/* ── Right-side slide-over panel ── */}
@@ -1632,7 +1632,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                 {/* ← Workspace */}
                 <button
                 type="button"
-                onClick={() => { setOpen(false); setShortcutMode(false); }}
+                onClick={() => {setOpen(false);setShortcutMode(false);}}
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
                 style={{
                   color: 'hsl(var(--foreground))',
@@ -1690,7 +1690,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                 {/* Close ✕ */}
                 <button
                 type="button"
-                onClick={() => { setOpen(false); setShortcutMode(false); }}
+                onClick={() => {setOpen(false);setShortcutMode(false);}}
                 className="flex items-center justify-center w-7 h-7 rounded-sm transition-colors"
                 style={{
                   color: 'hsl(var(--muted-foreground))',
@@ -1771,30 +1771,30 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
             </div>
 
             {/* ── Report pill nav OR shortcut back bar ── */}
-            {shortcutMode ? (
-              <div
-              className="pl-5 pr-8 py-2 border-b shrink-0 flex items-center gap-3"
-              style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}>
+            {shortcutMode ?
+          <div
+            className="pl-5 pr-8 py-2 border-b shrink-0 flex items-center gap-3"
+            style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}>
                 <button
-                  type="button"
-                  onClick={() => setShortcutMode(false)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                  style={{
-                    color: 'hsl(var(--muted-foreground))',
-                    border: '1px solid hsl(var(--primary) / 0.2)',
-                    background: 'transparent'
-                  }}
-                  onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
-                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
+              type="button"
+              onClick={() => setShortcutMode(false)}
+              className="text-sm flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+              style={{
+                color: 'hsl(var(--muted-foreground))',
+                border: '1px solid hsl(var(--primary) / 0.2)',
+                background: 'transparent'
+              }}
+              onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';e.currentTarget.style.color = 'hsl(var(--foreground))';}}
+              onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'hsl(var(--muted-foreground))';}}>
                   ← All Reports
                 </button>
                 <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--primary) / 0.3)' }}>·</span>
                 <span className="text-[9px] font-mono font-semibold tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
                   {activeReportDef.label}
                 </span>
-              </div>
-            ) : (
-            <div
+              </div> :
+
+          <div
             className="pl-5 pr-8 py-2.5 border-b shrink-0 flex items-center gap-0 flex-wrap"
             style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}>
             
@@ -1839,7 +1839,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                 </div>
             )}
             </div>
-            )}
+          }
 
             {/* ── Data panel header ── */}
             <div
@@ -1851,56 +1851,56 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
               </span>
 
               {/* Email button — compliance reports only */}
-              {isComplianceReport && (
-                <button
-                  type="button"
-                  onClick={sendComplianceReport}
-                  disabled={emailSending}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
-                  style={{
-                    background: emailStatus === 'sent'
-                      ? 'hsl(var(--portal-status-green) / 0.15)'
-                      : emailStatus === 'error'
-                        ? 'hsl(var(--destructive) / 0.12)'
-                        : 'hsl(var(--primary) / 0.08)',
-                    border: emailStatus === 'sent'
-                      ? '1px solid hsl(var(--portal-status-green) / 0.5)'
-                      : emailStatus === 'error'
-                        ? '1px solid hsl(var(--destructive) / 0.5)'
-                        : '1px solid hsl(var(--primary) / 0.25)',
-                    color: emailStatus === 'sent'
-                      ? 'hsl(var(--portal-status-green))'
-                      : emailStatus === 'error'
-                        ? 'hsl(var(--destructive))'
-                        : 'hsl(var(--primary) / 0.7)',
-                    opacity: emailSending ? 0.6 : 1,
-                    cursor: emailSending ? 'not-allowed' : 'pointer',
-                  }}>
+              {isComplianceReport &&
+            <button
+              type="button"
+              onClick={sendComplianceReport}
+              disabled={emailSending}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
+              style={{
+                background: emailStatus === 'sent' ?
+                'hsl(var(--portal-status-green) / 0.15)' :
+                emailStatus === 'error' ?
+                'hsl(var(--destructive) / 0.12)' :
+                'hsl(var(--primary) / 0.08)',
+                border: emailStatus === 'sent' ?
+                '1px solid hsl(var(--portal-status-green) / 0.5)' :
+                emailStatus === 'error' ?
+                '1px solid hsl(var(--destructive) / 0.5)' :
+                '1px solid hsl(var(--primary) / 0.25)',
+                color: emailStatus === 'sent' ?
+                'hsl(var(--portal-status-green))' :
+                emailStatus === 'error' ?
+                'hsl(var(--destructive))' :
+                'hsl(var(--primary) / 0.7)',
+                opacity: emailSending ? 0.6 : 1,
+                cursor: emailSending ? 'not-allowed' : 'pointer'
+              }}>
                   <Mail size={10} strokeWidth={2} className="shrink-0" />
                   {emailSending ? 'Sending…' : emailStatus === 'sent' ? 'Sent ✓' : emailStatus === 'error' ? 'Failed ✗' : 'Email Report'}
                 </button>
-              )}
+            }
 
               {/* Print button — WO Tracker Hours report only */}
-              {activeReport === 'wo-tracker-hours' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (woTrackerPrintRef.data) {
-                      openWoTrackerPrint(woTrackerPrintRef.data, woTrackerPrintRef.period);
-                    }
-                  }}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
-                  style={{
-                    background: 'hsl(var(--primary) / 0.08)',
-                    border: '1px solid hsl(var(--primary) / 0.25)',
-                    color: 'hsl(var(--primary) / 0.7)',
-                    cursor: 'pointer',
-                  }}>
+              {activeReport === 'wo-tracker-hours' &&
+            <button
+              type="button"
+              onClick={() => {
+                if (woTrackerPrintRef.data) {
+                  openWoTrackerPrint(woTrackerPrintRef.data, woTrackerPrintRef.period);
+                }
+              }}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
+              style={{
+                background: 'hsl(var(--primary) / 0.08)',
+                border: '1px solid hsl(var(--primary) / 0.25)',
+                color: 'hsl(var(--primary) / 0.7)',
+                cursor: 'pointer'
+              }}>
                   <Printer size={10} strokeWidth={2} className="shrink-0" />
                   Print
                 </button>
-              )}
+            }
 
               <div className="flex items-center gap-1 ml-auto">
                 {PERIODS.map(({ id, label }) => {
