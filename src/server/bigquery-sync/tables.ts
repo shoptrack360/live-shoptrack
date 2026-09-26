@@ -398,6 +398,112 @@ export const TABLE_DEFS: TableDef[] = [
     }),
   },
 
+  // task_planning  ── G-Dash / Looker Studio source ──────────────────────────
+  {
+    bqTableId: 'task_planning',
+    schema: { fields: [
+      { name: 'id',              type: 'INTEGER' },
+      { name: 'tenant_id',       type: 'INTEGER' },
+      { name: 'aircraft_number', type: 'STRING' },
+      { name: 'task_number',     type: 'STRING' },
+      { name: 'team',            type: 'STRING',  mode: 'NULLABLE' },
+      { name: 'actual_hours',    type: 'FLOAT',   mode: 'NULLABLE' },
+      { name: 'rework_hours',    type: 'FLOAT',   mode: 'NULLABLE' },
+      { name: 'non_rework_hours',type: 'FLOAT',   mode: 'NULLABLE' },
+      { name: 'planned_hours',   type: 'FLOAT',   mode: 'NULLABLE' },
+      { name: 'status',          type: 'STRING',  mode: 'NULLABLE' },
+      { name: 'qa_status',       type: 'STRING',  mode: 'NULLABLE' },
+      { name: 'qa_state',        type: 'STRING',  mode: 'NULLABLE' },
+      { name: 'productivity',    type: 'FLOAT',   mode: 'NULLABLE' },
+      { name: 'target',          type: 'FLOAT',   mode: 'NULLABLE' },
+      { name: 'created_at',      type: 'TIMESTAMP', mode: 'NULLABLE' },
+    ]},
+    mysqlQuery: `SELECT * FROM task_planning WHERE created_at > ? ORDER BY created_at ASC LIMIT 500`,
+    toRow: (r) => ({
+      insertId: `tp-${r.id}`,
+      json: {
+        id: num(r.id), tenant_id: num(r.tenant_id),
+        aircraft_number: str(r.aircraft_number), task_number: str(r.task_number),
+        team: str(r.team),
+        actual_hours: num(r.actual_hours), rework_hours: num(r.rework_hours),
+        non_rework_hours: num(r.non_rework_hours), planned_hours: num(r.planned_hours),
+        status: str(r.status), qa_status: str(r.qa_status), qa_state: str(r.qa_state),
+        productivity: num(r.productivity), target: num(r.target),
+        created_at: ts(r.created_at),
+      },
+    }),
+  },
+
+  // team_hours  ── Puls-Dash / Looker Studio source ───────────────────────────
+  {
+    bqTableId: 'team_hours',
+    schema: { fields: [
+      { name: 'id',              type: 'INTEGER' },
+      { name: 'tenant_id',       type: 'INTEGER' },
+      { name: 'team',            type: 'STRING' },
+      { name: 'aircraft_number', type: 'STRING' },
+      { name: 'actual_hours',    type: 'STRING' },   // stored as HH:MM:SS string
+      { name: 'planned_hours',   type: 'STRING' },   // stored as HH:MM:SS string
+      { name: 'created_at',      type: 'TIMESTAMP', mode: 'NULLABLE' },
+    ]},
+    mysqlQuery: `SELECT * FROM team_hours WHERE created_at > ? ORDER BY created_at ASC LIMIT 500`,
+    toRow: (r) => ({
+      insertId: `th-${r.id}`,
+      json: {
+        id: num(r.id), tenant_id: num(r.tenant_id),
+        team: str(r.team), aircraft_number: str(r.aircraft_number),
+        actual_hours: str(r.actual_hours), planned_hours: str(r.planned_hours),
+        created_at: ts(r.created_at),
+      },
+    }),
+  },
+
+  // aircraft_summary  ── KPI dashboard / Looker Studio source ─────────────────
+  {
+    bqTableId: 'aircraft_summary',
+    schema: { fields: [
+      { name: 'id',                    type: 'INTEGER' },
+      { name: 'tenant_id',             type: 'INTEGER' },
+      { name: 'aircraft_number',       type: 'STRING' },
+      { name: 'productivity_per_sn',   type: 'STRING',  mode: 'NULLABLE' },
+      { name: 'ncr_count',             type: 'INTEGER' },
+      { name: 'qa_inspector',          type: 'INTEGER' },
+      { name: 'mfg_eng',               type: 'INTEGER' },
+      { name: 'mrb_eng',               type: 'INTEGER' },
+      { name: 'mfg_eng_plan',          type: 'INTEGER' },
+      { name: 'correction_by',         type: 'INTEGER' },
+      { name: 'qa_approval',           type: 'INTEGER' },
+      { name: 'closed_ncrs',           type: 'INTEGER' },
+      { name: 'inv_in_stock',          type: 'INTEGER' },
+      { name: 'inv_temp_unavailable',  type: 'INTEGER' },
+      { name: 'inv_repurchase_needed', type: 'INTEGER' },
+      { name: 'inv_stock_room',        type: 'INTEGER' },
+      { name: 'inv_moved_to_shop',     type: 'INTEGER' },
+      { name: 'inv_quarantine',        type: 'INTEGER' },
+      { name: 'promise_delivery_date', type: 'STRING' },
+      { name: 'created_at',            type: 'TIMESTAMP', mode: 'NULLABLE' },
+    ]},
+    mysqlQuery: `SELECT * FROM aircraft_summary WHERE created_at > ? ORDER BY created_at ASC LIMIT 500`,
+    toRow: (r) => ({
+      insertId: `as-${r.id}`,
+      json: {
+        id: num(r.id), tenant_id: num(r.tenant_id),
+        aircraft_number: str(r.aircraft_number),
+        productivity_per_sn: str(r.productivity_per_sn),
+        ncr_count: num(r.ncr_count), qa_inspector: num(r.qa_inspector),
+        mfg_eng: num(r.mfg_eng), mrb_eng: num(r.mrb_eng),
+        mfg_eng_plan: num(r.mfg_eng_plan), correction_by: num(r.correction_by),
+        qa_approval: num(r.qa_approval), closed_ncrs: num(r.closed_ncrs),
+        inv_in_stock: num(r.inv_in_stock), inv_temp_unavailable: num(r.inv_temp_unavailable),
+        inv_repurchase_needed: num(r.inv_repurchase_needed),
+        inv_stock_room: num(r.inv_stock_room), inv_moved_to_shop: num(r.inv_moved_to_shop),
+        inv_quarantine: num(r.inv_quarantine),
+        promise_delivery_date: str(r.promise_delivery_date),
+        created_at: ts(r.created_at),
+      },
+    }),
+  },
+
   // employee_training
   {
     bqTableId: 'employee_training',

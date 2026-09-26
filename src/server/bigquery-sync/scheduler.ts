@@ -1,7 +1,7 @@
 /**
  * BigQuery 1-Minute Sync Scheduler
  *
- * Runs every 60 seconds. For each of the 15 MySQL tables:
+ * Runs every 60 seconds. For each of the 18 MySQL tables:
  *   1. Reads the last-synced timestamp from an in-memory watermark map
  *   2. Queries MySQL for rows newer than that watermark
  *   3. Pushes them to BigQuery via streaming insertAll
