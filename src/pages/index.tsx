@@ -594,6 +594,20 @@ export default function HomePage() {
 
 
 
+                        {/* Last-updated timestamp — only shown when live data is loaded */}
+                        {kpiUpdatedAt &&
+                  <div className="flex items-center justify-end gap-1 pr-0.5">
+                            <span
+                      className="inline-block w-1.5 h-1.5 rounded-full"
+                      style={{ background: 'hsl(var(--primary))' }} />
+                            <span
+                      className="text-[8px] font-mono tracking-[0.12em]"
+                      style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+                              LIVE · UPDATED {kpiUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
+                            </span>
+                          </div>
+                  }
+
                       </motion.div>) : (
 
                 /* ── Active filter summary bar ── */
@@ -815,26 +829,11 @@ export default function HomePage() {
 
                     {/* Report shortcut buttons */}
                     <div className="p-6 flex flex-col gap-2">
-                      <div className="flex items-center justify-between mb-2">
-                        {/* LIVE · UPDATED timestamp — left side, only when live data loaded */}
-                        {kpiUpdatedAt ? (
-                          <div className="flex items-center gap-1">
-                            <span
-                              className="inline-block w-1.5 h-1.5 rounded-full"
-                              style={{ background: 'hsl(var(--primary))' }} />
-                            <span
-                              className="text-[8px] font-mono tracking-[0.12em]"
-                              style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
-                              LIVE · UPDATED {kpiUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
-                            </span>
-                          </div>
-                        ) : <span />}
-                        <p
-                          className="text-[10px] tracking-[0.25em] uppercase font-mono"
-                          style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          Report Shortcuts
-                        </p>
-                      </div>
+                      <p
+                      className="text-[10px] tracking-[0.25em] uppercase font-mono mb-2"
+                      style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Report Shortcuts
+                      </p>
                       {([
                     { Icon: Zap, label: 'TASK TIMESHEET', id: 'task-timesheet' },
                     { Icon: Timer, label: 'WO TIMESHEET', id: 'wo-timesheet' },
