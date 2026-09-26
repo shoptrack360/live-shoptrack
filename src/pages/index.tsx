@@ -612,7 +612,10 @@ export default function HomePage() {
                     <span />}
                           <button
                             type="button"
-                            onClick={() => window.dispatchEvent(new Event('lst:reports-clear-shortcut'))}
+                            onClick={() => {
+                              window.dispatchEvent(new Event('lst:reports-open'));
+                              window.dispatchEvent(new Event('lst:reports-clear-shortcut'));
+                            }}
                             className="text-[9px] flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-all whitespace-nowrap"
                             style={{
                               color: 'hsl(var(--label-soft))',
