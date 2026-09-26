@@ -1638,7 +1638,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                   e.currentTarget.style.borderColor = 'hsl(var(--border))';
                 }}
                 aria-label="Close reports panel and return to workspace">
-                  ← Workspace
+                  ✕ Close
                 </button>
 
                 {/* G-Dash */}

@@ -657,5 +657,33 @@
     },
     "uploadContentHash": "c9e7654033ef3bf1391859bf4db49c26bfc7893029d5034ee03ae14435f4fb81",
     "caption": "domain management list with status indicators"
+  },
+  "debug/report-shortcut-issue-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-report-shortcut-issue-1-89cb4d41.jpg",
+    "searchQuery": "task timesheet reporting interface dashboard",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-26T06:47:55.173Z",
+    "lastUpdated": "2026-09-26T06:47:55.173Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-report-shortcut-issue-1-89cb4d41.jpg": "e8miftci25_1790405188741_file_XwlMmlf1D1.jpg"
+    },
+    "uploadContentHash": "dbb215ab6901b6bf6d7f2e21fbfe762b4c4970a77b3f2c88c76bc1d861734821",
+    "caption": "task timesheet reporting interface dashboard"
+  },
+  "debug/report-shortcut-issue-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-report-shortcut-issue-2-215aec5d.jpg",
+    "searchQuery": "dashboard menu actual hours qa activities",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-26T06:47:55.387Z",
+    "lastUpdated": "2026-09-26T06:47:55.387Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-report-shortcut-issue-2-215aec5d.jpg": "e8miftci25_1790400729602_file_wXTBvRLx2m.jpg"
+    },
+    "uploadContentHash": "f84852b82b006075e6c5a72433d7b7d473dba606447de3e1024b5637c6b753ae",
+    "caption": "dashboard menu actual hours qa activities"
   }
 }

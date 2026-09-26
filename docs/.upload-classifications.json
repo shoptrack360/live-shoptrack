@@ -1573,7 +1573,9 @@
       "fileName": "screenshot-2026-09-26T05-32-09.jpg",
       "classifiedAt": 1790400735462,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790400729602_file_wXTBvRLx2m.jpg"
+      "storedUploadFilename": "e8miftci25_1790400729602_file_wXTBvRLx2m.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/report-shortcut-issue-2"
     },
     {
       "variant": "adaptive",
@@ -1595,7 +1597,9 @@
       "fileName": "screenshot-2026-09-26T06-46-28.jpg",
       "classifiedAt": 1790405196676,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790405188741_file_XwlMmlf1D1.jpg"
+      "storedUploadFilename": "e8miftci25_1790405188741_file_XwlMmlf1D1.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/report-shortcut-issue-1"
     }
   ]
 }
