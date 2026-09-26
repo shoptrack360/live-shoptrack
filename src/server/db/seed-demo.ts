@@ -17,6 +17,7 @@
  *   - ncr_log                  (6 rows — real production data: 1050-001 through 1050-006)
  *   - rec_ncr_log              (2 rows — real production data: Rec_NCR-0001, Rec_NCR-0002)
  *   - receiving_inspection     (7 rows — real production data)
+ *   - inventory_tracker        (17 rows — real production data)
  *   - work_orders              (8 rows — unique WO headers from real WO timesheet data)
  *   - wo_timesheets            (25 rows — real production data)
  */
@@ -33,6 +34,7 @@ import {
   ncrLog,
   recNcrLog,
   receivingInspection,
+  inventoryTracker,
   workOrders,
   woTimesheets,
 } from './schema.js';
@@ -253,6 +255,30 @@ const qaApprovalRows: QaApprovalRow[] = [
   { logId: 'd930d0ce', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1054', taskNumber: '01-0300', ncrNumber: '1054-035', status: 'Approved',          dateTime: new Date('4/11/2026 8:09:09')  },
   { logId: 'de98bbc9', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '03-0120', ncrNumber: null,     status: 'Approved',            dateTime: new Date('9/18/2026 15:32:22') },
   { logId: 'e622e66c', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '03-0130', ncrNumber: null,     status: 'Approved',            dateTime: new Date('9/22/2026 11:07:20') },
+];
+
+// ── inventory_tracker rows (real production data — 17 rows) ──────────────────
+
+type InvRow = typeof inventoryTracker.$inferInsert;
+
+const inventoryRows: InvRow[] = [
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #01', poNumber: '1050 WP-1',  itemDescription: 'Kit for 01-0300', status: 'In stock',               stock: 12, kitState: 'Stock Room'     },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #02', poNumber: '1050 WP-1',  itemDescription: 'Kit for 01-0400', status: 'Temporarily unavailable', stock: 2,  kitState: 'Quarantine'     },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #03', poNumber: '1050 WP-1',  itemDescription: 'Kit for 01-0500', status: 'Temporarily unavailable', stock: 1,  kitState: 'Quarantine'     },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #04', poNumber: '1050 WP-1',  itemDescription: 'Kit for 01-0600', status: 'In stock',               stock: 5,  kitState: 'Moved to Shop'  },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #05', poNumber: '1050 WP-1',  itemDescription: 'Kit for 01-0700', status: 'Re-purchase needed',      stock: 3,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #06', poNumber: '1050 WP-2',  itemDescription: 'Kit for 02-0100', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #07', poNumber: '1050 WP-2',  itemDescription: 'Kit for 02-0200', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #08', poNumber: '1050 WP-2',  itemDescription: 'Kit for 02-0300', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #09', poNumber: '1050 WP-2',  itemDescription: 'Kit for 02-0400', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #10', poNumber: '1050 WP-2',  itemDescription: 'Kit for 02-0500', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #11', poNumber: '1050 WP-2',  itemDescription: 'Kit for 02-0600', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #12', poNumber: '1050 WP-3',  itemDescription: 'Kit for 03-0100', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #13', poNumber: '1050 WP-3',  itemDescription: 'Kit for 03-0110', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #14', poNumber: '1050 WP-3',  itemDescription: 'Kit for 03-0120', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #15', poNumber: '1050 WP-3',  itemDescription: 'Kit for 03-0130', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #16', poNumber: '1050 WP-4',  itemDescription: 'Kit for 04-0100', status: 'In stock',               stock: 0,  kitState: null             },
+  { aircraftNumber: 'S/N 1050', itemName: 'KIT #17', poNumber: '1050 WP-4',  itemDescription: 'Kit for 04-0110', status: 'In stock',               stock: 0,  kitState: null             },
 ];
 
 // ── work_orders header rows (unique WOs from real timesheet data) ─────────────
@@ -963,7 +989,18 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 10. Work Order headers
+    // 9. Inventory Tracker (real production data)
+    for (const row of inventoryRows) {
+      await db.execute(sql`
+        INSERT IGNORE INTO inventory_tracker
+          (aircraft_number, item_name, po_number, item_description, status, stock, kit_state)
+        VALUES
+          (${row.aircraftNumber}, ${row.itemName}, ${row.poNumber ?? null},
+           ${row.itemDescription ?? null}, ${row.status}, ${row.stock}, ${row.kitState ?? null})
+      `);
+    }
+
+    // 11. Work Order headers
     for (const row of workOrderRows) {
       await db.execute(sql`
         INSERT IGNORE INTO work_orders
@@ -1022,7 +1059,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), rec_inspection(7), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), rec_inspection(7), inventory(17), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }

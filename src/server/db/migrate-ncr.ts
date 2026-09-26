@@ -148,6 +148,22 @@ export async function migrateNcr(): Promise<void> {
     `);
     console.log('[migrate-ncr] receiving_inspection table ready');
 
+    // ── inventory_tracker ─────────────────────────────────────────────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS inventory_tracker (
+        id               INT AUTO_INCREMENT PRIMARY KEY,
+        aircraft_number  VARCHAR(64)   NOT NULL,
+        item_name        VARCHAR(128)  NOT NULL,
+        po_number        VARCHAR(64),
+        item_description VARCHAR(255),
+        status           VARCHAR(64)   NOT NULL DEFAULT 'In stock',
+        stock            INT           NOT NULL DEFAULT 0,
+        kit_state        VARCHAR(64),
+        created_at       TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    console.log('[migrate-ncr] inventory_tracker table ready');
+
   } catch (err) {
     console.error('[migrate-ncr] failed:', String(err));
   }
