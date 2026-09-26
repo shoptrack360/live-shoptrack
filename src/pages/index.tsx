@@ -839,7 +839,7 @@ export default function HomePage() {
                     { Icon: FileWarning, label: 'NCR LOG', id: 'ncr-log' },
                     { Icon: Truck, label: 'REC NCR LOG', id: 'rec-ncr' },
                     { Icon: Clock, label: 'ACTUAL HOURS', id: 'actual-hours' },
-                    { Icon: CheckSquare, label: 'QA ACTIVITIES LIVE DATA', id: 'qa-activities' }] as
+                    { Icon: CheckSquare, label: 'QA LIVE DATA', id: 'qa-activities' }] as
                     {Icon: React.ElementType;label: string;id: string;}[]).map(({ Icon, label, id }) =>
                     <motion.button
                       key={id}
