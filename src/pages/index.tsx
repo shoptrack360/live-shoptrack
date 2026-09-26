@@ -596,7 +596,7 @@ export default function HomePage() {
 
                         {/* Last-updated timestamp — only shown when live data is loaded */}
                         {kpiUpdatedAt &&
-                  <div className="flex items-center justify-end gap-1 pr-0.5">
+                  <div className="flex items-center justify-start gap-1 pl-0.5">
                             <span
                       className="inline-block w-1.5 h-1.5 rounded-full"
                       style={{ background: 'hsl(var(--primary))' }} />
