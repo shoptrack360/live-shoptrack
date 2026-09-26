@@ -1602,6 +1602,22 @@
       "storedUploadFilename": "e8miftci25_1790405188741_file_XwlMmlf1D1.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/report-shortcut-issue-1"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a dashboard interface showing 'Tracker Modules' and 'Report Shortcuts' sections, used as a reference for discussing button placement and navigation structure for a reports page.",
+      "fileName": "screenshot-2026-09-26T20-50-26.jpg",
+      "classifiedAt": 1790455835657,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790455827406_file_0Hu6OwSSyv.jpg"
     }
   ]
 }
