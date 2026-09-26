@@ -11,19 +11,38 @@ export default function Footer({ companyName }: FooterProps = {}) {
         background: 'hsl(var(--background))',
       }}
     >
-      <div className="max-w-5xl mx-auto px-8 py-0.5 flex items-center justify-between gap-4">
+      {/* Primary row — always visible */}
+      <div className="max-w-5xl mx-auto px-8 py-1 flex items-center justify-between gap-4">
         <span
           className="text-[10px] font-mono tracking-[0.18em] uppercase shrink-0"
           style={{ color: 'hsl(var(--primary))' }}
         >
           ShopTrack 360
         </span>
-
         <span
-          className="text-[9px] font-mono text-center whitespace-nowrap shrink-0"
+          className="text-[10px] font-mono text-center"
           style={{ color: 'hsl(var(--muted-foreground))' }}
         >
-          All actions are audit-logged · ShopTrack 360 v2.4.1 ·{' '}
+          All actions are audit-logged · ShopTrack 360 v2.4.1
+        </span>
+        <span
+          className="text-[10px] font-mono tracking-[0.12em] uppercase shrink-0"
+          style={{ color: 'hsl(var(--muted-foreground))' }}
+        >
+          Confidential
+        </span>
+      </div>
+
+      {/* Tenant branding row — visible when a company name is present */}
+      <div
+        className="max-w-5xl mx-auto px-8 pb-1.5 flex items-center justify-between gap-4"
+        style={{ borderTop: '1px solid hsl(var(--border) / 0.2)' }}
+      >
+        {/* Left: tenant ownership */}
+        <span
+          className="text-[9px] font-mono tracking-[0.12em]"
+          style={{ color: 'hsl(var(--muted-foreground))' }}
+        >
           {companyName ? (
             <>
               &copy; {new Date().getFullYear()}{' '}
@@ -35,6 +54,7 @@ export default function Footer({ companyName }: FooterProps = {}) {
           )}
         </span>
 
+        {/* Right: permanent engineering compliance stamp */}
         <span
           className="text-[9px] font-mono tracking-[0.14em] uppercase flex items-center gap-1.5 shrink-0"
           style={{ color: 'hsl(var(--muted-foreground))' }}
