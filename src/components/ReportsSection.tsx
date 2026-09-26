@@ -1450,6 +1450,8 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
+  // true when opened via a shortcut button — hides pill nav, shows direct report view
+  const [shortcutMode, setShortcutMode] = useState(false);
 
   const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
   const filterCount = filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0);
@@ -1499,6 +1501,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
 
   const handleSelectReport = useCallback((id: ReportId) => {
     setActiveReport(id);
+    setShortcutMode(true);
     setOpen(true);
   }, []);
 
@@ -1514,7 +1517,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
 
   // Listen for generic open event
   useEffect(() => {
-    function onOpen() {setOpen(true);}
+    function onOpen() { setShortcutMode(false); setOpen(true); }
     window.addEventListener(EVT_REPORTS_OPEN, onOpen);
     return () => window.removeEventListener(EVT_REPORTS_OPEN, onOpen);
   }, []);
@@ -1576,7 +1579,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.35, ease: 'easeInOut' as const }}
-          onClick={() => setOpen(false)} />
+          onClick={() => { setOpen(false); setShortcutMode(false); }} />
         
 
           {/* ── Right-side slide-over panel ── */}
@@ -1622,7 +1625,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                 {/* ← Workspace */}
                 <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => { setOpen(false); setShortcutMode(false); }}
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
                 style={{
                   color: 'hsl(var(--foreground))',
@@ -1680,7 +1683,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                 {/* Close ✕ */}
                 <button
                 type="button"
-                onClick={() => setOpen(false)}
+                onClick={() => { setOpen(false); setShortcutMode(false); }}
                 className="flex items-center justify-center w-7 h-7 rounded-sm transition-colors"
                 style={{
                   color: 'hsl(var(--muted-foreground))',
@@ -1760,7 +1763,30 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
               </div>
             </div>
 
-            {/* ── Report pill nav ── */}
+            {/* ── Report pill nav OR shortcut back bar ── */}
+            {shortcutMode ? (
+              <div
+              className="pl-5 pr-8 py-2 border-b shrink-0 flex items-center gap-3"
+              style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}>
+                <button
+                  type="button"
+                  onClick={() => setShortcutMode(false)}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+                  style={{
+                    color: 'hsl(var(--muted-foreground))',
+                    border: '1px solid hsl(var(--primary) / 0.2)',
+                    background: 'transparent'
+                  }}
+                  onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+                  onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
+                  ← All Reports
+                </button>
+                <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--primary) / 0.3)' }}>·</span>
+                <span className="text-[9px] font-mono font-semibold tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                  {activeReportDef.label}
+                </span>
+              </div>
+            ) : (
             <div
             className="pl-5 pr-8 py-2.5 border-b shrink-0 flex items-center gap-0 flex-wrap"
             style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}>
@@ -1806,6 +1832,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                 </div>
             )}
             </div>
+            )}
 
             {/* ── Data panel header ── */}
             <div
