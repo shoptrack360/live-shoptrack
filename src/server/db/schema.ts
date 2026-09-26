@@ -6,6 +6,7 @@ import {
   timestamp,
   decimal,
   text,
+  date as dateColumn,
   index,
 } from 'drizzle-orm/mysql-core';
 
@@ -136,18 +137,42 @@ export const qaTaskApprovals = mysqlTable('qa_task_approvals', {
 });
 
 // ── QA NCR Reports ────────────────────────────────────────────────────────────
-// Columns: Aircraft S/N # | NCR Number | Task Number | Disposition | MRB Engineer | Tech Stamp | Approval date | QA Approval Stamp
+// Full 6-step NCR conformance workflow
 export const qaNcrReports = mysqlTable('qa_ncr_reports', {
-  id:              int('id').primaryKey().autoincrement(),
-  aircraftNumber:  varchar('aircraft_number', { length: 64 }).notNull(),
-  ncrNumber:       varchar('ncr_number', { length: 64 }).notNull().unique(),
-  taskNumber:      varchar('task_number', { length: 64 }).notNull(),
-  disposition:     varchar('disposition', { length: 64 }).notNull().default('Completed'),
-  mrbEngineer:     varchar('mrb_engineer', { length: 128 }),
-  techStamp:       varchar('tech_stamp', { length: 64 }),
-  approvalDate:    timestamp('approval_date'),
-  qaApprovalStamp: varchar('qa_approval_stamp', { length: 128 }),
-  createdAt:       timestamp('created_at').defaultNow(),
+  id:               int('id').primaryKey().autoincrement(),
+  logId:            varchar('log_id', { length: 64 }).notNull().unique(),
+  ncrNumber:        varchar('ncr_number', { length: 64 }).notNull().unique(),
+  aircraftNumber:   varchar('aircraft_number', { length: 64 }).notNull(),
+  poNumber:         varchar('po_number', { length: 64 }),
+  taskNumber:       varchar('task_number', { length: 64 }).notNull().default(''),
+  dwgNumber:        varchar('dwg_number', { length: 64 }),
+  kitNumber:        varchar('kit_number', { length: 64 }),
+  partNumber:       varchar('part_number', { length: 64 }),
+  reportedBy:       varchar('reported_by', { length: 128 }),
+  reportedDate:     dateColumn('reported_date'),
+  description:      text('description'),
+  step1Date:        dateColumn('step1_date'),
+  step1By:          varchar('step1_by', { length: 128 }),
+  mrbEngineer:      varchar('mrb_engineer', { length: 128 }),
+  step2Date:        dateColumn('step2_date'),
+  step2By:          varchar('step2_by', { length: 128 }),
+  disposition:      varchar('disposition', { length: 255 }),
+  step3Date:        dateColumn('step3_date'),
+  step3By:          varchar('step3_by', { length: 128 }),
+  writtenPlan:      text('written_plan'),
+  correctiveAction: text('corrective_action'),
+  step4Date:        dateColumn('step4_date'),
+  step4By:          varchar('step4_by', { length: 128 }),
+  correctionBy:     varchar('correction_by', { length: 128 }),
+  step5Date:        dateColumn('step5_date'),
+  step5By:          varchar('step5_by', { length: 128 }),
+  qaApproval:       varchar('qa_approval', { length: 64 }),
+  step6Date:        dateColumn('step6_date'),
+  step6By:          varchar('step6_by', { length: 128 }),
+  sentByEmail:      boolean('sent_by_email').notNull().default(false),
+  emailCount:       int('email_count').notNull().default(0),
+  status:           varchar('status', { length: 32 }).notNull().default('Open'),
+  createdAt:        timestamp('created_at').defaultNow(),
 });
 
 // ── NCR Log ───────────────────────────────────────────────────────────────────

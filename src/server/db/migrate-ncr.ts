@@ -1,0 +1,123 @@
+/**
+ * migrate-ncr.ts
+ *
+ * Idempotent migration: creates qa_ncr_reports, ncr_log, and rec_ncr_log
+ * tables if they do not exist. Called once at server startup from entry.ts.
+ */
+import { db } from './client.js';
+import { sql } from 'drizzle-orm';
+
+export async function migrateNcr(): Promise<void> {
+  try {
+    // ── qa_ncr_reports ────────────────────────────────────────────────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS qa_ncr_reports (
+        id                INT AUTO_INCREMENT PRIMARY KEY,
+        log_id            VARCHAR(64)  NOT NULL UNIQUE,
+        ncr_number        VARCHAR(64)  NOT NULL UNIQUE,
+        aircraft_number   VARCHAR(64)  NOT NULL,
+        po_number         VARCHAR(64),
+        task_number       VARCHAR(64)  NOT NULL DEFAULT '',
+        dwg_number        VARCHAR(64),
+        kit_number        VARCHAR(64),
+        part_number       VARCHAR(64),
+        reported_by       VARCHAR(128),
+        reported_date     DATE,
+        description       TEXT,
+        step1_date        DATE,
+        step1_by          VARCHAR(128),
+        mrb_engineer      VARCHAR(128),
+        step2_date        DATE,
+        step2_by          VARCHAR(128),
+        disposition       VARCHAR(255),
+        step3_date        DATE,
+        step3_by          VARCHAR(128),
+        written_plan      TEXT,
+        corrective_action TEXT,
+        step4_date        DATE,
+        step4_by          VARCHAR(128),
+        correction_by     VARCHAR(128),
+        step5_date        DATE,
+        step5_by          VARCHAR(128),
+        qa_approval       VARCHAR(64),
+        step6_date        DATE,
+        step6_by          VARCHAR(128),
+        sent_by_email     TINYINT(1)   NOT NULL DEFAULT 0,
+        email_count       INT          NOT NULL DEFAULT 0,
+        status            VARCHAR(32)  NOT NULL DEFAULT 'Open',
+        created_at        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+
+    // Idempotent column additions for tables created before this revision
+    const addCols = [
+      `ALTER TABLE qa_ncr_reports ADD COLUMN log_id VARCHAR(64) NOT NULL DEFAULT '' UNIQUE`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN po_number VARCHAR(64)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN dwg_number VARCHAR(64)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN kit_number VARCHAR(64)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN part_number VARCHAR(64)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN reported_by VARCHAR(128)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN reported_date DATE`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN description TEXT`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step1_date DATE`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step1_by VARCHAR(128)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN mrb_engineer VARCHAR(128)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step2_date DATE`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step2_by VARCHAR(128)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step3_date DATE`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step3_by VARCHAR(128)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN written_plan TEXT`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN corrective_action TEXT`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step4_date DATE`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step4_by VARCHAR(128)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN correction_by VARCHAR(128)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step5_date DATE`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step5_by VARCHAR(128)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN qa_approval VARCHAR(64)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step6_date DATE`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN step6_by VARCHAR(128)`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN sent_by_email TINYINT(1) NOT NULL DEFAULT 0`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN email_count INT NOT NULL DEFAULT 0`,
+      `ALTER TABLE qa_ncr_reports ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'Open'`,
+    ];
+    for (const stmt of addCols) {
+      try { await db.execute(sql.raw(stmt)); } catch { /* already exists */ }
+    }
+    console.log('[migrate-ncr] qa_ncr_reports table ready');
+
+    // ── ncr_log ───────────────────────────────────────────────────────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS ncr_log (
+        id              INT AUTO_INCREMENT PRIMARY KEY,
+        aircraft_number VARCHAR(64)    NOT NULL,
+        task_number     VARCHAR(64)    NOT NULL,
+        rev             VARCHAR(16)    NOT NULL DEFAULT 'A',
+        team            VARCHAR(64),
+        kit_number      VARCHAR(64),
+        actual_hours    DECIMAL(8,2),
+        status          VARCHAR(64)    NOT NULL DEFAULT 'Not Started',
+        qa_approved     VARCHAR(64),
+        created_at      TIMESTAMP      DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    console.log('[migrate-ncr] ncr_log table ready');
+
+    // ── rec_ncr_log ───────────────────────────────────────────────────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS rec_ncr_log (
+        id              INT AUTO_INCREMENT PRIMARY KEY,
+        rec_ncr_number  VARCHAR(64)  NOT NULL UNIQUE,
+        po_number       VARCHAR(64)  NOT NULL,
+        kit_number      VARCHAR(64),
+        discrepancy     VARCHAR(512),
+        qa_closing_sign VARCHAR(128),
+        date_closed     TIMESTAMP    NULL,
+        created_at      TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    console.log('[migrate-ncr] rec_ncr_log table ready');
+
+  } catch (err) {
+    console.error('[migrate-ncr] failed:', String(err));
+  }
+}

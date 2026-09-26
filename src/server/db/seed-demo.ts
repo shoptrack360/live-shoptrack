@@ -13,6 +13,8 @@
  *   - tasks                    (17 rows — unique task numbers from real timesheet data)
  *   - task_timesheets          (40 rows — real production data)
  *   - qa_task_approvals        (23 rows — real production data)
+ *   - qa_ncr_reports           (4 rows — real production data: 1050-001, 1050-002, 1050-003, 1050-006)
+ *   - rec_ncr_log              (2 rows — real production data: Rec_NCR-0001, Rec_NCR-0002)
  *   - work_orders              (8 rows — unique WO headers from real WO timesheet data)
  *   - wo_timesheets            (25 rows — real production data)
  */
@@ -25,6 +27,8 @@ import {
   tasks,
   taskTimesheets,
   qaTaskApprovals,
+  qaNcrReports,
+  recNcrLog,
   workOrders,
   woTimesheets,
 } from './schema.js';
@@ -325,6 +329,178 @@ const woTimesheetRows: WoTimesheetRow[] = [
   woRow('40bddc1b', 'Mike',       'admin',   'ST-011', 'Step 4', false, '9/7/2026 15:42:45',  '9/7/2026 15:43:11'),
 ];
 
+// ── qa_ncr_reports rows (real production data — 4 aircraft NCRs) ──────────────
+
+type NcrRow = typeof qaNcrReports.$inferInsert;
+
+const ncrRows: NcrRow[] = [
+  {
+    // 1050-001: Broken Glass — fully closed (all 6 steps complete)
+    logId:            'c80920ad',
+    ncrNumber:        '1050-001',
+    aircraftNumber:   'S/N 1050',
+    poNumber:         null,
+    taskNumber:       '01-0600',
+    dwgNumber:        '123456',
+    kitNumber:        '123456',
+    partNumber:       null,
+    reportedBy:       'Admin',
+    reportedDate:     new Date('2026-02-06'),
+    description:      'Broken Glass',
+    step1Date:        new Date('2026-02-06'),
+    step1By:          'Admin',
+    mrbEngineer:      'NA',
+    step2Date:        new Date('2026-02-06'),
+    step2By:          'Admin',
+    disposition:      'Replace the Glass',
+    step3Date:        new Date('2026-02-06'),
+    step3By:          'Admin',
+    writtenPlan:      null,
+    correctiveAction: null,
+    step4Date:        new Date('2026-02-06'),
+    step4By:          'Admin',
+    correctionBy:     'Mike M',
+    step5Date:        new Date('2026-02-06'),
+    step5By:          'Admin',
+    qaApproval:       'Approved',
+    step6Date:        new Date('2026-02-06'),
+    step6By:          'Admin (old)',
+    sentByEmail:      true,
+    emailCount:       2,
+    status:           'Closed',
+  },
+  {
+    // 1050-002: XXXXXX — fully closed (all 6 steps complete)
+    logId:            'd590f2f2',
+    ncrNumber:        '1050-002',
+    aircraftNumber:   'S/N 1050',
+    poNumber:         null,
+    taskNumber:       '01-0700',
+    dwgNumber:        '1234',
+    kitNumber:        '1234',
+    partNumber:       null,
+    reportedBy:       'Admin',
+    reportedDate:     new Date('2026-02-07'),
+    description:      'XXXXXX',
+    step1Date:        new Date('2026-02-07'),
+    step1By:          'Admin',
+    mrbEngineer:      'XXXXXXXX',
+    step2Date:        new Date('2026-02-07'),
+    step2By:          'Admin',
+    disposition:      'xxxxxxxxxx',
+    step3Date:        new Date('2026-02-07'),
+    step3By:          'Admin',
+    writtenPlan:      'xxxxxxxxxxxxxxxxxx',
+    correctiveAction: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',
+    step4Date:        new Date('2026-02-07'),
+    step4By:          'Admin',
+    correctionBy:     'mike M',
+    step5Date:        new Date('2026-02-07'),
+    step5By:          'Admin',
+    qaApproval:       'Approved',
+    step6Date:        new Date('2026-03-23'),
+    step6By:          'Admin',
+    sentByEmail:      true,
+    emailCount:       1,
+    status:           'Closed',
+  },
+  {
+    // 1050-003: Low Hydraulic pressure — steps 1–3 complete, steps 4–6 pending
+    logId:            '0e4fb4bc',
+    ncrNumber:        '1050-003',
+    aircraftNumber:   'S/N 1050',
+    poNumber:         null,
+    taskNumber:       '02-0200',
+    dwgNumber:        '1234',
+    kitNumber:        '1234',
+    partNumber:       null,
+    reportedBy:       'Admin',
+    reportedDate:     new Date('2026-02-07'),
+    description:      'Low Hydraulic pressure',
+    step1Date:        new Date('2026-02-13'),
+    step1By:          'Admin',
+    mrbEngineer:      'Defective',
+    step2Date:        new Date('2026-03-21'),
+    step2By:          'Admin',
+    disposition:      'Remove and Replace',
+    step3Date:        new Date('2026-03-21'),
+    step3By:          'Admin',
+    writtenPlan:      null,
+    correctiveAction: null,
+    step4Date:        null,
+    step4By:          null,
+    correctionBy:     null,
+    step5Date:        null,
+    step5By:          null,
+    qaApproval:       null,
+    step6Date:        null,
+    step6By:          null,
+    sentByEmail:      false,
+    emailCount:       0,
+    status:           'Open',
+  },
+  {
+    // 1050-006: Auto-pilot not engaging — steps 1–4 complete, steps 5–6 pending
+    logId:            'b09e65c8',
+    ncrNumber:        '1050-006',
+    aircraftNumber:   'S/N 1050',
+    poNumber:         null,
+    taskNumber:       '02-0100',
+    dwgNumber:        '1234',
+    kitNumber:        '1234',
+    partNumber:       null,
+    reportedBy:       'Admin',
+    reportedDate:     new Date('2026-03-23'),
+    description:      'Auto-pilot is not getting engaged',
+    step1Date:        new Date('2026-03-24'),
+    step1By:          'Admin',
+    mrbEngineer:      'Bad AP computer',
+    step2Date:        new Date('2026-03-24'),
+    step2By:          'Admin',
+    disposition:      'R&R',
+    step3Date:        new Date('2026-03-24'),
+    step3By:          'Admin',
+    writtenPlan:      null,
+    correctiveAction: null,
+    step4Date:        new Date('2026-03-24'),
+    step4By:          'Admin',
+    correctionBy:     'admin',
+    step5Date:        null,
+    step5By:          null,
+    qaApproval:       null,
+    step6Date:        null,
+    step6By:          null,
+    sentByEmail:      false,
+    emailCount:       0,
+    status:           'Open',
+  },
+];
+
+// ── rec_ncr_log rows (real production data — 2 receiving NCRs) ────────────────
+
+type RecNcrRow = typeof recNcrLog.$inferInsert;
+
+const recNcrRows: RecNcrRow[] = [
+  {
+    // Rec_NCR-0001: S/N 1051 — no discrepancy text, no close date
+    recNcrNumber:  'Rec_NCR-0001',
+    poNumber:      '1051 WP- 1',
+    kitNumber:     'Kit #01',
+    discrepancy:   'No Task # available',
+    qaClosingSign: null,
+    dateClosed:    null,
+  },
+  {
+    // Rec_NCR-0002: S/N 1050 — partial steps completed through step 2
+    recNcrNumber:  'Rec_NCR-0002',
+    poNumber:      '1050 WP- 2',
+    kitNumber:     'KIT #06',
+    discrepancy:   'Xxxxxx',
+    qaClosingSign: null,
+    dateClosed:    null,
+  },
+];
+
 const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
   {
     tenantId: 1,
@@ -571,7 +747,45 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 5. Work Order headers
+    // 5. QA NCR Reports (real production data)
+    for (const row of ncrRows) {
+      await db.execute(sql`
+        INSERT IGNORE INTO qa_ncr_reports
+          (log_id, ncr_number, aircraft_number, po_number, task_number,
+           dwg_number, kit_number, part_number, reported_by, reported_date,
+           description, step1_date, step1_by, mrb_engineer,
+           step2_date, step2_by, disposition,
+           step3_date, step3_by, written_plan, corrective_action,
+           step4_date, step4_by, correction_by,
+           step5_date, step5_by, qa_approval,
+           step6_date, step6_by, sent_by_email, email_count, status)
+        VALUES
+          (${row.logId}, ${row.ncrNumber}, ${row.aircraftNumber}, ${row.poNumber ?? null},
+           ${row.taskNumber}, ${row.dwgNumber ?? null}, ${row.kitNumber ?? null},
+           ${row.partNumber ?? null}, ${row.reportedBy ?? null}, ${row.reportedDate ?? null},
+           ${row.description ?? null}, ${row.step1Date ?? null}, ${row.step1By ?? null},
+           ${row.mrbEngineer ?? null}, ${row.step2Date ?? null}, ${row.step2By ?? null},
+           ${row.disposition ?? null}, ${row.step3Date ?? null}, ${row.step3By ?? null},
+           ${row.writtenPlan ?? null}, ${row.correctiveAction ?? null},
+           ${row.step4Date ?? null}, ${row.step4By ?? null}, ${row.correctionBy ?? null},
+           ${row.step5Date ?? null}, ${row.step5By ?? null}, ${row.qaApproval ?? null},
+           ${row.step6Date ?? null}, ${row.step6By ?? null},
+           ${row.sentByEmail ? 1 : 0}, ${row.emailCount ?? 0}, ${row.status})
+      `);
+    }
+
+    // 6. Rec NCR Log (real production data)
+    for (const row of recNcrRows) {
+      await db.execute(sql`
+        INSERT IGNORE INTO rec_ncr_log
+          (rec_ncr_number, po_number, kit_number, discrepancy, qa_closing_sign, date_closed)
+        VALUES
+          (${row.recNcrNumber}, ${row.poNumber}, ${row.kitNumber ?? null},
+           ${row.discrepancy ?? null}, ${row.qaClosingSign ?? null}, ${row.dateClosed ?? null})
+      `);
+    }
+
+    // 7. Work Order headers
     for (const row of workOrderRows) {
       await db.execute(sql`
         INSERT IGNORE INTO work_orders
@@ -582,7 +796,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 6. WO Timesheets (real production data)
+    // 8. WO Timesheets (real production data)
     for (const row of woTimesheetRows) {
       const dtIn  = row.dateTimeIn instanceof Date
         ? row.dateTimeIn.toISOString().slice(0, 19).replace('T', ' ')
@@ -601,7 +815,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 7. Tooling Certifications
+    // 9. Tooling Certifications
     for (const row of toolingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO tooling_certifications
@@ -614,7 +828,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 8. Employee Training
+    // 10. Employee Training
     for (const row of trainingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO employee_training
@@ -630,7 +844,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), ncr_reports(4), rec_ncr(2), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }
