@@ -53,7 +53,7 @@ const DEMO_USERNAME = process.env.OWNER_USERNAME || process.env.DEMO_USERNAME ||
 const DEMO_PASSCODE = process.env.OWNER_PASSCODE || process.env.DEMO_PASSCODE || '';        // ← EDIT fallback
 
 // ── Config ────────────────────────────────────────────────────────────────────
-const BASE_URL    = 'https://live-shoptrack.com';
+const BASE_URL    = 'https://shoptrack360.com';
 const SLOW_MO     = 55;                          // ms between actions
 const VIEWPORT    = { width: 1920, height: 1080 };
 

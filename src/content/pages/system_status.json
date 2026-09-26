@@ -63,7 +63,7 @@
       "accentVar": "--secondary",
       "points": [
         "Every client account is a fully isolated tenant — data never crosses boundaries",
-        "Subdomain routing: each client gets their own URL (client.live-shoptrack.com)",
+        "Subdomain routing: each client gets their own URL (client.shoptrack360.com)",
         "Custom domain support — clients can use their own domain (portal.acme.com)",
         "Three plan tiers: Starter, Professional, Enterprise — features gate by plan",
         "Self-service onboarding wizard — new tenants can be provisioned in minutes",
@@ -159,7 +159,7 @@
       "title": "Agreement signed — prepare the account",
       "accentVar": "--primary",
       "tasks": [
-        "Confirm the client's company name, primary contact, and preferred subdomain slug (e.g. acme → acme.live-shoptrack.com)",
+        "Confirm the client's company name, primary contact, and preferred subdomain slug (e.g. acme → acme.shoptrack360.com)",
         "Decide on plan tier: Starter, Professional, or Enterprise — this determines which modules are available",
         "Collect the list of users who will need access and their intended roles (Tech, QA, Receiving, Admin)",
         "Confirm whether the client wants a custom domain (portal.acme.com) in addition to the subdomain"
@@ -172,7 +172,7 @@
       "title": "Create the tenant via the onboarding wizard",
       "accentVar": "--secondary",
       "tasks": [
-        "Navigate to live-shoptrack.com/onboarding — this is the self-service 4-step wizard",
+        "Navigate to shoptrack360.com/onboarding — this is the self-service 4-step wizard",
         "Enter the company name, choose a unique slug, and set the plan tier",
         "Create the owner account: username and passcode for the first admin user",
         "Submit — the system creates the tenant and owner account in a single transaction",
@@ -186,7 +186,7 @@
       "title": "Configure the domain and verify access",
       "accentVar": "--accent",
       "tasks": [
-        "The subdomain (slug.live-shoptrack.com) is active immediately — no DNS work required",
+        "The subdomain (slug.shoptrack360.com) is active immediately — no DNS work required",
         "For a custom domain: go to /tenant-admin → Domains tab → add the client's domain",
         "Share the portal URL with the client and confirm they can reach the login screen",
         "Log in with the owner account to verify the workspace loads correctly"
@@ -243,7 +243,7 @@
       "accentVar": "--primary",
       "tasks": [
         "Delete or archive any test records created during the dry-run",
-        "Share the System Architecture page (live-shoptrack.com/system-status) with the client's IT contact",
+        "Share the System Architecture page (shoptrack360.com/system-status) with the client's IT contact",
         "Confirm the BigQuery sync is running — check the Looker Studio dashboards show live data",
         "Provide the client with the Admin panel URL and confirm they can manage their own users",
         "Schedule a 30-day check-in to review usage, address questions, and confirm all modules are in active use"

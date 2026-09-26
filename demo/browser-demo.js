@@ -2,13 +2,13 @@
  * ShopTrack 360 — Browser Console Demo Script
  * ─────────────────────────────────────────────────────────────────────────────
  * Paste this entire script into your browser's DevTools console while on
- * https://live-shoptrack.com and press Enter.
+ * https://shoptrack360.com and press Enter.
  *
  * It will automatically log in, tour the portal, and lock the session —
  * all hands-free while you screen-record.
  *
  * HOW TO USE:
- *   1. Go to https://live-shoptrack.com in Chrome or Edge
+ *   1. Go to https://shoptrack360.com in Chrome or Edge
  *   2. Press F12 to open DevTools
  *   3. Click the "Console" tab
  *   4. Paste this entire script and press Enter
@@ -119,7 +119,7 @@ async function highlight(el, durationMs = 600) {
   // ── SCENE 1: Ensure we're on the login page ───────────────────────────────
   console.log('%c[1/9] Login page', 'color:#22c55e');
   if (!window.location.pathname.includes('/') || document.querySelector('#username') === null) {
-    window.location.href = 'https://live-shoptrack.com';
+    window.location.href = 'https://shoptrack360.com';
     await sleep(3000);
   }
   await sleep(PAUSE_LONG);
@@ -193,7 +193,7 @@ async function highlight(el, durationMs = 600) {
 
   // ── SCENE 8: Navigate to WO Tracker ──────────────────────────────────────
   console.log('%c[8/9] Navigating to WO Tracker…', 'color:#22c55e');
-  window.location.href = 'https://live-shoptrack.com/wo-tracker';
+  window.location.href = 'https://shoptrack360.com/wo-tracker';
   await sleep(4000);
   await smoothScrollTo(400);
   await sleep(PAUSE_MED);
@@ -202,8 +202,7 @@ async function highlight(el, durationMs = 600) {
 
   // ── SCENE 9: Return home and lock session ─────────────────────────────────
   console.log('%c[9/9] Returning home and locking session…', 'color:#22c55e');
-  window.location.href = 'https://live-shoptrack.com';
-  await sleep(4000);
+  window.location.href = 'https://shoptrack360.com';  await sleep(4000);
   await waitForText('Lock Session', 12000);
   await sleep(PAUSE_MED);
   await clickButton('Lock Session', PAUSE_LONG);

@@ -87,7 +87,7 @@ Change `BASE_URL` to `http://localhost:5173` to record against the local dev ser
 
 | Step | What happens |
 |---|---|
-| 1 | Opens `live-shoptrack.com` login page |
+| 1 | Opens `shoptrack360.com` login page |
 | 2 | Types username with human-speed keystrokes |
 | 3 | Types passcode (masked field) |
 | 4 | Clicks Authorize → waits for workspace |
