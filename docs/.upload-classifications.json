@@ -1465,6 +1465,54 @@
       "classifiedAt": 1790390055517,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790390050355_file_W0ocwsrmn2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud product details page for Datastream API, showing overview, pricing, and documentation tabs. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-26T02-37-17.jpg",
+      "classifiedAt": 1790390350154,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790390050355_file_W0ocwsrmn2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Datastream API product details page showing service overview, pricing tabs, and billing information. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-26T02-39-04.jpg",
+      "classifiedAt": 1790390350199,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790390344470_file__vi7DgnGQo.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a product/service listing interface showing data platform solutions (Elastic Cloud, Databricks, Earth Engine, etc.) with descriptions. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-26T02-38-15.jpg",
+      "classifiedAt": 1790390351623,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790390295987_file_PEBDAEasDh.jpg"
     }
   ]
 }
