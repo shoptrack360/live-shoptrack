@@ -16,6 +16,7 @@
  *   - qa_ncr_reports           (4 rows — real production data: 1050-001, 1050-002, 1050-003, 1050-006)
  *   - ncr_log                  (6 rows — real production data: 1050-001 through 1050-006)
  *   - rec_ncr_log              (2 rows — real production data: Rec_NCR-0001, Rec_NCR-0002)
+ *   - receiving_inspection     (7 rows — real production data)
  *   - work_orders              (8 rows — unique WO headers from real WO timesheet data)
  *   - wo_timesheets            (25 rows — real production data)
  */
@@ -31,6 +32,7 @@ import {
   qaNcrReports,
   ncrLog,
   recNcrLog,
+  receivingInspection,
   workOrders,
   woTimesheets,
 } from './schema.js';
@@ -545,6 +547,83 @@ const ncrLogRows: NcrLogRow[] = [
   },
 ];
 
+// ── receiving_inspection rows (real production data — 7 rows) ────────────────
+
+type RecInspRow = typeof receivingInspection.$inferInsert;
+
+const recInspRows: RecInspRow[] = [
+  {
+    logId:        'b4e97166',
+    name:         'Admin (old)',
+    stampNumber:  'admin (old)',
+    poNumber:     '1050 WP-1',
+    kitNumber:    'Kit #01',
+    recNcrNumber: null,
+    status:       'Approved - move to Stockroom',
+    dateTime:     new Date('2026-02-05T15:39:21'),
+  },
+  {
+    logId:        '9d5a3d65',
+    name:         'Admin (old)',
+    stampNumber:  'admin (old)',
+    poNumber:     '1051 WP-1',
+    kitNumber:    'Kit #01',
+    recNcrNumber: 'Rec_NCR-0001',
+    status:       'Rejected - need NCR',
+    dateTime:     new Date('2026-02-07T14:43:09'),
+  },
+  {
+    logId:        '1253ddee',
+    name:         'Admin (old)',
+    stampNumber:  'admin (old)',
+    poNumber:     '1050 WP-2',
+    kitNumber:    'KIT #06',
+    recNcrNumber: 'Rec_NCR-0002',
+    status:       'Rejected - need NCR',
+    dateTime:     new Date('2026-02-07T15:29:38'),
+  },
+  {
+    logId:        'e0d12ae7',
+    name:         'Admin',
+    stampNumber:  'admin',
+    poNumber:     '1050 WP-6',
+    kitNumber:    'KIT #29',
+    recNcrNumber: null,
+    status:       'Rejected - return to Vender',
+    dateTime:     new Date('2026-03-21T00:18:46'),
+  },
+  {
+    logId:        'aef46c9a',
+    name:         'Admin',
+    stampNumber:  'admin',
+    poNumber:     '1050 WP-2',
+    kitNumber:    'KIT #11',
+    recNcrNumber: null,
+    status:       'Rejected - need NCR',
+    dateTime:     new Date('2026-03-27T19:11:42'),
+  },
+  {
+    logId:        '29ccf8c4',
+    name:         'Admin',
+    stampNumber:  'admin',
+    poNumber:     '1050 WP-2',
+    kitNumber:    'KIT #10',
+    recNcrNumber: null,
+    status:       'Rejected - return to Vender',
+    dateTime:     new Date('2026-03-27T19:12:24'),
+  },
+  {
+    logId:        'be9238eb',
+    name:         'Admin',
+    stampNumber:  'admin',
+    poNumber:     '1050 WP-2',
+    kitNumber:    'KIT #09',
+    recNcrNumber: null,
+    status:       'Rejected - move to Quarantine',
+    dateTime:     new Date('2026-03-27T19:12:51'),
+  },
+];
+
 // ── rec_ncr_log rows (real production data — 2 receiving NCRs) ────────────────
 
 type RecNcrRow = typeof recNcrLog.$inferInsert;
@@ -870,7 +949,21 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 8. Work Order headers
+    // 8. Receiving Inspection (real production data)
+    for (const row of recInspRows) {
+      const dt = row.dateTime instanceof Date
+        ? (row.dateTime as Date).toISOString().slice(0, 19).replace('T', ' ')
+        : row.dateTime;
+      await db.execute(sql`
+        INSERT IGNORE INTO receiving_inspection
+          (log_id, name, stamp_number, po_number, kit_number, rec_ncr_number, status, date_time)
+        VALUES
+          (${row.logId}, ${row.name}, ${row.stampNumber}, ${row.poNumber},
+           ${row.kitNumber ?? null}, ${row.recNcrNumber ?? null}, ${row.status}, ${dt})
+      `);
+    }
+
+    // 10. Work Order headers
     for (const row of workOrderRows) {
       await db.execute(sql`
         INSERT IGNORE INTO work_orders
@@ -900,7 +993,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 10. Tooling Certifications
+    // 11. Tooling Certifications
     for (const row of toolingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO tooling_certifications
@@ -913,7 +1006,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 11. Employee Training
+    // 12. Employee Training
     for (const row of trainingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO employee_training
@@ -929,7 +1022,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), rec_inspection(7), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }

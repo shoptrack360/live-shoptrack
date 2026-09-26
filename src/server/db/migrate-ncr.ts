@@ -131,6 +131,23 @@ export async function migrateNcr(): Promise<void> {
     `);
     console.log('[migrate-ncr] rec_ncr_log table ready');
 
+    // ── receiving_inspection ──────────────────────────────────────────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS receiving_inspection (
+        id            INT AUTO_INCREMENT PRIMARY KEY,
+        log_id        VARCHAR(64)   NOT NULL UNIQUE,
+        name          VARCHAR(128)  NOT NULL,
+        stamp_number  VARCHAR(32)   NOT NULL,
+        po_number     VARCHAR(64)   NOT NULL,
+        kit_number    VARCHAR(64),
+        rec_ncr_number VARCHAR(64),
+        status        VARCHAR(64)   NOT NULL DEFAULT 'Approved - move to Stockroom',
+        date_time     TIMESTAMP     NOT NULL,
+        created_at    TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    console.log('[migrate-ncr] receiving_inspection table ready');
+
   } catch (err) {
     console.error('[migrate-ncr] failed:', String(err));
   }
