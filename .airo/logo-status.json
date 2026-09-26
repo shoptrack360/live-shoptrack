@@ -1,0 +1,43 @@
+{
+  "jobId": "a5773722-50b5-415c-9be6-59847aa1cad0",
+  "status": "completed",
+  "prompt": "",
+  "layouts": [],
+  "slots": [
+    "logo/favicon"
+  ],
+  "isRegeneration": true,
+  "previousSlots": {
+    "logo/favicon": {
+      "mediaType": "logo",
+      "currentUrl": "/airo-assets/uploads/logo-favicon-2a925e56.png",
+      "searchQuery": "",
+      "alternatives": [
+        "/airo-assets/uploads/logo-favicon-7735292b.png",
+        "/airo-assets/uploads/logo-favicon-7c1098f9.png",
+        "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/18be497a-493d-48be-b607-e3f16355166d/favicon-transparent-f26db008-00d1-4047-b0ab-25226d89f949/logo-logo.png"
+      ],
+      "userModified": true,
+      "createdAt": "2026-09-21T19:50:40.322Z",
+      "lastUpdated": "2026-09-24T22:46:07.164Z",
+      "surfaceMode": "light",
+      "lightSurfaceUrl": "/airo-assets/uploads/logo-favicon-2a925e56.png",
+      "uploadSources": {
+        "/airo-assets/uploads/logo-favicon-7735292b.png": "e8miftci25_1790053312193_file_kHGnynj_bc.png",
+        "/airo-assets/uploads/logo-favicon-7c1098f9.png": "e8miftci25_1790053421418_file_yJE5PWK2GT.png",
+        "/airo-assets/uploads/logo-favicon-2a925e56.png": "e8miftci25_1790289880300_file_KUzmqbUevL.png"
+      },
+      "uploadContentHash": "c9974bcad9891ec06e314645e6e7e352b8d86f53c75f15b9c2bde591ca51c44c",
+      "naturalOrientation": "square"
+    }
+  },
+  "placeholderUrls": {
+    "logo/favicon": "/airo-assets/uploads/airo-logo-shimmer-square.svg"
+  },
+  "attempt": 0,
+  "variant": "favicon",
+  "createdAt": "2026-09-26T03:25:06.170Z",
+  "updatedAt": "2026-09-26T03:25:21.785Z",
+  "sessionId": "aa4291e7-e0e7-4984-a639-3d0e8963df62",
+  "logoId": "275cbbb0-c9f4-45b9-93be-e4529e0a1882"
+}
