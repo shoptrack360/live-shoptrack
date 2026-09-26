@@ -269,71 +269,7 @@ export const schemas = {
       })
     }),
     tenant_admin: z.object({
-      "pageTitle": z.string(),
-      "pageDescription": z.string(),
-      "loginHeading": z.string(),
-      "loginSubtitle": z.string(),
-      "loginUsernamePlaceholder": z.string(),
-      "loginPasscodePlaceholder": z.string(),
-      "loginButtonLabel": z.string(),
-      "loginButtonLoading": z.string(),
-      "loginBackLink": z.string(),
-      "topBarTitle": z.string(),
-      "superAdminBadge": z.string(),
-      "signOutLabel": z.string(),
-      "backToPortalLabel": z.string(),
-      "footerText": z.string(),
-      "tabs": z.object({
-        "tenants": z.object({
-          "icon": z.string(),
-          "label": z.string()
-        }),
-        "create": z.object({
-          "icon": z.string(),
-          "label": z.string()
-        })
-      }),
-      "tenantsTable": z.object({
-        "columns": z.array(z.string()),
-        "activeLabel": z.string(),
-        "suspendedLabel": z.string(),
-        "auditButton": z.string(),
-        "impersonateButton": z.string(),
-        "suspendButton": z.string(),
-        "reactivateButton": z.string(),
-        "confirmButton": z.string(),
-        "cancelButton": z.string()
-      }),
-      "impersonateBanner": z.string(),
-      "impersonateBannerSuffix": z.string(),
-      "clearImpersonateLabel": z.string(),
-      "auditDrawer": z.object({
-        "heading": z.string(),
-        "closeButton": z.string(),
-        "noEvents": z.string(),
-        "beforeLabel": z.string(),
-        "afterLabel": z.string(),
-        "prevButton": z.string(),
-        "nextButton": z.string()
-      }),
-      "createForm": z.object({
-        "tenantSectionHeading": z.string(),
-        "ownerSectionHeading": z.string(),
-        "nameLabel": z.string(),
-        "namePlaceholder": z.string(),
-        "slugLabel": z.string(),
-        "slugLabelNote": z.string(),
-        "slugPlaceholder": z.string(),
-        "planLabel": z.string(),
-        "ownerUsernameLabel": z.string(),
-        "ownerUsernamePlaceholder": z.string(),
-        "ownerBadgeLabel": z.string(),
-        "ownerBadgePlaceholder": z.string(),
-        "ownerPasscodeLabel": z.string(),
-        "ownerPasscodePlaceholder": z.string(),
-        "submitButton": z.string(),
-        "submitButtonLoading": z.string()
-      })
+      "loginBackLink": z.string()
     }),
     onboarding: z.object({
       "pageTitle": z.string(),
@@ -409,21 +345,7 @@ export const schemas = {
       "backToLogin": z.string()
     }),
     qr_generate: z.object({
-      "pageTitle": z.string(),
-      "pageDescription": z.string(),
-      "heading": z.string(),
-      "subheading": z.string(),
-      "usernameLabel": z.string(),
-      "usernamePlaceholder": z.string(),
-      "generateBtn": z.string(),
-      "refreshBtn": z.string(),
-      "instructions": z.string(),
-      "singleUseNote": z.string(),
-      "backLink": z.string(),
-      "steps": z.array(z.object({
-        "id": z.string(),
-        "text": z.string()
-      }))
+      "backLink": z.string()
     }),
     system_status: z.object({
       "STACK_CARDS": z.array(z.object({

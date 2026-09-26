@@ -7,11 +7,11 @@
   "loginPasscodePlaceholder": "Passcode",
   "loginButtonLabel": "Sign In",
   "loginButtonLoading": "Verifying…",
-  "loginBackLink": "← Back to Portal",
+  "loginBackLink": "← Back to Workspace",
   "topBarTitle": "Tenant Admin",
   "superAdminBadge": "SUPER ADMIN",
   "signOutLabel": "Sign Out",
-  "backToPortalLabel": "← Portal",
+  "backToPortalLabel": "← Workspace",
   "footerText": "ShopTrack 360 · Tenant Admin Portal · Super-admin access only",
   "tabs": {
     "tenants": {

@@ -81,7 +81,7 @@ export default function WoLogin({ onLogin }: Props) {
             background: 'hsl(var(--primary) / 0.07)',
           }}
         >
-          ← Back to Portal
+          ← Back to Workspace
         </a>
       </div>
 

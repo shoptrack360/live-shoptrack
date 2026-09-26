@@ -130,7 +130,7 @@ export default function Header() {
             </Link>
           )}
 
-          {/* Back to portal — non-home pages */}
+          {/* Back to workspace — non-home pages */}
           {!isHome && (
             <Link
               to="/"
@@ -149,7 +149,7 @@ export default function Header() {
                 (e.currentTarget as HTMLAnchorElement).style.borderColor   = 'hsl(var(--border))';
               }}
             >
-              ← Portal
+              ← Workspace
             </Link>
           )}
         </div>
