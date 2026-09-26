@@ -1659,9 +1659,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
                   G-Dash
                 </a>
 
-                {/* Puls-Dash — TODO: swap PULS_DASH_URL_PLACEHOLDER for the real Looker Studio URL when ready */}
+                {/* Puls-Dash */}
                 <a
-                href="https://datastudio.google.com/reporting/PULS_DASH_URL_PLACEHOLDER?rm=minimal"
+                href="https://datastudio.google.com/reporting/817b8652-6647-434c-aff4-f1165b5e0a40?rm=minimal"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
