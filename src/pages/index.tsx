@@ -73,6 +73,7 @@ export default function HomePage() {
   const [guideOpen, setGuideOpen] = useState(false);
   const guidePanelRef = useRef<HTMLDivElement>(null);
   const [reportsOpen, setReportsOpen] = useState(false);
+  const [reportsShortcutMode, setReportsShortcutMode] = useState(false);
   const [reportFilters, setReportFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
   const [reportActiveLabel, setReportActiveLabel] = useState('Task Timesheet');
 
@@ -113,10 +114,11 @@ export default function HomePage() {
   // Mirror reports panel state for KPI crossfade
   useEffect(() => {
     function onReportsState(e: Event) {
-      const d = (e as CustomEvent<{open: boolean;filters: FilterState;activeReport: string;activePeriod: string;}>).detail;
+      const d = (e as CustomEvent<{open: boolean;filters: FilterState;activeReport: string;activePeriod: string;shortcutMode: boolean;}>).detail;
       setReportsOpen(d.open);
       setReportFilters(d.filters);
       setReportActiveLabel(d.activeReport.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()));
+      setReportsShortcutMode(d.shortcutMode ?? false);
     }
     window.addEventListener(EVT_REPORTS_STATE, onReportsState);
     return () => window.removeEventListener(EVT_REPORTS_STATE, onReportsState);
@@ -594,19 +596,36 @@ export default function HomePage() {
 
 
 
-                        {/* Last-updated timestamp — only shown when live data is loaded */}
-                        {kpiUpdatedAt &&
-                  <div className="flex items-center justify-start gap-1 pl-0.5">
-                            <span
-                      className="inline-block w-1.5 h-1.5 rounded-full"
-                      style={{ background: 'hsl(var(--primary))' }} />
-                            <span
-                      className="text-[8px] font-mono tracking-[0.12em]"
-                      style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
-                              LIVE · UPDATED {kpiUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
-                            </span>
-                          </div>
-                  }
+                        {/* Last-updated timestamp (left) + All Reports button (right, shortcut mode only) */}
+                        <div className="flex items-center justify-between pr-0.5 pl-0.5">
+                          {kpiUpdatedAt ? (
+                            <div className="flex items-center gap-1">
+                              <span
+                                className="inline-block w-1.5 h-1.5 rounded-full"
+                                style={{ background: 'hsl(var(--primary))' }} />
+                              <span
+                                className="text-[8px] font-mono tracking-[0.12em]"
+                                style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+                                LIVE · UPDATED {kpiUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
+                              </span>
+                            </div>
+                          ) : <span />}
+                          {reportsShortcutMode && (
+                            <button
+                              type="button"
+                              onClick={() => window.dispatchEvent(new Event('lst:reports-clear-shortcut'))}
+                              className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+                              style={{
+                                color: 'hsl(var(--muted-foreground))',
+                                border: '1px solid hsl(var(--primary) / 0.2)',
+                                background: 'transparent'
+                              }}
+                              onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+                              onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
+                              ← All Reports
+                            </button>
+                          )}
+                        </div>
 
                       </motion.div>) : (
 

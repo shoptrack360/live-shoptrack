@@ -1457,12 +1457,19 @@ export default function ReportsSection({ woTemplateEnabled = true }: { woTemplat
   const filterCount = filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0);
   const hasAnyFilter = filterCount > 0;
 
-  // Broadcast state to workspace (KPI crossfade)
+  // Broadcast state to workspace (KPI crossfade + shortcut mode)
   useEffect(() => {
     window.dispatchEvent(new CustomEvent(EVT_REPORTS_STATE, {
-      detail: { open, filters, activeReport, activePeriod }
+      detail: { open, filters, activeReport, activePeriod, shortcutMode }
     }));
-  }, [open, filters, activeReport, activePeriod]);
+  }, [open, filters, activeReport, activePeriod, shortcutMode]);
+
+  // Allow workspace to clear shortcut mode remotely
+  useEffect(() => {
+    function onClearShortcut() { setShortcutMode(false); }
+    window.addEventListener('lst:reports-clear-shortcut', onClearShortcut);
+    return () => window.removeEventListener('lst:reports-clear-shortcut', onClearShortcut);
+  }, []);
 
   function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
     setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));
