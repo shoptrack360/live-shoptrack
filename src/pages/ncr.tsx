@@ -243,24 +243,23 @@ export default function NcrPage() {
             background: 'hsl(var(--background))',
           }}
         >
-          <div className="max-w-5xl mx-auto px-8 py-1 flex items-center justify-between gap-4">
+          <div className="max-w-5xl mx-auto px-8 py-1 flex items-center justify-center">
             <span
-              className="text-[10px] font-mono tracking-[0.18em] uppercase shrink-0"
-              style={{ color: 'hsl(var(--primary))' }}
-            >
-              ShopTrack 360
-            </span>
-            <span
-              className="text-[10px] font-mono text-center"
+              className="text-[10px] font-mono tracking-[0.12em] uppercase whitespace-nowrap"
               style={{ color: 'hsl(var(--muted-foreground))' }}
             >
-              All actions are audit-logged · ShopTrack 360 v2.4.1
-            </span>
-            <span
-              className="text-[10px] font-mono tracking-[0.12em] uppercase shrink-0"
-              style={{ color: 'hsl(var(--muted-foreground))' }}
-            >
-              Confidential
+              All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v2.4.1 &nbsp;·&nbsp; Engineered by{' '}
+              <a
+                href="https://shoptracksoft.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: 'hsl(var(--foreground))', textDecoration: 'none' }}
+                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))';}}
+                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))';}}
+              >
+                ShopTrack Soft
+              </a>
+              &nbsp;·&nbsp; Confidential
             </span>
           </div>
         </footer>

@@ -1,8 +1,4 @@
-interface FooterProps {
-  companyName?: string;
-}
-
-export default function Footer({ companyName }: FooterProps = {}) {
+export default function Footer() {
   return (
     <footer
       className="shrink-0"
@@ -11,52 +7,24 @@ export default function Footer({ companyName }: FooterProps = {}) {
         background: 'hsl(var(--background))',
       }}
     >
-      <div className="max-w-5xl mx-auto px-8 py-1 flex items-center justify-between gap-4">
+      <div className="max-w-5xl mx-auto px-8 py-1 flex items-center justify-center">
         <span
-          className="text-[10px] font-mono tracking-[0.18em] uppercase shrink-0"
-          style={{ color: 'hsl(var(--primary))' }}
-        >
-          ShopTrack 360
-        </span>
-
-        <span
-          className="text-[9px] font-mono text-center whitespace-nowrap overflow-hidden text-ellipsis"
+          className="text-[9px] font-mono tracking-[0.12em] uppercase whitespace-nowrap"
           style={{ color: 'hsl(var(--muted-foreground))' }}
         >
-          All actions are audit-logged · ShopTrack 360 v2.4.1 ·{' '}
-          {companyName ? (
-            <>&copy; {new Date().getFullYear()} <span style={{ color: 'hsl(var(--primary))' }}>{companyName}</span> Operations Portal</>
-          ) : (
-            <>&copy; {new Date().getFullYear()} ShopTrack 360 Operations Portal</>
-          )}
-        </span>
-
-        <span
-          className="text-[9px] font-mono tracking-[0.14em] uppercase flex items-center gap-1.5 shrink-0"
-          style={{ color: 'hsl(var(--muted-foreground))' }}
-        >
-          Engineered by{' '}
+          All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v2.4.1 &nbsp;·&nbsp; Engineered by{' '}
           <a
             href="https://shoptracksoft.com"
             target="_blank"
             rel="noopener noreferrer"
             className="transition-colors duration-200"
-            style={{
-              color: 'hsl(var(--foreground))',
-              border: '1px solid hsl(var(--border))',
-              background: 'hsl(var(--card))',
-              padding: '1px 6px',
-              borderRadius: '4px',
-            }}
-            onMouseEnter={e => {
-              (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))';
-            }}
-            onMouseLeave={e => {
-              (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))';
-            }}
+            style={{ color: 'hsl(var(--foreground))', textDecoration: 'none' }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))'; }}
           >
             ShopTrack Soft
           </a>
+          &nbsp;·&nbsp; Confidential
         </span>
       </div>
     </footer>
