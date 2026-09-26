@@ -605,7 +605,7 @@ export default function HomePage() {
                         style={{ background: 'hsl(var(--primary))' }} />
                               <span
                         className="text-[8px] font-mono tracking-[0.12em]"
-                        style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+                        style={{ color: "#f5f5f5" }}>
                                 LIVE · UPDATED {kpiUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
                               </span>
                             </div> :
