@@ -25,6 +25,8 @@ const ROLE_LABELS: Record<string, string> = {
   leadership:             'Leadership',
   admin:                  'Admin',
   portal:                 'Portal',
+  system:                 'System',
+  demo:                   'Demo',
 };
 
 function roleColor(role: string): string {
@@ -37,6 +39,8 @@ function roleColor(role: string): string {
   if (role === 'leadership')             return 'hsl(var(--accent))';
   if (role === 'qa')                     return 'hsl(var(--portal-status-amber))';
   if (role === 'portal')                 return 'hsl(var(--secondary))';
+  if (role === 'system')                 return 'hsl(var(--primary))';
+  if (role === 'demo')                   return 'hsl(var(--muted-foreground))';
   return 'hsl(var(--muted-foreground))';
 }
 
@@ -676,6 +680,89 @@ function UsersTab() {
 }
 
 // ── System Status Tab ──────────────────────────────────────────────────────────
+const SYS_STATUS_SESSION_KEY = 'lst_admin_sys_status';
+const SYS_STATUS_USER        = 'Admin';
+const SYS_STATUS_PASS        = 'eF2@irplane';
+
+function SystemStatusGate({ onUnlock }: { onUnlock: () => void }) {
+  const [username, setUsername] = useState('');
+  const [pass, setPass]         = useState('');
+  const [err, setErr]           = useState('');
+  const [shaking, setShaking]   = useState(false);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (username.trim() === SYS_STATUS_USER && pass.trim() === SYS_STATUS_PASS) {
+      sessionStorage.setItem(SYS_STATUS_SESSION_KEY, '1');
+      onUnlock();
+    } else {
+      setErr('Invalid credentials');
+      setPass('');
+      setShaking(true);
+      setTimeout(() => setShaking(false), 500);
+    }
+  }
+
+  return (
+    <div className="flex items-center justify-center py-16">
+      <div
+        className="relative rounded-lg border p-8 w-full max-w-xs"
+        style={{
+          background: 'hsl(var(--card))',
+          borderColor: 'hsl(var(--primary) / 0.35)',
+          boxShadow: '0 0 30px hsl(var(--primary) / 0.1)',
+          animation: shaking ? 'shake 0.4s ease' : 'none',
+        }}
+      >
+        <span className="absolute top-0 left-0 w-3 h-3 border-t border-l" style={{ borderColor: 'hsl(var(--primary))' }} />
+        <span className="absolute top-0 right-0 w-3 h-3 border-t border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
+        <span className="absolute bottom-0 left-0 w-3 h-3 border-b border-l" style={{ borderColor: 'hsl(var(--primary))' }} />
+        <span className="absolute bottom-0 right-0 w-3 h-3 border-b border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
+        <div className="text-center mb-5">
+          <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Restricted Access
+          </p>
+          <h2 className="text-sm font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            🌐 System Status
+          </h2>
+          <p className="text-[10px] font-mono mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Enter system credentials to continue
+          </p>
+        </div>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <input
+            type="text"
+            placeholder="Username"
+            value={username}
+            onChange={e => { setUsername(e.target.value); setErr(''); }}
+            className="w-full px-4 py-2.5 rounded text-sm font-mono border outline-none bg-transparent"
+            style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
+            autoFocus
+            autoComplete="off"
+          />
+          <input
+            type="password"
+            placeholder="Passcode"
+            value={pass}
+            onChange={e => { setPass(e.target.value); setErr(''); }}
+            className="w-full px-4 py-2.5 rounded text-sm font-mono border outline-none bg-transparent"
+            style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
+            autoComplete="current-password"
+          />
+          {err && <p className="text-xs text-center" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
+          <button
+            type="submit"
+            className="w-full py-2.5 rounded text-xs font-bold tracking-[0.2em] uppercase font-mono transition-all"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: 'pointer' }}
+          >
+            ⚡ Authorize
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function SystemStatusTab() {
   const url = 'https://shoptrack360.com/system-status';
   const previewUrl = 'https://e8miftci25.preview.c24.airoapp.ai/system-status';
@@ -921,6 +1008,10 @@ export default function AdminPage() {
     setTab(t);
   }
 
+  const [sysStatusUnlocked, setSysStatusUnlocked] = useState(
+    () => sessionStorage.getItem(SYS_STATUS_SESSION_KEY) === '1'
+  );
+
   if (!planner) return <PinGate onUnlock={handleUnlock} />;
 
   const TAB_META: Record<AdminTab, { icon: string; label: string }> = {
@@ -1008,7 +1099,11 @@ export default function AdminPage() {
             {tab === 'records'        && <RecordsTab />}
             {tab === 'users'          && <UsersTab />}
             {tab === 'audit'          && <AuditLogTab />}
-            {tab === 'system-status'  && <SystemStatusTab />}
+            {tab === 'system-status'  && (
+              sysStatusUnlocked
+                ? <SystemStatusTab />
+                : <SystemStatusGate onUnlock={() => setSysStatusUnlocked(true)} />
+            )}
           </div>
         </div>
 
