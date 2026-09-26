@@ -21,6 +21,7 @@ import {
   aircraft,
   tasks,
   taskTimesheets,
+  qaTaskApprovals,
 } from './schema.js';
 import { sql } from 'drizzle-orm';
 
@@ -34,12 +35,6 @@ function daysFromNow(days: number): string {
 
 function daysAgo(days: number): string {
   return daysFromNow(-days);
-}
-
-/** Parse a datetime string like "2/5/2026 16:42:29" → MySQL DATETIME string */
-function parseDateTime(s: string): string {
-  const d = new Date(s);
-  return d.toISOString().slice(0, 19).replace('T', ' ');
 }
 
 /** Compute decimal hours between two datetime strings, rounded to 2dp */
@@ -217,7 +212,35 @@ const timesheetRows: TimesheetRow[] = [
   completed ('3efc2e27', 'Admin',       'admin',       'S/N 1050', '03-0130', false, '9/22/2026 11:04:21', '9/22/2026 11:04:55'),
 ];
 
-// ── tooling cert demo rows ────────────────────────────────────────────────────
+// ── qa_task_approvals rows (real production data — 23 rows) ───────────────────
+
+type QaApprovalRow = typeof qaTaskApprovals.$inferInsert;
+
+const qaApprovalRows: QaApprovalRow[] = [
+  { logId: '111be570', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '01-0300', ncrNumber: null,     status: 'Approved',            dateTime: new Date('2/5/2026 15:38:50')  },
+  { logId: 'b1b8a19d', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '01-0300', ncrNumber: null,     status: 'Approved',            dateTime: new Date('2/5/2026 16:39:31')  },
+  { logId: '098ff43d', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '01-0300', ncrNumber: null,     status: 'Approved',            dateTime: new Date('2/5/2026 16:44:50')  },
+  { logId: 'f7bc8b89', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '01-0400', ncrNumber: null,     status: 'Approved',            dateTime: new Date('2/5/2026 16:45:17')  },
+  { logId: 'a6dc1ef3', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '01-0500', ncrNumber: null,     status: 'Approved',            dateTime: new Date('2/5/2026 16:45:38')  },
+  { logId: 'dd32a579', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '01-0600', ncrNumber: null,     status: 'Rejected - need NCR', dateTime: new Date('2/6/2026 17:47:03')  },
+  { logId: '2cfeb035', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '01-0600', ncrNumber: '1050-001', status: 'Approved',          dateTime: new Date('2/6/2026 17:53:14')  },
+  { logId: '8f6aa8ea', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '01-0600', ncrNumber: null,     status: 'Approved',            dateTime: new Date('2/6/2026 18:05:31')  },
+  { logId: 'e656371b', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '01-0700', ncrNumber: null,     status: 'Rejected - need NCR', dateTime: new Date('2/6/2026 18:12:47')  },
+  { logId: 'ee27e235', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '02-0100', ncrNumber: null,     status: 'Rejected - need NCR', dateTime: new Date('2/7/2026 14:52:33')  },
+  { logId: '17b8c870', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '02-0200', ncrNumber: null,     status: 'Rejected - need NCR', dateTime: new Date('2/7/2026 15:56:35')  },
+  { logId: '3a1e6969', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1050', taskNumber: '02-0300', ncrNumber: null,     status: 'Rejected',            dateTime: new Date('3/21/2026 0:19:20')  },
+  { logId: '56b11382', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1050', taskNumber: '02-0300', ncrNumber: null,     status: 'Approved',            dateTime: new Date('3/21/2026 0:34:20')  },
+  { logId: '6729b52f', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1050', taskNumber: '02-0400', ncrNumber: null,     status: 'Approved',            dateTime: new Date('3/21/2026 1:21:49')  },
+  { logId: '3312b9a8', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1050', taskNumber: '01-0700', ncrNumber: '1050-002', status: 'Approved',          dateTime: new Date('3/23/2026 20:02:01') },
+  { logId: '12915ab2', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1050', taskNumber: '02-0100', ncrNumber: null,     status: 'Approved',            dateTime: new Date('3/24/2026 20:00:37') },
+  { logId: '5a8076a6', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1050', taskNumber: '02-0200', ncrNumber: null,     status: 'Approved',            dateTime: new Date('3/24/2026 20:25:38') },
+  { logId: '83aaf8c6', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1050', taskNumber: '02-0500', ncrNumber: null,     status: 'Rejected - need NCR', dateTime: new Date('3/27/2026 18:38:16') },
+  { logId: '0b64e133', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1050', taskNumber: '02-0600', ncrNumber: null,     status: 'Rejected - need NCR', dateTime: new Date('3/27/2026 18:38:46') },
+  { logId: '93133a21', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1050', taskNumber: '03-0100', ncrNumber: null,     status: 'Rejected',            dateTime: new Date('3/27/2026 18:46:01') },
+  { logId: 'd930d0ce', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1054', taskNumber: '01-0300', ncrNumber: '1054-035', status: 'Approved',          dateTime: new Date('4/11/2026 8:09:09')  },
+  { logId: 'de98bbc9', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '03-0120', ncrNumber: null,     status: 'Approved',            dateTime: new Date('9/18/2026 15:32:22') },
+  { logId: 'e622e66c', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '03-0130', ncrNumber: null,     status: 'Approved',            dateTime: new Date('9/22/2026 11:07:20') },
+];
 
 const toolingRows: (typeof toolingCertifications.$inferInsert)[] = [
   {
@@ -451,7 +474,21 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 4. Tooling Certifications
+    // 4. QA Task Approvals (real production data)
+    for (const row of qaApprovalRows) {
+      const dt = row.dateTime instanceof Date
+        ? row.dateTime.toISOString().slice(0, 19).replace('T', ' ')
+        : row.dateTime;
+      await db.execute(sql`
+        INSERT IGNORE INTO qa_task_approvals
+          (log_id, name, stamp_number, aircraft_number, task_number, ncr_number, status, date_time)
+        VALUES
+          (${row.logId}, ${row.name}, ${row.stampNumber}, ${row.aircraftNumber},
+           ${row.taskNumber}, ${row.ncrNumber ?? null}, ${row.status}, ${dt})
+      `);
+    }
+
+    // 5. Tooling Certifications
     for (const row of toolingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO tooling_certifications
@@ -464,7 +501,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 5. Employee Training
+    // 6. Employee Training
     for (const row of trainingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO employee_training
@@ -480,7 +517,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }
