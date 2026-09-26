@@ -1449,6 +1449,22 @@
       "classifiedAt": 1790389803487,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790389797258_file_q6NXDn-HrH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud product details page for Datastream API, showing overview, pricing, and documentation tabs. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-26T02-34-09.jpg",
+      "classifiedAt": 1790390055517,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790390050355_file_W0ocwsrmn2.jpg"
     }
   ]
 }
