@@ -10,13 +10,14 @@
  *   - tooling_certifications  (8 rows — synthetic)
  *   - employee_training        (12 rows — synthetic)
  *   - aircraft                 (4 rows — derived from real timesheet S/Ns)
- *   - tasks                    (17 rows — unique task numbers from real timesheet data)
+ *   - tasks                    (22 rows — unique task numbers from real data)
  *   - task_timesheets          (40 rows — real production data)
  *   - qa_task_approvals        (23 rows — real production data)
  *   - qa_ncr_reports           (4 rows — real production data: 1050-001, 1050-002, 1050-003, 1050-006)
  *   - ncr_log                  (6 rows — real production data: 1050-001 through 1050-006)
  *   - rec_ncr_log              (2 rows — real production data: Rec_NCR-0001, Rec_NCR-0002)
  *   - receiving_inspection     (7 rows — real production data)
+ *   - task_planning            (22 rows — real production data, G-Dash source)
  *   - inventory_tracker        (17 rows — real production data)
  *   - work_orders              (8 rows — unique WO headers from real WO timesheet data)
  *   - wo_timesheets            (25 rows — real production data)
@@ -35,6 +36,7 @@ import {
   recNcrLog,
   receivingInspection,
   inventoryTracker,
+  taskPlanning,
   workOrders,
   woTimesheets,
 } from './schema.js';
@@ -111,6 +113,11 @@ const taskRows: (typeof tasks.$inferInsert)[] = [
   { tenantId: 1, taskNumber: '03-0130', revLevel: 'Rev A', description: 'Autopilot system verification', active: true },
   { tenantId: 1, taskNumber: '04-0100', revLevel: 'Rev A', description: 'Interior cabin inspection', active: true },
   { tenantId: 1, taskNumber: '04-0110', revLevel: 'Rev A', description: 'Emergency equipment check', active: true },
+  { tenantId: 1, taskNumber: '04-0200', revLevel: 'Rev A', description: 'Oxygen system inspection', active: true },
+  { tenantId: 1, taskNumber: '04-0210', revLevel: 'Rev A', description: 'Fire suppression system check', active: true },
+  { tenantId: 1, taskNumber: '04-0300', revLevel: 'Rev A', description: 'Galley and lavatory inspection', active: true },
+  { tenantId: 1, taskNumber: '04-0400', revLevel: 'Rev A', description: 'Seat and restraint system check', active: true },
+  { tenantId: 1, taskNumber: '05-0100', revLevel: 'Rev A', description: 'Final airworthiness inspection', active: true },
 ];
 
 // ── task_timesheets rows (real production data — 40 rows) ─────────────────────
@@ -255,6 +262,35 @@ const qaApprovalRows: QaApprovalRow[] = [
   { logId: 'd930d0ce', name: 'Admin',       stampNumber: 'admin',       aircraftNumber: 'S/N 1054', taskNumber: '01-0300', ncrNumber: '1054-035', status: 'Approved',          dateTime: new Date('4/11/2026 8:09:09')  },
   { logId: 'de98bbc9', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '03-0120', ncrNumber: null,     status: 'Approved',            dateTime: new Date('9/18/2026 15:32:22') },
   { logId: 'e622e66c', name: 'Admin (old)', stampNumber: 'admin (old)', aircraftNumber: 'S/N 1050', taskNumber: '03-0130', ncrNumber: null,     status: 'Approved',            dateTime: new Date('9/22/2026 11:07:20') },
+];
+
+// ── task_planning rows (G-Dash source — real production data — 22 rows) ────────
+
+type PlanningRow = typeof taskPlanning.$inferInsert;
+
+const taskPlanningRows: PlanningRow[] = [
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '01-0300', team: 'Team 5', actualHours: '0:00:23', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:00', nonReworkHours: '0:00:23', plannedHours: '0:15:00', productivity: '2.56%',  target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '01-0400', team: 'Team 5', actualHours: '0:02:38', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:00', nonReworkHours: '0:02:38', plannedHours: '1:00:00', productivity: '4.39%',  target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '01-0500', team: 'Team 5', actualHours: '0:02:02', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:00', nonReworkHours: '0:02:02', plannedHours: '0:45:00', productivity: '4.52%',  target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '01-0600', team: 'Team 5', actualHours: '0:01:02', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:39', nonReworkHours: '0:00:23', plannedHours: '1:05:00', productivity: '1.59%',  target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '01-0700', team: 'Team 5', actualHours: '0:02:06', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:00', nonReworkHours: '0:02:06', plannedHours: '0:30:00', productivity: '7.00%',  target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '02-0100', team: 'Team 5', actualHours: '0:01:35', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:00', nonReworkHours: '0:01:35', plannedHours: '0:15:00', productivity: '10.56%', target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '02-0200', team: 'Team 5', actualHours: '0:06:27', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:00', nonReworkHours: '0:06:27', plannedHours: '1:00:00', productivity: '10.75%', target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '02-0300', team: 'Team 5', actualHours: '0:05:22', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:03:36', nonReworkHours: '0:01:46', plannedHours: '0:45:00', productivity: '11.93%', target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '02-0400', team: 'Team 5', actualHours: '0:01:24', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:00', nonReworkHours: '0:01:24', plannedHours: '1:05:00', productivity: '2.15%',  target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '02-0500', team: 'Team 5', actualHours: '0:13:40', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Rejected - need NCR', reworkHours: '0:13:40', nonReworkHours: '0:00:00', plannedHours: '0:30:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '02-0600', team: 'Team 5', actualHours: '0:13:23', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Rejected - need NCR', reworkHours: '0:13:23', nonReworkHours: '0:00:00', plannedHours: '0:15:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '03-0100', team: 'Team 5', actualHours: '0:20:36', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Rejected',            reworkHours: '0:01:22', nonReworkHours: '0:19:14', plannedHours: '1:00:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '03-0110', team: 'Team 5', actualHours: '0:00:43', status: 'In Progress',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:43', plannedHours: '0:45:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '03-0120', team: 'Team 5', actualHours: '0:02:36', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:00', nonReworkHours: '0:02:36', plannedHours: '1:05:00', productivity: '4.00%',  target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '03-0130', team: 'Team 5', actualHours: '0:01:18', status: 'Quality Review', qaStatus: 'Completed', qaState: 'Approved',            reworkHours: '0:00:00', nonReworkHours: '0:01:18', plannedHours: '0:30:00', productivity: '4.33%',  target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0100', team: 'Team 4', actualHours: '0:01:53', status: 'In Progress',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:01:53', nonReworkHours: '0:00:00', plannedHours: '0:15:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0110', team: 'Team 4', actualHours: '0:00:34', status: 'Completed',      qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:34', plannedHours: '1:00:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0200', team: 'Team 4', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '0:45:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0210', team: 'Team 4', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '1:05:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0300', team: 'Team 4', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '0:30:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '04-0400', team: 'Team 4', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '0:15:00', productivity: null,      target: '90.00%' },
+  { tenantId: 1, aircraftNumber: 'S/N 1050', taskNumber: '05-0100', team: 'Team 3', actualHours: '0:00:00', status: 'Not Started',    qaStatus: 'Not Started', qaState: null,                reworkHours: '0:00:00', nonReworkHours: '0:00:00', plannedHours: '1:00:00', productivity: null,      target: '90.00%' },
 ];
 
 // ── inventory_tracker rows (real production data — 17 rows) ──────────────────
@@ -989,7 +1025,22 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 9. Inventory Tracker (real production data)
+    // 10. Task Planning / G-Dash (real production data)
+    for (const row of taskPlanningRows) {
+      await db.execute(sql`
+        INSERT IGNORE INTO task_planning
+          (tenant_id, aircraft_number, task_number, team, actual_hours, status,
+           qa_status, qa_state, rework_hours, non_rework_hours, planned_hours,
+           productivity, target)
+        VALUES
+          (${row.tenantId}, ${row.aircraftNumber}, ${row.taskNumber}, ${row.team ?? null},
+           ${row.actualHours}, ${row.status}, ${row.qaStatus}, ${row.qaState ?? null},
+           ${row.reworkHours}, ${row.nonReworkHours}, ${row.plannedHours},
+           ${row.productivity ?? null}, ${row.target})
+      `);
+    }
+
+    // 11. Inventory Tracker (real production data)
     for (const row of inventoryRows) {
       await db.execute(sql`
         INSERT IGNORE INTO inventory_tracker
@@ -1000,7 +1051,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 11. Work Order headers
+    // 12. Work Order headers
     for (const row of workOrderRows) {
       await db.execute(sql`
         INSERT IGNORE INTO work_orders
@@ -1030,7 +1081,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 11. Tooling Certifications
+    // 13. Tooling Certifications
     for (const row of toolingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO tooling_certifications
@@ -1043,7 +1094,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 12. Employee Training
+    // 14. Employee Training
     for (const row of trainingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO employee_training
@@ -1059,7 +1110,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), rec_inspection(7), inventory(17), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(22), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), rec_inspection(7), task_planning(22), inventory(17), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }
