@@ -470,7 +470,7 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
             className="text-sm font-mono px-2.5 py-1 rounded-sm transition-colors duration-150 flex items-center gap-1.5"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
             
-            ← Portal
+            ← Workspace
           </button>
           <div className="w-7 h-7 rounded-sm flex items-center justify-center" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))' }}>
             <ToolIcon size={14} />
