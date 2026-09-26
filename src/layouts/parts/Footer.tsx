@@ -20,7 +20,7 @@ export default function Footer({ companyName }: FooterProps = {}) {
         </span>
 
         <span
-          className="text-[9px] font-mono text-center"
+          className="text-[9px] font-mono text-center whitespace-nowrap shrink-0"
           style={{ color: 'hsl(var(--muted-foreground))' }}
         >
           All actions are audit-logged · ShopTrack 360 v2.4.1 ·{' '}
