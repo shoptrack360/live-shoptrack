@@ -660,17 +660,20 @@
   },
   "debug/report-shortcut-issue-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-report-shortcut-issue-1-89cb4d41.jpg",
-    "searchQuery": "task timesheet reporting interface dashboard",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-report-shortcut-issue-1-beb4933a.png",
+    "searchQuery": "shoptrack 360 logo brand identity",
+    "alternatives": [
+      "/airo-assets/uploads/debug-report-shortcut-issue-1-89cb4d41.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-09-26T06:47:55.173Z",
-    "lastUpdated": "2026-09-26T06:47:55.173Z",
+    "lastUpdated": "2026-09-26T20:32:41.994Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-report-shortcut-issue-1-89cb4d41.jpg": "e8miftci25_1790405188741_file_XwlMmlf1D1.jpg"
+      "/airo-assets/uploads/debug-report-shortcut-issue-1-89cb4d41.jpg": "e8miftci25_1790405188741_file_XwlMmlf1D1.jpg",
+      "/airo-assets/uploads/debug-report-shortcut-issue-1-beb4933a.png": "e8miftci25_1790394544618_file_qHEsorjQGb.png"
     },
-    "uploadContentHash": "dbb215ab6901b6bf6d7f2e21fbfe762b4c4970a77b3f2c88c76bc1d861734821",
-    "caption": "task timesheet reporting interface dashboard"
+    "uploadContentHash": "9b8ed920c97480374bfd119ee39f7bb2e7b83b93760ed11d5419153cd5ea910a",
+    "caption": "shoptrack 360 logo brand identity"
   },
   "debug/report-shortcut-issue-2": {
     "mediaType": "image",

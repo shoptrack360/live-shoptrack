@@ -1554,7 +1554,9 @@
       "fileName": "Untitled - September 06, 2026 at 19.49.55 (2).png",
       "classifiedAt": 1790394548810,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790394544618_file_qHEsorjQGb.png"
+      "storedUploadFilename": "e8miftci25_1790394544618_file_qHEsorjQGb.png",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/report-shortcut-issue-1"
     },
     {
       "variant": "adaptive",
