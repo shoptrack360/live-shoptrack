@@ -159,7 +159,7 @@ function PortalRequired({ mod }: { mod: TrackerModule }) {
             className="w-full py-2.5 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
           >
-            ← Workspace
+            Go to Portal Login
           </button>
         </div>
       </motion.div>
