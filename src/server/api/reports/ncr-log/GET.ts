@@ -1,10 +1,8 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { ncrLog } from '../../../db/schema.js';
-import { desc, inArray, and, gte, or, notInArray, SQL } from 'drizzle-orm';
+import { desc, inArray, and, gte, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
-
-const CLOSED_STATUSES = ['Completed', 'Closed', 'CLOSED', 'COMPLETED'];
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -16,21 +14,11 @@ export default async function handler(req: Request, res: Response) {
 
     const conditions: SQL[] = [];
     if (snList.length)   conditions.push(inArray(ncrLog.aircraftNumber, snList));
-    if (taskList.length) conditions.push(inArray(ncrLog.taskNumber, taskList));
+    if (taskList.length) conditions.push(inArray(ncrLog.ncrNumber, taskList));
 
-    // Daily: created today OR still open (not in closed statuses)
-    let periodCondition: SQL | undefined;
     if (range) {
-      if (period === 'daily') {
-        periodCondition = or(
-          gte(ncrLog.createdAt, range.from),
-          notInArray(ncrLog.status, CLOSED_STATUSES),
-        ) as SQL;
-      } else {
-        periodCondition = gte(ncrLog.createdAt, range.from) as SQL;
-      }
+      conditions.push(gte(ncrLog.createdAt, range.from) as SQL);
     }
-    if (periodCondition) conditions.push(periodCondition);
 
     let query = db
       .select()

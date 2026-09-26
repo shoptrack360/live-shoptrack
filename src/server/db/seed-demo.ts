@@ -14,6 +14,7 @@
  *   - task_timesheets          (40 rows — real production data)
  *   - qa_task_approvals        (23 rows — real production data)
  *   - qa_ncr_reports           (4 rows — real production data: 1050-001, 1050-002, 1050-003, 1050-006)
+ *   - ncr_log                  (6 rows — real production data: 1050-001 through 1050-006)
  *   - rec_ncr_log              (2 rows — real production data: Rec_NCR-0001, Rec_NCR-0002)
  *   - work_orders              (8 rows — unique WO headers from real WO timesheet data)
  *   - wo_timesheets            (25 rows — real production data)
@@ -28,6 +29,7 @@ import {
   taskTimesheets,
   qaTaskApprovals,
   qaNcrReports,
+  ncrLog,
   recNcrLog,
   workOrders,
   woTimesheets,
@@ -476,6 +478,73 @@ const ncrRows: NcrRow[] = [
   },
 ];
 
+// ── ncr_log rows (real production data — 6 rows) ─────────────────────────────
+
+type NcrLogRow = typeof ncrLog.$inferInsert;
+
+const ncrLogRows: NcrLogRow[] = [
+  {
+    aircraftNumber:   'S/N 1050',
+    ncrNumber:        '1050-001',
+    generatingDoc:    'A/C Squawk Sheet',
+    mePlanningNumber: null,
+    discrepancy:      'Broken Glass',
+    techClosingSig:   'Admin',
+    qaClosingSign:    'admin (old)',
+    dateClosed:       new Date('2026-02-06'),
+  },
+  {
+    aircraftNumber:   'S/N 1050',
+    ncrNumber:        '1050-002',
+    generatingDoc:    'A/C Squawk Sheet',
+    mePlanningNumber: null,
+    discrepancy:      'Written plan: xxxxxxXXXXXXXXXX... XXXXXX',
+    techClosingSig:   'Admin',
+    qaClosingSign:    'admin',
+    dateClosed:       new Date('2026-03-23'),
+  },
+  {
+    aircraftNumber:   'S/N 1050',
+    ncrNumber:        '1050-003',
+    generatingDoc:    'A/C Squawk Sheet',
+    mePlanningNumber: null,
+    discrepancy:      'Low Hydraulic pressure',
+    techClosingSig:   null,
+    qaClosingSign:    null,
+    dateClosed:       null,
+  },
+  {
+    aircraftNumber:   'S/N 1050',
+    ncrNumber:        '1050-004',
+    generatingDoc:    'A/C Squawk Sheet',
+    mePlanningNumber: null,
+    discrepancy:      null,
+    techClosingSig:   null,
+    qaClosingSign:    null,
+    dateClosed:       null,
+  },
+  {
+    aircraftNumber:   'S/N 1050',
+    ncrNumber:        '1050-005',
+    generatingDoc:    'A/C Squawk Sheet',
+    mePlanningNumber: null,
+    discrepancy:      null,
+    techClosingSig:   null,
+    qaClosingSign:    null,
+    dateClosed:       null,
+  },
+  {
+    aircraftNumber:   'S/N 1050',
+    ncrNumber:        '1050-006',
+    generatingDoc:    'A/C Squawk Sheet',
+    mePlanningNumber: null,
+    discrepancy:      'Auto-pilot is not getting engaged',
+    techClosingSig:   'Admin',
+    qaClosingSign:    null,
+    dateClosed:       null,
+  },
+];
+
 // ── rec_ncr_log rows (real production data — 2 receiving NCRs) ────────────────
 
 type RecNcrRow = typeof recNcrLog.$inferInsert;
@@ -774,7 +843,23 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 6. Rec NCR Log (real production data)
+    // 6. NCR Log (real production data)
+    for (const row of ncrLogRows) {
+      const dc = row.dateClosed instanceof Date
+        ? (row.dateClosed as Date).toISOString().slice(0, 10)
+        : row.dateClosed ?? null;
+      await db.execute(sql`
+        INSERT IGNORE INTO ncr_log
+          (aircraft_number, ncr_number, generating_doc, me_planning_number,
+           discrepancy, tech_closing_sig, qa_closing_sign, date_closed)
+        VALUES
+          (${row.aircraftNumber}, ${row.ncrNumber}, ${row.generatingDoc ?? null},
+           ${row.mePlanningNumber ?? null}, ${row.discrepancy ?? null},
+           ${row.techClosingSig ?? null}, ${row.qaClosingSign ?? null}, ${dc})
+      `);
+    }
+
+    // 7. Rec NCR Log (real production data)
     for (const row of recNcrRows) {
       await db.execute(sql`
         INSERT IGNORE INTO rec_ncr_log
@@ -785,7 +870,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 7. Work Order headers
+    // 8. Work Order headers
     for (const row of workOrderRows) {
       await db.execute(sql`
         INSERT IGNORE INTO work_orders
@@ -796,7 +881,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 8. WO Timesheets (real production data)
+    // 9. WO Timesheets (real production data)
     for (const row of woTimesheetRows) {
       const dtIn  = row.dateTimeIn instanceof Date
         ? row.dateTimeIn.toISOString().slice(0, 19).replace('T', ' ')
@@ -815,7 +900,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 9. Tooling Certifications
+    // 10. Tooling Certifications
     for (const row of toolingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO tooling_certifications
@@ -828,7 +913,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    // 10. Employee Training
+    // 11. Employee Training
     for (const row of trainingRows) {
       await db.execute(sql`
         INSERT IGNORE INTO employee_training
@@ -844,7 +929,7 @@ export async function seedDemoData(): Promise<void> {
       `);
     }
 
-    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), ncr_reports(4), rec_ncr(2), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
+    console.log('[seed-demo] Demo data seeded — aircraft(4), tasks(17), timesheets(40), qa_approvals(23), ncr_reports(4), ncr_log(6), rec_ncr(2), work_orders(8), wo_timesheets(25), tooling(8), training(12). INSERT IGNORE — duplicates skipped.');
   } catch (err) {
     console.error('[seed-demo] Demo seed failed (non-fatal):', err);
   }

@@ -176,18 +176,19 @@ export const qaNcrReports = mysqlTable('qa_ncr_reports', {
 });
 
 // ── NCR Log ───────────────────────────────────────────────────────────────────
-// Columns: Aircraft S/N # | Task | Rev | Team | Kit # | Actual Hours | Status | QA Approved
+// Columns: Aircraft S/N # | NCR # | Generating Document | ME Planning # |
+//          Discrepancy | Technician Closing Sig | QA Closing Sign Off | Date Closed
 export const ncrLog = mysqlTable('ncr_log', {
-  id:             int('id').primaryKey().autoincrement(),
-  aircraftNumber: varchar('aircraft_number', { length: 64 }).notNull(),
-  taskNumber:     varchar('task_number', { length: 64 }).notNull(),
-  rev:            varchar('rev', { length: 16 }).notNull().default('A'),
-  team:           varchar('team', { length: 64 }),
-  kitNumber:      varchar('kit_number', { length: 64 }),
-  actualHours:    decimal('actual_hours', { precision: 8, scale: 2 }),
-  status:         varchar('status', { length: 64 }).notNull().default('Not Started'),
-  qaApproved:     varchar('qa_approved', { length: 64 }),
-  createdAt:      timestamp('created_at').defaultNow(),
+  id:               int('id').primaryKey().autoincrement(),
+  aircraftNumber:   varchar('aircraft_number', { length: 64 }).notNull(),
+  ncrNumber:        varchar('ncr_number', { length: 64 }).notNull().unique(),
+  generatingDoc:    varchar('generating_doc', { length: 128 }),
+  mePlanningNumber: varchar('me_planning_number', { length: 64 }),
+  discrepancy:      text('discrepancy'),
+  techClosingSig:   varchar('tech_closing_sig', { length: 128 }),
+  qaClosingSign:    varchar('qa_closing_sign', { length: 128 }),
+  dateClosed:       dateColumn('date_closed'),
+  createdAt:        timestamp('created_at').defaultNow(),
 });
 
 // ── Inventory Tracker ─────────────────────────────────────────────────────────

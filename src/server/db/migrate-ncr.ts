@@ -88,18 +88,32 @@ export async function migrateNcr(): Promise<void> {
     // ── ncr_log ───────────────────────────────────────────────────────────────
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS ncr_log (
-        id              INT AUTO_INCREMENT PRIMARY KEY,
-        aircraft_number VARCHAR(64)    NOT NULL,
-        task_number     VARCHAR(64)    NOT NULL,
-        rev             VARCHAR(16)    NOT NULL DEFAULT 'A',
-        team            VARCHAR(64),
-        kit_number      VARCHAR(64),
-        actual_hours    DECIMAL(8,2),
-        status          VARCHAR(64)    NOT NULL DEFAULT 'Not Started',
-        qa_approved     VARCHAR(64),
-        created_at      TIMESTAMP      DEFAULT CURRENT_TIMESTAMP
+        id                INT AUTO_INCREMENT PRIMARY KEY,
+        aircraft_number   VARCHAR(64)  NOT NULL,
+        ncr_number        VARCHAR(64)  NOT NULL UNIQUE,
+        generating_doc    VARCHAR(128),
+        me_planning_number VARCHAR(64),
+        discrepancy       TEXT,
+        tech_closing_sig  VARCHAR(128),
+        qa_closing_sign   VARCHAR(128),
+        date_closed       DATE,
+        created_at        TIMESTAMP    DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+    // Idempotent column additions for tables created before this revision
+    const ncrLogCols = [
+      `ALTER TABLE ncr_log ADD COLUMN ncr_number VARCHAR(64) NOT NULL DEFAULT '' UNIQUE`,
+      `ALTER TABLE ncr_log ADD COLUMN generating_doc VARCHAR(128)`,
+      `ALTER TABLE ncr_log ADD COLUMN me_planning_number VARCHAR(64)`,
+      `ALTER TABLE ncr_log ADD COLUMN discrepancy TEXT`,
+      `ALTER TABLE ncr_log ADD COLUMN tech_closing_sig VARCHAR(128)`,
+      `ALTER TABLE ncr_log ADD COLUMN qa_closing_sign VARCHAR(128)`,
+      `ALTER TABLE ncr_log ADD COLUMN date_closed DATE`,
+    ];
+    for (const stmt of ncrLogCols) {
+      try { await db.execute(sql.raw(stmt)); } catch { /* already exists */ }
+    }
     console.log('[migrate-ncr] ncr_log table ready');
 
     // ── rec_ncr_log ───────────────────────────────────────────────────────────
