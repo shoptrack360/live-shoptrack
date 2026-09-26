@@ -26,7 +26,7 @@ export default function HomePage() {
   // which causes the login card to flash briefly before React hydrates and reads the
   // real session. Suppress all auth-dependent rendering until the first client paint.
   const [hydrated, setHydrated] = useState(false);
-  useEffect(() => { setHydrated(true); }, []);
+  useEffect(() => {setHydrated(true);}, []);
 
   // Lazy initializers — read sessionStorage synchronously on first render so the
   // component mounts already in the correct authorized/username state. This eliminates
@@ -216,8 +216,8 @@ export default function HomePage() {
         <AnimatePresence mode="wait">
           {!hydrated ? (
           /* ── PRE-HYDRATION: blank slate — no flash of login card ── */
-          <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }} />
-          ) : !authorized ? (
+          <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }} />) :
+          !authorized ? (
           /* ── LOGIN VIEW ── */
           <motion.div
             key="login"
@@ -598,33 +598,31 @@ export default function HomePage() {
 
                         {/* Last-updated timestamp (left) + All Reports button (right, shortcut mode only) */}
                         <div className="flex items-center justify-between pr-0.5 pl-0.5">
-                          {kpiUpdatedAt ? (
-                            <div className="flex items-center gap-1">
+                          {kpiUpdatedAt ?
+                    <div className="flex items-center gap-1">
                               <span
-                                className="inline-block w-1.5 h-1.5 rounded-full"
-                                style={{ background: 'hsl(var(--primary))' }} />
+                        className="inline-block w-1.5 h-1.5 rounded-full"
+                        style={{ background: 'hsl(var(--primary))' }} />
                               <span
-                                className="text-[8px] font-mono tracking-[0.12em]"
-                                style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+                        className="text-[8px] font-mono tracking-[0.12em]"
+                        style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
                                 LIVE · UPDATED {kpiUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
                               </span>
-                            </div>
-                          ) : <span />}
-                          {reportsShortcutMode && (
-                            <button
-                              type="button"
-                              onClick={() => window.dispatchEvent(new Event('lst:reports-clear-shortcut'))}
-                              className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                              style={{
-                                color: 'hsl(var(--muted-foreground))',
-                                border: '1px solid hsl(var(--primary) / 0.2)',
-                                background: 'transparent'
-                              }}
-                              onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
-                              onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
-                              ← All Reports
-                            </button>
-                          )}
+                            </div> :
+                    <span />}
+                          <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new Event('lst:reports-clear-shortcut'))}
+                      className="text-sm flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+                      style={{
+                        color: reportsShortcutMode ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground) / 0.35)',
+                        border: `1px solid hsl(var(--primary) / ${reportsShortcutMode ? '0.2' : '0.1'})`,
+                        background: 'transparent'
+                      }}
+                      onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';e.currentTarget.style.color = 'hsl(var(--foreground))';}}
+                      onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = reportsShortcutMode ? 'hsl(var(--muted-foreground))' : 'hsl(var(--muted-foreground) / 0.35)';}}>
+                            ← All Reports
+                          </button>
                         </div>
 
                       </motion.div>) : (
@@ -904,13 +902,13 @@ export default function HomePage() {
                   <span style={{ color: 'hsl(var(--muted-foreground) / 0.6)', letterSpacing: '0.1em' }}>
                     Engineered by{' '}
                     <a
-                      href="https://shoptracksoft.com"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ color: 'hsl(var(--foreground))', textDecoration: 'none' }}
-                      onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))'; }}
-                      onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))'; }}
-                    >
+                    href="https://shoptracksoft.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: 'hsl(var(--foreground))', textDecoration: 'none' }}
+                    onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))';}}
+                    onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))';}}>
+                    
                       ShopTrack Soft
                     </a>
                   </span>
