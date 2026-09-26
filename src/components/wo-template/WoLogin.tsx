@@ -81,7 +81,7 @@ export default function WoLogin({ onLogin }: Props) {
             background: 'hsl(var(--primary) / 0.07)',
           }}
         >
-          ← Back to Workspace
+          ← Workspace
         </a>
       </div>
 

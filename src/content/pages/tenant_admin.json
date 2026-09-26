@@ -7,7 +7,7 @@
   "loginPasscodePlaceholder": "Passcode",
   "loginButtonLabel": "Sign In",
   "loginButtonLoading": "Verifying…",
-  "loginBackLink": "← Back to Workspace",
+  "loginBackLink": "← Workspace",
   "topBarTitle": "Tenant Admin",
   "superAdminBadge": "SUPER ADMIN",
   "signOutLabel": "Sign Out",

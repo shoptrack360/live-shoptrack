@@ -9,7 +9,7 @@
   "refreshBtn": "Refresh QR",
   "instructions": "Enter username above then click Generate",
   "singleUseNote": "single use",
-  "backLink": "← Back to Workspace",
+  "backLink": "← Workspace",
   "steps": [
     {
       "id": "step-1",
