@@ -11,7 +11,7 @@ export default function Footer({ companyName }: FooterProps = {}) {
         background: 'hsl(var(--background))',
       }}
     >
-      <div className="max-w-5xl mx-auto px-8 py-1 flex items-center justify-between gap-4">
+      <div className="max-w-5xl mx-auto px-8 py-0.5 flex items-center justify-between gap-4">
         <span
           className="text-[10px] font-mono tracking-[0.18em] uppercase shrink-0"
           style={{ color: 'hsl(var(--primary))' }}
