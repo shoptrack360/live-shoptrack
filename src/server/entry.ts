@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, extname, join } from "node:path";
 import { readFileSync } from "node:fs";
 import { seedOwnerIfEmpty } from "./db/seed-owner.js";
+import { seedDemoData } from "./db/seed-demo.js";
 import { migratePasscodes } from "./auth/migrate-passcodes.js";
 import { migrateReceiving } from "./db/migrate-receiving.js";
 import { migrateEmployeeTraining } from "./db/migrate-employee-training.js";
@@ -357,6 +358,8 @@ app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
 
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
+// Seed demo data (INSERT IGNORE — safe to run on every startup)
+void seedDemoData();
 void migrateTenants();
 void migrateTenantDomains();
 void migrateLockout();
