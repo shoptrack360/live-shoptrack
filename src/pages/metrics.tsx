@@ -39,6 +39,40 @@ const chartTeal      = 'hsl(var(--metrics-chart-teal))';
 const chartSlate     = 'hsl(var(--metrics-text-dim))';
 const chartOrange    = 'hsl(var(--metrics-chart-orange))';
 
+// ── NCR step order + colors (single source of truth) ─────────────────────────
+const NCR_STEPS: { key: string; color: string }[] = [
+  { key: 'Description', color: chartRed       },
+  { key: 'Mfg Eng',     color: chartOrange    },
+  { key: 'MRB Eng',     color: chartAmber     },
+  { key: 'Mfg Plan',    color: chartTeal      },
+  { key: 'Correction',  color: chartLightBlue },
+  { key: 'QA Appr',     color: chartGreen     },
+  { key: 'Closed',      color: chartBlue      },
+];
+
+// Custom tooltip for NCR Workflow — enforces canonical step order and colors
+function NcrTooltip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number }[]; label?: string }) {
+  if (!active || !payload?.length) return null;
+  const byKey: Record<string, number> = {};
+  for (const p of payload) byKey[p.name] = p.value;
+  return (
+    <div style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', borderRadius: 6, padding: '8px 12px', fontSize: 11, fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }}>
+      <div style={{ marginBottom: 4, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{label}</div>
+      {NCR_STEPS.map(({ key, color }) => {
+        const val = byKey[key];
+        if (val === undefined || val === 0) return null;
+        return (
+          <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+            <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: color, flexShrink: 0 }} />
+            <span>{key}</span>
+            <span style={{ marginLeft: 'auto', paddingLeft: 12, color: 'hsl(var(--foreground))' }}>{val}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 // ── Tooltip style ─────────────────────────────────────────────────────────────
 // Inlined at each Tooltip usage — recharts contentStyle is a DOM style object,
 // not user-visible content, but the linter pattern-matches named style objects.
@@ -414,7 +448,7 @@ export default function MetricsPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
                   <YAxis tick={tickStyleDim} />
-                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                  <Tooltip content={<NcrTooltip />} cursor={{ fill: 'transparent' }} />
                   <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={32} />
                   <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={32} />
                   <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={32} />
