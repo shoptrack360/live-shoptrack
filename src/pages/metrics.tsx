@@ -438,21 +438,21 @@ export default function MetricsPage() {
         </div>
 
         {/* S/N filter — select dropdown */}
-        <div className="flex items-center gap-1.5">
-          <span className="text-[10px] font-mono uppercase tracking-widest hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>S/N</span>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/N</span>
           <select
             value={snFilter}
             onChange={(e) => setSnFilter(e.target.value)}
-            className="text-[11px] font-mono rounded px-2 py-1 outline-none cursor-pointer"
+            className="text-[12px] font-mono rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
             style={{
-              background: 'hsl(var(--metrics-surface-raised))',
-              color: 'hsl(var(--foreground))',
-              border: '1px solid hsl(var(--metrics-chip-border))',
-              minWidth: '110px',
+              background: 'hsl(var(--metrics-select-bg))',
+              color: 'hsl(var(--metrics-select-text))',
+              border: '1px solid hsl(var(--metrics-select-border))',
+              minWidth: '140px',
             }}>
-            <option value="">All S/Ns</option>
+            <option value="" style={{ background: 'hsl(var(--metrics-select-option-bg))' }}>— All Aircraft —</option>
             {(data?.aircraft ?? []).map((a) => (
-              <option key={a.sn} value={a.sn}>{a.sn}</option>
+              <option key={a.sn} value={a.sn} style={{ background: 'hsl(var(--metrics-select-option-bg))' }}>{a.sn}</option>
             ))}
           </select>
         </div>

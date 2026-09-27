@@ -54,6 +54,10 @@
     --metrics-border-raised: 215 20% 18%;
     --metrics-border-header: 215 20% 14%;
     --metrics-chip-border: 215 25% 32%;
+    --metrics-select-bg: 215 28% 22%;
+    --metrics-select-text: 0 0% 95%;
+    --metrics-select-border: 215 28% 38%;
+    --metrics-select-option-bg: 222 35% 18%;
     --metrics-text-dim: 215 20% 45%;
     --metrics-text-mid: 215 20% 55%;
     --metrics-bar-bg: 215 20% 18%;
