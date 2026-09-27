@@ -14,6 +14,7 @@ import { db } from '../../../db/client.js';
 import { aircraftSummary, taskPlanning, teamHours, tenants } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { resolveRevForSN } from '../../../lib/resolve-rev.js';
 
 /** Convert HH:MM:SS or H:MM:SS string → decimal hours */
 function hmsToHours(hms: string | null | undefined): number {
@@ -131,6 +132,41 @@ export default async function handler(_req: Request, res: Response) {
       else                     taskMap[sn].notStarted  += cnt;
     }
 
+    // 4. Fetch only tasks that appear in task_planning for these S/Ns (scoped set)
+    const taskPlanningTaskRows = await db
+      .select({ aircraftNumber: taskPlanning.aircraftNumber, taskNumber: taskPlanning.taskNumber })
+      .from(taskPlanning)
+      .where(eq(taskPlanning.tenantId, tenant.id));
+
+    // Build a map: normSN → Set<taskNumber> for tasks actually planned for that S/N
+    const snTaskMap: Record<string, Set<string>> = {};
+    for (const row of taskPlanningTaskRows) {
+      const sn = normSN(row.aircraftNumber);
+      if (!snTaskMap[sn]) snTaskMap[sn] = new Set();
+      snTaskMap[sn].add(row.taskNumber);
+    }
+
+    // 5. Resolve rev levels per S/N × task (only for tasks in task_planning for that S/N)
+    const taskRevLevelsMap: Record<string, Record<string, string>> = {};
+    await Promise.all(
+      snList.map(async (sn) => {
+        const taskNumbers = Array.from(snTaskMap[sn] ?? []);
+        if (taskNumbers.length === 0) {
+          taskRevLevelsMap[sn] = {};
+          return;
+        }
+        const revEntries = await Promise.all(
+          taskNumbers.map(async (taskNumber) => {
+            const rev = await resolveRevForSN(tenant.id, taskNumber, sn);
+            return { taskNumber, revLevel: rev ?? '' };
+          })
+        );
+        taskRevLevelsMap[sn] = Object.fromEntries(
+          revEntries.filter(e => e.revLevel).map(e => [e.taskNumber, e.revLevel])
+        );
+      })
+    );
+
     // Compose final response
     const aircraft = snList.map((sn) => {
       const summary = summaryRows.find((r) => normSN(r.aircraftNumber) === sn)!;
@@ -169,6 +205,8 @@ export default async function handler(_req: Request, res: Response) {
         plannedHours:         parseFloat(hours.planned.toFixed(2)),
         reworkHours:          parseFloat(hours.rework.toFixed(2)),
         plannedProductivity,
+        // Per-task resolved rev levels for this S/N
+        taskRevLevels:        taskRevLevelsMap[sn] ?? {},
       };
     });
 

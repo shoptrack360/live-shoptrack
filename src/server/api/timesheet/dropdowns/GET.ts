@@ -3,10 +3,15 @@ import { db } from '../../../db/client.js';
 import { aircraft, tasks } from '../../../db/schema.js';
 import { asc, eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { resolveRevForSN } from '../../../lib/resolve-rev.js';
 
-export default async function handler(_req: Request, res: Response) {
+export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    // Optional: caller passes ?aircraftSN=S/N%201052 to get S/N-resolved rev levels
+    const rawSN = typeof req.query.aircraftSN === 'string' ? req.query.aircraftSN.trim() : '';
+
     const [aircraftRows, taskRows] = await Promise.all([
       db.select({ serialNumber: aircraft.serialNumber })
         .from(aircraft)
@@ -18,17 +23,36 @@ export default async function handler(_req: Request, res: Response) {
         .orderBy(asc(tasks.taskNumber), asc(tasks.revLevel)),
     ]);
 
-    // Normalize serial numbers: strip leading "S/N " prefix, then dedup, then re-add prefix
+    // Normalize serial numbers: strip leading "S/N " prefix, dedup, numeric sort, re-add prefix
     const normalized = Array.from(
       new Set(aircraftRows.map(r => r.serialNumber.replace(/^S\/N\s+/i, '').trim()))
     ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
+    // Resolve rev levels per task for the selected S/N (if provided)
+    let resolvedRevs: Record<string, string> = {};
+    if (rawSN) {
+      const revResults = await Promise.all(
+        taskRows.map(async (t) => {
+          const rev = await resolveRevForSN(tenant.id, t.taskNumber, rawSN);
+          return { taskNumber: t.taskNumber, revLevel: rev ?? t.revLevel ?? '' };
+        })
+      );
+      for (const r of revResults) {
+        resolvedRevs[r.taskNumber] = r.revLevel;
+      }
+    }
+
     res.json({
       aircraft: normalized.map(sn => `S/N ${sn}`),
       tasks: taskRows.map(r => {
-        const sn = r.revLevel?.trim() ?? '';
-        return sn ? `${r.taskNumber}  (${sn})` : r.taskNumber;
+        // Use S/N-resolved rev when available, otherwise fall back to static task rev
+        const rev = rawSN
+          ? (resolvedRevs[r.taskNumber] ?? r.revLevel ?? '').trim()
+          : (r.revLevel?.trim() ?? '');
+        return rev ? `${r.taskNumber}  (${rev})` : r.taskNumber;
       }),
+      // Also expose the raw resolved map so the frontend can use it independently
+      resolvedRevLevels: rawSN ? resolvedRevs : undefined,
     });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch dropdown data', message: String(err) });
