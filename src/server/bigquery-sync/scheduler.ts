@@ -63,6 +63,12 @@ export function getBqSyncStats() {
 // BigQuery cannot ALTER column types in place — these tables are dropped and
 // recreated if their schema has changed. Data is re-synced from MySQL on the
 // next cycle via the 30-day backfill watermark.
+//
+// SCHEMA_VERSION: bump this string whenever a SCHEMA_MIGRATE_TABLES entry
+// changes shape. The init guard compares against this value so a new deploy
+// always forces a fresh drop+recreate even if tablesInitialized was already set.
+const SCHEMA_VERSION = '2026-09-27-v2'; // task_planning: +planned_productivity; qa_ncr_reports: full 35-field schema
+
 const SCHEMA_MIGRATE_TABLES = new Set([
   'task_timesheets',  // total_hours: FLOAT → STRING (HH:MM:SS)
   'task_planning',    // actual_hours/non_rework_hours/planned_hours/rework_hours: FLOAT → STRING
@@ -72,16 +78,16 @@ const SCHEMA_MIGRATE_TABLES = new Set([
   'ncr_log',          // actual_hours: FLOAT → STRING (HH:MM:SS)
 ]);
 
-// ── Table setup (run once on start) ───────────────────────────────────────────
-let tablesInitialized = false;
+// ── Table setup (run once per schema version) ─────────────────────────────────
+let initializedSchemaVersion = '';
 
 async function initTables(): Promise<void> {
-  if (tablesInitialized) return;
-  console.log('[bq-sync] Initializing BigQuery tables...');
+  if (initializedSchemaVersion === SCHEMA_VERSION) return;
+  console.log(`[bq-sync] Initializing BigQuery tables (schema ${SCHEMA_VERSION})...`);
   for (const def of TABLE_DEFS) {
     try {
       if (SCHEMA_MIGRATE_TABLES.has(def.bqTableId)) {
-        // Drop and recreate if schema types have changed
+        // Drop and recreate — handles type changes and new columns alike
         await dropAndRecreateTable(DATASET_ID, def.bqTableId, def.schema);
       } else {
         await ensureTable(DATASET_ID, def.bqTableId, def.schema);
@@ -90,7 +96,7 @@ async function initTables(): Promise<void> {
       console.error(`[bq-sync] Failed to init table ${def.bqTableId}:`, err);
     }
   }
-  tablesInitialized = true;
+  initializedSchemaVersion = SCHEMA_VERSION;
   console.log(`[bq-sync] ${TABLE_DEFS.length} tables ready in dataset ${DATASET_ID}`);
 }
 
