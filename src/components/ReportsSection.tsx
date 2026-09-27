@@ -1669,7 +1669,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                   G-Dash
                 </a>
 
-                {/* Puls-Dash */}
+                {/* Metrics */}
                 <a
                 href="https://datastudio.google.com/reporting/817b8652-6647-434c-aff4-f1165b5e0a40?rm=minimal"
                 target="_blank"
@@ -1682,9 +1682,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 }}
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)';}}
-                aria-label="Open Puls-Dash in Looker Studio">
+                aria-label="Open Metrics Dashboard">
                   <ExternalLink size={10} />
-                  Puls-Dash
+                  Metrics
                 </a>
 
                 {/* Close ✕ */}
