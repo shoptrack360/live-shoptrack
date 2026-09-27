@@ -218,7 +218,10 @@ export async function dropAndRecreateTable(
   console.log(`[bq-client] Recreated ${datasetId}.${tableId} with updated schema`);
 }
 
-// ── Ensure dataset + table exist ───────────────────────────────────────────────
+// ── Ensure dataset + table exist (also detects new columns) ───────────────────
+// If the table exists but is missing columns that are in the desired schema,
+// it is dropped and recreated — same logic as dropAndRecreateTable.
+// BQ does not support ADD COLUMN, so drop+recreate is the only safe path.
 
 export async function ensureTable(
   datasetId: string,
@@ -248,11 +251,13 @@ export async function ensureTable(
     }
   }
 
-  // Ensure table exists
+  // Check if table exists
   const tblRes = await fetch(`${baseUrl}/datasets/${datasetId}/tables/${tableId}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
+
   if (tblRes.status === 404) {
+    // Table doesn't exist — create it fresh
     const createTbl = await fetch(`${baseUrl}/datasets/${datasetId}/tables`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -267,5 +272,42 @@ export async function ensureTable(
       throw new Error(`[bq-client] Create table ${tableId} failed: ${t}`);
     }
     console.log(`[bq-client] Created table ${datasetId}.${tableId}`);
+    return;
+  }
+
+  // Table exists — check for missing columns (BQ cannot ADD COLUMN, must recreate)
+  const existing = await tblRes.json() as {
+    schema?: { fields?: Array<{ name: string; type: string }> };
+  };
+  const existingNames = new Set((existing.schema?.fields ?? []).map(f => f.name));
+  const desiredFields = schema.fields;
+
+  const missingField = desiredFields.find(f => !existingNames.has(f.name));
+  if (missingField) {
+    console.log(`[bq-client] New field on ${tableId}.${missingField.name} — recreate needed`);
+    // Drop the table
+    const dropRes = await fetch(`${baseUrl}/datasets/${datasetId}/tables/${tableId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!dropRes.ok && dropRes.status !== 404) {
+      const t = await dropRes.text();
+      throw new Error(`[bq-client] Drop table ${tableId} failed ${dropRes.status}: ${t}`);
+    }
+    // Recreate with full schema
+    const createRes = await fetch(`${baseUrl}/datasets/${datasetId}/tables`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        tableReference: { projectId: sa.project_id, datasetId, tableId },
+        schema,
+        timePartitioning: { type: 'DAY' },
+      }),
+    });
+    if (!createRes.ok) {
+      const t = await createRes.text();
+      throw new Error(`[bq-client] Recreate table ${tableId} failed ${createRes.status}: ${t}`);
+    }
+    console.log(`[bq-client] Recreated ${datasetId}.${tableId} with updated schema`);
   }
 }

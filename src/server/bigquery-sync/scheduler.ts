@@ -67,7 +67,7 @@ export function getBqSyncStats() {
 // SCHEMA_VERSION: bump this string whenever a SCHEMA_MIGRATE_TABLES entry
 // changes shape. The init guard compares against this value so a new deploy
 // always forces a fresh drop+recreate even if tablesInitialized was already set.
-const SCHEMA_VERSION = '2026-09-27-v4'; // fix: detect new columns (not just type changes) in dropAndRecreateTable
+const SCHEMA_VERSION = '2026-09-27-v5'; // fix: ensureTable detects new columns; initTables only marks done on full success; watermark held on insert failure
 
 const SCHEMA_MIGRATE_TABLES = new Set([
   'task_timesheets',  // total_hours: FLOAT → STRING (HH:MM:SS)
@@ -84,6 +84,7 @@ let initializedSchemaVersion = '';
 async function initTables(): Promise<void> {
   if (initializedSchemaVersion === SCHEMA_VERSION) return;
   console.log(`[bq-sync] Initializing BigQuery tables (schema ${SCHEMA_VERSION})...`);
+  let allSucceeded = true;
   for (const def of TABLE_DEFS) {
     try {
       if (SCHEMA_MIGRATE_TABLES.has(def.bqTableId)) {
@@ -93,11 +94,18 @@ async function initTables(): Promise<void> {
         await ensureTable(DATASET_ID, def.bqTableId, def.schema);
       }
     } catch (err) {
+      allSucceeded = false;
       console.error(`[bq-sync] Failed to init table ${def.bqTableId}:`, err);
     }
   }
-  initializedSchemaVersion = SCHEMA_VERSION;
-  console.log(`[bq-sync] ${TABLE_DEFS.length} tables ready in dataset ${DATASET_ID}`);
+  // Only mark this schema version as initialized if every table succeeded.
+  // If any failed, initTables() will retry on the next server restart.
+  if (allSucceeded) {
+    initializedSchemaVersion = SCHEMA_VERSION;
+    console.log(`[bq-sync] ${TABLE_DEFS.length} tables ready in dataset ${DATASET_ID}`);
+  } else {
+    console.warn(`[bq-sync] Some tables failed to initialize — will retry on next restart`);
+  }
 }
 
 // ── Single sync cycle ──────────────────────────────────────────────────────────
@@ -109,6 +117,10 @@ async function syncTable(def: typeof TABLE_DEFS[0]): Promise<number> {
   if (!Array.isArray(rows) || rows.length === 0) return 0;
 
   const bqRows = rows.map(def.toRow);
+
+  // Insert first — only advance the watermark if the insert succeeds.
+  // If bqInsertAll throws, the watermark stays at its current value so
+  // this batch is retried on the next cycle instead of being permanently lost.
   await bqInsertAll(DATASET_ID, def.bqTableId, bqRows);
 
   // Advance watermark to the latest created_at / changed_at / updated_at in this batch
