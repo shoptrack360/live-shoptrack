@@ -281,3 +281,12 @@ html {
   --audit-teal:     180 60% 45%;   /* teal   — EMAIL, REPORT */
   --overlay-scrim:  0 0% 0%;       /* modal backdrop — use with opacity modifier */
 }
+
+/* Hide scrollbar while keeping scroll functionality */
+.scrollbar-none {
+  scrollbar-width: none;        /* Firefox */
+  -ms-overflow-style: none;     /* IE/Edge */
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;                /* Chrome/Safari/WebKit */
+}

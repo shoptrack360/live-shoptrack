@@ -91,7 +91,7 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
     <button
       type="button"
       onClick={onClick}
-      className="group flex-1 flex items-center gap-3 px-5 py-3 transition-all duration-150 text-left"
+      className="group shrink-0 md:flex-1 flex items-center gap-3 px-5 py-3 transition-all duration-150 text-left"
       style={{
         background: 'transparent',
         borderRight: borderRight ? '1px solid hsl(var(--primary) / 0.14)' : undefined
@@ -280,7 +280,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
 
           {/* Module nav row */}
           {isLoggedIn &&
-          <div className="flex items-stretch" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+          <div className="flex items-stretch overflow-x-auto scrollbar-none" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
 
               {/* Visitor Guide */}
               <ModuleButton
