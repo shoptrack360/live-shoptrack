@@ -22,7 +22,9 @@ import {
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
 } from 'recharts';
 import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useMetrics, type AircraftMetric } from '@/hooks/useMetrics';
+import { useRedTaggedTools } from '@/hooks/useRedTaggedTools';
 import { metrics } from 'virtual:content';
 
 const SESSION_TOKEN_KEY = 'lst_portal_token';
@@ -311,6 +313,7 @@ export default function MetricsPage() {
   }, []);
 
   const { data, loading, error, lastUpdated } = useMetrics(authed);
+  const { tools: redTaggedTools } = useRedTaggedTools(authed);
 
   // ── Auth gate ──────────────────────────────────────────────────────────────
   if (!hydrated) return null;
@@ -476,6 +479,37 @@ export default function MetricsPage() {
         </div>
       </div>
 
+      {/* ── Red-tagged tool banner ── */}
+      <AnimatePresence>
+        {redTaggedTools.length > 0 && (
+          <motion.div
+            key="red-tag-banner"
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25 }}
+            className="px-4 py-2 flex flex-col gap-1"
+            style={{ background: 'hsl(var(--portal-status-red) / 0.10)', borderBottom: '1px solid hsl(var(--portal-status-red) / 0.35)' }}>
+            <div className="flex items-center gap-2">
+              <span className="inline-block w-2 h-2 rounded-full flex-shrink-0 animate-pulse" style={{ background: 'hsl(var(--portal-status-red))' }} />
+              <p className="text-[10px] font-mono font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--portal-status-red))' }}>
+                {redTaggedTools.length} Red-Tagged Tool{redTaggedTools.length > 1 ? 's' : ''} — Clock-In Blocked
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-1.5 pl-4">
+              {redTaggedTools.map((t) => (
+                <span
+                  key={t.toolId}
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-mono font-semibold"
+                  style={{ background: 'hsl(var(--portal-status-red) / 0.12)', color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.3)' }}>
+                  {t.toolId}
+                  {t.expiryDate && <span className="font-normal opacity-70">exp {t.expiryDate}</span>}
+                </span>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── Content ── */}
       <div className="px-3 py-4 max-w-5xl mx-auto flex flex-col gap-4">

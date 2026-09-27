@@ -8,7 +8,6 @@ import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, G
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
 import { useLiveKpis } from '@/hooks/useLiveKpis';
-import { useRedTaggedTools } from '@/hooks/useRedTaggedTools';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
@@ -90,7 +89,7 @@ export default function HomePage() {
   const { data: liveKpis, lastUpdated: kpiUpdatedAt } = useLiveKpis(authorized);
 
   // Red-tagged tool polling — only active once authorized
-  const { tools: redTaggedTools } = useRedTaggedTools(authorized);
+
 
 
 
@@ -483,36 +482,6 @@ export default function HomePage() {
             /* KPI strip / Filter summary — crossfade when reports panel opens */
             <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>
 
-                  {/* ── Red-tagged tool banner ── */}
-                  <AnimatePresence>
-                    {redTaggedTools.length > 0 &&
-                <motion.div
-                  key="red-tag-banner"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  transition={{ duration: 0.25 }}
-                  className="rounded-sm px-3 py-2 flex flex-col gap-1"
-                  style={{ background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}>
-                        <div className="flex items-center gap-2">
-                          <span className="inline-block w-2 h-2 rounded-full flex-shrink-0" style={{ background: 'hsl(var(--portal-status-red))' }} />
-                          <p className="text-[10px] font-mono font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--portal-status-red))' }}>
-                            {redTaggedTools.length} Red-Tagged Tool{redTaggedTools.length > 1 ? 's' : ''} — Clock-In Blocked
-                          </p>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5 pl-4">
-                          {redTaggedTools.map((t) =>
-                    <span key={t.toolId}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm text-[10px] font-mono font-semibold"
-                    style={{ background: 'hsl(var(--portal-status-red) / 0.12)', color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.3)' }}>
-                              {t.toolId}
-                              {t.expiryDate && <span className="font-normal opacity-70">exp {t.expiryDate}</span>}
-                            </span>
-                    )}
-                        </div>
-                      </motion.div>
-                }
-                  </AnimatePresence>
                   <AnimatePresence mode="sync">
                     {!reportsOpen ? (
                 /* ── KPI metric cards ── */
