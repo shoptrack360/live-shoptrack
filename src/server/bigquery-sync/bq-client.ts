@@ -134,6 +134,84 @@ export async function bqInsertAll(
   }
 }
 
+// ── Drop and recreate a table (for schema type migrations) ────────────────────
+// BigQuery does not support ALTER COLUMN type changes in place.
+// Call this when a column type has changed (e.g. FLOAT → STRING).
+// All existing rows are lost — only use for tables that are fully re-synced
+// from MySQL on the next scheduler cycle.
+
+export async function dropAndRecreateTable(
+  datasetId: string,
+  tableId: string,
+  schema: { fields: Array<{ name: string; type: string; mode?: string }> },
+): Promise<void> {
+  const sa = getServiceAccount();
+  const token = await getAccessToken();
+  const baseUrl = `https://bigquery.googleapis.com/bigquery/v2/projects/${sa.project_id}`;
+  const tableUrl = `${baseUrl}/datasets/${datasetId}/tables/${tableId}`;
+
+  // Check if table exists
+  const checkRes = await fetch(tableUrl, { headers: { Authorization: `Bearer ${token}` } });
+  if (checkRes.status === 404) {
+    // Doesn't exist — just create it via ensureTable
+    await ensureTable(datasetId, tableId, schema);
+    return;
+  }
+
+  // Fetch current schema to compare
+  const existing = await checkRes.json() as {
+    schema?: { fields?: Array<{ name: string; type: string }> };
+  };
+  const existingFields = existing.schema?.fields ?? [];
+
+  // Build a map of current field types
+  const currentTypes = new Map(existingFields.map(f => [f.name, f.type]));
+  const desiredTypes = new Map(schema.fields.map(f => [f.name, f.type]));
+
+  // Check if any type has changed
+  let needsRecreate = false;
+  for (const [name, desiredType] of desiredTypes) {
+    const currentType = currentTypes.get(name);
+    if (currentType && currentType !== desiredType) {
+      console.log(`[bq-client] Schema mismatch on ${tableId}.${name}: ${currentType} → ${desiredType}`);
+      needsRecreate = true;
+      break;
+    }
+  }
+
+  if (!needsRecreate) {
+    console.log(`[bq-client] Schema OK for ${datasetId}.${tableId} — no migration needed`);
+    return;
+  }
+
+  // Drop the table
+  console.log(`[bq-client] Dropping ${datasetId}.${tableId} for schema migration...`);
+  const dropRes = await fetch(tableUrl, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!dropRes.ok && dropRes.status !== 404) {
+    const t = await dropRes.text();
+    throw new Error(`[bq-client] Drop table ${tableId} failed ${dropRes.status}: ${t}`);
+  }
+
+  // Recreate with new schema
+  const createRes = await fetch(`${baseUrl}/datasets/${datasetId}/tables`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      tableReference: { projectId: sa.project_id, datasetId, tableId },
+      schema,
+      timePartitioning: { type: 'DAY' },
+    }),
+  });
+  if (!createRes.ok) {
+    const t = await createRes.text();
+    throw new Error(`[bq-client] Recreate table ${tableId} failed ${createRes.status}: ${t}`);
+  }
+  console.log(`[bq-client] Recreated ${datasetId}.${tableId} with updated schema`);
+}
+
 // ── Ensure dataset + table exist ───────────────────────────────────────────────
 
 export async function ensureTable(

@@ -15,7 +15,7 @@
 
 import mysql from 'mysql2/promise';
 import { getDatabaseCredentials } from '../db/config.js';
-import { bqInsertAll, ensureTable } from './bq-client.js';
+import { bqInsertAll, ensureTable, dropAndRecreateTable } from './bq-client.js';
 import { TABLE_DEFS } from './tables.js';
 
 const DATASET_ID = 'live_shoptrack';
@@ -59,6 +59,17 @@ export function getBqSyncStats() {
   return { totalRowsSynced, lastSyncAt, syncErrors, tables: TABLE_DEFS.length };
 }
 
+// ── Tables that require schema migration (type changes) ───────────────────────
+// BigQuery cannot ALTER column types in place — these tables are dropped and
+// recreated if their schema has changed. Data is re-synced from MySQL on the
+// next cycle via the 30-day backfill watermark.
+const SCHEMA_MIGRATE_TABLES = new Set([
+  'task_timesheets',  // total_hours: FLOAT → STRING (HH:MM:SS)
+  'task_planning',    // actual_hours/non_rework_hours/planned_hours/rework_hours: FLOAT → STRING
+                      // productivity/target: FLOAT → STRING
+  'aircraft_summary', // productivity_per_sn: FLOAT → STRING
+]);
+
 // ── Table setup (run once on start) ───────────────────────────────────────────
 let tablesInitialized = false;
 
@@ -67,7 +78,12 @@ async function initTables(): Promise<void> {
   console.log('[bq-sync] Initializing BigQuery tables...');
   for (const def of TABLE_DEFS) {
     try {
-      await ensureTable(DATASET_ID, def.bqTableId, def.schema);
+      if (SCHEMA_MIGRATE_TABLES.has(def.bqTableId)) {
+        // Drop and recreate if schema types have changed
+        await dropAndRecreateTable(DATASET_ID, def.bqTableId, def.schema);
+      } else {
+        await ensureTable(DATASET_ID, def.bqTableId, def.schema);
+      }
     } catch (err) {
       console.error(`[bq-sync] Failed to init table ${def.bqTableId}:`, err);
     }
@@ -147,6 +163,10 @@ export async function startBqSyncScheduler(): Promise<void> {
   // Init tables first, then start the interval
   try {
     await initTables();
+    // Reset watermarks for migrated tables so they backfill from scratch
+    for (const tableId of SCHEMA_MIGRATE_TABLES) {
+      watermarks.delete(tableId);
+    }
   } catch (err) {
     console.error('[bq-sync] Table init failed — sync will retry on next cycle:', err);
   }

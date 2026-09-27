@@ -1,0 +1,42 @@
+Log ID Name Stamp # Aircraft # Task # Rework Date/Time In Date/Time Out Total Hours Status
+aab9eb84 Admin (Old) admin (old) S/N 1050 01-0400 No 2/5/2026 16:41:48 2/5/2026 16:44:26 0:02:38 Completed
+7b890b25 Admin (Old) admin (old) S/N 1050 01-0500 No 2/5/2026 16:42:29 2/5/2026 16:44:31 0:02:02 Completed
+c7447018 Admin (Old) admin (old) S/N 1050 01-0300 No 2/5/2026 17:10:20 2/5/2026 17:10:43 0:00:23 Completed
+5027660b Admin (Old) admin (old) S/N 1050 01-0600 Yes 2/6/2026 18:04:06 2/6/2026 18:04:45 0:00:39 Completed
+829ebc59 Admin (Old) admin (old) S/N 1050 01-0600 No 2/6/2026 18:04:47 2/6/2026 18:05:10 0:00:23 Completed
+3477ae73 Admin (Old) admin (old) S/N 1050 01-0700 No 2/6/2026 18:11:30 2/6/2026 18:12:36 0:01:06 In Progress
+f4280b45 Admin (Old) admin (old) S/N 1050 01-0700 No 2/6/2026 18:17:59 2/6/2026 18:18:24 0:01:00 Completed
+894bffcf Admin (Old) admin (old) S/N 1050 02-0100 No 2/7/2026 14:51:08 2/7/2026 14:52:25 0:01:17 Completed
+751bfe1d Admin (Old) admin (old) S/N 1050 02-0200 No 2/7/2026 15:55:51 2/7/2026 15:56:23 0:00:32 In Progress
+82c0b943 Test User Test001 S/N 1050 02-0100 No 2/21/2026 20:34:08 2/21/2026 20:34:26 0:00:18 Completed
+8ac839df Admin (Old) admin (old) S/N 1050 02-0300 No 3/21/2026 0:28:28 3/21/2026 0:29:14 0:00:46 Completed
+11a5f8f6 Admin (Old) admin (old) S/N 1050 02-0400 No 3/21/2026 1:17:19 3/21/2026 1:18:09 0:00:50 Completed
+6829a284 Admin (Old) admin (old) S/N 1050 02-0400 No 3/21/2026 1:29:51 3/21/2026 1:30:25 0:00:34 Completed
+8f67b9cb Admin (Old) admin (old) S/N 1050 02-0300 Yes 3/24/2026 19:39:58 3/24/2026 19:43:34 0:03:36 In Progress
+aac601e8 Admin (Old) admin (old) S/N 1050 02-0300 No 3/24/2026 19:52:47 3/24/2026 19:53:47 0:01:00 Completed
+d55d4ac3 Admin (Old) admin (old) S/N 1050 02-0200 No 3/24/2026 20:19:32 3/24/2026 20:25:27 0:05:55 Completed
+860452f2 Admin (Old) admin (old) S/N 1050 03-0100 No 3/26/2026 17:11:10 3/26/2026 17:12:04 0:00:54 Completed
+819bd02a Admin (Old) admin (old) S/N 1050 03-0100 No 3/26/2026 17:19:09 3/26/2026 17:19:44 0:00:35 Completed
+ba399c57 Admin (Old) admin (old) S/N 1050 03-0110 No 3/27/2026 7:40:41 3/27/2026 7:41:24 0:00:43 In Progress
+9c7f5db7 Admin (Old) admin (old) S/N 1050 03-0120 No 3/27/2026 14:52:41 3/27/2026 14:53:49 0:01:08 In Progress
+5f2d7136 Admin (Old) admin (old) S/N 1050 03-0130 No 3/27/2026 14:53:12 3/27/2026 14:53:56 0:00:44 In Progress
+f95b03e8 Admin (Old) admin (old) S/N 1050 04-0100 Yes 3/27/2026 14:53:59 3/27/2026 14:55:52 0:01:53 In Progress
+f0756b24 Admin (Old) admin (old) S/N 1050 03-0120 No 3/27/2026 15:21:47 3/27/2026 15:22:21 0:00:34 Completed
+f61fe403 Admin (Old) admin (old) S/N 1050 04-0110 No 3/27/2026 15:23:03 3/27/2026 15:23:37 0:00:34 Completed
+e515d7c9 Admin (Old) admin (old) S/N 1050 02-0500 Yes 3/27/2026 18:42:08 3/27/2026 18:55:48 0:13:40 In Progress
+99ca3699 Admin (Old) admin (old) S/N 1050 02-0600 Yes 3/27/2026 18:42:32 3/27/2026 18:55:55 0:13:23 Completed
+dc2548ed Admin (Old) admin (old) S/N 1051 01-0300 No 3/28/2026 15:40:29 3/28/2026 15:43:30 0:03:01 Completed
+4ff3be5c Admin (Old) admin (old) S/N 1051 01-0400 No 3/28/2026 15:40:43 3/28/2026 15:43:38 0:02:55 In Progress
+d7c446c0 Admin (Old) admin (old) S/N 1051 01-0500 Yes 3/28/2026 15:40:57 3/28/2026 15:43:44 0:02:47 Completed
+2242c1b4 Admin (Old) admin (old) S/N 1051 01-0400 No 3/28/2026 15:48:06 3/28/2026 15:48:31 0:00:25 Completed
+1e299fd5 Admin (Old) admin (old) S/N 1051 01-0500 No 3/28/2026 15:49:13 3/28/2026 15:49:45 0:00:32 Completed
+fb0edc9e Admin (Old) admin (old) S/N 1054 02-0100 No 5/29/2026 14:27:33 6/3/2026 16:54:11 122:26:38 Completed
+85b57578 Admin (Old) admin (old) S/N 1053 01-0300 No 7/18/2026 11:32:41 7/18/2026 11:33:32 0:00:51 Completed
+fb2e69b7 Admin (Old) admin (old) S/N 1053 01-0500 No 7/18/2026 11:34:15 7/18/2026 11:34:54 0:00:39 In Progress
+524b344f Admin (Old) admin (old) S/N 1053 01-0500 No 7/18/2026 11:35:06 7/18/2026 11:35:32 0:00:26 Completed
+3a970d6a Admin (Old) admin (old) S/N 1053 01-0500 No 7/18/2026 11:37:00 7/18/2026 11:37:30 0:00:31 Completed
+71aa8122 Admin (Old) admin (old) S/N 1053 01-0500 No 7/18/2026 11:39:45 7/18/2026 11:40:28 0:00:43 Completed
+cc0445b3 Admin (Old) admin (old) S/N 1054 01-0700 No 7/18/2026 11:41:44 7/18/2026 11:45:08 0:03:24 Completed
+1838c587 Admin (Old) admin (old) S/N 1050 03-0120 No 9/18/2026 15:29:43 9/18/2026 15:30:19 0:00:36 In Progress
+10a7f8ca Admin admin S/N 1050 03-0120 No 9/18/2026 15:31:20 9/18/2026 15:31:38 0:00:18 Completed
+3efc2e27 Admin admin S/N 1050 03-0130 No 9/22/2026 11:04:21 9/22/2026 11:04:55 0:00:34 Completed

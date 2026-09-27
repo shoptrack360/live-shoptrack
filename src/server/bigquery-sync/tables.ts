@@ -61,7 +61,7 @@ export const TABLE_DEFS: TableDef[] = [
       { name: 'rework',         type: 'BOOLEAN' },
       { name: 'date_time_in',   type: 'TIMESTAMP' },
       { name: 'date_time_out',  type: 'TIMESTAMP', mode: 'NULLABLE' },
-      { name: 'total_hours',    type: 'FLOAT',   mode: 'NULLABLE' },
+      { name: 'total_hours',    type: 'STRING',  mode: 'NULLABLE' }, // HH:MM:SS string
       { name: 'status',         type: 'STRING' },
       { name: 'created_at',     type: 'TIMESTAMP', mode: 'NULLABLE' },
     ]},
@@ -74,7 +74,7 @@ export const TABLE_DEFS: TableDef[] = [
         task_number: str(r.task_number), work_order: str(r.work_order),
         task_rev_level: str(r.task_rev_level), rework: bool(r.rework),
         date_time_in: ts(r.date_time_in), date_time_out: ts(r.date_time_out),
-        total_hours: num(r.total_hours), status: str(r.status), created_at: ts(r.created_at),
+        total_hours: str(r.total_hours), status: str(r.status), created_at: ts(r.created_at),
       },
     }),
   },
