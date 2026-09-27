@@ -1898,6 +1898,22 @@
       "classifiedAt": 1790481614692,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790481605108_file_aEGMP8iN5V.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A dashboard screenshot showing aircraft maintenance and production metrics, including S/N NCR status, QA task status, shop task status, productivity charts, and schedule attainment data. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-27T04-15-56.jpg",
+      "classifiedAt": 1790482563623,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790482556998_file__k89Q1-SkT.jpg"
     }
   ]
 }
