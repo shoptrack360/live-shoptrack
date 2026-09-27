@@ -14,12 +14,13 @@ import {
 // One row per client organisation. tenant_id = 1 is always ShopTrack 360.
 // plan: 'starter' | 'professional' | 'enterprise'
 export const tenants = mysqlTable('tenants', {
-  id:        int('id').primaryKey().autoincrement(),
-  slug:      varchar('slug', { length: 64 }).notNull().unique(),   // e.g. 'shoptrack360'
-  name:      varchar('name', { length: 128 }).notNull(),
-  plan:      varchar('plan', { length: 32 }).notNull().default('starter'),
-  active:    boolean('active').notNull().default(true),
-  createdAt: timestamp('created_at').defaultNow(),
+  id:                   int('id').primaryKey().autoincrement(),
+  slug:                 varchar('slug', { length: 64 }).notNull().unique(),
+  name:                 varchar('name', { length: 128 }).notNull(),
+  plan:                 varchar('plan', { length: 32 }).notNull().default('starter'),
+  plannedProductivity:  int('planned_productivity').notNull().default(85),
+  active:               boolean('active').notNull().default(true),
+  createdAt:            timestamp('created_at').defaultNow(),
 });
 
 // ── Task Timesheets ────────────────────────────────────────────────────────────
@@ -71,14 +72,13 @@ export const aircraft = mysqlTable('aircraft', {
 
 // ── Tasks (with Rev Level baked in) ───────────────────────────────────────────
 export const tasks = mysqlTable('tasks', {
-  id:                   int('id').primaryKey().autoincrement(),
-  tenantId:             int('tenant_id').notNull().default(1),
-  taskNumber:           varchar('task_number', { length: 32 }).notNull(),
-  revLevel:             varchar('rev_level', { length: 16 }).notNull().default('Rev A'),
-  description:          varchar('description', { length: 255 }),
-  plannedProductivity:  int('planned_productivity').default(85),
-  active:               boolean('active').notNull().default(true),
-  createdAt:            timestamp('created_at').defaultNow(),
+  id:          int('id').primaryKey().autoincrement(),
+  tenantId:    int('tenant_id').notNull().default(1),
+  taskNumber:  varchar('task_number', { length: 32 }).notNull(),
+  revLevel:    varchar('rev_level', { length: 16 }).notNull().default('Rev A'),
+  description: varchar('description', { length: 255 }),
+  active:      boolean('active').notNull().default(true),
+  createdAt:   timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_tasks_tenant').on(t.tenantId)]);
 
 // ── User Module Access ─────────────────────────────────────────────────────────

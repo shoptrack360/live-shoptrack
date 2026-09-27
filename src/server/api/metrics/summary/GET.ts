@@ -11,7 +11,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { aircraftSummary, taskPlanning, teamHours } from '../../../db/schema.js';
+import { aircraftSummary, taskPlanning, teamHours, tenants } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -33,6 +33,13 @@ function pctToNumber(val: string | null | undefined): number {
 export default async function handler(_req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    // 0. Tenant-level global planned productivity benchmark
+    const tenantRows = await db
+      .select({ plannedProductivity: tenants.plannedProductivity })
+      .from(tenants)
+      .where(eq(tenants.id, tenant.id));
+    const globalBenchmark = tenantRows[0]?.plannedProductivity ?? 85;
 
     // 1. Aircraft summary rows — up to 10 most recent S/Ns
     const summaryRows = await db
@@ -128,7 +135,7 @@ export default async function handler(_req: Request, res: Response) {
       const hours   = hoursMap[sn]  ?? { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
       const plannedProductivity = hours.plannedProdCount > 0
         ? parseFloat((hours.plannedProdSum / hours.plannedProdCount).toFixed(1))
-        : 85; // sensible default when no target is set
+        : globalBenchmark; // fall back to tenant-level global benchmark
 
       return {
         sn,

@@ -767,8 +767,89 @@ function SystemStatusTab() {
   const url = 'https://shoptrack360.com/system-status';
   const previewUrl = 'https://e8miftci25.preview.c24.airoapp.ai/system-status';
 
+  // ── Global Planned Productivity Benchmark ──────────────────────────────────
+  const [benchmark, setBenchmark]       = useState<number | null>(null);
+  const [benchmarkInput, setBenchmarkInput] = useState('');
+  const [benchmarkSaving, setBenchmarkSaving] = useState(false);
+  const [benchmarkMsg, setBenchmarkMsg] = useState('');
+
+  useEffect(() => {
+    fetch('/api/admin/tenant-settings')
+      .then(r => r.json())
+      .then(d => {
+        const val = d.plannedProductivity ?? 85;
+        setBenchmark(val);
+        setBenchmarkInput(String(val));
+      })
+      .catch(() => { setBenchmark(85); setBenchmarkInput('85'); });
+  }, []);
+
+  async function saveBenchmark() {
+    const val = parseInt(benchmarkInput, 10);
+    if (isNaN(val) || val < 0 || val > 100) { setBenchmarkMsg('Enter a value between 0 and 100'); return; }
+    setBenchmarkSaving(true); setBenchmarkMsg('');
+    const res = await fetch('/api/admin/tenant-settings', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plannedProductivity: val }),
+    });
+    if (res.ok) { setBenchmark(val); setBenchmarkMsg('Saved'); setTimeout(() => setBenchmarkMsg(''), 2500); }
+    else { setBenchmarkMsg('Save failed'); }
+    setBenchmarkSaving(false);
+  }
+
   return (
     <div className="flex flex-col gap-6 max-w-2xl">
+      {/* ── Global Planned Productivity Benchmark ── */}
+      <div className="rounded-xl border p-5 flex flex-col gap-4"
+        style={{ background: 'hsl(var(--primary) / 0.05)', borderColor: 'hsl(var(--primary) / 0.25)' }}>
+        <div>
+          <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>
+            ⚙️ Operations Setting
+          </p>
+          <h2 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
+            Global Planned Productivity Benchmark
+          </h2>
+          <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            The target productivity % used across all aircraft on the metrics dashboard when no per-task value is set by AppSheet. Applies to the productivity gauge and weighted average calculations.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2">
+            <input
+              type="number" min={0} max={100}
+              value={benchmarkInput}
+              onChange={e => setBenchmarkInput(e.target.value)}
+              onKeyDown={e => e.key === 'Enter' && saveBenchmark()}
+              className="w-20 text-sm font-mono text-center rounded border px-2 py-1.5 outline-none"
+              style={{
+                background: 'hsl(var(--background))',
+                border: '1px solid hsl(var(--primary) / 0.35)',
+                color: 'hsl(var(--foreground))',
+              }}
+            />
+            <span className="text-sm font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>%</span>
+          </div>
+          <button
+            onClick={saveBenchmark}
+            disabled={benchmarkSaving || benchmark === null}
+            className="px-4 py-1.5 rounded text-xs font-bold tracking-wider transition-all disabled:opacity-50"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+          >
+            {benchmarkSaving ? 'Saving…' : 'Save'}
+          </button>
+          {benchmarkMsg && (
+            <span className="text-xs font-mono" style={{ color: benchmarkMsg === 'Saved' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+              {benchmarkMsg}
+            </span>
+          )}
+          {benchmark !== null && (
+            <span className="text-xs ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Current: <span className="font-mono font-bold" style={{ color: 'hsl(var(--primary))' }}>{benchmark}%</span>
+            </span>
+          )}
+        </div>
+      </div>
+
       {/* Header */}
       <div>
         <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>
