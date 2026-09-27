@@ -1961,6 +1961,38 @@
       "classifiedAt": 1790486281924,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790486245692_file_j5_imMKEOt.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an application error from a timesheet tracker tool, showing a TypeError related to undefined properties. This appears to be a reference image of an existing system the user may want to replicate or learn from.",
+      "fileName": "screenshot-2026-09-27T11-30-37.jpg",
+      "classifiedAt": 1790508690268,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790508639672_file_A-bo0reg5S.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an application error from a timesheet tracker tool, showing a TypeError related to undefined properties. This appears to be a reference image of an existing system the user may want to replicate or learn from.",
+      "fileName": "screenshot-2026-09-27T11-30-50.jpg",
+      "classifiedAt": 1790508690322,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790508639672_file_A-bo0reg5S.jpg"
     }
   ]
 }
