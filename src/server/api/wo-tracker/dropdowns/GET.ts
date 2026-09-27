@@ -26,7 +26,13 @@ export default async function handler(_req: Request, res: Response) {
 
     res.json({
       workOrders: woRows.map(r => r.orderNumber),
-      aircraft: aircraftRows.map(r => r.serialNumber),
+      aircraft: (() => {
+        // Normalize: strip "S/N " prefix, dedup, numeric sort, re-add prefix
+        const bare = Array.from(
+          new Set(aircraftRows.map(r => r.serialNumber.replace(/^S\/N\s+/i, '').trim()))
+        ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+        return bare.map(sn => `S/N ${sn}`);
+      })(),
       steps: STEPS,
     });
   } catch (err) {

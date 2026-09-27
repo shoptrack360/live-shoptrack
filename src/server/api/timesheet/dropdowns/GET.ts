@@ -25,7 +25,10 @@ export default async function handler(_req: Request, res: Response) {
 
     res.json({
       aircraft: normalized.map(sn => `S/N ${sn}`),
-      tasks: taskRows.map(r => r.revLevel ? `${r.taskNumber}  Rev ${r.revLevel}` : r.taskNumber),
+      tasks: taskRows.map(r => {
+        const sn = r.revLevel?.trim() ?? '';
+        return sn ? `${r.taskNumber}  (${sn})` : r.taskNumber;
+      }),
     });
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch dropdown data', message: String(err) });

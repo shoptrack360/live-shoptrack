@@ -52,7 +52,10 @@ export default async function handler(_req: Request, res: Response) {
       return res.json({ aircraft: [] });
     }
 
-    const snList = summaryRows.map((r) => r.aircraftNumber);
+    // Normalize helper — strips leading "S/N " (any case/spacing), re-adds canonical prefix
+    const normSN = (raw: string) => `S/N ${raw.replace(/^S\/N\s+/i, '').trim()}`;
+
+    const snList = summaryRows.map((r) => normSN(r.aircraftNumber));
 
     // 2. Task status counts per S/N from task_planning
     const taskRows = await db
@@ -99,13 +102,13 @@ export default async function handler(_req: Request, res: Response) {
     // Aggregate hours per S/N
     const hoursMap: Record<string, { actual: number; planned: number; rework: number; plannedProdSum: number; plannedProdCount: number }> = {};
     for (const row of allTeamRows) {
-      const sn = row.aircraftNumber;
+      const sn = normSN(row.aircraftNumber);
       if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
       hoursMap[sn].actual  += hmsToHours(row.actualHours);
       hoursMap[sn].planned += hmsToHours(row.plannedHours);
     }
     for (const row of allTaskHoursRows) {
-      const sn = row.aircraftNumber;
+      const sn = normSN(row.aircraftNumber);
       if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
       hoursMap[sn].rework += hmsToHours(row.reworkHours);
       const pp = pctToNumber(row.plannedProductivity);
@@ -119,7 +122,7 @@ export default async function handler(_req: Request, res: Response) {
     type StatusMap = Record<string, { completed: number; inProgress: number; notStarted: number }>;
     const taskMap: StatusMap = {};
     for (const row of taskRows) {
-      const sn = row.aircraftNumber;
+      const sn = normSN(row.aircraftNumber);
       if (!taskMap[sn]) taskMap[sn] = { completed: 0, inProgress: 0, notStarted: 0 };
       const s = (row.status ?? '').toLowerCase();
       const cnt = Number(row.count ?? 0);
@@ -130,7 +133,7 @@ export default async function handler(_req: Request, res: Response) {
 
     // Compose final response
     const aircraft = snList.map((sn) => {
-      const summary = summaryRows.find((r) => r.aircraftNumber === sn)!;
+      const summary = summaryRows.find((r) => normSN(r.aircraftNumber) === sn)!;
       const tasks   = taskMap[sn]   ?? { completed: 0, inProgress: 0, notStarted: 0 };
       const hours   = hoursMap[sn]  ?? { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
       const plannedProductivity = hours.plannedProdCount > 0
