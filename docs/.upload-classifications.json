@@ -1666,6 +1666,22 @@
       "classifiedAt": 1790472143648,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790472136195_file_Om1GNmziYD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google BigQuery authorization interface showing a Data Studio connection prompt. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-27T01-35-08.jpg",
+      "classifiedAt": 1790472914091,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790472909044_file_5lKx9oZaLg.jpg"
     }
   ]
 }
