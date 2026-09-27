@@ -8,7 +8,7 @@ interface ModuleAccess { key: string; label: string; approved: boolean; }
 interface UserAccess  { id: number; username: string; stampNumber: string; role: string; active: boolean; modules: ModuleAccess[]; }
 interface UserRow     { id: number; username: string; badgeNumber: string; stampNumber: string | null; hasPasscode: boolean; role: string; active: boolean; }
 
-type AdminTab = 'records' | 'users' | 'audit' | 'system-status';
+type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -1068,6 +1068,340 @@ function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
 const ADMIN_SESSION_KEY = 'lst_admin_planner';
 const ADMIN_TAB_KEY     = 'lst_admin_tab';
 
+// ── Bulk Import Tab ────────────────────────────────────────────────────────────
+// Supports two import types: Tasks (task number + rev level) and Users.
+// Input: paste CSV text or upload a .csv file.
+// The component parses CSV client-side, previews the rows, then POSTs to the
+// bulk import endpoints and shows a per-row result table.
+
+type ImportMode = 'tasks' | 'users';
+
+interface TaskImportRow  { taskNumber: string; revLevel: string; description: string; }
+interface UserImportRow  { username: string; badgeNumber: string; stampNumber: string; passcode: string; role: string; }
+interface RowResult      { taskNumber?: string; username?: string; status: string; message?: string; }
+interface ImportSummary  { inserted: number; updated?: number; skipped: number; errors: number; results: RowResult[]; }
+
+const TASK_HEADERS  = ['taskNumber', 'revLevel', 'description'];
+const USER_HEADERS  = ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'];
+
+const TASK_SAMPLE_CSV =
+  'taskNumber,revLevel,description\n' +
+  'T-5001,Rev A,Wing Assembly\n' +
+  'T-5002,Rev B,Fuselage Skin\n' +
+  'T-5003,Rev C,Landing Gear Install\n';
+
+const USER_SAMPLE_CSV =
+  'username,badgeNumber,stampNumber,passcode,role\n' +
+  'jsmith,B-1001,S-201,pass1234,tech\n' +
+  'mjones,B-1002,,pass5678,planner\n' +
+  'kwilson,B-1003,S-202,pass9012,inspector\n';
+
+function parseCsv(text: string): Record<string, string>[] {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return [];
+  const headers = lines[0].split(',').map(h => h.trim());
+  return lines.slice(1).map(line => {
+    const vals = line.split(',').map(v => v.trim());
+    const obj: Record<string, string> = {};
+    headers.forEach((h, i) => { obj[h] = vals[i] ?? ''; });
+    return obj;
+  });
+}
+
+function downloadCsv(content: string, filename: string) {
+  const blob = new Blob([content], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+function ImportTab() {
+  const [mode, setMode]           = useState<ImportMode>('tasks');
+  const [csvText, setCsvText]     = useState('');
+  const [preview, setPreview]     = useState<Record<string, string>[]>([]);
+  const [parseErr, setParseErr]   = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [summary, setSummary]     = useState<ImportSummary | null>(null);
+  const [submitErr, setSubmitErr] = useState('');
+  const fileRef = React.useRef<HTMLInputElement>(null);
+
+  const expectedHeaders = mode === 'tasks' ? TASK_HEADERS : USER_HEADERS;
+  const sampleCsv       = mode === 'tasks' ? TASK_SAMPLE_CSV : USER_SAMPLE_CSV;
+  const endpoint        = mode === 'tasks' ? '/api/admin/import/tasks' : '/api/admin/import/users';
+  const maxRows         = mode === 'tasks' ? 1000 : 500;
+
+  function handleModeChange(m: ImportMode) {
+    setMode(m); setCsvText(''); setPreview([]); setParseErr(''); setSummary(null); setSubmitErr('');
+  }
+
+  function handleCsvChange(text: string) {
+    setCsvText(text); setSummary(null); setSubmitErr('');
+    if (!text.trim()) { setPreview([]); setParseErr(''); return; }
+    const rows = parseCsv(text);
+    if (rows.length === 0) { setParseErr('Could not parse CSV — check the format'); setPreview([]); return; }
+    // Validate headers
+    const firstRow = rows[0];
+    const missing  = expectedHeaders.filter(h => !(h in firstRow));
+    if (missing.length > 0) {
+      setParseErr(`Missing required columns: ${missing.join(', ')}`);
+      setPreview([]); return;
+    }
+    if (rows.length > maxRows) {
+      setParseErr(`Too many rows (${rows.length}). Max ${maxRows} per import. Split into multiple files.`);
+      setPreview([]); return;
+    }
+    setParseErr(''); setPreview(rows);
+  }
+
+  function handleFileUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => handleCsvChange((ev.target?.result as string) ?? '');
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  async function handleSubmit() {
+    if (preview.length === 0) return;
+    setSubmitting(true); setSubmitErr(''); setSummary(null);
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rows: preview }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setSubmitErr(data.error || 'Import failed'); }
+      else { setSummary(data as ImportSummary); setCsvText(''); setPreview([]); }
+    } catch (err) {
+      setSubmitErr(String(err));
+    }
+    setSubmitting(false);
+  }
+
+  const statusColor = (s: string) => {
+    if (s === 'inserted') return 'hsl(var(--portal-status-green))';
+    if (s === 'updated')  return 'hsl(var(--primary))';
+    if (s === 'skipped')  return 'hsl(var(--muted-foreground))';
+    return 'hsl(var(--destructive))';
+  };
+
+  return (
+    <div className="space-y-5">
+
+      {/* Mode selector */}
+      <div className="flex gap-2">
+        {(['tasks', 'users'] as ImportMode[]).map(m => (
+          <button
+            key={m}
+            onClick={() => handleModeChange(m)}
+            className="px-4 py-2 rounded text-xs font-bold tracking-wider transition-all"
+            style={{
+              background: mode === m ? 'hsl(var(--primary))' : 'transparent',
+              color: mode === m ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+              border: mode === m ? 'none' : '1px solid hsl(var(--primary) / 0.25)',
+            }}
+          >
+            {m === 'tasks' ? '📋 Tasks' : '👤 Users'}
+          </button>
+        ))}
+      </div>
+
+      {/* Instructions + template download */}
+      <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+        <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--primary))' }}>
+          {mode === 'tasks' ? 'Import Tasks (up to 1 000 rows)' : 'Import Users (up to 500 rows)'}
+        </p>
+        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {mode === 'tasks'
+            ? 'Required columns: taskNumber, revLevel. Optional: description. Existing tasks are updated; new tasks are inserted with a rev history seed row.'
+            : 'Required columns: username, badgeNumber, passcode. Optional: stampNumber (required for tech/inspector roles), role (default: tech). Existing usernames are skipped — use User Access tab to edit them.'}
+        </p>
+        <div className="flex flex-wrap gap-2 items-center">
+          <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+            Required columns: <span className="font-mono" style={{ color: 'hsl(var(--primary))' }}>{expectedHeaders.join(', ')}</span>
+          </p>
+          <button
+            onClick={() => downloadCsv(sampleCsv, `${mode}-import-template.csv`)}
+            className="px-3 py-1 rounded text-xs font-semibold transition-all"
+            style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}
+          >
+            ⬇ Download CSV Template
+          </button>
+        </div>
+      </div>
+
+      {/* CSV input */}
+      <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)' }}>
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>Paste CSV or upload a file</p>
+          <div className="flex gap-2">
+            <button
+              onClick={() => fileRef.current?.click()}
+              className="px-3 py-1 rounded text-xs font-semibold transition-all"
+              style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}
+            >
+              📂 Upload .csv
+            </button>
+            {csvText && (
+              <button
+                onClick={() => { setCsvText(''); setPreview([]); setParseErr(''); setSummary(null); }}
+                className="px-3 py-1 rounded text-xs font-semibold"
+                style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.3)' }}
+              >
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
+        <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleFileUpload} />
+        <textarea
+          value={csvText}
+          onChange={e => handleCsvChange(e.target.value)}
+          placeholder={`Paste CSV here…\n\nExample:\n${sampleCsv}`}
+          rows={8}
+          className="w-full rounded border text-xs font-mono p-2 resize-y"
+          style={{
+            background: 'hsl(var(--background))',
+            borderColor: parseErr ? 'hsl(var(--destructive) / 0.5)' : 'hsl(var(--primary) / 0.2)',
+            color: 'hsl(var(--foreground))',
+            outline: 'none',
+          }}
+        />
+        {parseErr && <p className="text-xs mt-1" style={{ color: 'hsl(var(--destructive))' }}>⚠ {parseErr}</p>}
+        {!parseErr && preview.length > 0 && (
+          <p className="text-xs mt-1 font-semibold" style={{ color: 'hsl(var(--portal-status-green))' }}>
+            ✓ {preview.length} row{preview.length !== 1 ? 's' : ''} parsed — ready to import
+          </p>
+        )}
+      </div>
+
+      {/* Preview table */}
+      {preview.length > 0 && !parseErr && (
+        <div>
+          <p className="text-xs font-bold mb-2" style={{ color: 'hsl(var(--primary))' }}>Preview (first 10 rows shown)</p>
+          <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '260px' }}>
+            <table className="text-xs w-full border-collapse" style={{ minWidth: '400px' }}>
+              <thead>
+                <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                  {expectedHeaders.map(h => (
+                    <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {preview.slice(0, 10).map((row, i) => (
+                  <tr key={i} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                    {expectedHeaders.map(h => (
+                      <td key={h} className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                        {h === 'passcode' ? '••••••' : (row[h] || <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>)}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+                {preview.length > 10 && (
+                  <tr>
+                    <td colSpan={expectedHeaders.length} className="px-3 py-2 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      … and {preview.length - 10} more rows
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+
+          {submitErr && <p className="text-xs mt-2" style={{ color: 'hsl(var(--destructive))' }}>⚠ {submitErr}</p>}
+
+          <button
+            onClick={handleSubmit}
+            disabled={submitting}
+            className="mt-3 px-5 py-2 rounded text-xs font-bold tracking-wider transition-all"
+            style={{
+              background: submitting ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))',
+              color: 'hsl(var(--primary-foreground))',
+              cursor: submitting ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {submitting
+              ? `Importing ${preview.length} rows…`
+              : `▶ Import ${preview.length} ${mode === 'tasks' ? 'Task' : 'User'}${preview.length !== 1 ? 's' : ''}`}
+          </button>
+        </div>
+      )}
+
+      {/* Results */}
+      {summary && (
+        <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.03)' }}>
+          {/* Summary badges */}
+          <div className="flex flex-wrap gap-3 mb-4">
+            <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--portal-status-green) / 0.15)', color: 'hsl(var(--portal-status-green))' }}>
+              ✓ {summary.inserted} inserted
+            </span>
+            {summary.updated !== undefined && summary.updated > 0 && (
+              <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>
+                ↻ {summary.updated} updated
+              </span>
+            )}
+            {summary.skipped > 0 && (
+              <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+                ⊘ {summary.skipped} skipped
+              </span>
+            )}
+            {summary.errors > 0 && (
+              <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))' }}>
+                ✗ {summary.errors} errors
+              </span>
+            )}
+          </div>
+
+          {/* Per-row result table */}
+          <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)', maxHeight: '360px' }}>
+            <table className="text-xs w-full border-collapse" style={{ minWidth: '360px' }}>
+              <thead>
+                <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                  <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+                    {mode === 'tasks' ? 'Task #' : 'Username'}
+                  </th>
+                  <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Status</th>
+                  <th className="px-3 py-2 text-left font-semibold border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                {summary.results.map((r, i) => (
+                  <tr key={i} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
+                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                      {mode === 'tasks' ? r.taskNumber : r.username}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: statusColor(r.status) }}>
+                      {r.status}
+                    </td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                      {r.message || '—'}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <button
+            onClick={() => downloadCsv(
+              (mode === 'tasks' ? 'taskNumber,status,note\n' : 'username,status,note\n') +
+              summary.results.map(r => `${mode === 'tasks' ? r.taskNumber : r.username},${r.status},${r.message || ''}`).join('\n'),
+              `${mode}-import-results.csv`
+            )}
+            className="mt-3 px-3 py-1 rounded text-xs font-semibold"
+            style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}
+          >
+            ⬇ Download Results CSV
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main Admin Page ────────────────────────────────────────────────────────────
 export default function AdminPage() {
   // Persist planner identity and active tab in sessionStorage so navigating
@@ -1100,6 +1434,7 @@ export default function AdminPage() {
     users:          { icon: '👥', label: 'User Access' },
     audit:          { icon: '🔍', label: 'Audit Log' },
     'system-status': { icon: '🌐', label: 'System Status' },
+    import:         { icon: '📥', label: 'Bulk Import' },
   };
   const activeTab = TAB_META[tab];
 
@@ -1180,6 +1515,7 @@ export default function AdminPage() {
             {tab === 'records'        && <RecordsTab />}
             {tab === 'users'          && <UsersTab />}
             {tab === 'audit'          && <AuditLogTab />}
+            {tab === 'import'         && <ImportTab />}
             {tab === 'system-status'  && (
               sysStatusUnlocked
                 ? <SystemStatusTab />
