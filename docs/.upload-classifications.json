@@ -1650,6 +1650,22 @@
       "classifiedAt": 1790467291536,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790467241643_file_deiUcnk3bU.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data sources management interface showing Google Sheets connectors with reusable and embedded chart configurations. Provides structural/technical configuration details for a reporting or analytics system.",
+      "fileName": "screenshot-2026-09-27T01-22-15.jpg",
+      "classifiedAt": 1790472143648,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790472136195_file_Om1GNmziYD.jpg"
     }
   ]
 }
