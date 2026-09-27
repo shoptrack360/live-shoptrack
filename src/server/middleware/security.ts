@@ -28,15 +28,16 @@ export const helmetMiddleware = helmet({
                        'https://*.shoptrack360.com'],
       frameSrc:       ["'self'", 'https://lookerstudio.google.com',
                        'https://datastudio.google.com'],
-      frameAncestors: ["'none'"],
+      // Allow the GoDaddy builder shell to embed the published app in its preview iframe
+      frameAncestors: ["'self'", 'https://*.c24.airoapp.ai'],
       objectSrc:      ["'none'"],
       baseUri:        ["'self'"],
       formAction:     ["'self'"],
       upgradeInsecureRequests: [],
     },
   },
-  // X-Frame-Options: DENY (belt-and-suspenders alongside frameAncestors)
-  frameguard: { action: 'deny' },
+  // X-Frame-Options: SAMEORIGIN (allows builder iframe; belt-and-suspenders alongside frameAncestors)
+  frameguard: { action: 'sameorigin' },
   // X-Content-Type-Options: nosniff
   noSniff: true,
   // Referrer-Policy
@@ -52,7 +53,8 @@ export const helmetMiddleware = helmet({
 });
 
 // ── 2. CORS — locked to *.shoptrack360.com + *.live-shoptrack.com + localhost dev ──
-const ALLOWED_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/([a-z0-9-]+\.)?live-shoptrack\.com$|^https:\/\/([a-z0-9-]+\.)?shoptrack360\.com$|^https:\/\/[a-z0-9]+\.preview\.c24\.airoapp\.ai$/;
+// Also allows *.c24.airoapp.ai (builder shell) and *.preview.c24.airoapp.ai (preview iframe)
+const ALLOWED_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/([a-z0-9-]+\.)?live-shoptrack\.com$|^https:\/\/([a-z0-9-]+\.)?shoptrack360\.com$|^https:\/\/[a-z0-9]+\.preview\.c24\.airoapp\.ai$|^https:\/\/[a-z0-9]+\.c24\.airoapp\.ai$/;
 
 const corsOptions: CorsOptions = {
   origin(origin, callback) {
