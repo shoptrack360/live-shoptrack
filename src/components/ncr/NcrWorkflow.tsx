@@ -60,7 +60,7 @@ function stepActiveColor(step: number): string {
   if (step === 2) return 'hsl(var(--metrics-chart-orange))';    // Mfg Eng      — Orange
   if (step === 3) return 'hsl(var(--portal-status-amber))';     // MRB Eng      — Amber
   if (step === 4) return 'hsl(var(--metrics-chart-teal))';      // Mfg Plan     — Teal
-  if (step === 5) return 'hsl(var(--metrics-chart-sky))';      // Correction   — Light Blue
+  if (step === 5) return 'hsl(var(--metrics-chart-purple))';   // Correction   — Purple
   return 'hsl(var(--portal-status-green))';                     // QA Appr      — Green
 }
 
@@ -69,7 +69,7 @@ function stepSignedColor(step: number): string {
   if (step === 2) return 'hsl(var(--metrics-chart-orange))';
   if (step === 3) return 'hsl(var(--portal-status-amber))';
   if (step === 4) return 'hsl(var(--metrics-chart-teal))';
-  if (step === 5) return 'hsl(var(--metrics-chart-sky))';
+  if (step === 5) return 'hsl(var(--metrics-chart-purple))';
   return 'hsl(var(--portal-status-green))';
 }
 

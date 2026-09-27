@@ -47,7 +47,7 @@ const NCR_STEPS: { key: string; color: string }[] = [
   { key: 'Mfg Eng',     color: chartOrange    },
   { key: 'MRB Eng',     color: chartAmber     },
   { key: 'Mfg Plan',    color: chartTeal      },
-  { key: 'Correction',  color: chartLightBlue },
+  { key: 'Correction',  color: chartPurple    },
   { key: 'QA Appr',     color: chartGreen     },
   { key: 'Closed',      color: chartBlue      },
 ];
@@ -456,7 +456,7 @@ export default function MetricsPage() {
                   <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={32} />
                   <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={32} />
                   <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={32} />
-                  <Bar dataKey="Correction"  stackId="b" fill={chartLightBlue} maxBarSize={32} />
+                  <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={32} />
                   <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={32} />
                   <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={32} radius={[3, 3, 0, 0]} />
                 </BarChart>
