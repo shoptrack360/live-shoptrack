@@ -23,6 +23,19 @@ function ts(val: unknown): string | null {
   return String(val);
 }
 
+// BQ DATE fields require YYYY-MM-DD (no time component)
+function dt(val: unknown): string | null {
+  if (!val) return null;
+  if (val instanceof Date) return val.toISOString().slice(0, 10);
+  const s = String(val);
+  // Already YYYY-MM-DD
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  // Try parsing M/D/YYYY or similar
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  return null;
+}
+
 function str(val: unknown): string | null {
   if (val === null || val === undefined) return null;
   return String(val);
@@ -212,30 +225,89 @@ export const TABLE_DEFS: TableDef[] = [
     }),
   },
 
-  // qa_ncr_reports
+  // qa_ncr_reports — full 6-step NCR conformance workflow (matches AppSheet schema)
   {
     bqTableId: 'qa_ncr_reports',
     schema: { fields: [
       { name: 'id',               type: 'INTEGER' },
-      { name: 'aircraft_number',  type: 'STRING' },
+      { name: 'log_id',           type: 'STRING' },
       { name: 'ncr_number',       type: 'STRING' },
+      { name: 'aircraft_number',  type: 'STRING' },
+      { name: 'po_number',        type: 'STRING',    mode: 'NULLABLE' },
       { name: 'task_number',      type: 'STRING' },
-      { name: 'disposition',      type: 'STRING' },
-      { name: 'mrb_engineer',     type: 'STRING', mode: 'NULLABLE' },
-      { name: 'tech_stamp',       type: 'STRING', mode: 'NULLABLE' },
-      { name: 'approval_date',    type: 'TIMESTAMP', mode: 'NULLABLE' },
-      { name: 'qa_approval_stamp',type: 'STRING', mode: 'NULLABLE' },
+      { name: 'dwg_number',       type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'kit_number',       type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'part_number',      type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'reported_by',      type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'reported_date',    type: 'DATE',      mode: 'NULLABLE' },
+      { name: 'description',      type: 'STRING',    mode: 'NULLABLE' },
+      // Step 1 — Mfg Engineer Investigation
+      { name: 'step1_date',       type: 'DATE',      mode: 'NULLABLE' },
+      { name: 'step1_by',         type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'mrb_engineer',     type: 'STRING',    mode: 'NULLABLE' },
+      // Step 2 — MRB Disposition
+      { name: 'step2_date',       type: 'DATE',      mode: 'NULLABLE' },
+      { name: 'step2_by',         type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'disposition',      type: 'STRING',    mode: 'NULLABLE' },
+      // Step 3 — Written Plan / Corrective Action
+      { name: 'step3_date',       type: 'DATE',      mode: 'NULLABLE' },
+      { name: 'step3_by',         type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'written_plan',     type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'corrective_action',type: 'STRING',    mode: 'NULLABLE' },
+      // Step 4 — Correction Made
+      { name: 'step4_date',       type: 'DATE',      mode: 'NULLABLE' },
+      { name: 'step4_by',         type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'correction_by',    type: 'STRING',    mode: 'NULLABLE' },
+      // Step 5 — QA Approval
+      { name: 'step5_date',       type: 'DATE',      mode: 'NULLABLE' },
+      { name: 'step5_by',         type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'qa_approval',      type: 'STRING',    mode: 'NULLABLE' },
+      // Step 6 — Final Sign-off / Email
+      { name: 'step6_date',       type: 'DATE',      mode: 'NULLABLE' },
+      { name: 'step6_by',         type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'sent_by_email',    type: 'BOOLEAN',   mode: 'NULLABLE' },
+      { name: 'email_count',      type: 'INTEGER',   mode: 'NULLABLE' },
+      { name: 'status',           type: 'STRING' },
       { name: 'created_at',       type: 'TIMESTAMP', mode: 'NULLABLE' },
     ]},
     mysqlQuery: `SELECT * FROM qa_ncr_reports WHERE created_at > ? ORDER BY created_at ASC LIMIT 500`,
     toRow: (r) => ({
       insertId: `qancr-${r.id}`,
       json: {
-        id: num(r.id), aircraft_number: str(r.aircraft_number), ncr_number: str(r.ncr_number),
-        task_number: str(r.task_number), disposition: str(r.disposition),
-        mrb_engineer: str(r.mrb_engineer), tech_stamp: str(r.tech_stamp),
-        approval_date: ts(r.approval_date), qa_approval_stamp: str(r.qa_approval_stamp),
-        created_at: ts(r.created_at),
+        id:               num(r.id),
+        log_id:           str(r.log_id),
+        ncr_number:       str(r.ncr_number),
+        aircraft_number:  str(r.aircraft_number),
+        po_number:        str(r.po_number),
+        task_number:      str(r.task_number),
+        dwg_number:       str(r.dwg_number),
+        kit_number:       str(r.kit_number),
+        part_number:      str(r.part_number),
+        reported_by:      str(r.reported_by),
+        reported_date:    dt(r.reported_date),
+        description:      str(r.description),
+        step1_date:       dt(r.step1_date),
+        step1_by:         str(r.step1_by),
+        mrb_engineer:     str(r.mrb_engineer),
+        step2_date:       dt(r.step2_date),
+        step2_by:         str(r.step2_by),
+        disposition:      str(r.disposition),
+        step3_date:       dt(r.step3_date),
+        step3_by:         str(r.step3_by),
+        written_plan:     str(r.written_plan),
+        corrective_action:str(r.corrective_action),
+        step4_date:       dt(r.step4_date),
+        step4_by:         str(r.step4_by),
+        correction_by:    str(r.correction_by),
+        step5_date:       dt(r.step5_date),
+        step5_by:         str(r.step5_by),
+        qa_approval:      str(r.qa_approval),
+        step6_date:       dt(r.step6_date),
+        step6_by:         str(r.step6_by),
+        sent_by_email:    bool(r.sent_by_email),
+        email_count:      num(r.email_count),
+        status:           str(r.status),
+        created_at:       ts(r.created_at),
       },
     }),
   },
@@ -250,7 +322,7 @@ export const TABLE_DEFS: TableDef[] = [
       { name: 'rev',            type: 'STRING' },
       { name: 'team',           type: 'STRING', mode: 'NULLABLE' },
       { name: 'kit_number',     type: 'STRING', mode: 'NULLABLE' },
-      { name: 'actual_hours',   type: 'FLOAT',  mode: 'NULLABLE' },
+      { name: 'actual_hours',   type: 'STRING', mode: 'NULLABLE' }, // HH:MM:SS string
       { name: 'status',         type: 'STRING' },
       { name: 'qa_approved',    type: 'STRING', mode: 'NULLABLE' },
       { name: 'created_at',     type: 'TIMESTAMP', mode: 'NULLABLE' },
@@ -261,7 +333,7 @@ export const TABLE_DEFS: TableDef[] = [
       json: {
         id: num(r.id), aircraft_number: str(r.aircraft_number), task_number: str(r.task_number),
         rev: str(r.rev), team: str(r.team), kit_number: str(r.kit_number),
-        actual_hours: num(r.actual_hours), status: str(r.status),
+        actual_hours: str(r.actual_hours), status: str(r.status),
         qa_approved: str(r.qa_approved), created_at: ts(r.created_at),
       },
     }),
