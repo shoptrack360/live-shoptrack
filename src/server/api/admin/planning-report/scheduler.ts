@@ -31,7 +31,7 @@ async function runDailyReport() {
     const dateLabel = timestamp.slice(0, 10);
 
     const recipient = getSecret('PLANNING_REPORT_EMAIL');
-    if (!recipient) {
+    if (!recipient || typeof recipient !== 'string') {
       console.error('[planning-report/daily] PLANNING_REPORT_EMAIL not configured — skipping email send');
     } else {
       await sendEmail({

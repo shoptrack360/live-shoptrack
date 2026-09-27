@@ -18,7 +18,7 @@
  */
 import { db } from '../db/client.js';
 import { taskRevHistory } from '../db/schema.js';
-import { and, eq, lte, desc } from 'drizzle-orm';
+import { and, eq, desc } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';
 
 /** Strip the "S/N " prefix and return the bare numeric string. */

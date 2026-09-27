@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import React from 'react';
 import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import AuditLogTab from '../components/admin/AuditLogTab';
@@ -1170,8 +1171,6 @@ const ADMIN_TAB_KEY     = 'lst_admin_tab';
 
 type ImportMode = 'tasks' | 'users';
 
-interface TaskImportRow  { taskNumber: string; revLevel: string; description: string; }
-interface UserImportRow  { username: string; badgeNumber: string; stampNumber: string; passcode: string; role: string; }
 interface RowResult      { taskNumber?: string; username?: string; status: string; message?: string; }
 interface ImportSummary  { inserted: number; updated?: number; skipped: number; errors: number; results: RowResult[]; }
 

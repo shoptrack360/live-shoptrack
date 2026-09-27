@@ -55,7 +55,7 @@ function getPool(): mysql.Pool {
     // Swallow pool-level connection errors (EPIPE on stale socket, etc.)
     // so they don't crash the process. If the error is fatal (the pool itself
     // is broken), null out the reference so getPool() recreates it next cycle.
-    pool.on('error', (err: NodeJS.ErrnoException) => {
+    (pool as unknown as NodeJS.EventEmitter).on('error', (err: NodeJS.ErrnoException) => {
       console.warn('[bq-sync] Pool connection error (will reconnect):', err.code ?? err.message);
       if ((err as { fatal?: boolean }).fatal) {
         pool = null;
