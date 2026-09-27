@@ -28,11 +28,19 @@ export default async function handler(req: Request, res: Response) {
       new Set(aircraftRows.map(r => r.serialNumber.replace(/^S\/N\s+/i, '').trim()))
     ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
+    // Dedup tasks: if the same taskNumber appears with multiple revLevel rows in the
+    // tasks table, keep only the last one (highest rev alphabetically — matches the
+    // orderBy asc(revLevel) so the last entry per taskNumber is the highest rev).
+    const dedupedTasks = taskRows.filter((row, idx) => {
+      const next = taskRows[idx + 1];
+      return !next || next.taskNumber !== row.taskNumber;
+    });
+
     // Resolve rev levels per task for the selected S/N (if provided)
     let resolvedRevs: Record<string, string> = {};
     if (rawSN) {
       const revResults = await Promise.all(
-        taskRows.map(async (t) => {
+        dedupedTasks.map(async (t) => {
           const rev = await resolveRevForSN(tenant.id, t.taskNumber, rawSN);
           return { taskNumber: t.taskNumber, revLevel: rev ?? t.revLevel ?? '' };
         })
@@ -44,7 +52,7 @@ export default async function handler(req: Request, res: Response) {
 
     res.json({
       aircraft: normalized.map(sn => `S/N ${sn}`),
-      tasks: taskRows.map(r => {
+      tasks: dedupedTasks.map(r => {
         // Use S/N-resolved rev when available, otherwise fall back to static task rev
         const rev = rawSN
           ? (resolvedRevs[r.taskNumber] ?? r.revLevel ?? '').trim()

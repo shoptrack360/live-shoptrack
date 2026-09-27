@@ -70,17 +70,8 @@ export default async function handler(_req: Request, res: Response) {
       .groupBy(taskPlanning.aircraftNumber, taskPlanning.status);
 
     // 3. Actual + planned hours per S/N from team_hours (sum across teams)
-    const hoursRows = await db
-      .select({
-        aircraftNumber: teamHours.aircraftNumber,
-        actualHours:   sql<string>`SUM(0)`,   // placeholder — we'll sum manually below
-        plannedHours:  sql<string>`SUM(0)`,
-      })
-      .from(teamHours)
-      .where(eq(teamHours.tenantId, tenant.id))
-      .groupBy(teamHours.aircraftNumber);
-
-    // Build team hours map manually (HH:MM:SS strings need decimal conversion)
+    // Fetch all rows individually — HH:MM:SS strings require decimal conversion
+    // so we aggregate in JS rather than in SQL.
     const allTeamRows = await db
       .select({
         aircraftNumber: teamHours.aircraftNumber,
@@ -209,9 +200,6 @@ export default async function handler(_req: Request, res: Response) {
         taskRevLevels:        taskRevLevelsMap[sn] ?? {},
       };
     });
-
-    // Suppress unused hoursRows variable (we used allTeamRows instead)
-    void hoursRows;
 
     res.json({ aircraft });
   } catch (err) {

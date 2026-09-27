@@ -143,10 +143,26 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
     }
     setLoading(true);
     try {
+      // The task dropdown value is the full display string: "01-0300  (Rev B)"
+      // Split it into bare taskNumber + taskRevLevel before sending to the API.
+      const parenIdx = taskNumber.lastIndexOf('(');
+      const bareTask = parenIdx > 0
+        ? taskNumber.slice(0, parenIdx).trim()
+        : taskNumber.trim();
+      const revMatch = taskNumber.match(/\(([^)]+)\)\s*$/);
+      const resolvedRevLevel = revMatch ? revMatch[1].trim() : undefined;
+
       const res = await fetch('/api/timesheet/clock-in', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, stampNumber, aircraftNumber, taskNumber, rework }),
+        body: JSON.stringify({
+          name,
+          stampNumber,
+          aircraftNumber,
+          taskNumber: bareTask,
+          taskRevLevel: resolvedRevLevel,
+          rework,
+        }),
       });
       if (!res.ok) {
         const data = await res.json();

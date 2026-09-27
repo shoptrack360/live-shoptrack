@@ -26,8 +26,8 @@ const MAX_ROWS = 1000;
 
 interface AircraftImportRow {
   serialNumber: string;
-  model?:       string;
-  description?: string;
+  model?:       string | null;
+  description?: string | null;
 }
 
 interface RowResult {
@@ -55,8 +55,8 @@ export default async function handler(req: Request, res: Response) {
       return {
         row: {
           serialNumber,
-          model:       raw.model?.toString().trim()       || null as unknown as undefined,
-          description: raw.description?.toString().trim() || null as unknown as undefined,
+          model:       raw.model?.toString().trim()       || null,
+          description: raw.description?.toString().trim() || null,
         },
       };
     });
