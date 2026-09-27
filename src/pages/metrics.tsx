@@ -54,10 +54,12 @@ const NCR_STEPS: { key: string; color: string }[] = [
 const NCR_STEPS_TOOLTIP = [...NCR_STEPS].reverse(); // Closed on top, Description on bottom
 
 // Custom tooltip for NCR Workflow — enforces canonical step order and colors
-function NcrTooltip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number }[]; label?: string }) {
+function NcrTooltip({ active, payload, label }: { active?: boolean; payload?: { name?: string; value?: number | string | (number | string)[] }[]; label?: string }) {
   if (!active || !payload?.length) return null;
   const byKey: Record<string, number> = {};
-  for (const p of payload) byKey[p.name] = p.value;
+  for (const p of payload) {
+    if (p.name != null) byKey[String(p.name)] = Number(Array.isArray(p.value) ? p.value[0] : p.value) || 0;
+  }
   return (
     <div style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', borderRadius: 6, padding: '8px 12px', fontSize: 11, fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }}>
       <div style={{ marginBottom: 4, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{label}</div>
@@ -452,7 +454,7 @@ export default function MetricsPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
                   <YAxis tick={tickStyleDim} />
-                  <Tooltip content={(props) => <NcrTooltip {...props} />} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
+                  <Tooltip content={(props) => <NcrTooltip active={props.active} payload={props.payload as unknown as { name?: string; value?: number | string | (number | string)[] }[] | undefined} label={String(props.label ?? '')} />} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
                   <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={32} />
                   <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={32} />
                   <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={32} />
