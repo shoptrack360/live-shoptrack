@@ -1834,6 +1834,22 @@
       "classifiedAt": 1790476140456,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790476135019_file_sNQaUYuHLv.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data analytics or project management interface showing project search, dataset selection, and query functionality. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-27T03-41-23.jpg",
+      "classifiedAt": 1790480489152,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790480484370_file_fSDrhjhqWE.jpg"
     }
   ]
 }
