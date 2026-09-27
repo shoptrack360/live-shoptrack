@@ -283,48 +283,52 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
           {isLoggedIn &&
           <div className="flex items-stretch" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
 
-              {/* Visitor Guide */}
+              {/* Visitor Guide — always visible */}
               <ModuleButton
               icon={<BookOpen size={13} strokeWidth={1.8} />}
               label="Visitor Guide"
               accentVar="--portal-status-amber"
               onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
               borderRight />
-            
 
-              {/* Admin */}
-              <ModuleButton
-              icon={<Settings2 size={13} strokeWidth={1.8} />}
-              label="Admin"
-              accentVar="--primary"
-              onClick={handleAdmin}
-              locked={!canAdmin}
-              borderRight />
-            
+              {/* Admin — desktop only */}
+              <div className="hidden md:contents">
+                <ModuleButton
+                icon={<Settings2 size={13} strokeWidth={1.8} />}
+                label="Admin"
+                accentVar="--primary"
+                onClick={handleAdmin}
+                locked={!canAdmin}
+                borderRight />
+              </div>
 
-              {/* Product Planning */}
-              <ModuleButton
-              icon={<ClipboardList size={13} strokeWidth={1.8} />}
-              label="Product Planning"
-              accentVar="--primary"
-              onClick={handlePlanning}
-              locked={!canPlanning}
-              borderRight />
+              {/* Product Planning — desktop only */}
+              <div className="hidden md:contents">
+                <ModuleButton
+                icon={<ClipboardList size={13} strokeWidth={1.8} />}
+                label="Product Planning"
+                accentVar="--primary"
+                onClick={handlePlanning}
+                locked={!canPlanning}
+                borderRight />
+              </div>
 
-              {/* WO Planner */}
+              {/* WO Planner — desktop only */}
               {woTemplateEnabled && (
-              <ModuleButton
-              icon={<FilePen size={13} strokeWidth={1.8} />}
-              label="WO Planner"
-              accentVar="--secondary"
-              onClick={handleWoTemplate}
-              locked={!canWoTemplate} />
+              <div className="hidden md:contents">
+                <ModuleButton
+                icon={<FilePen size={13} strokeWidth={1.8} />}
+                label="WO Planner"
+                accentVar="--secondary"
+                onClick={handleWoTemplate}
+                locked={!canWoTemplate} />
+              </div>
               )}
 
-              {/* Metrics */}
+              {/* Metrics / Pulse-Dash — always visible; label changes on mobile */}
               <ModuleButton
               icon={<Activity size={13} strokeWidth={1.8} />}
-              label="Metrics"
+              label="Pulse-Dash"
               accentVar="--portal-status-green"
               onClick={() => navigate('/metrics')}
               borderRight={false} />

@@ -477,7 +477,7 @@ function InspectionLog() {
       )}
 
       {!loading && rows.length > 0 && (
-        <div className="overflow-x-auto rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
+        <div className="hidden md:block overflow-x-auto rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
           <table className="w-full text-xs font-mono">
             <thead>
               <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>

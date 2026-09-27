@@ -648,8 +648,9 @@ export default function WoTrackerPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: 0.2, ease: 'easeOut' as const }}
           >
+            {/* Table header bar — desktop only */}
             <div
-              className="flex items-center justify-between px-4 py-3 border-b"
+              className="hidden md:flex items-center justify-between px-4 py-3 border-b"
               style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}
             >
               <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
@@ -660,7 +661,7 @@ export default function WoTrackerPage() {
               </span>
             </div>
 
-            <div className="overflow-x-auto" style={{ maxHeight: '400px', overflowY: 'auto', userSelect: 'none' }}>
+            <div className="hidden md:block overflow-x-auto" style={{ maxHeight: '400px', overflowY: 'auto', userSelect: 'none' }}>
               <table className="w-full text-[11px] font-mono border-collapse min-w-max">
                 <thead className="sticky top-0 z-10">
                   <tr>
