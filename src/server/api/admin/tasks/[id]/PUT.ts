@@ -13,19 +13,21 @@ export default async function handler(req: Request, res: Response) {
     if (!before.length) return res.status(404).json({ error: 'Not found' });
     const prev = before[0];
 
-    const { taskNumber, revLevel, description, active, changedBy } = req.body as {
+    const { taskNumber, revLevel, description, plannedProductivity, active, changedBy } = req.body as {
       taskNumber?: string;
       revLevel?: string;
       description?: string;
+      plannedProductivity?: number;
       active?: boolean;
       changedBy?: string;
     };
 
     await db.update(tasks).set({
-      ...(taskNumber   !== undefined && { taskNumber: taskNumber.trim() }),
-      ...(revLevel     !== undefined && { revLevel: revLevel.trim() }),
-      ...(description  !== undefined && { description: description.trim() || null }),
-      ...(active       !== undefined && { active }),
+      ...(taskNumber           !== undefined && { taskNumber: taskNumber.trim() }),
+      ...(revLevel             !== undefined && { revLevel: revLevel.trim() }),
+      ...(description          !== undefined && { description: description.trim() || null }),
+      ...(plannedProductivity  !== undefined && { plannedProductivity: Math.min(100, Math.max(0, Math.round(plannedProductivity))) }),
+      ...(active               !== undefined && { active }),
     }).where(eq(tasks.id, id));
 
     const rows = await db.select().from(tasks).where(eq(tasks.id, id));
@@ -36,9 +38,9 @@ export default async function handler(req: Request, res: Response) {
       'task',
       id,
       `${updated.taskNumber} ${updated.revLevel}`,
-      { taskNumber: prev.taskNumber, revLevel: prev.revLevel, description: prev.description, active: prev.active },
-      { taskNumber: updated.taskNumber, revLevel: updated.revLevel, description: updated.description, active: updated.active },
-      ['taskNumber', 'revLevel', 'description', 'active'],
+      { taskNumber: prev.taskNumber, revLevel: prev.revLevel, description: prev.description, plannedProductivity: prev.plannedProductivity, active: prev.active },
+      { taskNumber: updated.taskNumber, revLevel: updated.revLevel, description: updated.description, plannedProductivity: updated.plannedProductivity, active: updated.active },
+      ['taskNumber', 'revLevel', 'description', 'plannedProductivity', 'active'],
       changedBy ?? null,
     );
 

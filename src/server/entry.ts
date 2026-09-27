@@ -14,6 +14,7 @@ import { migrateLockout } from "./db/migrate-lockout.js";
 import { migrateAuditLog } from "./db/migrate-audit-log.js";
 import { migrateSuperAdmin } from "./db/migrate-super-admin.js";
 import { migrateTenantDomains } from "./db/migrate-tenant-domains.js";
+import { migrateTasksPlannedProductivity } from "./db/migrations/add-tasks-planned-productivity.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -373,6 +374,7 @@ void migrateReceiving();
 void migrateEmployeeTraining();
 void migrateWoTemplates();
 void migrateNcr();
+void migrateTasksPlannedProductivity();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

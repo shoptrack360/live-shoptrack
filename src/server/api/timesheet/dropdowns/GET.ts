@@ -18,8 +18,13 @@ export default async function handler(_req: Request, res: Response) {
         .orderBy(asc(tasks.taskNumber), asc(tasks.revLevel)),
     ]);
 
+    // Normalize serial numbers: strip leading "S/N " prefix, then dedup, then re-add prefix
+    const normalized = Array.from(
+      new Set(aircraftRows.map(r => r.serialNumber.replace(/^S\/N\s+/i, '').trim()))
+    ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
     res.json({
-      aircraft: aircraftRows.map(r => r.serialNumber),
+      aircraft: normalized.map(sn => `S/N ${sn}`),
       tasks: taskRows.map(r => r.revLevel ? `${r.taskNumber}  Rev ${r.revLevel}` : r.taskNumber),
     });
   } catch (err) {

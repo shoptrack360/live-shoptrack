@@ -12,7 +12,7 @@ const SESSION_KEY = 'lst_planning_planner';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface AircraftRow   { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; }
-interface TaskRow       { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; }
+interface TaskRow       { id: number; taskNumber: string; revLevel: string; description: string | null; plannedProductivity: number | null; active: boolean; }
 interface WorkOrderRow  { id: number; orderNumber: string; customerName: string | null; description: string | null; active: boolean; }
 interface HistoryRow    {
   id: number; entityType: string; entityId: number; entityRef: string;
@@ -235,12 +235,14 @@ function TasksTab({ planner }: { planner: string }) {
   const [taskNum, setTaskNum]   = useState('');
   const [rev, setRev]           = useState('Rev A');
   const [desc, setDesc]         = useState('');
+  const [pp, setPp]             = useState('85');
   const [adding, setAdding]     = useState(false);
   const [err, setErr]           = useState('');
   const [editId, setEditId]     = useState<number | null>(null);
   const [editTask, setEditTask] = useState('');
   const [editRev, setEditRev]   = useState('');
   const [editDesc, setEditDesc] = useState('');
+  const [editPp, setEditPp]     = useState('85');
   const [showReport, setShowReport] = useState(false);
 
   const REV_OPTIONS = ['Rev A','Rev B','Rev C','Rev D','Rev E','Rev F','Rev G','Rev H','Rev I','Rev J','Rev K'];
@@ -253,20 +255,23 @@ function TasksTab({ planner }: { planner: string }) {
 
   async function handleAdd() {
     if (!taskNum.trim()) { setErr('Task number required'); return; }
+    const ppNum = parseInt(pp, 10);
+    if (isNaN(ppNum) || ppNum < 0 || ppNum > 100) { setErr('Planned productivity must be 0–100'); return; }
     setAdding(true); setErr('');
     const res = await fetch('/api/admin/tasks', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: taskNum, revLevel: rev, description: desc, changedBy: planner }),
+      body: JSON.stringify({ taskNumber: taskNum, revLevel: rev, description: desc, plannedProductivity: ppNum, changedBy: planner }),
     });
     if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
-    else { setTaskNum(''); setRev('Rev A'); setDesc(''); load(); }
+    else { setTaskNum(''); setRev('Rev A'); setDesc(''); setPp('85'); load(); }
     setAdding(false);
   }
 
   async function handleSaveEdit(id: number) {
+    const ppNum = parseInt(editPp, 10);
     await fetch(`/api/admin/tasks/${id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: editTask, revLevel: editRev, description: editDesc, changedBy: planner }),
+      body: JSON.stringify({ taskNumber: editTask, revLevel: editRev, description: editDesc, plannedProductivity: isNaN(ppNum) ? 85 : Math.min(100, Math.max(0, ppNum)), changedBy: planner }),
     });
     setEditId(null); load();
   }
@@ -284,12 +289,20 @@ function TasksTab({ planner }: { planner: string }) {
       {showReport && <ReportModal tab="tasks" onClose={() => setShowReport(false)} />}
       <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Task</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
           <input placeholder="Task Number * (e.g. T-5003)" value={taskNum} onChange={e => setTaskNum(e.target.value)} className={fieldClass} style={inputStyle()} />
           <select value={rev} onChange={e => setRev(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
             {REV_OPTIONS.map(o => <option key={o} value={o} style={{ background: 'hsl(var(--background))' }}>{o}</option>)}
           </select>
           <input placeholder="Description (optional)" value={desc} onChange={e => setDesc(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <div className="flex items-center gap-2">
+            <input
+              type="number" min={0} max={100} placeholder="Planned Productivity %"
+              value={pp} onChange={e => setPp(e.target.value)}
+              className={fieldClass} style={inputStyle()}
+            />
+            <span className="text-xs whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>%</span>
+          </div>
         </div>
         {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
         <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add Task'}</PrimaryBtn>
@@ -299,17 +312,17 @@ function TasksTab({ planner }: { planner: string }) {
         <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
       </div>
       <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '640px' }}>
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Task #','Rev Level','Description','Active','Actions'].map(h => (
+              {['Task #','Rev Level','Description','Planned Prod %','Active','Actions'].map(h => (
                 <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && !loading ? (
-              <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks yet — add one above</td></tr>
+              <tr><td colSpan={6} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks yet — add one above</td></tr>
             ) : rows.map((r, i) => (
               <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                 {editId === r.id ? (
@@ -321,6 +334,12 @@ function TasksTab({ planner }: { planner: string }) {
                       </select>
                     </td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                      <div className="flex items-center gap-1">
+                        <input type="number" min={0} max={100} value={editPp} onChange={e => setEditPp(e.target.value)} className={fieldClass} style={{ ...inputStyle(), width: '70px' }} />
+                        <span style={{ color: 'hsl(var(--muted-foreground))' }}>%</span>
+                      </div>
+                    </td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5"><PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn><GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn></div>
@@ -331,10 +350,11 @@ function TasksTab({ planner }: { planner: string }) {
                     <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.taskNumber}</td>
                     <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel}</td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.plannedProductivity ?? 85}%</td>
                     <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5">
-                        <GhostBtn onClick={() => { setEditId(r.id); setEditTask(r.taskNumber); setEditRev(r.revLevel); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
+                        <GhostBtn onClick={() => { setEditId(r.id); setEditTask(r.taskNumber); setEditRev(r.revLevel); setEditDesc(r.description || ''); setEditPp(String(r.plannedProductivity ?? 85)); }}>Edit</GhostBtn>
                         <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
                       </div>
                     </td>

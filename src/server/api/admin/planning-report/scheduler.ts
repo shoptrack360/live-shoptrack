@@ -9,6 +9,7 @@
 
 import { buildPlanningCSV } from './POST.js';
 import { sendEmail } from '@/server/email';
+import { getSecret } from '#airo/secrets';
 
 // Target hour in UTC (0 = midnight UTC = 5 PM MST / 6 PM MDT)
 const DAILY_REPORT_HOUR_UTC = 0;
@@ -29,7 +30,7 @@ async function runDailyReport() {
     const timestamp = new Date().toISOString();
     const dateLabel = timestamp.slice(0, 10);
 
-    const recipient = process.env.PLANNING_REPORT_EMAIL;
+    const recipient = getSecret('PLANNING_REPORT_EMAIL');
     if (!recipient) {
       console.error('[planning-report/daily] PLANNING_REPORT_EMAIL not configured — skipping email send');
     } else {
