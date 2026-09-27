@@ -344,11 +344,17 @@ export default function MetricsPage() {
 
   // ── Chart data builders ────────────────────────────────────────────────────
 
-  const productivityData = aircraft.map((a) => ({
-    sn: a.sn,
-    productivity: a.productivity,
-    plannedProductivity: a.plannedProductivity,
-  }));
+  // Single gauge — average across all filtered aircraft
+  const productivityGauge = (() => {
+    if (aircraft.length === 0) return null;
+    const avgActual  = aircraft.reduce((s, a) => s + a.productivity,        0) / aircraft.length;
+    const avgPlanned = aircraft.reduce((s, a) => s + a.plannedProductivity, 0) / aircraft.length;
+    return {
+      label:   snFilter === '' ? 'All Aircraft' : snFilter,
+      actual:  parseFloat(avgActual.toFixed(1)),
+      planned: parseFloat(avgPlanned.toFixed(1)),
+    };
+  })();
 
   const taskStatusData = aircraft.map((a) => ({
     sn: a.sn,
@@ -512,16 +518,15 @@ export default function MetricsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
               <ChartCard titleNode={<span>{metrics.charts.productivity}</span>}>
-                <div className="flex flex-wrap justify-center gap-4 py-2">
-                  {productivityData.map((entry) => (
-                    <div key={entry.sn} className="flex flex-col items-center gap-0.5">
+                <div className="flex flex-col items-center justify-center py-2 gap-1">
+                  {productivityGauge ? (
+                    <>
                       <span className="text-[9px] font-mono tracking-widest uppercase" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-                        S/N {entry.sn}
+                        {productivityGauge.label}
                       </span>
-                      <ProductivityGauge actual={entry.productivity} target={entry.plannedProductivity} />
-                    </div>
-                  ))}
-                  {productivityData.length === 0 && (
+                      <ProductivityGauge actual={productivityGauge.actual} target={productivityGauge.planned} />
+                    </>
+                  ) : (
                     <span className="text-[11px] font-mono py-8" style={{ color: 'hsl(var(--metrics-text-mid))' }}>No data</span>
                   )}
                 </div>
