@@ -1818,6 +1818,22 @@
       "classifiedAt": 1790475384681,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790475368121_file_ro_Ast04CU.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of Google BigQuery interface showing project and dataset management panels. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-09-27T02-28-54.jpg",
+      "classifiedAt": 1790476140456,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790476135019_file_sNQaUYuHLv.jpg"
     }
   ]
 }
