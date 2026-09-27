@@ -1766,6 +1766,26 @@
       "classifiedAt": 1790474246317,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790474240327_file_hC5uPItwCf.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#5B9BD5",
+        "#F2F2F2",
+        "#808080"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a data management interface showing project, dataset, and table search/selection panels with a sidebar navigation menu. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-27T02-01-55.jpg",
+      "classifiedAt": 1790474522387,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790474516391_file_19wvikik1d.jpg"
     }
   ]
 }
