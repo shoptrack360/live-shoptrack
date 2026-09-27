@@ -1682,6 +1682,26 @@
       "classifiedAt": 1790472914091,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790472909044_file_5lKx9oZaLg.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#5B9BD5",
+        "#F2F2F2",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a project search interface showing a sidebar menu (Recent Projects, My Projects, Shared Projects, Custom Query, Public Datasets) and a main search panel with input fields for searching or entering a project ID manually.",
+      "fileName": "screenshot-2026-09-27T01-38-36.jpg",
+      "classifiedAt": 1790473122467,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790473116548_file_8dxCu1c_AK.jpg"
     }
   ]
 }
