@@ -531,6 +531,26 @@ export const ncrForms = mysqlTable('ncr_forms', {
   createdAt:            timestamp('created_at').defaultNow(),
 });
 
+// ── Task Rev History ──────────────────────────────────────────────────────────
+// One row per rev change event for a task.
+// effective_from_sn is stored as a bare numeric string (e.g. "1052") so that
+// numeric comparison can find the correct rev for any given aircraft S/N:
+//   the active rev for S/N X = the row with the highest effective_from_sn <= X.
+// The seed row for every task uses effective_from_sn = '0' so it applies to
+// all aircraft until a real rev change is recorded.
+export const taskRevHistory = mysqlTable('task_rev_history', {
+  id:               int('id').primaryKey().autoincrement(),
+  tenantId:         int('tenant_id').notNull().default(1),
+  taskNumber:       varchar('task_number', { length: 32 }).notNull(),
+  revLevel:         varchar('rev_level', { length: 16 }).notNull(),
+  effectiveFromSn:  varchar('effective_from_sn', { length: 32 }).notNull(), // bare number, e.g. "1052"
+  changedBy:        varchar('changed_by', { length: 64 }),
+  createdAt:        timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('idx_task_rev_history_tenant').on(t.tenantId),
+  index('idx_task_rev_history_task').on(t.taskNumber),
+]);
+
 // ── Task Planning (G-Dash source) ─────────────────────────────────────────────
 // Columns: Aircraft S/N # | Task | Team | Actual Hours | Status | QA Status |
 //          QA State | Rework Hours | Non-rework Hours | Planned Hours |

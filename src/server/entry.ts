@@ -15,6 +15,7 @@ import { migrateAuditLog } from "./db/migrate-audit-log.js";
 import { migrateSuperAdmin } from "./db/migrate-super-admin.js";
 import { migrateTenantDomains } from "./db/migrate-tenant-domains.js";
 import { migrateTasksPlannedProductivity } from "./db/migrations/add-tasks-planned-productivity.js";
+import { migrateTaskRevHistory } from "./db/migrate-task-rev-history.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -41,6 +42,8 @@ import admin__tasks__get from "./api/admin/tasks/GET";
 import admin__tasks__post from "./api/admin/tasks/POST";
 import admin__tasks__id__delete from "./api/admin/tasks/[id]/DELETE";
 import admin__tasks__id__put from "./api/admin/tasks/[id]/PUT";
+import admin__tasks__rev_history__get from "./api/admin/tasks/rev-history/GET";
+import admin__tasks__rev_history__post from "./api/admin/tasks/rev-history/POST";
 import admin__tenant_settings__get from "./api/admin/tenant-settings/GET";
 import admin__tenant_settings__put from "./api/admin/tenant-settings/PUT";
 import admin__tooling_certs__get from "./api/admin/tooling-certs/GET";
@@ -264,6 +267,8 @@ app.get("/api/admin/tasks", admin__tasks__get);
 app.post("/api/admin/tasks", admin__tasks__post);
 app.delete("/api/admin/tasks/:id", admin__tasks__id__delete);
 app.put("/api/admin/tasks/:id", admin__tasks__id__put);
+app.get("/api/admin/tasks/rev-history", admin__tasks__rev_history__get);
+app.post("/api/admin/tasks/rev-history", admin__tasks__rev_history__post);
 app.get("/api/admin/tenant-settings", admin__tenant_settings__get);
 app.put("/api/admin/tenant-settings", admin__tenant_settings__put);
 app.get("/api/admin/tooling-certs", admin__tooling_certs__get);
@@ -379,6 +384,7 @@ void migrateEmployeeTraining();
 void migrateWoTemplates();
 void migrateNcr();
 void migrateTasksPlannedProductivity();
+void migrateTaskRevHistory();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

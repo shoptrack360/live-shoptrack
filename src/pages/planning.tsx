@@ -225,20 +225,134 @@ function AircraftTab({ planner }: { planner: string }) {
   );
 }
 
+// ── Rev history row type ───────────────────────────────────────────────────────
+interface RevHistoryRow {
+  id: number;
+  taskNumber: string;
+  revLevel: string;
+  effectiveFromSn: string;
+  changedBy: string | null;
+  createdAt: string;
+}
+
+// ── Rev Change Panel (inline, per task row) ────────────────────────────────────
+function RevChangePanel({
+  taskNumber, currentRev, planner, onDone, onCancel,
+}: {
+  taskNumber: string; currentRev: string; planner: string;
+  onDone: () => void; onCancel: () => void;
+}) {
+  const [newRev, setNewRev]   = useState('');
+  const [effSn, setEffSn]     = useState('');
+  const [saving, setSaving]   = useState(false);
+  const [err, setErr]         = useState('');
+
+  async function submit() {
+    if (!newRev.trim()) { setErr('New rev level required'); return; }
+    if (!effSn.trim())  { setErr('Effective-from S/N required'); return; }
+    setSaving(true); setErr('');
+    const res = await fetch('/api/admin/tasks/rev-history', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ taskNumber, revLevel: newRev.trim(), effectiveFromSn: effSn.trim(), changedBy: planner }),
+    });
+    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); setSaving(false); return; }
+    onDone();
+  }
+
+  return (
+    <div className="rounded border p-3 mt-1" style={{ borderColor: 'hsl(var(--primary) / 0.25)', background: 'hsl(var(--primary) / 0.06)' }}>
+      <p className="text-xs font-bold mb-2" style={{ color: 'hsl(var(--primary))' }}>
+        Rev Change — {taskNumber} <span className="font-normal opacity-60">(current: {currentRev || '—'})</span>
+      </p>
+      <div className="flex flex-wrap gap-2 mb-2">
+        <input
+          placeholder="New Rev Level (e.g. Rev B)"
+          value={newRev} onChange={e => setNewRev(e.target.value)}
+          className={fieldClass} style={{ ...inputStyle(), width: '180px' }}
+        />
+        <input
+          placeholder="Effective from S/N (e.g. 1052)"
+          value={effSn} onChange={e => setEffSn(e.target.value)}
+          className={fieldClass} style={{ ...inputStyle(), width: '200px' }}
+        />
+      </div>
+      <p className="text-xs mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        S/N {effSn || '____'} and all subsequent S/Ns will see <strong>{newRev || '(new rev)'}</strong> for this task.
+        Earlier S/Ns stay on <strong>{currentRev || '—'}</strong>.
+      </p>
+      {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
+      <div className="flex gap-2">
+        <PrimaryBtn onClick={submit} disabled={saving}>{saving ? 'Saving…' : 'Record Rev Change'}</PrimaryBtn>
+        <GhostBtn onClick={onCancel}>Cancel</GhostBtn>
+      </div>
+    </div>
+  );
+}
+
+// ── Rev History Drawer (inline, per task row) ──────────────────────────────────
+function RevHistoryDrawer({ taskNumber, onClose }: { taskNumber: string; onClose: () => void }) {
+  const [rows, setRows]     = useState<RevHistoryRow[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch(`/api/admin/tasks/rev-history?taskNumber=${encodeURIComponent(taskNumber)}`)
+      .then(r => r.json()).then(setRows).finally(() => setLoading(false));
+  }, [taskNumber]);
+
+  return (
+    <div className="rounded border mt-1 p-3" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.03)' }}>
+      <div className="flex items-center justify-between mb-2">
+        <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>Rev History — {taskNumber}</p>
+        <GhostBtn onClick={onClose}>Close</GhostBtn>
+      </div>
+      {loading ? (
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+      ) : rows.length === 0 ? (
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No history yet.</p>
+      ) : (
+        <table className="text-xs w-full border-collapse">
+          <thead>
+            <tr style={{ color: 'hsl(var(--primary))' }}>
+              {['Rev Level', 'Effective from S/N', 'Changed By', 'Date'].map(h => (
+                <th key={h} className="px-2 py-1 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                <td className="px-2 py-1 font-mono font-semibold border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel}</td>
+                <td className="px-2 py-1 font-mono border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                  {r.effectiveFromSn === '0' ? <span style={{ color: 'hsl(var(--muted-foreground))' }}>All (baseline)</span> : `S/N ${r.effectiveFromSn}+`}
+                </td>
+                <td className="px-2 py-1 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.changedBy || '—'}</td>
+                <td className="px-2 py-1 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                  {new Date(r.createdAt).toLocaleDateString()}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}
+
 // ── Tab: Tasks ─────────────────────────────────────────────────────────────────
 function TasksTab({ planner }: { planner: string }) {
   const [rows, setRows]         = useState<TaskRow[]>([]);
   const [loading, setLoading]   = useState(true);
   const [taskNum, setTaskNum]   = useState('');
-  const [snControl, setSnControl]         = useState('');
-  const [desc, setDesc]                   = useState('');
-  const [adding, setAdding]               = useState(false);
-  const [err, setErr]                     = useState('');
-  const [editId, setEditId]               = useState<number | null>(null);
-  const [editTask, setEditTask]           = useState('');
-  const [editSnControl, setEditSnControl] = useState('');
-  const [editDesc, setEditDesc]           = useState('');
-  const [showReport, setShowReport]       = useState(false);
+  const [desc, setDesc]         = useState('');
+  const [adding, setAdding]     = useState(false);
+  const [err, setErr]           = useState('');
+  const [editId, setEditId]     = useState<number | null>(null);
+  const [editTask, setEditTask] = useState('');
+  const [editDesc, setEditDesc] = useState('');
+  const [showReport, setShowReport]   = useState(false);
+  // Rev change / history state — keyed by taskNumber
+  const [revChangeFor, setRevChangeFor]   = useState<string | null>(null);
+  const [revHistoryFor, setRevHistoryFor] = useState<string | null>(null);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -251,17 +365,17 @@ function TasksTab({ planner }: { planner: string }) {
     setAdding(true); setErr('');
     const res = await fetch('/api/admin/tasks', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: taskNum, revLevel: snControl.trim() || 'All', description: desc, changedBy: planner }),
+      body: JSON.stringify({ taskNumber: taskNum, description: desc, changedBy: planner }),
     });
     if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
-    else { setTaskNum(''); setSnControl(''); setDesc(''); load(); }
+    else { setTaskNum(''); setDesc(''); load(); }
     setAdding(false);
   }
 
   async function handleSaveEdit(id: number) {
     await fetch(`/api/admin/tasks/${id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: editTask, revLevel: editSnControl.trim() || 'All', description: editDesc, changedBy: planner }),
+      body: JSON.stringify({ taskNumber: editTask, description: editDesc, changedBy: planner }),
     });
     setEditId(null); load();
   }
@@ -279,9 +393,8 @@ function TasksTab({ planner }: { planner: string }) {
       {showReport && <ReportModal tab="tasks" onClose={() => setShowReport(false)} />}
       <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Task</p>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <input placeholder="Task Number * (e.g. T-5003)" value={taskNum} onChange={e => setTaskNum(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <input placeholder="S/N Control (e.g. 1050, All, 1050-1055)" value={snControl} onChange={e => setSnControl(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Description (optional)" value={desc} onChange={e => setDesc(e.target.value)} className={fieldClass} style={inputStyle()} />
         </div>
         {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
@@ -291,11 +404,11 @@ function TasksTab({ planner }: { planner: string }) {
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} task${rows.length !== 1 ? 's' : ''}`}</p>
         <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
       </div>
-      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
+      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '520px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '620px' }}>
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Task #','S/N Control','Description','Active','Actions'].map(h => (
+              {['Task #','Current Rev','Description','Active','Actions'].map(h => (
                 <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
               ))}
             </tr>
@@ -308,9 +421,7 @@ function TasksTab({ planner }: { planner: string }) {
                 {editId === r.id ? (
                   <>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editTask} onChange={e => setEditTask(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <input placeholder="e.g. 1050, All" value={editSnControl} onChange={e => setEditSnControl(e.target.value)} className={fieldClass} style={inputStyle()} />
-                    </td>
+                    <td className="px-2 py-1 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel || '—'}</td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
@@ -319,13 +430,32 @@ function TasksTab({ planner }: { planner: string }) {
                   </>
                 ) : (
                   <>
-                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.taskNumber}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                      <div>{r.taskNumber}</div>
+                      {/* Inline rev change / history panels */}
+                      {revChangeFor === r.taskNumber && (
+                        <RevChangePanel
+                          taskNumber={r.taskNumber} currentRev={r.revLevel} planner={planner}
+                          onDone={() => { setRevChangeFor(null); load(); }}
+                          onCancel={() => setRevChangeFor(null)}
+                        />
+                      )}
+                      {revHistoryFor === r.taskNumber && (
+                        <RevHistoryDrawer taskNumber={r.taskNumber} onClose={() => setRevHistoryFor(null)} />
+                      )}
+                    </td>
                     <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel || '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description || '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5">
-                        <GhostBtn onClick={() => { setEditId(r.id); setEditTask(r.taskNumber); setEditSnControl(r.revLevel || ''); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
+                      <div className="flex flex-wrap gap-1.5">
+                        <GhostBtn onClick={() => { setEditId(r.id); setEditTask(r.taskNumber); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
+                        <GhostBtn onClick={() => { setRevChangeFor(revChangeFor === r.taskNumber ? null : r.taskNumber); setRevHistoryFor(null); }}>
+                          {revChangeFor === r.taskNumber ? 'Cancel Rev' : 'Rev Change'}
+                        </GhostBtn>
+                        <GhostBtn onClick={() => { setRevHistoryFor(revHistoryFor === r.taskNumber ? null : r.taskNumber); setRevChangeFor(null); }}>
+                          {revHistoryFor === r.taskNumber ? 'Hide History' : 'Rev History'}
+                        </GhostBtn>
                         <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
                       </div>
                     </td>
