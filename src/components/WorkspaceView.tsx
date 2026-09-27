@@ -92,7 +92,7 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
       type="button"
       onClick={onClick}
       title={label}
-      className="group flex-1 flex items-center justify-center md:justify-start gap-3 px-3 md:px-5 py-3 transition-all duration-150 text-left"
+      className="group flex-1 flex items-center justify-start gap-3 px-3 md:px-5 py-3 transition-all duration-150 text-left"
       style={{
         background: 'transparent',
         borderRight: borderRight ? '1px solid hsl(var(--primary) / 0.14)' : undefined
@@ -115,8 +115,8 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
         {icon}
       </div>
 
-      {/* Text — hidden on mobile, visible md+ */}
-      <div className="hidden md:flex items-baseline gap-2 min-w-0">
+      {/* Text — always visible */}
+      <div className="flex items-baseline gap-2 min-w-0">
         <span
           className="shrink-0 text-[10px] tracking-[0.18em] uppercase font-mono font-semibold leading-tight"
           style={{ color: locked ? `hsl(var(${accentVar}) / 0.35)` : `hsl(var(${accentVar}))` }}>
