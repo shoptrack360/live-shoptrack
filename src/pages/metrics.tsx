@@ -452,35 +452,33 @@ export default function MetricsPage() {
         </div>
       </div>
 
-      {/* ── S/N filter chip bar ── */}
-      {(data?.aircraft ?? []).length > 0 && (
-        <div
-          className="sticky top-[45px] z-10 flex items-center gap-1.5 px-4 py-2 overflow-x-auto"
-          style={{ background: 'hsl(var(--metrics-header))', borderBottom: '1px solid hsl(var(--metrics-border-header))' }}>
-          {/* All chip */}
+      {/* ── S/N filter chip bar — always visible ── */}
+      <div
+        className="flex items-center gap-1.5 px-4 py-2 overflow-x-auto"
+        style={{ background: 'hsl(var(--metrics-surface))', borderBottom: '1px solid hsl(var(--metrics-border))' }}>
+        {/* All chip */}
+        <button
+          onClick={() => setSnFilter('')}
+          className="flex-shrink-0 px-3 py-1 rounded-full text-[11px] font-mono font-semibold transition-colors"
+          style={snFilter === ''
+            ? { background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }
+            : { background: 'transparent', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--metrics-border))' }
+          }>
+          ALL
+        </button>
+        {(data?.aircraft ?? []).map((a) => (
           <button
-            onClick={() => setSnFilter('')}
-            className="flex-shrink-0 px-3 py-0.5 rounded-full text-[10px] font-mono font-semibold transition-colors"
-            style={snFilter === ''
+            key={a.sn}
+            onClick={() => setSnFilter(snFilter === a.sn ? '' : a.sn)}
+            className="flex-shrink-0 px-3 py-1 rounded-full text-[11px] font-mono font-semibold transition-colors"
+            style={snFilter === a.sn
               ? { background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }
-              : { background: 'hsl(var(--metrics-surface))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--metrics-border))' }
+              : { background: 'transparent', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--metrics-border))' }
             }>
-            ALL
+            {a.sn}
           </button>
-          {(data?.aircraft ?? []).map((a) => (
-            <button
-              key={a.sn}
-              onClick={() => setSnFilter(snFilter === a.sn ? '' : a.sn)}
-              className="flex-shrink-0 px-3 py-0.5 rounded-full text-[10px] font-mono font-semibold transition-colors"
-              style={snFilter === a.sn
-                ? { background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }
-                : { background: 'hsl(var(--metrics-surface))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--metrics-border))' }
-              }>
-              {a.sn}
-            </button>
-          ))}
+        ))}
         </div>
-      )}
 
       {/* ── Content ── */}
       <div className="px-3 py-4 max-w-5xl mx-auto flex flex-col gap-4">
