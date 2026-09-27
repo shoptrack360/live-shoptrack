@@ -1169,13 +1169,14 @@ const ADMIN_TAB_KEY     = 'lst_admin_tab';
 // The component parses CSV client-side, previews the rows, then POSTs to the
 // bulk import endpoints and shows a per-row result table.
 
-type ImportMode = 'tasks' | 'users';
+type ImportMode = 'tasks' | 'users' | 'aircraft';
 
-interface RowResult      { taskNumber?: string; username?: string; status: string; message?: string; }
+interface RowResult      { taskNumber?: string; username?: string; serialNumber?: string; status: string; message?: string; }
 interface ImportSummary  { inserted: number; updated?: number; skipped: number; errors: number; results: RowResult[]; }
 
-const TASK_HEADERS  = ['taskNumber', 'revLevel', 'description'];
-const USER_HEADERS  = ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'];
+const TASK_HEADERS     = ['taskNumber', 'revLevel', 'description'];
+const USER_HEADERS     = ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'];
+const AIRCRAFT_HEADERS = ['serialNumber', 'model', 'description'];
 
 const TASK_SAMPLE_CSV =
   'taskNumber,revLevel,description\n' +
@@ -1188,6 +1189,12 @@ const USER_SAMPLE_CSV =
   'jsmith,B-1001,S-201,pass1234,tech\n' +
   'mjones,B-1002,,pass5678,planner\n' +
   'kwilson,B-1003,S-202,pass9012,inspector\n';
+
+const AIRCRAFT_SAMPLE_CSV =
+  'serialNumber,model,description\n' +
+  '1050,737-800,Line 1 Production\n' +
+  '1051,737-800,Line 2 Production\n' +
+  '1052,737-900,Line 3 Production\n';
 
 function parseCsv(text: string): Record<string, string>[] {
   const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
@@ -1219,10 +1226,10 @@ function ImportTab() {
   const [submitErr, setSubmitErr] = useState('');
   const fileRef = React.useRef<HTMLInputElement>(null);
 
-  const expectedHeaders = mode === 'tasks' ? TASK_HEADERS : USER_HEADERS;
-  const sampleCsv       = mode === 'tasks' ? TASK_SAMPLE_CSV : USER_SAMPLE_CSV;
-  const endpoint        = mode === 'tasks' ? '/api/admin/import/tasks' : '/api/admin/import/users';
-  const maxRows         = mode === 'tasks' ? 1000 : 500;
+  const expectedHeaders = mode === 'tasks' ? TASK_HEADERS : mode === 'users' ? USER_HEADERS : AIRCRAFT_HEADERS;
+  const sampleCsv       = mode === 'tasks' ? TASK_SAMPLE_CSV : mode === 'users' ? USER_SAMPLE_CSV : AIRCRAFT_SAMPLE_CSV;
+  const endpoint        = mode === 'tasks' ? '/api/admin/import/tasks' : mode === 'users' ? '/api/admin/import/users' : '/api/admin/import/aircraft';
+  const maxRows         = mode === 'tasks' ? 1000 : mode === 'users' ? 500 : 1000;
 
   function handleModeChange(m: ImportMode) {
     setMode(m); setCsvText(''); setPreview([]); setParseErr(''); setSummary(null); setSubmitErr('');
@@ -1285,7 +1292,7 @@ function ImportTab() {
 
       {/* Mode selector */}
       <div className="flex gap-2">
-        {(['tasks', 'users'] as ImportMode[]).map(m => (
+        {(['tasks', 'users', 'aircraft'] as ImportMode[]).map(m => (
           <button
             key={m}
             onClick={() => handleModeChange(m)}
@@ -1296,7 +1303,7 @@ function ImportTab() {
               border: mode === m ? 'none' : '1px solid hsl(var(--primary) / 0.25)',
             }}
           >
-            {m === 'tasks' ? '📋 Tasks' : '👤 Users'}
+            {m === 'tasks' ? '📋 Tasks' : m === 'users' ? '👤 Users' : '✈ Aircraft'}
           </button>
         ))}
       </div>
@@ -1304,12 +1311,14 @@ function ImportTab() {
       {/* Instructions + template download */}
       <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--primary))' }}>
-          {mode === 'tasks' ? 'Import Tasks (up to 1 000 rows)' : 'Import Users (up to 500 rows)'}
+          {mode === 'tasks' ? 'Import Tasks (up to 1 000 rows)' : mode === 'users' ? 'Import Users (up to 500 rows)' : 'Import Aircraft S/Ns (up to 1 000 rows)'}
         </p>
         <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
           {mode === 'tasks'
             ? 'Required columns: taskNumber, revLevel. Optional: description. Existing tasks are updated; new tasks are inserted with a rev history seed row.'
-            : 'Required columns: username, badgeNumber, passcode. Optional: stampNumber (required for tech/inspector roles), role (default: tech). Existing usernames are skipped — use User Access tab to edit them.'}
+            : mode === 'users'
+            ? 'Required columns: username, badgeNumber, passcode. Optional: stampNumber (required for tech/inspector roles), role (default: tech). Existing usernames are skipped — use User Access tab to edit them.'
+            : 'Required column: serialNumber. Optional: model, description. Existing serial numbers are skipped — use the Aircraft tab to edit them.'}
         </p>
         <div className="flex flex-wrap gap-2 items-center">
           <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
@@ -1418,7 +1427,7 @@ function ImportTab() {
           >
             {submitting
               ? `Importing ${preview.length} rows…`
-              : `▶ Import ${preview.length} ${mode === 'tasks' ? 'Task' : 'User'}${preview.length !== 1 ? 's' : ''}`}
+              : `▶ Import ${preview.length} ${mode === 'tasks' ? 'Task' : mode === 'users' ? 'User' : 'Aircraft'}${preview.length !== 1 ? 's' : ''}`}
           </button>
         </div>
       )}
@@ -1454,7 +1463,7 @@ function ImportTab() {
               <thead>
                 <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
                   <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
-                    {mode === 'tasks' ? 'Task #' : 'Username'}
+                    {mode === 'tasks' ? 'Task #' : mode === 'users' ? 'Username' : 'Serial Number'}
                   </th>
                   <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Status</th>
                   <th className="px-3 py-2 text-left font-semibold border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Note</th>
@@ -1464,7 +1473,7 @@ function ImportTab() {
                 {summary.results.map((r, i) => (
                   <tr key={i} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
                     <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
-                      {mode === 'tasks' ? r.taskNumber : r.username}
+                      {mode === 'tasks' ? r.taskNumber : mode === 'users' ? r.username : r.serialNumber}
                     </td>
                     <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: statusColor(r.status) }}>
                       {r.status}
@@ -1480,8 +1489,8 @@ function ImportTab() {
 
           <button
             onClick={() => downloadCsv(
-              (mode === 'tasks' ? 'taskNumber,status,note\n' : 'username,status,note\n') +
-              summary.results.map(r => `${mode === 'tasks' ? r.taskNumber : r.username},${r.status},${r.message || ''}`).join('\n'),
+              (mode === 'tasks' ? 'taskNumber,status,note\n' : mode === 'users' ? 'username,status,note\n' : 'serialNumber,status,note\n') +
+              summary.results.map(r => `${mode === 'tasks' ? r.taskNumber : mode === 'users' ? r.username : r.serialNumber},${r.status},${r.message || ''}`).join('\n'),
               `${mode}-import-results.csv`
             )}
             className="mt-3 px-3 py-1 rounded text-xs font-semibold"

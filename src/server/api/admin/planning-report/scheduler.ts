@@ -30,13 +30,21 @@ async function runDailyReport() {
     const timestamp = new Date().toISOString();
     const dateLabel = timestamp.slice(0, 10);
 
-    const recipient = getSecret('PLANNING_REPORT_EMAIL');
-    if (!recipient || typeof recipient !== 'string') {
-      console.error('[planning-report/daily] PLANNING_REPORT_EMAIL not configured — skipping email send');
+    // Build recipient list:
+    //   Slot 1 — primary internal address (COMPLIANCE_RECIPIENTS_1 secret, or hard-coded fallback)
+    //   Slot 2 — client address (PLANNING_REPORT_EMAIL secret)
+    // Both slots are optional; the report is sent to whichever are configured.
+    const slot1 = getSecret('COMPLIANCE_RECIPIENTS_1');
+    const slot2 = getSecret('PLANNING_REPORT_EMAIL');
+    const recipients: string[] = [slot1, slot2]
+      .filter((r): r is string => typeof r === 'string' && r.trim().length > 0);
+
+    if (recipients.length === 0) {
+      console.error('[planning-report/daily] No recipients configured (COMPLIANCE_RECIPIENTS_1 / PLANNING_REPORT_EMAIL) — skipping email send');
     } else {
       await sendEmail({
         fromName: 'ShopTrack 360',
-        to: recipient,
+        to: recipients,
         subject: `ShopTrack Daily Planning Report — ${dateLabel}`,
         text: `Daily planning report attached.\n\nAircraft: ${aircraftCount} | Tasks: ${taskCount}\nGenerated: ${timestamp}`,
         html: `
@@ -61,7 +69,7 @@ async function runDailyReport() {
       });
 
       console.log(
-        `[planning-report/daily] ${timestamp} | aircraft: ${aircraftCount} | tasks: ${taskCount} | emailed to: ${recipient} | file: ${filename}`
+        `[planning-report/daily] ${timestamp} | aircraft: ${aircraftCount} | tasks: ${taskCount} | emailed to: ${recipients.join(', ')} | file: ${filename}`
       );
     }
   } catch (err) {

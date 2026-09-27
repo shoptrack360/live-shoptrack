@@ -1,0 +1,135 @@
+/**
+ * POST /api/admin/import/aircraft
+ *
+ * Bulk insert aircraft serial numbers.
+ *
+ * Body: { rows: Array<{ serialNumber, model?, description? }> }
+ *
+ * Behaviour per row:
+ *   - If serialNumber does NOT exist for this tenant → INSERT (active = true).
+ *   - If serialNumber ALREADY exists → SKIP (report as 'skipped').
+ *     (Use PUT /api/admin/aircraft/:id to update an existing record.)
+ *
+ * Returns:
+ *   { inserted, skipped, errors, results: RowResult[] }
+ *
+ * Max 1 000 rows per call.
+ */
+import type { Request, Response } from 'express';
+import { db } from '../../../db/client.js';
+import { aircraft } from '../../../db/schema.js';
+import { eq } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
+import { logAudit } from '../../../lib/audit.js';
+
+const MAX_ROWS = 1000;
+
+interface AircraftImportRow {
+  serialNumber: string;
+  model?:       string;
+  description?: string;
+}
+
+interface RowResult {
+  serialNumber: string;
+  status: 'inserted' | 'skipped' | 'error';
+  message?: string;
+}
+
+export default async function handler(req: Request, res: Response) {
+  try {
+    const tenant = getTenant(res);
+    const { rows } = req.body as { rows: AircraftImportRow[] };
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return res.status(400).json({ error: 'rows array required' });
+    }
+    if (rows.length > MAX_ROWS) {
+      return res.status(400).json({ error: `Max ${MAX_ROWS} rows per import call` });
+    }
+
+    // ── Phase 1: validate all rows up-front ──────────────────────────────────
+    const validated: Array<{ row: AircraftImportRow; error?: string }> = rows.map(raw => {
+      const serialNumber = raw.serialNumber?.toString().trim();
+      if (!serialNumber) return { row: raw, error: 'serialNumber is required' };
+      return {
+        row: {
+          serialNumber,
+          model:       raw.model?.toString().trim()       || null as unknown as undefined,
+          description: raw.description?.toString().trim() || null as unknown as undefined,
+        },
+      };
+    });
+
+    // ── Phase 2: fetch existing serial numbers for this tenant in one query ──
+    const validRows = validated.filter(v => !v.error);
+    const existingRows = validRows.length > 0
+      ? await db
+          .select({ serialNumber: aircraft.serialNumber })
+          .from(aircraft)
+          .where(eq(aircraft.tenantId, tenant.id))
+      : [];
+    const existingSet = new Set(existingRows.map(r => r.serialNumber.toLowerCase()));
+
+    const results: RowResult[] = [];
+    let inserted = 0, skipped = 0, errors = 0;
+
+    // Collect validation errors first
+    for (const v of validated) {
+      if (v.error) {
+        results.push({
+          serialNumber: v.row.serialNumber?.toString().trim() || '(blank)',
+          status: 'error',
+          message: v.error,
+        });
+        errors++;
+      }
+    }
+
+    // ── Phase 3: insert or skip ───────────────────────────────────────────────
+    for (const v of validRows) {
+      const sn = v.row.serialNumber;
+
+      if (existingSet.has(sn.toLowerCase())) {
+        results.push({ serialNumber: sn, status: 'skipped', message: 'Serial number already exists' });
+        skipped++;
+        continue;
+      }
+
+      try {
+        await db.insert(aircraft).values({
+          tenantId:     tenant.id,
+          serialNumber: sn,
+          model:        v.row.model       ?? null,
+          description:  v.row.description ?? null,
+          active:       true,
+        });
+        results.push({ serialNumber: sn, status: 'inserted' });
+        inserted++;
+        // Track in existingSet to handle duplicates within the same batch
+        existingSet.add(sn.toLowerCase());
+      } catch (rowErr) {
+        const msg = String(rowErr);
+        results.push({
+          serialNumber: sn,
+          status: 'error',
+          message: msg.includes('Duplicate') || msg.includes('unique')
+            ? 'Serial number already exists (race condition)'
+            : msg,
+        });
+        errors++;
+      }
+    }
+
+    logAudit(req, res, {
+      action:     'BULK_IMPORT_AIRCRAFT',
+      entityType: 'aircraft',
+      entityId:   'bulk',
+      newValue:   { inserted, skipped, errors, total: rows.length },
+    });
+
+    res.json({ inserted, skipped, errors, results });
+  } catch (err) {
+    res.status(500).json({ error: 'Bulk aircraft import failed', message: String(err) });
+  }
+}
