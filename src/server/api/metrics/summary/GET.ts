@@ -79,27 +79,33 @@ export default async function handler(_req: Request, res: Response) {
       .from(teamHours)
       .where(eq(teamHours.tenantId, tenant.id));
 
-    // Rework hours come from task_planning (team_hours has no rework_hours column)
+    // Rework hours + plannedProductivity come from task_planning
     const allTaskHoursRows = await db
       .select({
-        aircraftNumber: taskPlanning.aircraftNumber,
-        reworkHours:    taskPlanning.reworkHours,
+        aircraftNumber:      taskPlanning.aircraftNumber,
+        reworkHours:         taskPlanning.reworkHours,
+        plannedProductivity: taskPlanning.plannedProductivity,
       })
       .from(taskPlanning)
       .where(eq(taskPlanning.tenantId, tenant.id));
 
     // Aggregate hours per S/N
-    const hoursMap: Record<string, { actual: number; planned: number; rework: number }> = {};
+    const hoursMap: Record<string, { actual: number; planned: number; rework: number; plannedProdSum: number; plannedProdCount: number }> = {};
     for (const row of allTeamRows) {
       const sn = row.aircraftNumber;
-      if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0 };
+      if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
       hoursMap[sn].actual  += hmsToHours(row.actualHours);
       hoursMap[sn].planned += hmsToHours(row.plannedHours);
     }
     for (const row of allTaskHoursRows) {
       const sn = row.aircraftNumber;
-      if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0 };
+      if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
       hoursMap[sn].rework += hmsToHours(row.reworkHours);
+      const pp = pctToNumber(row.plannedProductivity);
+      if (pp > 0) {
+        hoursMap[sn].plannedProdSum   += pp;
+        hoursMap[sn].plannedProdCount += 1;
+      }
     }
 
     // Aggregate task status per S/N
@@ -119,7 +125,10 @@ export default async function handler(_req: Request, res: Response) {
     const aircraft = snList.map((sn) => {
       const summary = summaryRows.find((r) => r.aircraftNumber === sn)!;
       const tasks   = taskMap[sn]   ?? { completed: 0, inProgress: 0, notStarted: 0 };
-      const hours   = hoursMap[sn]  ?? { actual: 0, planned: 0, rework: 0 };
+      const hours   = hoursMap[sn]  ?? { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
+      const plannedProductivity = hours.plannedProdCount > 0
+        ? parseFloat((hours.plannedProdSum / hours.plannedProdCount).toFixed(1))
+        : 85; // sensible default when no target is set
 
       return {
         sn,
@@ -146,9 +155,10 @@ export default async function handler(_req: Request, res: Response) {
         tasksInProgress:    tasks.inProgress,
         tasksNotStarted:    tasks.notStarted,
         // Hours
-        actualHours:        parseFloat(hours.actual.toFixed(2)),
-        plannedHours:       parseFloat(hours.planned.toFixed(2)),
-        reworkHours:        parseFloat(hours.rework.toFixed(2)),
+        actualHours:          parseFloat(hours.actual.toFixed(2)),
+        plannedHours:         parseFloat(hours.planned.toFixed(2)),
+        reworkHours:          parseFloat(hours.rework.toFixed(2)),
+        plannedProductivity,
       };
     });
 

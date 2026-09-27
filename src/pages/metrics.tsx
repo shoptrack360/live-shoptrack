@@ -169,7 +169,135 @@ function DeliveryCard({ metric }: { metric: AircraftMetric }) {
   );
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+// ── Half-donut productivity gauge ─────────────────────────────────────────────
+// Left anchor = 0, right anchor = 100. Colour bands:
+//   0–75   red  |  75–target  amber  |  target–100  green
+// A dial needle points from the centre to the actual productivity value.
+// A tick mark at the planned-productivity target position.
+function ProductivityGauge({ actual, target }: { actual: number; target: number }) {
+  const W = 200;
+  const H = 110; // half-donut fits in this height
+  const cx = W / 2;
+  const cy = H - 4;
+  const R_outer = 88;
+  const R_inner = 62;
+  const R_needle = 72;
+  const R_tick_outer = R_outer + 6;
+  const R_tick_inner = R_inner - 6;
+
+  // Map a 0–100 value to an angle: 0 → 180° (left), 100 → 0° (right)
+  function valToRad(v: number) {
+    return Math.PI - (Math.PI * Math.min(Math.max(v, 0), 100)) / 100;
+  }
+
+  function polarToXY(r: number, rad: number) {
+    return { x: cx + r * Math.cos(rad), y: cy - r * Math.sin(rad) };
+  }
+
+  function arcPath(r: number, startRad: number, endRad: number) {
+    const s = polarToXY(r, startRad);
+    const e = polarToXY(r, endRad);
+    const large = endRad - startRad > Math.PI ? 1 : 0;
+    return `M ${s.x} ${s.y} A ${r} ${r} 0 ${large} 0 ${e.x} ${e.y}`;
+  }
+
+  function bandPath(r1: number, r2: number, startRad: number, endRad: number) {
+    const s1 = polarToXY(r1, startRad);
+    const e1 = polarToXY(r1, endRad);
+    const s2 = polarToXY(r2, startRad);
+    const e2 = polarToXY(r2, endRad);
+    const large = endRad - startRad > Math.PI ? 1 : 0;
+    return [
+      `M ${s1.x} ${s1.y}`,
+      `A ${r1} ${r1} 0 ${large} 0 ${e1.x} ${e1.y}`,
+      `L ${e2.x} ${e2.y}`,
+      `A ${r2} ${r2} 0 ${large} 1 ${s2.x} ${s2.y}`,
+      'Z',
+    ].join(' ');
+  }
+
+  const t75  = valToRad(75);
+  const tTgt = valToRad(target);
+  const t100 = valToRad(100);
+  const t0   = valToRad(0);
+
+  // Needle
+  const needleRad = valToRad(actual);
+  const needleTip = polarToXY(R_needle, needleRad);
+  const needleBase1 = polarToXY(6, needleRad + Math.PI / 2);
+  const needleBase2 = polarToXY(6, needleRad - Math.PI / 2);
+
+  // Target tick
+  const tickOuter = polarToXY(R_tick_outer, tTgt);
+  const tickInner = polarToXY(R_tick_inner, tTgt);
+
+  // Colour for actual value label
+  const labelColor = actual >= target ? chartGreen : actual >= 75 ? chartAmber : chartRed;
+
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ overflow: 'visible' }}>
+        {/* Red band: 0 → 75 */}
+        <path d={bandPath(R_outer, R_inner, t75, t0)} fill={chartRed} opacity={0.85} />
+        {/* Amber band: 75 → target */}
+        <path d={bandPath(R_outer, R_inner, tTgt, t75)} fill={chartAmber} opacity={0.85} />
+        {/* Green band: target → 100 */}
+        <path d={bandPath(R_outer, R_inner, t100, tTgt)} fill={chartGreen} opacity={0.85} />
+
+        {/* Track outline */}
+        <path d={arcPath(R_outer, t0, t100)} fill="none" stroke="hsl(var(--metrics-border))" strokeWidth={0.5} />
+        <path d={arcPath(R_inner, t0, t100)} fill="none" stroke="hsl(var(--metrics-border))" strokeWidth={0.5} />
+
+        {/* Target tick mark */}
+        <line
+          x1={tickInner.x} y1={tickInner.y}
+          x2={tickOuter.x} y2={tickOuter.y}
+          stroke="hsl(var(--foreground))" strokeWidth={2} strokeLinecap="round"
+        />
+
+        {/* Needle */}
+        <polygon
+          points={`${needleTip.x},${needleTip.y} ${needleBase1.x},${needleBase1.y} ${needleBase2.x},${needleBase2.y}`}
+          fill="hsl(var(--foreground))"
+          opacity={0.9}
+        />
+        {/* Needle pivot */}
+        <circle cx={cx} cy={cy} r={5} fill="hsl(var(--metrics-surface))" stroke="hsl(var(--foreground))" strokeWidth={1.5} />
+
+        {/* 0 label */}
+        <text x={cx - R_outer - 4} y={cy + 12} textAnchor="middle" fontSize={9} fontFamily="monospace" fill="hsl(var(--metrics-text-mid))">0</text>
+        {/* 100 label */}
+        <text x={cx + R_outer + 4} y={cy + 12} textAnchor="middle" fontSize={9} fontFamily="monospace" fill="hsl(var(--metrics-text-mid))">100</text>
+        {/* Target label */}
+        <text
+          x={tickOuter.x + (tickOuter.x > cx ? 6 : -6)}
+          y={tickOuter.y - 3}
+          textAnchor={tickOuter.x > cx ? 'start' : 'end'}
+          fontSize={8} fontFamily="monospace"
+          fill="hsl(var(--foreground))"
+        >{target}%</text>
+      </svg>
+
+      {/* Actual value + legend row */}
+      <div className="flex items-center gap-4 text-[10px] font-mono -mt-2">
+        <span style={{ color: labelColor }} className="text-[18px] font-bold tabular-nums">{actual.toFixed(1)}%</span>
+        <div className="flex flex-col gap-0.5">
+          <span className="flex items-center gap-1" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+            <span className="inline-block w-2 h-2 rounded-sm" style={{ background: chartGreen }} />≥ target
+          </span>
+          <span className="flex items-center gap-1" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+            <span className="inline-block w-2 h-2 rounded-sm" style={{ background: chartAmber }} />75 – {target}%
+          </span>
+          <span className="flex items-center gap-1" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+            <span className="inline-block w-2 h-2 rounded-sm" style={{ background: chartRed }} />&lt; 75%
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+
 export default function MetricsPage() {
   const navigate = useNavigate();
   const [authed, setAuthed] = useState(false);
@@ -219,6 +347,7 @@ export default function MetricsPage() {
   const productivityData = aircraft.map((a) => ({
     sn: a.sn,
     productivity: a.productivity,
+    plannedProductivity: a.plannedProductivity,
   }));
 
   const taskStatusData = aircraft.map((a) => ({
@@ -375,22 +504,19 @@ export default function MetricsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
               <ChartCard titleNode={<span>{metrics.charts.productivity}</span>}>
-                <ResponsiveContainer width="100%" height={CHART_H}>
-                  <BarChart data={productivityData} layout="vertical" margin={{ left: 8, right: 16, top: 4, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                    <XAxis type="number" domain={[0, 100]} tick={tickStyleDim} tickFormatter={(v: number) => `${v}%`} />
-                    <YAxis type="category" dataKey="sn" tick={tickStyle} width={38} />
-                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)}%`, 'Productivity']} />
-                    <Bar dataKey="productivity" radius={[0, 3, 3, 0]} maxBarSize={18}>
-                      {productivityData.map((entry) => (
-                        <Cell
-                          key={entry.sn}
-                          fill={entry.productivity >= 90 ? chartGreen : entry.productivity >= 70 ? chartAmber : chartRed}
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
+                <div className="flex flex-wrap justify-center gap-4 py-2">
+                  {productivityData.map((entry) => (
+                    <div key={entry.sn} className="flex flex-col items-center gap-0.5">
+                      <span className="text-[9px] font-mono tracking-widest uppercase" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                        S/N {entry.sn}
+                      </span>
+                      <ProductivityGauge actual={entry.productivity} target={entry.plannedProductivity} />
+                    </div>
+                  ))}
+                  {productivityData.length === 0 && (
+                    <span className="text-[11px] font-mono py-8" style={{ color: 'hsl(var(--metrics-text-mid))' }}>No data</span>
+                  )}
+                </div>
               </ChartCard>
 
               <ChartCard titleNode={<span>{metrics.charts.taskDonut}</span>}>

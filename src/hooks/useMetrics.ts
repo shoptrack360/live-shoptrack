@@ -32,6 +32,7 @@ export interface AircraftMetric {
   actualHours: number;
   plannedHours: number;
   reworkHours: number;
+  plannedProductivity: number;
 }
 
 export interface MetricsSummary {
