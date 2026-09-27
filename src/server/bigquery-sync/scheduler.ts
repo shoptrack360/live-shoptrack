@@ -67,7 +67,7 @@ export function getBqSyncStats() {
 // SCHEMA_VERSION: bump this string whenever a SCHEMA_MIGRATE_TABLES entry
 // changes shape. The init guard compares against this value so a new deploy
 // always forces a fresh drop+recreate even if tablesInitialized was already set.
-const SCHEMA_VERSION = '2026-09-27-v3'; // force drop+recreate: task_planning planned_productivity + qa_ncr_reports full schema
+const SCHEMA_VERSION = '2026-09-27-v4'; // fix: detect new columns (not just type changes) in dropAndRecreateTable
 
 const SCHEMA_MIGRATE_TABLES = new Set([
   'task_timesheets',  // total_hours: FLOAT → STRING (HH:MM:SS)

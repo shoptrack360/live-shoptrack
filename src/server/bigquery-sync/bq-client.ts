@@ -168,11 +168,17 @@ export async function dropAndRecreateTable(
   const currentTypes = new Map(existingFields.map(f => [f.name, f.type]));
   const desiredTypes = new Map(schema.fields.map(f => [f.name, f.type]));
 
-  // Check if any type has changed
+  // Check if any type has changed OR if new fields were added
   let needsRecreate = false;
   for (const [name, desiredType] of desiredTypes) {
     const currentType = currentTypes.get(name);
-    if (currentType && currentType !== desiredType) {
+    if (!currentType) {
+      // Field exists in desired schema but not in BQ — new column added
+      console.log(`[bq-client] New field on ${tableId}.${name} — recreate needed`);
+      needsRecreate = true;
+      break;
+    }
+    if (currentType !== desiredType) {
       console.log(`[bq-client] Schema mismatch on ${tableId}.${name}: ${currentType} → ${desiredType}`);
       needsRecreate = true;
       break;
