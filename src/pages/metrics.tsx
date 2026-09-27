@@ -21,7 +21,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
 } from 'recharts';
-import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock, Search } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 import { useMetrics, type AircraftMetric } from '@/hooks/useMetrics';
 import { metrics } from 'virtual:content';
 
@@ -339,7 +339,7 @@ export default function MetricsPage() {
   }
 
   const aircraft = (data?.aircraft ?? []).filter((a) =>
-    snFilter.trim() === '' || a.sn.toLowerCase().includes(snFilter.trim().toLowerCase())
+    snFilter.trim() === '' || a.sn === snFilter.trim()
   );
 
   // ── Chart data builders ────────────────────────────────────────────────────
@@ -437,18 +437,7 @@ export default function MetricsPage() {
           </span>
         </div>
 
-        {/* S/N search */}
-        <div className="flex items-center gap-1.5 rounded-md px-2 py-1" style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))' }}>
-          <Search size={11} style={{ color: 'hsl(var(--muted-foreground))' }} />
-          <input
-            type="text"
-            placeholder="S/N filter…"
-            value={snFilter}
-            onChange={(e) => setSnFilter(e.target.value)}
-            className="bg-transparent outline-none text-[11px] font-mono w-24"
-            style={{ color: 'hsl(var(--foreground))' }}
-          />
-        </div>
+        {/* S/N search — hidden; replaced by chip bar below */}
 
         <div className="flex items-center gap-2">
           {loading && <RefreshCw size={12} className="animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />}
@@ -462,6 +451,36 @@ export default function MetricsPage() {
             style={{ background: error ? 'hsl(var(--portal-status-red))' : 'hsl(var(--portal-status-green))' }} />
         </div>
       </div>
+
+      {/* ── S/N filter chip bar ── */}
+      {(data?.aircraft ?? []).length > 0 && (
+        <div
+          className="sticky top-[45px] z-10 flex items-center gap-1.5 px-4 py-2 overflow-x-auto"
+          style={{ background: 'hsl(var(--metrics-header))', borderBottom: '1px solid hsl(var(--metrics-border-header))' }}>
+          {/* All chip */}
+          <button
+            onClick={() => setSnFilter('')}
+            className="flex-shrink-0 px-3 py-0.5 rounded-full text-[10px] font-mono font-semibold transition-colors"
+            style={snFilter === ''
+              ? { background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }
+              : { background: 'hsl(var(--metrics-surface))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--metrics-border))' }
+            }>
+            ALL
+          </button>
+          {(data?.aircraft ?? []).map((a) => (
+            <button
+              key={a.sn}
+              onClick={() => setSnFilter(snFilter === a.sn ? '' : a.sn)}
+              className="flex-shrink-0 px-3 py-0.5 rounded-full text-[10px] font-mono font-semibold transition-colors"
+              style={snFilter === a.sn
+                ? { background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }
+                : { background: 'hsl(var(--metrics-surface))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--metrics-border))' }
+              }>
+              {a.sn}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* ── Content ── */}
       <div className="px-3 py-4 max-w-5xl mx-auto flex flex-col gap-4">
