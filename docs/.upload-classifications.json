@@ -1850,6 +1850,22 @@
       "classifiedAt": 1790480489152,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790480484370_file_fSDrhjhqWE.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Data Studio dashboard (G-Dash Rev_1) showing aircraft productivity metrics, delivery dates, and performance charts. The user has provided no instruction on how to use this file.",
+      "fileName": "screenshot-2026-09-27T03-43-26.jpg",
+      "classifiedAt": 1790480622504,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790480606608_file_J70D89QB19.jpg"
     }
   ]
 }
