@@ -91,7 +91,8 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
     <button
       type="button"
       onClick={onClick}
-      className="group shrink-0 md:flex-1 flex items-center gap-3 px-5 py-3 transition-all duration-150 text-left"
+      title={label}
+      className="group flex-1 flex items-center justify-center md:justify-start gap-3 px-3 md:px-5 py-3 transition-all duration-150 text-left"
       style={{
         background: 'transparent',
         borderRight: borderRight ? '1px solid hsl(var(--primary) / 0.14)' : undefined
@@ -114,8 +115,8 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
         {icon}
       </div>
 
-      {/* Text */}
-      <div className="flex items-baseline gap-2 min-w-0">
+      {/* Text — hidden on mobile, visible md+ */}
+      <div className="hidden md:flex items-baseline gap-2 min-w-0">
         <span
           className="shrink-0 text-[10px] tracking-[0.18em] uppercase font-mono font-semibold leading-tight"
           style={{ color: locked ? `hsl(var(${accentVar}) / 0.35)` : `hsl(var(${accentVar}))` }}>
@@ -128,10 +129,10 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
         </span>
       </div>
 
-      {/* Chevron */}
+      {/* Chevron — hidden on mobile */}
       <ChevronRight
         size={11}
-        className="ml-auto shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+        className="ml-auto shrink-0 hidden md:block transition-transform duration-150 group-hover:translate-x-0.5"
         style={{ color: locked ? 'hsl(var(--muted-foreground) / 0.2)' : `hsl(var(${accentVar}) / 0.5)` }} />
       
     </button>);
@@ -280,7 +281,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
 
           {/* Module nav row */}
           {isLoggedIn &&
-          <div className="flex items-stretch overflow-x-auto scrollbar-none" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+          <div className="flex items-stretch" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
 
               {/* Visitor Guide */}
               <ModuleButton
