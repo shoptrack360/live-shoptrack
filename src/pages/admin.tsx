@@ -773,6 +773,13 @@ function SystemStatusTab() {
   const [benchmarkSaving, setBenchmarkSaving] = useState(false);
   const [benchmarkMsg, setBenchmarkMsg] = useState('');
 
+  // ── Counter Seeds ───────────────────────────────────────────────────────────
+  const [ncrSeed,  setNcrSeed]  = useState('');
+  const [rncrSeed, setRncrSeed] = useState('');
+  const [woSeed,   setWoSeed]   = useState('');
+  const [seedSaving, setSeedSaving] = useState(false);
+  const [seedMsg,    setSeedMsg]    = useState('');
+
   useEffect(() => {
     fetch('/api/admin/tenant-settings')
       .then(r => r.json())
@@ -780,6 +787,9 @@ function SystemStatusTab() {
         const val = d.plannedProductivity ?? 85;
         setBenchmark(val);
         setBenchmarkInput(String(val));
+        setNcrSeed(String(d.ncrCounterSeed  ?? 0));
+        setRncrSeed(String(d.rncrCounterSeed ?? 0));
+        setWoSeed(String(d.woCounterSeed    ?? 0));
       })
       .catch(() => { setBenchmark(85); setBenchmarkInput('85'); });
   }, []);
@@ -795,6 +805,23 @@ function SystemStatusTab() {
     if (res.ok) { setBenchmark(val); setBenchmarkMsg('Saved'); setTimeout(() => setBenchmarkMsg(''), 2500); }
     else { setBenchmarkMsg('Save failed'); }
     setBenchmarkSaving(false);
+  }
+
+  async function saveSeeds() {
+    const ncr  = parseInt(ncrSeed,  10);
+    const rncr = parseInt(rncrSeed, 10);
+    const wo   = parseInt(woSeed,   10);
+    if ([ncr, rncr, wo].some(v => isNaN(v) || v < 0)) {
+      setSeedMsg('All values must be non-negative integers'); return;
+    }
+    setSeedSaving(true); setSeedMsg('');
+    const res = await fetch('/api/admin/tenant-settings', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ncrCounterSeed: ncr, rncrCounterSeed: rncr, woCounterSeed: wo }),
+    });
+    if (res.ok) { setSeedMsg('Saved'); setTimeout(() => setSeedMsg(''), 2500); }
+    else { setSeedMsg('Save failed'); }
+    setSeedSaving(false);
   }
 
   return (
@@ -845,6 +872,73 @@ function SystemStatusTab() {
           {benchmark !== null && (
             <span className="text-xs ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Current: <span className="font-mono font-bold" style={{ color: 'hsl(var(--primary))' }}>{benchmark}%</span>
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* ── Number Counter Seeds ── */}
+      <div className="rounded-xl border p-5 flex flex-col gap-4"
+        style={{ background: 'hsl(var(--primary) / 0.05)', borderColor: 'hsl(var(--primary) / 0.25)' }}>
+        <div>
+          <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>
+            🔢 Number Counter Seeds
+          </p>
+          <h2 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
+            Starting Numbers for NCR, RNCR &amp; WO
+          </h2>
+          <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Set these to match a client's existing legacy numbering so the system picks up exactly where they left off.
+            The next issued number will be <span className="font-semibold">MAX(highest existing record, seed) + 1</span>.
+            Leave at 0 to start from 0001.
+          </p>
+        </div>
+
+        <div className="grid gap-4" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+          {[
+            { label: 'Shop NCR seed', prefix: 'NCR-', value: ncrSeed,  setter: setNcrSeed,  example: 'e.g. 847 → next is NCR-0848' },
+            { label: 'Rec NCR seed',  prefix: 'RNCR-', value: rncrSeed, setter: setRncrSeed, example: 'e.g. 312 → next is RNCR-0313' },
+            { label: 'WO seed',       prefix: 'WOT-',  value: woSeed,   setter: setWoSeed,   example: 'e.g. 99 → next is WOT-0100'  },
+          ].map(({ label, prefix, value, setter, example }) => (
+            <div key={label} className="flex flex-col gap-1">
+              <label className="text-[10px] font-semibold tracking-wider uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {label}
+              </label>
+              <div className="flex items-center gap-1">
+                <span className="text-xs font-mono px-2 py-1.5 rounded-l border border-r-0"
+                  style={{ background: 'hsl(var(--primary) / 0.1)', borderColor: 'hsl(var(--primary) / 0.35)', color: 'hsl(var(--primary))' }}>
+                  {prefix}
+                </span>
+                <input
+                  type="number" min={0}
+                  value={value}
+                  onChange={e => setter(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && saveSeeds()}
+                  className="w-24 text-sm font-mono text-center rounded-r border px-2 py-1.5 outline-none"
+                  style={{
+                    background: 'hsl(var(--background))',
+                    border: '1px solid hsl(var(--primary) / 0.35)',
+                    color: 'hsl(var(--foreground))',
+                  }}
+                />
+              </div>
+              <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{example}</span>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-3 flex-wrap">
+          <button
+            onClick={saveSeeds}
+            disabled={seedSaving}
+            className="px-4 py-1.5 rounded text-xs font-bold tracking-wider transition-all disabled:opacity-50"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+          >
+            {seedSaving ? 'Saving…' : 'Save Counter Seeds'}
+          </button>
+          {seedMsg && (
+            <span className="text-xs font-mono" style={{ color: seedMsg === 'Saved' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+              {seedMsg}
             </span>
           )}
         </div>

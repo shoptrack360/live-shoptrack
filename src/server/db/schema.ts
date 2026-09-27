@@ -19,6 +19,11 @@ export const tenants = mysqlTable('tenants', {
   name:                 varchar('name', { length: 128 }).notNull(),
   plan:                 varchar('plan', { length: 32 }).notNull().default('starter'),
   plannedProductivity:  int('planned_productivity').notNull().default(85),
+  // Counter seeds — the next-number logic uses MAX(highest existing row, seed).
+  // Set these during onboarding to pick up from a client's legacy numbering.
+  ncrCounterSeed:       int('ncr_counter_seed').notNull().default(0),
+  rncrCounterSeed:      int('rncr_counter_seed').notNull().default(0),
+  woCounterSeed:        int('wo_counter_seed').notNull().default(0),
   active:               boolean('active').notNull().default(true),
   createdAt:            timestamp('created_at').defaultNow(),
 });
