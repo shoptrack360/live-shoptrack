@@ -1802,6 +1802,22 @@
       "classifiedAt": 1790474649252,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790474643131_file_r8eKSDBh3-.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a database/project management interface showing search and query functionality. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-27T02-16-07.jpg",
+      "classifiedAt": 1790475384681,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790475368121_file_ro_Ast04CU.jpg"
     }
   ]
 }
