@@ -533,23 +533,24 @@ export const ncrForms = mysqlTable('ncr_forms', {
 // ── Task Planning (G-Dash source) ─────────────────────────────────────────────
 // Columns: Aircraft S/N # | Task | Team | Actual Hours | Status | QA Status |
 //          QA State | Rework Hours | Non-rework Hours | Planned Hours |
-//          Productivity per Task | Target
+//          Productivity per Task | Planned Productivity | Target
 export const taskPlanning = mysqlTable('task_planning', {
-  id:              int('id').primaryKey().autoincrement(),
-  tenantId:        int('tenant_id').notNull().default(1),
-  aircraftNumber:  varchar('aircraft_number', { length: 64 }).notNull(),
-  taskNumber:      varchar('task_number', { length: 32 }).notNull(),
-  team:            varchar('team', { length: 64 }),
-  actualHours:     varchar('actual_hours', { length: 16 }).notNull().default('0:00:00'),
-  status:          varchar('status', { length: 64 }).notNull().default('Not Started'),
-  qaStatus:        varchar('qa_status', { length: 64 }).notNull().default('Not Started'),
-  qaState:         varchar('qa_state', { length: 64 }),
-  reworkHours:     varchar('rework_hours', { length: 16 }).notNull().default('0:00:00'),
-  nonReworkHours:  varchar('non_rework_hours', { length: 16 }).notNull().default('0:00:00'),
-  plannedHours:    varchar('planned_hours', { length: 16 }).notNull().default('0:00:00'),
-  productivity:    varchar('productivity', { length: 16 }),
-  target:          varchar('target', { length: 16 }).notNull().default('90.00%'),
-  createdAt:       timestamp('created_at').defaultNow(),
+  id:                   int('id').primaryKey().autoincrement(),
+  tenantId:             int('tenant_id').notNull().default(1),
+  aircraftNumber:       varchar('aircraft_number', { length: 64 }).notNull(),
+  taskNumber:           varchar('task_number', { length: 32 }).notNull(),
+  team:                 varchar('team', { length: 64 }),
+  actualHours:          varchar('actual_hours', { length: 16 }).notNull().default('0:00:00'),
+  status:               varchar('status', { length: 64 }).notNull().default('Not Started'),
+  qaStatus:             varchar('qa_status', { length: 64 }).notNull().default('Not Started'),
+  qaState:              varchar('qa_state', { length: 64 }),
+  reworkHours:          varchar('rework_hours', { length: 16 }).notNull().default('0:00:00'),
+  nonReworkHours:       varchar('non_rework_hours', { length: 16 }).notNull().default('0:00:00'),
+  plannedHours:         varchar('planned_hours', { length: 16 }).notNull().default('0:00:00'),
+  productivity:         varchar('productivity', { length: 16 }),
+  plannedProductivity:  varchar('planned_productivity', { length: 16 }),
+  target:               varchar('target', { length: 16 }).notNull().default('90.00%'),
+  createdAt:            timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_task_planning_tenant').on(t.tenantId)]);
 
 // ── Team Hours (Puls-Dash source) ─────────────────────────────────────────────

@@ -66,7 +66,7 @@ export function getBqSyncStats() {
 const SCHEMA_MIGRATE_TABLES = new Set([
   'task_timesheets',  // total_hours: FLOAT → STRING (HH:MM:SS)
   'task_planning',    // actual_hours/non_rework_hours/planned_hours/rework_hours: FLOAT → STRING
-                      // productivity/target: FLOAT → STRING
+                      // productivity/target: FLOAT → STRING; added planned_productivity
   'aircraft_summary', // productivity_per_sn: FLOAT → STRING
   'qa_ncr_reports',   // expanded from 10-field stub to full 35-field schema (all 6 steps)
   'ncr_log',          // actual_hours: FLOAT → STRING (HH:MM:SS)

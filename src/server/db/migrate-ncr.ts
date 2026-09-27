@@ -167,23 +167,29 @@ export async function migrateNcr(): Promise<void> {
     // ── task_planning ─────────────────────────────────────────────────────────
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS task_planning (
-        id               INT AUTO_INCREMENT PRIMARY KEY,
-        tenant_id        INT          NOT NULL DEFAULT 1,
-        aircraft_number  VARCHAR(64)  NOT NULL,
-        task_number      VARCHAR(32)  NOT NULL,
-        team             VARCHAR(64),
-        actual_hours     VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
-        status           VARCHAR(64)  NOT NULL DEFAULT 'Not Started',
-        qa_status        VARCHAR(64)  NOT NULL DEFAULT 'Not Started',
-        qa_state         VARCHAR(64),
-        rework_hours     VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
-        non_rework_hours VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
-        planned_hours    VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
-        productivity     VARCHAR(16),
-        target           VARCHAR(16)  NOT NULL DEFAULT '90.00%',
-        created_at       TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+        id                   INT AUTO_INCREMENT PRIMARY KEY,
+        tenant_id            INT          NOT NULL DEFAULT 1,
+        aircraft_number      VARCHAR(64)  NOT NULL,
+        task_number          VARCHAR(32)  NOT NULL,
+        team                 VARCHAR(64),
+        actual_hours         VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
+        status               VARCHAR(64)  NOT NULL DEFAULT 'Not Started',
+        qa_status            VARCHAR(64)  NOT NULL DEFAULT 'Not Started',
+        qa_state             VARCHAR(64),
+        rework_hours         VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
+        non_rework_hours     VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
+        planned_hours        VARCHAR(16)  NOT NULL DEFAULT '0:00:00',
+        productivity         VARCHAR(16),
+        planned_productivity VARCHAR(16),
+        target               VARCHAR(16)  NOT NULL DEFAULT '90.00%',
+        created_at           TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
         INDEX idx_task_planning_tenant (tenant_id)
       )
+    `);
+    // Add planned_productivity to existing tables that predate this column
+    await db.execute(sql`
+      ALTER TABLE task_planning
+        ADD COLUMN IF NOT EXISTS planned_productivity VARCHAR(16) AFTER productivity
     `);
     console.log('[migrate-ncr] task_planning table ready');
 
