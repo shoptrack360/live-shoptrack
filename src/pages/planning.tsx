@@ -39,9 +39,6 @@ const btnSmall   = 'px-3 py-1.5 rounded text-xs font-bold tracking-wider transit
 function inputStyle(): React.CSSProperties {
   return { borderColor: 'hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))', background: 'hsl(var(--background) / 0.6)' };
 }
-function inputStyleWithCursor(): React.CSSProperties {
-  return { ...inputStyle(), cursor: 'pointer' };
-}
 
 // ── Shared buttons ─────────────────────────────────────────────────────────────
 function PrimaryBtn({ onClick, children, disabled }: { onClick?: () => void; children: React.ReactNode; disabled?: boolean }) {
@@ -233,17 +230,15 @@ function TasksTab({ planner }: { planner: string }) {
   const [rows, setRows]         = useState<TaskRow[]>([]);
   const [loading, setLoading]   = useState(true);
   const [taskNum, setTaskNum]   = useState('');
-  const [rev, setRev]           = useState('Rev A');
-  const [desc, setDesc]         = useState('');
-  const [adding, setAdding]     = useState(false);
-  const [err, setErr]           = useState('');
-  const [editId, setEditId]     = useState<number | null>(null);
-  const [editTask, setEditTask] = useState('');
-  const [editRev, setEditRev]   = useState('');
-  const [editDesc, setEditDesc] = useState('');
-  const [showReport, setShowReport] = useState(false);
-
-  const REV_OPTIONS = ['Rev A','Rev B','Rev C','Rev D','Rev E','Rev F','Rev G','Rev H','Rev I','Rev J','Rev K'];
+  const [snControl, setSnControl]         = useState('');
+  const [desc, setDesc]                   = useState('');
+  const [adding, setAdding]               = useState(false);
+  const [err, setErr]                     = useState('');
+  const [editId, setEditId]               = useState<number | null>(null);
+  const [editTask, setEditTask]           = useState('');
+  const [editSnControl, setEditSnControl] = useState('');
+  const [editDesc, setEditDesc]           = useState('');
+  const [showReport, setShowReport]       = useState(false);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -256,17 +251,17 @@ function TasksTab({ planner }: { planner: string }) {
     setAdding(true); setErr('');
     const res = await fetch('/api/admin/tasks', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: taskNum, revLevel: rev, description: desc, changedBy: planner }),
+      body: JSON.stringify({ taskNumber: taskNum, revLevel: snControl.trim() || 'All', description: desc, changedBy: planner }),
     });
     if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
-    else { setTaskNum(''); setRev('Rev A'); setDesc(''); load(); }
+    else { setTaskNum(''); setSnControl(''); setDesc(''); load(); }
     setAdding(false);
   }
 
   async function handleSaveEdit(id: number) {
     await fetch(`/api/admin/tasks/${id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ taskNumber: editTask, revLevel: editRev, description: editDesc, changedBy: planner }),
+      body: JSON.stringify({ taskNumber: editTask, revLevel: editSnControl.trim() || 'All', description: editDesc, changedBy: planner }),
     });
     setEditId(null); load();
   }
@@ -286,9 +281,7 @@ function TasksTab({ planner }: { planner: string }) {
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Task</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
           <input placeholder="Task Number * (e.g. T-5003)" value={taskNum} onChange={e => setTaskNum(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <select value={rev} onChange={e => setRev(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
-            {REV_OPTIONS.map(o => <option key={o} value={o} style={{ background: 'hsl(var(--background))' }}>{o}</option>)}
-          </select>
+          <input placeholder="S/N Control (e.g. 1050, All, 1050-1055)" value={snControl} onChange={e => setSnControl(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Description (optional)" value={desc} onChange={e => setDesc(e.target.value)} className={fieldClass} style={inputStyle()} />
         </div>
         {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
@@ -302,7 +295,7 @@ function TasksTab({ planner }: { planner: string }) {
         <table className="text-xs w-full border-collapse" style={{ minWidth: '560px' }}>
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Task #','Rev Level','Description','Active','Actions'].map(h => (
+              {['Task #','S/N Control','Description','Active','Actions'].map(h => (
                 <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
               ))}
             </tr>
@@ -316,9 +309,7 @@ function TasksTab({ planner }: { planner: string }) {
                   <>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editTask} onChange={e => setEditTask(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <select value={editRev} onChange={e => setEditRev(e.target.value)} className={fieldClass} style={inputStyleWithCursor()}>
-                        {REV_OPTIONS.map(o => <option key={o} value={o} style={{ background: 'hsl(var(--background))' }}>{o}</option>)}
-                      </select>
+                      <input placeholder="e.g. 1050, All" value={editSnControl} onChange={e => setEditSnControl(e.target.value)} className={fieldClass} style={inputStyle()} />
                     </td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
@@ -329,12 +320,12 @@ function TasksTab({ planner }: { planner: string }) {
                 ) : (
                   <>
                     <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.taskNumber}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel || '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description || '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5">
-                        <GhostBtn onClick={() => { setEditId(r.id); setEditTask(r.taskNumber); setEditRev(r.revLevel); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
+                        <GhostBtn onClick={() => { setEditId(r.id); setEditTask(r.taskNumber); setEditSnControl(r.revLevel || ''); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
                         <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
                       </div>
                     </td>
@@ -855,7 +846,7 @@ function RecordsTab() {
               <table className="text-xs w-full border-collapse" style={{ minWidth: '500px' }}>
                 <thead>
                   <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                    {['Task #','Rev Level','Description','Status'].map(h => (
+                    {['Task #','S/N Control','Description','Status'].map(h => (
                       <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
                     ))}
                   </tr>
