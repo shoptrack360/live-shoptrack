@@ -79,13 +79,27 @@ export default async function handler(_req: Request, res: Response) {
       .from(teamHours)
       .where(eq(teamHours.tenantId, tenant.id));
 
+    // Rework hours come from task_planning (team_hours has no rework_hours column)
+    const allTaskHoursRows = await db
+      .select({
+        aircraftNumber: taskPlanning.aircraftNumber,
+        reworkHours:    taskPlanning.reworkHours,
+      })
+      .from(taskPlanning)
+      .where(eq(taskPlanning.tenantId, tenant.id));
+
     // Aggregate hours per S/N
-    const hoursMap: Record<string, { actual: number; planned: number }> = {};
+    const hoursMap: Record<string, { actual: number; planned: number; rework: number }> = {};
     for (const row of allTeamRows) {
       const sn = row.aircraftNumber;
-      if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0 };
+      if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0 };
       hoursMap[sn].actual  += hmsToHours(row.actualHours);
       hoursMap[sn].planned += hmsToHours(row.plannedHours);
+    }
+    for (const row of allTaskHoursRows) {
+      const sn = row.aircraftNumber;
+      if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0 };
+      hoursMap[sn].rework += hmsToHours(row.reworkHours);
     }
 
     // Aggregate task status per S/N
@@ -105,7 +119,7 @@ export default async function handler(_req: Request, res: Response) {
     const aircraft = snList.map((sn) => {
       const summary = summaryRows.find((r) => r.aircraftNumber === sn)!;
       const tasks   = taskMap[sn]   ?? { completed: 0, inProgress: 0, notStarted: 0 };
-      const hours   = hoursMap[sn]  ?? { actual: 0, planned: 0 };
+      const hours   = hoursMap[sn]  ?? { actual: 0, planned: 0, rework: 0 };
 
       return {
         sn,
@@ -134,6 +148,7 @@ export default async function handler(_req: Request, res: Response) {
         // Hours
         actualHours:        parseFloat(hours.actual.toFixed(2)),
         plannedHours:       parseFloat(hours.planned.toFixed(2)),
+        reworkHours:        parseFloat(hours.rework.toFixed(2)),
       };
     });
 
