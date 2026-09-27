@@ -1993,6 +1993,22 @@
       "classifiedAt": 1790508690322,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790508639672_file_A-bo0reg5S.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a user management dashboard showing a filtered list of users with Looker Studio Pro licenses assigned. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-09-27T23-12-14.jpg",
+      "classifiedAt": 1790550739607,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790550734402_file_QduYDRg6cs.jpg"
     }
   ]
 }
