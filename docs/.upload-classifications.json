@@ -1702,6 +1702,22 @@
       "classifiedAt": 1790473122467,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790473116548_file_8dxCu1c_AK.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a UI component showing a 'Custom Query' label and an input field prompting 'Enter Project Id manually'. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-27T01-39-53.jpg",
+      "classifiedAt": 1790473201119,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790473193899_file_3GXHQDZXmf.jpg"
     }
   ]
 }
