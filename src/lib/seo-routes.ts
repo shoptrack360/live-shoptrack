@@ -46,4 +46,5 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/qr-login", changefreq: "monthly", priority: 0.8 },
   { path: "/qr-generate", changefreq: "monthly", priority: 0.8 },
   { path: "/system-status", changefreq: "monthly", priority: 0.8 },
+  { path: "/metrics", changefreq: "monthly", priority: 0.8 },
 ];

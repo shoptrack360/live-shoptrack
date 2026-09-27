@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen } from 'lucide-react';
+import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Activity } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 
 // Days/months for the clock display
@@ -319,6 +319,14 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
               onClick={handleWoTemplate}
               locked={!canWoTemplate} />
               )}
+
+              {/* Metrics */}
+              <ModuleButton
+              icon={<Activity size={13} strokeWidth={1.8} />}
+              label="Metrics"
+              accentVar="--portal-status-green"
+              onClick={() => navigate('/metrics')}
+              borderRight={false} />
             
 
             </div>

@@ -233,6 +233,35 @@ export const schemas = {
         "accentVar": z.string(),
         "tasks": z.array(z.string())
       }))
+    }),
+    metrics: z.object({
+      "header": z.object({
+        "title": z.string(),
+        "backLabel": z.string(),
+        "footer": z.string()
+      }),
+      "authGate": z.object({
+        "message": z.string(),
+        "backButton": z.string()
+      }),
+      "errorBanner": z.string(),
+      "emptyState": z.string(),
+      "kpis": z.object({
+        "avgProd": z.string(),
+        "openNcrs": z.string(),
+        "tasksDone": z.string(),
+        "totalTasks": z.string(),
+        "snsActive": z.string()
+      }),
+      "charts": z.object({
+        "productivity": z.string(),
+        "taskDonut": z.string(),
+        "taskPerSn": z.string(),
+        "ncrWorkflow": z.string(),
+        "hours": z.string(),
+        "inventory": z.string(),
+        "delivery": z.string()
+      })
     })
   }
 };

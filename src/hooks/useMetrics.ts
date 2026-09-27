@@ -1,0 +1,85 @@
+/**
+ * useMetrics
+ *
+ * Polls /api/metrics/summary every 60 seconds.
+ * Returns up to 10 aircraft S/Ns with productivity, task status,
+ * NCR counts, hours, and delivery date.
+ */
+import { useState, useEffect, useRef, useCallback } from 'react';
+
+export interface AircraftMetric {
+  sn: string;
+  productivity: number;
+  productivityLabel: string;
+  ncrCount: number;
+  qaInspector: number;
+  mfgEng: number;
+  mrbEng: number;
+  mfgEngPlan: number;
+  correctionBy: number;
+  qaApproval: number;
+  closedNcrs: number;
+  promiseDelivery: string;
+  invInStock: number;
+  invTempUnavailable: number;
+  invRepurchaseNeeded: number;
+  invStockRoom: number;
+  invMovedToShop: number;
+  invQuarantine: number;
+  tasksCompleted: number;
+  tasksInProgress: number;
+  tasksNotStarted: number;
+  actualHours: number;
+  plannedHours: number;
+}
+
+export interface MetricsSummary {
+  aircraft: AircraftMetric[];
+}
+
+const POLL_MS = 60_000;
+const TOKEN_KEY = 'lst_portal_token';
+
+export function useMetrics(enabled: boolean) {
+  const [data, setData] = useState<MetricsSummary | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const prevRef = useRef<string>('');
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  const fetchData = useCallback(async () => {
+    try {
+      const token = typeof window !== 'undefined' ? sessionStorage.getItem(TOKEN_KEY) : null;
+      const headers: Record<string, string> = {};
+      if (token) headers['x-portal-token'] = token;
+      const res = await fetch('/api/metrics/summary', { headers });
+      if (!res.ok) {
+        setError('Failed to load metrics');
+        return;
+      }
+      const json: MetricsSummary = await res.json();
+      const serialized = JSON.stringify(json);
+      if (serialized !== prevRef.current) {
+        prevRef.current = serialized;
+        setData(json);
+        setLastUpdated(new Date());
+        setError(null);
+      }
+    } catch {
+      setError('Network error');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    setLoading(true);
+    fetchData();
+    timerRef.current = setInterval(fetchData, POLL_MS);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [enabled, fetchData]);
+
+  return { data, loading, error, lastUpdated };
+}

@@ -44,6 +44,21 @@
     --portal-status-amber: 38 92% 50%;
     --portal-status-blue: 217 91% 60%;
 
+    /* Metrics dashboard surface tokens */
+    --metrics-bg: 222 47% 6%;
+    --metrics-surface: 222 47% 8%;
+    --metrics-surface-raised: 222 47% 10%;
+    --metrics-header: 222 47% 7%;
+    --metrics-border: 215 20% 16%;
+    --metrics-border-raised: 215 20% 18%;
+    --metrics-border-header: 215 20% 14%;
+    --metrics-text-dim: 215 20% 45%;
+    --metrics-text-mid: 215 20% 55%;
+    --metrics-bar-bg: 215 20% 18%;
+    --metrics-chart-purple: 262 83% 58%;
+    --metrics-chart-teal: 173 80% 40%;
+    --metrics-chart-orange: 25 95% 53%;
+
     /* Extended Colors */
     --chart-1: 199 89% 78%;
     --chart-2: 199 88% 63%;

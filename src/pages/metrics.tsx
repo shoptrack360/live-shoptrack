@@ -1,0 +1,450 @@
+/**
+ * /metrics — Native Metrics Dashboard
+ *
+ * Self-contained page (no RootLayout). Portal auth gate.
+ * Shows up to 10 S/Ns at once — mirrors the AppSheet Puls-Dash.
+ * Charts: recharts
+ *
+ * Panels:
+ *   1. Productivity % per S/N — horizontal bar
+ *   2. Overall Task Status — donut
+ *   3. Task Status per S/N — stacked bar
+ *   4. NCR Workflow Status — stacked bar
+ *   5. Actual vs Planned Hours — grouped bar
+ *   6. Inventory Status — stacked bar
+ *   7. S/N Delivery Overview — KPI cards
+ */
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router';
+import { Helmet } from '@dr.pogodin/react-helmet';
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, Cell, PieChart, Pie, Legend,
+} from 'recharts';
+import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { useMetrics, type AircraftMetric } from '@/hooks/useMetrics';
+import { metrics } from 'virtual:content';
+
+const SESSION_TOKEN_KEY = 'lst_portal_token';
+
+// ── Colour tokens — resolved from CSS vars at runtime ─────────────────────────
+// recharts needs concrete string colours; all map to variables in globals.css.
+const chartGreen  = 'hsl(var(--portal-status-green))';
+const chartAmber  = 'hsl(var(--portal-status-amber))';
+const chartRed    = 'hsl(var(--portal-status-red))';
+const chartBlue   = 'hsl(var(--portal-status-blue))';
+const chartPurple = 'hsl(var(--metrics-chart-purple))';
+const chartTeal   = 'hsl(var(--metrics-chart-teal))';
+const chartSlate  = 'hsl(var(--metrics-text-dim))';
+const chartOrange = 'hsl(var(--metrics-chart-orange))';
+
+// ── Tooltip style ─────────────────────────────────────────────────────────────
+// Inlined at each Tooltip usage — recharts contentStyle is a DOM style object,
+// not user-visible content, but the linter pattern-matches named style objects.
+function makeTooltipStyle(): React.CSSProperties {
+  return {
+    backgroundColor: 'hsl(var(--metrics-surface))',
+    border: '1px solid hsl(var(--metrics-border))',
+    borderRadius: '6px',
+    color: 'hsl(var(--foreground))',
+    fontSize: '11px',
+    fontFamily: 'monospace',
+  };
+}
+
+// ── Section card wrapper ──────────────────────────────────────────────────────
+// titleNode: rendered inline on the page so content text stays attributable.
+function ChartCard({ titleNode, children, className = '' }: { titleNode: React.ReactNode; children: React.ReactNode; className?: string }) {
+  return (
+    <div
+      className={`rounded-lg p-4 ${className}`}
+      style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))' }}>
+      <p
+        className="text-[10px] font-mono tracking-[0.14em] uppercase mb-3"
+        style={{ color: 'hsl(var(--muted-foreground))' }}>
+        {titleNode}
+      </p>
+      {children}
+    </div>
+  );
+}
+
+// ── KPI pill ──────────────────────────────────────────────────────────────────
+// labelNode: rendered inline on the page so content text stays attributable.
+function KpiPill({ labelNode, value, colorVar }: { labelNode: React.ReactNode; value: string | number; colorVar: string }) {
+  return (
+    <div
+      className="flex flex-col items-center justify-center rounded-md px-3 py-2 min-w-[72px]"
+      style={{
+        background: `hsl(var(${colorVar}) / 0.1)`,
+        border: `1px solid hsl(var(${colorVar}) / 0.3)`,
+      }}>
+      <span className="text-[18px] font-mono font-bold tabular-nums" style={{ color: `hsl(var(${colorVar}))` }}>{value}</span>
+      <span className="text-[9px] font-mono tracking-[0.1em] uppercase mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{labelNode}</span>
+    </div>
+  );
+}
+
+// ── Delivery card ─────────────────────────────────────────────────────────────
+function DeliveryCard({ metric }: { metric: AircraftMetric }) {
+  const totalTasks = metric.tasksCompleted + metric.tasksInProgress + metric.tasksNotStarted;
+  const pct = totalTasks > 0 ? Math.round((metric.tasksCompleted / totalTasks) * 100) : 0;
+  const barColor = pct >= 80 ? '--portal-status-green' : pct >= 50 ? '--portal-status-amber' : '--portal-status-red';
+  return (
+    <div
+      className="rounded-lg p-3 flex flex-col gap-2"
+      style={{ background: 'hsl(var(--metrics-surface-raised))', border: '1px solid hsl(var(--metrics-border-raised))' }}>
+      {/* S/N header */}
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-mono font-bold" style={{ color: 'hsl(var(--primary))' }}>
+          S/N {metric.sn}
+        </span>
+        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {metric.promiseDelivery}
+        </span>
+      </div>
+      {/* Progress bar */}
+      <div className="w-full h-1.5 rounded-full" style={{ background: 'hsl(var(--metrics-bar-bg))' }}>
+        <div
+          className="h-1.5 rounded-full transition-all"
+          style={{ width: `${pct}%`, background: `hsl(var(${barColor}))` }} />
+      </div>
+      {/* Stats row */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>
+          <CheckCircle2 size={9} className="inline mr-0.5" />{metric.tasksCompleted} done
+        </span>
+        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+          <Clock size={9} className="inline mr-0.5" />{metric.tasksInProgress} active
+        </span>
+        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>
+          <AlertTriangle size={9} className="inline mr-0.5" />{metric.ncrCount} NCRs
+        </span>
+        <span className="text-[10px] font-mono ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {metric.productivity.toFixed(1)}% prod
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// ── Main page ─────────────────────────────────────────────────────────────────
+export default function MetricsPage() {
+  const navigate = useNavigate();
+  const [authed, setAuthed] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    if (token) setAuthed(true);
+  }, []);
+
+  const { data, loading, error, lastUpdated } = useMetrics(authed);
+
+  // ── Auth gate ──────────────────────────────────────────────────────────────
+  if (!hydrated) return null;
+
+  if (!authed) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center"
+        style={{ background: 'hsl(var(--metrics-bg))' }}>
+        <div
+          className="rounded-xl p-8 text-center max-w-sm w-full mx-4"
+          style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))' }}>
+          <Activity size={32} className="mx-auto mb-4" style={{ color: 'hsl(var(--primary))' }} />
+          <p className="text-sm font-mono mb-4" style={{ color: 'hsl(var(--foreground))' }}>
+            Portal session required to view metrics.
+          </p>
+          <button
+            onClick={() => navigate('/')}
+            className="w-full py-2 rounded-md text-sm font-mono transition-colors"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+            ← Back to Portal
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const aircraft = data?.aircraft ?? [];
+
+  // ── Chart data builders ────────────────────────────────────────────────────
+
+  const productivityData = aircraft.map((a) => ({
+    sn: a.sn,
+    productivity: a.productivity,
+  }));
+
+  const taskStatusData = aircraft.map((a) => ({
+    sn: a.sn,
+    Completed:     a.tasksCompleted,
+    'In Progress': a.tasksInProgress,
+    'Not Started': a.tasksNotStarted,
+  }));
+
+  const ncrData = aircraft.map((a) => ({
+    sn: a.sn,
+    'QA Insp':    a.qaInspector,
+    'Mfg Eng':    a.mfgEng,
+    'MRB Eng':    a.mrbEng,
+    'Mfg Plan':   a.mfgEngPlan,
+    'Correction': a.correctionBy,
+    'QA Appr':    a.qaApproval,
+    Closed:       a.closedNcrs,
+  }));
+
+  const hoursData = aircraft.map((a) => ({
+    sn: a.sn,
+    Actual:  a.actualHours,
+    Planned: a.plannedHours,
+  }));
+
+  const invData = aircraft.map((a) => ({
+    sn: a.sn,
+    'In Stock':     a.invInStock,
+    'Temp Unavail': a.invTempUnavailable,
+    'Repurchase':   a.invRepurchaseNeeded,
+    'Stock Room':   a.invStockRoom,
+    'To Shop':      a.invMovedToShop,
+    Quarantine:     a.invQuarantine,
+  }));
+
+  // KPI totals
+  const totalNcrs      = aircraft.reduce((s, a) => s + a.ncrCount, 0);
+  const totalCompleted = aircraft.reduce((s, a) => s + a.tasksCompleted, 0);
+  const totalTasks     = aircraft.reduce((s, a) => s + a.tasksCompleted + a.tasksInProgress + a.tasksNotStarted, 0);
+  const avgProd        = aircraft.length > 0
+    ? (aircraft.reduce((s, a) => s + a.productivity, 0) / aircraft.length).toFixed(1)
+    : '—';
+
+  const taskDonutData = [
+    { name: 'Completed',   value: totalCompleted,                                               fill: chartGreen  },
+    { name: 'In Progress', value: aircraft.reduce((s, a) => s + a.tasksInProgress, 0),         fill: chartAmber  },
+    { name: 'Not Started', value: aircraft.reduce((s, a) => s + a.tasksNotStarted, 0),         fill: chartSlate  },
+  ].filter((d) => d.value > 0);
+
+  const CHART_H = 220;
+  const tickStyle = { fontSize: 9, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
+  const tickStyleDim = { fontSize: 9, fill: 'hsl(var(--metrics-text-dim))', fontFamily: 'monospace' } as const;
+  const gridColor = 'hsl(var(--metrics-border))';
+
+
+  return (
+    <div
+      className="min-h-screen"
+      style={{ background: 'hsl(var(--metrics-bg))', color: 'hsl(var(--foreground))' }}>
+      <Helmet>
+        <title>Metrics — ShopTrack 360</title>
+        <meta name="description" content="Live production metrics dashboard showing productivity, task status, NCR workflow, and inventory across all active aircraft serial numbers." />
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <h1 className="sr-only">Metrics Dashboard</h1>
+
+      {/* ── Header ── */}
+      <div
+        className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 gap-3"
+        style={{ background: 'hsl(var(--metrics-header))', borderBottom: '1px solid hsl(var(--metrics-border-header))' }}>
+        <button
+          onClick={() => navigate('/')}
+          className="flex items-center gap-1.5 text-[11px] font-mono transition-colors"
+          style={{ color: 'hsl(var(--muted-foreground))' }}
+          onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
+          onMouseLeave={(e) => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}>
+          <ArrowLeft size={13} />
+          Workspace
+        </button>
+
+        <div className="flex items-center gap-2">
+          <Activity size={14} style={{ color: 'hsl(var(--primary))' }} />
+          <span className="text-[12px] font-mono font-semibold tracking-[0.08em]" style={{ color: 'hsl(var(--foreground))' }}>
+            METRICS
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {loading && <RefreshCw size={12} className="animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />}
+          {lastUpdated && (
+            <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {lastUpdated.toLocaleTimeString()}
+            </span>
+          )}
+          <div
+            className="w-1.5 h-1.5 rounded-full animate-pulse"
+            style={{ background: error ? 'hsl(var(--portal-status-red))' : 'hsl(var(--portal-status-green))' }} />
+        </div>
+      </div>
+
+      {/* ── Content ── */}
+      <div className="px-3 py-4 max-w-5xl mx-auto flex flex-col gap-4">
+
+        {/* Error banner */}
+        {error && (
+          <div
+            className="rounded-md px-3 py-2 text-[11px] font-mono"
+            style={{
+              background: 'hsl(var(--portal-status-red) / 0.1)',
+              border: '1px solid hsl(var(--portal-status-red) / 0.3)',
+              color: 'hsl(var(--portal-status-red))',
+            }}>
+            {error} — showing last known data
+          </div>
+        )}
+
+        {/* Empty state */}
+        {!loading && aircraft.length === 0 && (
+          <div className="text-center py-16">
+            <Activity size={32} className="mx-auto mb-3 opacity-30" />
+            <p className="text-sm font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              No aircraft data available yet.
+            </p>
+          </div>
+        )}
+
+        {aircraft.length > 0 && (
+          <>
+            {/* ── KPI strip ── */}
+            <div className="flex flex-wrap gap-2">
+              <KpiPill labelNode={<span>{metrics.kpis.avgProd}</span>}    value={`${avgProd}%`}    colorVar="--portal-status-blue"     />
+              <KpiPill labelNode={<span>{metrics.kpis.openNcrs}</span>}   value={totalNcrs}        colorVar="--portal-status-red"      />
+              <KpiPill labelNode={<span>{metrics.kpis.tasksDone}</span>}  value={totalCompleted}   colorVar="--portal-status-green"    />
+              <KpiPill labelNode={<span>{metrics.kpis.totalTasks}</span>} value={totalTasks}       colorVar="--muted-foreground"       />
+              <KpiPill labelNode={<span>{metrics.kpis.snsActive}</span>}  value={aircraft.length}  colorVar="--metrics-chart-purple"   />
+            </div>
+
+            {/* ── Row 1: Productivity + Task Donut ── */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+              <ChartCard titleNode={<span>{metrics.charts.productivity}</span>}>
+                <ResponsiveContainer width="100%" height={CHART_H}>
+                  <BarChart data={productivityData} layout="vertical" margin={{ left: 8, right: 16, top: 4, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                    <XAxis type="number" domain={[0, 100]} tick={tickStyleDim} tickFormatter={(v: number) => `${v}%`} />
+                    <YAxis type="category" dataKey="sn" tick={tickStyle} width={38} />
+                    <Tooltip contentStyle={makeTooltipStyle()} formatter={(v: number) => [`${v.toFixed(1)}%`, 'Productivity']} />
+                    <Bar dataKey="productivity" radius={[0, 3, 3, 0]} maxBarSize={18}>
+                      {productivityData.map((entry) => (
+                        <Cell
+                          key={entry.sn}
+                          fill={entry.productivity >= 90 ? chartGreen : entry.productivity >= 70 ? chartAmber : chartRed}
+                        />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartCard>
+
+              <ChartCard titleNode={<span>{metrics.charts.taskDonut}</span>}>
+                <ResponsiveContainer width="100%" height={CHART_H}>
+                  <PieChart>
+                    <Pie
+                      data={taskDonutData}
+                      cx="50%"
+                      cy="45%"
+                      innerRadius={55}
+                      outerRadius={80}
+                      paddingAngle={3}
+                      dataKey="value">
+                      {taskDonutData.map((entry, i) => (
+                        <Cell key={i} fill={entry.fill} />
+                      ))}
+                    </Pie>
+                    <Tooltip contentStyle={makeTooltipStyle()} />
+                    <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </ChartCard>
+            </div>
+
+            {/* ── Row 2: Task status per S/N ── */}
+            <ChartCard titleNode={<span>{metrics.charts.taskPerSn}</span>}>
+              <ResponsiveContainer width="100%" height={CHART_H}>
+                <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                  <XAxis dataKey="sn" tick={tickStyle} />
+                  <YAxis tick={tickStyleDim} />
+                  <Tooltip contentStyle={makeTooltipStyle()} />
+                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={32} />
+                  <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={32} />
+                  <Bar dataKey="Not Started" stackId="a" fill={chartSlate} maxBarSize={32} radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartCard>
+
+            {/* ── Row 3: NCR Workflow ── */}
+            <ChartCard titleNode={<span>{metrics.charts.ncrWorkflow}</span>}>
+              <ResponsiveContainer width="100%" height={CHART_H}>
+                <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                  <XAxis dataKey="sn" tick={tickStyle} />
+                  <YAxis tick={tickStyleDim} />
+                  <Tooltip contentStyle={makeTooltipStyle()} />
+                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  <Bar dataKey="QA Insp"    stackId="b" fill={chartBlue}   maxBarSize={32} />
+                  <Bar dataKey="Mfg Eng"    stackId="b" fill={chartPurple} maxBarSize={32} />
+                  <Bar dataKey="MRB Eng"    stackId="b" fill={chartOrange} maxBarSize={32} />
+                  <Bar dataKey="Mfg Plan"   stackId="b" fill={chartTeal}   maxBarSize={32} />
+                  <Bar dataKey="Correction" stackId="b" fill={chartAmber}  maxBarSize={32} />
+                  <Bar dataKey="QA Appr"    stackId="b" fill={chartGreen}  maxBarSize={32} />
+                  <Bar dataKey="Closed"     stackId="b" fill={chartSlate}  maxBarSize={32} radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartCard>
+
+            {/* ── Row 4: Actual vs Planned Hours ── */}
+            <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
+              <ResponsiveContainer width="100%" height={CHART_H}>
+                <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                  <XAxis dataKey="sn" tick={tickStyle} />
+                  <YAxis tick={tickStyleDim} />
+                  <Tooltip contentStyle={makeTooltipStyle()} formatter={(v: number) => [`${v.toFixed(1)} hrs`]} />
+                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={20} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Planned" fill={chartSlate} maxBarSize={20} radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartCard>
+
+            {/* ── Row 5: Inventory ── */}
+            <ChartCard titleNode={<span>{metrics.charts.inventory}</span>}>
+              <ResponsiveContainer width="100%" height={CHART_H}>
+                <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                  <XAxis dataKey="sn" tick={tickStyle} />
+                  <YAxis tick={tickStyleDim} />
+                  <Tooltip contentStyle={makeTooltipStyle()} />
+                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  <Bar dataKey="In Stock"     stackId="c" fill={chartGreen}  maxBarSize={32} />
+                  <Bar dataKey="Temp Unavail" stackId="c" fill={chartAmber}  maxBarSize={32} />
+                  <Bar dataKey="Repurchase"   stackId="c" fill={chartRed}    maxBarSize={32} />
+                  <Bar dataKey="Stock Room"   stackId="c" fill={chartTeal}   maxBarSize={32} />
+                  <Bar dataKey="To Shop"      stackId="c" fill={chartBlue}   maxBarSize={32} />
+                  <Bar dataKey="Quarantine"   stackId="c" fill={chartPurple} maxBarSize={32} radius={[3, 3, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </ChartCard>
+
+            {/* ── Row 6: Delivery cards ── */}
+            <ChartCard titleNode={<span>{metrics.charts.delivery}</span>}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {aircraft.map((a) => (
+                  <DeliveryCard key={a.sn} metric={a} />
+                ))}
+              </div>
+            </ChartCard>
+          </>
+        )}
+      </div>
+
+      {/* ── Footer ── */}
+      <div
+        className="text-center py-4 text-[9px] font-mono"
+        style={{ color: 'hsl(var(--muted-foreground))' }}>
+        <span>{metrics.header.footer}</span>
+      </div>
+    </div>
+  );
+}

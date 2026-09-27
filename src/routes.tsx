@@ -22,6 +22,7 @@ import OnboardingPage from './pages/onboarding';
 import QrLoginPage from './pages/qr-login';
 import QrGeneratePage from './pages/qr-generate';
 import SystemStatusPage from './pages/system-status';
+import MetricsPage from './pages/metrics';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -91,6 +92,10 @@ export const routes: RouteObject[] = [
   {
     path: '/system-status',
     element: <SystemStatusPage />,
+  },
+  {
+    path: '/metrics',
+    element: <MetricsPage />,
   },
   {
     id: 'airo-not-found',
