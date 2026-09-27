@@ -419,7 +419,7 @@ export default function MetricsPage() {
       className="min-h-screen"
       style={{ background: 'hsl(var(--metrics-bg))', color: 'hsl(var(--foreground))' }}>
       <Helmet>
-        <title>Metrics — ShopTrack 360</title>
+        <title>Pulse-Dash — ShopTrack 360</title>
         <meta name="description" content="Live production metrics dashboard showing productivity, task status, NCR workflow, and inventory across all active aircraft serial numbers." />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
@@ -442,7 +442,7 @@ export default function MetricsPage() {
         <div className="flex items-center gap-2">
           <Activity size={14} style={{ color: 'hsl(var(--primary))' }} />
           <span className="text-[12px] font-mono font-semibold tracking-[0.08em]" style={{ color: 'hsl(var(--foreground))' }}>
-            METRICS
+            PULSE-DASH
           </span>
         </div>
 
