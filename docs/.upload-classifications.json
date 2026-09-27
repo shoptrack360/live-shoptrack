@@ -1634,6 +1634,22 @@
       "classifiedAt": 1790459437330,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790459430447_file_IPDyvQ9vjC.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a dashboard navigation bar showing four tab options (Data per Task, Data per Team, Data per Aircraft, Red tag tools) for reference in building a similar data interface.",
+      "fileName": "screenshot-2026-09-27T00-00-41.jpg",
+      "classifiedAt": 1790467291536,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790467241643_file_deiUcnk3bU.jpg"
     }
   ]
 }
