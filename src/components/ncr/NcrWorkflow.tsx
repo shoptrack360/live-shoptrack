@@ -37,12 +37,12 @@ const STEP_ROLE_GATES: Record<number, string[]> = {
 };
 
 const STEP_LABELS: Record<number, string> = {
-  1: 'Condition Report',
-  2: 'ME Investigation & Root Cause',
-  3: 'Disposition',
-  4: 'Corrective Action',
-  5: 'Tech Sign-Off',
-  6: 'QA Sign-Off',
+  1: 'Description',
+  2: 'Mfg Eng',
+  3: 'MRB Eng',
+  4: 'Mfg Plan',
+  5: 'Correction',
+  6: 'QA Appr',
 };
 
 const STEP_ROLE_LABELS: Record<number, string> = {
@@ -56,16 +56,21 @@ const STEP_ROLE_LABELS: Record<number, string> = {
 
 // ── Colour helpers ────────────────────────────────────────────────────────────
 function stepActiveColor(step: number): string {
-  if (step === 1) return 'hsl(var(--portal-status-red))';
-  if (step <= 4) return 'hsl(var(--portal-status-amber))';
-  if (step === 5) return 'hsl(var(--info))';
-  return 'hsl(var(--success))';
+  if (step === 1) return 'hsl(var(--portal-status-red))';       // Description  — Red
+  if (step === 2) return 'hsl(var(--metrics-chart-orange))';    // Mfg Eng      — Orange
+  if (step === 3) return 'hsl(var(--portal-status-amber))';     // MRB Eng      — Amber
+  if (step === 4) return 'hsl(var(--metrics-chart-teal))';      // Mfg Plan     — Teal
+  if (step === 5) return 'hsl(var(--info))';                    // Correction   — Light Blue
+  return 'hsl(var(--portal-status-green))';                     // QA Appr      — Green
 }
 
 function stepSignedColor(step: number): string {
+  if (step === 1) return 'hsl(var(--portal-status-red))';
+  if (step === 2) return 'hsl(var(--metrics-chart-orange))';
+  if (step === 3) return 'hsl(var(--portal-status-amber))';
+  if (step === 4) return 'hsl(var(--metrics-chart-teal))';
   if (step === 5) return 'hsl(var(--info))';
-  if (step === 6) return 'hsl(var(--success))';
-  return 'hsl(var(--muted-foreground))';
+  return 'hsl(var(--portal-status-green))';
 }
 
 // ── Stable sub-components (defined OUTSIDE the main component) ────────────────

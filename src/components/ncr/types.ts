@@ -113,13 +113,14 @@ export function getNcrNumber(ncr: AnyNcr): string {
 
 /** Status → badge colour token */
 export function statusColor(status: string, step: number): string {
-  if (status === 'CLOSED') return 'hsl(var(--portal-status-green))';
-  if (status === 'SUPERSEDED') return 'hsl(var(--muted-foreground))';
-  if (status === 'STEP4_SIGNED') return 'hsl(var(--info))';
-  if (step === 1) return 'hsl(var(--portal-status-red))';
-  if (step >= 2 && step <= 4) return 'hsl(var(--portal-status-amber))';
-  if (step === 5) return 'hsl(var(--info))';
-  return 'hsl(var(--portal-status-green))';
+  if (status === 'CLOSED')      return 'hsl(var(--portal-status-blue))';   // Closed   — Blue
+  if (status === 'SUPERSEDED')  return 'hsl(var(--muted-foreground))';
+  if (step === 1)               return 'hsl(var(--portal-status-red))';    // Description — Red
+  if (step === 2)               return 'hsl(var(--metrics-chart-orange))'; // Mfg Eng     — Orange
+  if (step === 3)               return 'hsl(var(--portal-status-amber))';  // MRB Eng     — Amber
+  if (step === 4)               return 'hsl(var(--metrics-chart-teal))';   // Mfg Plan    — Teal
+  if (step === 5)               return 'hsl(var(--info))';                 // Correction  — Light Blue
+  return 'hsl(var(--portal-status-green))';                                // QA Appr     — Green
 }
 
 export function statusLabel(status: string, step: number): string {
@@ -127,12 +128,12 @@ export function statusLabel(status: string, step: number): string {
   if (status === 'SUPERSEDED') return 'Superseded';
   if (status === 'STEP4_SIGNED') return 'Awaiting Tech';
   const labels: Record<number, string> = {
-    1: 'Step 1 — Open',
+    1: 'Step 1 — Description',
     2: 'Step 2 — Mfg Eng',
-    3: 'Step 3 — MRB',
-    4: 'Step 4 — Corr. Action',
-    5: 'Step 5 — Tech Sign-Off',
-    6: 'Step 6 — QA Sign-Off',
+    3: 'Step 3 — MRB Eng',
+    4: 'Step 4 — Mfg Plan',
+    5: 'Step 5 — Correction',
+    6: 'Step 6 — QA Appr',
   };
   return labels[step] ?? `Step ${step}`;
 }
