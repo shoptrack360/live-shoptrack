@@ -40,6 +40,8 @@ const chartSlate     = 'hsl(var(--metrics-text-dim))';
 const chartOrange    = 'hsl(var(--metrics-chart-orange))';
 
 // ── NCR step order + colors (single source of truth) ─────────────────────────
+// Canonical order bottom→top matches the stacked bar visual (Description at base).
+// Tooltip renders top→bottom so we reverse: Closed first, Description last.
 const NCR_STEPS: { key: string; color: string }[] = [
   { key: 'Description', color: chartRed       },
   { key: 'Mfg Eng',     color: chartOrange    },
@@ -49,6 +51,7 @@ const NCR_STEPS: { key: string; color: string }[] = [
   { key: 'QA Appr',     color: chartGreen     },
   { key: 'Closed',      color: chartBlue      },
 ];
+const NCR_STEPS_TOOLTIP = [...NCR_STEPS].reverse(); // Closed on top, Description on bottom
 
 // Custom tooltip for NCR Workflow — enforces canonical step order and colors
 function NcrTooltip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number }[]; label?: string }) {
@@ -58,13 +61,13 @@ function NcrTooltip({ active, payload, label }: { active?: boolean; payload?: { 
   return (
     <div style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', borderRadius: 6, padding: '8px 12px', fontSize: 11, fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }}>
       <div style={{ marginBottom: 4, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{label}</div>
-      {NCR_STEPS.map(({ key, color }) => {
+      {NCR_STEPS_TOOLTIP.map(({ key, color }) => {
         const val = byKey[key];
         if (val === undefined || val === 0) return null;
         return (
           <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
             <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: color, flexShrink: 0 }} />
-            <span>{key}</span>
+            <span style={{ color }}>{key}</span>
             <span style={{ marginLeft: 'auto', paddingLeft: 12, color: 'hsl(var(--foreground))' }}>{val}</span>
           </div>
         );
