@@ -1882,6 +1882,22 @@
       "classifiedAt": 1790481281691,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790481276530_file_mJV6Wn9nMW.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Data Studio embed code dialog showing iframe parameters and copy-to-clipboard functionality. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-27T04-00-03.jpg",
+      "classifiedAt": 1790481614692,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790481605108_file_aEGMP8iN5V.jpg"
     }
   ]
 }
