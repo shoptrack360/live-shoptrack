@@ -140,7 +140,14 @@ export const schemas = {
       "footer": z.string()
     }),
     admin: z.object({
-      "footerNote": z.string()
+      "pageTitle": z.string(),
+      "pageSubtitle": z.string(),
+      "footerNote": z.string(),
+      "tabs": z.array(z.object({
+        "id": z.string(),
+        "label": z.string(),
+        "icon": z.string()
+      }))
     }),
     admin_profile: z.object({
       "heading": z.string(),
@@ -246,7 +253,71 @@ export const schemas = {
       "footerText": z.string()
     }),
     onboarding: z.object({
-      "footerText": z.string()
+      "pageTitle": z.string(),
+      "pageDescription": z.string(),
+      "topBarBrand": z.string(),
+      "topBarTagline": z.string(),
+      "backToLoginLabel": z.string(),
+      "footerText": z.string(),
+      "steps": z.array(z.object({
+        "id": z.string(),
+        "number": z.number(),
+        "label": z.string()
+      })),
+      "step1": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "nameLabel": z.string(),
+        "namePlaceholder": z.string(),
+        "slugLabel": z.string(),
+        "slugNote": z.string(),
+        "slugPlaceholder": z.string(),
+        "slugAvailable": z.string(),
+        "slugTaken": z.string(),
+        "slugChecking": z.string(),
+        "nextButton": z.string()
+      }),
+      "step2": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "usernameLabel": z.string(),
+        "usernamePlaceholder": z.string(),
+        "badgeLabel": z.string(),
+        "badgePlaceholder": z.string(),
+        "passcodeLabel": z.string(),
+        "passcodePlaceholder": z.string(),
+        "emailLabel": z.string(),
+        "emailPlaceholder": z.string(),
+        "backButton": z.string(),
+        "nextButton": z.string()
+      }),
+      "step3": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "plans": z.array(z.object({
+          "id": z.string(),
+          "name": z.string(),
+          "price": z.string(),
+          "description": z.string(),
+          "features": z.array(z.string())
+        })),
+        "backButton": z.string(),
+        "nextButton": z.string(),
+        "creatingLabel": z.string()
+      }),
+      "step4": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "summaryLabels": z.object({
+          "company": z.string(),
+          "slug": z.string(),
+          "plan": z.string(),
+          "username": z.string()
+        }),
+        "seedNote": z.string(),
+        "loginButton": z.string(),
+        "loginHref": z.string()
+      })
     }),
     qr_login: z.object({
       "verifyingMessage": z.string(),
@@ -255,7 +326,21 @@ export const schemas = {
       "backToLogin": z.string()
     }),
     qr_generate: z.object({
-      "backLink": z.string()
+      "pageTitle": z.string(),
+      "pageDescription": z.string(),
+      "heading": z.string(),
+      "subheading": z.string(),
+      "usernameLabel": z.string(),
+      "usernamePlaceholder": z.string(),
+      "generateBtn": z.string(),
+      "refreshBtn": z.string(),
+      "instructions": z.string(),
+      "singleUseNote": z.string(),
+      "backLink": z.string(),
+      "steps": z.array(z.object({
+        "id": z.string(),
+        "text": z.string()
+      }))
     }),
     system_status: z.object({
       "STACK_CARDS": z.array(z.object({

@@ -4,6 +4,7 @@
   "topBarBrand": "ShopTrack 360",
   "topBarTagline": "Corporate Portal Hub",
   "backToLoginLabel": "← Sign In",
+  "footerText": "All actions are audit-logged · ShopTrack 360 v2.4.1 · Engineered by ShopTrack Soft · Confidential",
   "steps": [
     {
       "id": "company",
@@ -109,6 +110,5 @@
     "seedNote": "Two demo aircraft and tasks have been seeded so you can explore immediately. Replace them from the Admin panel.",
     "loginButton": "Go to Portal →",
     "loginHref": "/"
-  },
-  "footerText": "All actions are audit-logged · ShopTrack 360 v2.4.1 · Engineered by ShopTrack Soft · Confidential"
+  }
 }
