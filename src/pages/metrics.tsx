@@ -195,7 +195,7 @@ export default function MetricsPage() {
     'Mfg Plan':   a.mfgEngPlan,
     'Correction': a.correctionBy,
     'QA Appr':    a.qaApproval,
-    Closed:       a.closedNcrs,
+    'Closed':     a.closedNcrs,
   }));
 
   const hoursData = aircraft.map((a) => ({
@@ -399,10 +399,10 @@ export default function MetricsPage() {
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar dataKey="QA Insp"    stackId="b" fill={chartBlue}   maxBarSize={32} />
-                  <Bar dataKey="Mfg Eng"    stackId="b" fill={chartPurple} maxBarSize={32} />
-                  <Bar dataKey="MRB Eng"    stackId="b" fill={chartOrange} maxBarSize={32} />
+                  <Bar dataKey="Mfg Eng"    stackId="b" fill={chartOrange} maxBarSize={32} />
+                  <Bar dataKey="MRB Eng"    stackId="b" fill={chartAmber}  maxBarSize={32} />
                   <Bar dataKey="Mfg Plan"   stackId="b" fill={chartTeal}   maxBarSize={32} />
-                  <Bar dataKey="Correction" stackId="b" fill={chartAmber}  maxBarSize={32} />
+                  <Bar dataKey="Correction" stackId="b" fill={chartRed}    maxBarSize={32} />
                   <Bar dataKey="QA Appr"    stackId="b" fill={chartGreen}  maxBarSize={32} />
                   <Bar dataKey="Closed"     stackId="b" fill={chartSlate}  maxBarSize={32} radius={[3, 3, 0, 0]} />
                 </BarChart>

@@ -1914,6 +1914,29 @@
       "classifiedAt": 1790482563623,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790482556998_file__k89Q1-SkT.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#808080",
+        "#FFA500",
+        "#FF6347",
+        "#9370DB",
+        "#20B2AA",
+        "#4169E1"
+      ],
+      "extractedPages": null,
+      "summary": "A color-coded status bar showing workflow steps (Closed, Correction, MRB Eng, Mfg Eng, Mfg Plan, QA Appr, QA Insp) with specific hex color assignments. The user is referencing this as a template to match NCR workflow step colors and ordering in a new design.",
+      "fileName": "screenshot-2026-09-27T04-57-57.jpg",
+      "classifiedAt": 1790485388187,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790485077860_file_jOqfyycdqR.jpg"
     }
   ]
 }
