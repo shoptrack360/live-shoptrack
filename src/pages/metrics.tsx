@@ -56,9 +56,9 @@ const NCR_STEPS_TOOLTIP = [...NCR_STEPS].reverse(); // Closed on top, Descriptio
 // Custom tooltip for NCR Workflow — enforces canonical step order and colors
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function NcrTooltip({ active, payload, label }: { active?: boolean; payload?: any[]; label?: string }) {
-  if (!active || !payload?.length) return null;
+  if (!active) return null;
   const byKey: Record<string, number> = {};
-  for (const p of payload) {
+  for (const p of (payload ?? [])) {
     const key = String(p.dataKey ?? p.name ?? '');
     if (key) byKey[key] = Number(Array.isArray(p.value) ? p.value[0] : p.value) || 0;
   }
@@ -66,8 +66,7 @@ function NcrTooltip({ active, payload, label }: { active?: boolean; payload?: an
     <div style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', borderRadius: 6, padding: '8px 12px', fontSize: 11, fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }}>
       <div style={{ marginBottom: 4, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{label}</div>
       {NCR_STEPS_TOOLTIP.map(({ key, color }) => {
-        const val = byKey[key];
-        if (val === undefined || val === 0) return null;
+        const val = byKey[key] ?? 0;
         return (
           <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
             <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: color, flexShrink: 0 }} />
