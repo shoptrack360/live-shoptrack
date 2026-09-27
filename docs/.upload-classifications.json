@@ -1937,6 +1937,30 @@
       "classifiedAt": 1790485388187,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790485077860_file_jOqfyycdqR.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#FF0000",
+        "#FFA500",
+        "#FFBF00",
+        "#20B2AA",
+        "#87CEEB",
+        "#00AA00",
+        "#0000FF"
+      ],
+      "extractedPages": null,
+      "summary": "A process workflow chart showing 6 sequential steps (Description, Mfg Eng, MRB Eng, Mfg Plan, Correction, QA Appr) with assigned colors and a Closed status. The user is providing this as a reference to align the current view with the correct color-coded workflow structure.",
+      "fileName": "screenshot-2026-09-27T05-17-24.jpg",
+      "classifiedAt": 1790486281924,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790486245692_file_j5_imMKEOt.jpg"
     }
   ]
 }

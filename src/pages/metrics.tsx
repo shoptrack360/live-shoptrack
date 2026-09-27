@@ -392,13 +392,29 @@ export default function MetricsPage() {
 
             {/* ── Row 3: NCR Workflow ── */}
             <ChartCard titleNode={<span>{metrics.charts.ncrWorkflow}</span>}>
+              {/* Custom legend — fixed order matching NCR workflow steps 1→6 + Closed */}
+              <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mb-1">
+                {([
+                  ['Description', chartRed],
+                  ['Mfg Eng',     chartOrange],
+                  ['MRB Eng',     chartAmber],
+                  ['Mfg Plan',    chartTeal],
+                  ['Correction',  chartLightBlue],
+                  ['QA Appr',     chartGreen],
+                  ['Closed',      chartBlue],
+                ] as [string, string][]).map(([label, color]) => (
+                  <span key={label} className="flex items-center gap-1 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                    <span className="inline-block w-2 h-2 rounded-sm shrink-0" style={{ background: color }} />
+                    {label}
+                  </span>
+                ))}
+              </div>
               <ResponsiveContainer width="100%" height={CHART_H}>
                 <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
                   <YAxis tick={tickStyleDim} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={32} />
                   <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={32} />
                   <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={32} />
