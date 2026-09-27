@@ -29,14 +29,15 @@ const SESSION_TOKEN_KEY = 'lst_portal_token';
 
 // ── Colour tokens — resolved from CSS vars at runtime ─────────────────────────
 // recharts needs concrete string colours; all map to variables in globals.css.
-const chartGreen  = 'hsl(var(--portal-status-green))';
-const chartAmber  = 'hsl(var(--portal-status-amber))';
-const chartRed    = 'hsl(var(--portal-status-red))';
-const chartBlue   = 'hsl(var(--portal-status-blue))';
-const chartPurple = 'hsl(var(--metrics-chart-purple))';
-const chartTeal   = 'hsl(var(--metrics-chart-teal))';
-const chartSlate  = 'hsl(var(--metrics-text-dim))';
-const chartOrange = 'hsl(var(--metrics-chart-orange))';
+const chartGreen     = 'hsl(var(--portal-status-green))';
+const chartAmber     = 'hsl(var(--portal-status-amber))';
+const chartRed       = 'hsl(var(--portal-status-red))';
+const chartBlue      = 'hsl(var(--portal-status-blue))';
+const chartLightBlue = 'hsl(var(--info))';
+const chartPurple    = 'hsl(var(--metrics-chart-purple))';
+const chartTeal      = 'hsl(var(--metrics-chart-teal))';
+const chartSlate     = 'hsl(var(--metrics-text-dim))';
+const chartOrange    = 'hsl(var(--metrics-chart-orange))';
 
 // ── Tooltip style ─────────────────────────────────────────────────────────────
 // Inlined at each Tooltip usage — recharts contentStyle is a DOM style object,
@@ -193,7 +194,7 @@ export default function MetricsPage() {
     'Mfg Eng':     a.mfgEng,
     'MRB Eng':     a.mrbEng,
     'Mfg Plan':    a.mfgEngPlan,
-    'QA Insp':     a.correctionBy,
+    'Correction':  a.correctionBy,
     'QA Appr':     a.qaApproval,
     'Closed':      a.closedNcrs,
   }));
@@ -398,13 +399,13 @@ export default function MetricsPage() {
                   <YAxis tick={tickStyleDim} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="Description" stackId="b" fill={chartRed}    maxBarSize={32} />
-                  <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange} maxBarSize={32} />
-                  <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}  maxBarSize={32} />
-                  <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}   maxBarSize={32} />
-                  <Bar dataKey="QA Insp"     stackId="b" fill={chartBlue}   maxBarSize={32} />
-                  <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}  maxBarSize={32} />
-                  <Bar dataKey="Closed"      stackId="b" fill={chartBlue}   maxBarSize={32} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={32} />
+                  <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={32} />
+                  <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={32} />
+                  <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={32} />
+                  <Bar dataKey="Correction"  stackId="b" fill={chartLightBlue} maxBarSize={32} />
+                  <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={32} />
+                  <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={32} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
