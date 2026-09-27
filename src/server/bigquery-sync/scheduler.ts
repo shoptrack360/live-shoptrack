@@ -44,7 +44,22 @@ function getPool(): mysql.Pool {
       host: cfg.host, port: cfg.port, user: cfg.user,
       password: cfg.password, database: cfg.database,
       ssl: { rejectUnauthorized: false },
-      waitForConnections: true, connectionLimit: 3,
+      waitForConnections: true,
+      connectionLimit: 3,
+      // Keep connections alive so MySQL doesn't close them during idle periods
+      // between 60-second sync cycles (prevents ER_CLIENT_INTERACTION_TIMEOUT).
+      enableKeepAlive: true,
+      keepAliveInitialDelay: 10000,
+      connectTimeout: 30000,
+    });
+    // Swallow pool-level connection errors (EPIPE on stale socket, etc.)
+    // so they don't crash the process. If the error is fatal (the pool itself
+    // is broken), null out the reference so getPool() recreates it next cycle.
+    pool.on('error', (err: NodeJS.ErrnoException) => {
+      console.warn('[bq-sync] Pool connection error (will reconnect):', err.code ?? err.message);
+      if ((err as { fatal?: boolean }).fatal) {
+        pool = null;
+      }
     });
   }
   return pool;
