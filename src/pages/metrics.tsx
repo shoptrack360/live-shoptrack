@@ -452,7 +452,7 @@ export default function MetricsPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
                   <YAxis tick={tickStyleDim} />
-                  <Tooltip content={<NcrTooltip />} cursor={{ fill: 'transparent' }} />
+                  <Tooltip content={(props) => <NcrTooltip {...props} />} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
                   <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={32} />
                   <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={32} />
                   <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={32} />
