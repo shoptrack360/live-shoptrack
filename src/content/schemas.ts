@@ -157,7 +157,26 @@ export const schemas = {
       "seoDescription": z.string()
     }),
     planning: z.object({
-      "footerNote": z.string()
+      "seoTitle": z.string(),
+      "gateTitle": z.string(),
+      "gateSubtitle": z.string(),
+      "gateBack": z.string(),
+      "gateAuthorize": z.string(),
+      "gateVerifying": z.string(),
+      "moduleLabel": z.string(),
+      "workspaceTitle": z.string(),
+      "workspacePlaceholder": z.string(),
+      "backToPortal": z.string(),
+      "lockSession": z.string(),
+      "footerNote": z.string(),
+      "tabAircraftIcon": z.string(),
+      "tabAircraftLabel": z.string(),
+      "tabTasksIcon": z.string(),
+      "tabTasksLabel": z.string(),
+      "tabWorkOrdersIcon": z.string(),
+      "tabWorkOrdersLabel": z.string(),
+      "tabRecordsIcon": z.string(),
+      "tabRecordsLabel": z.string()
     }),
     ncr: z.object({
       "pageTitle": z.string(),

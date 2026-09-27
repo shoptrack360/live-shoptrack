@@ -37,27 +37,34 @@ const TENANT_TABLES = [
 ] as const;
 
 async function columnExists(table: string, column: string): Promise<boolean> {
-  const rows = await db.execute(sql.raw(
+  // db.execute with mysql2 returns [rows, fields] — rows is result[0], first row is result[0][0].
+  const result = await db.execute(sql.raw(
     `SELECT COUNT(*) AS cnt
      FROM information_schema.COLUMNS
      WHERE TABLE_SCHEMA = DATABASE()
        AND TABLE_NAME   = '${table}'
        AND COLUMN_NAME  = '${column}'`
-  )) as unknown as Array<{ cnt: number }>;
-  const first = Array.isArray(rows) ? rows[0] : (rows as { rows?: unknown[] }).rows?.[0];
-  return Number((first as Record<string, unknown>)?.cnt ?? 0) > 0;
+  )) as unknown;
+  const rows: unknown[] = (Array.isArray(result) && Array.isArray(result[0]))
+    ? result[0] as unknown[]
+    : Array.isArray(result) ? result : [];
+  const cnt = (rows[0] as Record<string, unknown> | undefined)?.cnt;
+  return Number(cnt ?? 0) > 0;
 }
 
 async function indexExists(table: string, indexName: string): Promise<boolean> {
-  const rows = await db.execute(sql.raw(
+  const result = await db.execute(sql.raw(
     `SELECT COUNT(*) AS cnt
      FROM information_schema.STATISTICS
      WHERE TABLE_SCHEMA = DATABASE()
        AND TABLE_NAME   = '${table}'
        AND INDEX_NAME   = '${indexName}'`
-  )) as unknown as Array<{ cnt: number }>;
-  const first = Array.isArray(rows) ? rows[0] : (rows as { rows?: unknown[] }).rows?.[0];
-  return Number((first as Record<string, unknown>)?.cnt ?? 0) > 0;
+  )) as unknown;
+  const rows: unknown[] = (Array.isArray(result) && Array.isArray(result[0]))
+    ? result[0] as unknown[]
+    : Array.isArray(result) ? result : [];
+  const cnt = (rows[0] as Record<string, unknown> | undefined)?.cnt;
+  return Number(cnt ?? 0) > 0;
 }
 
 export async function migrateTenants(): Promise<void> {
@@ -91,8 +98,8 @@ export async function migrateTenants(): Promise<void> {
           ));
           console.log(`[migrate-tenants] Added tenant_id to ${table}`);
         } catch (err) {
-          // Race condition guard — another startup beat us to it
-          console.warn(`[migrate-tenants] Could not add tenant_id to ${table}: ${String(err)}`);
+          // Column already exists (race condition or pre-existing) — not an error
+          console.log(`[migrate-tenants] tenant_id already present on ${table} (${String(err).split('\n')[0]})`);
         }
       }
 

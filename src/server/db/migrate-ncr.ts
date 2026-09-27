@@ -187,10 +187,11 @@ export async function migrateNcr(): Promise<void> {
       )
     `);
     // Add planned_productivity to existing tables that predate this column
-    await db.execute(sql`
-      ALTER TABLE task_planning
-        ADD COLUMN IF NOT EXISTS planned_productivity VARCHAR(16) AFTER productivity
-    `);
+    try {
+      await db.execute(sql.raw(
+        `ALTER TABLE task_planning ADD COLUMN planned_productivity VARCHAR(16) AFTER productivity`
+      ));
+    } catch { /* column already exists — safe to ignore */ }
     console.log('[migrate-ncr] task_planning table ready');
 
     // ── team_hours ────────────────────────────────────────────────────────────
