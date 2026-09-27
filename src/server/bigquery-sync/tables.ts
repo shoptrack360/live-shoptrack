@@ -399,24 +399,27 @@ export const TABLE_DEFS: TableDef[] = [
   },
 
   // task_planning  ── G-Dash / Looker Studio source ──────────────────────────
+  // Hours stored as HH:MM:SS strings (Text/None in Looker) — Looker computes
+  // the (calc) Duration fields from these via calculated fields.
+  // productivity / target stored as "90.00%" strings — Looker reads as Percent.
   {
     bqTableId: 'task_planning',
     schema: { fields: [
-      { name: 'id',              type: 'INTEGER' },
-      { name: 'tenant_id',       type: 'INTEGER' },
-      { name: 'aircraft_number', type: 'STRING' },
-      { name: 'task_number',     type: 'STRING' },
-      { name: 'team',            type: 'STRING',  mode: 'NULLABLE' },
-      { name: 'actual_hours',    type: 'FLOAT',   mode: 'NULLABLE' },
-      { name: 'rework_hours',    type: 'FLOAT',   mode: 'NULLABLE' },
-      { name: 'non_rework_hours',type: 'FLOAT',   mode: 'NULLABLE' },
-      { name: 'planned_hours',   type: 'FLOAT',   mode: 'NULLABLE' },
-      { name: 'status',          type: 'STRING',  mode: 'NULLABLE' },
-      { name: 'qa_status',       type: 'STRING',  mode: 'NULLABLE' },
-      { name: 'qa_state',        type: 'STRING',  mode: 'NULLABLE' },
-      { name: 'productivity',    type: 'FLOAT',   mode: 'NULLABLE' },
-      { name: 'target',          type: 'FLOAT',   mode: 'NULLABLE' },
-      { name: 'created_at',      type: 'TIMESTAMP', mode: 'NULLABLE' },
+      { name: 'id',               type: 'INTEGER' },
+      { name: 'tenant_id',        type: 'INTEGER' },
+      { name: 'aircraft_number',  type: 'STRING' },           // Aircraft S/N #
+      { name: 'task_number',      type: 'STRING' },
+      { name: 'team',             type: 'STRING',  mode: 'NULLABLE' },
+      { name: 'actual_hours',     type: 'STRING',  mode: 'NULLABLE' }, // Text — HH:MM:SS
+      { name: 'rework_hours',     type: 'STRING',  mode: 'NULLABLE' }, // Text — HH:MM:SS
+      { name: 'non_rework_hours', type: 'STRING',  mode: 'NULLABLE' }, // Text — HH:MM:SS
+      { name: 'planned_hours',    type: 'STRING',  mode: 'NULLABLE' }, // Text — HH:MM:SS
+      { name: 'status',           type: 'STRING',  mode: 'NULLABLE' },
+      { name: 'qa_status',        type: 'STRING',  mode: 'NULLABLE' }, // QA Status — Text
+      { name: 'qa_state',         type: 'STRING',  mode: 'NULLABLE' }, // QA State  — Text
+      { name: 'productivity',     type: 'STRING',  mode: 'NULLABLE' }, // Productivity per Task — "90.00%"
+      { name: 'target',           type: 'STRING',  mode: 'NULLABLE' }, // Target — "90.00%"
+      { name: 'created_at',       type: 'TIMESTAMP', mode: 'NULLABLE' },
     ]},
     mysqlQuery: `SELECT * FROM task_planning WHERE created_at > ? ORDER BY created_at ASC LIMIT 500`,
     toRow: (r) => ({
@@ -425,10 +428,12 @@ export const TABLE_DEFS: TableDef[] = [
         id: num(r.id), tenant_id: num(r.tenant_id),
         aircraft_number: str(r.aircraft_number), task_number: str(r.task_number),
         team: str(r.team),
-        actual_hours: num(r.actual_hours), rework_hours: num(r.rework_hours),
-        non_rework_hours: num(r.non_rework_hours), planned_hours: num(r.planned_hours),
+        actual_hours:     str(r.actual_hours),
+        rework_hours:     str(r.rework_hours),
+        non_rework_hours: str(r.non_rework_hours),
+        planned_hours:    str(r.planned_hours),
         status: str(r.status), qa_status: str(r.qa_status), qa_state: str(r.qa_state),
-        productivity: num(r.productivity), target: num(r.target),
+        productivity: str(r.productivity), target: str(r.target),
         created_at: ts(r.created_at),
       },
     }),
@@ -459,6 +464,8 @@ export const TABLE_DEFS: TableDef[] = [
   },
 
   // aircraft_summary  ── KPI dashboard / Looker Studio source ─────────────────
+  // productivity_per_sn stored as "87.50%" string — Looker reads as Percent/Average.
+  // All NCR role counters and inventory buckets are INTEGER / Sum.
   {
     bqTableId: 'aircraft_summary',
     schema: { fields: [
