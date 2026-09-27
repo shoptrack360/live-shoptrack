@@ -322,7 +322,7 @@ export default function MetricsPage() {
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
                     <XAxis type="number" domain={[0, 100]} tick={tickStyleDim} tickFormatter={(v: number) => `${v}%`} />
                     <YAxis type="category" dataKey="sn" tick={tickStyle} width={38} />
-                    <Tooltip contentStyle={makeTooltipStyle()} formatter={(v: number) => [`${v.toFixed(1)}%`, 'Productivity']} />
+                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border))' }} formatter={(v) => [`${(v as number).toFixed(1)}%`, 'Productivity']} />
                     <Bar dataKey="productivity" radius={[0, 3, 3, 0]} maxBarSize={18}>
                       {productivityData.map((entry) => (
                         <Cell
@@ -350,7 +350,7 @@ export default function MetricsPage() {
                         <Cell key={i} fill={entry.fill} />
                       ))}
                     </Pie>
-                    <Tooltip contentStyle={makeTooltipStyle()} />
+                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border))' }} />
                     <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   </PieChart>
                 </ResponsiveContainer>
@@ -364,7 +364,7 @@ export default function MetricsPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
                   <YAxis tick={tickStyleDim} />
-                  <Tooltip contentStyle={makeTooltipStyle()} />
+                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border))' }} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={32} />
                   <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={32} />
@@ -380,7 +380,7 @@ export default function MetricsPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
                   <YAxis tick={tickStyleDim} />
-                  <Tooltip contentStyle={makeTooltipStyle()} />
+                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border))' }} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar dataKey="QA Insp"    stackId="b" fill={chartBlue}   maxBarSize={32} />
                   <Bar dataKey="Mfg Eng"    stackId="b" fill={chartPurple} maxBarSize={32} />
@@ -400,7 +400,7 @@ export default function MetricsPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
                   <YAxis tick={tickStyleDim} />
-                  <Tooltip contentStyle={makeTooltipStyle()} formatter={(v: number) => [`${v.toFixed(1)} hrs`]} />
+                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border))' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={20} radius={[3, 3, 0, 0]} />
                   <Bar dataKey="Planned" fill={chartSlate} maxBarSize={20} radius={[3, 3, 0, 0]} />
@@ -415,7 +415,7 @@ export default function MetricsPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
                   <YAxis tick={tickStyleDim} />
-                  <Tooltip contentStyle={makeTooltipStyle()} />
+                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border))' }} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar dataKey="In Stock"     stackId="c" fill={chartGreen}  maxBarSize={32} />
                   <Bar dataKey="Temp Unavail" stackId="c" fill={chartAmber}  maxBarSize={32} />
