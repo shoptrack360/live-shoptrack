@@ -1653,7 +1653,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
 
                 {/* G-Dash */}
                 <a
-                href="https://datastudio.google.com/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9?rm=minimal"
+                href="https://datastudio.google.com/embed/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9/page/dQAuF?rm=minimal"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
