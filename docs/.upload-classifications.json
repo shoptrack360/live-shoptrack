@@ -1786,6 +1786,22 @@
       "classifiedAt": 1790474522387,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790474516391_file_19wvikik1d.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data management interface showing project, dataset, and table search/selection panels. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-09-27T02-04-02.jpg",
+      "classifiedAt": 1790474649252,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790474643131_file_r8eKSDBh3-.jpg"
     }
   ]
 }
