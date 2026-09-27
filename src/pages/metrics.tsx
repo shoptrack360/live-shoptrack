@@ -454,15 +454,16 @@ export default function MetricsPage() {
 
       {/* ── S/N filter chip bar — always visible ── */}
       <div
-        className="flex items-center gap-1.5 px-4 py-2 overflow-x-auto"
-        style={{ background: 'hsl(var(--metrics-surface))', borderBottom: '1px solid hsl(var(--metrics-border))' }}>
+        className="flex items-center gap-2 px-4 py-2.5 overflow-x-auto"
+        style={{ background: 'hsl(var(--metrics-chip-bar))', borderBottom: '1px solid hsl(var(--metrics-chip-border))' }}>
+        <span className="flex-shrink-0 text-[10px] font-mono uppercase tracking-widest mr-1" style={{ color: 'hsl(var(--muted-foreground))' }}>S/N</span>
         {/* All chip */}
         <button
           onClick={() => setSnFilter('')}
           className="flex-shrink-0 px-3 py-1 rounded-full text-[11px] font-mono font-semibold transition-colors"
           style={snFilter === ''
             ? { background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }
-            : { background: 'transparent', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--metrics-border))' }
+            : { background: 'hsl(var(--metrics-surface-raised))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--metrics-chip-border))' }
           }>
           ALL
         </button>
@@ -473,12 +474,12 @@ export default function MetricsPage() {
             className="flex-shrink-0 px-3 py-1 rounded-full text-[11px] font-mono font-semibold transition-colors"
             style={snFilter === a.sn
               ? { background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }
-              : { background: 'transparent', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--metrics-border))' }
+              : { background: 'hsl(var(--metrics-surface-raised))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--metrics-chip-border))' }
             }>
             {a.sn}
           </button>
         ))}
-        </div>
+      </div>
 
       {/* ── Content ── */}
       <div className="px-3 py-4 max-w-5xl mx-auto flex flex-col gap-4">

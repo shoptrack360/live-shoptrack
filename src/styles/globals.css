@@ -48,10 +48,12 @@
     --metrics-bg: 222 47% 6%;
     --metrics-surface: 222 47% 8%;
     --metrics-surface-raised: 222 47% 10%;
+    --metrics-chip-bar: 222 35% 17%;
     --metrics-header: 222 47% 7%;
     --metrics-border: 215 20% 16%;
     --metrics-border-raised: 215 20% 18%;
     --metrics-border-header: 215 20% 14%;
+    --metrics-chip-border: 215 25% 32%;
     --metrics-text-dim: 215 20% 45%;
     --metrics-text-mid: 215 20% 55%;
     --metrics-bar-bg: 215 20% 18%;
