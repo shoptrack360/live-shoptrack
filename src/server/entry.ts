@@ -18,6 +18,8 @@ import { migrateSuperAdmin } from "./db/migrate-super-admin.js";
 import { migrateTenantDomains } from "./db/migrate-tenant-domains.js";
 import { migrateTasksPlannedProductivity } from "./db/migrations/add-tasks-planned-productivity.js";
 import { migrateTaskRevHistory } from "./db/migrate-task-rev-history.js";
+import { migrateDatastream } from "./db/migrate-datastream.js";
+import { migrateQaTracker } from "./db/migrate-qa-tracker.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -389,6 +391,8 @@ void migrateNcr();
 void migrateAircraftSummaryUpdatedAt();
 void migrateTasksPlannedProductivity();
 void migrateTaskRevHistory();
+void migrateDatastream();
+void migrateQaTracker();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

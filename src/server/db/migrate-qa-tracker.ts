@@ -1,10 +1,19 @@
 /**
  * Migration: creates qa_inspections table and adds qa_status column
  * to task_timesheets and wo_tracker.
- * Safe to re-run — uses IF NOT EXISTS / IF NOT EXISTS column checks.
+ * Safe to call at startup — uses IF NOT EXISTS / column pre-checks.
+ * Can also be run standalone: npx tsx src/server/db/migrate-qa-tracker.ts
  */
 import { getDatabaseCredentials } from './config.js';
 import mysql from 'mysql2/promise';
+
+export async function migrateQaTracker(): Promise<void> {
+  try {
+    await migrate();
+  } catch (err) {
+    console.error('migrateQaTracker failed:', err);
+  }
+}
 
 async function migrate() {
   const creds = getDatabaseCredentials();
@@ -81,7 +90,10 @@ async function migrate() {
   console.log('QA Tracker migration complete.');
 }
 
-migrate().catch((err) => {
-  console.error('Migration failed:', err);
-  process.exit(1);
-});
+// Standalone runner
+if (process.argv[1] && process.argv[1].includes('migrate-qa-tracker')) {
+  migrate().catch((err) => {
+    console.error('Migration failed:', err);
+    process.exit(1);
+  });
+}
