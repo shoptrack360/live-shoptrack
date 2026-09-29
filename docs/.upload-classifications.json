@@ -2073,6 +2073,22 @@
       "classifiedAt": 1790644243271,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790644237052_file_mHNwkRkVs5.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data management interface (aircraft_summary) showing field definitions and configuration settings. User is sharing this as a reference/documentation of a system change they made.",
+      "fileName": "screenshot-2026-09-29T01-29-23.jpg",
+      "classifiedAt": 1790645370924,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790645363776_file_8fkMfu5uom.jpg"
     }
   ]
 }
