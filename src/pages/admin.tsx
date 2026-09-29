@@ -2008,17 +2008,17 @@ export default function AdminPage() {
 
   if (!planner) return <PinGate onUnlock={handleUnlock} />;
 
-  // If a system user has system-status saved from a previous admin session, redirect to records
+  // If a non-owner user has system-status saved from a previous owner session, redirect to records
   const effectiveTab: AdminTab =
-    (adminRole === 'system' && tab === 'system-status') ? 'records' : tab;
+    (adminRole !== 'owner' && tab === 'system-status') ? 'records' : tab;
 
-  // System role sees everything except System Status
+  // Only the master key login (role 'owner') sees System Status
   const TAB_META = Object.fromEntries(
     admin.tabs.map(t => [t.id, { icon: t.icon, label: t.label }])
   ) as Record<AdminTab, { icon: string; label: string }>;
 
   const visibleTabs = (Object.entries(TAB_META) as [AdminTab, { icon: string; label: string }][])
-    .filter(([id]) => !(adminRole === 'system' && id === 'system-status'));
+    .filter(([id]) => !(adminRole !== 'owner' && id === 'system-status'));
   // activeTab removed — use TAB_META[effectiveTab] directly
 
   return (

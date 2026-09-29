@@ -37,7 +37,8 @@ export default async function handler(req: Request, res: Response) {
     const ownerUsername = getSecret('OWNER_USERNAME');
     const ownerPasscode = getSecret('OWNER_PASSCODE');
     if (ownerUsername && ownerPasscode && u === ownerUsername && p === ownerPasscode) {
-      return res.json({ ok: true, username: u, role: 'admin' });
+      // Returns role 'owner' — only this role sees the System Status tab
+      return res.json({ ok: true, username: u, role: 'owner' });
     }
 
     const tenant = getTenant(res);
@@ -64,7 +65,8 @@ export default async function handler(req: Request, res: Response) {
 
     const user = rows[0];
 
-    // Admin panel: admin and system roles allowed
+    // Admin panel: admin, system, and owner roles allowed
+    // (owner is only returned by the master key bypass above — no DB user has this role)
     if (user.role !== 'admin' && user.role !== 'system') {
       return res.status(403).json({ error: 'ACCESS_DENIED', message: 'Admin role required' });
     }
