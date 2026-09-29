@@ -306,7 +306,7 @@ export default function GDashPage() {
           <button onClick={() => navigate('/')}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-            ← Back to Portal
+            ← Workspace
           </button>
         </div>
       </div>

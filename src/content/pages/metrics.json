@@ -6,24 +6,24 @@
   },
   "authGate": {
     "message": "Portal session required to view metrics.",
-    "backButton": "← Back to Portal"
+    "backButton": "← Workspace"
   },
   "errorBanner": "showing last known data",
-  "emptyState": "No aircraft data available yet.",
+  "emptyState": "No aircraft data available.",
   "kpis": {
-    "avgProd": "Avg Prod",
+    "avgProd": "Avg Productivity",
     "openNcrs": "Open NCRs",
     "tasksDone": "Tasks Done",
     "totalTasks": "Total Tasks",
     "snsActive": "S/Ns Active"
   },
   "charts": {
-    "productivity": "Productivity % per S/N",
-    "taskDonut": "Overall Task Status",
-    "taskPerSn": "Task Status per S/N",
-    "ncrWorkflow": "NCR Workflow Status per S/N",
-    "hours": "Actual vs Planned Hours per S/N",
-    "inventory": "Inventory Status per S/N",
-    "delivery": "S/N Delivery Overview"
+    "productivity": "Productivity per S/N",
+    "taskDonut": "Task Status",
+    "taskPerSn": "Tasks per S/N",
+    "ncrWorkflow": "NCR Workflow",
+    "hours": "Hours",
+    "inventory": "Inventory",
+    "delivery": "Delivery"
   }
 }
