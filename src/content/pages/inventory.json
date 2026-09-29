@@ -1,0 +1,19 @@
+{
+  "meta": {
+    "pageTitle": "Inventory Tracker",
+    "brandLabel": "ShopTrack 360"
+  },
+  "header": {
+    "backButton": "← Workspace",
+    "refreshLabel": "Refresh"
+  },
+  "table": {
+    "emptyFiltered": "No rows match the current filters.",
+    "loadingLabel": "Loading…",
+    "partHint": "Part # — click any cell in that column to enter or update a value."
+  },
+  "filters": {
+    "allSns": "All S/Ns",
+    "searchPlaceholder": "Search kit, PO, description…"
+  }
+}

@@ -389,7 +389,6 @@ export default function MetricsPage() {
     'In Stock':     a.invInStock,
     'Temp Unavail': a.invTempUnavailable,
     'Repurchase':   a.invRepurchaseNeeded,
-    'Stock Room':   a.invStockRoom,
     'To Shop':      a.invMovedToShop,
     Quarantine:     a.invQuarantine,
   }));
@@ -682,7 +681,6 @@ export default function MetricsPage() {
                   <Bar dataKey="In Stock"     stackId="c" fill={chartGreen}  maxBarSize={32} />
                   <Bar dataKey="Temp Unavail" stackId="c" fill={chartAmber}  maxBarSize={32} />
                   <Bar dataKey="Repurchase"   stackId="c" fill={chartRed}    maxBarSize={32} />
-                  <Bar dataKey="Stock Room"   stackId="c" fill={chartTeal}   maxBarSize={32} />
                   <Bar dataKey="To Shop"      stackId="c" fill={chartBlue}   maxBarSize={32} />
                   <Bar dataKey="Quarantine"   stackId="c" fill={chartPurple} maxBarSize={32} radius={[3, 3, 0, 0]} />
                 </BarChart>

@@ -198,9 +198,10 @@ export const ncrLog = mysqlTable('ncr_log', {
 });
 
 // ── Inventory Tracker ─────────────────────────────────────────────────────────
-// Columns: Aircraft S/N # | Item Name | PO Number | Item Description | Status | Stock | Kit State
+// Columns: Part # | Aircraft S/N # | Item Name | PO Number | Item Description | Status | Stock | Kit State
 export const inventoryTracker = mysqlTable('inventory_tracker', {
   id:              int('id').primaryKey().autoincrement(),
+  partNumber:      varchar('part_number', { length: 64 }),
   aircraftNumber:  varchar('aircraft_number', { length: 64 }).notNull(),
   itemName:        varchar('item_name', { length: 128 }).notNull(),
   poNumber:        varchar('po_number', { length: 64 }),

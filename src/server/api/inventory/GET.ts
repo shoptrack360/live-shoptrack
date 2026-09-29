@@ -1,0 +1,46 @@
+/**
+ * GET /api/inventory
+ *
+ * Returns all inventory_tracker rows for the current tenant's aircraft.
+ * Scoped by tenant via aircraft_summary aircraft numbers (inventory_tracker
+ * has no tenant_id column yet — filter by S/Ns that belong to this tenant).
+ *
+ * Query params:
+ *   sn     — filter by aircraft number (partial match)
+ *   status — filter by status (exact)
+ */
+import type { Request, Response } from 'express';
+import { db } from '../../db/client.js';
+import { inventoryTracker, aircraftSummary } from '../../db/schema.js';
+import { eq } from 'drizzle-orm';
+import { getTenant } from '../../middleware/tenant.js';
+
+export default async function handler(req: Request, res: Response) {
+  try {
+    const tenant = getTenant(res);
+    const { sn, status } = req.query as Record<string, string | undefined>;
+
+    // Resolve the set of aircraft numbers that belong to this tenant
+    const summaryRows = await db
+      .select({ aircraftNumber: aircraftSummary.aircraftNumber })
+      .from(aircraftSummary)
+      .where(eq(aircraftSummary.tenantId, tenant.id));
+
+    const tenantSNs = new Set(summaryRows.map((r) => r.aircraftNumber.trim()));
+
+    // Fetch all inventory rows
+    const rows = await db.select().from(inventoryTracker).orderBy(inventoryTracker.aircraftNumber, inventoryTracker.itemName);
+
+    // Filter to tenant's aircraft, then apply optional query filters
+    const filtered = rows.filter((r) => {
+      if (!tenantSNs.has(r.aircraftNumber.trim())) return false;
+      if (sn && !r.aircraftNumber.toLowerCase().includes(sn.toLowerCase())) return false;
+      if (status && r.status !== status) return false;
+      return true;
+    });
+
+    res.json({ rows: filtered });
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to load inventory', message: String(err) });
+  }
+}

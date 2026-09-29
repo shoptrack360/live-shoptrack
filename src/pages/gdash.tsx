@@ -353,7 +353,7 @@ export default function GDashPage() {
   const invData = aircraft.map((a) => ({
     sn: a.sn,
     'In Stock': a.invInStock, 'Temp Unavail': a.invTempUnavailable,
-    Repurchase: a.invRepurchaseNeeded, 'Stock Room': a.invStockRoom,
+    Repurchase: a.invRepurchaseNeeded,
     'To Shop': a.invMovedToShop, Quarantine: a.invQuarantine,
   }));
 
@@ -724,7 +724,6 @@ export default function GDashPage() {
                       <Bar dataKey="In Stock"     stackId="c" fill={chartGreen}  maxBarSize={40} />
                       <Bar dataKey="Temp Unavail" stackId="c" fill={chartAmber}  maxBarSize={40} />
                       <Bar dataKey="Repurchase"   stackId="c" fill={chartRed}    maxBarSize={40} />
-                      <Bar dataKey="Stock Room"   stackId="c" fill={chartTeal}   maxBarSize={40} />
                       <Bar dataKey="To Shop"      stackId="c" fill={chartBlue}   maxBarSize={40} />
                       <Bar dataKey="Quarantine"   stackId="c" fill={chartPurple} maxBarSize={40} radius={[3, 3, 0, 0]} />
                     </BarChart>

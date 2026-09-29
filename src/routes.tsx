@@ -24,6 +24,7 @@ import QrGeneratePage from './pages/qr-generate';
 import SystemStatusPage from './pages/system-status';
 import MetricsPage from './pages/metrics';
 import GDashPage from './pages/gdash';
+import InventoryPage from './pages/inventory';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -101,6 +102,10 @@ export const routes: RouteObject[] = [
   {
     path: '/gdash',
     element: <GDashPage />,
+  },
+  {
+    path: '/inventory',
+    element: <InventoryPage />,
   },
   {
     id: 'airo-not-found',

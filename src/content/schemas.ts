@@ -515,6 +515,25 @@ export const schemas = {
         "noRecNcrs": z.string(),
         "noTooling": z.string()
       })
+    }),
+    inventory: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string()
+      }),
+      "header": z.object({
+        "backButton": z.string(),
+        "refreshLabel": z.string()
+      }),
+      "table": z.object({
+        "emptyFiltered": z.string(),
+        "loadingLabel": z.string(),
+        "partHint": z.string()
+      }),
+      "filters": z.object({
+        "allSns": z.string(),
+        "searchPlaceholder": z.string()
+      })
     })
   }
 };

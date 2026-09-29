@@ -729,7 +729,7 @@ export default function HomePage() {
                   { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER', onClick: () => navigate('/ncr') },
                   { Icon: Wrench, label: 'TOOLING DATABASE', onClick: () => navigate('/tooling-cert') },
                   { Icon: GraduationCap, label: 'TRAINING DATABASE', onClick: () => navigate('/employee-training') },
-                  { Icon: Package, label: 'INVENTORY TRACKER' }] as
+                  { Icon: Package, label: 'INVENTORY TRACKER', onClick: () => navigate('/inventory') }] as
                   {Icon: React.ElementType;label: string;onClick?: () => void;}[]).map(({ Icon, label, onClick }) =>
                   <motion.button
                     key={label}

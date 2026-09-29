@@ -184,7 +184,6 @@ export default async function handler(_req: Request, res: Response) {
         invInStock:         summary.invInStock,
         invTempUnavailable: summary.invTempUnavailable,
         invRepurchaseNeeded:summary.invRepurchaseNeeded,
-        invStockRoom:       summary.invStockRoom,
         invMovedToShop:     summary.invMovedToShop,
         invQuarantine:      summary.invQuarantine,
         // Task status

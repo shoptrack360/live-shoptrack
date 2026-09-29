@@ -152,6 +152,7 @@ export async function migrateNcr(): Promise<void> {
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS inventory_tracker (
         id               INT AUTO_INCREMENT PRIMARY KEY,
+        part_number      VARCHAR(64),
         aircraft_number  VARCHAR(64)   NOT NULL,
         item_name        VARCHAR(128)  NOT NULL,
         po_number        VARCHAR(64),
@@ -162,6 +163,15 @@ export async function migrateNcr(): Promise<void> {
         created_at       TIMESTAMP     DEFAULT CURRENT_TIMESTAMP
       )
     `);
+    // Add part_number column to existing inventory_tracker tables that predate this migration
+    const invCols = await db.execute(sql`
+      SELECT COLUMN_NAME FROM information_schema.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'inventory_tracker' AND COLUMN_NAME = 'part_number'
+    `);
+    if ((invCols[0] as unknown[]).length === 0) {
+      await db.execute(sql`ALTER TABLE inventory_tracker ADD COLUMN part_number VARCHAR(64) AFTER id`);
+      console.log('[migrate-ncr] inventory_tracker.part_number column added');
+    }
     console.log('[migrate-ncr] inventory_tracker table ready');
 
     // ── task_planning ─────────────────────────────────────────────────────────
