@@ -688,5 +688,33 @@
     },
     "uploadContentHash": "f84852b82b006075e6c5a72433d7b7d473dba606447de3e1024b5637c6b753ae",
     "caption": "dashboard menu actual hours qa activities"
+  },
+  "debug/flash-issue-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-flash-issue-2-06b37575.jpg",
+    "searchQuery": "productivity dashboard with task metrics display",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-29T04:32:45.178Z",
+    "lastUpdated": "2026-09-29T04:32:45.178Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-flash-issue-2-06b37575.jpg": "e8miftci25_1790652083885_file_cFpwqO5Yj9.jpg"
+    },
+    "uploadContentHash": "fddb757eb22d0e158bc9d611bdadf9b6ed77223591fe982873d1b93e31c2d8b5",
+    "caption": "productivity dashboard with task metrics display"
+  },
+  "debug/flash-issue-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-flash-issue-1-9c54cd34.jpg",
+    "searchQuery": "dashboard displaying work metrics and analytics",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-29T04:32:45.443Z",
+    "lastUpdated": "2026-09-29T04:32:45.443Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-flash-issue-1-9c54cd34.jpg": "e8miftci25_1790652140845_file_I8o5rNqy7x.jpg"
+    },
+    "uploadContentHash": "2e7a7c787a809ee51b814c5398348e79179fbc47214143b00b871e8a6aa7fcdd",
+    "caption": "dashboard displaying work metrics and analytics"
   }
 }

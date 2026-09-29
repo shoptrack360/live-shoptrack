@@ -13,13 +13,13 @@
  * the next 15-minute refresh cycle.
  */
 
-import { getPool } from './client.js';
+import { db } from './client.js';
+import { sql } from 'drizzle-orm';
 
 export async function migrateAircraftSummaryUpdatedAt(): Promise<void> {
-  const db = getPool();
   try {
     // Add updated_at if it doesn't exist yet
-    await db.execute(`
+    await db.execute(sql`
       ALTER TABLE aircraft_summary
       ADD COLUMN IF NOT EXISTS updated_at
         TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
