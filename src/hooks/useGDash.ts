@@ -102,24 +102,8 @@ export interface GDashData {
 
 // ── Hook ─────────────────────────────────────────────────────────────────────
 
-const POLL_MS        = 60_000;   // active polling interval (1 min)
-const TOKEN_KEY      = 'lst_portal_token';
-
-/**
- * Returns true when the shop floor could have live activity:
- *   - Monday–Friday only (weekends are always idle)
- *   - Between 05:00 and 22:00 local time (covers any shift window)
- * Outside these windows the hook skips polling and re-checks every 5 minutes
- * so it wakes up automatically when a shift begins.
- */
-function isShopActive(): boolean {
-  const now = new Date();
-  const day  = now.getDay();   // 0 = Sun, 6 = Sat
-  const hour = now.getHours();
-  if (day === 0 || day === 6) return false;          // weekend
-  if (hour < 5  || hour >= 22) return false;         // outside shift window
-  return true;
-}
+const POLL_MS   = 60_000;   // poll every 60 s; state only updates when data changes
+const TOKEN_KEY = 'lst_portal_token';
 
 function getHeaders(): Record<string, string> {
   const token = typeof window !== 'undefined' ? sessionStorage.getItem(TOKEN_KEY) : null;
@@ -141,9 +125,6 @@ export function useGDash(enabled: boolean) {
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const fetchAll = useCallback(async () => {
-    // Skip the network call entirely when the shop is closed
-    if (!isShopActive()) return;
-
     try {
       const [metrics, techLog, ncrLog, qaNcr, qaActivities, recNcr, toolingCerts] =
         await Promise.all([
@@ -158,6 +139,7 @@ export function useGDash(enabled: boolean) {
 
       const next: GDashData = { metrics, techLog, ncrLog, qaNcr, qaActivities, recNcr, toolingCerts };
       const serialized = JSON.stringify(next);
+      // Only update state when the data actually changed — no re-render on identical polls
       if (serialized !== prevRef.current) {
         prevRef.current = serialized;
         setData(next);
@@ -173,26 +155,11 @@ export function useGDash(enabled: boolean) {
 
   useEffect(() => {
     if (!enabled) return;
-
-    // Initial fetch (only if shop is active right now)
-    if (isShopActive()) {
-      setLoading(true);
-      fetchAll();
-    }
-
-    // Schedule a tick every POLL_MS. Each tick checks isShopActive() before
-    // hitting the network, so no requests fire on weekends or outside shift
-    // hours. The interval itself keeps running so it wakes up automatically
-    // when the shift window opens again — no manual refresh needed.
-    timerRef.current = setInterval(() => {
-      if (isShopActive()) fetchAll();
-    }, POLL_MS);
-
+    setLoading(true);
+    fetchAll();
+    timerRef.current = setInterval(fetchAll, POLL_MS);
     return () => { if (timerRef.current) clearInterval(timerRef.current); };
   }, [enabled, fetchAll]);
 
-  // Expose whether the shop is currently active so the UI can show a notice
-  const shopActive = isShopActive();
-
-  return { data, loading, error, lastUpdated, shopActive };
+  return { data, loading, error, lastUpdated };
 }
