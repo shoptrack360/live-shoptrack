@@ -2201,6 +2201,44 @@
       "classifiedAt": 1790651009074,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790651001798_file_S0uslJlSqL.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a dashboard or admin panel showing metrics (rework hours, open NCRs, productivity, QA approval) with multiple tabs and a live data indicator. The user's prompt is fragmented and unclear about intent.",
+      "fileName": "screenshot-2026-09-29T03-22-20.jpg",
+      "classifiedAt": 1790652261779,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790652140845_file_I8o5rNqy7x.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#1a2332",
+        "#00a8ff",
+        "#ff4444",
+        "#00cc66",
+        "#9966ff"
+      ],
+      "extractedPages": null,
+      "summary": "A dashboard screenshot showing productivity metrics and task status visualizations with a dark theme and neon accent colors. The user's prompt is fragmented and unclear about intent, but appears to reference data integration rather than direct site placement.",
+      "fileName": "screenshot-2026-09-29T03-21-23.jpg",
+      "classifiedAt": 1790652262084,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790652083885_file_cFpwqO5Yj9.jpg"
     }
   ]
 }
