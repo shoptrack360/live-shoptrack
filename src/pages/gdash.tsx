@@ -404,8 +404,10 @@ export default function GDashPage() {
     { id: 10, toolId: 'TL-E02', description: 'NDT Ultrasonic Probe',      certStatus: 'Valid',         expiryDate: '2027-04-01', lastInspection: '2026-10-01' },
   ];
 
-  // ── Use mock data when real data is empty ────────────────────────────────
-  const useMock = !loading && (data?.metrics.aircraft ?? []).length === 0;
+  // ── Use mock data when real data hasn't arrived yet or is empty ─────────
+  // Covers: initial load (loading=true, data=null) AND post-load empty result.
+  // The purple notice banner only shows when we're actively using mock data.
+  const useMock = data === null || (data?.metrics.aircraft ?? []).length === 0;
 
   // ── Filtered aircraft ────────────────────────────────────────────────────
   const allAircraft = useMock ? MOCK_AIRCRAFT : (data?.metrics.aircraft ?? []);
@@ -687,8 +689,8 @@ export default function GDashPage() {
           </div>
         )}
 
-        {/* Empty state */}
-        {!loading && aircraft.length === 0 && (
+        {/* Empty state — only if mock data itself somehow has no aircraft (shouldn't happen) */}
+        {!loading && aircraft.length === 0 && !useMock && (
           <div className="text-center py-24">
             <LayoutDashboard size={40} className="mx-auto mb-3 opacity-30" />
             <p className="text-sm font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noAircraft}</span></p>
