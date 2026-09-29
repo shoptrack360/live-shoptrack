@@ -42,13 +42,13 @@ const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
 
 // Roles allowed per module (lowercase, matches what /api/portal/auth returns)
 const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
-  'timesheet':          ['tech', 'admin'],
-  'wo-tracker':         ['tech', 'admin'],
-  'qa':                 ['qa', 'admin'],
-  'receiving':          ['receiving', 'qa', 'admin'],
-  'employee-training':  ['admin'],
-  'tooling-cert':       ['admin'],
-  'inventory':          ['receiving', 'qa', 'admin'],
+  'timesheet':          ['tech', 'admin', 'helpdesk'],
+  'wo-tracker':         ['tech', 'admin', 'helpdesk'],
+  'qa':                 ['qa', 'admin', 'helpdesk'],
+  'receiving':          ['receiving', 'qa', 'admin', 'helpdesk'],
+  'employee-training':  ['admin', 'helpdesk'],
+  'tooling-cert':       ['admin', 'helpdesk'],
+  'inventory':          ['receiving', 'qa', 'admin', 'helpdesk'],
 };
 
 const MODULE_LABELS: Record<TrackerModule, string> = {

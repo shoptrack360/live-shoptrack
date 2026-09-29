@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "pageTitle": "Support Knowledge Base — ShopTrack 360",
+    "heading": "Support Knowledge Base",
+    "subheading": "How-to guides and escalation reference for Help Desk staff."
+  },
+  "accessDenied": {
+    "title": "Access Restricted",
+    "body": "This page requires a Help Desk or Admin portal session.",
+    "backLabel": "← Back to Portal"
+  },
+  "search": {
+    "placeholder": "Search KB…",
+    "clearLabel": "✕ clear",
+    "noResults": "No articles found."
+  }
+}

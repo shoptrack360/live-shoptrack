@@ -20,6 +20,7 @@ import { migrateTasksPlannedProductivity } from "./db/migrations/add-tasks-plann
 import { migrateTaskRevHistory } from "./db/migrate-task-rev-history.js";
 import { migrateDatastream } from "./db/migrate-datastream.js";
 import { migrateQaTracker } from "./db/migrate-qa-tracker.js";
+import { migrateSupportIssues } from "./db/migrate-support-issues.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -148,6 +149,10 @@ import wo_tracker__fix_hours__post from "./api/wo-tracker/fix-hours/POST";
 import wo_tracker__pivot__get from "./api/wo-tracker/pivot/GET";
 import wo_tracker__start__post from "./api/wo-tracker/start/POST";
 import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
+import support__issues__get from "./api/support/issues/GET";
+import support__issues__post from "./api/support/issues/POST";
+import support__issues__id__patch from "./api/support/issues/[id]/PATCH";
+import helpdesk__reset_passcode__post from "./api/helpdesk/reset-passcode/POST";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -375,6 +380,10 @@ app.post("/api/wo-tracker/fix-hours", wo_tracker__fix_hours__post);
 app.get("/api/wo-tracker/pivot", wo_tracker__pivot__get);
 app.post("/api/wo-tracker/start", wo_tracker__start__post);
 app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
+app.get("/api/support/issues", support__issues__get);
+app.post("/api/support/issues", support__issues__post);
+app.patch("/api/support/issues/:id", support__issues__id__patch);
+app.post("/api/helpdesk/reset-passcode", helpdesk__reset_passcode__post);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
@@ -397,6 +406,7 @@ void migrateTasksPlannedProductivity();
 void migrateTaskRevHistory();
 void migrateDatastream();
 void migrateQaTracker();
+void migrateSupportIssues();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

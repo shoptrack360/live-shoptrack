@@ -534,6 +534,23 @@ export const schemas = {
         "allSns": z.string(),
         "searchPlaceholder": z.string()
       })
+    }),
+    support_kb: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "heading": z.string(),
+        "subheading": z.string()
+      }),
+      "accessDenied": z.object({
+        "title": z.string(),
+        "body": z.string(),
+        "backLabel": z.string()
+      }),
+      "search": z.object({
+        "placeholder": z.string(),
+        "clearLabel": z.string(),
+        "noResults": z.string()
+      })
     })
   }
 };

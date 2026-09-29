@@ -10,7 +10,7 @@ interface ModuleAccess { key: string; label: string; approved: boolean; }
 interface UserAccess  { id: number; username: string; stampNumber: string; role: string; active: boolean; modules: ModuleAccess[]; }
 interface UserRow     { id: number; username: string; badgeNumber: string; stampNumber: string | null; hasPasscode: boolean; role: string; active: boolean; }
 
-type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import';
+type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -26,6 +26,7 @@ const ROLE_LABELS: Record<string, string> = {
   mrb_engineer:           'MRB Engineer',
   leadership:             'Leadership',
   admin:                  'Admin',
+  helpdesk:               'Help Desk',
   portal:                 'Portal',
   system:                 'System',
   demo:                   'Demo',
@@ -33,6 +34,7 @@ const ROLE_LABELS: Record<string, string> = {
 
 function roleColor(role: string): string {
   if (role === 'admin')                  return 'hsl(var(--primary))';
+  if (role === 'helpdesk')               return 'hsl(var(--secondary))';
   if (role === 'planner')                return 'hsl(var(--portal-status-green))';
   if (role === 'p_planning')             return 'hsl(var(--portal-status-green))';
   if (role === 'mrb')                    return 'hsl(var(--portal-status-amber))';
@@ -1593,6 +1595,386 @@ function ImportTab() {
   );
 }
 
+// ── Tab: Support Issue Log + Passcode Reset ────────────────────────────────────
+interface SupportIssue {
+  id: number;
+  tenant_id: number;
+  reported_by: string;
+  tenant_name: string;
+  description: string;
+  status: string;
+  resolution: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+const ISSUE_STATUS_LABELS: Record<string, string> = {
+  open:        'Open',
+  in_progress: 'In Progress',
+  resolved:    'Resolved',
+};
+
+function issueStatusColor(status: string): string {
+  if (status === 'open')        return 'hsl(var(--portal-status-amber))';
+  if (status === 'in_progress') return 'hsl(var(--primary))';
+  if (status === 'resolved')    return 'hsl(var(--portal-status-green))';
+  return 'hsl(var(--muted-foreground))';
+}
+
+function SupportTab() {
+  // ── Issue log ──
+  const [issues, setIssues]           = useState<SupportIssue[]>([]);
+  const [loadingIssues, setLoadingIssues] = useState(true);
+  const [showLogForm, setShowLogForm] = useState(false);
+  const [newDesc, setNewDesc]         = useState('');
+  const [newTenant, setNewTenant]     = useState('');
+  const [logSaving, setLogSaving]     = useState(false);
+  const [logErr, setLogErr]           = useState('');
+  const [expandedId, setExpandedId]   = useState<number | null>(null);
+  const [editResolution, setEditResolution] = useState<Record<number, string>>({});
+  const [savingId, setSavingId]       = useState<number | null>(null);
+
+  // ── Passcode reset ──
+  const [users, setUsers]             = useState<UserRow[]>([]);
+  const [showResetPanel, setShowResetPanel] = useState(false);
+  const [resetUserId, setResetUserId] = useState('');
+  const [resetPasscode, setResetPasscode] = useState('');
+  const [resetMsg, setResetMsg]       = useState('');
+  const [resetErr, setResetErr]       = useState('');
+  const [resetting, setResetting]     = useState(false);
+
+  const loadIssues = useCallback(() => {
+    setLoadingIssues(true);
+    fetch('/api/support/issues')
+      .then(r => r.json())
+      .then((data: SupportIssue[]) => setIssues(Array.isArray(data) ? data : []))
+      .finally(() => setLoadingIssues(false));
+  }, []);
+
+  useEffect(() => { loadIssues(); }, [loadIssues]);
+
+  useEffect(() => {
+    if (showResetPanel && users.length === 0) {
+      fetch('/api/admin/users').then(r => r.json()).then((data: UserRow[]) => {
+        setUsers(data.filter(u => u.active && u.role !== 'admin' && u.role !== 'system'));
+      });
+    }
+  }, [showResetPanel, users.length]);
+
+  async function handleLogIssue() {
+    if (!newDesc.trim()) { setLogErr('Description is required'); return; }
+    setLogSaving(true); setLogErr('');
+    const res = await fetch('/api/support/issues', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ description: newDesc, tenantName: newTenant }),
+    });
+    if (!res.ok) { const d = await res.json(); setLogErr(d.error || 'Failed'); }
+    else { setNewDesc(''); setNewTenant(''); setShowLogForm(false); loadIssues(); }
+    setLogSaving(false);
+  }
+
+  async function handleUpdateIssue(issue: SupportIssue, status: string) {
+    setSavingId(issue.id);
+    const resolution = editResolution[issue.id] ?? issue.resolution ?? '';
+    await fetch(`/api/support/issues/${issue.id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status, resolution }),
+    });
+    setSavingId(null);
+    loadIssues();
+  }
+
+  async function handleResetPasscode() {
+    if (!resetUserId || !resetPasscode.trim()) { setResetErr('Select a user and enter a new passcode'); return; }
+    if (resetPasscode.trim().length < 4) { setResetErr('Passcode must be at least 4 characters'); return; }
+    setResetting(true); setResetErr(''); setResetMsg('');
+    const res = await fetch('/api/helpdesk/reset-passcode', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId: parseInt(resetUserId, 10), newPasscode: resetPasscode }),
+    });
+    const d = await res.json();
+    if (!res.ok) setResetErr(d.error || d.message || 'Failed');
+    else { setResetMsg(d.message || 'Passcode reset successfully'); setResetUserId(''); setResetPasscode(''); }
+    setResetting(false);
+  }
+
+  const openCount     = issues.filter(i => i.status === 'open').length;
+  const inProgCount   = issues.filter(i => i.status === 'in_progress').length;
+  const resolvedCount = issues.filter(i => i.status === 'resolved').length;
+
+  return (
+    <div className="space-y-6">
+
+      {/* ── Passcode Reset Panel ── */}
+      <div className="rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.03)' }}>
+        <button
+          className="w-full flex items-center justify-between px-4 py-3 text-left"
+          onClick={() => setShowResetPanel(v => !v)}
+        >
+          <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+            🔑 Passcode Reset Tool
+          </span>
+          <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {showResetPanel ? '▲ collapse' : '▼ expand'}
+          </span>
+        </button>
+
+        {showResetPanel && (
+          <div className="px-4 pb-4 space-y-3 border-t" style={{ borderColor: 'hsl(var(--primary) / 0.1)' }}>
+            <p className="text-[11px] mt-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Reset a user's passcode without requiring their current one. Cannot reset Admin or System accounts.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-2">
+              <div>
+                <label className="text-[10px] tracking-[0.2em] uppercase font-mono block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Select User
+                </label>
+                <select
+                  value={resetUserId}
+                  onChange={e => setResetUserId(e.target.value)}
+                  className="w-full px-3 py-2 rounded text-sm font-mono border outline-none bg-transparent"
+                  style={{ borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                >
+                  <option value="">— choose user —</option>
+                  {users.map(u => (
+                    <option key={u.id} value={String(u.id)}>
+                      {u.username} ({ROLE_LABELS[u.role] ?? u.role})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[10px] tracking-[0.2em] uppercase font-mono block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  New Passcode
+                </label>
+                <input
+                  type="text"
+                  value={resetPasscode}
+                  onChange={e => setResetPasscode(e.target.value)}
+                  placeholder="min 4 characters"
+                  className="w-full px-3 py-2 rounded text-sm font-mono border outline-none bg-transparent"
+                  style={{ borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                  onFocus={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
+                  onBlur={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.3)'; e.currentTarget.style.boxShadow = 'none'; }}
+                />
+              </div>
+
+              <div className="flex items-end">
+                <button
+                  onClick={handleResetPasscode}
+                  disabled={resetting}
+                  className="w-full px-4 py-2 rounded text-xs font-bold tracking-wider transition-all"
+                  style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: resetting ? 0.6 : 1 }}
+                >
+                  {resetting ? 'Resetting…' : 'Reset Passcode'}
+                </button>
+              </div>
+            </div>
+
+            {resetErr && <p className="text-xs font-mono mt-1" style={{ color: 'hsl(var(--destructive))' }}>{resetErr}</p>}
+            {resetMsg && <p className="text-xs font-mono mt-1" style={{ color: 'hsl(var(--portal-status-green))' }}>✓ {resetMsg}</p>}
+          </div>
+        )}
+      </div>
+
+      {/* ── Issue Log ── */}
+      <div>
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-4">
+            <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+              📋 Support Issue Log
+            </span>
+            <div className="flex items-center gap-2 text-[10px] font-mono">
+              <span style={{ color: issueStatusColor('open') }}>● {openCount} Open</span>
+              <span style={{ color: issueStatusColor('in_progress') }}>● {inProgCount} In Progress</span>
+              <span style={{ color: issueStatusColor('resolved') }}>● {resolvedCount} Resolved</span>
+            </div>
+          </div>
+          <button
+            onClick={() => setShowLogForm(v => !v)}
+            className="px-3 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+          >
+            + Log Issue
+          </button>
+        </div>
+
+        {/* New issue form */}
+        {showLogForm && (
+          <div className="mb-4 p-4 rounded border space-y-3" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div className="md:col-span-2">
+                <label className="text-[10px] tracking-[0.2em] uppercase font-mono block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Issue Description *
+                </label>
+                <textarea
+                  value={newDesc}
+                  onChange={e => setNewDesc(e.target.value)}
+                  rows={3}
+                  placeholder="Describe the client's issue…"
+                  className="w-full px-3 py-2 rounded text-sm font-mono border outline-none bg-transparent resize-none"
+                  style={{ borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                  onFocus={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
+                  onBlur={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.3)'; e.currentTarget.style.boxShadow = 'none'; }}
+                />
+              </div>
+              <div>
+                <label className="text-[10px] tracking-[0.2em] uppercase font-mono block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Client / Tenant Name
+                </label>
+                <input
+                  type="text"
+                  value={newTenant}
+                  onChange={e => setNewTenant(e.target.value)}
+                  placeholder="optional"
+                  className="w-full px-3 py-2 rounded text-sm font-mono border outline-none bg-transparent"
+                  style={{ borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                  onFocus={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
+                  onBlur={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.3)'; e.currentTarget.style.boxShadow = 'none'; }}
+                />
+              </div>
+            </div>
+            {logErr && <p className="text-xs font-mono" style={{ color: 'hsl(var(--destructive))' }}>{logErr}</p>}
+            <div className="flex gap-2">
+              <button
+                onClick={handleLogIssue}
+                disabled={logSaving}
+                className="px-4 py-2 rounded text-xs font-bold tracking-wider transition-all"
+                style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: logSaving ? 0.6 : 1 }}
+              >
+                {logSaving ? 'Saving…' : 'Save Issue'}
+              </button>
+              <button
+                onClick={() => { setShowLogForm(false); setNewDesc(''); setNewTenant(''); setLogErr(''); }}
+                className="px-4 py-2 rounded text-xs font-bold tracking-wider transition-all"
+                style={{ background: 'transparent', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Issue table */}
+        {loadingIssues ? (
+          <p className="text-xs font-mono py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+        ) : issues.length === 0 ? (
+          <p className="text-xs font-mono py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>No issues logged yet.</p>
+        ) : (
+          <div className="overflow-x-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.12)' }}>
+            <table className="w-full text-xs font-mono border-collapse">
+              <thead>
+                <tr style={{ background: 'hsl(var(--primary) / 0.08)' }}>
+                  {['#', 'Date', 'Reported By', 'Client', 'Description', 'Status', 'Actions'].map(h => (
+                    <th key={h} className="px-3 py-2 text-left font-bold tracking-wider border-b border-r last:border-r-0"
+                      style={{ borderColor: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--muted-foreground))' }}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {issues.map(issue => (
+                  <React.Fragment key={issue.id}>
+                    <tr
+                      className="cursor-pointer transition-colors"
+                      style={{ background: expandedId === issue.id ? 'hsl(var(--primary) / 0.05)' : 'transparent' }}
+                      onClick={() => setExpandedId(expandedId === issue.id ? null : issue.id)}
+                    >
+                      <td className="px-3 py-2 border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                        {issue.id}
+                      </td>
+                      <td className="px-3 py-2 border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                        {new Date(issue.created_at).toLocaleDateString()}
+                      </td>
+                      <td className="px-3 py-2 border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                        {issue.reported_by}
+                      </td>
+                      <td className="px-3 py-2 border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                        {issue.tenant_name || '—'}
+                      </td>
+                      <td className="px-3 py-2 border-b border-r max-w-xs" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                        <span className="line-clamp-1">{issue.description}</span>
+                      </td>
+                      <td className="px-3 py-2 border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: issueStatusColor(issue.status) }}>
+                        {ISSUE_STATUS_LABELS[issue.status] ?? issue.status}
+                      </td>
+                      <td className="px-3 py-2 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                        <span className="text-[10px]" style={{ color: 'hsl(var(--primary))' }}>
+                          {expandedId === issue.id ? '▲ collapse' : '▼ details'}
+                        </span>
+                      </td>
+                    </tr>
+
+                    {expandedId === issue.id && (
+                      <tr>
+                        <td colSpan={7} className="px-4 py-3 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', background: 'hsl(var(--primary) / 0.03)' }}>
+                          <div className="space-y-3">
+                            <div>
+                              <p className="text-[10px] tracking-[0.2em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Full Description</p>
+                              <p style={{ color: 'hsl(var(--foreground))' }}>{issue.description}</p>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              <div>
+                                <label className="text-[10px] tracking-[0.2em] uppercase font-mono block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                  Resolution / Notes
+                                </label>
+                                <textarea
+                                  rows={3}
+                                  value={editResolution[issue.id] ?? issue.resolution ?? ''}
+                                  onChange={e => setEditResolution(prev => ({ ...prev, [issue.id]: e.target.value }))}
+                                  placeholder="Add resolution notes…"
+                                  className="w-full px-3 py-2 rounded text-sm font-mono border outline-none bg-transparent resize-none"
+                                  style={{ borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                                  onFocus={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
+                                  onBlur={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.3)'; e.currentTarget.style.boxShadow = 'none'; }}
+                                />
+                              </div>
+                              <div>
+                                <label className="text-[10px] tracking-[0.2em] uppercase font-mono block mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                  Update Status
+                                </label>
+                                <div className="flex flex-col gap-2">
+                                  {Object.entries(ISSUE_STATUS_LABELS).map(([val, label]) => (
+                                    <button
+                                      key={val}
+                                      onClick={() => handleUpdateIssue(issue, val)}
+                                      disabled={savingId === issue.id || issue.status === val}
+                                      className="px-3 py-1.5 rounded text-xs font-bold tracking-wider text-left transition-all"
+                                      style={{
+                                        background: issue.status === val ? issueStatusColor(val) : 'transparent',
+                                        color: issue.status === val ? 'hsl(var(--primary-foreground))' : issueStatusColor(val),
+                                        border: `1px solid ${issueStatusColor(val)}`,
+                                        opacity: savingId === issue.id ? 0.6 : 1,
+                                      }}
+                                    >
+                                      {issue.status === val ? `● ${label} (current)` : `→ Mark ${label}`}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </React.Fragment>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Main Admin Page ────────────────────────────────────────────────────────────
 export default function AdminPage() {
   // Persist planner identity and active tab in sessionStorage so navigating
@@ -1626,6 +2008,7 @@ export default function AdminPage() {
     audit:          { icon: '🔍', label: 'Audit Log' },
     'system-status': { icon: '🌐', label: 'System Status' },
     import:         { icon: '📥', label: 'Bulk Import' },
+    support:        { icon: '🎧', label: 'Support' },
   };
   const activeTab = TAB_META[tab];
 
@@ -1707,6 +2090,7 @@ export default function AdminPage() {
             {tab === 'users'          && <UsersTab />}
             {tab === 'audit'          && <AuditLogTab />}
             {tab === 'import'         && <ImportTab />}
+            {tab === 'support'        && <SupportTab />}
             {tab === 'system-status'  && (
               sysStatusUnlocked
                 ? <SystemStatusTab />
