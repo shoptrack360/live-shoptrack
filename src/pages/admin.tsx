@@ -3,6 +3,7 @@ import React from 'react';
 import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import AuditLogTab from '../components/admin/AuditLogTab';
+import { STATUS_REPORT, STATUS_REPORT_DATE, STATUS_BADGE } from '../lib/status-report';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface ModuleAccess { key: string; label: string; approved: boolean; }
@@ -1032,6 +1033,68 @@ function SystemStatusTab() {
           <div key={i} className="flex items-start gap-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
             <span className="shrink-0 mt-0.5" style={{ color: 'hsl(var(--primary))' }}>▸</span>
             <span>{note}</span>
+          </div>
+        ))}
+      </div>
+
+      {/* ── Daily Build Report ── */}
+      <div className="rounded-xl border p-5 flex flex-col gap-5"
+        style={{ background: 'hsl(var(--primary) / 0.05)', borderColor: 'hsl(var(--primary) / 0.25)' }}>
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>
+              📋 Daily Build Report
+            </p>
+            <h2 className="text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>
+              ShopTrack 360 — Current Build Status
+            </h2>
+          </div>
+          <span className="text-[10px] font-mono px-2 py-1 rounded"
+            style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+            {STATUS_REPORT_DATE}
+          </span>
+        </div>
+
+        {STATUS_REPORT.map((section) => (
+          <div key={section.title} className="flex flex-col gap-2">
+            <p className="text-[10px] tracking-widest uppercase font-mono flex items-center gap-1.5"
+              style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <span>{section.icon}</span>
+              <span>{section.title}</span>
+            </p>
+            <div className="rounded-lg overflow-hidden border" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+              {section.rows.map((row, i) => (
+                <div
+                  key={i}
+                  className="flex items-start gap-3 px-3 py-2 text-xs"
+                  style={{
+                    background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--primary) / 0.03)',
+                    borderBottom: i < section.rows.length - 1 ? '1px solid hsl(var(--primary) / 0.08)' : 'none',
+                  }}
+                >
+                  <span
+                    className="shrink-0 mt-0.5 text-[9px] font-bold font-mono tracking-wider px-1.5 py-0.5 rounded"
+                    style={{
+                      color: STATUS_BADGE[row.status].color,
+                      background: `${STATUS_BADGE[row.status].color}18`,
+                      border: `1px solid ${STATUS_BADGE[row.status].color}40`,
+                      minWidth: '52px',
+                      textAlign: 'center',
+                    }}
+                  >
+                    {STATUS_BADGE[row.status].label}
+                  </span>
+                  <div className="flex flex-col gap-0.5 min-w-0">
+                    <span style={{ color: 'hsl(var(--foreground))' }}>{row.item}</span>
+                    {row.note && (
+                      <span className="font-mono text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        {row.note}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         ))}
       </div>
