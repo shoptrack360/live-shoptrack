@@ -136,7 +136,7 @@ function PartCell({ rowId, value, onSave }: PartCellProps) {
   return (
     <button
       type="button"
-      title="Click to set Part #"
+      title="Click to set Kit ID"
       onClick={() => { setDraft(value ?? ''); setEditing(true); }}
       className="text-left w-full rounded-sm px-1 py-0.5 transition-colors duration-100"
       style={{ color: value ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground) / 0.5)' }}
@@ -418,7 +418,7 @@ function InventoryContent() {
             <thead>
               <tr style={{ background: 'hsl(var(--metrics-header-bg))', borderBottom: '1px solid hsl(var(--metrics-border))' }}>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('partNumber')}>
-                  Part # <SortIcon col="partNumber" />
+                  Kit ID <SortIcon col="partNumber" />
                 </th>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('aircraftNumber')}>
                   S/N <SortIcon col="aircraftNumber" />

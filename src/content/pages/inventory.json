@@ -10,7 +10,7 @@
   "table": {
     "emptyFiltered": "No rows match the current filters.",
     "loadingLabel": "Loading…",
-    "partHint": "Part # — click any cell in that column to enter or update a value."
+    "partHint": "Kit ID — click any cell in that column to enter or update a kit identifier."
   },
   "filters": {
     "allSns": "All S/Ns",
