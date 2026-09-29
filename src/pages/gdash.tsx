@@ -313,8 +313,102 @@ export default function GDashPage() {
     );
   }
 
+  // ── Mock data — used when real data returns empty (preview / no live data) ─
+  const MOCK_AIRCRAFT: AircraftMetric[] = [
+    { sn: 'SN-001', productivity: 91, productivityLabel: '91%', plannedProductivity: 85,
+      ncrCount: 3, qaInspector: 1, mfgEng: 1, mrbEng: 0, mfgEngPlan: 1, correctionBy: 0, qaApproval: 0, closedNcrs: 4,
+      tasksCompleted: 28, tasksInProgress: 5, tasksNotStarted: 7,
+      actualHours: 142, reworkHours: 8, plannedHours: 155,
+      invInStock: 42, invTempUnavailable: 3, invRepurchaseNeeded: 1, invStockRoom: 12, invMovedToShop: 8, invQuarantine: 0,
+      promiseDelivery: '2026-11-14' },
+    { sn: 'SN-002', productivity: 78, productivityLabel: '78%', plannedProductivity: 85,
+      ncrCount: 5, qaInspector: 2, mfgEng: 2, mrbEng: 1, mfgEngPlan: 0, correctionBy: 0, qaApproval: 0, closedNcrs: 6,
+      tasksCompleted: 19, tasksInProgress: 8, tasksNotStarted: 13,
+      actualHours: 98, reworkHours: 14, plannedHours: 125,
+      invInStock: 31, invTempUnavailable: 5, invRepurchaseNeeded: 3, invStockRoom: 9, invMovedToShop: 6, invQuarantine: 1,
+      promiseDelivery: '2026-12-01' },
+    { sn: 'SN-003', productivity: 85, productivityLabel: '85%', plannedProductivity: 85,
+      ncrCount: 1, qaInspector: 0, mfgEng: 1, mrbEng: 0, mfgEngPlan: 0, correctionBy: 0, qaApproval: 0, closedNcrs: 2,
+      tasksCompleted: 34, tasksInProgress: 3, tasksNotStarted: 3,
+      actualHours: 176, reworkHours: 4, plannedHours: 180,
+      invInStock: 55, invTempUnavailable: 1, invRepurchaseNeeded: 0, invStockRoom: 14, invMovedToShop: 11, invQuarantine: 0,
+      promiseDelivery: '2026-10-30' },
+    { sn: 'SN-004', productivity: 62, productivityLabel: '62%', plannedProductivity: 85,
+      ncrCount: 7, qaInspector: 3, mfgEng: 2, mrbEng: 2, mfgEngPlan: 0, correctionBy: 0, qaApproval: 0, closedNcrs: 3,
+      tasksCompleted: 11, tasksInProgress: 9, tasksNotStarted: 20,
+      actualHours: 67, reworkHours: 22, plannedHours: 108,
+      invInStock: 18, invTempUnavailable: 7, invRepurchaseNeeded: 5, invStockRoom: 4, invMovedToShop: 3, invQuarantine: 2,
+      promiseDelivery: '2027-01-15' },
+  ];
+
+  const MOCK_TECH_LOG: import('@/hooks/useGDash').TechLogRow[] = [
+    { id: 1, logId: 'TL-001', name: 'J. Martinez',  stampNumber: 'S101', aircraftNumber: 'SN-001', taskNumber: 'T-1042', workOrder: 'WO-2201', taskRevLevel: 'B', rework: false, dateTimeIn: '2026-09-29T06:00:00', dateTimeOut: '2026-09-29T10:30:00', totalHours: '4.5',  status: 'COMPLETED'   },
+    { id: 2, logId: 'TL-002', name: 'R. Thompson',  stampNumber: 'S102', aircraftNumber: 'SN-001', taskNumber: 'T-1043', workOrder: 'WO-2201', taskRevLevel: 'A', rework: false, dateTimeIn: '2026-09-29T07:00:00', dateTimeOut: '2026-09-29T12:00:00', totalHours: '5.0',  status: 'COMPLETED'   },
+    { id: 3, logId: 'TL-003', name: 'A. Nguyen',    stampNumber: 'S103', aircraftNumber: 'SN-002', taskNumber: 'T-2011', workOrder: 'WO-2202', taskRevLevel: 'C', rework: true,  dateTimeIn: '2026-09-29T06:30:00', dateTimeOut: '2026-09-29T09:30:00', totalHours: '3.0',  status: 'COMPLETED'   },
+    { id: 4, logId: 'TL-004', name: 'K. Patel',     stampNumber: 'S104', aircraftNumber: 'SN-002', taskNumber: 'T-2012', workOrder: null,       taskRevLevel: 'A', rework: false, dateTimeIn: '2026-09-29T08:00:00', dateTimeOut: null,                  totalHours: null,    status: 'IN PROGRESS' },
+    { id: 5, logId: 'TL-005', name: 'D. Williams',  stampNumber: 'S105', aircraftNumber: 'SN-003', taskNumber: 'T-3005', workOrder: 'WO-2203', taskRevLevel: 'B', rework: false, dateTimeIn: '2026-09-29T06:00:00', dateTimeOut: '2026-09-29T14:00:00', totalHours: '8.0',  status: 'COMPLETED'   },
+    { id: 6, logId: 'TL-006', name: 'J. Martinez',  stampNumber: 'S101', aircraftNumber: 'SN-003', taskNumber: 'T-3006', workOrder: 'WO-2203', taskRevLevel: 'A', rework: false, dateTimeIn: '2026-09-29T10:45:00', dateTimeOut: '2026-09-29T14:45:00', totalHours: '4.0',  status: 'COMPLETED'   },
+    { id: 7, logId: 'TL-007', name: 'M. Chen',      stampNumber: 'S106', aircraftNumber: 'SN-004', taskNumber: 'T-4001', workOrder: 'WO-2204', taskRevLevel: 'D', rework: true,  dateTimeIn: '2026-09-29T07:00:00', dateTimeOut: '2026-09-29T13:30:00', totalHours: '6.5',  status: 'COMPLETED'   },
+    { id: 8, logId: 'TL-008', name: 'R. Thompson',  stampNumber: 'S102', aircraftNumber: 'SN-004', taskNumber: 'T-4002', workOrder: 'WO-2204', taskRevLevel: 'B', rework: false, dateTimeIn: '2026-09-29T09:00:00', dateTimeOut: null,                  totalHours: null,    status: 'IN PROGRESS' },
+    { id: 9, logId: 'TL-009', name: 'L. Garcia',    stampNumber: 'S107', aircraftNumber: 'SN-001', taskNumber: 'T-1044', workOrder: 'WO-2201', taskRevLevel: 'A', rework: false, dateTimeIn: '2026-09-29T11:00:00', dateTimeOut: '2026-09-29T15:00:00', totalHours: '4.0',  status: 'COMPLETED'   },
+    { id: 10,logId: 'TL-010', name: 'A. Nguyen',    stampNumber: 'S103', aircraftNumber: 'SN-002', taskNumber: 'T-2013', workOrder: null,       taskRevLevel: 'C', rework: false, dateTimeIn: '2026-09-29T10:00:00', dateTimeOut: '2026-09-29T13:00:00', totalHours: '3.0',  status: 'COMPLETED'   },
+  ];
+
+  const MOCK_NCR_LOG: import('@/hooks/useGDash').NcrLogRow[] = [
+    { id: 1, logId: 'NL-001', ncrNumber: 'NCR-0041', aircraftNumber: 'SN-001', taskNumber: 'T-1042', description: 'Surface finish non-conformance', step: 'Mfg Eng',     status: 'Open', createdAt: '2026-09-25T10:00:00' },
+    { id: 2, logId: 'NL-002', ncrNumber: 'NCR-0042', aircraftNumber: 'SN-001', taskNumber: 'T-1043', description: 'Torque spec deviation',          step: 'Description', status: 'Open', createdAt: '2026-09-26T08:30:00' },
+    { id: 3, logId: 'NL-003', ncrNumber: 'NCR-0043', aircraftNumber: 'SN-002', taskNumber: 'T-2011', description: 'Rework required on rib attach',  step: 'MRB Eng',     status: 'Open', createdAt: '2026-09-24T14:00:00' },
+    { id: 4, logId: 'NL-004', ncrNumber: 'NCR-0044', aircraftNumber: 'SN-002', taskNumber: 'T-2012', description: 'Drill pattern offset',           step: 'Mfg Eng',     status: 'Open', createdAt: '2026-09-27T09:00:00' },
+    { id: 5, logId: 'NL-005', ncrNumber: 'NCR-0045', aircraftNumber: 'SN-004', taskNumber: 'T-4001', description: 'Material cert missing',          step: 'Description', status: 'Open', createdAt: '2026-09-28T11:00:00' },
+    { id: 6, logId: 'NL-006', ncrNumber: 'NCR-0046', aircraftNumber: 'SN-004', taskNumber: 'T-4001', description: 'Fastener wrong grade',           step: 'Mfg Plan',    status: 'Open', createdAt: '2026-09-28T13:00:00' },
+    { id: 7, logId: 'NL-007', ncrNumber: 'NCR-0047', aircraftNumber: 'SN-004', taskNumber: 'T-4002', description: 'Sealant application gap',        step: 'Correction',  status: 'Open', createdAt: '2026-09-29T07:30:00' },
+  ];
+
+  const MOCK_QA_NCR: import('@/hooks/useGDash').QaNcrRow[] = [
+    { id: 1, logId: 'QN-001', aircraftNumber: 'SN-001', taskNumber: 'T-1042', ncrNumber: 'QNCR-011', status: 'Open',   createdAt: '2026-09-25T10:00:00' },
+    { id: 2, logId: 'QN-002', aircraftNumber: 'SN-001', taskNumber: 'T-1043', ncrNumber: 'QNCR-012', status: 'Closed', createdAt: '2026-09-22T08:00:00' },
+    { id: 3, logId: 'QN-003', aircraftNumber: 'SN-002', taskNumber: 'T-2011', ncrNumber: 'QNCR-013', status: 'Open',   createdAt: '2026-09-26T09:00:00' },
+    { id: 4, logId: 'QN-004', aircraftNumber: 'SN-002', taskNumber: 'T-2012', ncrNumber: 'QNCR-014', status: 'Open',   createdAt: '2026-09-27T11:00:00' },
+    { id: 5, logId: 'QN-005', aircraftNumber: 'SN-003', taskNumber: 'T-3005', ncrNumber: 'QNCR-015', status: 'Closed', createdAt: '2026-09-20T14:00:00' },
+    { id: 6, logId: 'QN-006', aircraftNumber: 'SN-004', taskNumber: 'T-4001', ncrNumber: 'QNCR-016', status: 'Open',   createdAt: '2026-09-28T10:00:00' },
+    { id: 7, logId: 'QN-007', aircraftNumber: 'SN-004', taskNumber: 'T-4002', ncrNumber: 'QNCR-017', status: 'Open',   createdAt: '2026-09-29T08:00:00' },
+  ];
+
+  const MOCK_QA_ACTIVITIES: import('@/hooks/useGDash').QaActivityRow[] = [
+    { id: 1, source: 'qa-task',        logId: 'QA-001', name: 'B. Foster',   stampNumber: 'Q201', aircraftNumber: 'SN-001', taskNumber: 'T-1042', workOrder: 'WO-2201', poNumber: null,     ncrNumber: null,      status: 'APPROVED', dateTime: '2026-09-29T09:00:00' },
+    { id: 2, source: 'qa-task',        logId: 'QA-002', name: 'B. Foster',   stampNumber: 'Q201', aircraftNumber: 'SN-002', taskNumber: 'T-2011', workOrder: 'WO-2202', poNumber: null,     ncrNumber: 'QNCR-013',status: 'REJECTED', dateTime: '2026-09-29T10:15:00' },
+    { id: 3, source: 'qa-task',        logId: 'QA-003', name: 'S. Okafor',   stampNumber: 'Q202', aircraftNumber: 'SN-003', taskNumber: 'T-3005', workOrder: 'WO-2203', poNumber: null,     ncrNumber: null,      status: 'APPROVED', dateTime: '2026-09-29T11:00:00' },
+    { id: 4, source: 'qa-task',        logId: 'QA-004', name: 'S. Okafor',   stampNumber: 'Q202', aircraftNumber: 'SN-004', taskNumber: 'T-4001', workOrder: 'WO-2204', poNumber: null,     ncrNumber: 'QNCR-016',status: 'PENDING',  dateTime: '2026-09-29T12:30:00' },
+    { id: 5, source: 'rec-inspection', logId: 'QA-005', name: 'B. Foster',   stampNumber: 'Q201', aircraftNumber: null,     taskNumber: null,     workOrder: null,      poNumber: 'PO-5501',ncrNumber: null,      status: 'APPROVED', dateTime: '2026-09-29T08:00:00' },
+    { id: 6, source: 'rec-inspection', logId: 'QA-006', name: 'S. Okafor',   stampNumber: 'Q202', aircraftNumber: null,     taskNumber: null,     workOrder: null,      poNumber: 'PO-5502',ncrNumber: 'RNCR-003',status: 'REJECTED', dateTime: '2026-09-29T09:45:00' },
+  ];
+
+  const MOCK_REC_NCR: import('@/hooks/useGDash').RecNcrRow[] = [
+    { id: 1, logId: 'RN-001', poNumber: 'PO-5501', description: 'Wrong part number received',     status: 'Open',   dateClosed: null,                  createdAt: '2026-09-27T10:00:00' },
+    { id: 2, logId: 'RN-002', poNumber: 'PO-5502', description: 'Damaged packaging on delivery',  status: 'Closed', dateClosed: '2026-09-28T15:00:00', createdAt: '2026-09-26T14:00:00' },
+    { id: 3, logId: 'RN-003', poNumber: 'PO-5503', description: 'Cert documentation missing',     status: 'Open',   dateClosed: null,                  createdAt: '2026-09-28T09:00:00' },
+    { id: 4, logId: 'RN-004', poNumber: 'PO-5504', description: 'Quantity short — 3 of 10 rcvd', status: 'Closed', dateClosed: '2026-09-29T11:00:00', createdAt: '2026-09-25T11:00:00' },
+    { id: 5, logId: 'RN-005', poNumber: 'PO-5505', description: 'Material cert expired',          status: 'Open',   dateClosed: null,                  createdAt: '2026-09-29T07:00:00' },
+  ];
+
+  const MOCK_TOOLING: import('@/hooks/useGDash').ToolingCertRow[] = [
+    { id: 1,  toolId: 'TL-A01', description: 'Torque Wrench 50 ft-lb',    certStatus: 'Valid',         expiryDate: '2027-03-15', lastInspection: '2026-09-01' },
+    { id: 2,  toolId: 'TL-A02', description: 'Torque Wrench 150 ft-lb',   certStatus: 'Expiring Soon', expiryDate: '2026-10-20', lastInspection: '2026-04-20' },
+    { id: 3,  toolId: 'TL-B01', description: 'Rivet Gun Model 4X',        certStatus: 'Valid',         expiryDate: '2027-06-01', lastInspection: '2026-06-01' },
+    { id: 4,  toolId: 'TL-B02', description: 'Drill Press #3',            certStatus: 'Expired',       expiryDate: '2026-08-31', lastInspection: '2026-02-28' },
+    { id: 5,  toolId: 'TL-C01', description: 'Micrometer Set A',          certStatus: 'Valid',         expiryDate: '2027-01-10', lastInspection: '2026-07-10' },
+    { id: 6,  toolId: 'TL-C02', description: 'Caliper Digital 6"',        certStatus: 'Valid',         expiryDate: '2027-02-28', lastInspection: '2026-08-28' },
+    { id: 7,  toolId: 'TL-D01', description: 'Pressure Gauge 0-100 PSI',  certStatus: 'Red-Tagged',    expiryDate: null,         lastInspection: '2026-05-01' },
+    { id: 8,  toolId: 'TL-D02', description: 'Hydraulic Jack 5T',         certStatus: 'Expiring Soon', expiryDate: '2026-10-31', lastInspection: '2026-04-30' },
+    { id: 9,  toolId: 'TL-E01', description: 'Borescope Camera',          certStatus: 'Valid',         expiryDate: '2027-05-15', lastInspection: '2026-05-15' },
+    { id: 10, toolId: 'TL-E02', description: 'NDT Ultrasonic Probe',      certStatus: 'Valid',         expiryDate: '2027-04-01', lastInspection: '2026-10-01' },
+  ];
+
+  // ── Use mock data when real data is empty ────────────────────────────────
+  const useMock = !loading && (data?.metrics.aircraft ?? []).length === 0;
+
   // ── Filtered aircraft ────────────────────────────────────────────────────
-  const allAircraft = data?.metrics.aircraft ?? [];
+  const allAircraft = useMock ? MOCK_AIRCRAFT : (data?.metrics.aircraft ?? []);
   const aircraft    = snFilter ? allAircraft.filter((a) => a.sn === snFilter) : allAircraft;
   const snOptions   = allAircraft.map((a) => a.sn);
 
@@ -363,10 +457,18 @@ export default function GDashPage() {
     { name: 'Not Started', value: aircraft.reduce((s, a) => s + a.tasksNotStarted, 0),         fill: chartSlate },
   ].filter((d) => d.value > 0);
 
+  // ── Report arrays (real or mock) ────────────────────────────────────────
+  const techLogRows      = useMock ? MOCK_TECH_LOG      : (data?.techLog      ?? []);
+  const ncrLogRows       = useMock ? MOCK_NCR_LOG       : (data?.ncrLog       ?? []);
+  const qaNcrRows        = useMock ? MOCK_QA_NCR        : (data?.qaNcr        ?? []);
+  const qaActivityRows   = useMock ? MOCK_QA_ACTIVITIES : (data?.qaActivities ?? []);
+  const recNcrRows       = useMock ? MOCK_REC_NCR       : (data?.recNcr       ?? []);
+  const toolingCertRows  = useMock ? MOCK_TOOLING       : (data?.toolingCerts ?? []);
+
   // ── Chart data: Tech log — hours per technician (top 10) ─────────────────
   const techHoursData = (() => {
     const map: Record<string, number> = {};
-    (data?.techLog ?? []).forEach((r) => {
+    techLogRows.forEach((r) => {
       if (!snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))) {
         const hrs = parseFloat(r.totalHours ?? '0') || 0;
         const key = r.name || 'Unknown';
@@ -382,7 +484,7 @@ export default function GDashPage() {
   // ── Chart data: WO Timesheet — hours per Work Order (top 10) ────────────
   const woHoursData = (() => {
     const map: Record<string, number> = {};
-    (data?.techLog ?? []).forEach((r) => {
+    techLogRows.forEach((r) => {
       if (!r.workOrder || r.workOrder.trim() === '') return;
       if (snFilter && !r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))) return;
       const hrs = parseFloat(r.totalHours ?? '0') || 0;
@@ -402,7 +504,7 @@ export default function GDashPage() {
       'Mfg Plan': chartTeal, 'Correction': chartPurple, 'QA Appr': chartGreen,
     };
     const map: Record<string, number> = {};
-    (data?.ncrLog ?? []).filter((r) =>
+    ncrLogRows.filter((r) =>
       !snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
     ).forEach((r) => {
       const step = r.step ?? 'Description';
@@ -416,7 +518,7 @@ export default function GDashPage() {
   // ── Chart data: QA live — status breakdown ────────────────────────────────
   const qaStatusData = (() => {
     const map: Record<string, number> = {};
-    (data?.qaActivities ?? []).filter((r) =>
+    qaActivityRows.filter((r) =>
       !snFilter || !r.aircraftNumber || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
     ).forEach((r) => {
       const s = r.status ?? 'Unknown';
@@ -429,7 +531,7 @@ export default function GDashPage() {
   // ── Chart data: QA NCR — open vs closed by S/N ───────────────────────────
   const qaNcrSnData = (() => {
     const map: Record<string, { Open: number; Closed: number }> = {};
-    (data?.qaNcr ?? []).filter((r) =>
+    qaNcrRows.filter((r) =>
       !snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
     ).forEach((r) => {
       const sn = r.aircraftNumber ?? 'Unknown';
@@ -443,7 +545,7 @@ export default function GDashPage() {
   // ── Chart data: Rec NCR — open vs closed donut ───────────────────────────
   const recNcrDonutData = (() => {
     let open = 0; let closed = 0;
-    (data?.recNcr ?? []).forEach((r) => {
+    recNcrRows.forEach((r) => {
       if (r.dateClosed) closed++; else open++;
     });
     return [
@@ -455,7 +557,7 @@ export default function GDashPage() {
   // ── Chart data: Tooling cert status breakdown ─────────────────────────────
   const toolingStatusData = (() => {
     const map: Record<string, number> = { Valid: 0, 'Expiring Soon': 0, Expired: 0, 'Red-Tagged': 0, Uncertified: 0 };
-    (data?.toolingCerts ?? []).forEach((r) => {
+    toolingCertRows.forEach((r) => {
       const { label } = certStatus(r);
       if (label in map) map[label]++;
       else map['Uncertified']++;
@@ -616,7 +718,7 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 2: Task status per S/N ── */}
+            {/* ── Row 4: Task status per S/N ── */}
             <Panel titleNode={<span>{gdash.panels.taskPerSn}</span>}>
               <div style={{ width: '100%', height: CHART_H }}>
                 <ResponsiveContainer width="100%" height="100%">
@@ -665,7 +767,7 @@ export default function GDashPage() {
               </div>
             </Panel>
 
-            {/* ── Row 4: Hours + Inventory side by side ── */}
+            {/* ── Row 5: Hours + Inventory side by side ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.hours}</span>}>
                 <div style={{ width: '100%', height: CHART_H }}>
@@ -704,13 +806,6 @@ export default function GDashPage() {
                 </div>
               </Panel>
             </div>
-
-            {/* ── Row 5: Delivery cards ── */}
-            <Panel titleNode={<span>{gdash.panels.delivery}</span>}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                {aircraft.map((a) => <DeliveryCard key={a.sn} metric={a} />)}
-              </div>
-            </Panel>
 
             {/* ── Row 6: Tech Hours + WO Hours + NCR Log by Step ── */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
@@ -864,6 +959,21 @@ export default function GDashPage() {
                 )}
               </Panel>
             </div>
+
+            {/* ── Row 9: S/N Delivery Overview ── */}
+            <Panel titleNode={<span>{gdash.panels.delivery}</span>}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                {aircraft.map((a) => <DeliveryCard key={a.sn} metric={a} />)}
+              </div>
+            </Panel>
+
+            {/* ── Mock data notice ── */}
+            {useMock && (
+              <div className="rounded-md px-4 py-2 text-center text-[11px] font-mono"
+                style={{ background: 'hsl(var(--metrics-chart-purple) / 0.1)', border: '1px solid hsl(var(--metrics-chart-purple) / 0.3)', color: 'hsl(var(--metrics-chart-purple))' }}>
+                Preview mode — showing sample data. Live data will appear once aircraft records are active.
+              </div>
+            )}
           </>
         )}
       </div>
