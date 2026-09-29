@@ -2089,6 +2089,22 @@
       "classifiedAt": 1790645370924,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790645363776_file_8fkMfu5uom.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Database schema or data structure specification showing field definitions, types, and aggregation rules for an inventory management system. The user is asking about a specific field (MRB Eng) within this schema.",
+      "fileName": "screenshot-2026-09-29T01-34-13.jpg",
+      "classifiedAt": 1790645657892,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790645653405_file_W2If0VnmT6.jpg"
     }
   ]
 }
