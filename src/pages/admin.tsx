@@ -3,7 +3,7 @@ import React from 'react';
 import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import AuditLogTab from '../components/admin/AuditLogTab';
-import { STATUS_REPORT, STATUS_REPORT_DATE, STATUS_BADGE } from '../lib/status-report';
+import { STATUS_REPORT, STATUS_REPORT_DATE, STATUS_BADGE, SESSION_LOG } from '../lib/status-report';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface ModuleAccess { key: string; label: string; approved: boolean; }
@@ -1053,6 +1053,32 @@ function SystemStatusTab() {
             style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
             {STATUS_REPORT_DATE}
           </span>
+        </div>
+
+        {/* Session Log */}
+        <div className="flex flex-col gap-2">
+          <p className="text-[10px] tracking-widest uppercase font-mono flex items-center gap-1.5"
+            style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span>🗓️</span><span>Session Log</span>
+          </p>
+          <div className="rounded-lg overflow-hidden border" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+            {SESSION_LOG.map((entry, i) => (
+              <div
+                key={i}
+                className="flex items-start gap-3 px-3 py-2 text-xs"
+                style={{
+                  background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--primary) / 0.03)',
+                  borderBottom: i < SESSION_LOG.length - 1 ? '1px solid hsl(var(--primary) / 0.08)' : 'none',
+                }}
+              >
+                <span className="shrink-0 font-mono text-[10px] font-bold pt-0.5 w-10 text-right"
+                  style={{ color: 'hsl(var(--primary))' }}>
+                  {entry.date}
+                </span>
+                <span style={{ color: 'hsl(var(--muted-foreground))' }}>{entry.summary}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
         {STATUS_REPORT.map((section) => (
