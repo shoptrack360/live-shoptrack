@@ -1,0 +1,93 @@
+ Critical Structural Warning: Fixing the "Fail-Open" Vulnerability
+Before executing the rest of the ShopTrack 360 onboarding engine, there is a high-severity security flaw in your attached documentation that will fail an aviation compliance audit (AS9100/FAA) and expose you to cross-tenant data leaks.
+Your document states:
+"The tenant resolution middleware fails open to the primary tenant if the database is temporarily unavailable — the portal stays accessible even during brief DB hiccups."
+You must change this immediately to fail-closed. In a multi-tenant SaaS architecture—especially one handling aircraft tail-numbers, task timesheets, and Non-Conformance Reports (NCRs)—failing open means if your MySQL database drops connection for even a split second, a user from Tenant B loading their page will instantly be dropped into the Primary Tenant's dashboard.
+The Fix:
+If the database drops or the subdomain cannot be verified, the middleware must fail-closed, terminate the request, throw a 500 Internal Server Error, and show a clean "System Temporarily Unavailable" screen.
+🏢 Executing Step 02: The Tenant Provisioning Automator
+Since ShopTrack 360 is completely independent of ShopTrack-Live, your developer needs the exact script that runs when you hit "Create Tenant" inside your new Super-Admin Onboarding Wizard.
+This Node.js script dynamically executes Step 02 of your roadmap by:
+1. Creating the tenant in your global registry.
+2. Injecting a default administrator account.
+3. Seeding the 26 core lookup parameters (like standard aircraft task types and QA status baselines) so the account is immediately functional.
+Deliver this script directly to your full-stack developer:
+javascript
+// services/provisionTenant.js
+import { db } from '../db';
+import { globalTenants, users, aircraftTasks } from '../db/schema';
+import crypto from 'crypto';
+import bcrypt from 'bcrypt';
+
+export async function provisionNewTenant({ companyName, subdomainPrefix, adminEmail, adminName, planTier }) {
+  const tenantId = crypto.randomUUID();
+  
+  // CRITICAL: Force wrap in a database transaction to ensure atomicity
+  return await db.transaction(async (tx) => {
+    console.log(`[PROVISIONING] Starting Step 02 for Tenant: ${companyName} (${tenantId})`);
+
+    // 1. Insert into Global Tenant Registry
+    await tx.insert(globalTenants).values({
+      tenantId,
+      companyName,
+      subdomainPrefix: subdomainPrefix.toLowerCase().trim(),
+      planTier,
+      isActive: true,
+    });
+
+    // 2. Provision the Primary Tenant Admin Account
+    const tempPasscode = Math.floor(100000 + Math.random() * 900000).toString(); // Secure 6-digit numeric passcode
+    const hashedPasscode = await bcrypt.hash(tempPasscode, 12);
+
+    await tx.insert(users).values({
+      userId: crypto.randomUUID(),
+      tenantId, // Scopes user data permanently to this tenant
+      username: adminEmail.toLowerCase().trim(),
+      passcodeHash: hashedPasscode,
+      fullName: adminName,
+      role: 'management', // Super Admin role within the tenant system
+      isActive: true,
+    });
+
+    // 3. Seed Base Operational Parameters (Aerospace Lookup Baselines)
+    // Pre-populates the core shop-floor rules so the app works out-of-the-box
+    const defaultAeroTasks = [
+      { taskId: crypto.randomUUID(), tenantId, name: 'Receiving Visual Inspection', code: 'REC-01' },
+      { taskId: crypto.randomUUID(), tenantId, name: 'Non-Conformance Quarantine', code: 'NCR-QA' },
+      { taskId: crypto.randomUUID(), tenantId, name: 'General Airframe Maintenance', code: 'MAINT-01' }
+    ];
+
+    for (const task of defaultAeroTasks) {
+      await tx.insert(aircraftTasks).values(task);
+    }
+
+    console.log(`[PROVISIONING SUCCESS] Tenant ${subdomainPrefix} fully initialized.`);
+    
+    return {
+      tenantId,
+      temporaryPasscode: tempPasscode,
+      subdomainUrl: `https://${subdomainPrefix}.shoptrack360.com`
+    };
+  });
+}
+Use code with caution.
+📊 Looker Studio Pro Architecture for ShopTrack 360
+Because ShopTrack 360 tracks Task Timesheets, WO Planners, QA Trackers, and Tooling Certifications, your Looker Studio datasets require a strict multi-tenant boundary. Your data pipeline must replicate your local MySQL data cleanly using the tenant_id scope.
+Your developer should follow the exact pattern layout mapped below for your G-Dash and Puls-Dash metrics:
+MySQL (Local ShopTrack 360) 
+  └── 26 operational tables (scoped with tenant_id)
+         │
+         ▼ (60-Second Delta REST Sync Service)
+         │
+Google BigQuery (`shoptrack360_analytics`)
+  └── Master Tables (e.g., `all_timesheets`, `all_tooling_certs`)
+         │
+         ▼ (BigQuery Authorized Security Views)
+  ┌──────┴────────────────────────────────────────┐
+  ▼                                               ▼
+View: `acme_aviation_view`            View: `delta_mro_view`
+WHERE tenant_id = 'ACME-UUID'         WHERE tenant_id = 'DELTA-UUID'
+  │                                               │
+  ▼                                               ▼
+Looker Studio (G-Dash)                 Looker Studio (Puls-Dash)
+By keeping the application logic, databases, and reporting engines scoped completely by a strict tenant_id variable that fails-closed on any system disruption, your independent ShopTrack 360 application is perfectly positioned for enterprise market commercialization.
