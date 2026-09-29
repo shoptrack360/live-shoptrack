@@ -1,0 +1,159 @@
+
+
+## ✅ ShopTrack 360 — Complete Status Report
+
+### 🌐 Live Infrastructure
+| Item | Status |
+|---|---|
+| Primary domain | `shoptrack360.com` — **live** |
+| Legacy domain | `live-shoptrack.com` — active |
+| Published commit | `adeee53` |
+| Build | Clean — 0 errors |
+
+---
+
+### 📄 Pages & Routes (17 total)
+
+| Route | Page | Auth |
+|---|---|---|
+| `/` | Workspace Hub | Portal login |
+| `/metrics` | **Pulse-Dash** (native dashboard) | Portal login |
+| `/planning` | Product Planning | Module-gated |
+| `/timesheet` | Timesheet Tracker | Module-gated |
+| `/receiving` | Receiving Inspection | Module-gated |
+| `/ncr` | NCR Workflow | Module-gated |
+| `/wo-tracker` | WO Tracker | Module-gated |
+| `/wo-template` | WO Template | Module-gated |
+| `/qa-tracker` | QA Tracker | Module-gated |
+| `/employee-training` | Employee Training | Module-gated |
+| `/tooling-cert` | Tooling Certification | Module-gated |
+| `/admin` | Admin Panel | Admin role + master key |
+| `/tenant-admin` | Super-Admin Portal | Super-admin token |
+| `/system-status` | System Architecture (public) | None (public) |
+| `/onboarding` | Client Onboarding | None |
+| `/qr-generate` | QR Code Generator | Desktop only |
+| `/qr-login` | QR Phone Landing | Token-gated |
+
+---
+
+### 🔧 Backend API (160+ endpoints)
+
+| Domain | Endpoints |
+|---|---|
+| Portal auth / QR login | 5 |
+| Timesheet (clock in/out, pivot, tech log) | 7 |
+| WO Tracker (start/stop, pivot) | 7 |
+| WO Template (create, sign, seed) | 6 |
+| NCR workflow (create, sign, supersede) | 6 |
+| Receiving inspection + RNCR | 4 |
+| QA tracker (queue, inspect, search) | 4 |
+| Planning (tasks, work orders, rev history) | 10 |
+| Admin (users, access, audit, import, settings) | 20+ |
+| Employee training | 8 |
+| Tooling certs + red-tag | 4 |
+| Reports + exports | 18 |
+| Metrics summary | 1 |
+| Tenant admin (super-admin) | 10 |
+| BigQuery sync status | 1 |
+| Datastream webhook | 1 |
+| Health check | 1 |
+
+---
+
+### 🗄️ Database (MySQL + Drizzle ORM)
+
+**Core tables:** `tenants`, `users`, `user_module_access`, `portal_sessions`, `qr_tokens`, `audit_log`
+
+**Operations tables:** `timesheet_entries`, `wo_tracker_entries`, `wo_templates`, `wo_template_steps`, `ncr_workflow`, `ncr_workflow_steps`, `receiving_log`, `rec_ncr_forms`, `inventory_tracker`, `qa_inspection_queue`, `qa_ncr_reports`
+
+**Planning tables:** `aircraft`, `tasks`, `task_rev_history`, `work_orders`, `planning_history`
+
+**Training/Tooling:** `employee_training`, `training_log`, `tooling_certs`
+
+**Tenant settings:** `plannedProductivity`, `ncrCounterSeed`, `rncrCounterSeed`, `woCounterSeed`
+
+**BigQuery mirror:** 18 tables, schema version `2026-09-27-v5`, 60s sync, 0 errors
+
+---
+
+### 📊 Pulse-Dash (`/metrics`) — 7 Chart Panels
+
+1. Productivity Gauge (SVG half-donut, red/amber/green zones)
+2. Task completion donut
+3. Tasks per S/N bar chart
+4. NCR workflow status
+5. Hours breakdown
+6. Inventory tracker
+7. Delivery performance
+
+- S/N filter dropdown (normalized `S/N XXXX` format)
+- Red-tag banner (animated, polls every 60s)
+- Auto-refresh every 60s
+- `plannedProductivity` benchmark from tenant settings
+
+---
+
+### 🔐 Security & Auth
+
+- BCrypt cost factor 12; startup migration re-hashes plain-text passcodes
+- Master key bypass: `OWNER_USERNAME` / `OWNER_PASSCODE` (secrets)
+- Rate limiting: auth 10/15min, API 300/min
+- Account lockout: 5 failures = 15-min lock
+- Super-admin tokens: 256-bit, 4-hour TTL
+- Portal session tokens: 256-bit, 8-hour TTL
+- QR login: single-use 256-bit tokens, 10-min expiry
+- System Status tab: standalone hardcoded gate (`Admin` / `eF2@irplane`)
+
+---
+
+### 📱 Mobile / Responsive
+
+- Module bar: **2 buttons on mobile** — "Visitor Guide" + "Pulse-Dash" (labels now visible ✅ — fixed today)
+- Tablet (md+): full desktop view, all 5 buttons
+- KPI cards: visible all screen sizes
+- Tracker data tables: hidden on mobile, visible md+
+- `scrollbar-none` utility in globals.css
+
+---
+
+### 🏗️ Admin Panel — 5 Tabs
+
+| Tab | Features |
+|---|---|
+| Records | All operational records |
+| User Access | Create/edit users, roles, module access |
+| Audit Log | Action history with timestamps |
+| System Status | Hardcoded gate; `plannedProductivity` + number counter seeds; links to public `/system-status` page |
+| Bulk Import | Tasks (1,000 rows) + Users (500 rows); CSV paste/upload; live preview; color-coded results |
+
+---
+
+### 🔢 Number Counter Seeds
+
+- NCR, RNCR, WOT starting numbers configurable via Admin → System Status
+- Logic: `MAX(highest existing DB row, seed) + 1`
+- Auto-numbering: `WOT-0001` format
+
+---
+
+### 📋 Planning Page — 4 Tabs
+
+- **Aircraft** — S/N management, normalized display
+- **Tasks** — Rev level (S/N Control), Rev Change + Rev History per row
+- **Work Orders** — 5-component, 7-step WO Planner workflow
+- **Records** — Planning history archive
+
+---
+
+### 🔄 Pending / Next Steps
+
+| Item | Status |
+|---|---|
+| GCP account consolidation under `admin@shoptracksoft.com` | ⏳ Pending |
+| Swap client email into `COMPLIANCE_RECIPIENTS` slot 2 | ⏳ Pending |
+| Migrate GCP service account to `data@live-shoptrack.com` | ⏳ Pending |
+| **Immutable audit log** (FAA/AS9100/ITAR compliance — spec saved) | 🔵 Saved for later |
+| `resolveRevForSN` wiring into timesheet dropdowns + metrics | ⏳ Not yet done |
+| Bulk aircraft S/N import endpoint | ⏳ Not yet done |
+
+---
