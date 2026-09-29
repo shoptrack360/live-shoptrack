@@ -716,5 +716,33 @@
     },
     "uploadContentHash": "2e7a7c787a809ee51b814c5398348e79179fbc47214143b00b871e8a6aa7fcdd",
     "caption": "dashboard displaying work metrics and analytics"
+  },
+  "debug/report-upload-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-report-upload-1-1ab20bdc.jpg",
+    "searchQuery": "operations workspace dashboard interface metrics",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-29T06:53:20.713Z",
+    "lastUpdated": "2026-09-29T06:53:20.713Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-report-upload-1-1ab20bdc.jpg": "e8miftci25_1790658122934_file_YRWKm7mdSg.jpg"
+    },
+    "uploadContentHash": "5c338e008d80e046e21620d737f96e906a47a5ff75f0b299999da9fac1b57cae",
+    "caption": "operations workspace dashboard interface metrics"
+  },
+  "debug/report-upload-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-report-upload-2-c148317e.jpg",
+    "searchQuery": "retro terminal dashboard with task logs",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-29T06:53:21.092Z",
+    "lastUpdated": "2026-09-29T06:53:21.092Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-report-upload-2-c148317e.jpg": "e8miftci25_1790659088142_file_l2RW8NHruv.jpg"
+    },
+    "uploadContentHash": "08d4b4b0d4d48c970dbc3d76e76a350a10d39acafde182a7fd3b45aa349a4a50",
+    "caption": "retro terminal dashboard with task logs"
   }
 }
