@@ -277,23 +277,6 @@ function SnDropdown({ value, onChange, options }: { value: string; onChange: (v:
   );
 }
 
-// ── Table helpers ─────────────────────────────────────────────────────────────
-function Th({ children }: { children: React.ReactNode }) {
-  return (
-    <th className="text-left px-3 py-2 text-[10px] font-mono tracking-widest uppercase whitespace-nowrap"
-      style={{ color: 'hsl(var(--muted-foreground))', borderBottom: '1px solid hsl(var(--metrics-border))' }}>
-      {children}
-    </th>
-  );
-}
-function Td({ children, color }: { children: React.ReactNode; color?: string }) {
-  return (
-    <td className="px-3 py-2 text-[12px] font-mono whitespace-nowrap"
-      style={{ color: color ?? 'hsl(var(--foreground))', borderBottom: '1px solid hsl(var(--metrics-border) / 0.4)' }}>
-      {children}
-    </td>
-  );
-}
 
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function GDashPage() {
@@ -380,26 +363,96 @@ export default function GDashPage() {
     { name: 'Not Started', value: aircraft.reduce((s, a) => s + a.tasksNotStarted, 0),         fill: chartSlate },
   ].filter((d) => d.value > 0);
 
-  // ── Report data (filtered by S/N where applicable) ───────────────────────
-  const techLog = (data?.techLog ?? []).filter((r) =>
-    !snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
-  ).slice(0, 20);
+  // ── Chart data: Tech log — hours per technician (top 10) ─────────────────
+  const techHoursData = (() => {
+    const map: Record<string, number> = {};
+    (data?.techLog ?? []).forEach((r) => {
+      if (!snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))) {
+        const hrs = parseFloat(r.totalHours ?? '0') || 0;
+        const key = r.name || 'Unknown';
+        map[key] = (map[key] ?? 0) + hrs;
+      }
+    });
+    return Object.entries(map)
+      .map(([name, hours]) => ({ name, hours: parseFloat(hours.toFixed(2)) }))
+      .sort((a, b) => b.hours - a.hours)
+      .slice(0, 10);
+  })();
 
-  const ncrLog = (data?.ncrLog ?? []).filter((r) =>
-    !snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
-  ).slice(0, 20);
+  // ── Chart data: NCR log — open NCRs by step ───────────────────────────────
+  const ncrLogStepData = (() => {
+    const stepOrder = ['Description', 'Mfg Eng', 'MRB Eng', 'Mfg Plan', 'Correction', 'QA Appr'];
+    const stepColors: Record<string, string> = {
+      'Description': chartRed, 'Mfg Eng': chartOrange, 'MRB Eng': chartAmber,
+      'Mfg Plan': chartTeal, 'Correction': chartPurple, 'QA Appr': chartGreen,
+    };
+    const map: Record<string, number> = {};
+    (data?.ncrLog ?? []).filter((r) =>
+      !snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
+    ).forEach((r) => {
+      const step = r.step ?? 'Description';
+      map[step] = (map[step] ?? 0) + 1;
+    });
+    return stepOrder
+      .filter((s) => (map[s] ?? 0) > 0)
+      .map((s) => ({ name: s, value: map[s] ?? 0, fill: stepColors[s] ?? chartSlate }));
+  })();
 
-  const qaNcr = (data?.qaNcr ?? []).filter((r) =>
-    !snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
-  ).slice(0, 20);
+  // ── Chart data: QA live — status breakdown ────────────────────────────────
+  const qaStatusData = (() => {
+    const map: Record<string, number> = {};
+    (data?.qaActivities ?? []).filter((r) =>
+      !snFilter || !r.aircraftNumber || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
+    ).forEach((r) => {
+      const s = r.status ?? 'Unknown';
+      map[s] = (map[s] ?? 0) + 1;
+    });
+    const colorMap: Record<string, string> = { APPROVED: chartGreen, REJECTED: chartRed, PENDING: chartAmber };
+    return Object.entries(map).map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartSlate }));
+  })();
 
-  const qaActivities = (data?.qaActivities ?? []).filter((r) =>
-    !snFilter || !r.aircraftNumber || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
-  ).slice(0, 20);
+  // ── Chart data: QA NCR — open vs closed by S/N ───────────────────────────
+  const qaNcrSnData = (() => {
+    const map: Record<string, { Open: number; Closed: number }> = {};
+    (data?.qaNcr ?? []).filter((r) =>
+      !snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
+    ).forEach((r) => {
+      const sn = r.aircraftNumber ?? 'Unknown';
+      if (!map[sn]) map[sn] = { Open: 0, Closed: 0 };
+      const closed = (r.status ?? '').toLowerCase().includes('closed');
+      if (closed) map[sn].Closed++; else map[sn].Open++;
+    });
+    return Object.entries(map).map(([sn, v]) => ({ sn, ...v }));
+  })();
 
-  const recNcr = (data?.recNcr ?? []).slice(0, 20);
+  // ── Chart data: Rec NCR — open vs closed donut ───────────────────────────
+  const recNcrDonutData = (() => {
+    let open = 0; let closed = 0;
+    (data?.recNcr ?? []).forEach((r) => {
+      if (r.dateClosed) closed++; else open++;
+    });
+    return [
+      { name: 'Open',   value: open,   fill: chartAmber },
+      { name: 'Closed', value: closed, fill: chartGreen },
+    ].filter((d) => d.value > 0);
+  })();
 
-  const toolingCerts = (data?.toolingCerts ?? []).slice(0, 30);
+  // ── Chart data: Tooling cert status breakdown ─────────────────────────────
+  const toolingStatusData = (() => {
+    const map: Record<string, number> = { Valid: 0, 'Expiring Soon': 0, Expired: 0, 'Red-Tagged': 0, Uncertified: 0 };
+    (data?.toolingCerts ?? []).forEach((r) => {
+      const { label } = certStatus(r);
+      if (label in map) map[label]++;
+      else map['Uncertified']++;
+    });
+    const colorMap: Record<string, string> = {
+      Valid: chartGreen, 'Expiring Soon': chartAmber, Expired: chartRed,
+      'Red-Tagged': chartOrange, Uncertified: chartSlate,
+    };
+    return Object.entries(map)
+      .filter(([, v]) => v > 0)
+      .map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartSlate }));
+  })();
 
   // ── Shared chart config ──────────────────────────────────────────────────
   const CHART_H   = 260;
@@ -644,166 +697,136 @@ export default function GDashPage() {
               </div>
             </Panel>
 
-            {/* ── Row 6: Task Timesheet + NCR Log side by side ── */}
+            {/* ── Row 6: Tech Hours bar + NCR Log by Step donut ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.techLog}</span>}>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr>
-                        <Th>Name</Th><Th>S/N</Th><Th>Task</Th><Th>Rev</Th><Th>Status</Th><Th>Hours</Th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {techLog.length === 0 ? (
-                        <tr><td colSpan={6} className="px-3 py-4 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noEntries}</span></td></tr>
-                      ) : techLog.map((r) => (
-                        <tr key={r.id}>
-                          <Td>{r.name}</Td>
-                          <Td color="hsl(var(--primary))">{r.aircraftNumber}</Td>
-                          <Td>{r.taskNumber}</Td>
-                          <Td color="hsl(var(--muted-foreground))">{r.taskRevLevel ?? '—'}</Td>
-                          <Td color={r.status === 'IN PROGRESS' ? chartAmber : r.status === 'COMPLETED' ? chartGreen : undefined}>{r.status}</Td>
-                          <Td color="hsl(var(--muted-foreground))">{r.totalHours ?? '—'}</Td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {techHoursData.length === 0 ? (
+                  <div className="flex items-center justify-center py-10">
+                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noEntries}</span></span>
+                  </div>
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={techHoursData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} unit=" hrs" />
+                        <YAxis type="category" dataKey="name" tick={tickStyle} width={90} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`, 'Hours']} />
+                        <Bar dataKey="hours" fill={chartBlue} maxBarSize={20} radius={[0, 3, 3, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </Panel>
 
               <Panel titleNode={<span>{gdash.panels.ncrLog}</span>}>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr>
-                        <Th>NCR #</Th><Th>S/N</Th><Th>Task</Th><Th>Step</Th><Th>Status</Th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {ncrLog.length === 0 ? (
-                        <tr><td colSpan={5} className="px-3 py-4 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noNcrs}</span></td></tr>
-                      ) : ncrLog.map((r) => (
-                        <tr key={r.id}>
-                          <Td color="hsl(var(--portal-status-red))">{r.ncrNumber}</Td>
-                          <Td color="hsl(var(--primary))">{r.aircraftNumber}</Td>
-                          <Td>{r.taskNumber ?? '—'}</Td>
-                          <Td color={chartAmber}>{r.step ?? '—'}</Td>
-                          <Td>{r.status ?? '—'}</Td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {ncrLogStepData.length === 0 ? (
+                  <div className="flex items-center justify-center py-10">
+                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noNcrs}</span></span>
+                  </div>
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={ncrLogStepData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                          {ncrLogStepData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Pie>
+                        <Tooltip contentStyle={makeTooltipStyle()} />
+                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </Panel>
             </div>
 
-            {/* ── Row 7: QA Live Data + QA NCR Report side by side ── */}
+            {/* ── Row 7: QA Activity status donut + QA NCR open/closed by S/N ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.qaLive}</span>}>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr>
-                        <Th>Name</Th><Th>Source</Th><Th>S/N / PO</Th><Th>Task</Th><Th>Status</Th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {qaActivities.length === 0 ? (
-                        <tr><td colSpan={5} className="px-3 py-4 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noQaActivity}</span></td></tr>
-                      ) : qaActivities.map((r) => (
-                        <tr key={`${r.source}-${r.id}`}>
-                          <Td>{r.name}</Td>
-                          <Td color="hsl(var(--muted-foreground))">{r.source === 'qa-task' ? 'QA Task' : 'Rec Insp'}</Td>
-                          <Td color="hsl(var(--primary))">{r.aircraftNumber ?? r.poNumber ?? '—'}</Td>
-                          <Td>{r.taskNumber ?? '—'}</Td>
-                          <Td color={r.status === 'APPROVED' ? chartGreen : r.status === 'REJECTED' ? chartRed : chartAmber}>{r.status}</Td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {qaStatusData.length === 0 ? (
+                  <div className="flex items-center justify-center py-10">
+                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noQaActivity}</span></span>
+                  </div>
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={qaStatusData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                          {qaStatusData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Pie>
+                        <Tooltip contentStyle={makeTooltipStyle()} />
+                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </Panel>
 
               <Panel titleNode={<span>{gdash.panels.qaNcr}</span>}>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr>
-                        <Th>NCR #</Th><Th>S/N</Th><Th>Task</Th><Th>Status</Th><Th>Date</Th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {qaNcr.length === 0 ? (
-                        <tr><td colSpan={5} className="px-3 py-4 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noQaNcrs}</span></td></tr>
-                      ) : qaNcr.map((r) => (
-                        <tr key={r.id}>
-                          <Td color="hsl(var(--portal-status-red))">{r.ncrNumber ?? '—'}</Td>
-                          <Td color="hsl(var(--primary))">{r.aircraftNumber}</Td>
-                          <Td>{r.taskNumber ?? '—'}</Td>
-                          <Td>{r.status ?? '—'}</Td>
-                          <Td color="hsl(var(--muted-foreground))">{r.createdAt ? new Date(r.createdAt).toLocaleDateString() : '—'}</Td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {qaNcrSnData.length === 0 ? (
+                  <div className="flex items-center justify-center py-10">
+                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noQaNcrs}</span></span>
+                  </div>
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={qaNcrSnData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                        <XAxis dataKey="sn" tick={tickStyle} />
+                        <YAxis tick={tickDim} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                        <Bar dataKey="Open"   stackId="d" fill={chartRed}   maxBarSize={40} />
+                        <Bar dataKey="Closed" stackId="d" fill={chartGreen} maxBarSize={40} radius={[3, 3, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </Panel>
             </div>
 
-            {/* ── Row 8: Rec NCR Log + Tooling Cert Status side by side ── */}
+            {/* ── Row 8: Rec NCR open/closed donut + Tooling cert status bar ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.recNcr}</span>}>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr>
-                        <Th>Log ID</Th><Th>PO #</Th><Th>Description</Th><Th>Status</Th><Th>Closed</Th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {recNcr.length === 0 ? (
-                        <tr><td colSpan={5} className="px-3 py-4 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noRecNcrs}</span></td></tr>
-                      ) : recNcr.map((r) => (
-                        <tr key={r.id}>
-                          <Td color="hsl(var(--muted-foreground))">{r.logId}</Td>
-                          <Td color="hsl(var(--primary))">{r.poNumber}</Td>
-                          <Td>{r.description ?? '—'}</Td>
-                          <Td color={r.dateClosed ? chartGreen : chartAmber}>{r.status ?? '—'}</Td>
-                          <Td color="hsl(var(--muted-foreground))">{r.dateClosed ? new Date(r.dateClosed).toLocaleDateString() : 'Open'}</Td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {recNcrDonutData.length === 0 ? (
+                  <div className="flex items-center justify-center py-10">
+                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noRecNcrs}</span></span>
+                  </div>
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={recNcrDonutData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                          {recNcrDonutData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Pie>
+                        <Tooltip contentStyle={makeTooltipStyle()} />
+                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </Panel>
 
               <Panel titleNode={<span>{gdash.panels.tooling}</span>}>
-                <div className="overflow-x-auto">
-                  <table className="w-full border-collapse">
-                    <thead>
-                      <tr>
-                        <Th>Tool ID</Th><Th>Description</Th><Th>Status</Th><Th>Expiry</Th><Th>Last Insp.</Th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {toolingCerts.length === 0 ? (
-                        <tr><td colSpan={5} className="px-3 py-4 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noTooling}</span></td></tr>
-                      ) : toolingCerts.map((r) => {
-                        const { label, color } = certStatus(r);
-                        return (
-                          <tr key={r.id}>
-                            <Td color="hsl(var(--primary))">{r.toolId}</Td>
-                            <Td>{r.description ?? '—'}</Td>
-                            <Td color={color}>{label}</Td>
-                            <Td color="hsl(var(--muted-foreground))">{r.expiryDate ? new Date(r.expiryDate).toLocaleDateString() : '—'}</Td>
-                            <Td color="hsl(var(--muted-foreground))">{r.lastInspection ? new Date(r.lastInspection).toLocaleDateString() : '—'}</Td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
+                {toolingStatusData.length === 0 ? (
+                  <div className="flex items-center justify-center py-10">
+                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noTooling}</span></span>
+                  </div>
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={toolingStatusData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                        <YAxis type="category" dataKey="name" tick={tickStyle} width={90} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tool${(v as number) !== 1 ? 's' : ''}`, 'Count']} />
+                        <Bar dataKey="value" maxBarSize={22} radius={[0, 3, 3, 0]}>
+                          {toolingStatusData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </Panel>
             </div>
           </>

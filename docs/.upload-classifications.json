@@ -2263,6 +2263,22 @@
       "classifiedAt": 1790658128919,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790658122934_file_YRWKm7mdSg.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A dashboard screenshot showing task timesheets, NCR logs, QA live data, and tooling certification status—operational/administrative data with no accompanying instruction.",
+      "fileName": "screenshot-2026-09-29T05-18-07.jpg",
+      "classifiedAt": 1790659140454,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790659088142_file_l2RW8NHruv.jpg"
     }
   ]
 }
