@@ -14,17 +14,24 @@
  */
 
 import { db } from './client.js';
-import { sql } from 'drizzle-orm';
 
 export async function migrateAircraftSummaryUpdatedAt(): Promise<void> {
   try {
-    // Add updated_at if it doesn't exist yet
-    await db.execute(sql`
-      ALTER TABLE aircraft_summary
-      ADD COLUMN IF NOT EXISTS updated_at
-        TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
-    `);
-    console.log('[migrate-aircraft-summary-updated-at] updated_at column ready');
+    // Check if the column already exists before attempting to add it
+    const [rows] = await (db.$client as import('mysql2/promise').Pool).execute(
+      `SELECT COUNT(*) AS cnt FROM information_schema.COLUMNS
+       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'aircraft_summary' AND COLUMN_NAME = 'updated_at'`
+    ) as [Array<{ cnt: number }>, unknown];
+
+    if (rows[0]?.cnt > 0) {
+      console.log('[migrate-aircraft-summary-updated-at] updated_at already present — skipping');
+      return;
+    }
+
+    await (db.$client as import('mysql2/promise').Pool).execute(
+      `ALTER TABLE aircraft_summary ADD COLUMN updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`
+    );
+    console.log('[migrate-aircraft-summary-updated-at] updated_at column added');
   } catch (err) {
     console.error('[migrate-aircraft-summary-updated-at] failed:', String(err));
   }

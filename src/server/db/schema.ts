@@ -620,6 +620,7 @@ export const aircraftSummary = mysqlTable('aircraft_summary', {
   invQuarantine:         int('inv_quarantine').notNull().default(0),
   promiseDeliveryDate:   varchar('promise_delivery_date', { length: 16 }).notNull().default('05-10-2026'),
   createdAt:             timestamp('created_at').defaultNow(),
+  updatedAt:             timestamp('updated_at').defaultNow(),
 }, (t) => [index('idx_aircraft_summary_tenant').on(t.tenantId)]);
 
 // ── Super-admin users ─────────────────────────────────────────────────────────
