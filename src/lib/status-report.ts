@@ -17,7 +17,7 @@ export interface SessionLogEntry {
 }
 
 export const SESSION_LOG: SessionLogEntry[] = [
-  { date: 'Sep 29', summary: 'Fixed aircraft_summary.updated_at migration · BQ watermark live · Added daily status report to Admin tab' },
+  { date: 'Sep 29', summary: 'Fixed aircraft_summary.updated_at migration · BQ watermark live · Added daily status report · Patched fail-open → fail-closed in tenant middleware' },
   { date: 'Sep 27', summary: 'SSR hydration flash eliminated · hydrated flag + CSS masking on passcode field · QR tab hidden on desktop' },
   { date: 'Sep 26', summary: 'Custom domain shoptrack360.com connected · tenant_domains table + white-label domain verification' },
   { date: 'Sep 25', summary: 'Multi-tenant onboarding flow · /api/onboarding/register · demo data seed · welcome email' },
@@ -70,7 +70,7 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'BigQuery mirror — 18 tables',          status: 'live',  note: 'Schema v6 · 60s sync · 0 errors' },
       { item: 'aircraft_summary.updated_at migration',status: 'fixed', note: 'db.execute(sql.raw()) + information_schema pre-check' },
       { item: 'migrate-ncr.ts — aircraft_summary CREATE TABLE', status: 'fixed', note: 'updated_at included on fresh installs' },
-      { item: 'BQ watermark tracks updated_at',       status: 'live',  note: 'Row changes reach Looker Studio within 60s' },
+      { item: 'Tenant middleware — fail-closed on DB error',  status: 'fixed', note: 'Was fail-open to tenant 1 · Now returns 503 · No cross-tenant data leak possible' },
     ],
   },
   {

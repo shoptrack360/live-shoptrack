@@ -12,8 +12,10 @@
  *  4. Fallback: tenant_id = 1 (ShopTrack 360) for the apex domains
  *     shoptrack360.com, live-shoptrack.com and all preview/localhost environments.
  *
- * The fallback (4) ensures zero disruption to the current single-tenant
- * deployment while the multi-tenant routing infrastructure is being built.
+ * FAIL-CLOSED: Any DB error or unresolvable tenant returns 503 immediately.
+ * The middleware NEVER falls back to a hardcoded tenant object — doing so
+ * would silently drop a user from Tenant B into Tenant A's data on a DB hiccup,
+ * which is a cross-tenant data leak and a compliance violation (AS9100/FAA/ITAR).
  *
  * Usage in handlers:
  *   import { getTenant } from '../middleware/tenant.js';
@@ -222,18 +224,18 @@ export async function tenantMiddleware(
 
     // 4. Fallback — apex domain, preview URL, localhost → tenant_id = 1
     const fallback = await fetchTenantById(1);
-    if (fallback) {
+    if (fallback && fallback.active) {
       res.locals.tenant = fallback;
       return next();
     }
 
-    // Should never reach here — tenant 1 is always seeded
+    // Tenant 1 not found or suspended — hard stop
     res.status(503).json({ error: 'TENANT_UNAVAILABLE', message: 'Service temporarily unavailable.' });
   } catch (err) {
-    console.error('[tenantMiddleware] error:', String(err));
-    // Fail open to tenant 1 on DB error — keeps the portal alive
-    res.locals.tenant = { id: 1, slug: 'shoptrack360', name: 'ShopTrack 360', plan: 'professional', active: true };
-    next();
+    // FAIL-CLOSED: never fall through to a hardcoded tenant on DB error.
+    // A cross-tenant data leak is worse than a 503.
+    console.error('[tenantMiddleware] DB error — failing closed:', String(err));
+    res.status(503).json({ error: 'SERVICE_UNAVAILABLE', message: 'System temporarily unavailable. Please try again shortly.' });
   }
 }
 
