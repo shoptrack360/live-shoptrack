@@ -1133,7 +1133,7 @@ function SystemStatusTab() {
 // ── Planner Login Gate ─────────────────────────────────────────────────────────
 // Validates username + passcode against the users table (role: planner or admin)
 
-function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
+function PinGate({ onUnlock }: { onUnlock: (username: string, role: string) => void }) {
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
@@ -1152,7 +1152,7 @@ function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
       });
       const data = await res.json();
       if (res.ok && data.ok) {
-        onUnlock(data.username);
+        onUnlock(data.username, data.role ?? 'admin');
       } else {
         setErr(data.error || 'Invalid credentials');
         setShaking(true);
@@ -1251,8 +1251,9 @@ function PinGate({ onUnlock }: { onUnlock: (username: string) => void }) {
   );
 }
 
-const ADMIN_SESSION_KEY = 'lst_admin_planner';
-const ADMIN_TAB_KEY     = 'lst_admin_tab';
+const ADMIN_SESSION_KEY      = 'lst_admin_planner';
+const ADMIN_TAB_KEY          = 'lst_admin_tab';
+const ADMIN_ROLE_SESSION_KEY = 'lst_admin_role';
 
 // ── Bulk Import Tab ────────────────────────────────────────────────────────────
 // Supports two import types: Tasks (task number + rev level) and Users.
@@ -1982,13 +1983,18 @@ export default function AdminPage() {
   const [planner, setPlanner] = useState<string | null>(
     () => sessionStorage.getItem(ADMIN_SESSION_KEY)
   );
+  const [adminRole, setAdminRole] = useState<string>(
+    () => sessionStorage.getItem(ADMIN_ROLE_SESSION_KEY) ?? 'admin'
+  );
   const [tab, setTab] = useState<AdminTab>(
     () => (sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab) ?? 'records'
   );
 
-  function handleUnlock(username: string) {
+  function handleUnlock(username: string, role: string) {
     sessionStorage.setItem(ADMIN_SESSION_KEY, username);
+    sessionStorage.setItem(ADMIN_ROLE_SESSION_KEY, role);
     setPlanner(username);
+    setAdminRole(role);
   }
 
   function handleTabChange(t: AdminTab) {
@@ -2002,15 +2008,18 @@ export default function AdminPage() {
 
   if (!planner) return <PinGate onUnlock={handleUnlock} />;
 
-  const TAB_META: Record<AdminTab, { icon: string; label: string }> = {
-    records:        { icon: '📋', label: 'Records' },
-    users:          { icon: '👥', label: 'User Access' },
-    audit:          { icon: '🔍', label: 'Audit Log' },
-    'system-status': { icon: '🌐', label: 'System Status' },
-    import:         { icon: '📥', label: 'Bulk Import' },
-    support:        { icon: '🎧', label: 'Support' },
-  };
-  const activeTab = TAB_META[tab];
+  // If a system user has system-status saved from a previous admin session, redirect to records
+  const effectiveTab: AdminTab =
+    (adminRole === 'system' && tab === 'system-status') ? 'records' : tab;
+
+  // System role sees everything except System Status
+  const TAB_META = Object.fromEntries(
+    admin.tabs.map(t => [t.id, { icon: t.icon, label: t.label }])
+  ) as Record<AdminTab, { icon: string; label: string }>;
+
+  const visibleTabs = (Object.entries(TAB_META) as [AdminTab, { icon: string; label: string }][])
+    .filter(([id]) => !(adminRole === 'system' && id === 'system-status'));
+  // activeTab removed — use TAB_META[effectiveTab] directly
 
   return (
     <>
@@ -2058,15 +2067,15 @@ export default function AdminPage() {
           className="flex items-center gap-1 px-4 py-2 border-b overflow-x-auto"
           style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.03)' }}
         >
-          {(Object.entries(TAB_META) as [AdminTab, { icon: string; label: string }][]).map(([id, meta]) => (
+          {visibleTabs.map(([id, meta]) => (
             <button
               key={id}
               onClick={() => handleTabChange(id)}
               className="px-4 py-2 rounded text-xs font-bold tracking-wider whitespace-nowrap transition-all"
               style={{
-                background: tab === id ? 'hsl(var(--primary))' : 'transparent',
-                color: tab === id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-                border: tab === id ? 'none' : '1px solid hsl(var(--primary) / 0.2)',
+                background: effectiveTab === id ? 'hsl(var(--primary))' : 'transparent',
+                color: effectiveTab === id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                border: effectiveTab === id ? 'none' : '1px solid hsl(var(--primary) / 0.2)',
               }}
             >
               {meta.icon} {meta.label}
@@ -2079,19 +2088,19 @@ export default function AdminPage() {
           <div className="max-w-6xl mx-auto">
             {/* Section header */}
             <div className="flex items-center gap-2 mb-5">
-              <span className="text-lg">{activeTab.icon}</span>
+              <span className="text-lg">{TAB_META[effectiveTab].icon}</span>
               <h1 className="text-sm font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                {activeTab.label}
+                {TAB_META[effectiveTab].label}
               </h1>
               <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
             </div>
 
-            {tab === 'records'        && <RecordsTab />}
-            {tab === 'users'          && <UsersTab />}
-            {tab === 'audit'          && <AuditLogTab />}
-            {tab === 'import'         && <ImportTab />}
-            {tab === 'support'        && <SupportTab />}
-            {tab === 'system-status'  && (
+            {effectiveTab === 'records'        && <RecordsTab />}
+            {effectiveTab === 'users'          && <UsersTab />}
+            {effectiveTab === 'audit'          && <AuditLogTab />}
+            {effectiveTab === 'import'         && <ImportTab />}
+            {effectiveTab === 'support'        && <SupportTab />}
+            {effectiveTab === 'system-status'  && (
               sysStatusUnlocked
                 ? <SystemStatusTab />
                 : <SystemStatusGate onUnlock={() => setSysStatusUnlocked(true)} />

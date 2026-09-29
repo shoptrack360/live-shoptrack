@@ -9,24 +9,29 @@
       "icon": "📋"
     },
     {
-      "id": "aircraft",
-      "label": "Aircraft",
-      "icon": "✈"
-    },
-    {
-      "id": "tasks",
-      "label": "Tasks",
-      "icon": "🔧"
-    },
-    {
       "id": "users",
-      "label": "Users",
-      "icon": "👤"
+      "label": "User Access",
+      "icon": "👥"
     },
     {
-      "id": "access",
-      "label": "User Access",
-      "icon": "🔐"
+      "id": "audit",
+      "label": "Audit Log",
+      "icon": "🔍"
+    },
+    {
+      "id": "system-status",
+      "label": "System Status",
+      "icon": "🌐"
+    },
+    {
+      "id": "import",
+      "label": "Bulk Import",
+      "icon": "📥"
+    },
+    {
+      "id": "support",
+      "label": "Support",
+      "icon": "🎧"
     }
   ]
 }

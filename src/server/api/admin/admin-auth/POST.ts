@@ -1,7 +1,9 @@
 /**
  * POST /api/admin/admin-auth
  *
- * Login gate for the Admin Panel — accepts ONLY users with role 'admin'.
+ * Login gate for the Admin Panel — accepts users with role 'admin' or 'system'.
+ * - admin: full access to all 6 tabs including System Status
+ * - system: full access except System Status tab (hidden client-side)
  * Planners and p_planning users are explicitly rejected here; they use
  * /api/admin/planner-auth to access the Planning panel instead.
  *
@@ -62,8 +64,8 @@ export default async function handler(req: Request, res: Response) {
 
     const user = rows[0];
 
-    // Admin panel: admin role ONLY
-    if (user.role !== 'admin') {
+    // Admin panel: admin and system roles allowed
+    if (user.role !== 'admin' && user.role !== 'system') {
       return res.status(403).json({ error: 'ACCESS_DENIED', message: 'Admin role required' });
     }
 
