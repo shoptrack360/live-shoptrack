@@ -47,8 +47,11 @@ export function useMetrics(enabled: boolean) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
+  const [lastPolled,  setLastPolled]  = useState<Date | null>(null);
+  const [dataChanged, setDataChanged] = useState(false);
   const prevRef = useRef<string>('');
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchData = useCallback(async () => {
     try {
@@ -62,11 +65,15 @@ export function useMetrics(enabled: boolean) {
       }
       const json: MetricsSummary = await res.json();
       const serialized = JSON.stringify(json);
+      setLastPolled(new Date());
       if (serialized !== prevRef.current) {
         prevRef.current = serialized;
         setData(json);
         setLastUpdated(new Date());
         setError(null);
+        setDataChanged(true);
+        if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+        flashTimerRef.current = setTimeout(() => setDataChanged(false), 2_000);
       }
     } catch {
       setError('Network error');
@@ -80,8 +87,11 @@ export function useMetrics(enabled: boolean) {
     setLoading(true);
     fetchData();
     timerRef.current = setInterval(fetchData, POLL_MS);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {
+      if (timerRef.current)      clearInterval(timerRef.current);
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
   }, [enabled, fetchData]);
 
-  return { data, loading, error, lastUpdated };
+  return { data, loading, error, lastUpdated, lastPolled, dataChanged };
 }

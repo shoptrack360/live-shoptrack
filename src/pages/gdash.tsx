@@ -290,7 +290,7 @@ export default function GDashPage() {
     if (sessionStorage.getItem(SESSION_TOKEN_KEY)) setAuthed(true);
   }, []);
 
-  const { data, loading, error, lastUpdated } = useGDash(authed);
+  const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useGDash(authed);
   const { tools: redTaggedTools }             = useRedTaggedTools(authed);
 
   if (!hydrated) return null;
@@ -614,16 +614,36 @@ export default function GDashPage() {
           <SnDropdown value={snFilter} onChange={setSnFilter} options={snOptions} />
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-3 shrink-0">
           {loading && <RefreshCw size={13} className="animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />}
-          {lastUpdated && (
+
+          {/* Last polled — ticks every 60 s regardless of data change */}
+          {lastPolled && !loading && (
             <span className="text-[10px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {lastUpdated.toLocaleTimeString()}
+              polled {lastPolled.toLocaleTimeString()}
             </span>
           )}
+
+          {/* Last data update — only advances when tracker modules produce new data */}
+          {lastUpdated && (
+            <span
+              className="text-[10px] font-mono hidden sm:block transition-colors duration-500"
+              style={{ color: dataChanged ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
+              updated {lastUpdated.toLocaleTimeString()}
+            </span>
+          )}
+
+          {/* Status dot — pulses green only when new data just arrived; steady dim when idle */}
           <div
-            className="w-2 h-2 rounded-full animate-pulse"
-            style={{ background: error ? 'hsl(var(--portal-status-red))' : 'hsl(var(--portal-status-green))' }} />
+            className="w-2 h-2 rounded-full transition-colors duration-500"
+            style={{
+              background: error
+                ? 'hsl(var(--portal-status-red))'
+                : dataChanged
+                  ? 'hsl(var(--portal-status-green))'
+                  : 'hsl(var(--muted-foreground) / 0.4)',
+              animation: (dataChanged || error) ? 'pulse 1s cubic-bezier(0.4,0,0.6,1) 3' : 'none',
+            }} />
         </div>
       </div>
 

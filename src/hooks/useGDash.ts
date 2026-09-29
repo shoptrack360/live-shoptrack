@@ -120,9 +120,12 @@ export function useGDash(enabled: boolean) {
   const [data,        setData]        = useState<GDashData | null>(null);
   const [loading,     setLoading]     = useState(false);
   const [error,       setError]       = useState<string | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
-  const prevRef  = useRef<string>('');
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date | null>(null); // only when data changes
+  const [lastPolled,  setLastPolled]  = useState<Date | null>(null); // every 60 s
+  const [dataChanged, setDataChanged] = useState(false);             // true for 2 s on new data
+  const prevRef       = useRef<string>('');
+  const timerRef      = useRef<ReturnType<typeof setInterval> | null>(null);
+  const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchAll = useCallback(async () => {
     try {
@@ -139,12 +142,19 @@ export function useGDash(enabled: boolean) {
 
       const next: GDashData = { metrics, techLog, ncrLog, qaNcr, qaActivities, recNcr, toolingCerts };
       const serialized = JSON.stringify(next);
-      // Only update state when the data actually changed — no re-render on identical polls
+
+      setLastPolled(new Date());
+
       if (serialized !== prevRef.current) {
         prevRef.current = serialized;
         setData(next);
         setLastUpdated(new Date());
         setError(null);
+        // Flash the data-changed indicator for 2 s so the overhead monitor
+        // shows a visible pulse only when tracker modules produced new data
+        setDataChanged(true);
+        if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+        flashTimerRef.current = setTimeout(() => setDataChanged(false), 2_000);
       }
     } catch (err) {
       setError(String(err));
@@ -158,8 +168,11 @@ export function useGDash(enabled: boolean) {
     setLoading(true);
     fetchAll();
     timerRef.current = setInterval(fetchAll, POLL_MS);
-    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+    return () => {
+      if (timerRef.current)      clearInterval(timerRef.current);
+      if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+    };
   }, [enabled, fetchAll]);
 
-  return { data, loading, error, lastUpdated };
+  return { data, loading, error, lastUpdated, lastPolled, dataChanged };
 }

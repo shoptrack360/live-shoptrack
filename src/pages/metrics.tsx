@@ -312,7 +312,7 @@ export default function MetricsPage() {
     if (token) setAuthed(true);
   }, []);
 
-  const { data, loading, error, lastUpdated } = useMetrics(authed);
+  const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useMetrics(authed);
   const { tools: redTaggedTools } = useRedTaggedTools(authed);
 
   // ── Auth gate ──────────────────────────────────────────────────────────────
@@ -466,16 +466,30 @@ export default function MetricsPage() {
           </select>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {loading && <RefreshCw size={12} className="animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />}
-          {lastUpdated && (
+          {lastPolled && !loading && (
             <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {lastUpdated.toLocaleTimeString()}
+              polled {lastPolled.toLocaleTimeString()}
+            </span>
+          )}
+          {lastUpdated && (
+            <span
+              className="text-[9px] font-mono hidden sm:block transition-colors duration-500"
+              style={{ color: dataChanged ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
+              updated {lastUpdated.toLocaleTimeString()}
             </span>
           )}
           <div
-            className="w-1.5 h-1.5 rounded-full animate-pulse"
-            style={{ background: error ? 'hsl(var(--portal-status-red))' : 'hsl(var(--portal-status-green))' }} />
+            className="w-1.5 h-1.5 rounded-full transition-colors duration-500"
+            style={{
+              background: error
+                ? 'hsl(var(--portal-status-red))'
+                : dataChanged
+                  ? 'hsl(var(--portal-status-green))'
+                  : 'hsl(var(--muted-foreground) / 0.4)',
+              animation: (dataChanged || error) ? 'pulse 1s cubic-bezier(0.4,0,0.6,1) 3' : 'none',
+            }} />
         </div>
       </div>
 
