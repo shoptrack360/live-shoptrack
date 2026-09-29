@@ -2169,6 +2169,22 @@
       "classifiedAt": 1790647654098,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790647644988_file_k_RJMPC8v_.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data reporting/analytics dashboard interface showing metrics (160, 80, 40, 2,000) and a data panel with field options for building charts and reports.",
+      "fileName": "screenshot-2026-09-29T02-14-47.jpg",
+      "classifiedAt": 1790648093164,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790648087788_file_L4hi_UqzB9.jpg"
     }
   ]
 }
