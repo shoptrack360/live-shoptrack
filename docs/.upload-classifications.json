@@ -2025,6 +2025,22 @@
       "classifiedAt": 1790641625113,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790641619001_file_17BUV4evOP.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data source connector interface showing a project selection screen. User is reporting a UI issue with the CONNECT button in the top-right corner not being interactive.",
+      "fileName": "screenshot-2026-09-29T01-05-00.jpg",
+      "classifiedAt": 1790643918672,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790643901213_file_ACedFHLlOJ.jpg"
     }
   ]
 }
