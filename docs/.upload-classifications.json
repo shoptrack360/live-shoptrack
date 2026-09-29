@@ -2121,6 +2121,22 @@
       "classifiedAt": 1790646444429,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790646308458_file_Tz6diOaGUN.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A database schema or data model interface showing fields and parameters for an aircraft inventory system, including stock levels, manufacturing data, and approval workflows. This is a structural/backend specification with no visual design direction.",
+      "fileName": "screenshot-2026-09-29T01-52-50.jpg",
+      "classifiedAt": 1790646775868,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790646770309_file_5mbN6h5S9C.jpg"
     }
   ]
 }
