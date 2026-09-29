@@ -770,14 +770,14 @@ export default function GDashPage() {
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={qaNcrSnData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} />
-                        <YAxis tick={tickDim} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                      <BarChart data={qaNcrSnData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                        <YAxis type="category" dataKey="sn" tick={tickStyle} width={70} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} />
                         <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        <Bar dataKey="Open"   stackId="d" fill={chartRed}   maxBarSize={40} />
-                        <Bar dataKey="Closed" stackId="d" fill={chartGreen} maxBarSize={40} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Open"   stackId="d" fill={chartRed}   maxBarSize={22} />
+                        <Bar dataKey="Closed" stackId="d" fill={chartGreen} maxBarSize={22} radius={[0, 3, 3, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
