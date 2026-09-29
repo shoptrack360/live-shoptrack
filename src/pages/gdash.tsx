@@ -290,7 +290,7 @@ export default function GDashPage() {
     if (sessionStorage.getItem(SESSION_TOKEN_KEY)) setAuthed(true);
   }, []);
 
-  const { data, loading, error, lastUpdated } = useGDash(authed);
+  const { data, loading, error, lastUpdated, shopActive } = useGDash(authed);
   const { tools: redTaggedTools }             = useRedTaggedTools(authed);
 
   if (!hydrated) return null;
@@ -616,14 +616,28 @@ export default function GDashPage() {
 
         <div className="flex items-center gap-2 shrink-0">
           {loading && <RefreshCw size={13} className="animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />}
+          {!shopActive && (
+            <span className="text-[10px] font-mono hidden sm:block px-2 py-0.5 rounded"
+              style={{ background: 'hsl(var(--muted) / 0.4)', color: 'hsl(var(--muted-foreground))' }}>
+              off-shift — polling paused
+            </span>
+          )}
           {lastUpdated && (
             <span className="text-[10px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {lastUpdated.toLocaleTimeString()}
             </span>
           )}
           <div
-            className="w-2 h-2 rounded-full animate-pulse"
-            style={{ background: error ? 'hsl(var(--portal-status-red))' : 'hsl(var(--portal-status-green))' }} />
+            className="w-2 h-2 rounded-full"
+            style={{
+              background: error
+                ? 'hsl(var(--portal-status-red))'
+                : shopActive
+                  ? 'hsl(var(--portal-status-green))'
+                  : 'hsl(var(--muted-foreground))',
+              // Only pulse when actively polling
+              animation: shopActive && !error ? 'pulse 2s cubic-bezier(0.4,0,0.6,1) infinite' : 'none',
+            }} />
         </div>
       </div>
 
