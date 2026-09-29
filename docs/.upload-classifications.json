@@ -2041,6 +2041,22 @@
       "classifiedAt": 1790643918672,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790643901213_file_ACedFHLlOJ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud data connector interface showing project, dataset, and table selection for a live-shoptrack BigQuery connection. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-29T01-09-07.jpg",
+      "classifiedAt": 1790644154064,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790644148593_file_gueTSje9Q9.jpg"
     }
   ]
 }
