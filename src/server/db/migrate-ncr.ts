@@ -232,6 +232,7 @@ export async function migrateNcr(): Promise<void> {
         inv_quarantine        INT          NOT NULL DEFAULT 0,
         promise_delivery_date VARCHAR(16)  NOT NULL DEFAULT '05-10-2026',
         created_at            TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+        updated_at            TIMESTAMP    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
         INDEX idx_aircraft_summary_tenant (tenant_id)
       )
     `);
