@@ -2137,6 +2137,38 @@
       "classifiedAt": 1790646775868,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790646770309_file_5mbN6h5S9C.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A database schema or data structure interface showing an 'aircraft_summary' table with multiple fields (aircraft_number, closed_ncrs, correction_by, created_at, id, inventory fields, manufacturing fields, etc.). This is a backend/CMS configuration document, not a visual design asset.",
+      "fileName": "screenshot-2026-09-29T02-06-48.jpg",
+      "classifiedAt": 1790647651223,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790647608695_file_dvs90lHk7g.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A database schema or data structure specification showing field definitions, data types, and parameters for a backend system (inventory, manufacturing, quality assurance fields visible). Provides structural guidance for site data architecture.",
+      "fileName": "screenshot-2026-09-29T02-07-24.jpg",
+      "classifiedAt": 1790647654098,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790647644988_file_k_RJMPC8v_.jpg"
     }
   ]
 }
