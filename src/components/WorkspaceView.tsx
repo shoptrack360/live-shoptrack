@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Activity } from 'lucide-react';
+import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Activity, LayoutDashboard } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 
 // Days/months for the clock display
@@ -325,12 +325,20 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
               </div>
               )}
 
-              {/* Metrics / Pulse-Dash — always visible; label changes on mobile */}
+              {/* Metrics / Pulse-Dash — always visible */}
               <ModuleButton
               icon={<Activity size={13} strokeWidth={1.8} />}
               label="Pulse-Dash"
               accentVar="--portal-status-green"
               onClick={() => navigate('/metrics')}
+              borderRight={true} />
+
+              {/* G-Dash — always visible */}
+              <ModuleButton
+              icon={<LayoutDashboard size={13} strokeWidth={1.8} />}
+              label="G-Dash"
+              accentVar="--portal-status-blue"
+              onClick={() => navigate('/gdash')}
               borderRight={false} />
             
 

@@ -284,8 +284,14 @@ export const schemas = {
       "backToPortalLabel": z.string(),
       "footerText": z.string(),
       "tabs": z.object({
-        "tenants": z.object({ "icon": z.string(), "label": z.string() }),
-        "create": z.object({ "icon": z.string(), "label": z.string() })
+        "tenants": z.object({
+          "icon": z.string(),
+          "label": z.string()
+        }),
+        "create": z.object({
+          "icon": z.string(),
+          "label": z.string()
+        })
       }),
       "tenantsTable": z.object({
         "columns": z.array(z.string()),
@@ -470,6 +476,43 @@ export const schemas = {
         "hours": z.string(),
         "inventory": z.string(),
         "delivery": z.string()
+      })
+    }),
+    gdash: z.object({
+      "header": z.object({
+        "title": z.string(),
+        "footer": z.string()
+      }),
+      "panels": z.object({
+        "productivity": z.string(),
+        "taskDonut": z.string(),
+        "taskPerSn": z.string(),
+        "ncrWorkflow": z.string(),
+        "hours": z.string(),
+        "inventory": z.string(),
+        "delivery": z.string(),
+        "techLog": z.string(),
+        "ncrLog": z.string(),
+        "qaLive": z.string(),
+        "qaNcr": z.string(),
+        "recNcr": z.string(),
+        "tooling": z.string()
+      }),
+      "kpis": z.object({
+        "avgProd": z.string(),
+        "openNcrs": z.string(),
+        "tasksDone": z.string(),
+        "totalTasks": z.string(),
+        "snsActive": z.string()
+      }),
+      "empty": z.object({
+        "noAircraft": z.string(),
+        "noEntries": z.string(),
+        "noNcrs": z.string(),
+        "noQaActivity": z.string(),
+        "noQaNcrs": z.string(),
+        "noRecNcrs": z.string(),
+        "noTooling": z.string()
       })
     })
   }

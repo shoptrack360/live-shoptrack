@@ -1,0 +1,37 @@
+{
+  "header": {
+    "title": "G-DASH",
+    "footer": "ShopTrack 360 — G-Dash · Auto-refreshes every 60s"
+  },
+  "panels": {
+    "productivity": "Productivity",
+    "taskDonut": "Overall Task Status",
+    "taskPerSn": "Task Status by S/N",
+    "ncrWorkflow": "NCR Workflow Status",
+    "hours": "Actual vs Planned Hours",
+    "inventory": "Inventory Status",
+    "delivery": "S/N Delivery Overview",
+    "techLog": "Task Timesheet — Today",
+    "ncrLog": "NCR Log",
+    "qaLive": "QA Live Data — Today",
+    "qaNcr": "QA NCR Report",
+    "recNcr": "Rec NCR Log — Today",
+    "tooling": "Tooling Cert Status"
+  },
+  "kpis": {
+    "avgProd": "Avg Prod",
+    "openNcrs": "Open NCRs",
+    "tasksDone": "Tasks Done",
+    "totalTasks": "Total Tasks",
+    "snsActive": "Active S/Ns"
+  },
+  "empty": {
+    "noAircraft": "No aircraft data available yet.",
+    "noEntries": "No entries today",
+    "noNcrs": "No NCRs",
+    "noQaActivity": "No QA activity today",
+    "noQaNcrs": "No QA NCRs",
+    "noRecNcrs": "No receiving NCRs today",
+    "noTooling": "No tooling records"
+  }
+}
