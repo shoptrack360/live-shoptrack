@@ -2298,7 +2298,9 @@
       "fileName": "screenshot-2026-09-29T07-14-12.jpg",
       "classifiedAt": 1790666058742,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1790666053227_file_MzJfw8KO6Z.jpg"
+      "storedUploadFilename": "e8miftci25_1790666053227_file_MzJfw8KO6Z.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/status-report-reference"
     }
   ]
 }

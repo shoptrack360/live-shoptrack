@@ -744,5 +744,19 @@
     },
     "uploadContentHash": "08d4b4b0d4d48c970dbc3d76e76a350a10d39acafde182a7fd3b45aa349a4a50",
     "caption": "retro terminal dashboard with task logs"
+  },
+  "debug/status-report-reference": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-status-report-reference-0d57f422.jpg",
+    "searchQuery": "admin control panel system status interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-29T07:21:12.346Z",
+    "lastUpdated": "2026-09-29T07:21:18.385Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-status-report-reference-0d57f422.jpg": "e8miftci25_1790666053227_file_MzJfw8KO6Z.jpg"
+    },
+    "uploadContentHash": "f2efc0b2dc611243d7a14b1a3e31af15fd4a1f258d9b33c7114c86a675593620",
+    "caption": "admin control panel system status interface"
   }
 }
