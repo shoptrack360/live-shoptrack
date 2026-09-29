@@ -12,6 +12,7 @@
     "inventory": "Inventory Status",
     "delivery": "S/N Delivery Overview",
     "techLog": "Task Timesheet — Today",
+    "woLog": "WO Timesheet — Today",
     "ncrLog": "NCR Log",
     "qaLive": "QA Live Data — Today",
     "qaNcr": "QA NCR Report",

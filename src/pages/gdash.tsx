@@ -379,6 +379,21 @@ export default function GDashPage() {
       .slice(0, 10);
   })();
 
+  // ── Chart data: WO Timesheet — hours per Work Order (top 10) ────────────
+  const woHoursData = (() => {
+    const map: Record<string, number> = {};
+    (data?.techLog ?? []).forEach((r) => {
+      if (!r.workOrder || r.workOrder.trim() === '') return;
+      if (snFilter && !r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))) return;
+      const hrs = parseFloat(r.totalHours ?? '0') || 0;
+      map[r.workOrder] = (map[r.workOrder] ?? 0) + hrs;
+    });
+    return Object.entries(map)
+      .map(([wo, hours]) => ({ wo, hours: parseFloat(hours.toFixed(2)) }))
+      .sort((a, b) => b.hours - a.hours)
+      .slice(0, 10);
+  })();
+
   // ── Chart data: NCR log — open NCRs by step ───────────────────────────────
   const ncrLogStepData = (() => {
     const stepOrder = ['Description', 'Mfg Eng', 'MRB Eng', 'Mfg Plan', 'Correction', 'QA Appr'];
@@ -697,8 +712,8 @@ export default function GDashPage() {
               </div>
             </Panel>
 
-            {/* ── Row 6: Tech Hours bar + NCR Log by Step donut ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* ── Row 6: Tech Hours + WO Hours + NCR Log by Step ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
               <Panel titleNode={<span>{gdash.panels.techLog}</span>}>
                 {techHoursData.length === 0 ? (
                   <div className="flex items-center justify-center py-10">
@@ -713,6 +728,26 @@ export default function GDashPage() {
                         <YAxis type="category" dataKey="name" tick={tickStyle} width={90} />
                         <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`, 'Hours']} />
                         <Bar dataKey="hours" fill={chartBlue} maxBarSize={20} radius={[0, 3, 3, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+
+              <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
+                {woHoursData.length === 0 ? (
+                  <div className="flex items-center justify-center py-10">
+                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noEntries}</span></span>
+                  </div>
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={woHoursData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} unit=" hrs" />
+                        <YAxis type="category" dataKey="wo" tick={tickStyle} width={90} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`, 'Hours']} />
+                        <Bar dataKey="hours" fill={chartTeal} maxBarSize={20} radius={[0, 3, 3, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

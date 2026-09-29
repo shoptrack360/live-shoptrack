@@ -492,6 +492,7 @@ export const schemas = {
         "inventory": z.string(),
         "delivery": z.string(),
         "techLog": z.string(),
+        "woLog": z.string(),
         "ncrLog": z.string(),
         "qaLive": z.string(),
         "qaNcr": z.string(),
