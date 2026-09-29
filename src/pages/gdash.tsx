@@ -534,32 +534,36 @@ export default function GDashPage() {
               </Panel>
 
               <Panel titleNode={<span>{gdash.panels.taskDonut}</span>}>
-                <ResponsiveContainer width="100%" height={CHART_H}>
-                  <PieChart>
-                    <Pie data={taskDonutData} cx="50%" cy="45%" innerRadius={65} outerRadius={95} paddingAngle={3} dataKey="value">
-                      {taskDonutData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                    </Pie>
-                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                    <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  </PieChart>
-                </ResponsiveContainer>
+                <div style={{ width: '100%', height: CHART_H }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={taskDonutData} cx="50%" cy="45%" innerRadius={65} outerRadius={95} paddingAngle={3} dataKey="value">
+                        {taskDonutData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                      </Pie>
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                      <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
               </Panel>
             </div>
 
             {/* ── Row 2: Task status per S/N ── */}
             <Panel titleNode={<span>{gdash.panels.taskPerSn}</span>}>
-              <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                  <XAxis dataKey="sn" tick={tickStyle} />
-                  <YAxis tick={tickDim} />
-                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                  <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={40} />
-                  <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={40} />
-                  <Bar dataKey="Not Started" stackId="a" fill={chartSlate} maxBarSize={40} radius={[3, 3, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+              <div style={{ width: '100%', height: CHART_H }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                    <XAxis dataKey="sn" tick={tickStyle} />
+                    <YAxis tick={tickDim} />
+                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                    <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                    <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={40} />
+                    <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={40} />
+                    <Bar dataKey="Not Started" stackId="a" fill={chartSlate} maxBarSize={40} radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </Panel>
 
             {/* ── Row 3: NCR Workflow ── */}
@@ -574,56 +578,62 @@ export default function GDashPage() {
                   </span>
                 ))}
               </div>
-              <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                  <XAxis dataKey="sn" tick={tickStyle} />
-                  <YAxis tick={tickDim} />
-                  <Tooltip content={(p) => <NcrTooltip active={p.active} payload={p.payload ? [...p.payload] : undefined} label={String(p.label ?? '')} />} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
-                  <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={40} />
-                  <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={40} />
-                  <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={40} />
-                  <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={40} />
-                  <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={40} />
-                  <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={40} />
-                  <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={40} radius={[3, 3, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
+              <div style={{ width: '100%', height: CHART_H }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                    <XAxis dataKey="sn" tick={tickStyle} />
+                    <YAxis tick={tickDim} />
+                    <Tooltip content={(p) => <NcrTooltip active={p.active} payload={p.payload ? [...p.payload] : undefined} label={String(p.label ?? '')} />} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
+                    <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={40} />
+                    <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={40} />
+                    <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={40} />
+                    <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={40} />
+                    <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={40} />
+                    <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={40} />
+                    <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={40} radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </Panel>
 
             {/* ── Row 4: Hours + Inventory side by side ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.hours}</span>}>
-                <ResponsiveContainer width="100%" height={CHART_H}>
-                  <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="sn" tick={tickStyle} />
-                    <YAxis tick={tickDim} />
-                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
-                    <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                    <Bar dataKey="Rework"  stackId="a" fill={chartRed}   maxBarSize={28} />
-                    <Bar dataKey="Actual"  stackId="a" fill={chartBlue}  maxBarSize={28} radius={[3, 3, 0, 0]} />
-                    <Bar dataKey="Planned" fill={chartSlate} maxBarSize={28} radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <div style={{ width: '100%', height: CHART_H }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                      <XAxis dataKey="sn" tick={tickStyle} />
+                      <YAxis tick={tickDim} />
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
+                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Bar dataKey="Rework"  stackId="a" fill={chartRed}   maxBarSize={28} />
+                      <Bar dataKey="Actual"  stackId="a" fill={chartBlue}  maxBarSize={28} radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Planned" fill={chartSlate} maxBarSize={28} radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </Panel>
 
               <Panel titleNode={<span>{gdash.panels.inventory}</span>}>
-                <ResponsiveContainer width="100%" height={CHART_H}>
-                  <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="sn" tick={tickStyle} />
-                    <YAxis tick={tickDim} />
-                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                    <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                    <Bar dataKey="In Stock"     stackId="c" fill={chartGreen}  maxBarSize={40} />
-                    <Bar dataKey="Temp Unavail" stackId="c" fill={chartAmber}  maxBarSize={40} />
-                    <Bar dataKey="Repurchase"   stackId="c" fill={chartRed}    maxBarSize={40} />
-                    <Bar dataKey="Stock Room"   stackId="c" fill={chartTeal}   maxBarSize={40} />
-                    <Bar dataKey="To Shop"      stackId="c" fill={chartBlue}   maxBarSize={40} />
-                    <Bar dataKey="Quarantine"   stackId="c" fill={chartPurple} maxBarSize={40} radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                <div style={{ width: '100%', height: CHART_H }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                      <XAxis dataKey="sn" tick={tickStyle} />
+                      <YAxis tick={tickDim} />
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Bar dataKey="In Stock"     stackId="c" fill={chartGreen}  maxBarSize={40} />
+                      <Bar dataKey="Temp Unavail" stackId="c" fill={chartAmber}  maxBarSize={40} />
+                      <Bar dataKey="Repurchase"   stackId="c" fill={chartRed}    maxBarSize={40} />
+                      <Bar dataKey="Stock Room"   stackId="c" fill={chartTeal}   maxBarSize={40} />
+                      <Bar dataKey="To Shop"      stackId="c" fill={chartBlue}   maxBarSize={40} />
+                      <Bar dataKey="Quarantine"   stackId="c" fill={chartPurple} maxBarSize={40} radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
               </Panel>
             </div>
 
