@@ -82,7 +82,7 @@ export function getBqSyncStats() {
 // SCHEMA_VERSION: bump this string whenever a SCHEMA_MIGRATE_TABLES entry
 // changes shape. The init guard compares against this value so a new deploy
 // always forces a fresh drop+recreate even if tablesInitialized was already set.
-const SCHEMA_VERSION = '2026-09-27-v5'; // fix: ensureTable detects new columns; initTables only marks done on full success; watermark held on insert failure
+const SCHEMA_VERSION = '2026-09-29-v6'; // fix: aircraft_summary updated_at column added; BQ sync watermark now tracks updated_at so in-place UPSERT changes reach Looker Studio
 
 const SCHEMA_MIGRATE_TABLES = new Set([
   'task_timesheets',  // total_hours: FLOAT → STRING (HH:MM:SS)

@@ -564,9 +564,12 @@ export const TABLE_DEFS: TableDef[] = [
       { name: 'inv_moved_to_shop',     type: 'INTEGER' },
       { name: 'inv_quarantine',        type: 'INTEGER' },
       { name: 'promise_delivery_date', type: 'STRING' },
+      { name: 'updated_at',            type: 'TIMESTAMP', mode: 'NULLABLE' },
       { name: 'created_at',            type: 'TIMESTAMP', mode: 'NULLABLE' },
     ]},
-    mysqlQuery: `SELECT * FROM aircraft_summary WHERE created_at > ? ORDER BY created_at ASC LIMIT 500`,
+    // Use updated_at so in-place UPSERT changes (ncr_count, closed_ncrs,
+    // inventory buckets, productivity) are picked up by the watermark sync.
+    mysqlQuery: `SELECT * FROM aircraft_summary WHERE updated_at > ? ORDER BY updated_at ASC LIMIT 500`,
     toRow: (r) => ({
       insertId: `as-${r.id}`,
       json: {
@@ -582,6 +585,7 @@ export const TABLE_DEFS: TableDef[] = [
         inv_stock_room: num(r.inv_stock_room), inv_moved_to_shop: num(r.inv_moved_to_shop),
         inv_quarantine: num(r.inv_quarantine),
         promise_delivery_date: str(r.promise_delivery_date),
+        updated_at: ts(r.updated_at),
         created_at: ts(r.created_at),
       },
     }),

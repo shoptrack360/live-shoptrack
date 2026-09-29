@@ -10,6 +10,7 @@ import { migrateReceiving } from "./db/migrate-receiving.js";
 import { migrateEmployeeTraining } from "./db/migrate-employee-training.js";
 import { migrateWoTemplates } from "./db/migrate-wo-templates.js";
 import { migrateNcr } from "./db/migrate-ncr.js";
+import { migrateAircraftSummaryUpdatedAt } from "./db/migrate-aircraft-summary-updated-at.js";
 import { migrateTenants } from "./db/migrate-tenants.js";
 import { migrateLockout } from "./db/migrate-lockout.js";
 import { migrateAuditLog } from "./db/migrate-audit-log.js";
@@ -385,6 +386,7 @@ void migrateReceiving();
 void migrateEmployeeTraining();
 void migrateWoTemplates();
 void migrateNcr();
+void migrateAircraftSummaryUpdatedAt();
 void migrateTasksPlannedProductivity();
 void migrateTaskRevHistory();
 
