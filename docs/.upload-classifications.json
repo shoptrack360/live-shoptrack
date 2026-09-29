@@ -2105,6 +2105,22 @@
       "classifiedAt": 1790645657892,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790645653405_file_W2If0VnmT6.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data field configuration interface showing available database fields (aircraft_summary, aircraft_number, closed_ncrs, etc.) and options to add fields, parameters, or data. User is referencing this to clarify which fields are available for their build.",
+      "fileName": "screenshot-2026-09-29T01-45-08.jpg",
+      "classifiedAt": 1790646444429,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790646308458_file_Tz6diOaGUN.jpg"
     }
   ]
 }
