@@ -2185,6 +2185,22 @@
       "classifiedAt": 1790648093164,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790648087788_file_L4hi_UqzB9.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an untitled report table with inventory or transaction data. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-29T03-03-21.jpg",
+      "classifiedAt": 1790651009074,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790651001798_file_S0uslJlSqL.jpg"
     }
   ]
 }
