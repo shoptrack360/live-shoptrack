@@ -1,5 +1,6 @@
 {
   "lockedKeys": [
-    "stockroom.header.backButton"
+    "stockroom.header.backButton",
+    "stockroom_report.header.backButton"
   ]
 }
