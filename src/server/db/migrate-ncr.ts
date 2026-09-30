@@ -168,7 +168,7 @@ export async function migrateNcr(): Promise<void> {
       SELECT COLUMN_NAME FROM information_schema.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'inventory_tracker' AND COLUMN_NAME = 'part_number'
     `);
-    if ((invCols[0] as unknown[]).length === 0) {
+    if (((invCols[0] as unknown) as unknown[]).length === 0) {
       await db.execute(sql`ALTER TABLE inventory_tracker ADD COLUMN part_number VARCHAR(64) AFTER id`);
       console.log('[migrate-ncr] inventory_tracker.part_number column added');
     }

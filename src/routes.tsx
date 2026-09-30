@@ -25,6 +25,7 @@ import SystemStatusPage from './pages/system-status';
 import MetricsPage from './pages/metrics';
 import GDashPage from './pages/gdash';
 import InventoryPage from './pages/inventory';
+import RecInspectionReportPage from './pages/reports/rec-inspection';
 import SupportKbPage from './pages/support-kb';
 import ExplorePage from './pages/explore';
 
@@ -108,6 +109,10 @@ export const routes: RouteObject[] = [
   {
     path: '/inventory',
     element: <InventoryPage />,
+  },
+  {
+    path: '/reports/rec-inspection',
+    element: <RecInspectionReportPage />,
   },
   {
     path: '/support-kb',

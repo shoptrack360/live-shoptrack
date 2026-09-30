@@ -52,7 +52,7 @@ export async function migrateDemoTenant(): Promise<void> {
           AND TABLE_NAME   = ${table}
           AND COLUMN_NAME  = 'session_token'
       `);
-      const cnt = (rows as { cnt: number }[])[0]?.cnt ?? 0;
+      const cnt = ((rows as unknown) as { cnt: number }[])[0]?.cnt ?? 0;
       if (Number(cnt) === 0) {
         await db.execute(sql.raw(
           `ALTER TABLE \`${table}\` ADD COLUMN \`session_token\` VARCHAR(64) NULL DEFAULT NULL`

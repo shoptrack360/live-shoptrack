@@ -15,7 +15,6 @@
  */
 
 const SESSION_KEY = 'lst_demo_session';
-const SESSION_MS  = 30 * 60 * 1000; // 30 minutes
 
 export interface DemoSession {
   token: string;

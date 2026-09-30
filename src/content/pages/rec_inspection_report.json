@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "pageTitle": "All-Time Receiving Inspection",
+    "brandLabel": "ShopTrack 360"
+  },
+  "header": {
+    "backButton": "← Portal"
+  },
+  "filters": {
+    "searchPlaceholder": "Search log ID, name, PO #, kit…"
+  },
+  "table": {
+    "loadingLabel": "Loading…",
+    "emptyLabel": "No inspection records found for this period."
+  }
+}

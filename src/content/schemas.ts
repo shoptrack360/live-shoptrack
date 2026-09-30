@@ -479,6 +479,19 @@ export const schemas = {
       })
     }),
     gdash: z.object({
+      "header": z.object({
+        "title": z.string()
+      }),
+      "empty": z.object({
+        "noAircraft": z.string()
+      }),
+      "kpis": z.object({
+        "avgProd": z.string(),
+        "openNcrs": z.string(),
+        "tasksDone": z.string(),
+        "totalTasks": z.string(),
+        "snsActive": z.string()
+      }),
       "panels": z.object({
         "delivery": z.string(),
         "productivity": z.string(),
@@ -541,6 +554,22 @@ export const schemas = {
         "ctaLoading": z.string(),
         "finePrint": z.string(),
         "errorMessage": z.string()
+      })
+    }),
+    rec_inspection_report: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string()
+      }),
+      "header": z.object({
+        "backButton": z.string()
+      }),
+      "filters": z.object({
+        "searchPlaceholder": z.string()
+      }),
+      "table": z.object({
+        "loadingLabel": z.string(),
+        "emptyLabel": z.string()
       })
     })
   }

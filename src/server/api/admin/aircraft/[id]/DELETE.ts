@@ -9,7 +9,7 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
     if (!tenant) return res.status(401).json({ error: 'Unauthorized' });
 
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid aircraft ID' });
 
     // Verify the aircraft belongs to this tenant before deleting

@@ -858,7 +858,8 @@ export default function HomePage() {
                     { Icon: FileWarning, label: 'NCR LOG', id: 'ncr-log' },
                     { Icon: Truck, label: 'REC NCR LOG', id: 'rec-ncr' },
                     { Icon: Clock, label: 'ACTUAL HOURS', id: 'actual-hours' },
-                    { Icon: CheckSquare, label: 'QA LIVE DATA', id: 'qa-activities' }] as
+                    { Icon: CheckSquare, label: 'QA LIVE DATA', id: 'qa-activities' },
+                    { Icon: Package, label: 'REC INSPECTION', id: 'rec-inspection' }] as
                     {Icon: React.ElementType;label: string;id: string;}[]).map(({ Icon, label, id }) =>
                     <motion.button
                       key={id}
@@ -866,6 +867,10 @@ export default function HomePage() {
                       onClick={() => {
                         if (id === 'ncr-form') {
                           window.location.href = '/ncr';
+                          return;
+                        }
+                        if (id === 'rec-inspection') {
+                          window.location.href = '/reports/rec-inspection';
                           return;
                         }
                         window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));

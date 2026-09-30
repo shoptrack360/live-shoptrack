@@ -1,4 +1,17 @@
 {
+  "header": {
+    "title": "G-DASH"
+  },
+  "empty": {
+    "noAircraft": "No aircraft data available — check data sources"
+  },
+  "kpis": {
+    "avgProd": "Avg Productivity",
+    "openNcrs": "Open NCRs",
+    "tasksDone": "Tasks Done",
+    "totalTasks": "Total Tasks",
+    "snsActive": "Active S/Ns"
+  },
   "panels": {
     "delivery": "Delivery Status",
     "productivity": "Productivity",

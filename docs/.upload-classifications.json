@@ -2635,6 +2635,38 @@
       "classifiedAt": 1790754786134,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790754779877_file_degzEyBcHh.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an inventory tracking data table from a legacy system, provided as a reference example to inform the redesign of the current Inventory Tracker module's UI and data flow.",
+      "fileName": "screenshot-2026-09-30T14-27-57.jpg",
+      "classifiedAt": 1790778636138,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790778477487_file_DrORw3wnrh.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an All-Time Receiving Inspection data report showing log entries with status tracking. The user is providing this as a reference example of how the current Inventory Tracker module should function as an interactive tracker rather than a static report view.",
+      "fileName": "screenshot-2026-09-30T14-30-28.jpg",
+      "classifiedAt": 1790778639480,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790778629513_file_6dHlPK-sj_.jpg"
     }
   ]
 }

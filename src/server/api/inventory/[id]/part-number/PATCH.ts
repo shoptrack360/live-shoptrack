@@ -13,7 +13,7 @@ import { getTenant } from '../../../../middleware/tenant.js';
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const id = parseInt(req.params.id, 10);
+    const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
     const { partNumber } = req.body as { partNumber?: string };
