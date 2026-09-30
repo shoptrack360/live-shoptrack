@@ -605,6 +605,34 @@ export const schemas = {
         "submitButton": z.string(),
         "submittingButton": z.string()
       })
+    }),
+    stockroom_report: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string()
+      }),
+      "header": z.object({
+        "backButton": z.string()
+      }),
+      "filters": z.object({
+        "allSns": z.string(),
+        "searchPlaceholder": z.string(),
+        "periods": z.array(z.string())
+      }),
+      "table": z.object({
+        "loadingLabel": z.string(),
+        "emptyLabel": z.string(),
+        "columns": z.object({
+          "logId": z.string(),
+          "itemName": z.string(),
+          "aircraftSn": z.string(),
+          "poNumber": z.string(),
+          "action": z.string(),
+          "quantity": z.string(),
+          "movedBy": z.string(),
+          "dateTime": z.string()
+        })
+      })
     })
   }
 };

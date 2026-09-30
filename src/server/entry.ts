@@ -24,6 +24,7 @@ import { migrateQaTracker } from "./db/migrate-qa-tracker.js";
 import { migrateDemoTenant } from "./db/migrate-demo-tenant.js";
 import { migrateSupportIssues } from "./db/migrate-support-issues.js";
 import { migrateInventoryStages } from "./db/migrate-inventory-stages.js";
+import { migrateInventorySummaryCols } from "./db/migrate-inventory-summary-cols.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -119,6 +120,7 @@ import reports__qa_activities__get from "./api/reports/qa-activities/GET";
 import reports__qa_ncr__get from "./api/reports/qa-ncr/GET";
 import reports__qa_task_approvals__get from "./api/reports/qa-task-approvals/GET";
 import reports__rec_inspection__get from "./api/reports/rec-inspection/GET";
+import reports__stockroom_movement__get from "./api/reports/stockroom-movement/GET";
 import reports__rec_ncr__get from "./api/reports/rec-ncr/GET";
 import reports__receiving_inspection__get from "./api/reports/receiving-inspection/GET";
 import support__issues__get from "./api/support/issues/GET";
@@ -356,6 +358,7 @@ app.get("/api/reports/qa-activities", reports__qa_activities__get);
 app.get("/api/reports/qa-ncr", reports__qa_ncr__get);
 app.get("/api/reports/qa-task-approvals", reports__qa_task_approvals__get);
 app.get("/api/reports/rec-inspection", reports__rec_inspection__get);
+app.get("/api/reports/stockroom-movement", reports__stockroom_movement__get);
 app.get("/api/reports/rec-ncr", reports__rec_ncr__get);
 app.get("/api/reports/receiving-inspection", reports__receiving_inspection__get);
 app.get("/api/support/issues", support__issues__get);
@@ -425,6 +428,7 @@ void migrateQaTracker();
 void migrateSupportIssues();
 void migrateDemoTenant();
 void migrateInventoryStages();
+void migrateInventorySummaryCols();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

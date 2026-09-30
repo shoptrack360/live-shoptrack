@@ -1,0 +1,34 @@
+{
+  "meta": {
+    "pageTitle": "Stockroom Movement Report",
+    "brandLabel": "ShopTrack 360"
+  },
+  "header": {
+    "backButton": "← Portal"
+  },
+  "filters": {
+    "allSns": "All S/Ns",
+    "searchPlaceholder": "Search item, action, moved by…",
+    "periods": [
+      "Daily",
+      "Weekly",
+      "Cum Monthly",
+      "Cum Yearly",
+      "All Time"
+    ]
+  },
+  "table": {
+    "loadingLabel": "Loading…",
+    "emptyLabel": "No movement records found.",
+    "columns": {
+      "logId": "Log ID",
+      "itemName": "Item Name",
+      "aircraftSn": "Aircraft S/N",
+      "poNumber": "PO #",
+      "action": "Action",
+      "quantity": "Qty",
+      "movedBy": "Moved By",
+      "dateTime": "Date / Time"
+    }
+  }
+}

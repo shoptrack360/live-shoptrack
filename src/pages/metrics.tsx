@@ -386,11 +386,10 @@ export default function MetricsPage() {
 
   const invData = aircraft.map((a) => ({
     sn: a.sn,
-    'In Stock':     a.invInStock,
-    'Temp Unavail': a.invTempUnavailable,
-    'Repurchase':   a.invRepurchaseNeeded,
-    'To Shop':      a.invMovedToShop,
-    Quarantine:     a.invQuarantine,
+    'On Shelf':   a.invStockRoom,
+    'In Shop':    a.invShop,
+    'Staging':    a.invStaging,
+    'Quarantine': a.invQuarantine,
   }));
 
   // KPI totals
@@ -678,11 +677,10 @@ export default function MetricsPage() {
                   <YAxis tick={tickStyleDim} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="In Stock"     stackId="c" fill={chartGreen}  maxBarSize={32} />
-                  <Bar dataKey="Temp Unavail" stackId="c" fill={chartAmber}  maxBarSize={32} />
-                  <Bar dataKey="Repurchase"   stackId="c" fill={chartRed}    maxBarSize={32} />
-                  <Bar dataKey="To Shop"      stackId="c" fill={chartBlue}   maxBarSize={32} />
-                  <Bar dataKey="Quarantine"   stackId="c" fill={chartPurple} maxBarSize={32} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}  maxBarSize={32} />
+                  <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}   maxBarSize={32} />
+                  <Bar dataKey="Staging"    stackId="c" fill={chartAmber}  maxBarSize={32} />
+                  <Bar dataKey="Quarantine" stackId="c" fill={chartRed}    maxBarSize={32} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>

@@ -180,12 +180,16 @@ export default async function handler(_req: Request, res: Response) {
         qaApproval:         summary.qaApproval,
         closedNcrs:         summary.closedNcrs,
         promiseDelivery:    summary.promiseDeliveryDate,
-        // Inventory
+        // Inventory — qty-based buckets (live from inventory_tracker via sync)
+        invStockRoom:       summary.invStockRoom,
+        invShop:            summary.invShop,
+        invStaging:         summary.invStaging,
+        invQuarantine:      summary.invQuarantine,
+        // Legacy status-count fields (kept for backward compat)
         invInStock:         summary.invInStock,
         invTempUnavailable: summary.invTempUnavailable,
         invRepurchaseNeeded:summary.invRepurchaseNeeded,
         invMovedToShop:     summary.invMovedToShop,
-        invQuarantine:      summary.invQuarantine,
         // Task status
         tasksCompleted:     tasks.completed,
         tasksInProgress:    tasks.inProgress,

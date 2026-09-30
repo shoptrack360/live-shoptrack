@@ -647,6 +647,8 @@ export const aircraftSummary = mysqlTable('aircraft_summary', {
   invTempUnavailable:    int('inv_temp_unavailable').notNull().default(0),
   invRepurchaseNeeded:   int('inv_repurchase_needed').notNull().default(0),
   invStockRoom:          int('inv_stock_room').notNull().default(0),
+  invShop:               int('inv_shop').notNull().default(0),
+  invStaging:            int('inv_staging').notNull().default(0),
   invMovedToShop:        int('inv_moved_to_shop').notNull().default(0),
   invQuarantine:         int('inv_quarantine').notNull().default(0),
   promiseDeliveryDate:   varchar('promise_delivery_date', { length: 16 }).notNull().default('05-10-2026'),

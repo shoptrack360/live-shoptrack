@@ -24,6 +24,7 @@ import { inventoryTracker, receivingInspection, aircraftSummary } from '../../..
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { randomBytes } from 'crypto';
+import { syncInventorySummary } from '../../../lib/sync-inventory-summary.js';
 
 const VALID_STATUSES = [
   'Approved - move to Stockroom',
@@ -136,6 +137,9 @@ export default async function handler(req: Request, res: Response) {
         qtyQuarantine: newQtyQuarantine,
       })
       .where(eq(inventoryTracker.id, inventoryId));
+
+    // Sync aircraft_summary inventory totals for this S/N
+    void syncInventorySummary(invRow.aircraftNumber);
 
     res.status(201).json({
       ok: true,

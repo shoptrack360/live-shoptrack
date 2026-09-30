@@ -17,6 +17,7 @@ import { db } from '../../../db/client.js';
 import { inventoryTracker, stockroomMovement, aircraftSummary } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { syncInventorySummary } from '../../../lib/sync-inventory-summary.js';
 
 const VALID_ACTIONS = ['confirm-shelf', 'move-to-shop', 'move-to-staging'] as const;
 type StockroomAction = typeof VALID_ACTIONS[number];
@@ -125,6 +126,9 @@ export default async function handler(req: Request, res: Response) {
         qtyStaging:   newQtyStaging,
       })
       .where(eq(inventoryTracker.id, inventoryId));
+
+    // Sync aircraft_summary inventory totals for this S/N
+    void syncInventorySummary(invRow.aircraftNumber);
 
     res.status(201).json({
       ok: true,

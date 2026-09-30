@@ -403,9 +403,10 @@ export default function GDashPage() {
 
   const invData = aircraft.map((a) => ({
     sn: a.sn,
-    'In Stock': a.invInStock, 'Temp Unavail': a.invTempUnavailable,
-    Repurchase: a.invRepurchaseNeeded,
-    'To Shop': a.invMovedToShop, Quarantine: a.invQuarantine,
+    'On Shelf':   a.invStockRoom,
+    'In Shop':    a.invShop,
+    'Staging':    a.invStaging,
+    'Quarantine': a.invQuarantine,
   }));
 
   const taskDonutData = [
@@ -793,11 +794,10 @@ export default function GDashPage() {
                       <YAxis tick={tickDim} />
                       <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
                       <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="In Stock"     stackId="c" fill={chartGreen}  maxBarSize={40} />
-                      <Bar dataKey="Temp Unavail" stackId="c" fill={chartAmber}  maxBarSize={40} />
-                      <Bar dataKey="Repurchase"   stackId="c" fill={chartRed}    maxBarSize={40} />
-                      <Bar dataKey="To Shop"      stackId="c" fill={chartBlue}   maxBarSize={40} />
-                      <Bar dataKey="Quarantine"   stackId="c" fill={chartPurple} maxBarSize={40} radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}  maxBarSize={40} />
+                      <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}   maxBarSize={40} />
+                      <Bar dataKey="Staging"    stackId="c" fill={chartAmber}  maxBarSize={40} />
+                      <Bar dataKey="Quarantine" stackId="c" fill={chartRed}    maxBarSize={40} radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
