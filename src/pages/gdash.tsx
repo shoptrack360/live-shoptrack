@@ -19,7 +19,7 @@
  * Auth: same portal session token as Pulse-Dash (/metrics).
  * Pulse-Dash is NOT modified.
  */
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import {
@@ -28,7 +28,7 @@ import {
 } from 'recharts';
 import {
   ArrowLeft, RefreshCw, LayoutDashboard, AlertTriangle,
-  CheckCircle2, Clock, Search,
+  CheckCircle2, Clock, Search, Activity,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useGDash } from '@/hooks/useGDash';
@@ -278,6 +278,57 @@ function SnDropdown({ value, onChange, options }: { value: string; onChange: (v:
 }
 
 
+// ── Live clock ────────────────────────────────────────────────────────────────
+function LiveClock() {
+  const [time, setTime] = useState(() => new Date());
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let last = -1;
+    function tick() {
+      const now = new Date();
+      if (now.getSeconds() !== last) {
+        last = now.getSeconds();
+        setTime(new Date(now));
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    }
+    rafRef.current = requestAnimationFrame(tick);
+    return () => { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current); };
+  }, []);
+
+  const hh = String(time.getHours()).padStart(2, '0');
+  const mm = String(time.getMinutes()).padStart(2, '0');
+  const ss = String(time.getSeconds()).padStart(2, '0');
+
+  return (
+    <div className="flex items-center gap-1 shrink-0 select-none" aria-label="Current time">
+      <span className="text-[18px] font-mono font-bold tabular-nums tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
+        {hh}:{mm}
+      </span>
+      <span className="text-[13px] font-mono tabular-nums" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+        :{ss}
+      </span>
+    </div>
+  );
+}
+
+// ── Enhanced empty state ──────────────────────────────────────────────────────
+function EmptyState({ message, icon: Icon = Activity }: { message: string; icon?: React.ElementType }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-12 gap-3">
+      <div
+        className="w-10 h-10 rounded-full flex items-center justify-center animate-pulse"
+        style={{ background: 'hsl(var(--metrics-border))', color: 'hsl(var(--muted-foreground))' }}>
+        <Icon size={18} />
+      </div>
+      <p className="text-[12px] font-mono text-center max-w-[180px] leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        {message}
+      </p>
+    </div>
+  );
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function GDashPage() {
   const navigate  = useNavigate();
@@ -514,6 +565,9 @@ export default function GDashPage() {
           </span>
         </div>
 
+        {/* Live clock */}
+        <LiveClock />
+
         {/* Searchable S/N selector */}
         <div className="flex items-center gap-2">
           <span className="text-[11px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/N</span>
@@ -595,9 +649,16 @@ export default function GDashPage() {
 
         {/* Empty state — no aircraft data yet */}
         {!loading && aircraft.length === 0 && (
-          <div className="text-center py-24">
-            <LayoutDashboard size={40} className="mx-auto mb-3 opacity-30" />
-            <p className="text-sm font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noAircraft}</span></p>
+          <div className="flex flex-col items-center justify-center py-32 gap-4">
+            <div
+              className="w-16 h-16 rounded-full flex items-center justify-center animate-pulse"
+              style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))' }}>
+              <LayoutDashboard size={28} style={{ color: 'hsl(var(--muted-foreground))' }} />
+            </div>
+            <div className="text-center">
+              <p className="text-[14px] font-mono font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Waiting for data</p>
+              <p className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noAircraft}</span></p>
+            </div>
           </div>
         )}
 
@@ -612,7 +673,14 @@ export default function GDashPage() {
               <KpiPill labelNode={<span>{gdash.kpis.snsActive}</span>}  value={aircraft.length} colorVar="--metrics-chart-purple" />
             </div>
 
-            {/* ── Row 1: Productivity gauge + Task donut ── */}
+            {/* ── Row 2: S/N Delivery Overview (moved up — most actionable at-a-glance) ── */}
+            <Panel titleNode={<span>{gdash.panels.delivery}</span>}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                {aircraft.map((a) => <DeliveryCard key={a.sn} metric={a} />)}
+              </div>
+            </Panel>
+
+            {/* ── Row 3: Productivity gauge + Task donut ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.productivity}</span>}>
                 <div className="flex flex-col items-center justify-center py-2 gap-1">
@@ -624,23 +692,27 @@ export default function GDashPage() {
                       <ProductivityGauge actual={productivityGauge.actual} target={productivityGauge.planned} />
                     </>
                   ) : (
-                    <span className="text-[12px] font-mono py-10" style={{ color: 'hsl(var(--metrics-text-mid))' }}>No data</span>
+                    <EmptyState message="No productivity data" icon={Activity} />
                   )}
                 </div>
               </Panel>
 
               <Panel titleNode={<span>{gdash.panels.taskDonut}</span>}>
-                <div style={{ width: '100%', height: CHART_H }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={taskDonutData} cx="50%" cy="45%" innerRadius={65} outerRadius={95} paddingAngle={3} dataKey="value">
-                        {taskDonutData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                      </Pie>
-                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                      <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
+                {taskDonutData.length === 0 ? (
+                  <EmptyState message="No task data" icon={CheckCircle2} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={taskDonutData} cx="50%" cy="45%" innerRadius={65} outerRadius={95} paddingAngle={3} dataKey="value">
+                          {taskDonutData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Pie>
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </Panel>
             </div>
 
@@ -662,7 +734,7 @@ export default function GDashPage() {
               </div>
             </Panel>
 
-            {/* ── Row 3: NCR Workflow ── */}
+            {/* ── Row 5: NCR Workflow ── */}
             <Panel titleNode={<span>{gdash.panels.ncrWorkflow}</span>}>
               <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mb-1">
                 {([
@@ -693,7 +765,7 @@ export default function GDashPage() {
               </div>
             </Panel>
 
-            {/* ── Row 5: Hours + Inventory side by side ── */}
+            {/* ── Row 6: Hours + Inventory side by side ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.hours}</span>}>
                 <div style={{ width: '100%', height: CHART_H }}>
@@ -732,13 +804,11 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 6: Tech Hours + WO Hours + NCR Log by Step ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            {/* ── Row 7: Tech Hours + WO Hours (2-col, no longer cramped) ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.techLog}</span>}>
                 {techHoursData.length === 0 ? (
-                  <div className="flex items-center justify-center py-10">
-                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noEntries}</span></span>
-                  </div>
+                  <EmptyState message="No timesheet entries today" icon={Clock} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -756,9 +826,7 @@ export default function GDashPage() {
 
               <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
                 {woHoursData.length === 0 ? (
-                  <div className="flex items-center justify-center py-10">
-                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noEntries}</span></span>
-                  </div>
+                  <EmptyState message="No work order entries today" icon={Clock} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -773,35 +841,32 @@ export default function GDashPage() {
                   </div>
                 )}
               </Panel>
-
-              <Panel titleNode={<span>{gdash.panels.ncrLog}</span>}>
-                {ncrLogStepData.length === 0 ? (
-                  <div className="flex items-center justify-center py-10">
-                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noNcrs}</span></span>
-                  </div>
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={ncrLogStepData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
-                          {ncrLogStepData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        </Pie>
-                        <Tooltip contentStyle={makeTooltipStyle()} />
-                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
             </div>
 
-            {/* ── Row 7: QA Activity status donut + QA NCR open/closed by S/N ── */}
+            {/* ── Row 8: NCR Log by Step — full width now that it's out of the 3-col ── */}
+            <Panel titleNode={<span>{gdash.panels.ncrLog}</span>}>
+              {ncrLogStepData.length === 0 ? (
+                <EmptyState message="No open NCRs" icon={AlertTriangle} />
+              ) : (
+                <div style={{ width: '100%', height: CHART_H }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={ncrLogStepData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                        {ncrLogStepData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                      </Pie>
+                      <Tooltip contentStyle={makeTooltipStyle()} />
+                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </Panel>
+
+            {/* ── Row 9: QA Activity status donut + QA NCR open/closed by S/N ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.qaLive}</span>}>
                 {qaStatusData.length === 0 ? (
-                  <div className="flex items-center justify-center py-10">
-                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noQaActivity}</span></span>
-                  </div>
+                  <EmptyState message="No QA activity today" icon={Activity} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -819,9 +884,7 @@ export default function GDashPage() {
 
               <Panel titleNode={<span>{gdash.panels.qaNcr}</span>}>
                 {qaNcrSnData.length === 0 ? (
-                  <div className="flex items-center justify-center py-10">
-                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noQaNcrs}</span></span>
-                  </div>
+                  <EmptyState message="No QA NCRs" icon={AlertTriangle} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -840,13 +903,11 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 8: Rec NCR open/closed donut + Tooling cert status bar ── */}
+            {/* ── Row 10: Rec NCR open/closed donut + Tooling cert status bar ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.recNcr}</span>}>
                 {recNcrDonutData.length === 0 ? (
-                  <div className="flex items-center justify-center py-10">
-                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noRecNcrs}</span></span>
-                  </div>
+                  <EmptyState message="No receiving NCRs today" icon={AlertTriangle} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -864,9 +925,7 @@ export default function GDashPage() {
 
               <Panel titleNode={<span>{gdash.panels.tooling}</span>}>
                 {toolingStatusData.length === 0 ? (
-                  <div className="flex items-center justify-center py-10">
-                    <span className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}><span>{gdash.empty.noTooling}</span></span>
-                  </div>
+                  <EmptyState message="No tooling records" icon={Activity} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
@@ -885,20 +944,8 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 9: S/N Delivery Overview ── */}
-            <Panel titleNode={<span>{gdash.panels.delivery}</span>}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                {aircraft.map((a) => <DeliveryCard key={a.sn} metric={a} />)}
-              </div>
-            </Panel>
-
           </>
         )}
-      </div>
-
-      {/* ── Footer ── */}
-      <div className="text-center py-4 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-        <span>{gdash.header.footer}</span>
       </div>
     </div>
   );
