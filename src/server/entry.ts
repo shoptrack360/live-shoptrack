@@ -23,6 +23,7 @@ import { migrateDatastream } from "./db/migrate-datastream.js";
 import { migrateQaTracker } from "./db/migrate-qa-tracker.js";
 import { migrateDemoTenant } from "./db/migrate-demo-tenant.js";
 import { migrateSupportIssues } from "./db/migrate-support-issues.js";
+import { migrateInventoryStages } from "./db/migrate-inventory-stages.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -89,6 +90,7 @@ import helpdesk__reset_passcode__post from "./api/helpdesk/reset-passcode/POST";
 import inventory__get from "./api/inventory/GET";
 import inventory__inspect__post from "./api/inventory/inspect/POST";
 import inventory__id__part_number__patch from "./api/inventory/[id]/part-number/PATCH";
+import stockroom__move__post from "./api/stockroom/move/POST";
 import metrics__summary__get from "./api/metrics/summary/GET";
 import ncr__auth__post from "./api/ncr/auth/POST";
 import ncr__next_number__get from "./api/ncr/next-number/GET";
@@ -325,6 +327,7 @@ app.post("/api/helpdesk/reset-passcode", helpdesk__reset_passcode__post);
 app.get("/api/inventory", inventory__get);
 app.post("/api/inventory/inspect", inventory__inspect__post);
 app.patch("/api/inventory/:id/part-number", inventory__id__part_number__patch);
+app.post("/api/stockroom/move", stockroom__move__post);
 app.get("/api/metrics/summary", metrics__summary__get);
 app.post("/api/ncr/auth", ncr__auth__post);
 app.get("/api/ncr/next-number", ncr__next_number__get);
@@ -421,6 +424,7 @@ void migrateDatastream();
 void migrateQaTracker();
 void migrateSupportIssues();
 void migrateDemoTenant();
+void migrateInventoryStages();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

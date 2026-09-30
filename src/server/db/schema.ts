@@ -201,6 +201,10 @@ export const ncrLog = mysqlTable('ncr_log', {
 
 // ── Inventory Tracker ─────────────────────────────────────────────────────────
 // Columns: Kit ID | Aircraft S/N # | Item Name | PO Number | Item Description | Status | Stock | Kit State
+// Qty columns track units by location; status is system-calculated from qty values:
+//   qtyStockRoom > 0                          → "In Stock"
+//   qtyStockRoom = 0 AND (qtyShop|qtyStaging) → "Temporarily Unavailable"
+//   all qty = 0                               → "Re-purchase Needed"
 export const inventoryTracker = mysqlTable('inventory_tracker', {
   id:              int('id').primaryKey().autoincrement(),
   partNumber:      varchar('part_number', { length: 64 }), // kit identifier (not MRP part #)
@@ -211,6 +215,10 @@ export const inventoryTracker = mysqlTable('inventory_tracker', {
   status:          varchar('status', { length: 64 }).notNull().default('In stock'),
   stock:           int('stock').notNull().default(0),
   kitState:        varchar('kit_state', { length: 64 }),
+  qtyStockRoom:    int('qty_stock_room').notNull().default(0),
+  qtyShop:         int('qty_shop').notNull().default(0),
+  qtyStaging:      int('qty_staging').notNull().default(0),
+  qtyQuarantine:   int('qty_quarantine').notNull().default(0),
   createdAt:       timestamp('created_at').defaultNow(),
 });
 
@@ -229,7 +237,7 @@ export const recNcrLog = mysqlTable('rec_ncr_log', {
 }, (t) => [index('idx_rec_ncr_log_tenant').on(t.tenantId)]);
 
 // ── Receiving Inspection ──────────────────────────────────────────────────────
-// Columns: Log ID | Name | Stamp # | P.O # | Kit # | Rec NCR # | Status | Date/Time
+// Columns: Log ID | Name | Stamp # | P.O # | Kit # | Rec NCR # | Status | Quantity | Date/Time
 export const receivingInspection = mysqlTable('receiving_inspection', {
   id:           int('id').primaryKey().autoincrement(),
   tenantId:     int('tenant_id').notNull().default(1),
@@ -240,9 +248,26 @@ export const receivingInspection = mysqlTable('receiving_inspection', {
   kitNumber:    varchar('kit_number', { length: 64 }),
   recNcrNumber: varchar('rec_ncr_number', { length: 64 }),
   status:       varchar('status', { length: 64 }).notNull().default('Approved - move to Stockroom'),
+  quantity:     int('quantity').notNull().default(1),
   dateTime:     timestamp('date_time').notNull(),
   createdAt:    timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_receiving_inspection_tenant').on(t.tenantId)]);
+
+// ── Stockroom Movement ────────────────────────────────────────────────────────
+// Stage 2 audit log: every movement from Stock Room → shelf/shop/staging
+export const stockroomMovement = mysqlTable('stockroom_movement', {
+  id:          int('id').primaryKey().autoincrement(),
+  tenantId:    int('tenant_id').notNull().default(1),
+  inventoryId: int('inventory_id').notNull(),
+  action:      varchar('action', { length: 32 }).notNull(), // confirm-shelf | move-to-shop | move-to-staging
+  quantity:    int('quantity').notNull().default(0),
+  movedBy:     varchar('moved_by', { length: 128 }).notNull(),
+  dateTime:    timestamp('date_time').notNull(),
+  createdAt:   timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('idx_stockroom_movement_tenant').on(t.tenantId),
+  index('idx_stockroom_movement_inventory').on(t.inventoryId),
+]);
 
 // ── Planning History (audit log) ───────────────────────────────────────────────
 // Every mutation to aircraft, tasks, or work orders after the baseline is recorded here.

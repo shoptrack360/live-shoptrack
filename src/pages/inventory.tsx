@@ -26,6 +26,10 @@ interface InvRow {
   status: string;
   stock: number;
   kitState: string | null;
+  qtyStockRoom: number;
+  qtyShop: number;
+  qtyStaging: number;
+  qtyQuarantine: number;
   createdAt: string | null;
 }
 
@@ -41,15 +45,16 @@ const INSPECTION_STATUSES = [
 // ── Status dot config ─────────────────────────────────────────────────────────
 
 const STATUS_DOT: Record<string, string> = {
-  'In stock':                'hsl(var(--portal-status-green))',
-  'Temporarily unavailable': 'hsl(var(--portal-status-red))',
-  'Re-purchase needed':      'hsl(var(--metrics-chart-purple))',
+  'In Stock':                  'hsl(var(--portal-status-green))',
+  'Temporarily Unavailable':   'hsl(var(--portal-status-amber))',
+  'Re-purchase Needed':        'hsl(var(--metrics-chart-purple))',
 };
 
 const KIT_STATE_DOT: Record<string, string> = {
   'Stock Room':    'hsl(var(--portal-status-green))',
   'Quarantine':    'hsl(var(--portal-status-red))',
   'Moved to Shop': 'hsl(var(--portal-status-blue))',
+  'Staging':       'hsl(var(--primary))',
 };
 
 function StatusDot({ color }: { color: string }) {
@@ -94,23 +99,31 @@ function Counter({ label, value, color, active, onClick }: CounterProps) {
 interface InspectionPanelProps {
   row: InvRow;
   onClose: () => void;
-  onSubmit: (data: { status: string; name: string; stampNumber: string; recNcrNumber: string }) => Promise<void>;
+  onSubmit: (data: { status: string; name: string; stampNumber: string; quantity: number; recNcrNumber: string }) => Promise<void>;
 }
 
 function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
   const [name, setName] = useState('');
   const [stampNumber, setStampNumber] = useState('');
   const [status, setStatus] = useState<string>(INSPECTION_STATUSES[0]);
+  const [quantity, setQuantity] = useState<string>('1');
   const [recNcrNumber, setRecNcrNumber] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const needsNcr = status.includes('NCR');
+  const isApproved = status.startsWith('Approved');
+  const isReturnToVendor = status.includes('return to Vendor');
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !stampNumber.trim()) {
       setError('Name and Stamp # are required.');
+      return;
+    }
+    const qty = parseInt(quantity, 10);
+    if (isNaN(qty) || qty < 1) {
+      setError('Quantity must be at least 1.');
       return;
     }
     if (needsNcr && !recNcrNumber.trim()) {
@@ -120,7 +133,7 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
     setSaving(true);
     setError(null);
     try {
-      await onSubmit({ status, name: name.trim(), stampNumber: stampNumber.trim(), recNcrNumber: recNcrNumber.trim() });
+      await onSubmit({ status, name: name.trim(), stampNumber: stampNumber.trim(), quantity: qty, recNcrNumber: recNcrNumber.trim() });
     } catch (err) {
       setError(String(err));
       setSaving(false);
@@ -170,7 +183,7 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
           ['PO #',         row.poNumber ?? '—'],
           ['Kit #',        row.itemName],
           ['Description',  row.itemDescription ?? '—'],
-          ['Current Status', row.status],
+          ['On Shelf',     String(row.qtyStockRoom ?? 0)],
         ].map(([label, val]) => (
           <div key={label}>
             <p className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</p>
@@ -214,6 +227,22 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
           />
         </div>
 
+        {/* Quantity */}
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Quantity <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
+          </label>
+          <input
+            type="number"
+            min="1"
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            className={inputClass}
+            style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
+            disabled={saving}
+          />
+        </div>
+
         {/* Inspection Status */}
         <div className="flex flex-col gap-1">
           <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
@@ -235,9 +264,13 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
           </div>
           {/* Status indicator */}
           <div className="flex items-center gap-1.5 mt-0.5">
-            <StatusDot color={status.startsWith('Approved') ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))'} />
+            <StatusDot color={isApproved ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))'} />
             <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {status.startsWith('Approved') ? 'Kit will be marked In Stock → Stock Room' : 'Kit will be marked as rejected'}
+              {isApproved
+                ? 'Qty will be added to Stock Room shelf'
+                : isReturnToVendor
+                  ? 'Parts leave the building — no qty change'
+                  : 'Qty will be added to Quarantine'}
             </span>
           </div>
         </div>
@@ -347,7 +380,7 @@ function InventoryContent() {
 
   useEffect(() => { void fetchRows(); }, [fetchRows]);
 
-  async function submitInspection(data: { status: string; name: string; stampNumber: string; recNcrNumber: string }) {
+  async function submitInspection(data: { status: string; name: string; stampNumber: string; quantity: number; recNcrNumber: string }) {
     if (!selectedRow) return;
     const token = sessionStorage.getItem('lst_portal_token');
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
@@ -361,6 +394,7 @@ function InventoryContent() {
         name:         data.name,
         stampNumber:  data.stampNumber,
         status:       data.status,
+        quantity:     data.quantity,
         recNcrNumber: data.recNcrNumber || undefined,
       }),
     });
@@ -370,12 +404,12 @@ function InventoryContent() {
       throw new Error(json.error ?? `HTTP ${res.status}`);
     }
 
-    const result = await res.json() as { status: string; kitState: string };
+    const result = await res.json() as { status: string; kitState: string; qtyStockRoom: number; qtyShop: number; qtyStaging: number; qtyQuarantine: number };
 
     // Optimistically update the row in state
     setRows((prev) => prev.map((r) =>
       r.id === selectedRow.id
-        ? { ...r, status: result.status, kitState: result.kitState }
+        ? { ...r, status: result.status, kitState: result.kitState, qtyStockRoom: result.qtyStockRoom, qtyShop: result.qtyShop, qtyStaging: result.qtyStaging, qtyQuarantine: result.qtyQuarantine }
         : r
     ));
 
@@ -387,12 +421,13 @@ function InventoryContent() {
   // Unique S/N list for filter dropdown
   const snOptions = Array.from(new Set(rows.map((r) => r.aircraftNumber))).sort();
 
-  // Summary counters
-  const countInStock     = rows.filter((r) => r.status === 'In stock').length;
-  const countTempUnavail = rows.filter((r) => r.status === 'Temporarily unavailable').length;
-  const countRepurchase  = rows.filter((r) => r.status === 'Re-purchase needed').length;
-  const countToShop      = rows.filter((r) => r.kitState === 'Moved to Shop').length;
-  const countQuarantine  = rows.filter((r) => r.kitState === 'Quarantine').length;
+  // Summary counters — summed from qty fields
+  const countOnShelf     = rows.reduce((s, r) => s + (r.qtyStockRoom  ?? 0), 0);
+  const countInShop      = rows.reduce((s, r) => s + (r.qtyShop       ?? 0), 0);
+  const countInStaging   = rows.reduce((s, r) => s + (r.qtyStaging    ?? 0), 0);
+  const countQuarantine  = rows.reduce((s, r) => s + (r.qtyQuarantine ?? 0), 0);
+  const countTempUnavail = rows.filter((r) => r.status === 'Temporarily Unavailable').length;
+  const countRepurchase  = rows.filter((r) => r.status === 'Re-purchase Needed').length;
 
   // Client-side search + sort
   const displayed = rows
@@ -510,11 +545,12 @@ function InventoryContent() {
 
         {/* ── Summary counters ── */}
         <div className="flex flex-wrap gap-2">
-          <Counter label="In Stock"     value={countInStock}     color="hsl(var(--portal-status-green))"   active={statusFilter === 'In stock'}                   onClick={() => setStatusFilter((s) => s === 'In stock' ? '' : 'In stock')} />
-          <Counter label="Temp Unavail" value={countTempUnavail} color="hsl(var(--portal-status-amber))"   active={statusFilter === 'Temporarily unavailable'}     onClick={() => setStatusFilter((s) => s === 'Temporarily unavailable' ? '' : 'Temporarily unavailable')} />
-          <Counter label="Repurchase"   value={countRepurchase}  color="hsl(var(--portal-status-red))"     active={statusFilter === 'Re-purchase needed'}          onClick={() => setStatusFilter((s) => s === 'Re-purchase needed' ? '' : 'Re-purchase needed')} />
-          <Counter label="To Shop"      value={countToShop}      color="hsl(var(--portal-status-blue))"    active={false} onClick={() => {}} />
-          <Counter label="Quarantine"   value={countQuarantine}  color="hsl(var(--metrics-chart-purple))"  active={false} onClick={() => {}} />
+          <Counter label="On Shelf"     value={countOnShelf}     color="hsl(var(--portal-status-green))"   active={statusFilter === 'In Stock'}                   onClick={() => setStatusFilter((s) => s === 'In Stock' ? '' : 'In Stock')} />
+          <Counter label="In Shop"      value={countInShop}      color="hsl(var(--portal-status-blue))"    active={false} onClick={() => {}} />
+          <Counter label="Staging"      value={countInStaging}   color="hsl(var(--portal-status-teal, var(--primary)))"  active={false} onClick={() => {}} />
+          <Counter label="Quarantine"   value={countQuarantine}  color="hsl(var(--portal-status-red))"     active={false} onClick={() => {}} />
+          <Counter label="Temp Unavail" value={countTempUnavail} color="hsl(var(--portal-status-amber))"   active={statusFilter === 'Temporarily Unavailable'}     onClick={() => setStatusFilter((s) => s === 'Temporarily Unavailable' ? '' : 'Temporarily Unavailable')} />
+          <Counter label="Repurchase"   value={countRepurchase}  color="hsl(var(--metrics-chart-purple))"  active={statusFilter === 'Re-purchase Needed'}          onClick={() => setStatusFilter((s) => s === 'Re-purchase Needed' ? '' : 'Re-purchase Needed')} />
         </div>
 
         {/* ── Filter bar ── */}
@@ -582,14 +618,20 @@ function InventoryContent() {
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('poNumber')}>
                   PO Number <SortIcon col="poNumber" />
                 </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('itemDescription')}>
-                  Item Description <SortIcon col="itemDescription" />
-                </th>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('status')}>
                   Status <SortIcon col="status" />
                 </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('stock')}>
-                  Stock <SortIcon col="stock" />
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('qtyStockRoom')}>
+                  On Shelf <SortIcon col="qtyStockRoom" />
+                </th>
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('qtyShop')}>
+                  In Shop <SortIcon col="qtyShop" />
+                </th>
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('qtyStaging')}>
+                  Staging <SortIcon col="qtyStaging" />
+                </th>
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('qtyQuarantine')}>
+                  Quarantine <SortIcon col="qtyQuarantine" />
                 </th>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('kitState')}>
                   Kit State <SortIcon col="kitState" />
@@ -599,15 +641,15 @@ function InventoryContent() {
               </tr>
             </thead>
             <tbody>
-              {loading && rows.length === 0 ? (
+                  {loading && rows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  <td colSpan={10} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {inventory.table.loadingLabel}
                   </td>
                 </tr>
               ) : displayed.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  <td colSpan={10} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     {inventory.table.emptyFiltered}
                   </td>
                 </tr>
@@ -632,9 +674,6 @@ function InventoryContent() {
                     <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
                     <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.itemName}</td>
                     <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))' }}>{row.poNumber ?? '—'}</td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))', maxWidth: 180 }}>
-                      <span className="block truncate" title={row.itemDescription ?? ''}>{row.itemDescription ?? '—'}</span>
-                    </td>
                     {/* Status — colored dot + label */}
                     <td className={tdClass}>
                       <div className="flex items-center gap-1.5">
@@ -642,7 +681,10 @@ function InventoryContent() {
                         <span style={{ color: statusColor }}>{row.status}</span>
                       </div>
                     </td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--foreground))', textAlign: 'right' }}>{row.stock}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--portal-status-green))', textAlign: 'right', fontWeight: (row.qtyStockRoom ?? 0) > 0 ? 700 : 400 }}>{row.qtyStockRoom ?? 0}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--portal-status-blue))', textAlign: 'right' }}>{row.qtyShop ?? 0}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--primary))', textAlign: 'right' }}>{row.qtyStaging ?? 0}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--portal-status-red))', textAlign: 'right' }}>{row.qtyQuarantine ?? 0}</td>
                     {/* Kit State — colored dot + label */}
                     <td className={tdClass}>
                       {kitStateColor ? (

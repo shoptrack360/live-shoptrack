@@ -1,17 +1,22 @@
 /**
  * POST /api/inventory/inspect
  *
- * Rec Insp submits an inspection result for a kit row.
- * - Writes a timestamped entry to receiving_inspection
- * - Updates inventory_tracker status and kit_state to match
+ * Stage 1 — Rec Insp submits an inspection result for a kit/part row.
+ * - Writes a timestamped entry to receiving_inspection (with quantity)
+ * - Updates inventory_tracker qty columns + recalculates status
  *
- * Body: { inventoryId, name, stampNumber, status, recNcrNumber? }
+ * Body: { inventoryId, name, stampNumber, status, quantity, recNcrNumber? }
  *
- * Status → kit_state mapping:
- *   "Approved - move to Stockroom"  → kit_state = "Stock Room",  status = "In stock"
- *   "Rejected - need NCR"           → kit_state = "Quarantine",  status = "Temporarily unavailable"
- *   "Rejected - return to Vendor"   → kit_state = "Quarantine",  status = "Re-purchase needed"
- *   "Rejected - move to Quarantine" → kit_state = "Quarantine",  status = "Temporarily unavailable"
+ * Inspection results:
+ *   "Approved - move to Stockroom"  → qtyStockRoom += qty
+ *   "Rejected - need NCR"           → qtyQuarantine += qty, kitState = "Quarantine"
+ *   "Rejected - return to Vendor"   → no qty change (parts leave the building)
+ *   "Rejected - move to Quarantine" → qtyQuarantine += qty, kitState = "Quarantine"
+ *
+ * Auto-status rules (applied after every update):
+ *   qtyStockRoom > 0                                → "In Stock"
+ *   qtyStockRoom = 0 AND (qtyShop|qtyStaging) > 0  → "Temporarily Unavailable"
+ *   all qty = 0                                     → "Re-purchase Needed"
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
@@ -29,28 +34,22 @@ const VALID_STATUSES = [
 
 type InspectionStatus = typeof VALID_STATUSES[number];
 
-function mapToInventoryStatus(status: InspectionStatus): { status: string; kitState: string } {
-  switch (status) {
-    case 'Approved - move to Stockroom':
-      return { status: 'In stock',                  kitState: 'Stock Room'  };
-    case 'Rejected - need NCR':
-      return { status: 'Temporarily unavailable',   kitState: 'Quarantine'  };
-    case 'Rejected - return to Vendor':
-      return { status: 'Re-purchase needed',         kitState: 'Quarantine'  };
-    case 'Rejected - move to Quarantine':
-      return { status: 'Temporarily unavailable',   kitState: 'Quarantine'  };
-  }
+function calcStatus(qtyStockRoom: number, qtyShop: number, qtyStaging: number): string {
+  if (qtyStockRoom > 0) return 'In Stock';
+  if (qtyShop > 0 || qtyStaging > 0) return 'Temporarily Unavailable';
+  return 'Re-purchase Needed';
 }
 
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { inventoryId, name, stampNumber, status, recNcrNumber } =
+    const { inventoryId, name, stampNumber, status, quantity, recNcrNumber } =
       req.body as {
         inventoryId?: number;
         name?: string;
         stampNumber?: string;
         status?: string;
+        quantity?: number;
         recNcrNumber?: string;
       };
 
@@ -61,6 +60,7 @@ export default async function handler(req: Request, res: Response) {
     if (!VALID_STATUSES.includes(status as InspectionStatus)) {
       return res.status(400).json({ error: 'Invalid status value' });
     }
+    const qty = Math.max(1, Math.floor(Number(quantity) || 1));
 
     // Verify the inventory row belongs to this tenant (via aircraft_summary cross-check)
     const [invRow] = await db
@@ -94,17 +94,59 @@ export default async function handler(req: Request, res: Response) {
       kitNumber:    invRow.itemName ?? null,
       recNcrNumber: recNcrNumber?.trim() || null,
       status,
+      quantity:     qty,
       dateTime:     new Date(),
     });
 
-    // Update inventory_tracker status + kitState
-    const { status: newStatus, kitState: newKitState } = mapToInventoryStatus(status as InspectionStatus);
+    // Calculate new qty values based on inspection result
+    let newQtyStockRoom  = invRow.qtyStockRoom  ?? 0;
+    let newQtyQuarantine = invRow.qtyQuarantine ?? 0;
+    let newKitState      = invRow.kitState;
+
+    switch (status as InspectionStatus) {
+      case 'Approved - move to Stockroom':
+        newQtyStockRoom += qty;
+        newKitState = 'Stock Room';
+        break;
+      case 'Rejected - need NCR':
+        newQtyQuarantine += qty;
+        newKitState = 'Quarantine';
+        break;
+      case 'Rejected - return to Vendor':
+        // Parts leave the building — no qty change
+        break;
+      case 'Rejected - move to Quarantine':
+        newQtyQuarantine += qty;
+        newKitState = 'Quarantine';
+        break;
+    }
+
+    const newStatus = calcStatus(
+      newQtyStockRoom,
+      invRow.qtyShop    ?? 0,
+      invRow.qtyStaging ?? 0,
+    );
+
     await db
       .update(inventoryTracker)
-      .set({ status: newStatus, kitState: newKitState })
+      .set({
+        status:       newStatus,
+        kitState:     newKitState,
+        qtyStockRoom: newQtyStockRoom,
+        qtyQuarantine: newQtyQuarantine,
+      })
       .where(eq(inventoryTracker.id, inventoryId));
 
-    res.status(201).json({ ok: true, logId, status: newStatus, kitState: newKitState });
+    res.status(201).json({
+      ok: true,
+      logId,
+      status:       newStatus,
+      kitState:     newKitState,
+      qtyStockRoom: newQtyStockRoom,
+      qtyShop:      invRow.qtyShop    ?? 0,
+      qtyStaging:   invRow.qtyStaging ?? 0,
+      qtyQuarantine: newQtyQuarantine,
+    });
   } catch (err) {
     res.status(500).json({ error: 'Failed to submit inspection', message: String(err) });
   }
