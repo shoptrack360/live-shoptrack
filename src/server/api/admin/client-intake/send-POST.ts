@@ -15,18 +15,9 @@
  * }
  */
 import type { Request, Response } from 'express';
-import { zipSync, strToU8 } from 'fflate';
 import { sendEmail } from '../../../email.js'; // src/server/email.ts — 3 levels up from client-intake/
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
-
-function buildZip(files: { name: string; data: Buffer }[]): Buffer {
-  const input: Record<string, Uint8Array> = {};
-  for (const file of files) {
-    input[file.name] = strToU8(file.data.toString('utf8'));
-  }
-  return Buffer.from(zipSync(input));
-}
 
 // ── CSV template content ──────────────────────────────────────────────────────
 
@@ -152,18 +143,16 @@ export default async function handler(req: Request, res: Response) {
       woSeed   ? `Last WO #: ${woSeed}`          : null,
     ].filter(Boolean);
 
-    const files: { name: string; data: Buffer }[] = [
-      { name: '1-aircraft.csv',          data: Buffer.from(aircraftCsv(),       'utf8') },
-      { name: '2-tasks.csv',             data: Buffer.from(tasksCsv(),          'utf8') },
-      { name: '3-users.csv',             data: Buffer.from(usersCsv(),          'utf8') },
-      { name: '4-inventory.csv',         data: Buffer.from(inventoryCsv(),      'utf8') },
-      { name: '5-task-planning.csv',     data: Buffer.from(taskPlanningCsv(),   'utf8') },
-      { name: '6-team-hours.csv',        data: Buffer.from(teamHoursCsv(),      'utf8') },
-      { name: '7-tooling-certs.csv',     data: Buffer.from(toolingCertsCsv(),   'utf8') },
-      { name: '8-employee-training.csv', data: Buffer.from(employeeTrainingCsv(), 'utf8') },
+    const csvFiles = [
+      { name: '1-aircraft.csv',          data: aircraftCsv() },
+      { name: '2-tasks.csv',             data: tasksCsv() },
+      { name: '3-users.csv',             data: usersCsv() },
+      { name: '4-inventory.csv',         data: inventoryCsv() },
+      { name: '5-task-planning.csv',     data: taskPlanningCsv() },
+      { name: '6-team-hours.csv',        data: teamHoursCsv() },
+      { name: '7-tooling-certs.csv',     data: toolingCertsCsv() },
+      { name: '8-employee-training.csv', data: employeeTrainingCsv() },
     ];
-
-    const zipBuf = buildZip(files);
 
     const seedBlock = seedInfo.length > 0
       ? `<p><strong>Legacy number seeds to carry forward:</strong><br>${seedInfo.join('<br>')}</p>`
@@ -171,7 +160,7 @@ export default async function handler(req: Request, res: Response) {
 
     const htmlBody = `
 <p>Hi ${clientName.trim()},</p>
-<p>Please find attached a ZIP file containing 8 CSV templates for your ShopTrack 360 data setup.</p>
+<p>Please find attached 8 CSV template files for your ShopTrack 360 data setup.</p>
 <p><strong>Instructions:</strong></p>
 <ol>
   <li>Open each CSV file in Excel or Google Sheets.</li>
@@ -198,7 +187,7 @@ ${seedBlock}
     const textBody = [
       `Hi ${clientName.trim()},`,
       '',
-      'Please find attached a ZIP file containing 8 CSV templates for your ShopTrack 360 data setup.',
+      'Please find attached 8 CSV template files for your ShopTrack 360 data setup.',
       '',
       'Instructions:',
       '1. Open each CSV file in Excel or Google Sheets.',
@@ -226,11 +215,11 @@ ${seedBlock}
       subject: `ShopTrack 360 — Data Request Templates for ${clientName.trim()}`,
       html:    htmlBody,
       text:    textBody,
-      attachments: [{
-        filename:    'shoptrack360-data-templates.zip',
-        content:     zipBuf,
-        contentType: 'application/zip',
-      }],
+      attachments: csvFiles.map(f => ({
+        filename:    f.name,
+        content:     Buffer.from(f.data, 'utf8'),
+        contentType: 'text/csv',
+      })),
     });
 
     logAudit(req, res, {
