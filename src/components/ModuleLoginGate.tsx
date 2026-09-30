@@ -26,7 +26,7 @@ import { motion } from 'motion/react';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-export type TrackerModule = 'timesheet' | 'wo-tracker' | 'qa' | 'receiving' | 'employee-training' | 'tooling-cert' | 'inventory';
+export type TrackerModule = 'timesheet' | 'wo-tracker' | 'qa' | 'receiving' | 'employee-training' | 'tooling-cert' | 'inventory' | 'stockroom';
 
 const PORTAL_SESSION_KEY = 'lst_portal_user';
 
@@ -38,6 +38,7 @@ const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
   'employee-training':  'lst_mod_emp_training',
   'tooling-cert':       'lst_mod_tooling_cert',
   'inventory':          'lst_mod_inventory',
+  'stockroom':          'lst_mod_stockroom',
 };
 
 // Roles allowed per module (lowercase, matches what /api/portal/auth returns)
@@ -49,6 +50,7 @@ const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
   'employee-training':  ['admin', 'helpdesk'],
   'tooling-cert':       ['admin', 'helpdesk'],
   'inventory':          ['receiving', 'qa', 'admin', 'helpdesk'],
+  'stockroom':          ['receiving', 'qa', 'admin', 'helpdesk'],
 };
 
 const MODULE_LABELS: Record<TrackerModule, string> = {
@@ -59,6 +61,7 @@ const MODULE_LABELS: Record<TrackerModule, string> = {
   'employee-training':  'Learning and Development',
   'tooling-cert':       'Tooling Cert Tracker',
   'inventory':          'Inventory Tracker',
+  'stockroom':          'Stock Room',
 };
 
 const MODULE_ROLE_LABELS: Record<TrackerModule, string> = {
@@ -69,6 +72,7 @@ const MODULE_ROLE_LABELS: Record<TrackerModule, string> = {
   'employee-training':  'Admin Access Required',
   'tooling-cert':       'Admin Access Required',
   'inventory':          'Receiving Inspector Access Required',
+  'stockroom':          'Stockroom Access Required',
 };
 
 // ── Shared style helpers ──────────────────────────────────────────────────────
