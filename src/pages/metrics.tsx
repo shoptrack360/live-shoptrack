@@ -391,8 +391,6 @@ export default function MetricsPage() {
     'Staging':    a.invStaging,
     'Quarantine': a.invQuarantine,
   }));
-
-  // KPI totals
   const totalNcrs      = aircraft.reduce((s, a) => s + a.ncrCount, 0);
   const totalCompleted = aircraft.reduce((s, a) => s + a.tasksCompleted, 0);
   const totalTasks     = aircraft.reduce((s, a) => s + a.tasksCompleted + a.tasksInProgress + a.tasksNotStarted, 0);
@@ -670,17 +668,76 @@ export default function MetricsPage() {
 
             {/* ── Row 5: Inventory ── */}
             <ChartCard titleNode={<span>{metrics.charts.inventory}</span>}>
+              {/* KPI summary pills */}
+              <div className="flex flex-wrap gap-2 mb-4">
+                {([
+                  { label: 'On Shelf',   key: 'invStockRoom' as const, color: '--portal-status-green' },
+                  { label: 'In Shop',    key: 'invShop'      as const, color: '--portal-status-blue'  },
+                  { label: 'Staging',    key: 'invStaging'   as const, color: '--portal-status-amber' },
+                  { label: 'Quarantine', key: 'invQuarantine' as const, color: '--portal-status-red'  },
+                ] as { label: string; key: keyof typeof aircraft[0]; color: string }[]).map(({ label, key, color }) => {
+                  const total = aircraft.reduce((s, a) => s + (Number(a[key]) || 0), 0);
+                  return (
+                    <div
+                      key={label}
+                      className="flex items-center gap-2 rounded-md px-3 py-1.5"
+                      style={{ background: `hsl(var(${color}) / 0.08)`, border: `1px solid hsl(var(${color}) / 0.25)` }}>
+                      <span className="w-2 h-2 rounded-sm shrink-0" style={{ background: `hsl(var(${color}))` }} />
+                      <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>{label}</span>
+                      <span className="text-[14px] font-mono font-bold tabular-nums" style={{ color: `hsl(var(${color}))` }}>{total}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              {/* Stacked bar chart */}
               <ResponsiveContainer width="100%" height={CHART_H}>
                 <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
-                  <YAxis tick={tickStyleDim} />
-                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}  maxBarSize={32} />
-                  <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}   maxBarSize={32} />
-                  <Bar dataKey="Staging"    stackId="c" fill={chartAmber}  maxBarSize={32} />
-                  <Bar dataKey="Quarantine" stackId="c" fill={chartRed}    maxBarSize={32} radius={[3, 3, 0, 0]} />
+                  <YAxis tick={tickStyleDim} allowDecimals={false} />
+                  <Tooltip
+                    cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
+                    content={({ active, payload, label }) => {
+                      if (!active || !payload?.length) return null;
+                      const buckets = [
+                        { key: 'On Shelf',   color: chartGreen },
+                        { key: 'In Shop',    color: chartBlue  },
+                        { key: 'Staging',    color: chartAmber },
+                        { key: 'Quarantine', color: chartRed   },
+                      ];
+                      const total = payload.reduce((s, p) => s + (Number(p.value) || 0), 0);
+                      return (
+                        <div style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', borderRadius: 6, padding: '8px 12px', fontSize: 11, fontFamily: 'monospace', minWidth: 140 }}>
+                          <div style={{ marginBottom: 6, fontWeight: 700, color: 'hsl(var(--foreground))', fontSize: 12 }}>S/N {label}</div>
+                          {buckets.map(({ key, color }) => {
+                            const entry = payload.find((p) => p.dataKey === key);
+                            const val = Number(entry?.value ?? 0);
+                            return (
+                              <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
+                                <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: color, flexShrink: 0 }} />
+                                <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>{key}</span>
+                                <span style={{ marginLeft: 'auto', paddingLeft: 12, color: 'hsl(var(--foreground))', fontWeight: 600 }}>{val}</span>
+                              </div>
+                            );
+                          })}
+                          <div style={{ marginTop: 6, paddingTop: 5, borderTop: '1px solid hsl(var(--metrics-border))', display: 'flex', justifyContent: 'space-between', color: 'hsl(var(--foreground))', fontWeight: 700 }}>
+                            <span>Total</span><span>{total}</span>
+                          </div>
+                        </div>
+                      );
+                    }}
+                  />
+                  {/* Custom legend */}
+                  <Legend
+                    iconType="square"
+                    iconSize={8}
+                    wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }}
+                    formatter={(value) => <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>{value}</span>}
+                  />
+                  <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}  maxBarSize={36} />
+                  <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}   maxBarSize={36} />
+                  <Bar dataKey="Staging"    stackId="c" fill={chartAmber}  maxBarSize={36} />
+                  <Bar dataKey="Quarantine" stackId="c" fill={chartRed}    maxBarSize={36} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>

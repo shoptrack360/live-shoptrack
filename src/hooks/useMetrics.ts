@@ -25,6 +25,9 @@ export interface AircraftMetric {
   invRepurchaseNeeded: number;
   invMovedToShop: number;
   invQuarantine: number;
+  invStockRoom: number;
+  invShop: number;
+  invStaging: number;
   tasksCompleted: number;
   tasksInProgress: number;
   tasksNotStarted: number;
