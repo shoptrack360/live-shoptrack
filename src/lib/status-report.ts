@@ -4,10 +4,10 @@
  * Daily build report for the Admin → System Status tab.
  * Update this file each session — admin.tsx imports it directly.
  *
- * Last updated: September 29, 2026
+ * Last updated: September 30, 2026
  */
 
-export const STATUS_REPORT_DATE = 'September 29, 2026';
+export const STATUS_REPORT_DATE = 'September 30, 2026';
 
 // ── Session Log ────────────────────────────────────────────────────────────────
 // Add one row per session, newest first. Keep the last 7.
@@ -17,13 +17,13 @@ export interface SessionLogEntry {
 }
 
 export const SESSION_LOG: SessionLogEntry[] = [
-  { date: 'Sep 29', summary: 'Fixed aircraft_summary.updated_at migration · BQ watermark live · Added daily status report · Patched fail-open → fail-closed in tenant middleware' },
+  { date: 'Sep 30', summary: 'Admin PinGate session bypass fixed · role default changed from "admin" to "" · stale sessionStorage no longer grants silent access · System Status now always requires fresh owner login' },
+  { date: 'Sep 29', summary: 'Inventory workflow Stage 1–3 complete · Rec Inspection + Stockroom Movement reports live · G-Dash & Pulse-Dash qty bucket charts · aircraft_summary sync · BQ schema v7 (18 tables)' },
   { date: 'Sep 27', summary: 'SSR hydration flash eliminated · hydrated flag + CSS masking on passcode field · QR tab hidden on desktop' },
   { date: 'Sep 26', summary: 'Custom domain shoptrack360.com connected · tenant_domains table + white-label domain verification' },
   { date: 'Sep 25', summary: 'Multi-tenant onboarding flow · /api/onboarding/register · demo data seed · welcome email' },
   { date: 'Sep 24', summary: 'GCP BigQuery mirror wired · 18 tables · schema v6 · pure HTTP REST (no glibc) · BQ sync running' },
   { date: 'Sep 23', summary: 'G-Dash /gdash live · 7 panels · productivity gauge + task donut + hours/inventory bars · 60s poll' },
-  { date: 'Sep 22', summary: 'Project scaffolded · MySQL + Drizzle · auth (bcrypt 12) · rate limiting · super-admin tokens · QR login' },
 ];
 
 // ── Status Sections ────────────────────────────────────────────────────────────
@@ -47,57 +47,79 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'Primary domain — shoptrack360.com',    status: 'live' },
       { item: 'Legacy domain — live-shoptrack.com',   status: 'live' },
       { item: 'Build',                                status: 'live',  note: 'Clean — 0 errors' },
-      { item: 'Published commit',                     status: 'live',  note: '3e88bea' },
+      { item: 'Published commit',                     status: 'live',  note: 'fdf5888' },
     ],
   },
   {
     icon: '📄',
     title: 'Pages & Routes',
     rows: [
-      { item: '17 pages total',                       status: 'live' },
-      { item: '/gdash — G-Dash overhead monitor',     status: 'live',  note: 'All 7 panels, 60s poll' },
-      { item: '/metrics — Pulse-Dash',                status: 'live',  note: '7 KPI panels, DO NOT MODIFY' },
-      { item: '/planning — Product Planning',         status: 'live',  note: '4 tabs: Aircraft / Tasks / WOs / Records' },
-      { item: '/admin — Admin Panel',                 status: 'live',  note: '5 tabs, role + master key gated' },
-      { item: '/tenant-admin — Super-Admin Portal',   status: 'live' },
+      { item: '17+ pages total',                                    status: 'live' },
+      { item: '/gdash — G-Dash overhead monitor',                   status: 'live',  note: 'All 7 panels, 60s poll · stacked bar qty buckets' },
+      { item: '/metrics — Pulse-Dash',                              status: 'live',  note: '7 KPI panels + 4 inventory pills · DO NOT MODIFY' },
+      { item: '/planning — Product Planning',                       status: 'live',  note: '4 tabs: Aircraft / Tasks / WOs / Records' },
+      { item: '/admin — Admin Panel',                               status: 'live',  note: '6 tabs · role + master key gated · System Status owner-only' },
+      { item: '/tenant-admin — Super-Admin Portal',                 status: 'live' },
+      { item: '/inventory — Rec Inspection (Stage 1)',              status: 'live',  note: 'receiving role · writes receiving_inspection + inventory_tracker' },
+      { item: '/stockroom — Stockroom (Stage 2)',                   status: 'live',  note: 'stockroom + admin roles · Confirm / Move to Shop / Move to Staging' },
+      { item: '/reports/rec-inspection — Rec Inspection Report',   status: 'live',  note: 'Read-only audit log · Stage 3' },
+      { item: '/reports/stockroom-movement — Inventory Report',    status: 'live',  note: 'Period filters · S/N dropdown · search · CSV export · Stage 3' },
+      { item: '/explore — Demo Landing Page',                       status: 'live',  note: 'Full-viewport video · 30-min demo session · cleanup on expiry' },
     ],
   },
   {
     icon: '🗄️',
     title: 'Database & BigQuery',
     rows: [
-      { item: 'MySQL — Drizzle ORM',                  status: 'live',  note: 'Source of truth' },
-      { item: 'BigQuery mirror — 18 tables',          status: 'live',  note: 'Schema v6 · 60s sync · 0 errors' },
-      { item: 'aircraft_summary.updated_at migration',status: 'fixed', note: 'db.execute(sql.raw()) + information_schema pre-check' },
-      { item: 'migrate-ncr.ts — aircraft_summary CREATE TABLE', status: 'fixed', note: 'updated_at included on fresh installs' },
-      { item: 'Tenant middleware — fail-closed on DB error',  status: 'fixed', note: 'Was fail-open to tenant 1 · Now returns 503 · No cross-tenant data leak possible' },
+      { item: 'MySQL — Drizzle ORM',                                        status: 'live',  note: 'Source of truth · all data tenant-scoped' },
+      { item: 'BigQuery mirror — 18 tables',                                status: 'live',  note: 'Schema v7 · 60s sync · watermarks in-memory' },
+      { item: 'inventory_tracker — qty buckets',                            status: 'live',  note: 'qtyStockRoom / qtyShop / qtyStaging / qtyQuarantine' },
+      { item: 'stockroom_movement log',                                     status: 'live',  note: 'tenantId · inventoryId · action · quantity · movedBy · dateTime' },
+      { item: 'aircraft_summary sync — syncInventorySummary()',             status: 'live',  note: 'Fires after every inspect + stockroom move · SUMs all qty fields per S/N' },
+      { item: 'aircraft_summary.updated_at migration',                      status: 'fixed', note: 'db.execute(sql.raw()) + information_schema pre-check' },
+      { item: 'Tenant middleware — fail-closed on DB error',                status: 'fixed', note: 'Was fail-open to tenant 1 · Now returns 503 · No cross-tenant leak' },
+      { item: 'BQ watermarks in-memory only',                               status: 'pending', note: '🟡 Server restart triggers 30-day backfill — persist to DB when possible' },
+      { item: 'inventory_tracker missing tenant_id column',                 status: 'pending', note: 'Currently scoped via aircraft S/N join · should be added' },
     ],
   },
   {
     icon: '🔐',
     title: 'Security & Auth',
     rows: [
-      { item: 'BCrypt cost factor 12',                status: 'live' },
-      { item: 'Rate limiting — auth 10/15min, API 300/min', status: 'live' },
-      { item: 'Account lockout — 5 failures = 15min', status: 'live' },
-      { item: 'Super-admin tokens — 256-bit, 4hr TTL',status: 'live' },
-      { item: 'Portal session tokens — 256-bit, 8hr TTL', status: 'live' },
-      { item: 'QR login — single-use, 10min expiry',  status: 'live' },
+      { item: 'BCrypt cost factor 12',                                      status: 'live' },
+      { item: 'Rate limiting — auth 10/15min, API 300/min',                 status: 'live' },
+      { item: 'Account lockout — 5 failures = 15min',                       status: 'live' },
+      { item: 'Super-admin tokens — 256-bit, 4hr TTL',                      status: 'live' },
+      { item: 'Portal session tokens — 256-bit, 8hr TTL',                   status: 'live' },
+      { item: 'QR login — single-use, 10min expiry',                        status: 'live' },
+      { item: 'Admin PinGate — role default bypass patched',                status: 'fixed', note: 'Was defaulting to "admin" on missing sessionStorage key · now requires fresh login' },
+    ],
+  },
+  {
+    icon: '📊',
+    title: 'Dashboards & Charts',
+    rows: [
+      { item: 'G-Dash — stacked bar qty buckets per aircraft',              status: 'live',  note: 'On Shelf (green) / In Shop (blue) / Staging (amber) / Quarantine (red)' },
+      { item: 'Pulse-Dash — stacked bar qty buckets per aircraft',          status: 'live',  note: 'AircraftMetric interface patched · invStockRoom/invShop/invStaging fields added' },
+      { item: 'Pulse-Dash — 4 KPI inventory pills (fleet-wide totals)',     status: 'live',  note: 'Above chart · per-bucket fleet totals' },
+      { item: 'Pulse-Dash — custom tooltip (all 4 buckets + Total row)',    status: 'live',  note: 'Wider bars (36px)' },
     ],
   },
   {
     icon: '🔄',
     title: 'Pending / Next Steps',
     rows: [
-      { item: 'G-Dash module bar button → Looker Studio URL',              status: 'pending', note: 'Waiting on URL from user' },
-      { item: 'ReportsSection G-Dash button disposition',                  status: 'pending', note: 'Remove or update to Looker Studio URL?' },
-      { item: 'Build Looker Studio report',                                status: 'parked',  note: 'Scheduled later this week' },
-      { item: 'GCP account consolidation under admin@shoptracksoft.com',   status: 'pending' },
-      { item: 'Swap client email into COMPLIANCE_RECIPIENTS slot 2',       status: 'pending' },
-      { item: 'Migrate GCP service account to data@live-shoptrack.com',    status: 'pending' },
-      { item: 'Immutable audit log (FAA/AS9100/ITAR compliance)',           status: 'parked',  note: 'Spec saved' },
-      { item: 'resolveRevForSN → timesheet dropdowns + metrics',           status: 'pending' },
-      { item: 'Bulk aircraft S/N import endpoint',                         status: 'pending' },
+      { item: 'Finalize /explore headline & verbiage copy',                 status: 'pending', note: 'Awaiting final copy from user' },
+      { item: 'Update ReportsSection Looker Studio button URLs',            status: 'pending', note: 'Waiting on Looker Studio report URLs from user' },
+      { item: 'Build Looker Studio reports',                                status: 'parked',  note: 'Scheduled — needed for G-Dash + ReportsSection buttons' },
+      { item: 'GCP account consolidation under admin@shoptracksoft.com',    status: 'pending' },
+      { item: 'Swap client email into COMPLIANCE_RECIPIENTS slot 2',        status: 'pending' },
+      { item: 'Migrate GCP service account to data@live-shoptrack.com',     status: 'pending' },
+      { item: 'Persist BQ watermarks to DB (survive server restarts)',      status: 'pending', note: 'Currently in-memory only — restart triggers 30-day backfill' },
+      { item: 'Add tenant_id column to inventory_tracker',                  status: 'pending', note: 'Currently scoped via aircraft S/N join' },
+      { item: 'Immutable audit log (FAA/AS9100/ITAR compliance)',            status: 'parked',  note: 'Spec saved' },
+      { item: 'resolveRevForSN → timesheet dropdowns + metrics',            status: 'pending' },
+      { item: 'Bulk aircraft S/N import endpoint',                          status: 'pending' },
       { item: 'aircraft_summary hour columns (total_actual / rework / planned)', status: 'pending', note: 'Needed for Looker Studio' },
     ],
   },

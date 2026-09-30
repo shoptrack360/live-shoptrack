@@ -1027,9 +1027,10 @@ function SystemStatusTab() {
           Usage Notes
         </p>
         {[
-          'Share the Production URL with clients, prospects, and IT contacts — it requires no login.',
-          'The page includes: technology stack, data flow diagram, all 10 modules, SaaS architecture, security posture, and the client onboarding roadmap.',
+          'Share the Production URL with clients, prospects, and IT contacts — no login required to view it.',
+          'The page includes: technology stack, data flow diagram, all active modules, SaaS architecture, security posture, and the client onboarding roadmap.',
           'To update the content, ask Airo to edit the system-status page — changes go live on next publish.',
+          'The Preview URL reflects unpublished builder changes — use it to verify updates before publishing.',
           'The page is indexed by search engines but contains no sensitive operational data.',
         ].map((note, i) => (
           <div key={i} className="flex items-start gap-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
