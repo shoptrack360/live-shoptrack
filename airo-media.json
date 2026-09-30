@@ -758,5 +758,19 @@
     },
     "uploadContentHash": "f2efc0b2dc611243d7a14b1a3e31af15fd4a1f258d9b33c7114c86a675593620",
     "caption": "admin control panel system status interface"
+  },
+  "pages/explore/hero-video": {
+    "mediaType": "video",
+    "currentUrl": "/airo-assets/uploads/pages-explore-hero-video-7f42fe0d.mp4",
+    "searchQuery": "digital hand touching glowing gear technology",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-09-30T07:13:43.534Z",
+    "lastUpdated": "2026-09-30T07:13:43.534Z",
+    "uploadSources": {
+      "/airo-assets/uploads/pages-explore-hero-video-7f42fe0d.mp4": "e8miftci25_1790752329107_file_4l44nKDKyh.mp4"
+    },
+    "uploadContentHash": "7f42fe0d9bb460b19a07ae5ea4cb313e713368cc5cf6ccbed43c9ffda83d9d2f",
+    "caption": "digital hand touching glowing gear technology"
   }
 }

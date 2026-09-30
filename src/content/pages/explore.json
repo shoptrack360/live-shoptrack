@@ -1,0 +1,11 @@
+{
+  "hero": {
+    "headline": "The MRO Platform Built for",
+    "headlineAccent": "Precision Operations",
+    "subtext": "Real-time G-Dash analytics, task tracking, QA workflows, NCR management, and full compliance reporting — all in one platform. Step inside and explore it yourself, right now.",
+    "ctaLabel": "Enter the Platform",
+    "ctaLoading": "Starting session…",
+    "finePrint": "Live sandbox — your session lasts 30 minutes. No account required.",
+    "errorMessage": "Unable to start demo session. Please try again."
+  }
+}

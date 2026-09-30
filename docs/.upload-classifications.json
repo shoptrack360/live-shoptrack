@@ -2579,6 +2579,24 @@
       "classifiedAt": 1790748079395,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790748070012_file_kzqJHQCC_k.jpg"
+    },
+    {
+      "fileName": "cleaned-Hand and wheel 09-09-2026 video.mp4",
+      "variant": "adaptive",
+      "classification": "video",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "",
+      "classifiedAt": 1790752331170,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790752329107_file_4l44nKDKyh.mp4",
+      "placed": true,
+      "slotUrl": "/airo-assets/videos/pages/explore/hero-video"
     }
   ]
 }

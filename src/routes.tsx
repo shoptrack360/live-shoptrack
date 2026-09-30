@@ -26,6 +26,7 @@ import MetricsPage from './pages/metrics';
 import GDashPage from './pages/gdash';
 import InventoryPage from './pages/inventory';
 import SupportKbPage from './pages/support-kb';
+import ExplorePage from './pages/explore';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -111,6 +112,10 @@ export const routes: RouteObject[] = [
   {
     path: '/support-kb',
     element: <SupportKbPage />,
+  },
+  {
+    path: '/explore',
+    element: <ExplorePage />,
   },
   {
     id: 'airo-not-found',

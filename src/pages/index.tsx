@@ -9,6 +9,7 @@ import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
 import { useLiveKpis } from '@/hooks/useLiveKpis';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
+import { bootstrapDemoSession, endDemoSession, isDemoSession } from '@/lib/demo-session';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
 
@@ -60,6 +61,23 @@ export default function HomePage() {
   // On mount: fire the session-change event if already authorized (so the header
   // updates), and pre-fill username from ?user= query param if not already set.
   useEffect(() => {
+    // ── Demo visitor bootstrap ────────────────────────────────────────────────
+    // If ?t= is present, verify the token and auto-log in as a visitor.
+    const tParam = searchParams.get('t');
+    if (tParam && !authorized) {
+      bootstrapDemoSession().then((session) => {
+        if (session) {
+          sessionStorage.setItem(SESSION_KEY, 'Demo Visitor');
+          sessionStorage.setItem(SESSION_ROLE_KEY, 'visitor');
+          sessionStorage.setItem(SESSION_TOKEN_KEY, session.token);
+          setUsername('Demo Visitor');
+          setAuthorized(true);
+          window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
+        }
+      }).catch(() => { /* non-fatal */ });
+      return;
+    }
+    // ── Normal session restore ────────────────────────────────────────────────
     if (authorized) {
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
       return;
@@ -151,6 +169,11 @@ export default function HomePage() {
   }
 
   function handleLock() {
+    // If this is a demo visitor session, wipe sandbox data and redirect to /explore
+    if (isDemoSession()) {
+      void endDemoSession();
+      return;
+    }
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_ROLE_KEY);
     sessionStorage.removeItem(SESSION_TOKEN_KEY);

@@ -21,6 +21,7 @@ import { migrateTasksPlannedProductivity } from "./db/migrations/add-tasks-plann
 import { migrateTaskRevHistory } from "./db/migrate-task-rev-history.js";
 import { migrateDatastream } from "./db/migrate-datastream.js";
 import { migrateQaTracker } from "./db/migrate-qa-tracker.js";
+import { migrateDemoTenant } from "./db/migrate-demo-tenant.js";
 import { migrateSupportIssues } from "./db/migrate-support-issues.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
@@ -177,6 +178,9 @@ import registry__training__delete from "./api/admin/registry/training-DELETE";
 import admin__import__tasks__post from "./api/admin/import/tasks-POST";
 import admin__import__users__post from "./api/admin/import/users-POST";
 import admin__client_intake__send__post from "./api/admin/client-intake/send-POST";
+import demo__token__post from "./api/demo/token/POST";
+import demo__verify__get from "./api/demo/verify/GET";
+import demo__cleanup__post from "./api/demo/cleanup/POST";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -417,6 +421,10 @@ app.post("/api/admin/import/team-hours", admin__import__team_hours__post);
 app.post("/api/admin/import/tooling-certs", admin__import__tooling_certs__post);
 app.post("/api/admin/import/employee-training", admin__import__employee_training__post);
 app.post("/api/admin/client-intake/send", admin__client_intake__send__post);
+// Demo sandbox endpoints
+app.post("/api/demo/token", demo__token__post);
+app.get("/api/demo/verify", demo__verify__get);
+app.post("/api/demo/cleanup", demo__cleanup__post);
 // Registry management endpoints
 app.get("/api/admin/registry/tasks", registry__tasks__get);
 app.delete("/api/admin/registry/tasks/:id", registry__tasks__delete);
@@ -456,6 +464,7 @@ void migrateTaskRevHistory();
 void migrateDatastream();
 void migrateQaTracker();
 void migrateSupportIssues();
+void migrateDemoTenant();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
