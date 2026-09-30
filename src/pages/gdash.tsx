@@ -499,8 +499,8 @@ export default function GDashPage() {
     return Object.entries(map).map(([sn, v]) => ({ sn, ...v }));
   })();
 
-  // ── Chart data: Rec NCR — open vs closed donut ───────────────────────────
-  const recNcrDonutData = (() => {
+  // ── Chart data: Rec NCR — open vs closed horizontal bar ─────────────────
+  const recNcrBarData = (() => {
     let open = 0; let closed = 0;
     recNcrRows.forEach((r) => {
       if (r.dateClosed) closed++; else open++;
@@ -843,24 +843,48 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 8: NCR Log by Step — full width now that it's out of the 3-col ── */}
-            <Panel titleNode={<span>{gdash.panels.ncrLog}</span>}>
-              {ncrLogStepData.length === 0 ? (
-                <EmptyState message="No open NCRs" icon={AlertTriangle} />
-              ) : (
-                <div style={{ width: '100%', height: CHART_H }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={ncrLogStepData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
-                        {ncrLogStepData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                      </Pie>
-                      <Tooltip contentStyle={makeTooltipStyle()} />
-                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </Panel>
+            {/* ── Row 8: NCR Log by Step + Rec NCR — side-by-side horizontal bars ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <Panel titleNode={<span>{gdash.panels.ncrLog}</span>}>
+                {ncrLogStepData.length === 0 ? (
+                  <EmptyState message="No open NCRs" icon={AlertTriangle} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={ncrLogStepData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                        <YAxis type="category" dataKey="name" tick={tickStyle} width={90} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Count']} />
+                        <Bar dataKey="value" maxBarSize={22} radius={[0, 3, 3, 0]}>
+                          {ncrLogStepData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+
+              <Panel titleNode={<span>{gdash.panels.recNcr}</span>}>
+                {recNcrBarData.length === 0 ? (
+                  <EmptyState message="No receiving NCRs today" icon={AlertTriangle} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={recNcrBarData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                        <YAxis type="category" dataKey="name" tick={tickStyle} width={60} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Count']} />
+                        <Bar dataKey="value" maxBarSize={28} radius={[0, 3, 3, 0]}>
+                          {recNcrBarData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+            </div>
 
             {/* ── Row 9: QA Activity status donut + QA NCR open/closed by S/N ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
@@ -903,46 +927,26 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 10: Rec NCR open/closed donut + Tooling cert status bar ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <Panel titleNode={<span>{gdash.panels.recNcr}</span>}>
-                {recNcrDonutData.length === 0 ? (
-                  <EmptyState message="No receiving NCRs today" icon={AlertTriangle} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={recNcrDonutData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
-                          {recNcrDonutData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        </Pie>
-                        <Tooltip contentStyle={makeTooltipStyle()} />
-                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
-
-              <Panel titleNode={<span>{gdash.panels.tooling}</span>}>
-                {toolingStatusData.length === 0 ? (
-                  <EmptyState message="No tooling records" icon={Activity} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={toolingStatusData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
-                        <YAxis type="category" dataKey="name" tick={tickStyle} width={90} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tool${(v as number) !== 1 ? 's' : ''}`, 'Count']} />
-                        <Bar dataKey="value" maxBarSize={22} radius={[0, 3, 3, 0]}>
-                          {toolingStatusData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
-            </div>
+            {/* ── Row 10: Tooling cert status — full width ── */}
+            <Panel titleNode={<span>{gdash.panels.tooling}</span>}>
+              {toolingStatusData.length === 0 ? (
+                <EmptyState message="No tooling records" icon={Activity} />
+              ) : (
+                <div style={{ width: '100%', height: CHART_H }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={toolingStatusData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                      <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                      <YAxis type="category" dataKey="name" tick={tickStyle} width={110} />
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tool${(v as number) !== 1 ? 's' : ''}`, 'Count']} />
+                      <Bar dataKey="value" maxBarSize={22} radius={[0, 3, 3, 0]}>
+                        {toolingStatusData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </Panel>
 
           </>
         )}
