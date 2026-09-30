@@ -1,0 +1,121 @@
+/**
+ * POST /api/admin/import/task-planning
+ *
+ * Bulk upsert task_planning baseline rows.
+ * Only writes planning fields (plannedHours, target, plannedProductivity, team).
+ * Never touches actualHours, reworkHours, nonReworkHours, status, qaStatus, qaState,
+ * or productivity — those are owned by the live tracker.
+ *
+ * Body: { rows: Array<{ aircraftNumber, taskNumber, team, plannedHours, target, plannedProductivity? }> }
+ * Returns: { inserted, updated, skipped, errors, results }
+ */
+import type { Request, Response } from 'express';
+import { db } from '../../../db/client.js';
+import { taskPlanning } from '../../../db/schema.js';
+import { and, eq } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
+import { logAudit } from '../../../lib/audit.js';
+
+const MAX_ROWS = 2000;
+
+interface PlanningRow {
+  aircraftNumber:      string;
+  taskNumber:          string;
+  team?:               string;
+  plannedHours?:       string;
+  target?:             string;
+  plannedProductivity?: string;
+}
+
+interface RowResult {
+  key:     string;
+  status:  'inserted' | 'updated' | 'skipped' | 'error';
+  message?: string;
+}
+
+export default async function handler(req: Request, res: Response) {
+  try {
+    const tenant = getTenant(res);
+    const { rows } = req.body as { rows: PlanningRow[] };
+
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return res.status(400).json({ error: 'rows array required' });
+    }
+    if (rows.length > MAX_ROWS) {
+      return res.status(400).json({ error: `Max ${MAX_ROWS} rows per import call` });
+    }
+
+    const results: RowResult[] = [];
+    let inserted = 0, updated = 0, skipped = 0, errors = 0;
+
+    for (const raw of rows) {
+      const aircraftNumber     = raw.aircraftNumber?.toString().trim();
+      const taskNumber         = raw.taskNumber?.toString().trim();
+      const team               = raw.team?.toString().trim() || null;
+      const plannedHours       = raw.plannedHours?.toString().trim() || '0:00:00';
+      const target             = raw.target?.toString().trim() || '90.00%';
+      const plannedProductivity = raw.plannedProductivity?.toString().trim() || null;
+      const key = `${aircraftNumber}/${taskNumber}`;
+
+      if (!aircraftNumber || !taskNumber) {
+        results.push({ key: key || '(blank)', status: 'error', message: 'aircraftNumber and taskNumber are required' });
+        errors++;
+        continue;
+      }
+
+      try {
+        const existing = await db
+          .select({ id: taskPlanning.id })
+          .from(taskPlanning)
+          .where(and(
+            eq(taskPlanning.tenantId, tenant.id),
+            eq(taskPlanning.aircraftNumber, aircraftNumber),
+            eq(taskPlanning.taskNumber, taskNumber),
+          ));
+
+        if (existing.length === 0) {
+          await db.insert(taskPlanning).values({
+            tenantId: tenant.id,
+            aircraftNumber,
+            taskNumber,
+            team:               team ?? undefined,
+            plannedHours,
+            target,
+            plannedProductivity: plannedProductivity ?? undefined,
+          });
+          results.push({ key, status: 'inserted' });
+          inserted++;
+        } else {
+          await db.update(taskPlanning)
+            .set({
+              team:               team ?? undefined,
+              plannedHours,
+              target,
+              plannedProductivity: plannedProductivity ?? undefined,
+            })
+            .where(and(
+              eq(taskPlanning.tenantId, tenant.id),
+              eq(taskPlanning.aircraftNumber, aircraftNumber),
+              eq(taskPlanning.taskNumber, taskNumber),
+            ));
+          results.push({ key, status: 'updated' });
+          updated++;
+        }
+      } catch (rowErr) {
+        results.push({ key, status: 'error', message: String(rowErr) });
+        errors++;
+      }
+    }
+
+    logAudit(req, res, {
+      action:     'BULK_IMPORT_TASK_PLANNING',
+      entityType: 'task_planning',
+      entityId:   'bulk',
+      newValue:   { inserted, updated, skipped, errors, total: rows.length },
+    });
+
+    res.json({ inserted, updated, skipped, errors, results });
+  } catch (err) {
+    res.status(500).json({ error: 'Bulk task-planning import failed', message: String(err) });
+  }
+}

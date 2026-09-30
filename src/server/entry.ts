@@ -154,6 +154,15 @@ import wo_tracker__fix_hours__post from "./api/wo-tracker/fix-hours/POST";
 import wo_tracker__pivot__get from "./api/wo-tracker/pivot/GET";
 import wo_tracker__start__post from "./api/wo-tracker/start/POST";
 import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
+import admin__import__task_planning__post from "./api/admin/import/task-planning-POST";
+import admin__import__team_hours__post from "./api/admin/import/team-hours-POST";
+import admin__import__inventory__post from "./api/admin/import/inventory-POST";
+import admin__import__tooling_certs__post from "./api/admin/import/tooling-certs-POST";
+import admin__import__employee_training__post from "./api/admin/import/employee-training-POST";
+import admin__import__aircraft__post from "./api/admin/import/aircraft-POST";
+import admin__import__tasks__post from "./api/admin/import/tasks-POST";
+import admin__import__users__post from "./api/admin/import/users-POST";
+import admin__client_intake__send__post from "./api/admin/client-intake/send-POST";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -385,6 +394,15 @@ app.post("/api/wo-tracker/fix-hours", wo_tracker__fix_hours__post);
 app.get("/api/wo-tracker/pivot", wo_tracker__pivot__get);
 app.post("/api/wo-tracker/start", wo_tracker__start__post);
 app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
+app.post("/api/admin/import/aircraft", admin__import__aircraft__post);
+app.post("/api/admin/import/tasks", admin__import__tasks__post);
+app.post("/api/admin/import/users", admin__import__users__post);
+app.post("/api/admin/import/inventory", admin__import__inventory__post);
+app.post("/api/admin/import/task-planning", admin__import__task_planning__post);
+app.post("/api/admin/import/team-hours", admin__import__team_hours__post);
+app.post("/api/admin/import/tooling-certs", admin__import__tooling_certs__post);
+app.post("/api/admin/import/employee-training", admin__import__employee_training__post);
+app.post("/api/admin/client-intake/send", admin__client_intake__send__post);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
