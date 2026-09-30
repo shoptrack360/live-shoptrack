@@ -2397,6 +2397,22 @@
       "classifiedAt": 1790740633849,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790740573586_file_7QU20g_rqs.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a CSV import interface showing 26 rows of numerical data (years 1052–1075) ready to be imported. User is asking for advice on whether to proceed with the import action.",
+      "fileName": "screenshot-2026-09-30T04-37-49.jpg",
+      "classifiedAt": 1790743076603,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790743069551_file_WE-mak06Kt.jpg"
     }
   ]
 }
