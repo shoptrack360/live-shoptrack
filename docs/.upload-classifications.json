@@ -2349,6 +2349,22 @@
       "classifiedAt": 1790738814707,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790738806812_file_2IZ2clPjgD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Gmail inbox showing an email from ShopTrack 360 about data request templates. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-30T03-28-46.jpg",
+      "classifiedAt": 1790738935294,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790738928663_file_xYgjqHyjGg.jpg"
     }
   ]
 }
