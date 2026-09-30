@@ -61,7 +61,7 @@ const MODULE_LABELS: Record<TrackerModule, string> = {
   'employee-training':  'Learning and Development',
   'tooling-cert':       'Tooling Cert Tracker',
   'inventory':          'Inventory Tracker',
-  'stockroom':          'Inventory',
+  'stockroom':          'Stock Room',
 };
 
 const MODULE_ROLE_LABELS: Record<TrackerModule, string> = {
