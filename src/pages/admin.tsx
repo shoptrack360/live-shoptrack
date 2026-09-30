@@ -343,8 +343,130 @@ function ResetPasscodeModal({ user, onClose, onDone }: { user: UserRow; onClose:
   );
 }
 
+// ── Owner Credentials Panel (owner role only) ─────────────────────────────────
+function OwnerCredentialsPanel() {
+  const [open, setOpen]               = useState(false);
+  const [currentPasscode, setCurrent] = useState('');
+  const [newUsername, setNewUsername] = useState('');
+  const [newPasscode, setNewPasscode] = useState('');
+  const [confirmPasscode, setConfirm] = useState('');
+  const [saving, setSaving]           = useState(false);
+  const [err, setErr]                 = useState('');
+  const [success, setSuccess]         = useState('');
+
+  function reset() {
+    setCurrent(''); setNewUsername(''); setNewPasscode(''); setConfirm('');
+    setErr(''); setSuccess('');
+  }
+
+  async function handleSave() {
+    setErr(''); setSuccess('');
+    if (!currentPasscode.trim()) { setErr('Current passcode is required'); return; }
+    if (!newUsername.trim() && !newPasscode.trim()) { setErr('Enter a new username, new passcode, or both'); return; }
+    if (newPasscode.trim() && newPasscode.trim() !== confirmPasscode.trim()) { setErr('New passcodes do not match'); return; }
+    if (newPasscode.trim() && newPasscode.trim().length < 6) { setErr('New passcode must be at least 6 characters'); return; }
+    if (newUsername.trim() && newUsername.trim().length < 3) { setErr('New username must be at least 3 characters'); return; }
+
+    setSaving(true);
+    const res = await fetch('/api/admin/owner-credentials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        currentPasscode: currentPasscode.trim(),
+        ...(newUsername.trim() && { newUsername: newUsername.trim() }),
+        ...(newPasscode.trim() && { newPasscode: newPasscode.trim() }),
+      }),
+    });
+    const data = await res.json();
+    setSaving(false);
+    if (!res.ok) { setErr(data.message || 'Update failed'); return; }
+    const changed = (data.changed as string[]) ?? [];
+    setSuccess(`✓ Updated: ${changed.join(' & ')}. Your next Gateway login will use the new credentials.`);
+    reset();
+  }
+
+  return (
+    <div>
+      <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+        <p className="text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+          🔐 Owner Gateway Credentials
+        </p>
+        <button
+          onClick={() => { setOpen(s => !s); reset(); }}
+          className="px-3 py-1 rounded text-[10px] font-mono tracking-wider transition-all"
+          style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: open ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}
+        >
+          {open ? '▲ Close' : '▼ Change Username / Passcode'}
+        </button>
+      </div>
+
+      {open && (
+        <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+          <p className="text-xs mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Update your own Gateway login credentials. Leave a field blank to keep it unchanged.
+            <br />
+            <span className="font-semibold" style={{ color: 'hsl(var(--foreground))' }}>Note:</span> after saving, your next Gateway login must use the new credentials.
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div className="sm:col-span-2">
+              <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Current Passcode <span style={{ color: 'hsl(var(--destructive))' }}>*</span>
+              </label>
+              <input
+                type="password" placeholder="Your current passcode" value={currentPasscode}
+                onChange={e => { setCurrent(e.target.value); setErr(''); setSuccess(''); }}
+                className={fieldClass} style={inputStyle()} autoComplete="current-password"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                New Username <span style={{ color: 'hsl(var(--muted-foreground))' }}>(optional)</span>
+              </label>
+              <input
+                type="text" placeholder="Leave blank to keep current" value={newUsername}
+                onChange={e => { setNewUsername(e.target.value); setErr(''); setSuccess(''); }}
+                className={fieldClass} style={inputStyle()} autoComplete="off"
+              />
+            </div>
+            <div />
+            <div>
+              <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                New Passcode <span style={{ color: 'hsl(var(--muted-foreground))' }}>(optional)</span>
+              </label>
+              <input
+                type="password" placeholder="Min 6 characters" value={newPasscode}
+                onChange={e => { setNewPasscode(e.target.value); setErr(''); setSuccess(''); }}
+                className={fieldClass} style={inputStyle()} autoComplete="new-password"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Confirm New Passcode
+              </label>
+              <input
+                type="password" placeholder="Repeat new passcode" value={confirmPasscode}
+                onChange={e => { setConfirm(e.target.value); setErr(''); setSuccess(''); }}
+                className={fieldClass} style={inputStyle()} autoComplete="new-password"
+              />
+            </div>
+          </div>
+
+          {err     && <p className="text-xs mb-3" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
+          {success && <p className="text-xs mb-3" style={{ color: 'hsl(var(--portal-status-green))' }}>{success}</p>}
+
+          <div className="flex gap-2">
+            <PrimaryBtn onClick={handleSave} disabled={saving}>{saving ? 'Saving…' : '✓ Save Changes'}</PrimaryBtn>
+            <GhostBtn onClick={() => { setOpen(false); reset(); }}>Cancel</GhostBtn>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Tab: User Access (registry + module permissions) ──────────────────────────
-function UsersTab() {
+function UsersTab({ adminRole }: { adminRole: string }) {
   // ── User registry ──
   const [rows, setRows]           = useState<UserRow[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(true);
@@ -679,6 +801,9 @@ function UsersTab() {
           )
         )}
       </div>
+
+      {/* ── Owner Credentials (owner only) ── */}
+      {adminRole === 'owner' && <OwnerCredentialsPanel />}
     </div>
   );
 }
@@ -2694,7 +2819,7 @@ export default function AdminPage() {
             </div>
 
             {effectiveTab === 'records'        && <RecordsTab />}
-            {effectiveTab === 'users'          && <UsersTab />}
+            {effectiveTab === 'users'          && <UsersTab adminRole={adminRole} />}
             {effectiveTab === 'audit'          && <AuditLogTab />}
             {effectiveTab === 'import'         && <ImportTab />}
             {effectiveTab === 'support'        && <SupportTab />}
