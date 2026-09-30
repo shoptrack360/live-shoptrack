@@ -1152,8 +1152,12 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string) => v
         body: JSON.stringify({ username: username.trim(), passcode: pin.trim() }),
       });
       const data = await res.json();
-      if (res.ok && data.ok) {
-        onUnlock(data.username, data.role ?? 'admin');
+      if (res.ok && data.ok && data.role) {
+        onUnlock(data.username, data.role);
+      } else if (res.ok && data.ok && !data.role) {
+        setErr('Login succeeded but no role was returned — contact support');
+        setShaking(true);
+        setTimeout(() => setShaking(false), 500);
       } else {
         setErr(data.error || 'Invalid credentials');
         setShaking(true);
@@ -1255,6 +1259,19 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string) => v
 const ADMIN_SESSION_KEY      = 'lst_admin_planner';
 const ADMIN_TAB_KEY          = 'lst_admin_tab';
 const ADMIN_ROLE_SESSION_KEY = 'lst_admin_role';
+const ADMIN_SESSION_VERSION  = 'lst_admin_v';
+const CURRENT_SESSION_VER    = '2'; // bump this to force all existing sessions to re-login
+
+// Invalidate any session written before the current version
+(function purgeStaleAdminSession() {
+  if (typeof sessionStorage === 'undefined') return;
+  if (sessionStorage.getItem(ADMIN_SESSION_VERSION) !== CURRENT_SESSION_VER) {
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    sessionStorage.removeItem(ADMIN_ROLE_SESSION_KEY);
+    sessionStorage.removeItem(ADMIN_TAB_KEY);
+    sessionStorage.setItem(ADMIN_SESSION_VERSION, CURRENT_SESSION_VER);
+  }
+})();
 
 // ── Bulk Import Tab ────────────────────────────────────────────────────────────
 // Supports two import types: Tasks (task number + rev level) and Users.
