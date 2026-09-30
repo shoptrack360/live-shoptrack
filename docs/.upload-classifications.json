@@ -2563,6 +2563,22 @@
       "classifiedAt": 1790747696244,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790747686995_file_JkwMOsLXOM.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud service account keys management interface showing active keys, security warnings, and key administration controls. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-09-30T06-01-09.jpg",
+      "classifiedAt": 1790748079395,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790748070012_file_kzqJHQCC_k.jpg"
     }
   ]
 }
