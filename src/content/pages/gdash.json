@@ -1,38 +1,18 @@
 {
-  "header": {
-    "title": "G-DASH",
-    "footer": "ShopTrack 360 — G-Dash · Auto-refreshes every 60s"
-  },
   "panels": {
+    "delivery": "Delivery Status",
     "productivity": "Productivity",
-    "taskDonut": "Overall Task Status",
-    "taskPerSn": "Task Status by S/N",
-    "ncrWorkflow": "NCR Workflow Status",
-    "hours": "Actual vs Planned Hours",
-    "inventory": "Inventory Status",
-    "delivery": "S/N Delivery Overview",
-    "techLog": "Task Timesheet — Today",
-    "woLog": "WO Timesheet — Today",
-    "ncrLog": "NCR Log",
-    "qaLive": "QA Live Data — Today",
-    "qaNcr": "QA NCR Report",
-    "recNcr": "Rec NCR Log — Today",
+    "taskDonut": "Task Status",
+    "taskPerSn": "Tasks per S/N",
+    "ncrWorkflow": "NCR Workflow",
+    "hours": "Hours",
+    "inventory": "Inventory",
+    "techLog": "Tech Hours Log",
+    "woLog": "WO Hours Log",
+    "ncrLog": "NCR Log by Step",
+    "recNcr": "Rec NCR Log",
+    "qaLive": "QA Activity",
+    "qaNcr": "QA NCR",
     "tooling": "Tooling Cert Status"
-  },
-  "kpis": {
-    "avgProd": "Avg Prod",
-    "openNcrs": "Open NCRs",
-    "tasksDone": "Tasks Done",
-    "totalTasks": "Total Tasks",
-    "snsActive": "Active S/Ns"
-  },
-  "empty": {
-    "noAircraft": "No aircraft data available yet.",
-    "noEntries": "No entries today",
-    "noNcrs": "No NCRs",
-    "noQaActivity": "No QA activity today",
-    "noQaNcrs": "No QA NCRs",
-    "noRecNcrs": "No receiving NCRs today",
-    "noTooling": "No tooling records"
   }
 }

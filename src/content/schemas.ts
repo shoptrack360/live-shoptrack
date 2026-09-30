@@ -479,41 +479,21 @@ export const schemas = {
       })
     }),
     gdash: z.object({
-      "header": z.object({
-        "title": z.string(),
-        "footer": z.string()
-      }),
       "panels": z.object({
+        "delivery": z.string(),
         "productivity": z.string(),
         "taskDonut": z.string(),
         "taskPerSn": z.string(),
         "ncrWorkflow": z.string(),
         "hours": z.string(),
         "inventory": z.string(),
-        "delivery": z.string(),
         "techLog": z.string(),
         "woLog": z.string(),
         "ncrLog": z.string(),
+        "recNcr": z.string(),
         "qaLive": z.string(),
         "qaNcr": z.string(),
-        "recNcr": z.string(),
         "tooling": z.string()
-      }),
-      "kpis": z.object({
-        "avgProd": z.string(),
-        "openNcrs": z.string(),
-        "tasksDone": z.string(),
-        "totalTasks": z.string(),
-        "snsActive": z.string()
-      }),
-      "empty": z.object({
-        "noAircraft": z.string(),
-        "noEntries": z.string(),
-        "noNcrs": z.string(),
-        "noQaActivity": z.string(),
-        "noQaNcrs": z.string(),
-        "noRecNcrs": z.string(),
-        "noTooling": z.string()
       })
     }),
     inventory: z.object({
