@@ -160,61 +160,110 @@ export default async function handler(req: Request, res: Response) {
 
     const htmlBody = `
 <p>Hi ${clientName.trim()},</p>
-<p>Please find attached 8 CSV template files for your ShopTrack 360 data setup.</p>
-<p><strong>Instructions:</strong></p>
+<p>Welcome to <strong>ShopTrack 360</strong>. To get your workspace set up, we need you to fill in the 8 data files attached to this email and send them back. This should take about 30–60 minutes depending on how much data you have.</p>
+
+<hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0;">
+
+<p><strong>Step 1 — Open each file</strong></p>
+<p>Open each <code>.csv</code> file in <strong>Microsoft Excel</strong> or <strong>Google Sheets</strong>. You can open all 8 at once in separate tabs.</p>
+
+<p><strong>Step 2 — Read the instructions inside each file</strong></p>
+<p>Each file starts with comment rows (lines beginning with <code>#</code>). These explain what each column means and what format to use. <em>Do not delete these rows</em> — the system ignores them automatically.</p>
+
+<p><strong>Step 3 — Replace the example rows with your real data</strong></p>
+<p>The last 1–2 rows in each file are examples. Delete them and enter your actual data below the header row. Follow the column order exactly.</p>
+
+<p><strong>Step 4 — Fill the files in this order</strong></p>
 <ol>
-  <li>Open each CSV file in Excel or Google Sheets.</li>
-  <li>Fill in your data following the column headers and the comment rows at the top of each file (rows starting with <code>#</code> are ignored on import).</li>
-  <li>Export each sheet as a <strong>.csv</strong> file (File → Download → CSV, or Save As → CSV).</li>
-  <li>Return the completed CSV files to your ShopTrack administrator for upload.</li>
+  <li><strong>1-aircraft.csv</strong> — Your aircraft serial numbers <em>(do this first — other files reference these numbers)</em></li>
+  <li><strong>2-tasks.csv</strong> — Your task numbers and current revision levels <em>(do this second)</em></li>
+  <li><strong>3-users.csv</strong> — Employee accounts, badge numbers, and roles</li>
+  <li><strong>4-inventory.csv</strong> — Kit and PO baseline inventory per aircraft</li>
+  <li><strong>5-task-planning.csv</strong> — Planned hours and targets per task per aircraft</li>
+  <li><strong>6-team-hours.csv</strong> — Planned hours per team per aircraft</li>
+  <li><strong>7-tooling-certs.csv</strong> — Tool IDs, names, and certification dates</li>
+  <li><strong>8-employee-training.csv</strong> — Employee training and certification records</li>
 </ol>
-<p><strong>Files included:</strong></p>
+
+<p><strong>Step 5 — Save each file as CSV</strong></p>
 <ul>
-  <li>1-aircraft.csv — Aircraft serial numbers</li>
-  <li>2-tasks.csv — Task numbers and revision levels</li>
-  <li>3-users.csv — User accounts and roles</li>
-  <li>4-inventory.csv — Kit/PO baseline inventory</li>
-  <li>5-task-planning.csv — Task planning baselines (planned hours, targets)</li>
-  <li>6-team-hours.csv — Team hour baselines</li>
-  <li>7-tooling-certs.csv — Tooling certifications</li>
-  <li>8-employee-training.csv — Employee training records</li>
+  <li><strong>Excel:</strong> File → Save As → choose <em>CSV (Comma delimited)</em></li>
+  <li><strong>Google Sheets:</strong> File → Download → <em>Comma Separated Values (.csv)</em></li>
+  <li>Save each sheet separately — one <code>.csv</code> file per sheet.</li>
 </ul>
+
+<p><strong>Step 6 — Reply to this email with all 8 completed files attached</strong></p>
+<p>Hit <strong>Reply</strong> on this email, attach all 8 completed <code>.csv</code> files, and send. Your ShopTrack administrator will handle the upload from there.</p>
+
+<hr style="border:none;border-top:1px solid #e5e7eb;margin:20px 0;">
+
+<p><strong>Important notes:</strong></p>
+<ul>
+  <li>Do <strong>not</strong> change the column headers or the order of columns.</li>
+  <li>Do <strong>not</strong> save as <code>.xlsx</code> — the system only accepts <code>.csv</code> format.</li>
+  <li>Aircraft numbers in files 3–8 must match exactly what you entered in <strong>1-aircraft.csv</strong>.</li>
+  <li>Task numbers in files 5 and 8 must match exactly what you entered in <strong>2-tasks.csv</strong>.</li>
+</ul>
+
 ${seedBlock}
-<p>If you have any questions, please reply to this email or contact your ShopTrack administrator.</p>
-<p>Thank you,<br>ShopTrack 360 Team</p>
+
+<p>If you have any questions, just <strong>reply to this email</strong> and your ShopTrack administrator will get back to you.</p>
+<p>Thank you,<br><strong>ShopTrack 360 Team</strong></p>
     `.trim();
 
     const textBody = [
       `Hi ${clientName.trim()},`,
       '',
-      'Please find attached 8 CSV template files for your ShopTrack 360 data setup.',
+      'Welcome to ShopTrack 360. To get your workspace set up, please fill in the 8 data files attached and send them back.',
       '',
-      'Instructions:',
-      '1. Open each CSV file in Excel or Google Sheets.',
-      '2. Fill in your data following the column headers and the comment rows at the top of each file (rows starting with # are ignored on import).',
-      '3. Export each sheet as a .csv file.',
-      '4. Return the completed CSV files to your ShopTrack administrator for upload.',
+      '─────────────────────────────────────',
+      'STEP 1 — Open each file',
+      'Open each .csv file in Microsoft Excel or Google Sheets.',
       '',
-      'Files included:',
-      '  1-aircraft.csv          — Aircraft serial numbers',
-      '  2-tasks.csv             — Task numbers and revision levels',
-      '  3-users.csv             — User accounts and roles',
-      '  4-inventory.csv         — Kit/PO baseline inventory',
-      '  5-task-planning.csv     — Task planning baselines',
-      '  6-team-hours.csv        — Team hour baselines',
-      '  7-tooling-certs.csv     — Tooling certifications',
-      '  8-employee-training.csv — Employee training records',
+      'STEP 2 — Read the instructions inside each file',
+      'Each file starts with comment rows (lines beginning with #). These explain',
+      'what each column means. Do not delete these rows — the system ignores them.',
+      '',
+      'STEP 3 — Replace the example rows with your real data',
+      'Delete the example rows at the bottom and enter your actual data.',
+      '',
+      'STEP 4 — Fill the files in this order',
+      '  1. 1-aircraft.csv          — Aircraft serial numbers (DO THIS FIRST)',
+      '  2. 2-tasks.csv             — Task numbers and revision levels (DO THIS SECOND)',
+      '  3. 3-users.csv             — Employee accounts, badge numbers, roles',
+      '  4. 4-inventory.csv         — Kit/PO baseline inventory per aircraft',
+      '  5. 5-task-planning.csv     — Planned hours and targets per task per aircraft',
+      '  6. 6-team-hours.csv        — Planned hours per team per aircraft',
+      '  7. 7-tooling-certs.csv     — Tool IDs, names, certification dates',
+      '  8. 8-employee-training.csv — Employee training and certification records',
+      '',
+      'STEP 5 — Save each file as CSV',
+      '  Excel: File → Save As → CSV (Comma delimited)',
+      '  Google Sheets: File → Download → Comma Separated Values (.csv)',
+      '',
+      'STEP 6 — Reply to this email with all 8 completed files attached',
+      'Your ShopTrack administrator will handle the upload from there.',
+      '',
+      '─────────────────────────────────────',
+      'IMPORTANT NOTES:',
+      '  - Do not change column headers or column order.',
+      '  - Do not save as .xlsx — only .csv is accepted.',
+      '  - Aircraft numbers in files 3–8 must match 1-aircraft.csv exactly.',
+      '  - Task numbers in files 5 and 8 must match 2-tasks.csv exactly.',
       ...(seedInfo.length > 0 ? ['', 'Legacy number seeds to carry forward:', ...seedInfo.map(s => `  ${s}`)] : []),
+      '',
+      'If you have any questions, just reply to this email.',
       '',
       'Thank you,',
       'ShopTrack 360 Team',
     ].join('\n');
 
     await sendEmail({
-      to:      clientEmail.trim(),
-      subject: `ShopTrack 360 — Data Request Templates for ${clientName.trim()}`,
-      html:    htmlBody,
-      text:    textBody,
+      to:       clientEmail.trim(),
+      replyTo:  'admin@shoptracksoft.com',
+      subject:  `ShopTrack 360 — Data Request Templates for ${clientName.trim()}`,
+      html:     htmlBody,
+      text:     textBody,
       attachments: csvFiles.map(f => ({
         filename:    f.name,
         content:     Buffer.from(f.data, 'utf8'),
