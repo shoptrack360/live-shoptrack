@@ -2413,6 +2413,22 @@
       "classifiedAt": 1790743076603,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790743069551_file_WE-mak06Kt.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data insertion interface showing a list of years (1064–1075) with insertion status indicators and a CSV download button. User is asking for guidance on how to use the downloaded CSV file.",
+      "fileName": "screenshot-2026-09-30T04-40-15.jpg",
+      "classifiedAt": 1790743275447,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790743216144_file_WuW0pW61kI.jpg"
     }
   ]
 }
