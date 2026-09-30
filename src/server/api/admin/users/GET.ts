@@ -1,26 +1,27 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
-import { asc } from 'drizzle-orm';
+import { eq, asc } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(_req: Request, res: Response) {
   try {
-    const rows = await db.select({
-      id:           users.id,
-      username:     users.username,
-      badgeNumber:  users.badgeNumber,
-      stampNumber:  users.stampNumber,
-      passcodeHash: users.passcodeHash,   // used only to derive hasPasscode below
-      role:         users.role,
-      active:       users.active,
-      createdAt:    users.createdAt,
-    }).from(users).orderBy(asc(users.username));
+    const tenant = getTenant(res);
 
-    // Never expose the raw hash to the client — replace with a boolean
-    const safe = rows.map(({ passcodeHash, ...rest }) => ({
-      ...rest,
-      hasPasscode: !!passcodeHash,
-    }));
+    const rows = await db.select({
+      id:          users.id,
+      username:    users.username,
+      badgeNumber: users.badgeNumber,
+      stampNumber: users.stampNumber,
+      role:        users.role,
+      active:      users.active,
+      createdAt:   users.createdAt,
+    }).from(users)
+      .where(eq(users.tenantId, tenant.id))
+      .orderBy(asc(users.username));
+
+    // hasPasscode is always true for DB users (passcodeHash is NOT NULL)
+    const safe = rows.map((r) => ({ ...r, hasPasscode: true }));
 
     res.json(safe);
   } catch (err) {

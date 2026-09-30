@@ -1,14 +1,17 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { ncrLog, datastreamSyncLog } from '../../../db/schema.js';
-import { gte } from 'drizzle-orm';
+import { gte, eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
+    const tenant = getTenant(res);
     const since = req.query.since as string | undefined;
+
     const rows = since
-      ? await db.select().from(ncrLog).where(gte(ncrLog.createdAt, new Date(since)))
-      : await db.select().from(ncrLog);
+      ? await db.select().from(ncrLog).where(and(eq(ncrLog.tenantId, tenant.id), gte(ncrLog.createdAt, new Date(since))))
+      : await db.select().from(ncrLog).where(eq(ncrLog.tenantId, tenant.id));
 
     await db.insert(datastreamSyncLog).values({
       tableName: 'ncr_log',

@@ -2,9 +2,11 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { tasks } from '../../../db/schema.js';
 import { recordHistory } from '../planning-history.js';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { taskNumber, revLevel, description, changedBy } = req.body as {
       taskNumber: string;
       revLevel?: string;
@@ -15,6 +17,7 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'Task number is required' });
     }
     const [row] = await db.insert(tasks).values({
+      tenantId:    tenant.id,
       taskNumber:  taskNumber.trim(),
       revLevel:    revLevel?.trim() || 'Rev A',
       description: description?.trim() || null,

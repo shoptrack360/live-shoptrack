@@ -131,6 +131,7 @@ export const woTimesheets = mysqlTable('wo_timesheets', {
 // Columns: Log ID | Name | Stamp # | Aircraft # | Task # | NCR # | Status | Date/Time
 export const qaTaskApprovals = mysqlTable('qa_task_approvals', {
   id:             int('id').primaryKey().autoincrement(),
+  tenantId:       int('tenant_id').notNull().default(1),
   logId:          varchar('log_id', { length: 64 }).notNull().unique(),
   name:           varchar('name', { length: 128 }).notNull(),
   stampNumber:    varchar('stamp_number', { length: 32 }).notNull(),
@@ -140,7 +141,7 @@ export const qaTaskApprovals = mysqlTable('qa_task_approvals', {
   status:         varchar('status', { length: 64 }).notNull().default('Approved'),
   dateTime:       timestamp('date_time').notNull(),
   createdAt:      timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_qa_task_approvals_tenant').on(t.tenantId)]);
 
 // ── QA NCR Reports ────────────────────────────────────────────────────────────
 // Full 6-step NCR conformance workflow
@@ -186,6 +187,7 @@ export const qaNcrReports = mysqlTable('qa_ncr_reports', {
 //          Discrepancy | Technician Closing Sig | QA Closing Sign Off | Date Closed
 export const ncrLog = mysqlTable('ncr_log', {
   id:               int('id').primaryKey().autoincrement(),
+  tenantId:         int('tenant_id').notNull().default(1),
   aircraftNumber:   varchar('aircraft_number', { length: 64 }).notNull(),
   ncrNumber:        varchar('ncr_number', { length: 64 }).notNull().unique(),
   generatingDoc:    varchar('generating_doc', { length: 128 }),
@@ -195,7 +197,7 @@ export const ncrLog = mysqlTable('ncr_log', {
   qaClosingSign:    varchar('qa_closing_sign', { length: 128 }),
   dateClosed:       dateColumn('date_closed'),
   createdAt:        timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_ncr_log_tenant').on(t.tenantId)]);
 
 // ── Inventory Tracker ─────────────────────────────────────────────────────────
 // Columns: Kit ID | Aircraft S/N # | Item Name | PO Number | Item Description | Status | Stock | Kit State
@@ -216,6 +218,7 @@ export const inventoryTracker = mysqlTable('inventory_tracker', {
 // Columns: Rec NCR # | P.O # | Kit # | Discrepancy | QA Closing Sign | Date Closed
 export const recNcrLog = mysqlTable('rec_ncr_log', {
   id:            int('id').primaryKey().autoincrement(),
+  tenantId:      int('tenant_id').notNull().default(1),
   recNcrNumber:  varchar('rec_ncr_number', { length: 64 }).notNull().unique(),
   poNumber:      varchar('po_number', { length: 64 }).notNull(),
   kitNumber:     varchar('kit_number', { length: 64 }),
@@ -223,12 +226,13 @@ export const recNcrLog = mysqlTable('rec_ncr_log', {
   qaClosingSign: varchar('qa_closing_sign', { length: 128 }),
   dateClosed:    timestamp('date_closed'),
   createdAt:     timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_rec_ncr_log_tenant').on(t.tenantId)]);
 
 // ── Receiving Inspection ──────────────────────────────────────────────────────
 // Columns: Log ID | Name | Stamp # | P.O # | Kit # | Rec NCR # | Status | Date/Time
 export const receivingInspection = mysqlTable('receiving_inspection', {
   id:           int('id').primaryKey().autoincrement(),
+  tenantId:     int('tenant_id').notNull().default(1),
   logId:        varchar('log_id', { length: 64 }).notNull().unique(),
   name:         varchar('name', { length: 128 }).notNull(),
   stampNumber:  varchar('stamp_number', { length: 32 }).notNull(),
@@ -238,7 +242,7 @@ export const receivingInspection = mysqlTable('receiving_inspection', {
   status:       varchar('status', { length: 64 }).notNull().default('Approved - move to Stockroom'),
   dateTime:     timestamp('date_time').notNull(),
   createdAt:    timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_receiving_inspection_tenant').on(t.tenantId)]);
 
 // ── Planning History (audit log) ───────────────────────────────────────────────
 // Every mutation to aircraft, tasks, or work orders after the baseline is recorded here.
@@ -507,6 +511,7 @@ export const receivingLog = mysqlTable('receiving_log', {
 // ── NCR Forms ─────────────────────────────────────────────────────────────────
 export const ncrForms = mysqlTable('ncr_forms', {
   id:                   int('id').primaryKey().autoincrement(),
+  tenantId:             int('tenant_id').notNull().default(1),
   ncrNumber:            varchar('ncr_number', { length: 64 }).notNull(),
   date:                 varchar('date', { length: 16 }),
   aircraftSN:           varchar('aircraft_sn', { length: 64 }).notNull(),
@@ -535,7 +540,7 @@ export const ncrForms = mysqlTable('ncr_forms', {
   approvalDate:         varchar('approval_date', { length: 16 }),
   ncrStatus:            varchar('ncr_status', { length: 32 }).default('Open'),
   createdAt:            timestamp('created_at').defaultNow(),
-});
+}, (t) => [index('idx_ncr_forms_tenant').on(t.tenantId)]);
 
 // ── Task Rev History ──────────────────────────────────────────────────────────
 // One row per rev change event for a task.

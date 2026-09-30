@@ -1,15 +1,18 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/client.js';
 import { employeeTraining } from '../../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { recordDiff } from '../../planning-history.js';
+import { getTenant } from '../../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    const before = await db.select().from(employeeTraining).where(eq(employeeTraining.id, id));
+    const before = await db.select().from(employeeTraining)
+      .where(and(eq(employeeTraining.id, id), eq(employeeTraining.tenantId, tenant.id)));
     if (!before.length) return res.status(404).json({ error: 'Not found' });
     const prev = before[0];
 
@@ -46,9 +49,10 @@ export default async function handler(req: Request, res: Response) {
       ...(expiryDate    !== undefined && { expiryDate:     expiryDate.trim() || null }),
       ...(instructor    !== undefined && { instructor:     instructor.trim() || null }),
       ...(active        !== undefined && { active }),
-    }).where(eq(employeeTraining.id, id));
+    }).where(and(eq(employeeTraining.id, id), eq(employeeTraining.tenantId, tenant.id)));
 
-    const rows = await db.select().from(employeeTraining).where(eq(employeeTraining.id, id));
+    const rows = await db.select().from(employeeTraining)
+      .where(and(eq(employeeTraining.id, id), eq(employeeTraining.tenantId, tenant.id)));
     if (!rows.length) return res.status(404).json({ error: 'Not found' });
     const updated = rows[0];
 

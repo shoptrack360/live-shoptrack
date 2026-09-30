@@ -1,15 +1,18 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/client.js';
 import { aircraft } from '../../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { recordDiff, recordHistory } from '../../planning-history.js';
+import { getTenant } from '../../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    const before = await db.select().from(aircraft).where(eq(aircraft.id, id));
+    const before = await db.select().from(aircraft)
+      .where(and(eq(aircraft.id, id), eq(aircraft.tenantId, tenant.id)));
     if (!before.length) return res.status(404).json({ error: 'Not found' });
     const prev = before[0];
 
@@ -26,9 +29,10 @@ export default async function handler(req: Request, res: Response) {
       ...(model !== undefined && { model: model.trim() || null }),
       ...(description !== undefined && { description: description.trim() || null }),
       ...(active !== undefined && { active }),
-    }).where(eq(aircraft.id, id));
+    }).where(and(eq(aircraft.id, id), eq(aircraft.tenantId, tenant.id)));
 
-    const rows = await db.select().from(aircraft).where(eq(aircraft.id, id));
+    const rows = await db.select().from(aircraft)
+      .where(and(eq(aircraft.id, id), eq(aircraft.tenantId, tenant.id)));
     if (!rows.length) return res.status(404).json({ error: 'Not found' });
     const updated = rows[0];
 

@@ -2,11 +2,13 @@ import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { db } from '../../../../db/client.js';
 import { users } from '../../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { logAudit } from '../../../../lib/audit.js';
+import { getTenant } from '../../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
@@ -19,7 +21,7 @@ export default async function handler(req: Request, res: Response) {
       active?:      boolean;
     };
 
-    // Fetch current state for audit diff
+    // Fetch current state — scoped to this tenant
     const before = await db.select({
       id:          users.id,
       username:    users.username,
@@ -27,7 +29,7 @@ export default async function handler(req: Request, res: Response) {
       stampNumber: users.stampNumber,
       role:        users.role,
       active:      users.active,
-    }).from(users).where(eq(users.id, id));
+    }).from(users).where(and(eq(users.id, id), eq(users.tenantId, tenant.id)));
 
     if (!before.length) return res.status(404).json({ error: 'Not found' });
 
@@ -44,7 +46,7 @@ export default async function handler(req: Request, res: Response) {
       ...(passcodeHash !== undefined && { passcodeHash }),
       ...(role         !== undefined && { role: role.trim() }),
       ...(active       !== undefined && { active }),
-    }).where(eq(users.id, id));
+    }).where(and(eq(users.id, id), eq(users.tenantId, tenant.id)));
 
     const rows = await db.select({
       id:          users.id,
@@ -54,7 +56,7 @@ export default async function handler(req: Request, res: Response) {
       role:        users.role,
       active:      users.active,
       createdAt:   users.createdAt,
-    }).from(users).where(eq(users.id, id));
+    }).from(users).where(and(eq(users.id, id), eq(users.tenantId, tenant.id)));
 
     if (!rows.length) return res.status(404).json({ error: 'Not found' });
 

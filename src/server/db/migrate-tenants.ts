@@ -34,6 +34,12 @@ const TENANT_TABLES = [
   'employee_training',
   'user_module_access',
   'planning_history',
+  // Tables that were missing tenant isolation — added in audit fix
+  'qa_task_approvals',
+  'ncr_log',
+  'ncr_forms',
+  'rec_ncr_log',
+  'receiving_inspection',
 ] as const;
 
 async function columnExists(table: string, column: string): Promise<boolean> {

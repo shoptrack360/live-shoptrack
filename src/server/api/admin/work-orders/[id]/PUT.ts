@@ -1,11 +1,13 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/client.js';
 import { workOrders } from '../../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { recordDiff } from '../../planning-history.js';
+import { getTenant } from '../../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
@@ -17,7 +19,8 @@ export default async function handler(req: Request, res: Response) {
       changedBy?: string;
     };
 
-    const existing = await db.select().from(workOrders).where(eq(workOrders.id, id));
+    const existing = await db.select().from(workOrders)
+      .where(and(eq(workOrders.id, id), eq(workOrders.tenantId, tenant.id)));
     if (!existing.length) return res.status(404).json({ error: 'Work order not found' });
     const before = existing[0];
 
@@ -27,7 +30,8 @@ export default async function handler(req: Request, res: Response) {
     if (description  !== undefined) updates.description  = description.trim()  || null;
     if (active       !== undefined) updates.active       = active;
 
-    await db.update(workOrders).set(updates).where(eq(workOrders.id, id));
+    await db.update(workOrders).set(updates)
+      .where(and(eq(workOrders.id, id), eq(workOrders.tenantId, tenant.id)));
     const after = { ...before, ...updates };
 
     await recordDiff(
@@ -38,7 +42,8 @@ export default async function handler(req: Request, res: Response) {
       changedBy ?? null,
     );
 
-    const updated = await db.select().from(workOrders).where(eq(workOrders.id, id));
+    const updated = await db.select().from(workOrders)
+      .where(and(eq(workOrders.id, id), eq(workOrders.tenantId, tenant.id)));
     res.json(updated[0]);
   } catch (err) {
     res.status(500).json({ error: 'Failed to update work order', message: String(err) });

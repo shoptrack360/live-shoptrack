@@ -12,14 +12,17 @@ import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { validatePortalToken } from '../../../lib/portal-sessions.js';
 import { logAudit } from '../../../lib/audit.js';
+import { getTenant } from '../../../middleware/tenant.js';
 
 const PROTECTED_ROLES = ['admin', 'system'];
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
+
     // Validate caller session
     const token = req.headers['x-portal-token'];
     const session = validatePortalToken(token);
@@ -41,12 +44,12 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'New passcode must be at least 4 characters' });
     }
 
-    // Fetch target user
+    // Fetch target user — scoped to this tenant
     const [target] = await db.select({
       id:       users.id,
       username: users.username,
       role:     users.role,
-    }).from(users).where(eq(users.id, Number(userId)));
+    }).from(users).where(and(eq(users.id, Number(userId)), eq(users.tenantId, tenant.id)));
 
     if (!target) return res.status(404).json({ error: 'User not found' });
 
@@ -61,7 +64,8 @@ export default async function handler(req: Request, res: Response) {
     }
 
     const passcodeHash = await bcrypt.hash(newPasscode.trim(), 12);
-    await db.update(users).set({ passcodeHash }).where(eq(users.id, Number(userId)));
+    await db.update(users).set({ passcodeHash })
+      .where(and(eq(users.id, Number(userId)), eq(users.tenantId, tenant.id)));
 
     logAudit(req, res, {
       action:     'USER_PASSCODE_CHANGE',

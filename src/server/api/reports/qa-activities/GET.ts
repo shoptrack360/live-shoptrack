@@ -1,11 +1,13 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { qaTaskApprovals, receivingInspection } from '../../../db/schema.js';
-import { desc, inArray, and, gte, lt, SQL } from 'drizzle-orm';
+import { desc, inArray, and, gte, lt, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { date, sn, task, period } = req.query as Record<string, string | undefined>;
 
     const snList:   string[] = sn   ? sn.split(',').map((v) => v.trim()).filter(Boolean)   : [];
@@ -22,7 +24,7 @@ export default async function handler(req: Request, res: Response) {
     const range = getPeriodRange(period);
 
     // ── QA Task Approvals ────────────────────────────────────────────────────
-    const qaConditions: SQL[] = [];
+    const qaConditions: SQL[] = [eq(qaTaskApprovals.tenantId, tenant.id) as SQL];
     if (snList.length)   qaConditions.push(inArray(qaTaskApprovals.aircraftNumber, snList));
     if (taskList.length) qaConditions.push(inArray(qaTaskApprovals.taskNumber, taskList));
     if (range) {
@@ -32,19 +34,15 @@ export default async function handler(req: Request, res: Response) {
       qaConditions.push(lt(qaTaskApprovals.dateTime, dateEnd));
     }
 
-    const qaQuery = db
+    const qaRows = await db
       .select()
       .from(qaTaskApprovals)
+      .where(and(...qaConditions))
       .orderBy(desc(qaTaskApprovals.dateTime))
-      .limit(500)
-      .$dynamic();
-
-    const qaRows = await (qaConditions.length
-      ? qaQuery.where(and(...qaConditions))
-      : qaQuery);
+      .limit(500);
 
     // ── Receiving Inspection ─────────────────────────────────────────────────
-    const recConditions: SQL[] = [];
+    const recConditions: SQL[] = [eq(receivingInspection.tenantId, tenant.id) as SQL];
     if (range) {
       recConditions.push(gte(receivingInspection.dateTime, range.from) as SQL);
     } else if (dateStart && dateEnd) {
@@ -52,16 +50,12 @@ export default async function handler(req: Request, res: Response) {
       recConditions.push(lt(receivingInspection.dateTime, dateEnd));
     }
 
-    const recQuery = db
+    const recRows = await db
       .select()
       .from(receivingInspection)
+      .where(and(...recConditions))
       .orderBy(desc(receivingInspection.dateTime))
-      .limit(500)
-      .$dynamic();
-
-    const recRows = await (recConditions.length
-      ? recQuery.where(and(...recConditions))
-      : recQuery);
+      .limit(500);
 
     // ── Merge + sort by dateTime descending ──────────────────────────────────
     const merged = [

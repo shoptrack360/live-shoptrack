@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { users, userModuleAccess } from '../../../db/schema.js';
-import { asc } from 'drizzle-orm';
+import { eq, asc } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 // All defined tracker modules
 
@@ -17,15 +18,20 @@ export const MODULES = [
 
 export default async function handler(_req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
+
     const allUsers = await db.select({
       id: users.id,
       username: users.username,
       stampNumber: users.stampNumber,
       role: users.role,
       active: users.active,
-    }).from(users).orderBy(asc(users.username));
+    }).from(users)
+      .where(eq(users.tenantId, tenant.id))
+      .orderBy(asc(users.username));
 
-    const allAccess = await db.select().from(userModuleAccess);
+    const allAccess = await db.select().from(userModuleAccess)
+      .where(eq(userModuleAccess.tenantId, tenant.id));
 
     // Build a map: userId → { module → approved }
     const accessMap: Record<number, Record<string, boolean>> = {};

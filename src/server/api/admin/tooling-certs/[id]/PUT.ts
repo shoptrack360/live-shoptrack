@@ -1,15 +1,18 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/client.js';
 import { toolingCertifications } from '../../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { recordDiff } from '../../planning-history.js';
+import { getTenant } from '../../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    const before = await db.select().from(toolingCertifications).where(eq(toolingCertifications.id, id));
+    const before = await db.select().from(toolingCertifications)
+      .where(and(eq(toolingCertifications.id, id), eq(toolingCertifications.tenantId, tenant.id)));
     if (!before.length) return res.status(404).json({ error: 'Not found' });
     const prev = before[0];
 
@@ -32,9 +35,10 @@ export default async function handler(req: Request, res: Response) {
       ...(expiryDate !== undefined && { expiryDate: expiryDate.trim() || null }),
       ...(certifiedBy !== undefined && { certifiedBy: certifiedBy.trim() || null }),
       ...(active !== undefined && { active }),
-    }).where(eq(toolingCertifications.id, id));
+    }).where(and(eq(toolingCertifications.id, id), eq(toolingCertifications.tenantId, tenant.id)));
 
-    const rows = await db.select().from(toolingCertifications).where(eq(toolingCertifications.id, id));
+    const rows = await db.select().from(toolingCertifications)
+      .where(and(eq(toolingCertifications.id, id), eq(toolingCertifications.tenantId, tenant.id)));
     if (!rows.length) return res.status(404).json({ error: 'Not found' });
     const updated = rows[0];
 

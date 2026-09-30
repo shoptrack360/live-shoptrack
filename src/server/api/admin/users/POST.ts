@@ -3,12 +3,14 @@ import bcrypt from 'bcryptjs';
 import { db } from '../../../db/client.js';
 import { users } from '../../../db/schema.js';
 import { logAudit } from '../../../lib/audit.js';
+import { getTenant } from '../../../middleware/tenant.js';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector', 'manufacturing_engineer', 'mrb_engineer'];
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { username, badgeNumber, stampNumber, passcode, role } = req.body as {
       username:    string;
       badgeNumber: string;
@@ -32,6 +34,7 @@ export default async function handler(req: Request, res: Response) {
     const passcodeHash = await bcrypt.hash(passcode.trim(), 12);
 
     const [row] = await db.insert(users).values({
+      tenantId:    tenant.id,
       username:    username.trim(),
       badgeNumber: badgeNumber.trim(),
       stampNumber: stampNumber?.trim() || null,

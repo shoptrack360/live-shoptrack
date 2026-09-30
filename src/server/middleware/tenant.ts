@@ -74,9 +74,9 @@ async function fetchTenantById(id: number): Promise<Tenant | null> {
   const cached = cacheGet(cacheKey);
   if (cached) return cached;
 
-  const result = await db.execute(sql.raw(
-    `SELECT id, slug, name, plan, active FROM tenants WHERE id = ${id} LIMIT 1`
-  )) as unknown;
+  const result = await db.execute(sql`
+    SELECT id, slug, name, plan, active FROM tenants WHERE id = ${id} LIMIT 1
+  `) as unknown;
   // mysql2 returns [rows[], fields[]] — rows is result[0]
   const rows: unknown[] = (Array.isArray(result) && Array.isArray(result[0]))
     ? result[0] as unknown[]
@@ -102,9 +102,16 @@ async function fetchTenantBySlug(slug: string): Promise<Tenant | null> {
   const cached = cacheGet(cacheKey);
   if (cached) return cached;
 
-  const result = await db.execute(sql.raw(
-    `SELECT id, slug, name, plan, active FROM tenants WHERE slug = '${slug.replace(/'/g, '')}' LIMIT 1`
-  )) as unknown;
+  // Sanitize slug: only allow alphanumeric + hyphens (valid slug characters)
+  const safeSlug = slug.replace(/[^a-z0-9-]/gi, '');
+  if (!safeSlug) return null;
+
+  const result = await db.execute(sql`
+    SELECT id, slug, name, plan, active
+    FROM tenants
+    WHERE slug = ${safeSlug}
+    LIMIT 1
+  `) as unknown;
   const rows: unknown[] = (Array.isArray(result) && Array.isArray(result[0]))
     ? result[0] as unknown[]
     : Array.isArray(result) ? result as unknown[]
@@ -129,14 +136,19 @@ async function fetchTenantByDomain(domain: string): Promise<Tenant | null> {
   const cached = cacheGet(cacheKey);
   if (cached) return cached;
 
+  // Sanitize domain: only allow valid hostname characters
+  const safeDomain = domain.replace(/[^a-z0-9.-]/gi, '');
+  if (!safeDomain) return null;
+
   // tenant_domains table may not exist yet — guard with try/catch
   try {
-    const result = await db.execute(sql.raw(
-      `SELECT t.id, t.slug, t.name, t.plan, t.active
-       FROM tenants t
-       JOIN tenant_domains td ON td.tenant_id = t.id
-       WHERE td.domain = '${domain.replace(/'/g, '')}' LIMIT 1`
-    )) as unknown;
+    const result = await db.execute(sql`
+      SELECT t.id, t.slug, t.name, t.plan, t.active
+      FROM tenants t
+      JOIN tenant_domains td ON td.tenant_id = t.id
+      WHERE td.domain = ${safeDomain}
+      LIMIT 1
+    `) as unknown;
     const rows: unknown[] = (Array.isArray(result) && Array.isArray(result[0]))
       ? result[0] as unknown[]
       : Array.isArray(result) ? result as unknown[]
