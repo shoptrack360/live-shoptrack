@@ -39,73 +39,78 @@ function crc32(buf: Buffer): number {
 }
 
 function buildZip(files: { name: string; data: Buffer }[]): Buffer {
-  const localHeaders: Buffer[] = [];
+  const localParts: Buffer[] = [];
   const centralHeaders: Buffer[] = [];
   let offset = 0;
 
-  for (const file of files) {
-    const nameBytes = Buffer.from(file.name, 'utf8');
-    const crc       = crc32(file.data);
-    const size      = file.data.length;
-    const dosDate   = 0x5340; // 2026-10-01 approx
-    const dosTime   = 0x0000;
+  // DOS date for 2026-09-01: year=(2026-1980)=46 → bits 15-9, month=9 → bits 8-5, day=1 → bits 4-0
+  // dosDate = (46 << 9) | (9 << 5) | 1 = 0x5D21
+  const dosDate = (46 << 9) | (9 << 5) | 1; // 0x5D21 — valid DOS date 2026-09-01
+  const dosTime = 0x0000;
 
-    // Local file header
+  for (const file of files) {
+    const nameBytes  = Buffer.from(file.name, 'utf8');
+    const crc        = crc32(file.data);
+    const size       = file.data.length;
+    const localStart = offset;
+
+    // Local file header (30 bytes + filename)
     const local = Buffer.alloc(30 + nameBytes.length);
-    local.writeUInt32LE(0x04034b50, 0);  // signature
-    local.writeUInt16LE(20, 4);           // version needed
-    local.writeUInt16LE(0, 6);            // flags
-    local.writeUInt16LE(0, 8);            // compression (stored)
-    local.writeUInt16LE(dosTime, 10);
-    local.writeUInt16LE(dosDate, 12);
-    local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(size, 18);        // compressed size
-    local.writeUInt32LE(size, 22);        // uncompressed size
-    local.writeUInt16LE(nameBytes.length, 26);
-    local.writeUInt16LE(0, 28);           // extra field length
+    local.writeUInt32LE(0x04034b50, 0);       // local file header signature
+    local.writeUInt16LE(20, 4);               // version needed to extract (2.0)
+    local.writeUInt16LE(0, 6);               // general purpose bit flag
+    local.writeUInt16LE(0, 8);               // compression method: stored
+    local.writeUInt16LE(dosTime, 10);         // last mod file time
+    local.writeUInt16LE(dosDate, 12);         // last mod file date
+    local.writeUInt32LE(crc, 14);             // crc-32
+    local.writeUInt32LE(size, 18);            // compressed size
+    local.writeUInt32LE(size, 22);            // uncompressed size
+    local.writeUInt16LE(nameBytes.length, 26); // file name length
+    local.writeUInt16LE(0, 28);              // extra field length
     nameBytes.copy(local, 30);
 
-    localHeaders.push(local);
-    localHeaders.push(file.data);
+    localParts.push(local, file.data);
+    offset += local.length + size;
 
-    // Central directory entry
+    // Central directory file header (46 bytes + filename)
     const central = Buffer.alloc(46 + nameBytes.length);
-    central.writeUInt32LE(0x02014b50, 0); // signature
-    central.writeUInt16LE(20, 4);          // version made by
-    central.writeUInt16LE(20, 6);          // version needed
-    central.writeUInt16LE(0, 8);           // flags
-    central.writeUInt16LE(0, 10);          // compression
-    central.writeUInt16LE(dosTime, 12);
-    central.writeUInt16LE(dosDate, 14);
-    central.writeUInt32LE(crc, 16);
-    central.writeUInt32LE(size, 20);
-    central.writeUInt32LE(size, 24);
-    central.writeUInt16LE(nameBytes.length, 28);
-    central.writeUInt16LE(0, 30);          // extra
-    central.writeUInt16LE(0, 32);          // comment
-    central.writeUInt16LE(0, 34);          // disk start
-    central.writeUInt16LE(0, 36);          // internal attr
-    central.writeUInt32LE(0, 38);          // external attr
-    central.writeUInt32LE(offset, 42);     // local header offset
+    central.writeUInt32LE(0x02014b50, 0);       // central dir signature
+    central.writeUInt16LE(20, 4);               // version made by
+    central.writeUInt16LE(20, 6);               // version needed
+    central.writeUInt16LE(0, 8);               // general purpose bit flag
+    central.writeUInt16LE(0, 10);              // compression method: stored
+    central.writeUInt16LE(dosTime, 12);         // last mod file time
+    central.writeUInt16LE(dosDate, 14);         // last mod file date
+    central.writeUInt32LE(crc, 16);             // crc-32
+    central.writeUInt32LE(size, 20);            // compressed size
+    central.writeUInt32LE(size, 24);            // uncompressed size
+    central.writeUInt16LE(nameBytes.length, 28); // file name length
+    central.writeUInt16LE(0, 30);              // extra field length
+    central.writeUInt16LE(0, 32);              // file comment length
+    central.writeUInt16LE(0, 34);              // disk number start
+    central.writeUInt16LE(0, 36);              // internal file attributes
+    central.writeUInt32LE(0, 38);              // external file attributes
+    central.writeUInt32LE(localStart, 42);      // relative offset of local header
     nameBytes.copy(central, 46);
 
     centralHeaders.push(central);
-    offset += local.length + size;
   }
 
   const centralStart = offset;
   const centralBuf   = Buffer.concat(centralHeaders);
-  const eocd         = Buffer.alloc(22);
-  eocd.writeUInt32LE(0x06054b50, 0);
-  eocd.writeUInt16LE(0, 4);
-  eocd.writeUInt16LE(0, 6);
-  eocd.writeUInt16LE(files.length, 8);
-  eocd.writeUInt16LE(files.length, 10);
-  eocd.writeUInt32LE(centralBuf.length, 12);
-  eocd.writeUInt32LE(centralStart, 16);
-  eocd.writeUInt16LE(0, 20);
 
-  return Buffer.concat([...localHeaders, centralBuf, eocd]);
+  // End of central directory record (22 bytes)
+  const eocd = Buffer.alloc(22);
+  eocd.writeUInt32LE(0x06054b50, 0);           // EOCD signature
+  eocd.writeUInt16LE(0, 4);                    // disk number
+  eocd.writeUInt16LE(0, 6);                    // disk with start of central dir
+  eocd.writeUInt16LE(files.length, 8);          // entries on this disk
+  eocd.writeUInt16LE(files.length, 10);         // total entries
+  eocd.writeUInt32LE(centralBuf.length, 12);    // size of central directory
+  eocd.writeUInt32LE(centralStart, 16);         // offset of central directory
+  eocd.writeUInt16LE(0, 20);                   // comment length
+
+  return Buffer.concat([...localParts, centralBuf, eocd]);
 }
 
 // ── CSV template definitions ──────────────────────────────────────────────────
