@@ -500,11 +500,10 @@ export const schemas = {
         "ncrWorkflow": z.string(),
         "hours": z.string(),
         "inventory": z.string(),
-        "techLog": z.string(),
         "woLog": z.string(),
-        "ncrLog": z.string(),
         "recNcr": z.string(),
         "qaLive": z.string(),
+        "recInsp": z.string(),
         "qaNcr": z.string(),
         "tooling": z.string()
       })

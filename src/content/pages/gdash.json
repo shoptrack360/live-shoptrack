@@ -20,11 +20,10 @@
     "ncrWorkflow": "NCR Workflow",
     "hours": "Hours",
     "inventory": "Inventory",
-    "techLog": "Tech Hours Log",
     "woLog": "WO Hours Log",
-    "ncrLog": "NCR Log by Step",
-    "recNcr": "Rec NCR Log",
-    "qaLive": "QA Activity",
+    "recNcr": "Rec NCR by PO",
+    "qaLive": "QA Stamp Approvals",
+    "recInsp": "Rec Inspection Status",
     "qaNcr": "QA NCR",
     "tooling": "Tooling Cert Status"
   }

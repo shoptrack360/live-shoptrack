@@ -417,27 +417,10 @@ export default function GDashPage() {
 
   // ── Report arrays ────────────────────────────────────────────────────────
   const techLogRows     = data?.techLog      ?? [];
-  const ncrLogRows      = data?.ncrLog       ?? [];
   const qaNcrRows       = data?.qaNcr        ?? [];
   const qaActivityRows  = data?.qaActivities ?? [];
   const recNcrRows      = data?.recNcr       ?? [];
   const toolingCertRows = data?.toolingCerts ?? [];
-
-  // ── Chart data: Tech log — hours per technician (top 10) ─────────────────
-  const techHoursData = (() => {
-    const map: Record<string, number> = {};
-    techLogRows.forEach((r) => {
-      if (!snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))) {
-        const hrs = parseFloat(r.totalHours ?? '0') || 0;
-        const key = r.name || 'Unknown';
-        map[key] = (map[key] ?? 0) + hrs;
-      }
-    });
-    return Object.entries(map)
-      .map(([name, hours]) => ({ name, hours: parseFloat(hours.toFixed(2)) }))
-      .sort((a, b) => b.hours - a.hours)
-      .slice(0, 10);
-  })();
 
   // ── Chart data: WO Timesheet — hours per Work Order (top 10) ────────────
   const woHoursData = (() => {
@@ -454,31 +437,38 @@ export default function GDashPage() {
       .slice(0, 10);
   })();
 
-  // ── Chart data: NCR log — open NCRs by step ───────────────────────────────
-  const ncrLogStepData = (() => {
-    const stepOrder = ['Description', 'Mfg Eng', 'MRB Eng', 'Mfg Plan', 'Correction', 'QA Appr'];
-    const stepColors: Record<string, string> = {
-      'Description': chartRed, 'Mfg Eng': chartOrange, 'MRB Eng': chartAmber,
-      'Mfg Plan': chartTeal, 'Correction': chartPurple, 'QA Appr': chartGreen,
-    };
-    const map: Record<string, number> = {};
-    ncrLogRows.filter((r) =>
-      !snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
-    ).forEach((r) => {
-      const step = r.step ?? 'Description';
-      map[step] = (map[step] ?? 0) + 1;
+  // ── Chart data: Rec NCR — count per PO number (top 15) ──────────────────
+  const recNcrPoData = (() => {
+    const map: Record<string, { open: number; closed: number }> = {};
+    recNcrRows.forEach((r) => {
+      const po = r.poNumber?.trim() || 'Unknown';
+      if (!map[po]) map[po] = { open: 0, closed: 0 };
+      if (r.dateClosed) map[po].closed++; else map[po].open++;
     });
-    return stepOrder
-      .filter((s) => (map[s] ?? 0) > 0)
-      .map((s) => ({ name: s, value: map[s] ?? 0, fill: stepColors[s] ?? chartSlate }));
+    return Object.entries(map)
+      .map(([po, v]) => ({ po, Open: v.open, Closed: v.closed, total: v.open + v.closed }))
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 15);
   })();
 
-  // ── Chart data: QA live — status breakdown ────────────────────────────────
-  const qaStatusData = (() => {
+  // ── Chart data: QA Task Approvals — status breakdown ─────────────────────
+  const qaStampData = (() => {
     const map: Record<string, number> = {};
     qaActivityRows.filter((r) =>
-      !snFilter || !r.aircraftNumber || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
+      r.source === 'qa-task' &&
+      (!snFilter || !r.aircraftNumber || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, '')))
     ).forEach((r) => {
+      const s = r.status ?? 'Unknown';
+      map[s] = (map[s] ?? 0) + 1;
+    });
+    const colorMap: Record<string, string> = { APPROVED: chartGreen, REJECTED: chartRed, PENDING: chartAmber };
+    return Object.entries(map).map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartSlate }));
+  })();
+
+  // ── Chart data: Rec Inspection — status breakdown ─────────────────────────
+  const recInspData = (() => {
+    const map: Record<string, number> = {};
+    qaActivityRows.filter((r) => r.source === 'rec-inspection').forEach((r) => {
       const s = r.status ?? 'Unknown';
       map[s] = (map[s] ?? 0) + 1;
     });
@@ -500,17 +490,7 @@ export default function GDashPage() {
     return Object.entries(map).map(([sn, v]) => ({ sn, ...v }));
   })();
 
-  // ── Chart data: Rec NCR — open vs closed horizontal bar ─────────────────
-  const recNcrBarData = (() => {
-    let open = 0; let closed = 0;
-    recNcrRows.forEach((r) => {
-      if (r.dateClosed) closed++; else open++;
-    });
-    return [
-      { name: 'Open',   value: open,   fill: chartAmber },
-      { name: 'Closed', value: closed, fill: chartGreen },
-    ].filter((d) => d.value > 0);
-  })();
+
 
   // ── Chart data: Tooling cert status breakdown ─────────────────────────────
   const toolingStatusData = (() => {
@@ -804,99 +784,57 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 7: Tech Hours + WO Hours (2-col, no longer cramped) ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <Panel titleNode={<span>{gdash.panels.techLog}</span>}>
-                {techHoursData.length === 0 ? (
-                  <EmptyState message="No timesheet entries today" icon={Clock} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={techHoursData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                        <XAxis type="number" tick={tickDim} unit=" hrs" />
-                        <YAxis type="category" dataKey="name" tick={tickStyle} width={90} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`, 'Hours']} />
-                        <Bar dataKey="hours" fill={chartBlue} maxBarSize={20} radius={[0, 3, 3, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
+            {/* ── Row 7: WO Hours — full width ── */}
+            <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
+              {woHoursData.length === 0 ? (
+                <EmptyState message="No work order entries today" icon={Clock} />
+              ) : (
+                <div style={{ width: '100%', height: CHART_H }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={woHoursData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                      <XAxis type="number" tick={tickDim} unit=" hrs" />
+                      <YAxis type="category" dataKey="wo" tick={tickStyle} width={90} />
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`, 'Hours']} />
+                      <Bar dataKey="hours" fill={chartTeal} maxBarSize={20} radius={[0, 3, 3, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </Panel>
 
-              <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
-                {woHoursData.length === 0 ? (
-                  <EmptyState message="No work order entries today" icon={Clock} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={woHoursData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                        <XAxis type="number" tick={tickDim} unit=" hrs" />
-                        <YAxis type="category" dataKey="wo" tick={tickStyle} width={90} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`, 'Hours']} />
-                        <Bar dataKey="hours" fill={chartTeal} maxBarSize={20} radius={[0, 3, 3, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
-            </div>
+            {/* ── Row 8: Rec NCR by PO — full width ── */}
+            <Panel titleNode={<span>{gdash.panels.recNcr}</span>}>
+              {recNcrPoData.length === 0 ? (
+                <EmptyState message="No receiving NCRs" icon={AlertTriangle} />
+              ) : (
+                <div style={{ width: '100%', height: Math.max(CHART_H, recNcrPoData.length * 28 + 40) }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={recNcrPoData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                      <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                      <YAxis type="category" dataKey="po" tick={tickStyle} width={110} />
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v, name) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, name as string]} />
+                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Bar dataKey="Open"   stackId="po" fill={chartAmber} maxBarSize={22} />
+                      <Bar dataKey="Closed" stackId="po" fill={chartGreen} maxBarSize={22} radius={[0, 3, 3, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              )}
+            </Panel>
 
-            {/* ── Row 8: NCR Log by Step + Rec NCR — side-by-side horizontal bars ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <Panel titleNode={<span>{gdash.panels.ncrLog}</span>}>
-                {ncrLogStepData.length === 0 ? (
-                  <EmptyState message="No open NCRs" icon={AlertTriangle} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={ncrLogStepData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
-                        <YAxis type="category" dataKey="name" tick={tickStyle} width={90} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Count']} />
-                        <Bar dataKey="value" maxBarSize={22} radius={[0, 3, 3, 0]}>
-                          {ncrLogStepData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
-
-              <Panel titleNode={<span>{gdash.panels.recNcr}</span>}>
-                {recNcrBarData.length === 0 ? (
-                  <EmptyState message="No receiving NCRs today" icon={AlertTriangle} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={recNcrBarData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
-                        <YAxis type="category" dataKey="name" tick={tickStyle} width={60} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Count']} />
-                        <Bar dataKey="value" maxBarSize={28} radius={[0, 3, 3, 0]}>
-                          {recNcrBarData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
-            </div>
-
-            {/* ── Row 9: QA Activity status donut + QA NCR open/closed by S/N ── */}
+            {/* ── Row 9: QA Stamp Approvals + Rec Inspection status ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.qaLive}</span>}>
-                {qaStatusData.length === 0 ? (
-                  <EmptyState message="No QA activity today" icon={Activity} />
+                {qaStampData.length === 0 ? (
+                  <EmptyState message="No QA stamp activity today" icon={Activity} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={qaStatusData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
-                          {qaStatusData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        <Pie data={qaStampData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                          {qaStampData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                         </Pie>
                         <Tooltip contentStyle={makeTooltipStyle()} />
                         <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
@@ -906,21 +844,19 @@ export default function GDashPage() {
                 )}
               </Panel>
 
-              <Panel titleNode={<span>{gdash.panels.qaNcr}</span>}>
-                {qaNcrSnData.length === 0 ? (
-                  <EmptyState message="No QA NCRs" icon={AlertTriangle} />
+              <Panel titleNode={<span>{gdash.panels.recInsp}</span>}>
+                {recInspData.length === 0 ? (
+                  <EmptyState message="No receiving inspection activity today" icon={Activity} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={qaNcrSnData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
-                        <YAxis type="category" dataKey="sn" tick={tickStyle} width={70} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} />
-                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        <Bar dataKey="Open"   stackId="d" fill={chartRed}   maxBarSize={22} />
-                        <Bar dataKey="Closed" stackId="d" fill={chartGreen} maxBarSize={22} radius={[0, 3, 3, 0]} />
-                      </BarChart>
+                      <PieChart>
+                        <Pie data={recInspData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                          {recInspData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Pie>
+                        <Tooltip contentStyle={makeTooltipStyle()} />
+                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      </PieChart>
                     </ResponsiveContainer>
                   </div>
                 )}
