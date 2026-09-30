@@ -15,7 +15,7 @@
  * }
  */
 import type { Request, Response } from 'express';
-import { sendEmail } from '../../../email.js';
+import { sendEmail } from '../../../email.js'; // src/server/email.ts — 3 levels up from client-intake/
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
 
