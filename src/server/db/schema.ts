@@ -620,6 +620,9 @@ export const aircraftSummary = mysqlTable('aircraft_summary', {
   invMovedToShop:        int('inv_moved_to_shop').notNull().default(0),
   invQuarantine:         int('inv_quarantine').notNull().default(0),
   promiseDeliveryDate:   varchar('promise_delivery_date', { length: 16 }).notNull().default('05-10-2026'),
+  totalActualHours:      decimal('total_actual_hours',  { precision: 10, scale: 2 }).notNull().default('0'),
+  totalReworkHours:      decimal('total_rework_hours',  { precision: 10, scale: 2 }).notNull().default('0'),
+  totalPlannedHours:     decimal('total_planned_hours', { precision: 10, scale: 2 }).notNull().default('0'),
   createdAt:             timestamp('created_at').defaultNow(),
   updatedAt:             timestamp('updated_at').defaultNow(),
 }, (t) => [index('idx_aircraft_summary_tenant').on(t.tenantId)]);
