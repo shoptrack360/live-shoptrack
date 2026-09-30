@@ -333,13 +333,15 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
               onClick={() => navigate('/metrics')}
               borderRight={true} />
 
-              {/* G-Dash — always visible; navigates to /gdash */}
-              <ModuleButton
-              icon={<LayoutDashboard size={13} strokeWidth={1.8} />}
-              label="G-Dash"
-              accentVar="--portal-status-blue"
-              onClick={() => navigate('/gdash')}
-              borderRight={false} />
+              {/* G-Dash — desktop only */}
+              <div className="hidden md:contents">
+                <ModuleButton
+                icon={<LayoutDashboard size={13} strokeWidth={1.8} />}
+                label="G-Dash"
+                accentVar="--portal-status-blue"
+                onClick={() => navigate('/gdash')}
+                borderRight={false} />
+              </div>
             
 
             </div>
