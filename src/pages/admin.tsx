@@ -1715,6 +1715,89 @@ function AircraftRegistryPanel() {
   );
 }
 
+// ── Admin Import Workflow Guide ────────────────────────────────────────────────
+function AdminImportWorkflowGuide() {
+  const [open, setOpen] = React.useState(false);
+
+  const steps: { label: string; detail: string }[] = [
+    {
+      label: 'Step 1 — Receive the completed CSV files from the client',
+      detail: 'The client will reply to the data request email with all 8 completed CSV files attached. Save them to a folder on your computer before proceeding.',
+    },
+    {
+      label: 'Step 2 — Import Aircraft first',
+      detail: 'Click the ✈ Aircraft button below, upload 1-aircraft.csv, review the preview, and click Import. All other files reference aircraft serial numbers — this must go in first.',
+    },
+    {
+      label: 'Step 3 — Import Tasks second',
+      detail: 'Click the 📋 Tasks button, upload 2-tasks.csv, and import. Task numbers are referenced by Task Planning and Employee Training files.',
+    },
+    {
+      label: 'Step 4 — Import Users',
+      detail: 'Click 👤 Users, upload 3-users.csv. Existing usernames are skipped automatically. New users are created with bcrypt-hashed passcodes.',
+    },
+    {
+      label: 'Step 5 — Import Inventory',
+      detail: 'Click 📦 Inventory, upload 4-inventory.csv. Existing aircraft+kit combinations are skipped. Status and stock are managed by the Inventory Tracker after import.',
+    },
+    {
+      label: 'Step 6 — Import Task Planning',
+      detail: 'Click 📊 Task Planning, upload 5-task-planning.csv. Only planned baselines are loaded — actual hours and productivity are tracked by the system.',
+    },
+    {
+      label: 'Step 7 — Import Team Hours',
+      detail: 'Click ⏱ Team Hours, upload 6-team-hours.csv. Planned hours per team per aircraft are set here; actuals are tracked by the system.',
+    },
+    {
+      label: 'Step 8 — Import Tooling Certs',
+      detail: 'Click 🔧 Tooling Certs, upload 7-tooling-certs.csv. Existing tool IDs are updated; new ones are inserted.',
+    },
+    {
+      label: 'Step 9 — Import Employee Training',
+      detail: 'Click 🎓 Employee Training, upload 8-employee-training.csv. Existing training IDs are updated; new records are inserted.',
+    },
+    {
+      label: 'Step 10 — Verify using the Registry panels below',
+      detail: 'After all 8 imports, scroll down to the Registry panels. Use the search and refresh controls in each panel to confirm the data loaded correctly before handing the workspace over to the client.',
+    },
+  ];
+
+  return (
+    <div className="rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--muted) / 0.4)' }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between px-4 py-3 text-left"
+      >
+        <span className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>
+          📥 Admin Import Workflow — When CSV Files Arrive Back
+        </span>
+        <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {open ? '▲ Hide' : '▼ Show'}
+        </span>
+      </button>
+
+      {open && (
+        <div className="px-4 pb-4 space-y-3 border-t" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+          <p className="text-xs pt-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Follow this order every time you onboard a new client. Importing out of order may cause reference errors.
+          </p>
+          <ol className="space-y-2">
+            {steps.map((s, i) => (
+              <li key={i} className="rounded p-3" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+                <p className="text-xs font-bold mb-0.5" style={{ color: 'hsl(var(--foreground))' }}>{s.label}</p>
+                <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.detail}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="text-xs pt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <strong>Important:</strong> Aircraft and Tasks must always be imported before any other file. If a client sends updated files later, re-import only the files that changed — existing records are skipped or updated safely.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Bulk Import Tab ────────────────────────────────────────────────────────────
 function ImportTab() {
   const [mode, setMode]             = useState<ImportMode>('aircraft');
@@ -1813,6 +1896,9 @@ function ImportTab() {
 
       {/* Send Data Request panel — always visible at top */}
       <SendDataRequestPanel />
+
+      {/* Admin workflow instructions — collapsible reference panel */}
+      <AdminImportWorkflowGuide />
 
       <div className="border-t pt-5" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>Manual Import — Upload a CSV File</p>
