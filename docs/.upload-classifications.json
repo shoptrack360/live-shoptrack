@@ -2365,6 +2365,22 @@
       "classifiedAt": 1790738935294,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790738928663_file_xYgjqHyjGg.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A ZIP archive containing 8 CSV data template files (aircraft, tasks, users, inventory, task planning, team hours, tooling certs, employee training) for reference or import into a site backend.",
+      "fileName": "screenshot-2026-09-30T03-37-08.jpg",
+      "classifiedAt": 1790739434979,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790739428887_file_Qe_Fo9djs3.jpg"
     }
   ]
 }
