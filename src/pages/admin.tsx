@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import React from 'react';
-import { admin, admin_import } from 'virtual:content';
+import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import AuditLogTab from '../components/admin/AuditLogTab';
 import { STATUS_REPORT, STATUS_REPORT_DATE, STATUS_BADGE, SESSION_LOG } from '../lib/status-report';
@@ -1256,90 +1256,40 @@ const ADMIN_TAB_KEY          = 'lst_admin_tab';
 const ADMIN_ROLE_SESSION_KEY = 'lst_admin_role';
 
 // ── Bulk Import Tab ────────────────────────────────────────────────────────────
-// Supports 8 import modes. Input: paste CSV text or upload a .csv file.
+// Supports two import types: Tasks (task number + rev level) and Users.
+// Input: paste CSV text or upload a .csv file.
 // The component parses CSV client-side, previews the rows, then POSTs to the
 // bulk import endpoints and shows a per-row result table.
-// Also includes a "Send Data Request" panel to email CSV templates to a client.
 
-type ImportMode =
-  | 'aircraft'
-  | 'tasks'
-  | 'users'
-  | 'inventory'
-  | 'task-planning'
-  | 'team-hours'
-  | 'tooling-certs'
-  | 'employee-training';
+type ImportMode = 'tasks' | 'users' | 'aircraft';
 
-interface RowResult      { taskNumber?: string; username?: string; serialNumber?: string; toolId?: string; trainingId?: string; key?: string; status: string; message?: string; }
+interface RowResult      { taskNumber?: string; username?: string; serialNumber?: string; status: string; message?: string; }
 interface ImportSummary  { inserted: number; updated?: number; skipped: number; errors: number; results: RowResult[]; }
 
-// Display strings (label, requiredNote) come from the content layer so they
-// are inline-editable. All other fields are pure code configuration.
+const TASK_HEADERS     = ['taskNumber', 'revLevel', 'description'];
+const USER_HEADERS     = ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'];
+const AIRCRAFT_HEADERS = ['serialNumber', 'model', 'description'];
 
-// Map ImportMode → content key (underscores, not hyphens)
-const MODE_CONTENT_KEY: Record<ImportMode, keyof typeof admin_import.modes> = {
-  'aircraft':          'aircraft',
-  'tasks':             'tasks',
-  'users':             'users',
-  'inventory':         'inventory',
-  'task-planning':     'task_planning',
-  'team-hours':        'team_hours',
-  'tooling-certs':     'tooling_certs',
-  'employee-training': 'employee_training',
-};
+const TASK_SAMPLE_CSV =
+  'taskNumber,revLevel,description\n' +
+  'T-5001,Rev A,Wing Assembly\n' +
+  'T-5002,Rev B,Fuselage Skin\n' +
+  'T-5003,Rev C,Landing Gear Install\n';
 
-const MODE_ENDPOINT: Record<ImportMode, string> = {
-  'aircraft':          '/api/admin/import/aircraft',
-  'tasks':             '/api/admin/import/tasks',
-  'users':             '/api/admin/import/users',
-  'inventory':         '/api/admin/import/inventory',
-  'task-planning':     '/api/admin/import/task-planning',
-  'team-hours':        '/api/admin/import/team-hours',
-  'tooling-certs':     '/api/admin/import/tooling-certs',
-  'employee-training': '/api/admin/import/employee-training',
-};
+const USER_SAMPLE_CSV =
+  'username,badgeNumber,stampNumber,passcode,role\n' +
+  'jsmith,B-1001,S-201,pass1234,tech\n' +
+  'mjones,B-1002,,pass5678,planner\n' +
+  'kwilson,B-1003,S-202,pass9012,inspector\n';
 
-const MODE_MAX_ROWS: Record<ImportMode, number> = {
-  'aircraft': 1000, 'tasks': 1000, 'users': 500,
-  'inventory': 2000, 'task-planning': 2000, 'team-hours': 2000,
-  'tooling-certs': 1000, 'employee-training': 1000,
-};
-
-const MODE_HEADERS: Record<ImportMode, string[]> = {
-  'aircraft':          ['serialNumber', 'model'],
-  'tasks':             ['taskNumber', 'revLevel'],
-  'users':             ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'],
-  'inventory':         ['aircraftNumber', 'kitNumber', 'poNumber', 'itemName', 'partNumber'],
-  'task-planning':     ['aircraftNumber', 'taskNumber', 'team', 'plannedHours', 'target', 'plannedProductivity'],
-  'team-hours':        ['team', 'aircraftNumber', 'plannedHours'],
-  'tooling-certs':     ['toolId', 'toolName', 'certificationDate', 'expiryDate', 'certifiedBy'],
-  'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email'],
-};
-
-const MODE_SAMPLE_CSV: Record<ImportMode, string> = {
-  'aircraft':          'serialNumber,model\n1050,737-800\n1051,737-900\n',
-  'tasks':             'taskNumber,revLevel\nT-5001,Rev A\nT-5002,Rev C\n',
-  'users':             'username,badgeNumber,stampNumber,passcode,role\njsmith,B-1001,S-201,Welcome1!,tech\nmjones,B-1002,,Welcome1!,planner\n',
-  'inventory':         'aircraftNumber,kitNumber,poNumber,itemName,partNumber\n1050,KIT-001,PO-9001,Hydraulic Actuator Kit,HYD-ACT-001\n1050,KIT-002,PO-9002,Landing Gear Seal Kit,\n',
-  'task-planning':     'aircraftNumber,taskNumber,team,plannedHours,target,plannedProductivity\n1050,T-5001,Team A,120:00:00,90.00%,85.00%\n1050,T-5002,Team B,80:00:00,92.00%,88.00%\n',
-  'team-hours':        'team,aircraftNumber,plannedHours\nTeam A,1050,480:00:00\nTeam B,1050,320:00:00\n',
-  'tooling-certs':     'toolId,toolName,certificationDate,expiryDate,certifiedBy\nTOOL-001,Torque Wrench 50Nm,01-15-2026,01-15-2027,J. Smith\nTOOL-002,Rivet Gun Model X,03-01-2026,03-01-2027,M. Jones\n',
-  'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\nTR-001,John Smith,B-1001,OJT,T-5001,Structures,Wing Assembly Basics,01-10-2026,01-10-2028,M. Williams,jsmith@example.com\nTR-002,Mary Jones,B-1002,Certification,,Avionics,Avionics Safety,02-15-2026,02-15-2027,K. Brown,\n',
-};
-
-function modeKeyField(mode: ImportMode, r: RowResult): string | undefined {
-  if (mode === 'aircraft')          return r.serialNumber;
-  if (mode === 'tasks')             return r.taskNumber;
-  if (mode === 'users')             return r.username;
-  if (mode === 'tooling-certs')     return r.toolId;
-  if (mode === 'employee-training') return r.trainingId;
-  return r.key;
-}
+const AIRCRAFT_SAMPLE_CSV =
+  'serialNumber,model,description\n' +
+  '1050,737-800,Line 1 Production\n' +
+  '1051,737-800,Line 2 Production\n' +
+  '1052,737-900,Line 3 Production\n';
 
 function parseCsv(text: string): Record<string, string>[] {
-  // Strip comment lines (starting with #) before parsing
-  const lines = text.trim().split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#'));
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
   if (lines.length < 2) return [];
   const headers = lines[0].split(',').map(h => h.trim());
   return lines.slice(1).map(line => {
@@ -1358,95 +1308,8 @@ function downloadCsv(content: string, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-// ── Send Data Request panel ───────────────────────────────────────────────────
-function SendDataRequestPanel() {
-  const [clientName,  setClientName]  = useState('');
-  const [clientEmail, setClientEmail] = useState('');
-  const [ncrSeed,     setNcrSeed]     = useState('');
-  const [rncrSeed,    setRncrSeed]    = useState('');
-  const [woSeed,      setWoSeed]      = useState('');
-  const [sending,     setSending]     = useState(false);
-  const [sent,        setSent]        = useState('');
-  const [sendErr,     setSendErr]     = useState('');
-
-  async function handleSend() {
-    if (!clientName.trim() || !clientEmail.trim()) {
-      setSendErr('Client name and email are required.'); return;
-    }
-    setSending(true); setSent(''); setSendErr('');
-    try {
-      const body: Record<string, unknown> = { clientName: clientName.trim(), clientEmail: clientEmail.trim() };
-      if (ncrSeed.trim())  body.ncrSeed  = parseInt(ncrSeed.trim(),  10);
-      if (rncrSeed.trim()) body.rncrSeed = parseInt(rncrSeed.trim(), 10);
-      if (woSeed.trim())   body.woSeed   = parseInt(woSeed.trim(),   10);
-      const res  = await fetch('/api/admin/client-intake/send', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
-      if (!res.ok) { setSendErr(data.error || 'Send failed'); }
-      else {
-        setSent(`✓ Data request sent to ${clientEmail.trim()}`);
-        setClientName(''); setClientEmail(''); setNcrSeed(''); setRncrSeed(''); setWoSeed('');
-      }
-    } catch (err) { setSendErr(String(err)); }
-    setSending(false);
-  }
-
-  return (
-    <div className="rounded border p-5 space-y-4" style={{ borderColor: 'hsl(var(--secondary) / 0.35)', background: 'hsl(var(--secondary) / 0.04)' }}>
-      <div>
-        <p className="text-xs font-bold mb-0.5" style={{ color: 'hsl(var(--secondary))' }}>{admin_import.sendPanel.heading}</p>
-        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          {admin_import.sendPanel.description}
-        </p>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div>
-          <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Client Name <span style={{ color: 'hsl(var(--destructive))' }}>*</span></label>
-          <input value={clientName} onChange={e => setClientName(e.target.value)} placeholder="Acme Aviation"
-            className="w-full rounded border px-3 py-2 text-xs"
-            style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Client Email <span style={{ color: 'hsl(var(--destructive))' }}>*</span></label>
-          <input type="email" value={clientEmail} onChange={e => setClientEmail(e.target.value)} placeholder="contact@client.com"
-            className="w-full rounded border px-3 py-2 text-xs"
-            style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
-        </div>
-      </div>
-      <div>
-        <p className="text-xs font-semibold mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          <span>{admin_import.sendPanel.seedsLabel}</span> <span className="font-normal">{admin_import.sendPanel.seedsNote}</span>
-        </p>
-        <div className="grid grid-cols-3 gap-3">
-          {([
-            { label: 'Last NCR #',     val: ncrSeed,  set: setNcrSeed,  ph: 'e.g. 142' },
-            { label: 'Last Rec NCR #', val: rncrSeed, set: setRncrSeed, ph: 'e.g. 38'  },
-            { label: 'Last WO #',      val: woSeed,   set: setWoSeed,   ph: 'e.g. 501' },
-          ] as const).map(({ label, val, set, ph }) => (
-            <div key={label}>
-              <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>{label}</label>
-              <input type="number" value={val} onChange={e => set(e.target.value)} placeholder={ph}
-                className="w-full rounded border px-3 py-2 text-xs"
-                style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
-            </div>
-          ))}
-        </div>
-      </div>
-      {sendErr && <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>⚠ {sendErr}</p>}
-      {sent    && <p className="text-xs font-semibold" style={{ color: 'hsl(var(--portal-status-green))' }}>{sent}</p>}
-      <button onClick={handleSend} disabled={sending}
-        className="px-5 py-2 rounded text-xs font-bold tracking-wider transition-all"
-        style={{ background: sending ? 'hsl(var(--secondary) / 0.5)' : 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))', cursor: sending ? 'not-allowed' : 'pointer' }}>
-        {sending ? 'Sending…' : '✉ Send Data Request'}
-      </button>
-    </div>
-  );
-}
-
 function ImportTab() {
-  const [mode, setMode]           = useState<ImportMode>('aircraft');
+  const [mode, setMode]           = useState<ImportMode>('tasks');
   const [csvText, setCsvText]     = useState('');
   const [preview, setPreview]     = useState<Record<string, string>[]>([]);
   const [parseErr, setParseErr]   = useState('');
@@ -1455,15 +1318,10 @@ function ImportTab() {
   const [submitErr, setSubmitErr] = useState('');
   const fileRef = React.useRef<HTMLInputElement>(null);
 
-  const cfg = {
-    label:        admin_import.modes[MODE_CONTENT_KEY[mode]].label,
-    requiredNote: admin_import.modes[MODE_CONTENT_KEY[mode]].requiredNote,
-    endpoint:     MODE_ENDPOINT[mode],
-    maxRows:      MODE_MAX_ROWS[mode],
-    headers:      MODE_HEADERS[mode],
-    sampleCsv:    MODE_SAMPLE_CSV[mode],
-    keyField:     (r: RowResult) => modeKeyField(mode, r),
-  };
+  const expectedHeaders = mode === 'tasks' ? TASK_HEADERS : mode === 'users' ? USER_HEADERS : AIRCRAFT_HEADERS;
+  const sampleCsv       = mode === 'tasks' ? TASK_SAMPLE_CSV : mode === 'users' ? USER_SAMPLE_CSV : AIRCRAFT_SAMPLE_CSV;
+  const endpoint        = mode === 'tasks' ? '/api/admin/import/tasks' : mode === 'users' ? '/api/admin/import/users' : '/api/admin/import/aircraft';
+  const maxRows         = mode === 'tasks' ? 1000 : mode === 'users' ? 500 : 1000;
 
   function handleModeChange(m: ImportMode) {
     setMode(m); setCsvText(''); setPreview([]); setParseErr(''); setSummary(null); setSubmitErr('');
@@ -1474,18 +1332,15 @@ function ImportTab() {
     if (!text.trim()) { setPreview([]); setParseErr(''); return; }
     const rows = parseCsv(text);
     if (rows.length === 0) { setParseErr('Could not parse CSV — check the format'); setPreview([]); return; }
+    // Validate headers
     const firstRow = rows[0];
-    const optionalCols = ['model', 'stampNumber', 'itemName', 'partNumber', 'plannedProductivity',
-      'taskNumber', 'department', 'courseName', 'completionDate', 'expiryDate',
-      'instructor', 'email', 'certificationDate', 'certifiedBy'];
-    const requiredHeaders = cfg.headers.filter(h => !optionalCols.includes(h));
-    const missing = requiredHeaders.filter(h => !(h in firstRow));
+    const missing  = expectedHeaders.filter(h => !(h in firstRow));
     if (missing.length > 0) {
       setParseErr(`Missing required columns: ${missing.join(', ')}`);
       setPreview([]); return;
     }
-    if (rows.length > cfg.maxRows) {
-      setParseErr(`Too many rows (${rows.length}). Max ${cfg.maxRows} per import. Split into multiple files.`);
+    if (rows.length > maxRows) {
+      setParseErr(`Too many rows (${rows.length}). Max ${maxRows} per import. Split into multiple files.`);
       setPreview([]); return;
     }
     setParseErr(''); setPreview(rows);
@@ -1504,7 +1359,7 @@ function ImportTab() {
     if (preview.length === 0) return;
     setSubmitting(true); setSubmitErr(''); setSummary(null);
     try {
-      const res = await fetch(cfg.endpoint, {
+      const res = await fetch(endpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rows: preview }),
       });
@@ -1524,54 +1379,48 @@ function ImportTab() {
     return 'hsl(var(--destructive))';
   };
 
-  const modeGroups: ImportMode[][] = [
-    ['aircraft', 'tasks', 'users'],
-    ['inventory', 'task-planning', 'team-hours'],
-    ['tooling-certs', 'employee-training'],
-  ];
-
   return (
     <div className="space-y-5">
 
-      {/* Send Data Request panel */}
-      <SendDataRequestPanel />
-
-      <div className="border-t pt-5" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
-        <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>Manual Import — Upload a CSV File</p>
-
-        {/* Mode selector — grouped rows */}
-        <div className="space-y-2">
-          {modeGroups.map((group, gi) => (
-            <div key={gi} className="flex flex-wrap gap-2">
-              {group.map(m => (
-                <button key={m} onClick={() => handleModeChange(m)}
-                  className="px-3 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
-                  style={{
-                    background: mode === m ? 'hsl(var(--primary))' : 'transparent',
-                    color: mode === m ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-                    border: mode === m ? 'none' : '1px solid hsl(var(--primary) / 0.25)',
-                  }}>
-                  {admin_import.modes[MODE_CONTENT_KEY[m]].label}
-                </button>
-              ))}
-            </div>
-          ))}
-        </div>
+      {/* Mode selector */}
+      <div className="flex gap-2">
+        {(['tasks', 'users', 'aircraft'] as ImportMode[]).map(m => (
+          <button
+            key={m}
+            onClick={() => handleModeChange(m)}
+            className="px-4 py-2 rounded text-xs font-bold tracking-wider transition-all"
+            style={{
+              background: mode === m ? 'hsl(var(--primary))' : 'transparent',
+              color: mode === m ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+              border: mode === m ? 'none' : '1px solid hsl(var(--primary) / 0.25)',
+            }}
+          >
+            {m === 'tasks' ? '📋 Tasks' : m === 'users' ? '👤 Users' : '✈ Aircraft'}
+          </button>
+        ))}
       </div>
 
       {/* Instructions + template download */}
       <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--primary))' }}>
-          {cfg.label} Import (up to {cfg.maxRows.toLocaleString()} rows)
+          {mode === 'tasks' ? 'Import Tasks (up to 1 000 rows)' : mode === 'users' ? 'Import Users (up to 500 rows)' : 'Import Aircraft S/Ns (up to 1 000 rows)'}
         </p>
-        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>{cfg.requiredNote}</p>
+        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {mode === 'tasks'
+            ? 'Required columns: taskNumber, revLevel. Optional: description. Existing tasks are updated; new tasks are inserted with a rev history seed row.'
+            : mode === 'users'
+            ? 'Required columns: username, badgeNumber, passcode. Optional: stampNumber (required for tech/inspector roles), role (default: tech). Existing usernames are skipped — use User Access tab to edit them.'
+            : 'Required column: serialNumber. Optional: model, description. Existing serial numbers are skipped — use the Aircraft tab to edit them.'}
+        </p>
         <div className="flex flex-wrap gap-2 items-center">
           <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-            Columns: <span className="font-mono" style={{ color: 'hsl(var(--primary))' }}>{cfg.headers.join(', ')}</span>
+            Required columns: <span className="font-mono" style={{ color: 'hsl(var(--primary))' }}>{expectedHeaders.join(', ')}</span>
           </p>
-          <button onClick={() => downloadCsv(cfg.sampleCsv, `${mode}-import-template.csv`)}
+          <button
+            onClick={() => downloadCsv(sampleCsv, `${mode}-import-template.csv`)}
             className="px-3 py-1 rounded text-xs font-semibold transition-all"
-            style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+            style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}
+          >
             ⬇ Download CSV Template
           </button>
         </div>
@@ -1582,25 +1431,38 @@ function ImportTab() {
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>Paste CSV or upload a file</p>
           <div className="flex gap-2">
-            <button onClick={() => fileRef.current?.click()}
+            <button
+              onClick={() => fileRef.current?.click()}
               className="px-3 py-1 rounded text-xs font-semibold transition-all"
-              style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+              style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}
+            >
               📂 Upload .csv
             </button>
             {csvText && (
-              <button onClick={() => { setCsvText(''); setPreview([]); setParseErr(''); setSummary(null); }}
+              <button
+                onClick={() => { setCsvText(''); setPreview([]); setParseErr(''); setSummary(null); }}
                 className="px-3 py-1 rounded text-xs font-semibold"
-                style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.3)' }}>
+                style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.3)' }}
+              >
                 Clear
               </button>
             )}
           </div>
         </div>
         <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={handleFileUpload} />
-        <textarea value={csvText} onChange={e => handleCsvChange(e.target.value)}
-          placeholder={`Paste CSV here…\n\nExample:\n${cfg.sampleCsv}`}
-          rows={8} className="w-full rounded border text-xs font-mono p-2 resize-y"
-          style={{ background: 'hsl(var(--background))', borderColor: parseErr ? 'hsl(var(--destructive) / 0.5)' : 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))', outline: 'none' }} />
+        <textarea
+          value={csvText}
+          onChange={e => handleCsvChange(e.target.value)}
+          placeholder={`Paste CSV here…\n\nExample:\n${sampleCsv}`}
+          rows={8}
+          className="w-full rounded border text-xs font-mono p-2 resize-y"
+          style={{
+            background: 'hsl(var(--background))',
+            borderColor: parseErr ? 'hsl(var(--destructive) / 0.5)' : 'hsl(var(--primary) / 0.2)',
+            color: 'hsl(var(--foreground))',
+            outline: 'none',
+          }}
+        />
         {parseErr && <p className="text-xs mt-1" style={{ color: 'hsl(var(--destructive))' }}>⚠ {parseErr}</p>}
         {!parseErr && preview.length > 0 && (
           <p className="text-xs mt-1 font-semibold" style={{ color: 'hsl(var(--portal-status-green))' }}>
@@ -1617,7 +1479,7 @@ function ImportTab() {
             <table className="text-xs w-full border-collapse" style={{ minWidth: '400px' }}>
               <thead>
                 <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
-                  {cfg.headers.map(h => (
+                  {expectedHeaders.map(h => (
                     <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
                   ))}
                 </tr>
@@ -1625,7 +1487,7 @@ function ImportTab() {
               <tbody>
                 {preview.slice(0, 10).map((row, i) => (
                   <tr key={i} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                    {cfg.headers.map(h => (
+                    {expectedHeaders.map(h => (
                       <td key={h} className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
                         {h === 'passcode' ? '••••••' : (row[h] || <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>)}
                       </td>
@@ -1633,16 +1495,31 @@ function ImportTab() {
                   </tr>
                 ))}
                 {preview.length > 10 && (
-                  <tr><td colSpan={cfg.headers.length} className="px-3 py-2 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>… and {preview.length - 10} more rows</td></tr>
+                  <tr>
+                    <td colSpan={expectedHeaders.length} className="px-3 py-2 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      … and {preview.length - 10} more rows
+                    </td>
+                  </tr>
                 )}
               </tbody>
             </table>
           </div>
+
           {submitErr && <p className="text-xs mt-2" style={{ color: 'hsl(var(--destructive))' }}>⚠ {submitErr}</p>}
-          <button onClick={handleSubmit} disabled={submitting}
+
+          <button
+            onClick={handleSubmit}
+            disabled={submitting}
             className="mt-3 px-5 py-2 rounded text-xs font-bold tracking-wider transition-all"
-            style={{ background: submitting ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: submitting ? 'not-allowed' : 'pointer' }}>
-            {submitting ? `Importing ${preview.length} rows…` : `▶ Import ${preview.length} ${cfg.label.replace(/^[^\s]+\s/, '')} row${preview.length !== 1 ? 's' : ''}`}
+            style={{
+              background: submitting ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))',
+              color: 'hsl(var(--primary-foreground))',
+              cursor: submitting ? 'not-allowed' : 'pointer',
+            }}
+          >
+            {submitting
+              ? `Importing ${preview.length} rows…`
+              : `▶ Import ${preview.length} ${mode === 'tasks' ? 'Task' : mode === 'users' ? 'User' : 'Aircraft'}${preview.length !== 1 ? 's' : ''}`}
           </button>
         </div>
       )}
@@ -1650,23 +1527,36 @@ function ImportTab() {
       {/* Results */}
       {summary && (
         <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.03)' }}>
+          {/* Summary badges */}
           <div className="flex flex-wrap gap-3 mb-4">
-            <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--portal-status-green) / 0.15)', color: 'hsl(var(--portal-status-green))' }}>✓ {summary.inserted} inserted</span>
+            <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--portal-status-green) / 0.15)', color: 'hsl(var(--portal-status-green))' }}>
+              ✓ {summary.inserted} inserted
+            </span>
             {summary.updated !== undefined && summary.updated > 0 && (
-              <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>↻ {summary.updated} updated</span>
+              <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>
+                ↻ {summary.updated} updated
+              </span>
             )}
             {summary.skipped > 0 && (
-              <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>⊘ {summary.skipped} skipped</span>
+              <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+                ⊘ {summary.skipped} skipped
+              </span>
             )}
             {summary.errors > 0 && (
-              <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))' }}>✗ {summary.errors} errors</span>
+              <span className="px-3 py-1 rounded text-xs font-bold" style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))' }}>
+                ✗ {summary.errors} errors
+              </span>
             )}
           </div>
+
+          {/* Per-row result table */}
           <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)', maxHeight: '360px' }}>
             <table className="text-xs w-full border-collapse" style={{ minWidth: '360px' }}>
               <thead>
                 <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
-                  <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Key</th>
+                  <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+                    {mode === 'tasks' ? 'Task #' : mode === 'users' ? 'Username' : 'Serial Number'}
+                  </th>
                   <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Status</th>
                   <th className="px-3 py-2 text-left font-semibold border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Note</th>
                 </tr>
@@ -1674,17 +1564,30 @@ function ImportTab() {
               <tbody>
                 {summary.results.map((r, i) => (
                   <tr key={i} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
-                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{cfg.keyField(r) ?? '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: statusColor(r.status) }}>{r.status}</td>
-                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.message || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                      {mode === 'tasks' ? r.taskNumber : mode === 'users' ? r.username : r.serialNumber}
+                    </td>
+                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: statusColor(r.status) }}>
+                      {r.status}
+                    </td>
+                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                      {r.message || '—'}
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <button onClick={() => downloadCsv('key,status,note\n' + summary.results.map(r => `${cfg.keyField(r) ?? ''},${r.status},${r.message || ''}`).join('\n'), `${mode}-import-results.csv`)}
+
+          <button
+            onClick={() => downloadCsv(
+              (mode === 'tasks' ? 'taskNumber,status,note\n' : mode === 'users' ? 'username,status,note\n' : 'serialNumber,status,note\n') +
+              summary.results.map(r => `${mode === 'tasks' ? r.taskNumber : mode === 'users' ? r.username : r.serialNumber},${r.status},${r.message || ''}`).join('\n'),
+              `${mode}-import-results.csv`
+            )}
             className="mt-3 px-3 py-1 rounded text-xs font-semibold"
-            style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+            style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}
+          >
             ⬇ Download Results CSV
           </button>
         </div>
