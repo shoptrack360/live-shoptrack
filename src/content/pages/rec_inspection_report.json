@@ -4,7 +4,7 @@
     "brandLabel": "ShopTrack 360"
   },
   "header": {
-    "backButton": "← Porta"
+    "backButton": "← Workspace"
   },
   "filters": {
     "searchPlaceholder": "Search log ID, name, PO #, kit…"
