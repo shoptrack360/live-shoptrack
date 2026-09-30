@@ -2429,6 +2429,22 @@
       "classifiedAt": 1790743275447,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790743216144_file_WuW0pW61kI.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a CSV import interface showing a manual import tool with tabs for Aircraft, Tasks, and Users. The user is reporting a potential data loss issue.",
+      "fileName": "screenshot-2026-09-30T04-43-27.jpg",
+      "classifiedAt": 1790743415043,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790743407869_file_4b9fS7oa3q.jpg"
     }
   ]
 }
