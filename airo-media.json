@@ -761,16 +761,19 @@
   },
   "pages/explore/hero-video": {
     "mediaType": "video",
-    "currentUrl": "/airo-assets/uploads/pages-explore-hero-video-7f42fe0d.mp4",
-    "searchQuery": "digital hand touching glowing gear technology",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/pages-explore-hero-video-f2d58d66.mp4",
+    "searchQuery": "shoptrack live aircraft maintenance dashboard analytics",
+    "alternatives": [
+      "/airo-assets/uploads/pages-explore-hero-video-7f42fe0d.mp4"
+    ],
     "userModified": true,
     "createdAt": "2026-09-30T07:13:43.534Z",
-    "lastUpdated": "2026-09-30T07:13:43.534Z",
+    "lastUpdated": "2026-09-30T07:25:01.733Z",
     "uploadSources": {
-      "/airo-assets/uploads/pages-explore-hero-video-7f42fe0d.mp4": "e8miftci25_1790752329107_file_4l44nKDKyh.mp4"
+      "/airo-assets/uploads/pages-explore-hero-video-7f42fe0d.mp4": "e8miftci25_1790752329107_file_4l44nKDKyh.mp4",
+      "/airo-assets/uploads/pages-explore-hero-video-f2d58d66.mp4": "e8miftci25_1790753024287_file_nPWkwerjO2.mp4"
     },
-    "uploadContentHash": "7f42fe0d9bb460b19a07ae5ea4cb313e713368cc5cf6ccbed43c9ffda83d9d2f",
-    "caption": "digital hand touching glowing gear technology"
+    "uploadContentHash": "f2d58d66bc97177fe74d4874e6094d277edfb90bf48b091e013cf93f9ecad3a0",
+    "caption": "shoptrack live aircraft maintenance dashboard analytics"
   }
 }
