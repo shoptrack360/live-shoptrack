@@ -4,14 +4,9 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/client.js';
-import { sql } from 'drizzle-orm';
+import { sql, eq } from 'drizzle-orm';
+import { tenants } from '../../../../db/schema.js';
 import { logAudit } from '../../../../lib/audit.js';
-
-function extractRows(result: unknown): Array<Record<string, unknown>> {
-  if (Array.isArray(result) && Array.isArray(result[0])) return result[0] as Array<Record<string, unknown>>;
-  if (Array.isArray(result)) return result as Array<Record<string, unknown>>;
-  return ((result as { rows?: unknown[] }).rows ?? []) as Array<Record<string, unknown>>;
-}
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -20,24 +15,37 @@ export default async function handler(req: Request, res: Response) {
 
     const { name, plan, active } = req.body as { name?: string; plan?: string; active?: boolean };
 
-    // Fetch before state
-    const before = extractRows(await db.execute(sql.raw(
-      `SELECT id, name, plan, active FROM tenants WHERE id = ${id} LIMIT 1`
-    )));
+    // Fetch before state using parameterised query
+    const before = await db
+      .select({ id: tenants.id, name: tenants.name, plan: tenants.plan, active: tenants.active })
+      .from(tenants)
+      .where(eq(tenants.id, id))
+      .limit(1);
+
     if (!before.length) return res.status(404).json({ error: 'NOT_FOUND' });
 
-    const sets: string[] = [];
-    if (name  !== undefined) sets.push(`name = '${name.trim().replace(/'/g, "''")}'`);
-    if (plan  !== undefined) sets.push(`plan = '${plan.trim().replace(/'/g, "''")}'`);
-    if (active !== undefined) sets.push(`active = ${active ? 1 : 0}`);
+    const updates: Record<string, unknown> = {};
+    if (name   !== undefined) updates.name   = name.trim();
+    if (plan   !== undefined) updates.plan   = plan.trim();
+    if (active !== undefined) updates.active = active ? 1 : 0;
 
-    if (!sets.length) return res.status(400).json({ error: 'NO_FIELDS' });
+    if (!Object.keys(updates).length) return res.status(400).json({ error: 'NO_FIELDS' });
 
-    await db.execute(sql.raw(`UPDATE tenants SET ${sets.join(', ')} WHERE id = ${id}`));
+    // Build parameterised SET clause via Drizzle sql template
+    const setClauses = Object.entries(updates).map(([col, val]) =>
+      sql`${sql.raw(col)} = ${val}`
+    );
+    const setFragment = setClauses.reduce(
+      (acc, clause, i) => i === 0 ? clause : sql`${acc}, ${clause}`
+    );
 
-    const after = extractRows(await db.execute(sql.raw(
-      `SELECT id, slug, name, plan, active, created_at FROM tenants WHERE id = ${id} LIMIT 1`
-    )));
+    await db.execute(sql`UPDATE tenants SET ${setFragment} WHERE id = ${id}`);
+
+    const after = await db
+      .select()
+      .from(tenants)
+      .where(eq(tenants.id, id))
+      .limit(1);
 
     const action = active !== undefined
       ? (active ? 'TENANT_ACTIVATE' : 'TENANT_SUSPEND')
