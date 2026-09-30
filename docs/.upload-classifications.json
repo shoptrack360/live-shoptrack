@@ -2531,6 +2531,22 @@
       "classifiedAt": 1790747275965,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790747268994_file_TNIPzFJvEO.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a service account management interface showing email, status, name, description, and key ID columns. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-09-30T05-52-01.jpg",
+      "classifiedAt": 1790747528300,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790747522225_file_53PeCeVsS6.jpg"
     }
   ]
 }
