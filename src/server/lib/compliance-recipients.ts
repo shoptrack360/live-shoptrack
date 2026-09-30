@@ -15,8 +15,8 @@
 // Recipient 1 — ShopTrackSoft admin (permanent)
 const RECIPIENT_1 = 'admin@shoptracksoft.com';
 
-// Recipient 2 — Client address placeholder (replace when client is onboarded)
-const RECIPIENT_2 = 'admin@shoptracksoft.com';
+// Recipient 2 — Client address (ShopTrackSoft)
+const RECIPIENT_2 = 'Mike@shoptracksoft.com';
 
 /**
  * Returns a deduplicated list of compliance recipients.
