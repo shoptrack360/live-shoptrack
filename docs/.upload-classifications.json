@@ -2381,6 +2381,22 @@
       "classifiedAt": 1790739434979,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790739428887_file_Qe_Fo9djs3.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A CSV file listing tasks with revision levels (T-5001 Rev A, T-5002 Rev C), suggesting a project or content management structure. The prompt indicates multiple files exist in folders but provides no directive for website use.",
+      "fileName": "screenshot-2026-09-30T03-56-13.jpg",
+      "classifiedAt": 1790740633849,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790740573586_file_7QU20g_rqs.jpg"
     }
   ]
 }
