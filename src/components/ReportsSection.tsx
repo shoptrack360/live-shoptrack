@@ -41,10 +41,10 @@ deps: unknown[] = [])
 
 
 
+
       // Keep last known data on network error
     } finally {setLoading(false);} // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlKey, ...deps]);
-
   useEffect(() => {
     if (!url) return;
     prevRef.current = '';
@@ -1683,9 +1683,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)';}}
                 aria-label="Open Metrics Dashboard">
-                  <ExternalLink size={10} />
-                  Metrics
-                </a>
+                  <ExternalLink size={10} />Looker Metrics
+
+              </a>
 
                 {/* Close ✕ */}
                 <button
