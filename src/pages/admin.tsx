@@ -2558,11 +2558,13 @@ function SupportTab() {
 export default function AdminPage() {
   // Persist planner identity and active tab in sessionStorage so navigating
   // away (← Portal) and back doesn't force a re-login or reset the tab.
+  // IMPORTANT: role defaults to null (not 'admin') so a missing/stale session
+  // always shows the login gate rather than silently granting admin access.
   const [planner, setPlanner] = useState<string | null>(
     () => sessionStorage.getItem(ADMIN_SESSION_KEY)
   );
   const [adminRole, setAdminRole] = useState<string>(
-    () => sessionStorage.getItem(ADMIN_ROLE_SESSION_KEY) ?? 'admin'
+    () => sessionStorage.getItem(ADMIN_ROLE_SESSION_KEY) ?? ''
   );
   const [tab, setTab] = useState<AdminTab>(
     () => (sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab) ?? 'records'
@@ -2584,7 +2586,7 @@ export default function AdminPage() {
     () => sessionStorage.getItem(SYS_STATUS_SESSION_KEY) === '1'
   );
 
-  if (!planner) return <PinGate onUnlock={handleUnlock} />;
+  if (!planner || !adminRole) return <PinGate onUnlock={handleUnlock} />;
 
   // If a non-owner user has system-status saved from a previous owner session, redirect to records
   const effectiveTab: AdminTab =
