@@ -551,6 +551,48 @@ export const schemas = {
         "clearLabel": z.string(),
         "noResults": z.string()
       })
+    }),
+    admin_import: z.object({
+      "modes": z.object({
+        "aircraft": z.object({
+          "label": z.string(),
+          "requiredNote": z.string()
+        }),
+        "tasks": z.object({
+          "label": z.string(),
+          "requiredNote": z.string()
+        }),
+        "users": z.object({
+          "label": z.string(),
+          "requiredNote": z.string()
+        }),
+        "inventory": z.object({
+          "label": z.string(),
+          "requiredNote": z.string()
+        }),
+        "task_planning": z.object({
+          "label": z.string(),
+          "requiredNote": z.string()
+        }),
+        "team_hours": z.object({
+          "label": z.string(),
+          "requiredNote": z.string()
+        }),
+        "tooling_certs": z.object({
+          "label": z.string(),
+          "requiredNote": z.string()
+        }),
+        "employee_training": z.object({
+          "label": z.string(),
+          "requiredNote": z.string()
+        })
+      }),
+      "sendPanel": z.object({
+        "heading": z.string(),
+        "description": z.string(),
+        "seedsLabel": z.string(),
+        "seedsNote": z.string()
+      })
     })
   }
 };

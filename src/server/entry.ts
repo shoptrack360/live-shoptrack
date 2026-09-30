@@ -26,6 +26,15 @@ import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
 // <api-imports>
+import admin__client_intake__send__post from "./api/admin/client-intake/send-POST";
+import admin__import__aircraft__post from "./api/admin/import/aircraft-POST";
+import admin__import__tasks__post from "./api/admin/import/tasks-POST";
+import admin__import__users__post from "./api/admin/import/users-POST";
+import admin__import__inventory__post from "./api/admin/import/inventory-POST";
+import admin__import__task_planning__post from "./api/admin/import/task-planning-POST";
+import admin__import__team_hours__post from "./api/admin/import/team-hours-POST";
+import admin__import__tooling_certs__post from "./api/admin/import/tooling-certs-POST";
+import admin__import__employee_training__post from "./api/admin/import/employee-training-POST";
 import admin__access__get from "./api/admin/access/GET";
 import admin__access__post from "./api/admin/access/POST";
 import admin__admin_auth__post from "./api/admin/admin-auth/POST";
@@ -257,6 +266,15 @@ app.use('/api/tenant-admin/auth', authLimiter);
 app.use('/api', apiLimiter);
 
 // <api-registrations>
+app.post("/api/admin/client-intake/send", admin__client_intake__send__post);
+app.post("/api/admin/import/aircraft", admin__import__aircraft__post);
+app.post("/api/admin/import/tasks", admin__import__tasks__post);
+app.post("/api/admin/import/users", admin__import__users__post);
+app.post("/api/admin/import/inventory", admin__import__inventory__post);
+app.post("/api/admin/import/task-planning", admin__import__task_planning__post);
+app.post("/api/admin/import/team-hours", admin__import__team_hours__post);
+app.post("/api/admin/import/tooling-certs", admin__import__tooling_certs__post);
+app.post("/api/admin/import/employee-training", admin__import__employee_training__post);
 app.get("/api/admin/access", admin__access__get);
 app.post("/api/admin/access", admin__access__post);
 app.post("/api/admin/admin-auth", admin__admin_auth__post);
