@@ -2445,6 +2445,28 @@
       "classifiedAt": 1790743415043,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790743407869_file_4b9fS7oa3q.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0099FF",
+        "#00FF00",
+        "#FF0000",
+        "#1A1A1A",
+        "#808080"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an admin control panel interface showing a Records section with an audit log table. Displays UI layout, color scheme (cyan, green, red accents on dark background), and data structure for a records management system.",
+      "fileName": "screenshot-2026-09-30T04-47-30.jpg",
+      "classifiedAt": 1790743657750,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790743650450_file_53eoKmNwzt.jpg"
     }
   ]
 }
