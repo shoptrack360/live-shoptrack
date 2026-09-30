@@ -40,9 +40,9 @@ deps: unknown[] = [])
     } catch {
 
 
+
       // Keep last known data on network error
-    } finally {setLoading(false);}
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    } finally {setLoading(false);} // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urlKey, ...deps]);
 
   useEffect(() => {
@@ -1665,9 +1665,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.06)';}}
                 aria-label="Open G-Dash in Looker Studio">
-                  <ExternalLink size={10} />
-                  G-Dash
-                </a>
+                  <ExternalLink size={10} />Looker G-Dash
+
+              </a>
 
                 {/* Metrics */}
                 <a
