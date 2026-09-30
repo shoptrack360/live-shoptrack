@@ -753,7 +753,7 @@ export default function HomePage() {
                   { Icon: Wrench, label: 'TOOLING DATABASE', onClick: () => navigate('/tooling-cert') },
                   { Icon: GraduationCap, label: 'TRAINING DATABASE', onClick: () => navigate('/employee-training') },
                   { Icon: Package, label: 'INVENTORY TRACKER', onClick: () => navigate('/inventory') },
-                  { Icon: Warehouse, label: 'STOCK ROOM', onClick: () => navigate('/stockroom') }] as
+                  { Icon: Warehouse, label: 'INVENTORY', onClick: () => navigate('/stockroom') }] as
                   {Icon: React.ElementType;label: string;onClick?: () => void;}[]).map(({ Icon, label, onClick }) =>
                   <motion.button
                     key={label}
@@ -860,8 +860,7 @@ export default function HomePage() {
                     { Icon: Truck, label: 'REC NCR LOG', id: 'rec-ncr' },
                     { Icon: Clock, label: 'ACTUAL HOURS', id: 'actual-hours' },
                     { Icon: CheckSquare, label: 'QA LIVE DATA', id: 'qa-activities' },
-                    { Icon: Package, label: 'REC INSPECTION', id: 'rec-inspection' },
-                    { Icon: Warehouse, label: 'STOCKROOM MOVEMENTS', id: 'stockroom-movement' }] as
+                    { Icon: Package, label: 'REC INSPECTION', id: 'rec-inspection' }] as
                     {Icon: React.ElementType;label: string;id: string;}[]).map(({ Icon, label, id }) =>
                     <motion.button
                       key={id}
@@ -873,10 +872,6 @@ export default function HomePage() {
                         }
                         if (id === 'rec-inspection') {
                           window.location.href = '/reports/rec-inspection';
-                          return;
-                        }
-                        if (id === 'stockroom-movement') {
-                          window.location.href = '/reports/stockroom-movement';
                           return;
                         }
                         window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));

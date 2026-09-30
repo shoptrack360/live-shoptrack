@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer } from 'lucide-react';
+import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer, Warehouse } from 'lucide-react';
 
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 import { openWoTrackerPrint } from '@/lib/woTrackerPrint';
@@ -205,6 +205,7 @@ const REPORTS: ReadonlyArray<{
 { id: 'qa-approvals', label: 'QA Approvals', Icon: CheckSquare, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-activities', label: 'QA Live Data', Icon: CheckSquare, filters: ['date', 'sn', 'task', 'wo'] },
 { id: 'rec-inspection', label: 'Rec Inspection', Icon: Truck, filters: ['sn', 'po'] },
+{ id: 'stockroom-movement', label: 'Inventory Report', Icon: Warehouse, filters: [] },
 { id: 'ncr-form', label: 'NCR Form', Icon: FilePen, filters: [] },
 { id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },
 { id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] }];
@@ -1559,6 +1560,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
       case 'wo-tracker-hours':return <WoTrackerHoursReport filters={filters} period={activePeriod} />;
       case 'qa-approvals':return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'rec-inspection':return <RecInspectionReport filters={filters} period={activePeriod} />;
+      case 'stockroom-movement':window.location.href = '/reports/stockroom-movement'; return <PlaceholderReport label="Inventory Report" />;
       case 'qa-activities':return <QaActivitiesReport filters={filters} period={activePeriod} />;
       case 'tooling-cert-status':return <ToolingCertStatusReport />;
       case 'employee-training-log':return <EmployeeTrainingLogReport />;
@@ -1802,7 +1804,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
             { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
             { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
             { group: 'NCR', ids: ['ncr-log'] },
-            { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory'] },
+            { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
             { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] }] as
             {group: string;ids: string[];}[]).map(({ group, ids }, gi, arr) =>
             <div key={group} className="flex items-center gap-2 pr-4 mr-3 flex-wrap" style={gi < arr.length - 1 ? { borderRight: '1px solid hsl(var(--primary) / 0.15)' } : {}}>
