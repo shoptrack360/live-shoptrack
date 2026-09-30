@@ -2547,6 +2547,22 @@
       "classifiedAt": 1790747528300,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790747522225_file_53PeCeVsS6.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud service account keys management interface showing active API credentials and security warnings. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-09-30T05-54-46.jpg",
+      "classifiedAt": 1790747696244,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790747686995_file_JkwMOsLXOM.jpg"
     }
   ]
 }
