@@ -2499,6 +2499,22 @@
       "classifiedAt": 1790746829428,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790746819243_file_a8weGAnnED.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud IAM permissions panel showing project access and role assignments. User is sharing this as a reference/documentation of their account status change.",
+      "fileName": "screenshot-2026-09-30T05-44-55.jpg",
+      "classifiedAt": 1790747102930,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790747096217_file_56Tqmm1Z_Y.jpg"
     }
   ]
 }
