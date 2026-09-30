@@ -1,5 +1,6 @@
 {
   "lockedKeys": [
+    "rec_inspection_report.header.backButton",
     "stockroom.header.backButton",
     "stockroom_report.header.backButton"
   ]
