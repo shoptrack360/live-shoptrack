@@ -654,14 +654,7 @@ export default function GDashPage() {
               <KpiPill labelNode={<span>{gdash.kpis.snsActive}</span>}  value={aircraft.length} colorVar="--metrics-chart-purple" />
             </div>
 
-            {/* ── Row 2: S/N Delivery Overview (moved up — most actionable at-a-glance) ── */}
-            <Panel titleNode={<span>{gdash.panels.delivery}</span>}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
-                {aircraft.map((a) => <DeliveryCard key={a.sn} metric={a} />)}
-              </div>
-            </Panel>
-
-            {/* ── Row 3: Productivity gauge + Task donut ── */}
+            {/* ── Row 2: Productivity gauge + Task donut ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.productivity}</span>}>
                 <div className="flex flex-col items-center justify-center py-2 gap-1">
@@ -882,6 +875,13 @@ export default function GDashPage() {
                   </ResponsiveContainer>
                 </div>
               )}
+            </Panel>
+
+            {/* ── Bottom: S/N Delivery Overview ── */}
+            <Panel titleNode={<span>{gdash.panels.delivery}</span>}>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                {aircraft.map((a) => <DeliveryCard key={a.sn} metric={a} />)}
+              </div>
             </Panel>
 
           </>
