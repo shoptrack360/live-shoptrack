@@ -2615,6 +2615,26 @@
       "storedUploadFilename": "e8miftci25_1790753024287_file_nPWkwerjO2.mp4",
       "placed": true,
       "slotUrl": "/airo-assets/videos/pages/explore/hero-video"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#000000",
+        "#00BFFF",
+        "#808080"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR log report interface showing a data table header with time-period filters (Daily, Weekly, Cumulative Monthly, Cumulative Yearly) and column labels (Aircraft S/N, Task, Rev, Team, Kit #, Actual Hours, Status, QA App). Provided as a reference for the visual structure and styling of a report header to be implemented.",
+      "fileName": "screenshot-2026-09-30T07-52-59.jpg",
+      "classifiedAt": 1790754786134,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790754779877_file_degzEyBcHh.jpg"
     }
   ]
 }
