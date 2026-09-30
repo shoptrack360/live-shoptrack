@@ -1438,6 +1438,139 @@ function SendDataRequestPanel() {
   );
 }
 
+// ── Generic Registry Panel (reusable for all 8 data types) ───────────────────
+interface RegistryCol<T> { label: string; render: (row: T) => React.ReactNode; }
+
+function RegistryPanel<T extends { id: number }>({
+  icon, title, fetchUrl, deleteUrl, cols, searchFn, confirmLabel,
+}: {
+  icon: string; title: string; fetchUrl: string; deleteUrl: (id: number) => string;
+  cols: RegistryCol<T>[]; searchFn: (row: T, q: string) => boolean;
+  confirmLabel: (row: T) => string;
+}) {
+  const [rows, setRows]         = useState<T[]>([]);
+  const [loading, setLoading]   = useState(false);
+  const [search, setSearch]     = useState('');
+  const [deleting, setDeleting] = useState<number | null>(null);
+  const [confirm, setConfirm]   = useState<T | null>(null);
+  const [error, setError]       = useState('');
+  const [open, setOpen]         = useState(false);
+
+  async function load() {
+    setLoading(true); setError('');
+    try {
+      const res = await fetch(fetchUrl);
+      if (!res.ok) throw new Error('Failed to load');
+      setRows(await res.json());
+    } catch (e) { setError(String(e)); }
+    setLoading(false);
+  }
+
+  function handleOpen() { if (!open) { setOpen(true); load(); } else setOpen(false); }
+
+  async function handleDelete(row: T) {
+    setDeleting(row.id); setError('');
+    try {
+      const res = await fetch(deleteUrl(row.id), { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      setRows(prev => prev.filter(r => r.id !== row.id));
+      setConfirm(null);
+    } catch (e) { setError(String(e)); }
+    setDeleting(null);
+  }
+
+  const filtered = rows.filter(r => searchFn(r, search.toLowerCase()));
+
+  return (
+    <div className="border-t pt-5 mt-2" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+      <div className="flex items-center justify-between mb-3">
+        <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>{icon} {title}</p>
+        <button onClick={handleOpen} className="px-3 py-1 rounded text-xs font-semibold transition-all"
+          style={{ background: open ? 'hsl(var(--primary) / 0.15)' : 'transparent', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+          {open ? '▲ Hide' : '▼ Manage'}
+        </button>
+      </div>
+      {open && (
+        <div className="space-y-3">
+          <div className="flex gap-2 items-center">
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search…"
+              className="flex-1 rounded border px-3 py-1.5 text-xs"
+              style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))', outline: 'none' }} />
+            <button onClick={load} disabled={loading} className="px-3 py-1.5 rounded text-xs font-semibold"
+              style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+              {loading ? '…' : '↻ Refresh'}
+            </button>
+          </div>
+          {error && <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>⚠ {error}</p>}
+          {confirm && (
+            <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--destructive) / 0.4)', background: 'hsl(var(--destructive) / 0.06)' }}>
+              <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--destructive))' }}>Confirm Delete</p>
+              <p className="text-xs mb-3" style={{ color: 'hsl(var(--foreground))' }}>
+                Permanently delete <span className="font-mono font-bold">{confirmLabel(confirm)}</span>? This cannot be undone.
+              </p>
+              <div className="flex gap-2">
+                <button onClick={() => handleDelete(confirm)} disabled={deleting === confirm.id}
+                  className="px-4 py-1.5 rounded text-xs font-bold"
+                  style={{ background: 'hsl(var(--destructive))', color: 'hsl(var(--destructive-foreground))', opacity: deleting === confirm.id ? 0.6 : 1 }}>
+                  {deleting === confirm.id ? 'Deleting…' : 'Yes, Delete'}
+                </button>
+                <button onClick={() => setConfirm(null)} className="px-4 py-1.5 rounded text-xs font-semibold"
+                  style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>Cancel</button>
+              </div>
+            </div>
+          )}
+          {!loading && filtered.length === 0 && (
+            <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {rows.length === 0 ? 'No records loaded.' : 'No results match your search.'}
+            </p>
+          )}
+          {filtered.length > 0 && (
+            <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '300px' }}>
+              <table className="text-xs w-full border-collapse" style={{ minWidth: '360px' }}>
+                <thead>
+                  <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                    {cols.map(c => (
+                      <th key={c.label} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap"
+                        style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{c.label}</th>
+                    ))}
+                    <th className="px-3 py-2 text-left font-semibold border-b whitespace-nowrap"
+                      style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((row, i) => (
+                    <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
+                      {cols.map(c => (
+                        <td key={c.label} className="px-3 py-1.5 border-r border-b"
+                          style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                          {c.render(row)}
+                        </td>
+                      ))}
+                      <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                        <button onClick={() => { setConfirm(row); setError(''); }} disabled={deleting === row.id}
+                          className="px-2 py-0.5 rounded text-xs font-semibold"
+                          style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.3)' }}>
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {rows.length > 0 && (
+            <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {filtered.length} of {rows.length} records shown
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Aircraft Registry Panel (inside ImportTab) ────────────────────────────────
 interface AircraftRow { id: number; serialNumber: string; model: string | null; active: boolean; createdAt: string | null; }
 
@@ -1837,6 +1970,120 @@ function ImportTab() {
 
       {/* Aircraft Registry Management */}
       <AircraftRegistryPanel />
+
+      {/* Tasks Registry */}
+      <RegistryPanel<{ id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean }>
+        icon="📋" title="Task Registry"
+        fetchUrl="/api/admin/registry/tasks"
+        deleteUrl={id => `/api/admin/registry/tasks/${id}`}
+        cols={[
+          { label: 'Task #', render: r => <span className="font-mono font-semibold">{r.taskNumber}</span> },
+          { label: 'Rev Level', render: r => r.revLevel },
+          { label: 'Description', render: r => r.description || '—' },
+          { label: 'Status', render: r => <span style={{ color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>{r.active ? 'Active' : 'Inactive'}</span> },
+        ]}
+        searchFn={(r, q) => r.taskNumber.toLowerCase().includes(q) || r.revLevel.toLowerCase().includes(q) || (r.description ?? '').toLowerCase().includes(q)}
+        confirmLabel={r => `${r.taskNumber} ${r.revLevel}`}
+      />
+
+      {/* Users Registry */}
+      <RegistryPanel<{ id: number; username: string; badgeNumber: string; stampNumber: string | null; role: string; active: boolean }>
+        icon="👤" title="User Registry"
+        fetchUrl="/api/admin/registry/users"
+        deleteUrl={id => `/api/admin/registry/users/${id}`}
+        cols={[
+          { label: 'Username', render: r => <span className="font-mono font-semibold">{r.username}</span> },
+          { label: 'Badge #', render: r => r.badgeNumber },
+          { label: 'Stamp #', render: r => r.stampNumber || '—' },
+          { label: 'Role', render: r => r.role },
+          { label: 'Status', render: r => <span style={{ color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>{r.active ? 'Active' : 'Inactive'}</span> },
+        ]}
+        searchFn={(r, q) => r.username.toLowerCase().includes(q) || r.badgeNumber.toLowerCase().includes(q) || r.role.toLowerCase().includes(q)}
+        confirmLabel={r => r.username}
+      />
+
+      {/* Inventory Registry */}
+      <RegistryPanel<{ id: number; aircraftNumber: string; itemName: string; partNumber: string | null; poNumber: string | null; status: string; stock: number }>
+        icon="📦" title="Inventory Registry"
+        fetchUrl="/api/admin/registry/inventory"
+        deleteUrl={id => `/api/admin/registry/inventory/${id}`}
+        cols={[
+          { label: 'Aircraft #', render: r => <span className="font-mono font-semibold">{r.aircraftNumber}</span> },
+          { label: 'Item Name', render: r => r.itemName },
+          { label: 'Kit / Part #', render: r => r.partNumber || '—' },
+          { label: 'PO #', render: r => r.poNumber || '—' },
+          { label: 'Status', render: r => r.status },
+          { label: 'Stock', render: r => String(r.stock) },
+        ]}
+        searchFn={(r, q) => r.aircraftNumber.toLowerCase().includes(q) || r.itemName.toLowerCase().includes(q) || (r.partNumber ?? '').toLowerCase().includes(q) || (r.poNumber ?? '').toLowerCase().includes(q)}
+        confirmLabel={r => `${r.itemName} (A/C ${r.aircraftNumber})`}
+      />
+
+      {/* Task Planning Registry */}
+      <RegistryPanel<{ id: number; aircraftNumber: string; taskNumber: string; team: string | null; plannedHours: string; status: string }>
+        icon="📅" title="Task Planning Registry"
+        fetchUrl="/api/admin/registry/task-planning"
+        deleteUrl={id => `/api/admin/registry/task-planning/${id}`}
+        cols={[
+          { label: 'Aircraft #', render: r => <span className="font-mono font-semibold">{r.aircraftNumber}</span> },
+          { label: 'Task #', render: r => r.taskNumber },
+          { label: 'Team', render: r => r.team || '—' },
+          { label: 'Planned Hrs', render: r => r.plannedHours },
+          { label: 'Status', render: r => r.status },
+        ]}
+        searchFn={(r, q) => r.aircraftNumber.toLowerCase().includes(q) || r.taskNumber.toLowerCase().includes(q) || (r.team ?? '').toLowerCase().includes(q)}
+        confirmLabel={r => `A/C ${r.aircraftNumber} / Task ${r.taskNumber}`}
+      />
+
+      {/* Team Hours Registry */}
+      <RegistryPanel<{ id: number; team: string; aircraftNumber: string; actualHours: string; plannedHours: string }>
+        icon="⏱" title="Team Hours Registry"
+        fetchUrl="/api/admin/registry/team-hours"
+        deleteUrl={id => `/api/admin/registry/team-hours/${id}`}
+        cols={[
+          { label: 'Team', render: r => <span className="font-semibold">{r.team}</span> },
+          { label: 'Aircraft #', render: r => <span className="font-mono">{r.aircraftNumber}</span> },
+          { label: 'Actual Hrs', render: r => r.actualHours },
+          { label: 'Planned Hrs', render: r => r.plannedHours },
+        ]}
+        searchFn={(r, q) => r.team.toLowerCase().includes(q) || r.aircraftNumber.toLowerCase().includes(q)}
+        confirmLabel={r => `${r.team} / A/C ${r.aircraftNumber}`}
+      />
+
+      {/* Tooling Certs Registry */}
+      <RegistryPanel<{ id: number; toolId: string; toolName: string; certificationDate: string | null; expiryDate: string | null; certifiedBy: string | null; active: boolean }>
+        icon="🔧" title="Tooling Certifications Registry"
+        fetchUrl="/api/admin/registry/tooling"
+        deleteUrl={id => `/api/admin/registry/tooling/${id}`}
+        cols={[
+          { label: 'Tool ID', render: r => <span className="font-mono font-semibold">{r.toolId}</span> },
+          { label: 'Tool Name', render: r => r.toolName },
+          { label: 'Cert Date', render: r => r.certificationDate || '—' },
+          { label: 'Expiry', render: r => r.expiryDate || '—' },
+          { label: 'Certified By', render: r => r.certifiedBy || '—' },
+          { label: 'Status', render: r => <span style={{ color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>{r.active ? 'Active' : 'Inactive'}</span> },
+        ]}
+        searchFn={(r, q) => r.toolId.toLowerCase().includes(q) || r.toolName.toLowerCase().includes(q) || (r.certifiedBy ?? '').toLowerCase().includes(q)}
+        confirmLabel={r => `${r.toolName} (${r.toolId})`}
+      />
+
+      {/* Employee Training Registry */}
+      <RegistryPanel<{ id: number; trainingId: string; employeeName: string; badgeNumber: string; trainingType: string; taskNumber: string | null; completionDate: string | null; expiryDate: string | null }>
+        icon="🎓" title="Employee Training Registry"
+        fetchUrl="/api/admin/registry/training"
+        deleteUrl={id => `/api/admin/registry/training/${id}`}
+        cols={[
+          { label: 'Training ID', render: r => <span className="font-mono font-semibold">{r.trainingId}</span> },
+          { label: 'Employee', render: r => r.employeeName },
+          { label: 'Badge #', render: r => r.badgeNumber },
+          { label: 'Type', render: r => r.trainingType },
+          { label: 'Task #', render: r => r.taskNumber || '—' },
+          { label: 'Completed', render: r => r.completionDate || '—' },
+          { label: 'Expiry', render: r => r.expiryDate || '—' },
+        ]}
+        searchFn={(r, q) => r.employeeName.toLowerCase().includes(q) || r.badgeNumber.toLowerCase().includes(q) || r.trainingType.toLowerCase().includes(q) || (r.taskNumber ?? '').toLowerCase().includes(q)}
+        confirmLabel={r => `${r.employeeName} — ${r.trainingType}`}
+      />
     </div>
   );
 }

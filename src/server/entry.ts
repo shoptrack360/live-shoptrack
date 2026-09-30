@@ -160,6 +160,20 @@ import admin__import__inventory__post from "./api/admin/import/inventory-POST";
 import admin__import__tooling_certs__post from "./api/admin/import/tooling-certs-POST";
 import admin__import__employee_training__post from "./api/admin/import/employee-training-POST";
 import admin__import__aircraft__post from "./api/admin/import/aircraft-POST";
+import registry__tasks__get from "./api/admin/registry/tasks-GET";
+import registry__tasks__delete from "./api/admin/registry/tasks-DELETE";
+import registry__users__get from "./api/admin/registry/users-GET";
+import registry__users__delete from "./api/admin/registry/users-DELETE";
+import registry__inventory__get from "./api/admin/registry/inventory-GET";
+import registry__inventory__delete from "./api/admin/registry/inventory-DELETE";
+import registry__task_planning__get from "./api/admin/registry/task-planning-GET";
+import registry__task_planning__delete from "./api/admin/registry/task-planning-DELETE";
+import registry__team_hours__get from "./api/admin/registry/team-hours-GET";
+import registry__team_hours__delete from "./api/admin/registry/team-hours-DELETE";
+import registry__tooling__get from "./api/admin/registry/tooling-GET";
+import registry__tooling__delete from "./api/admin/registry/tooling-DELETE";
+import registry__training__get from "./api/admin/registry/training-GET";
+import registry__training__delete from "./api/admin/registry/training-DELETE";
 import admin__import__tasks__post from "./api/admin/import/tasks-POST";
 import admin__import__users__post from "./api/admin/import/users-POST";
 import admin__client_intake__send__post from "./api/admin/client-intake/send-POST";
@@ -403,6 +417,21 @@ app.post("/api/admin/import/team-hours", admin__import__team_hours__post);
 app.post("/api/admin/import/tooling-certs", admin__import__tooling_certs__post);
 app.post("/api/admin/import/employee-training", admin__import__employee_training__post);
 app.post("/api/admin/client-intake/send", admin__client_intake__send__post);
+// Registry management endpoints
+app.get("/api/admin/registry/tasks", registry__tasks__get);
+app.delete("/api/admin/registry/tasks/:id", registry__tasks__delete);
+app.get("/api/admin/registry/users", registry__users__get);
+app.delete("/api/admin/registry/users/:id", registry__users__delete);
+app.get("/api/admin/registry/inventory", registry__inventory__get);
+app.delete("/api/admin/registry/inventory/:id", registry__inventory__delete);
+app.get("/api/admin/registry/task-planning", registry__task_planning__get);
+app.delete("/api/admin/registry/task-planning/:id", registry__task_planning__delete);
+app.get("/api/admin/registry/team-hours", registry__team_hours__get);
+app.delete("/api/admin/registry/team-hours/:id", registry__team_hours__delete);
+app.get("/api/admin/registry/tooling", registry__tooling__get);
+app.delete("/api/admin/registry/tooling/:id", registry__tooling__delete);
+app.get("/api/admin/registry/training", registry__training__get);
+app.delete("/api/admin/registry/training/:id", registry__training__delete);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
