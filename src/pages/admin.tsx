@@ -1854,6 +1854,7 @@ function RegistryPanel<T extends {id: number;}>({
 function AssignProductStructurePanel() {
   const [open, setOpen]             = useState(false);
   const [aircraft, setAircraft]     = useState<{ id: number; serialNumber: string; active: boolean }[]>([]);
+  const [templateCount, setTemplateCount] = useState<number | null>(null);
   const [loading, setLoading]       = useState(false);
   const [selected, setSelected]     = useState<Set<string>>(new Set());
   const [submitting, setSubmitting] = useState(false);
@@ -1867,20 +1868,26 @@ function AssignProductStructurePanel() {
   } | null>(null);
   const [error, setError]           = useState('');
 
-  async function loadAircraft() {
+  async function loadData() {
     setLoading(true); setError('');
     try {
-      const res = await fetch('/api/admin/aircraft');
-      if (!res.ok) throw new Error('Failed to load aircraft');
-      const rows: { id: number; serialNumber: string; active: boolean }[] = await res.json();
+      const [acRes, countRes] = await Promise.all([
+        fetch('/api/admin/aircraft'),
+        fetch('/api/admin/assign-product-structure/count'),
+      ]);
+      if (!acRes.ok) throw new Error('Failed to load aircraft');
+      if (!countRes.ok) throw new Error('Failed to load template count');
+      const rows: { id: number; serialNumber: string; active: boolean }[] = await acRes.json();
+      const { templateCount: tc }: { templateCount: number } = await countRes.json();
       setAircraft(rows.filter((r) => r.active));
+      setTemplateCount(tc);
     } catch (e) { setError(String(e)); }
     setLoading(false);
   }
 
   function handleOpen() {
-    if (!open) { setOpen(true); loadAircraft(); }
-    else { setOpen(false); setResult(null); setSelected(new Set()); setError(''); }
+    if (!open) { setOpen(true); loadData(); }
+    else { setOpen(false); setResult(null); setSelected(new Set()); setError(''); setTemplateCount(null); }
   }
 
   function toggleSN(sn: string) {
@@ -1919,6 +1926,11 @@ function AssignProductStructurePanel() {
           </p>
           <p className="text-xs mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
             Stamps all planned tasks to one or more active aircraft S/Ns
+            {templateCount !== null && (
+              <span className="ml-2 font-semibold" style={{ color: templateCount > 0 ? 'hsl(var(--primary))' : 'hsl(var(--destructive))' }}>
+                — {templateCount.toLocaleString()} template task{templateCount !== 1 ? 's' : ''} in baseline
+              </span>
+            )}
           </p>
         </div>
         <button onClick={handleOpen}
@@ -1942,12 +1954,11 @@ function AssignProductStructurePanel() {
 
           {!loading && aircraft.length > 0 && !result && (
             <>
-              {/* Info box */}
               <div className="rounded p-3 text-xs space-y-1"
                 style={{ background: 'hsl(var(--primary) / 0.06)', border: '1px solid hsl(var(--primary) / 0.2)' }}>
                 <p style={{ color: 'hsl(var(--foreground))' }}>
                   <span className="font-semibold">How it works:</span> Select one or more active aircraft below.
-                  The system will copy all planned tasks (from the product structure baseline) to each selected S/N.
+                  The system will copy all{templateCount !== null ? <span className="font-semibold" style={{ color: 'hsl(var(--primary))' }}> {templateCount.toLocaleString()} planned task{templateCount !== 1 ? 's' : ''}</span> : ' planned tasks'} (from the product structure baseline) to each selected S/N.
                 </p>
                 <p style={{ color: 'hsl(var(--muted-foreground))' }}>
                   • Existing task rows for a selected S/N will have their planning fields updated (hours, target, team).
@@ -1956,6 +1967,11 @@ function AssignProductStructurePanel() {
                 <p style={{ color: 'hsl(var(--muted-foreground))' }}>
                   • Scales to any client size — 1,500 tasks × 147 aircraft handled automatically.
                 </p>
+                {templateCount === 0 && (
+                  <p className="font-semibold" style={{ color: 'hsl(var(--destructive))' }}>
+                    ⚠ No template tasks found. Import your product structure CSV first via the Task Planning bulk import above.
+                  </p>
+                )}
               </div>
 
               {/* Select all / clear */}
@@ -2068,7 +2084,7 @@ function AssignProductStructurePanel() {
                 </table>
               </div>
 
-              <button onClick={() => { setResult(null); setSelected(new Set()); loadAircraft(); }}
+              <button onClick={() => { setResult(null); setSelected(new Set()); loadData(); }}
                 className="px-4 py-1.5 rounded text-xs font-semibold"
                 style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
                 ↩ Assign Again
