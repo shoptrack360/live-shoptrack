@@ -2749,6 +2749,22 @@
       "storedUploadFilename": "e8miftci25_1790829152289_file_LxJ1EQMEn9.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/registry-issue-latest"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google BigQuery connector selection interface showing project and dataset search fields. The prompt provides no clear directive for how this file should be used in the website build.",
+      "fileName": "screenshot-2026-10-01T06-32-09.jpg",
+      "classifiedAt": 1790836336479,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790836330105_file_eBhE0BQdhi.jpg"
     }
   ]
 }
