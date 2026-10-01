@@ -285,7 +285,7 @@ export default function HomePage() {
 
             {/* ── Login card ── */}
             <motion.div
-              className="w-full max-w-md rounded-none md:rounded-lg px-5 py-6 md:px-10 md:py-10 flex flex-col gap-6"
+              className="w-full md:max-w-md rounded-none md:rounded-lg px-5 py-6 md:px-10 md:py-10 flex flex-col gap-6"
               style={{ background: 'hsl(var(--card))' }}>
 
               {/* Mobile-only logo inside card */}
