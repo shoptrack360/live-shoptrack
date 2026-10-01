@@ -106,7 +106,9 @@ const POLL_MS   = 60_000;   // poll every 60 s; state only updates when data cha
 const TOKEN_KEY = 'lst_portal_token';
 
 function getHeaders(): Record<string, string> {
-  const token = typeof window !== 'undefined' ? sessionStorage.getItem(TOKEN_KEY) : null;
+  const token = typeof window !== 'undefined'
+    ? (sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY))
+    : null;
   return token ? { 'x-portal-token': token } : {};
 }
 

@@ -338,7 +338,10 @@ export default function GDashPage() {
 
   useEffect(() => {
     setHydrated(true);
-    if (sessionStorage.getItem(SESSION_TOKEN_KEY)) setAuthed(true);
+    // Check sessionStorage first, then localStorage (G-Dash runs as a persistent
+    // overhead monitor — localStorage survives tab/browser restarts)
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
+    if (token) setAuthed(true);
   }, []);
 
   const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useGDash(authed);

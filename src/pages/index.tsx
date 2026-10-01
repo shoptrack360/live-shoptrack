@@ -160,7 +160,10 @@ export default function HomePage() {
       }
       sessionStorage.setItem(SESSION_KEY, data.username);
       sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
-      if (data.token) sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+      if (data.token) {
+        sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+        localStorage.setItem(SESSION_TOKEN_KEY, data.token); // persist for G-Dash overhead monitor
+      }
       // Clear passcode before flipping authorized so the field is empty when
       // the login form unmounts — prevents Chrome's save-password prompt.
       setPasscode('');
@@ -180,6 +183,7 @@ export default function HomePage() {
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_ROLE_KEY);
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    localStorage.removeItem(SESSION_TOKEN_KEY); // clear G-Dash persistent token on lock
     setAuthorized(false);
     setUsername('');
     setPasscode('');
@@ -215,7 +219,10 @@ export default function HomePage() {
       }
       sessionStorage.setItem(SESSION_KEY, result.username!);
       sessionStorage.setItem(SESSION_ROLE_KEY, result.role ?? '');
-      if (result.token) sessionStorage.setItem(SESSION_TOKEN_KEY, result.token);
+      if (result.token) {
+        sessionStorage.setItem(SESSION_TOKEN_KEY, result.token);
+        localStorage.setItem(SESSION_TOKEN_KEY, result.token); // persist for G-Dash overhead monitor
+      }
       setPasscode('');
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
