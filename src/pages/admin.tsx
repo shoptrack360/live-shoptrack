@@ -1789,8 +1789,8 @@ function AircraftRegistryPanel() {
         <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--destructive) / 0.4)', background: 'hsl(var(--destructive) / 0.06)' }}>
               <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--destructive))' }}>Confirm Delete</p>
               <p className="text-xs mb-3" style={{ color: 'hsl(var(--foreground))' }}>
-                Permanently delete aircraft <span className="font-mono font-bold">{confirm.serialNumber}</span>?
-                This cannot be undone. Any tasks, planning rows, or inventory linked to this aircraft number will lose their reference.
+                Permanently delete S/N <span className="font-mono font-bold">{confirm.serialNumber}</span>?
+                This cannot be undone. Any tasks, planning rows, or inventory linked to this S/N will lose their reference.
               </p>
               <div className="flex gap-2">
                 <button onClick={() => handleDelete(confirm)} disabled={deleting === confirm.id}
@@ -1818,7 +1818,7 @@ function AircraftRegistryPanel() {
               <table className="text-xs w-full border-collapse" style={{ minWidth: '360px' }}>
                 <thead>
                   <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
-                    <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Serial Number</th>
+                    <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>S/N</th>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Model</th>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Status</th>
                     <th className="px-3 py-2 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Action</th>
@@ -2237,7 +2237,7 @@ function ImportTab() {
         fetchUrl="/api/admin/registry/inventory"
         deleteUrl={(id) => `/api/admin/registry/inventory/${id}`}
         cols={[
-        { label: 'Aircraft #', render: (r) => <span className="font-mono font-semibold">{r.aircraftNumber}</span> },
+        { label: 'S/N', render: (r) => <span className="font-mono font-semibold">{r.aircraftNumber}</span> },
         { label: 'Item Name', render: (r) => r.itemName },
         { label: 'Kit / Part #', render: (r) => r.partNumber || '—' },
         { label: 'PO #', render: (r) => r.poNumber || '—' },
@@ -2245,7 +2245,7 @@ function ImportTab() {
         { label: 'Stock', render: (r) => String(r.stock) }]
         }
         searchFn={(r, q) => r.aircraftNumber.toLowerCase().includes(q) || r.itemName.toLowerCase().includes(q) || (r.partNumber ?? '').toLowerCase().includes(q) || (r.poNumber ?? '').toLowerCase().includes(q)}
-        confirmLabel={(r) => `${r.itemName} (A/C ${r.aircraftNumber})`} />
+        confirmLabel={(r) => `${r.itemName} (S/N ${r.aircraftNumber})`} />
       
 
       {/* Task Planning Registry */}
@@ -2254,14 +2254,14 @@ function ImportTab() {
         fetchUrl="/api/admin/registry/task-planning"
         deleteUrl={(id) => `/api/admin/registry/task-planning/${id}`}
         cols={[
-        { label: 'Aircraft #', render: (r) => <span className="font-mono font-semibold">{r.aircraftNumber}</span> },
+        { label: 'S/N', render: (r) => <span className="font-mono font-semibold">{r.aircraftNumber}</span> },
         { label: 'Task #', render: (r) => r.taskNumber },
         { label: 'Team', render: (r) => r.team || '—' },
         { label: 'Planned Hrs', render: (r) => r.plannedHours },
         { label: 'Status', render: (r) => r.status }]
         }
         searchFn={(r, q) => r.aircraftNumber.toLowerCase().includes(q) || r.taskNumber.toLowerCase().includes(q) || (r.team ?? '').toLowerCase().includes(q)}
-        confirmLabel={(r) => `A/C ${r.aircraftNumber} / Task ${r.taskNumber}`} />
+        confirmLabel={(r) => `S/N ${r.aircraftNumber} / Task ${r.taskNumber}`} />
       
 
       {/* Team Hours Registry */}
@@ -2271,12 +2271,12 @@ function ImportTab() {
         deleteUrl={(id) => `/api/admin/registry/team-hours/${id}`}
         cols={[
         { label: 'Team', render: (r) => <span className="font-semibold">{r.team}</span> },
-        { label: 'Aircraft #', render: (r) => <span className="font-mono">{r.aircraftNumber}</span> },
+        { label: 'S/N', render: (r) => <span className="font-mono">{r.aircraftNumber}</span> },
         { label: 'Actual Hrs', render: (r) => r.actualHours },
         { label: 'Planned Hrs', render: (r) => r.plannedHours }]
         }
         searchFn={(r, q) => r.team.toLowerCase().includes(q) || r.aircraftNumber.toLowerCase().includes(q)}
-        confirmLabel={(r) => `${r.team} / A/C ${r.aircraftNumber}`} />
+        confirmLabel={(r) => `${r.team} / S/N ${r.aircraftNumber}`} />
       
 
       {/* Tooling Certs Registry */}
