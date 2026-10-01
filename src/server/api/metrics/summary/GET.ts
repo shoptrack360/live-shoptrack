@@ -16,6 +16,15 @@ import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
 
+/** Convert HH:MM:SS or H:MM:SS string → decimal hours */
+function hmsToHours(hms: string | null | undefined): number {
+  if (!hms) return 0;
+  const parts = hms.split(':').map(Number);
+  if (parts.length === 3) return parts[0] + parts[1] / 60 + parts[2] / 3600;
+  if (parts.length === 2) return parts[0] + parts[1] / 60;
+  return Number(hms) || 0;
+}
+
 /** Convert "90.00%" or "90.00" → number */
 function pctToNumber(val: string | null | undefined): number {
   if (!val) return 0;
@@ -72,10 +81,11 @@ export default async function handler(_req: Request, res: Response) {
       .from(taskTimesheets)
       .where(eq(taskTimesheets.tenantId, tenant.id));
 
-    // plannedProductivity comes from task_planning
+    // plannedProductivity + plannedHours come from task_planning (per-task baselines)
     const allTaskHoursRows = await db
       .select({
         aircraftNumber:      taskPlanning.aircraftNumber,
+        plannedHours:        taskPlanning.plannedHours,
         plannedProductivity: taskPlanning.plannedProductivity,
       })
       .from(taskPlanning)
@@ -96,6 +106,7 @@ export default async function handler(_req: Request, res: Response) {
     for (const row of allTaskHoursRows) {
       const sn = normSN(row.aircraftNumber);
       if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
+      hoursMap[sn].planned += hmsToHours(row.plannedHours);
       const pp = pctToNumber(row.plannedProductivity);
       if (pp > 0) {
         hoursMap[sn].plannedProdSum   += pp;
@@ -187,8 +198,9 @@ export default async function handler(_req: Request, res: Response) {
         tasksCompleted:     tasks.completed,
         tasksInProgress:    tasks.inProgress,
         tasksNotStarted:    tasks.notStarted,
-        // Hours — sourced from task_timesheets (live tracker)
+        // Hours — actual/rework from task_timesheets; planned from task_planning baselines
         actualHours:          parseFloat(hours.actual.toFixed(2)),
+        plannedHours:         parseFloat(hours.planned.toFixed(2)),
         reworkHours:          parseFloat(hours.rework.toFixed(2)),
         plannedProductivity,
         // Per-task resolved rev levels for this S/N
