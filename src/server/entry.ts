@@ -31,6 +31,14 @@ import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
 // <api-imports>
+import admin__import__aircraft__post from "./api/admin/import/aircraft-POST.js";
+import admin__import__employee_training__post from "./api/admin/import/employee-training-POST.js";
+import admin__import__inventory__post from "./api/admin/import/inventory-POST.js";
+import admin__import__task_planning__post from "./api/admin/import/task-planning-POST.js";
+import admin__import__tasks__post from "./api/admin/import/tasks-POST.js";
+import admin__import__team_hours__post from "./api/admin/import/team-hours-POST.js";
+import admin__import__tooling_certs__post from "./api/admin/import/tooling-certs-POST.js";
+import admin__import__users__post from "./api/admin/import/users-POST.js";
 import admin__access__get from "./api/admin/access/GET";
 import admin__access__post from "./api/admin/access/POST";
 import admin__admin_auth__post from "./api/admin/admin-auth/POST";
@@ -317,6 +325,15 @@ app.get("/api/admin/work-orders", admin__work_orders__get);
 app.post("/api/admin/work-orders", admin__work_orders__post);
 app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
 app.put("/api/admin/work-orders/:id", admin__work_orders__id__put);
+// Bulk import endpoints
+app.post("/api/admin/import/aircraft", admin__import__aircraft__post);
+app.post("/api/admin/import/employee-training", admin__import__employee_training__post);
+app.post("/api/admin/import/inventory", admin__import__inventory__post);
+app.post("/api/admin/import/task-planning", admin__import__task_planning__post);
+app.post("/api/admin/import/tasks", admin__import__tasks__post);
+app.post("/api/admin/import/team-hours", admin__import__team_hours__post);
+app.post("/api/admin/import/tooling-certs", admin__import__tooling_certs__post);
+app.post("/api/admin/import/users", admin__import__users__post);
 app.post("/api/datastream/notify", datastream__notify__post);
 app.post("/api/demo/cleanup", demo__cleanup__post);
 app.post("/api/demo/token", demo__token__post);

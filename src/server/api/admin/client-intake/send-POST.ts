@@ -76,12 +76,16 @@ function taskPlanningCsv(): string {
     '# Task Planning Baseline',
     '# Required: aircraftNumber, taskNumber, team, plannedHours, target',
     '# Optional: plannedProductivity',
+    '# aircraftNumber + taskNumber is the composite key — the same task can appear on multiple aircraft.',
+    '# Example: T-5001 on 1050 AND T-5001 on 1055 are two separate rows.',
     '# plannedHours = HH:MM:SS or whole number (e.g. 120 or 120:00:00)',
     '# target = percentage (e.g. 90.00% or 90)',
     '# Actual hours, status, and productivity are tracked by the system — do not include them here.',
     'aircraftNumber,taskNumber,team,plannedHours,target,plannedProductivity',
     '1050,T-5001,Team A,120:00:00,90.00%,85.00%',
     '1050,T-5002,Team B,80:00:00,92.00%,88.00%',
+    '1055,T-5001,Team A,120:00:00,90.00%,85.00%',
+    '1055,T-5002,Team B,80:00:00,92.00%,88.00%',
   ].join('\n') + '\n';
 }
 

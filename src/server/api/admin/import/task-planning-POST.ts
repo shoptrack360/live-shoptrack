@@ -2,12 +2,13 @@
  * POST /api/admin/import/task-planning
  *
  * Bulk upsert task_planning baseline rows.
- * Flat template — no S/N required at import time; S/N is assigned at runtime.
+ * Each row MUST include aircraftNumber + taskNumber — the composite key.
+ * The same taskNumber can exist under multiple aircraft (e.g. T-5001 on 1050 AND 1055).
  * Only writes planning fields (plannedHours, target, plannedProductivity, team).
  * Never touches actualHours, reworkHours, nonReworkHours, status, qaStatus, qaState,
  * or productivity — those are owned by the live tracker.
  *
- * Body: { rows: Array<{ taskNumber, plannedHours, target, team?, plannedProductivity? }> }
+ * Body: { rows: Array<{ aircraftNumber, taskNumber, team?, plannedHours?, target?, plannedProductivity? }> }
  * Returns: { inserted, updated, skipped, errors, results }
  */
 import type { Request, Response } from 'express';
@@ -20,6 +21,7 @@ import { logAudit } from '../../../lib/audit.js';
 const MAX_ROWS = 2000;
 
 interface PlanningRow {
+  aircraftNumber:       string;
   taskNumber:           string;
   team?:                string;
   plannedHours?:        string;
@@ -28,8 +30,8 @@ interface PlanningRow {
 }
 
 interface RowResult {
-  key:     string;
-  status:  'inserted' | 'updated' | 'skipped' | 'error';
+  key:      string;
+  status:   'inserted' | 'updated' | 'skipped' | 'error';
   message?: string;
 }
 
@@ -49,13 +51,19 @@ export default async function handler(req: Request, res: Response) {
     let inserted = 0, updated = 0, skipped = 0, errors = 0;
 
     for (const raw of rows) {
+      const aircraftNumber      = raw.aircraftNumber?.toString().trim();
       const taskNumber          = raw.taskNumber?.toString().trim();
       const team                = raw.team?.toString().trim() || null;
       const plannedHours        = raw.plannedHours?.toString().trim() || '0:00:00';
       const target              = raw.target?.toString().trim() || '90.00%';
       const plannedProductivity = raw.plannedProductivity?.toString().trim() || null;
-      const key = taskNumber || '(blank)';
+      const key                 = `${aircraftNumber || '(blank)'}::${taskNumber || '(blank)'}`;
 
+      if (!aircraftNumber) {
+        results.push({ key, status: 'error', message: 'aircraftNumber is required' });
+        errors++;
+        continue;
+      }
       if (!taskNumber) {
         results.push({ key, status: 'error', message: 'taskNumber is required' });
         errors++;
@@ -63,18 +71,20 @@ export default async function handler(req: Request, res: Response) {
       }
 
       try {
+        // Composite key: tenantId + aircraftNumber + taskNumber
         const existing = await db
           .select({ id: taskPlanning.id })
           .from(taskPlanning)
           .where(and(
-            eq(taskPlanning.tenantId, tenant.id),
-            eq(taskPlanning.taskNumber, taskNumber),
+            eq(taskPlanning.tenantId,       tenant.id),
+            eq(taskPlanning.aircraftNumber, aircraftNumber),
+            eq(taskPlanning.taskNumber,     taskNumber),
           ));
 
         if (existing.length === 0) {
           await db.insert(taskPlanning).values({
             tenantId:            tenant.id,
-            aircraftNumber:      '',           // no S/N at import time; assigned at runtime
+            aircraftNumber,
             taskNumber,
             team:                team ?? undefined,
             plannedHours,
@@ -92,8 +102,9 @@ export default async function handler(req: Request, res: Response) {
               plannedProductivity: plannedProductivity ?? undefined,
             })
             .where(and(
-              eq(taskPlanning.tenantId, tenant.id),
-              eq(taskPlanning.taskNumber, taskNumber),
+              eq(taskPlanning.tenantId,       tenant.id),
+              eq(taskPlanning.aircraftNumber, aircraftNumber),
+              eq(taskPlanning.taskNumber,     taskNumber),
             ));
           results.push({ key, status: 'updated' });
           updated++;
