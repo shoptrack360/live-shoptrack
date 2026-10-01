@@ -2929,6 +2929,38 @@
       "classifiedAt": 1790891875643,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790891869825_file_hoJsXIDQjb.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft management dashboard showing a data table with aircraft IDs and maintenance program details. User is asking a clarification question about the data structure, not requesting any site build or design work.",
+      "fileName": "screenshot-2026-10-01T22-01-51.jpg",
+      "classifiedAt": 1790892160790,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790892112052_file_EeE-dQXPT4.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft management interface showing a form to add aircraft and a table listing 31 aircraft records with serial numbers, models, descriptions, and action buttons. User is asking a clarification question about the data structure.",
+      "fileName": "screenshot-2026-10-01T22-01-04.jpg",
+      "classifiedAt": 1790892161049,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790892064689_file_qB3JwgpG-D.jpg"
     }
   ]
 }
