@@ -169,6 +169,43 @@ const SECTIONS: Section[] = [
     footer: 'Passkeys are device-bound. A passkey registered on your phone will not work on a different device. Each device needs its own registration. The passcode login always remains available as a fallback.'
   },
   {
+    id: 'nightly-export',
+    icon: '🗄️',
+    title: 'Nightly Compliance Export — AS9100 / FAA Records Retention',
+    subtitle: 'Every night at midnight UTC, ShopTrack 360 automatically exports all 11 operational tracker tables to CSV, saves them to a 90-day on-platform archive, and emails them to the configured compliance address. No manual action is required — the system runs on its own.',
+    steps: [
+      {
+        label: 'What gets exported',
+        detail: 'All 11 tracker tables are exported per active tenant: Task Timesheets, Work Orders, QA Inspections, QA Task Approvals, NCR Log, Receiving Inspection, Tooling Certifications, Employee Training, Task Planning, Stockroom Movement, and Inventory Tracker. Each table becomes its own CSV file.'
+      },
+      {
+        label: 'When it runs',
+        detail: 'The export fires automatically every night at midnight UTC (5:00 PM Pacific / 8:00 PM Eastern). No manual trigger is needed. The exact next scheduled run time is shown in the System Status tab under "Nightly Compliance Export."'
+      },
+      {
+        label: 'Where files are stored',
+        detail: 'Files are written to /private/exports/{tenantId}/YYYY-MM-DD/ on the server. Each nightly run creates a new dated folder containing one CSV per table plus a manifest.json with row counts and a timestamp. The on-platform archive is retained for 90 days — older folders are pruned automatically.'
+      },
+      {
+        label: 'Email delivery',
+        detail: 'All 11 CSV files are attached to a single compliance email sent to the address configured in the PLANNING_REPORT_EMAIL secret. The email includes a table-by-table row count summary and the AS9100 / FAA compliance statement. If PLANNING_REPORT_EMAIL is not set, files are still saved to disk — only the email is skipped.'
+      },
+      {
+        label: 'Checking export status in the Admin Panel',
+        detail: 'Go to Admin Panel → System Status tab → scroll to the "Nightly Compliance Export" card. It shows: last export date, total records exported, next scheduled run time, number of archived exports on file, and a per-table row count breakdown from the most recent run.'
+      },
+      {
+        label: 'Compliance coverage',
+        detail: 'This export satisfies two regulatory requirements: (1) AS9100 Rev D Clause 7.5 — documented information must be protected against loss of integrity and unintended alteration; (2) FAA 14 CFR Part 145 — maintenance records must be retained and retrievable independently of portal availability. Data is never stored in only one place: on-platform archive + off-platform email copy.'
+      },
+      {
+        label: 'What to do if an export is missed',
+        detail: 'If the server was restarted or offline at midnight UTC, the export for that night will not run automatically. To recover, contact your system administrator to trigger a manual export run, or verify the next night\'s automatic run completed successfully by checking the System Status card the following morning.'
+      }
+    ],
+    footer: 'The nightly export is fully automatic — no admin action is required to keep it running. The 90-day rolling archive and dual-copy strategy (server + email) are designed to satisfy an FAA or AS9100 audit without any additional manual record-keeping.'
+  },
+  {
     id: 'registry-panels',
     icon: '🗂',
     title: 'Registry Panels — Verify & Manage Imported Data',
