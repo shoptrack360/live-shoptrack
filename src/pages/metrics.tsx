@@ -423,32 +423,62 @@ export default function MetricsPage() {
 
       {/* ── Header ── */}
       <div
-        className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 gap-3"
+        className="sticky top-0 z-10 flex flex-col px-4 py-2 gap-2"
         style={{ background: 'hsl(var(--metrics-header))', borderBottom: '1px solid hsl(var(--metrics-border-header))' }}>
-        <button
-          onClick={() => navigate('/')}
-          className="flex items-center gap-1.5 text-[11px] font-mono transition-colors"
-          style={{ color: 'hsl(var(--muted-foreground))' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}>
-          <ArrowLeft size={13} />
-          Workspace
-        </button>
 
-        <div className="flex items-center gap-2">
-          <Activity size={14} style={{ color: 'hsl(var(--primary))' }} />
-          <span className="text-[12px] font-mono font-semibold tracking-[0.08em]" style={{ color: 'hsl(var(--foreground))' }}>
-            PULSE-DASH
-          </span>
+        {/* Row 1: Back · Title · Status */}
+        <div className="flex items-center justify-between gap-3">
+          <button
+            onClick={() => navigate('/')}
+            className="flex items-center gap-1.5 text-[11px] font-mono transition-colors shrink-0"
+            style={{ color: 'hsl(var(--muted-foreground))' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}>
+            <ArrowLeft size={13} />
+            Workspace
+          </button>
+
+          <div className="flex items-center gap-2">
+            <Activity size={14} style={{ color: 'hsl(var(--primary))' }} />
+            <span className="text-[12px] font-mono font-semibold tracking-[0.08em]" style={{ color: 'hsl(var(--foreground))' }}>
+              PULSE-DASH
+            </span>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            {loading && <RefreshCw size={12} className="animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />}
+            {lastPolled && !loading && (
+              <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                polled {lastPolled.toLocaleTimeString()}
+              </span>
+            )}
+            {lastUpdated && (
+              <span
+                className="text-[9px] font-mono hidden sm:block transition-colors duration-500"
+                style={{ color: dataChanged ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
+                updated {lastUpdated.toLocaleTimeString()}
+              </span>
+            )}
+            <div
+              className="w-1.5 h-1.5 rounded-full transition-colors duration-500"
+              style={{
+                background: error
+                  ? 'hsl(var(--portal-status-red))'
+                  : dataChanged
+                    ? 'hsl(var(--portal-status-green))'
+                    : 'hsl(var(--muted-foreground) / 0.4)',
+                animation: (dataChanged || error) ? 'pulse 1s cubic-bezier(0.4,0,0.6,1) 3' : 'none',
+              }} />
+          </div>
         </div>
 
-        {/* S/N filter — select dropdown */}
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/N</span>
+        {/* Row 2: S/N filter — full width on mobile, right-aligned on desktop */}
+        <div className="flex items-center gap-2 sm:justify-end">
+          <span className="text-[10px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/N</span>
           <select
             value={snFilter}
             onChange={(e) => setSnFilter(e.target.value)}
-            className="text-[12px] font-mono rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
+            className="flex-1 sm:flex-none text-[12px] font-mono rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
             style={{
               background: 'hsl(var(--metrics-select-bg))',
               color: 'hsl(var(--metrics-select-text))',
@@ -462,31 +492,6 @@ export default function MetricsPage() {
           </select>
         </div>
 
-        <div className="flex items-center gap-3">
-          {loading && <RefreshCw size={12} className="animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />}
-          {lastPolled && !loading && (
-            <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              polled {lastPolled.toLocaleTimeString()}
-            </span>
-          )}
-          {lastUpdated && (
-            <span
-              className="text-[9px] font-mono hidden sm:block transition-colors duration-500"
-              style={{ color: dataChanged ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
-              updated {lastUpdated.toLocaleTimeString()}
-            </span>
-          )}
-          <div
-            className="w-1.5 h-1.5 rounded-full transition-colors duration-500"
-            style={{
-              background: error
-                ? 'hsl(var(--portal-status-red))'
-                : dataChanged
-                  ? 'hsl(var(--portal-status-green))'
-                  : 'hsl(var(--muted-foreground) / 0.4)',
-              animation: (dataChanged || error) ? 'pulse 1s cubic-bezier(0.4,0,0.6,1) 3' : 'none',
-            }} />
-        </div>
       </div>
 
       {/* ── Red-tagged tool banner ── */}
