@@ -357,6 +357,7 @@ app.delete("/api/admin/users/:id", admin__users__id__delete);
 app.put("/api/admin/users/:id", admin__users__id__put);
 app.get("/api/admin/work-orders", admin__work_orders__get);
 app.post("/api/admin/work-orders", admin__work_orders__post);
+app.get("/api/admin/nightly-export/status", admin__nightly_export__get);
 app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
 app.put("/api/admin/work-orders/:id", admin__work_orders__id__put);
 app.post("/api/datastream/notify", datastream__notify__post);
@@ -495,8 +496,11 @@ void migratePasskeys();
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
 import { startBqSyncScheduler } from "./bigquery-sync/scheduler";
+import { startNightlyExportScheduler } from "./api/admin/nightly-export/scheduler";
+import admin__nightly_export__get from "./api/admin/nightly-export/GET";
 startDailyReportScheduler();
 void startBqSyncScheduler();
+startNightlyExportScheduler();
 
 // Error middleware must be registered AFTER the routes it protects; Express
 // only passes errors to middleware defined later in the stack.

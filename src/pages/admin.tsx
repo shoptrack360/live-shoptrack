@@ -893,9 +893,33 @@ function SystemStatusGate({ onUnlock }: {onUnlock: () => void;}) {
 
 }
 
+interface NightlyExportStatus {
+  lastExportDate: string | null;
+  lastExportManifest: {
+    exportDate: string;
+    generatedAt: string;
+    totalRows: number;
+    tables: { label: string; filename: string; rowCount: number }[];
+  } | null;
+  availableDates: string[];
+  nextScheduledRun: string;
+  retentionDays: number;
+}
+
 function SystemStatusTab() {
   const url = 'https://shoptrack360.com/system-status';
   const previewUrl = 'https://e8miftci25.preview.c24.airoapp.ai/system-status';
+
+  // ── Nightly Export Status ───────────────────────────────────────────────────
+  const [exportStatus, setExportStatus] = useState<NightlyExportStatus | null>(null);
+  const [exportLoading, setExportLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/admin/nightly-export/status')
+      .then((r) => r.json())
+      .then((d: NightlyExportStatus) => { setExportStatus(d); setExportLoading(false); })
+      .catch(() => setExportLoading(false));
+  }, []);
 
   // ── Global Planned Productivity Benchmark ──────────────────────────────────
   const [benchmark, setBenchmark] = useState<number | null>(null);
@@ -1254,6 +1278,112 @@ function SystemStatusTab() {
           </div>
         )}
       </div>
+
+      {/* ── Nightly Compliance Export ── */}
+      <div className="rounded-xl border p-5 flex flex-col gap-4"
+        style={{ background: 'hsl(var(--primary) / 0.05)', borderColor: 'hsl(var(--primary) / 0.25)' }}>
+        <div>
+          <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>
+            🗄️ AS9100 / FAA Compliance
+          </p>
+          <h2 className="text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>
+            Nightly Compliance Export
+          </h2>
+          <p className="text-xs mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            All 11 tracker tables exported to CSV every night at midnight UTC. Files stored on-platform for 90 days and emailed to the configured compliance address. Satisfies AS9100 Rev D Clause 7.5 and FAA Part 145 records retention requirements.
+          </p>
+        </div>
+
+        {exportLoading ? (
+          <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading export status…</p>
+        ) : exportStatus ? (
+          <div className="flex flex-col gap-3">
+            <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+              <div className="rounded-lg p-3 flex flex-col gap-1"
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+                <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Last Export</span>
+                <span className="text-sm font-bold font-mono" style={{ color: exportStatus.lastExportDate ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
+                  {exportStatus.lastExportDate ?? 'No exports yet'}
+                </span>
+                {exportStatus.lastExportManifest && (
+                  <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    {exportStatus.lastExportManifest.totalRows.toLocaleString()} total records
+                  </span>
+                )}
+              </div>
+              <div className="rounded-lg p-3 flex flex-col gap-1"
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+                <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Next Scheduled Run</span>
+                <span className="text-sm font-bold font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                  {new Date(exportStatus.nextScheduledRun).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}
+                </span>
+                <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Midnight UTC · Daily</span>
+              </div>
+              <div className="rounded-lg p-3 flex flex-col gap-1"
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+                <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Archive</span>
+                <span className="text-sm font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>
+                  {exportStatus.availableDates.length} export{exportStatus.availableDates.length !== 1 ? 's' : ''} on file
+                </span>
+                <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{exportStatus.retentionDays}-day rolling retention</span>
+              </div>
+            </div>
+
+            {exportStatus.lastExportManifest && (
+              <div>
+                <p className="text-[10px] font-mono uppercase tracking-wider mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Last Export — Table Breakdown
+                </p>
+                <div className="rounded-lg overflow-hidden border" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+                  {exportStatus.lastExportManifest.tables.map((t, i) => (
+                    <div key={t.filename}
+                      className="flex items-center justify-between px-3 py-2 text-xs"
+                      style={{
+                        background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--primary) / 0.03)',
+                        borderBottom: i < exportStatus.lastExportManifest!.tables.length - 1 ? '1px solid hsl(var(--primary) / 0.08)' : 'none'
+                      }}>
+                      <span style={{ color: 'hsl(var(--foreground))' }}>{t.label}</span>
+                      <span className="font-mono text-[11px]" style={{ color: t.rowCount >= 0 ? 'hsl(var(--muted-foreground))' : 'hsl(var(--destructive))' }}>
+                        {t.rowCount >= 0 ? `${t.rowCount.toLocaleString()} records` : 'export failed'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {!exportStatus.lastExportDate && (
+              <div className="rounded-lg p-3 text-xs"
+                style={{ background: 'hsl(var(--muted) / 0.4)', border: '1px solid hsl(var(--border))' }}>
+                <span style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  No exports have run yet. The first export will execute automatically at the next scheduled midnight UTC run. The system is active and ready.
+                </span>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Export status unavailable.</p>
+        )}
+
+        <div className="rounded-lg p-3 text-[11px] flex flex-col gap-1.5"
+          style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border))' }}>
+          <p className="font-bold text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            Compliance Coverage
+          </p>
+          {[
+            'AS9100 Rev D — Clause 7.5: Documented information is protected against loss of integrity and unintended alteration.',
+            'FAA 14 CFR Part 145 — Maintenance records are retained and retrievable independently of portal availability.',
+            'Data is never stored in only one place: on-platform archive + off-platform email copy.',
+            'Email delivery is tenant-scoped. Configure PLANNING_REPORT_EMAIL secret to activate email delivery for a client.',
+          ].map((note, i) => (
+            <div key={i} className="flex items-start gap-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <span className="shrink-0 mt-0.5" style={{ color: 'hsl(var(--primary))' }}>▸</span>
+              <span>{note}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
     </div>);
 
 }

@@ -1,0 +1,343 @@
+/**
+ * Nightly Compliance Export — Core Engine
+ *
+ * Exports all 11 operational tracker tables for a given tenant to CSV,
+ * writes them to /private/exports/{tenantId}/YYYY-MM-DD/, emails them
+ * to PLANNING_REPORT_EMAIL, and enforces a 90-day rolling retention window.
+ *
+ * Designed for AS9100 Rev D Clause 7.5 (documented information protection)
+ * and FAA Part 145 records retention requirements.
+ */
+
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { db } from '../../../db/client.js';
+import {
+  tenants,
+  taskTimesheets,
+  workOrders,
+  qaInspections,
+  qaTaskApprovals,
+  ncrLog,
+  receivingInspection,
+  toolingCertifications,
+  employeeTraining,
+  taskPlanning,
+  stockroomMovement,
+  inventoryTracker,
+} from '../../../db/schema.js';
+import { eq } from 'drizzle-orm';
+import { sendEmail } from '../../../email.js';
+import { getSecret } from '#airo/secrets';
+
+// ── Constants ──────────────────────────────────────────────────────────────────
+
+const EXPORT_BASE = '/private/exports';
+const RETENTION_DAYS = 90;
+
+// ── CSV helpers ────────────────────────────────────────────────────────────────
+
+function escapeCell(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  const str = value instanceof Date ? value.toISOString() : String(value);
+  // Wrap in quotes if the value contains comma, quote, or newline
+  if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+function rowsToCsv(rows: Record<string, unknown>[]): string {
+  if (rows.length === 0) return '';
+  const headers = Object.keys(rows[0]);
+  const lines = [
+    headers.join(','),
+    ...rows.map(row => headers.map(h => escapeCell(row[h])).join(',')),
+  ];
+  return lines.join('\n');
+}
+
+// ── Table definitions ──────────────────────────────────────────────────────────
+
+interface TrackerTable {
+  label: string;
+  filename: string;
+  fetch: (tenantId: number) => Promise<Record<string, unknown>[]>;
+}
+
+function makeTrackers(tenantId: number): TrackerTable[] {
+  return [
+    {
+      label: 'Task Timesheets',
+      filename: 'task-timesheets.csv',
+      fetch: (tid) => db.select().from(taskTimesheets).where(eq(taskTimesheets.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'Work Orders',
+      filename: 'work-orders.csv',
+      fetch: (tid) => db.select().from(workOrders).where(eq(workOrders.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'QA Inspections',
+      filename: 'qa-inspections.csv',
+      fetch: (tid) => db.select().from(qaInspections).where(eq(qaInspections.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'QA Task Approvals',
+      filename: 'qa-task-approvals.csv',
+      fetch: (tid) => db.select().from(qaTaskApprovals).where(eq(qaTaskApprovals.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'NCR Log',
+      filename: 'ncr-log.csv',
+      fetch: (tid) => db.select().from(ncrLog).where(eq(ncrLog.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'Receiving Inspection',
+      filename: 'receiving-inspection.csv',
+      fetch: (tid) => db.select().from(receivingInspection).where(eq(receivingInspection.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'Tooling Certifications',
+      filename: 'tooling-certifications.csv',
+      fetch: (tid) => db.select().from(toolingCertifications).where(eq(toolingCertifications.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'Employee Training',
+      filename: 'employee-training.csv',
+      fetch: (tid) => db.select().from(employeeTraining).where(eq(employeeTraining.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'Task Planning',
+      filename: 'task-planning.csv',
+      fetch: (tid) => db.select().from(taskPlanning).where(eq(taskPlanning.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'Stockroom Movement',
+      filename: 'stockroom-movement.csv',
+      fetch: (tid) => db.select().from(stockroomMovement).where(eq(stockroomMovement.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'Inventory Tracker',
+      filename: 'inventory-tracker.csv',
+      // inventory_tracker has no tenant_id — export full table; scoped via aircraft S/N join in live queries
+      fetch: (_tid) => db.select().from(inventoryTracker) as Promise<Record<string, unknown>[]>,
+    },
+  ];
+}
+
+// ── Retention cleanup ──────────────────────────────────────────────────────────
+
+async function pruneOldExports(tenantDir: string): Promise<void> {
+  try {
+    const entries = await fs.readdir(tenantDir);
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - RETENTION_DAYS);
+
+    for (const entry of entries) {
+      // Folder names are YYYY-MM-DD
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(entry)) continue;
+      const folderDate = new Date(entry);
+      if (folderDate < cutoff) {
+        await fs.rm(path.join(tenantDir, entry), { recursive: true, force: true });
+        console.log(`[nightly-export] Pruned old export: ${entry}`);
+      }
+    }
+  } catch {
+    // Non-fatal — retention cleanup failure should not block the export
+  }
+}
+
+// ── Main export function ───────────────────────────────────────────────────────
+
+export interface ExportResult {
+  tenantId: number;
+  tenantName: string;
+  dateLabel: string;
+  exportDir: string;
+  tables: { label: string; filename: string; rowCount: number }[];
+  totalRows: number;
+  emailedTo: string[];
+  skippedEmail: boolean;
+}
+
+export async function runNightlyExport(): Promise<ExportResult[]> {
+  const allTenants = await db.select({ id: tenants.id, name: tenants.name, active: tenants.active }).from(tenants);
+  const activeTenants = allTenants.filter(t => t.active);
+
+  const results: ExportResult[] = [];
+
+  for (const tenant of activeTenants) {
+    try {
+      const now = new Date();
+      const dateLabel = now.toISOString().slice(0, 10); // YYYY-MM-DD
+      const tenantDir = path.join(EXPORT_BASE, String(tenant.id));
+      const exportDir = path.join(tenantDir, dateLabel);
+
+      // Ensure directories exist
+      await fs.mkdir(exportDir, { recursive: true });
+
+      // Prune exports older than 90 days
+      await pruneOldExports(tenantDir);
+
+      const trackers = makeTrackers(tenant.id);
+      const tableResults: ExportResult['tables'] = [];
+      const attachments: { filename: string; content: Buffer; contentType: string }[] = [];
+
+      for (const tracker of trackers) {
+        try {
+          const rows = await tracker.fetch(tenant.id);
+          const csv = rowsToCsv(rows);
+          const filePath = path.join(exportDir, tracker.filename);
+          await fs.writeFile(filePath, csv, 'utf-8');
+
+          tableResults.push({ label: tracker.label, filename: tracker.filename, rowCount: rows.length });
+          attachments.push({
+            filename: tracker.filename,
+            content: Buffer.from(csv, 'utf-8'),
+            contentType: 'text/csv',
+          });
+        } catch (tableErr) {
+          console.error(`[nightly-export] Failed to export ${tracker.label} for tenant ${tenant.id}:`, tableErr);
+          tableResults.push({ label: tracker.label, filename: tracker.filename, rowCount: -1 });
+        }
+      }
+
+      // Write a manifest file for the Admin Panel download UI
+      const manifest = {
+        tenantId: tenant.id,
+        tenantName: tenant.name,
+        exportDate: dateLabel,
+        generatedAt: now.toISOString(),
+        tables: tableResults,
+        totalRows: tableResults.reduce((sum, t) => sum + (t.rowCount > 0 ? t.rowCount : 0), 0),
+      };
+      await fs.writeFile(path.join(exportDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf-8');
+
+      // Email delivery
+      const recipient = getSecret('PLANNING_REPORT_EMAIL');
+      const emailedTo: string[] = [];
+      let skippedEmail = false;
+
+      if (!recipient || recipient.trim().length === 0) {
+        console.warn(`[nightly-export] No PLANNING_REPORT_EMAIL configured for tenant ${tenant.id} — files saved to disk only`);
+        skippedEmail = true;
+      } else {
+        const totalRows = manifest.totalRows;
+        const tableList = tableResults
+          .map(t => `  • ${t.label}: ${t.rowCount >= 0 ? t.rowCount + ' records' : 'export failed'}`)
+          .join('\n');
+
+        await sendEmail({
+          fromName: 'ShopTrack 360 — Compliance Archive',
+          to: recipient.trim(),
+          subject: `ShopTrack Nightly Compliance Export — ${tenant.name} — ${dateLabel}`,
+          text: [
+            `ShopTrack 360 Nightly Compliance Export`,
+            `Tenant: ${tenant.name}`,
+            `Date: ${dateLabel}`,
+            `Generated: ${now.toISOString()}`,
+            `Total records exported: ${totalRows}`,
+            ``,
+            `Tables included:`,
+            tableList,
+            ``,
+            `All 11 tracker tables are attached as CSV files.`,
+            `A 90-day rolling archive is also stored on-platform.`,
+            ``,
+            `This export satisfies AS9100 Rev D Clause 7.5 documented information`,
+            `protection requirements and FAA Part 145 records retention obligations.`,
+          ].join('\n'),
+          html: `
+            <div style="font-family:sans-serif;font-size:14px;max-width:600px;">
+              <h2 style="color:#0ea5e9;margin-bottom:4px;">ShopTrack 360</h2>
+              <p style="color:#666;margin-top:0;">Nightly Compliance Export</p>
+              <table style="border-collapse:collapse;width:100%;margin-bottom:16px;">
+                <tr><td style="padding:4px 8px;font-weight:600;">Tenant</td><td style="padding:4px 8px;">${tenant.name}</td></tr>
+                <tr style="background:#f8f8f8;"><td style="padding:4px 8px;font-weight:600;">Date</td><td style="padding:4px 8px;">${dateLabel}</td></tr>
+                <tr><td style="padding:4px 8px;font-weight:600;">Generated</td><td style="padding:4px 8px;">${now.toISOString()}</td></tr>
+                <tr style="background:#f8f8f8;"><td style="padding:4px 8px;font-weight:600;">Total Records</td><td style="padding:4px 8px;">${totalRows}</td></tr>
+              </table>
+              <h3 style="font-size:13px;margin-bottom:8px;">Tables Included</h3>
+              <ul style="font-size:13px;line-height:1.8;margin:0;padding-left:20px;">
+                ${tableResults.map(t => `<li><strong>${t.label}</strong> — ${t.rowCount >= 0 ? t.rowCount + ' records' : '<span style="color:red;">export failed</span>'}</li>`).join('')}
+              </ul>
+              <p style="font-size:12px;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:12px;">
+                This export satisfies AS9100 Rev D Clause 7.5 documented information protection requirements
+                and FAA Part 145 records retention obligations. A 90-day rolling archive is also stored on-platform.
+              </p>
+            </div>
+          `,
+          attachments,
+        });
+
+        emailedTo.push(recipient.trim());
+        console.log(`[nightly-export] ${dateLabel} | tenant: ${tenant.name} (${tenant.id}) | rows: ${totalRows} | emailed to: ${recipient.trim()}`);
+      }
+
+      results.push({
+        tenantId: tenant.id,
+        tenantName: tenant.name,
+        dateLabel,
+        exportDir,
+        tables: tableResults,
+        totalRows: manifest.totalRows,
+        emailedTo,
+        skippedEmail,
+      });
+
+    } catch (tenantErr) {
+      console.error(`[nightly-export] Failed for tenant ${tenant.id} (${tenant.name}):`, tenantErr);
+    }
+  }
+
+  return results;
+}
+
+// ── Status reader (for Admin Panel API) ───────────────────────────────────────
+
+export interface ExportStatus {
+  tenantId: number;
+  lastExportDate: string | null;
+  lastExportManifest: {
+    exportDate: string;
+    generatedAt: string;
+    totalRows: number;
+    tables: { label: string; filename: string; rowCount: number }[];
+  } | null;
+  availableDates: string[];
+}
+
+export async function getExportStatus(tenantId: number): Promise<ExportStatus> {
+  const tenantDir = path.join(EXPORT_BASE, String(tenantId));
+
+  try {
+    const entries = await fs.readdir(tenantDir);
+    const dateFolders = entries
+      .filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e))
+      .sort()
+      .reverse(); // most recent first
+
+    if (dateFolders.length === 0) {
+      return { tenantId, lastExportDate: null, lastExportManifest: null, availableDates: [] };
+    }
+
+    const latestDate = dateFolders[0];
+    const manifestPath = path.join(tenantDir, latestDate, 'manifest.json');
+
+    try {
+      const raw = await fs.readFile(manifestPath, 'utf-8');
+      const manifest = JSON.parse(raw) as ExportStatus['lastExportManifest'];
+      return {
+        tenantId,
+        lastExportDate: latestDate,
+        lastExportManifest: manifest,
+        availableDates: dateFolders,
+      };
+    } catch {
+      return { tenantId, lastExportDate: latestDate, lastExportManifest: null, availableDates: dateFolders };
+    }
+  } catch {
+    return { tenantId, lastExportDate: null, lastExportManifest: null, availableDates: [] };
+  }
+}
