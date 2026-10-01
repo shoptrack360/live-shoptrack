@@ -2667,6 +2667,22 @@
       "classifiedAt": 1790778639480,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790778629513_file_6dHlPK-sj_.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data import interface showing an error message about missing required columns. User is seeking help troubleshooting a CSV upload issue.",
+      "fileName": "screenshot-2026-10-01T01-56-11.jpg",
+      "classifiedAt": 1790819780270,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790819771837_file_McPD4keSCj.jpg"
     }
   ]
 }
