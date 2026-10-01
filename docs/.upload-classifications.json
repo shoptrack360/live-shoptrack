@@ -2781,6 +2781,22 @@
       "classifiedAt": 1790836794602,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790836788216_file_Tc6fFQY80t.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a G-DASH interface showing a data-loading error state with red-tagged tools and a 'Waiting for data' message. User is asking a question about the interface's intended use and functionality, not requesting it be placed on a website or generated.",
+      "fileName": "screenshot-2026-10-01T16-11-06.jpg",
+      "classifiedAt": 1790871235055,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790871067082_file_i68hSt8QUO.jpg"
     }
   ]
 }

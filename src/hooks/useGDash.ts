@@ -131,33 +131,68 @@ export function useGDash(enabled: boolean) {
 
   const fetchAll = useCallback(async () => {
     try {
-      const [metrics, techLog, ncrLog, qaNcr, qaActivities, recNcr, toolingCerts] =
-        await Promise.all([
-          fetchJson<MetricsSummary>('/api/metrics/summary'),
-          fetchJson<TechLogRow[]>('/api/timesheet/tech-log?period=daily'),
-          fetchJson<NcrLogRow[]>('/api/reports/ncr-log'),
-          fetchJson<QaNcrRow[]>('/api/reports/qa-ncr'),
-          fetchJson<QaActivityRow[]>('/api/reports/qa-activities?period=daily'),
-          fetchJson<RecNcrRow[]>('/api/reports/rec-ncr?period=daily'),
-          fetchJson<ToolingCertRow[]>('/api/admin/tooling-certs'),
-        ]);
-
-      const next: GDashData = { metrics, techLog, ncrLog, qaNcr, qaActivities, recNcr, toolingCerts };
-      const serialized = JSON.stringify(next);
+      // Use allSettled so a single failing endpoint shows stale data + error banner
+      // instead of blanking the entire overhead monitor
+      const [
+        metricsResult,
+        techLogResult,
+        ncrLogResult,
+        qaNcrResult,
+        qaActivitiesResult,
+        recNcrResult,
+        toolingCertsResult,
+      ] = await Promise.allSettled([
+        fetchJson<MetricsSummary>('/api/metrics/summary'),
+        fetchJson<TechLogRow[]>('/api/timesheet/tech-log?period=daily'),
+        fetchJson<NcrLogRow[]>('/api/reports/ncr-log'),
+        fetchJson<QaNcrRow[]>('/api/reports/qa-ncr'),
+        fetchJson<QaActivityRow[]>('/api/reports/qa-activities?period=daily'),
+        fetchJson<RecNcrRow[]>('/api/reports/rec-ncr?period=daily'),
+        fetchJson<ToolingCertRow[]>('/api/admin/tooling-certs'),
+      ]);
 
       setLastPolled(new Date());
 
-      if (serialized !== prevRef.current) {
-        prevRef.current = serialized;
-        setData(next);
-        setLastUpdated(new Date());
-        setError(null);
-        // Flash the data-changed indicator for 2 s so the overhead monitor
-        // shows a visible pulse only when tracker modules produced new data
-        setDataChanged(true);
-        if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
-        flashTimerRef.current = setTimeout(() => setDataChanged(false), 2_000);
-      }
+      // Collect any endpoint errors for the error banner
+      const endpointErrors: string[] = [];
+      const label = (url: string, r: PromiseSettledResult<unknown>) => {
+        if (r.status === 'rejected') endpointErrors.push(`Error: ${r.reason} ${url} — showing last known data`);
+      };
+      label('/api/metrics/summary',              metricsResult);
+      label('/api/timesheet/tech-log',           techLogResult);
+      label('/api/reports/ncr-log',              ncrLogResult);
+      label('/api/reports/qa-ncr',               qaNcrResult);
+      label('/api/reports/qa-activities',        qaActivitiesResult);
+      label('/api/reports/rec-ncr',              recNcrResult);
+      label('/api/admin/tooling-certs',          toolingCertsResult);
+
+      // Only update state for endpoints that succeeded; keep previous values for failed ones
+      setData((prev) => {
+        const base = prev ?? {} as GDashData;
+        const next: GDashData = {
+          metrics:      metricsResult.status      === 'fulfilled' ? metricsResult.value      : base.metrics,
+          techLog:      techLogResult.status      === 'fulfilled' ? techLogResult.value      : (base.techLog      ?? []),
+          ncrLog:       ncrLogResult.status       === 'fulfilled' ? ncrLogResult.value       : (base.ncrLog       ?? []),
+          qaNcr:        qaNcrResult.status        === 'fulfilled' ? qaNcrResult.value        : (base.qaNcr        ?? []),
+          qaActivities: qaActivitiesResult.status === 'fulfilled' ? qaActivitiesResult.value : (base.qaActivities ?? []),
+          recNcr:       recNcrResult.status       === 'fulfilled' ? recNcrResult.value       : (base.recNcr       ?? []),
+          toolingCerts: toolingCertsResult.status === 'fulfilled' ? toolingCertsResult.value : (base.toolingCerts ?? []),
+        };
+
+        // Only trigger re-render + flash when data actually changed
+        const serialized = JSON.stringify(next);
+        if (serialized !== prevRef.current) {
+          prevRef.current = serialized;
+          setLastUpdated(new Date());
+          setDataChanged(true);
+          if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
+          flashTimerRef.current = setTimeout(() => setDataChanged(false), 2_000);
+        }
+
+        return next;
+      });
+
+      setError(endpointErrors.length > 0 ? endpointErrors.join('\n') : null);
     } catch (err) {
       setError(String(err));
     } finally {
