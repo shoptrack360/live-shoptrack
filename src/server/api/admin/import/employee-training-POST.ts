@@ -66,9 +66,17 @@ export default async function handler(req: Request, res: Response) {
       const instructor     = raw.instructor?.toString().trim()     || null;
       const email          = raw.email?.toString().trim()          || null;
 
+      // All training fields are optional — skip rows that have no meaningful data
+      // rather than erroring, so a data sheet without training info imports cleanly.
+      if (!trainingId && !employeeName && !badgeNumber && !trainingType) {
+        skipped++;
+        results.push({ trainingId: '(blank)', status: 'skipped', message: 'No training data — row skipped' });
+        continue;
+      }
+      // If a row has some but not all required fields, skip with a soft warning
       if (!trainingId || !employeeName || !badgeNumber || !trainingType) {
-        results.push({ trainingId: trainingId || '(blank)', status: 'error', message: 'trainingId, employeeName, badgeNumber, trainingType are required' });
-        errors++;
+        skipped++;
+        results.push({ trainingId: trainingId || '(blank)', status: 'skipped', message: 'Incomplete training row — skipped (trainingId, employeeName, badgeNumber, trainingType all needed to import)' });
         continue;
       }
 
