@@ -1847,6 +1847,240 @@ function RegistryPanel<T extends {id: number;}>({
 }
 
 // ── Aircraft Registry Panel (inside ImportTab) ────────────────────────────────
+// ── Assign Product Structure to Aircraft ──────────────────────────────────────
+// Reads active aircraft from the registry, lets the admin select one or more,
+// then calls POST /api/admin/assign-product-structure to stamp all valid
+// product-structure template rows (aircraftNumber='') to each selected S/N.
+function AssignProductStructurePanel() {
+  const [open, setOpen]             = useState(false);
+  const [aircraft, setAircraft]     = useState<{ id: number; serialNumber: string; active: boolean }[]>([]);
+  const [loading, setLoading]       = useState(false);
+  const [selected, setSelected]     = useState<Set<string>>(new Set());
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult]         = useState<{
+    templateCount: number;
+    aircraftCount: number;
+    inserted: number;
+    updated: number;
+    errors: number;
+    perAircraft: { sn: string; inserted: number; updated: number; errors: number }[];
+  } | null>(null);
+  const [error, setError]           = useState('');
+
+  async function loadAircraft() {
+    setLoading(true); setError('');
+    try {
+      const res = await fetch('/api/admin/aircraft');
+      if (!res.ok) throw new Error('Failed to load aircraft');
+      const rows: { id: number; serialNumber: string; active: boolean }[] = await res.json();
+      setAircraft(rows.filter((r) => r.active));
+    } catch (e) { setError(String(e)); }
+    setLoading(false);
+  }
+
+  function handleOpen() {
+    if (!open) { setOpen(true); loadAircraft(); }
+    else { setOpen(false); setResult(null); setSelected(new Set()); setError(''); }
+  }
+
+  function toggleSN(sn: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(sn)) next.delete(sn); else next.add(sn);
+      return next;
+    });
+  }
+
+  function selectAll() { setSelected(new Set(aircraft.map((a) => a.serialNumber))); }
+  function clearAll()  { setSelected(new Set()); }
+
+  async function handleAssign() {
+    if (selected.size === 0) return;
+    setSubmitting(true); setError(''); setResult(null);
+    try {
+      const res = await fetch('/api/admin/assign-product-structure', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ serialNumbers: Array.from(selected) }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Assignment failed');
+      setResult(data);
+    } catch (e) { setError(String(e)); }
+    setSubmitting(false);
+  }
+
+  return (
+    <div className="border-t pt-5 mt-2" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>
+            📋 Assign Product Structure to Aircraft
+          </p>
+          <p className="text-xs mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Stamps all planned tasks to one or more active aircraft S/Ns
+          </p>
+        </div>
+        <button onClick={handleOpen}
+          className="px-3 py-1 rounded text-xs font-semibold transition-all"
+          style={{ background: open ? 'hsl(var(--primary) / 0.15)' : 'transparent', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+          {open ? '▲ Hide' : '▼ Open'}
+        </button>
+      </div>
+
+      {open && (
+        <div className="space-y-4">
+          {error && <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>⚠ {error}</p>}
+
+          {loading && <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading aircraft…</p>}
+
+          {!loading && aircraft.length === 0 && !error && (
+            <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              No active aircraft found. Activate aircraft in the Aircraft Registry first.
+            </p>
+          )}
+
+          {!loading && aircraft.length > 0 && !result && (
+            <>
+              {/* Info box */}
+              <div className="rounded p-3 text-xs space-y-1"
+                style={{ background: 'hsl(var(--primary) / 0.06)', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                <p style={{ color: 'hsl(var(--foreground))' }}>
+                  <span className="font-semibold">How it works:</span> Select one or more active aircraft below.
+                  The system will copy all planned tasks (from the product structure baseline) to each selected S/N.
+                </p>
+                <p style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  • Existing task rows for a selected S/N will have their planning fields updated (hours, target, team).
+                  Live tracker data (actual hours, status, QA) is never touched.
+                </p>
+                <p style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  • Scales to any client size — 1,500 tasks × 147 aircraft handled automatically.
+                </p>
+              </div>
+
+              {/* Select all / clear */}
+              <div className="flex gap-2 items-center">
+                <button onClick={selectAll}
+                  className="px-3 py-1 rounded text-xs font-semibold"
+                  style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+                  Select All ({aircraft.length})
+                </button>
+                <button onClick={clearAll}
+                  className="px-3 py-1 rounded text-xs font-semibold"
+                  style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
+                  Clear
+                </button>
+                <span className="text-xs ml-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  {selected.size} of {aircraft.length} selected
+                </span>
+              </div>
+
+              {/* Aircraft checkbox list */}
+              <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '260px' }}>
+                <table className="text-xs w-full border-collapse" style={{ minWidth: '300px' }}>
+                  <thead>
+                    <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                      <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)', width: '40px' }}>✓</th>
+                      <th className="px-3 py-2 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Aircraft S/N</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {aircraft.map((a, i) => (
+                      <tr key={a.id}
+                        onClick={() => toggleSN(a.serialNumber)}
+                        className="cursor-pointer"
+                        style={{
+                          background: selected.has(a.serialNumber)
+                            ? 'hsl(var(--primary) / 0.08)'
+                            : i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)',
+                        }}>
+                        <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <input type="checkbox" readOnly
+                            checked={selected.has(a.serialNumber)}
+                            className="cursor-pointer"
+                            style={{ accentColor: 'hsl(var(--primary))' }} />
+                        </td>
+                        <td className="px-3 py-1.5 border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>
+                          {a.serialNumber}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Assign button */}
+              <button
+                onClick={handleAssign}
+                disabled={submitting || selected.size === 0}
+                className="px-5 py-2 rounded text-xs font-bold transition-all"
+                style={{
+                  background: selected.size === 0 ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
+                  color: selected.size === 0 ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary-foreground))',
+                  opacity: submitting ? 0.7 : 1,
+                  cursor: selected.size === 0 || submitting ? 'not-allowed' : 'pointer',
+                }}>
+                {submitting
+                  ? `Assigning to ${selected.size} aircraft…`
+                  : `Assign Product Structure → ${selected.size} Aircraft`}
+              </button>
+            </>
+          )}
+
+          {/* Results */}
+          {result && (
+            <div className="space-y-3">
+              <div className="rounded p-4 space-y-2"
+                style={{ background: result.errors === 0 ? 'hsl(var(--primary) / 0.06)' : 'hsl(var(--destructive) / 0.06)', border: `1px solid ${result.errors === 0 ? 'hsl(var(--primary) / 0.25)' : 'hsl(var(--destructive) / 0.3)'}` }}>
+                <p className="text-xs font-bold" style={{ color: result.errors === 0 ? 'hsl(var(--primary))' : 'hsl(var(--destructive))' }}>
+                  {result.errors === 0 ? '✓ Assignment Complete' : '⚠ Assignment Completed with Errors'}
+                </p>
+                <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-xs" style={{ color: 'hsl(var(--foreground))' }}>
+                  <span>Template tasks found:</span><span className="font-mono font-semibold">{result.templateCount}</span>
+                  <span>Aircraft stamped:</span><span className="font-mono font-semibold">{result.aircraftCount}</span>
+                  <span>Rows inserted (new):</span><span className="font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>{result.inserted}</span>
+                  <span>Rows updated (existing):</span><span className="font-mono font-semibold">{result.updated}</span>
+                  {result.errors > 0 && <><span style={{ color: 'hsl(var(--destructive))' }}>Errors:</span><span className="font-mono font-semibold" style={{ color: 'hsl(var(--destructive))' }}>{result.errors}</span></>}
+                </div>
+              </div>
+
+              {/* Per-aircraft breakdown */}
+              <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
+                <table className="text-xs w-full border-collapse" style={{ minWidth: '360px' }}>
+                  <thead>
+                    <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                      <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Aircraft S/N</th>
+                      <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Inserted</th>
+                      <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Updated</th>
+                      <th className="px-3 py-2 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Errors</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.perAircraft.map((row, i) => (
+                      <tr key={row.sn} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
+                        <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{row.sn}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{row.inserted}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{row.updated}</td>
+                        <td className="px-3 py-1.5 border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: row.errors > 0 ? 'hsl(var(--destructive))' : 'hsl(var(--muted-foreground))' }}>{row.errors}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <button onClick={() => { setResult(null); setSelected(new Set()); loadAircraft(); }}
+                className="px-4 py-1.5 rounded text-xs font-semibold"
+                style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+                ↩ Assign Again
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 interface AircraftRow {id: number;serialNumber: string;model: string | null;active: boolean;createdAt: string | null;}
 
 function AircraftRegistryPanel() {
@@ -2284,6 +2518,9 @@ function ImportTab() {
 
       {/* Aircraft Registry Management */}
       <AircraftRegistryPanel />
+
+      {/* Assign Product Structure to Aircraft */}
+      <AssignProductStructurePanel />
 
       {/* Tasks Registry */}
       <RegistryPanel<{id: number;taskNumber: string;revLevel: string;description: string | null;active: boolean;}>
