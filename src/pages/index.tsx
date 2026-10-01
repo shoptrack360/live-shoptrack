@@ -277,7 +277,7 @@ export default function HomePage() {
           /* ── LOGIN VIEW ── */
           <motion.div
             key="login"
-            className="relative z-10 flex flex-col items-center w-full px-2 pt-6 md:pt-0"
+            className="relative z-10 flex flex-col items-center w-full px-0 md:px-4 pt-6 md:pt-0"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
@@ -285,7 +285,7 @@ export default function HomePage() {
 
             {/* ── Login card ── */}
             <motion.div
-              className="w-full max-w-md rounded-lg px-4 py-6 md:px-10 md:py-10 flex flex-col gap-6"
+              className="w-full max-w-md rounded-none md:rounded-lg px-5 py-6 md:px-10 md:py-10 flex flex-col gap-6"
               style={{ background: 'hsl(var(--card))' }}>
 
               {/* Mobile-only logo inside card */}
