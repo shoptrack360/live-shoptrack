@@ -2797,6 +2797,22 @@
       "classifiedAt": 1790871235055,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790871067082_file_i68hSt8QUO.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Looker data connector interface showing project, dataset, and table selection. User references this as a prior workflow example to replicate with updated 360 data on the same charts.",
+      "fileName": "screenshot-2026-10-01T18-59-00.jpg",
+      "classifiedAt": 1790881247919,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790881140737_file_sTlclY8yNt.jpg"
     }
   ]
 }
