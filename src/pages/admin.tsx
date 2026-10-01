@@ -1854,9 +1854,11 @@ function AircraftRegistryPanel() {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
   const [deleting, setDeleting] = useState<number | null>(null);
+  const [toggling, setToggling] = useState<number | null>(null);
   const [confirm, setConfirm] = useState<AircraftRow | null>(null);
   const [error, setError] = useState('');
   const [open, setOpen] = useState(false);
+  const [showInactive, setShowInactive] = useState(true);
 
   async function load() {
     setLoading(true);setError('');
@@ -1882,10 +1884,28 @@ function AircraftRegistryPanel() {
     setDeleting(null);
   }
 
-  const filtered = rows.filter((r) =>
-  r.serialNumber.toLowerCase().includes(search.toLowerCase()) ||
-  (r.model ?? '').toLowerCase().includes(search.toLowerCase())
-  );
+  async function handleToggleActive(row: AircraftRow) {
+    setToggling(row.id);setError('');
+    try {
+      const res = await fetch(`/api/admin/aircraft/${row.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !row.active }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Update failed');
+      setRows((prev) => prev.map((r) => r.id === row.id ? { ...r, active: !r.active } : r));
+    } catch (e) {setError(String(e));}
+    setToggling(null);
+  }
+
+  const filtered = rows.filter((r) => {
+    const matchesSearch =
+      r.serialNumber.toLowerCase().includes(search.toLowerCase()) ||
+      (r.model ?? '').toLowerCase().includes(search.toLowerCase());
+    const matchesActive = showInactive ? true : r.active;
+    return matchesSearch && matchesActive;
+  });
 
   return (
     <div className="border-t pt-5 mt-2" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
@@ -1902,11 +1922,16 @@ function AircraftRegistryPanel() {
 
       {open &&
       <div className="space-y-3">
-          <div className="flex gap-2 items-center">
+          <div className="flex gap-2 items-center flex-wrap">
             <input value={search} onChange={(e) => setSearch(e.target.value)}
           placeholder="Search serial number or model…"
           className="flex-1 rounded border px-3 py-1.5 text-xs"
-          style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))', outline: 'none' }} />
+          style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))', outline: 'none', minWidth: '160px' }} />
+            <button onClick={() => setShowInactive((v) => !v)}
+          className="px-3 py-1.5 rounded text-xs font-semibold whitespace-nowrap"
+          style={{ background: showInactive ? 'hsl(var(--muted))' : 'hsl(var(--primary) / 0.1)', color: showInactive ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary))', border: `1px solid ${showInactive ? 'hsl(var(--border))' : 'hsl(var(--primary) / 0.3)'}` }}>
+              {showInactive ? 'Hide Inactive' : 'Show All'}
+            </button>
             <button onClick={load} disabled={loading}
           className="px-3 py-1.5 rounded text-xs font-semibold"
           style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
@@ -1916,7 +1941,7 @@ function AircraftRegistryPanel() {
 
           {error && <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>⚠ {error}</p>}
 
-          {/* Confirm dialog */}
+          {/* Confirm delete dialog */}
           {confirm &&
         <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--destructive) / 0.4)', background: 'hsl(var(--destructive) / 0.06)' }}>
               <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--destructive))' }}>Confirm Delete</p>
@@ -1947,30 +1972,44 @@ function AircraftRegistryPanel() {
 
           {filtered.length > 0 &&
         <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '320px' }}>
-              <table className="text-xs w-full border-collapse" style={{ minWidth: '360px' }}>
+              <table className="text-xs w-full border-collapse" style={{ minWidth: '420px' }}>
                 <thead>
                   <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>S/N</th>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Model</th>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Status</th>
-                    <th className="px-3 py-2 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Action</th>
+                    <th className="px-3 py-2 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((row, i) =>
-              <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
+              <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)', opacity: row.active ? 1 : 0.6 }}>
                       <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{row.serialNumber}</td>
                       <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{row.model || '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: row.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
                         {row.active ? 'Active' : 'Inactive'}
                       </td>
                       <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                        <button onClick={() => {setConfirm(row);setError('');}}
+                        <div className="flex gap-1.5 items-center">
+                          <button
+                    onClick={() => handleToggleActive(row)}
+                    disabled={toggling === row.id}
+                    className="px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap"
+                    style={{
+                      background: row.active ? 'hsl(var(--muted))' : 'hsl(var(--primary) / 0.1)',
+                      color: row.active ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary))',
+                      border: `1px solid ${row.active ? 'hsl(var(--border))' : 'hsl(var(--primary) / 0.3)'}`,
+                      opacity: toggling === row.id ? 0.5 : 1,
+                    }}>
+                            {toggling === row.id ? '…' : row.active ? 'Deactivate' : 'Activate'}
+                          </button>
+                          <button onClick={() => {setConfirm(row);setError('');}}
                   disabled={deleting === row.id}
                   className="px-2 py-0.5 rounded text-xs font-semibold"
                   style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.3)' }}>
-                          Delete
-                        </button>
+                            Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
               )}
