@@ -1,14 +1,14 @@
 {
   "header": {
-    "title": "METRICS",
-    "backLabel": "Workspace",
-    "footer": "LIVE · AUTO-REFRESH 60s · SHOPTRACK 360"
+    "title": "Pulse-Dash",
+    "backLabel": "← Portal",
+    "footer": "ShopTrack 360 · Pulse-Dash"
   },
   "authGate": {
-    "message": "Portal session required to view metrics.",
-    "backButton": "← Workspace"
+    "message": "Access restricted. Please authenticate.",
+    "backButton": "← Back to Portal"
   },
-  "errorBanner": "showing last known data",
+  "errorBanner": "Failed to load metrics data.",
   "emptyState": "No aircraft data available.",
   "kpis": {
     "avgProd": "Avg Productivity",
@@ -22,7 +22,7 @@
     "taskDonut": "Task Status",
     "taskPerSn": "Tasks per S/N",
     "ncrWorkflow": "NCR Workflow",
-    "hours": "Hours",
+    "hours": "Total Hours (Actual + Rework)",
     "inventory": "Inventory",
     "delivery": "Delivery"
   }

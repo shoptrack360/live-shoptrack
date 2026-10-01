@@ -6,24 +6,15 @@
  *   - ncrCount + NCR workflow step counts
  *   - promiseDeliveryDate
  *   - taskStatus counts (completed / in-progress / not-started) from task_planning
- *   - actualHours / plannedHours per S/N (summed from team_hours)
+ *   - actualHours / reworkHours per S/N (summed from task_timesheets — live tracker)
  *   - inventory bucket totals
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { aircraftSummary, taskPlanning, teamHours, tenants } from '../../../db/schema.js';
+import { aircraftSummary, taskPlanning, taskTimesheets, tenants } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
-
-/** Convert HH:MM:SS or H:MM:SS string → decimal hours */
-function hmsToHours(hms: string | null | undefined): number {
-  if (!hms) return 0;
-  const parts = hms.split(':').map(Number);
-  if (parts.length === 3) return parts[0] + parts[1] / 60 + parts[2] / 3600;
-  if (parts.length === 2) return parts[0] + parts[1] / 60;
-  return Number(hms) || 0;
-}
 
 /** Convert "90.00%" or "90.00" → number */
 function pctToNumber(val: string | null | undefined): number {
@@ -69,40 +60,42 @@ export default async function handler(_req: Request, res: Response) {
       .where(eq(taskPlanning.tenantId, tenant.id))
       .groupBy(taskPlanning.aircraftNumber, taskPlanning.status);
 
-    // 3. Actual + planned hours per S/N from team_hours (sum across teams)
-    // Fetch all rows individually — HH:MM:SS strings require decimal conversion
-    // so we aggregate in JS rather than in SQL.
-    const allTeamRows = await db
+    // 3. Actual + rework hours per S/N — summed directly from task_timesheets (live tracker).
+    //    totalHours is a decimal; rework flag splits the two buckets.
+    //    plannedProductivity still comes from task_planning.
+    const allTimesheetRows = await db
       .select({
-        aircraftNumber: teamHours.aircraftNumber,
-        actualHours:   teamHours.actualHours,
-        plannedHours:  teamHours.plannedHours,
+        aircraftNumber: taskTimesheets.aircraftNumber,
+        totalHours:     taskTimesheets.totalHours,
+        rework:         taskTimesheets.rework,
       })
-      .from(teamHours)
-      .where(eq(teamHours.tenantId, tenant.id));
+      .from(taskTimesheets)
+      .where(eq(taskTimesheets.tenantId, tenant.id));
 
-    // Rework hours + plannedProductivity come from task_planning
+    // plannedProductivity comes from task_planning
     const allTaskHoursRows = await db
       .select({
         aircraftNumber:      taskPlanning.aircraftNumber,
-        reworkHours:         taskPlanning.reworkHours,
         plannedProductivity: taskPlanning.plannedProductivity,
       })
       .from(taskPlanning)
       .where(eq(taskPlanning.tenantId, tenant.id));
 
-    // Aggregate hours per S/N
+    // Aggregate hours per S/N from timesheets
     const hoursMap: Record<string, { actual: number; planned: number; rework: number; plannedProdSum: number; plannedProdCount: number }> = {};
-    for (const row of allTeamRows) {
+    for (const row of allTimesheetRows) {
       const sn = normSN(row.aircraftNumber);
       if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
-      hoursMap[sn].actual  += hmsToHours(row.actualHours);
-      hoursMap[sn].planned += hmsToHours(row.plannedHours);
+      const hrs = parseFloat(row.totalHours ?? '0') || 0;
+      if (row.rework) {
+        hoursMap[sn].rework += hrs;
+      } else {
+        hoursMap[sn].actual += hrs;
+      }
     }
     for (const row of allTaskHoursRows) {
       const sn = normSN(row.aircraftNumber);
       if (!hoursMap[sn]) hoursMap[sn] = { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
-      hoursMap[sn].rework += hmsToHours(row.reworkHours);
       const pp = pctToNumber(row.plannedProductivity);
       if (pp > 0) {
         hoursMap[sn].plannedProdSum   += pp;
@@ -194,9 +187,8 @@ export default async function handler(_req: Request, res: Response) {
         tasksCompleted:     tasks.completed,
         tasksInProgress:    tasks.inProgress,
         tasksNotStarted:    tasks.notStarted,
-        // Hours
+        // Hours — sourced from task_timesheets (live tracker)
         actualHours:          parseFloat(hours.actual.toFixed(2)),
-        plannedHours:         parseFloat(hours.planned.toFixed(2)),
         reworkHours:          parseFloat(hours.rework.toFixed(2)),
         plannedProductivity,
         // Per-task resolved rev levels for this S/N

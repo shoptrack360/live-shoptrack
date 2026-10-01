@@ -10,7 +10,7 @@
  *   2. Overall Task Status — donut
  *   3. Task Status per S/N — stacked bar
  *   4. NCR Workflow Status — stacked bar
- *   5. Actual vs Planned Hours — grouped bar
+ *   5. Total Hours (Actual + Rework) — stacked bar from task_timesheets
  *   6. Inventory Status — stacked bar
  *   7. S/N Delivery Overview — KPI cards
  */
@@ -378,10 +378,9 @@ export default function MetricsPage() {
   }));
 
   const hoursData = aircraft.map((a) => ({
-    sn: a.sn,
-    Actual:  parseFloat((a.actualHours - a.reworkHours).toFixed(2)),
-    Rework:  a.reworkHours,
-    Planned: a.plannedHours,
+    sn:     a.sn,
+    Rework: parseFloat(a.reworkHours.toFixed(2)),
+    Actual: parseFloat(a.actualHours.toFixed(2)),
   }));
 
   const invData = aircraft.map((a) => ({
@@ -655,7 +654,7 @@ export default function MetricsPage() {
               </ResponsiveContainer>
             </ChartCard>
 
-            {/* ── Row 4: Actual vs Planned Hours ── */}
+            {/* ── Row 4: Total Hours (Actual + Rework) ── */}
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <ResponsiveContainer width="100%" height={CHART_H}>
                 <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
@@ -664,9 +663,8 @@ export default function MetricsPage() {
                   <YAxis tick={tickStyleDim} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="Rework"  stackId="a" fill={chartRed}    maxBarSize={20} radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="Actual"  stackId="a" fill={chartBlue}   maxBarSize={20} radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="Planned" fill={chartSlate}  maxBarSize={20} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Rework" stackId="a" fill={chartRed}  maxBarSize={20} radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="Actual" stackId="a" fill={chartBlue} maxBarSize={20} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
