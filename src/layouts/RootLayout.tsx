@@ -4,6 +4,7 @@ import { ScrollRestoration } from 'react-router';
 
 import HomepageSameAsJsonLd from '@/components/HomepageSameAsJsonLd';
 import Website from '@/layouts/Website';
+import FooterController from '@/layouts/parts/FooterController';
 
 interface RootLayoutProps {
   children: ReactElement;
@@ -20,6 +21,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       </Helmet>
       <HomepageSameAsJsonLd />
       <ScrollRestoration />
+      <FooterController />
       {children}
     </Website>
   );

@@ -295,3 +295,19 @@ html {
 .scrollbar-none::-webkit-scrollbar {
   display: none;                /* Chrome/Safari/WebKit */
 }
+
+/* ── Sticky status bar ──────────────────────────────────────────────────────
+   The fixed footer bar (#sticky-status-bar) is always mounted but hidden on
+   full-screen no-chrome routes (/gdash, /metrics, /explore) via a body attr
+   toggled by FooterController. Page content gets 26px bottom padding so the
+   bar never overlaps the last row of a scrollable table or form.
+   ─────────────────────────────────────────────────────────────────────────── */
+body {
+  padding-bottom: 26px;
+}
+body[data-no-sticky-footer] {
+  padding-bottom: 0;
+}
+body[data-no-sticky-footer] #sticky-status-bar {
+  display: none;
+}
