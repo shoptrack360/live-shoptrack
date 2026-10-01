@@ -2845,6 +2845,22 @@
       "classifiedAt": 1790881997549,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790881990568_file_N0bdD0aHEB.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a data visualization/reporting tool interface showing a task planning dashboard with data fields, charts, and configuration options. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-10-01T19-14-49.jpg",
+      "classifiedAt": 1790882096895,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790882090266_file_ElwQ3F-5Nm.jpg"
     }
   ]
 }
