@@ -3018,6 +3018,22 @@
       "classifiedAt": 1790894363768,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790894356245_file_sAGjgtm3_8.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance management system showing a task registry with active inspection tasks. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-10-01T23-50-09.jpg",
+      "classifiedAt": 1790898616386,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790898609741_file_IeKYivUZJv.jpg"
     }
   ]
 }
