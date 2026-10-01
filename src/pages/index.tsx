@@ -412,7 +412,7 @@ export default function HomePage() {
                         type="button"
                         onClick={handlePasskeyLogin}
                         disabled={passkeyLoading}
-                        className="w-full py-2 rounded-md text-[10px] font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-1.5"
+                        className="w-full py-1.5 rounded-md text-[8px] font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-1"
                         style={{
                           background: passkeyLoading ? 'hsl(var(--primary) / 0.08)' : 'hsl(var(--primary) / 0.1)',
                           color: 'hsl(var(--primary))',
@@ -423,7 +423,7 @@ export default function HomePage() {
                         transition={{ duration: 0.2, ease: 'easeOut' as const }}
                         whileHover={{ filter: 'brightness(1.1)' }}
                         whileTap={{ scale: 0.98 }}>
-                        <Fingerprint size={12} />
+                        <Fingerprint size={10} />
                         {passkeyLoading ? 'Verifying…' : 'Use Biometrics'}
                       </motion.button>
                     )}
