@@ -2765,6 +2765,22 @@
       "classifiedAt": 1790836336479,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790836330105_file_eBhE0BQdhi.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data connector interface showing a project selection screen with datasets and tables. User is reporting a connection issue they've encountered before.",
+      "fileName": "screenshot-2026-10-01T06-39-47.jpg",
+      "classifiedAt": 1790836794602,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790836788216_file_Tc6fFQY80t.jpg"
     }
   ]
 }
