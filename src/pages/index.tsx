@@ -257,15 +257,15 @@ export default function HomePage() {
           }} />
         
 
-        {/* ── Top-left logo box ── */}
+        {/* ── Top-left logo box — desktop only (absolute); hidden on mobile (shown inline in card) ── */}
         {hydrated && !authorized &&
         <div
-          className="absolute top-4 left-4 z-20 flex items-center gap-3 px-3 py-2 rounded-sm"
+          className="hidden md:flex absolute top-4 left-4 z-20 items-center gap-3 px-3 py-2 rounded-sm"
           style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
             <img
             src="/airo-assets/images/logo/horizontal"
             alt="ShopTrack 360"
-            className="block h-auto max-h-10 md:max-h-20 w-auto max-w-[140px] md:max-w-[260px] object-contain" />
+            className="block h-auto max-h-20 w-auto max-w-[260px] object-contain" />
           </div>
         }
 
@@ -277,7 +277,7 @@ export default function HomePage() {
           /* ── LOGIN VIEW ── */
           <motion.div
             key="login"
-            className="relative z-10 flex flex-col items-center w-full px-4 pt-20 md:pt-0"
+            className="relative z-10 flex flex-col items-center w-full px-4 pt-6 md:pt-0"
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
@@ -288,8 +288,15 @@ export default function HomePage() {
               className="w-full max-w-md rounded-lg px-5 py-8 md:px-10 md:py-10 flex flex-col gap-6"
               style={{ background: 'hsl(var(--card))' }}>
 
-              <h1 className="text-xl font-bold text-center" style={{ color: 'hsl(var(--foreground))' }}>Secure Portal Login
+              {/* Mobile-only logo inside card */}
+              <div className="flex md:hidden justify-center">
+                <img
+                  src="/airo-assets/images/logo/horizontal"
+                  alt="ShopTrack 360"
+                  className="block h-auto max-h-10 w-auto max-w-[160px] object-contain" />
+              </div>
 
+              <h1 className="text-xl font-bold text-center" style={{ color: 'hsl(var(--foreground))' }}>Secure Portal Login
               </h1>
               <p className="text-sm text-center -mt-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Authorized personnel only
