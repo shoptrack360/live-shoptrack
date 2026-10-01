@@ -2715,6 +2715,22 @@
       "classifiedAt": 1790823222650,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790823217194_file_UiavzFXsiv.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "generic",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Image file is too small, low-resolution, or corrupted to analyze meaningfully. No clear design direction, content structure, or placement intent can be determined.",
+      "fileName": "screenshot-2026-10-01T03-24-17.jpg",
+      "classifiedAt": 1790825064969,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790825057539_file_siu6ioq7us.jpg"
     }
   ]
 }
