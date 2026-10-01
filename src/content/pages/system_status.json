@@ -22,7 +22,7 @@
       "points": [
         "MySQL — industry-standard relational database, fully managed and backed up",
         "Drizzle ORM — type-safe query layer; no raw SQL in application code",
-        "26 purpose-built tables covering every operational domain",
+        "33 purpose-built tables covering every operational domain",
         "Automatic schema migrations on every deployment — zero manual DB work",
         "All data scoped by tenant — complete isolation between client accounts"
       ],
@@ -37,7 +37,7 @@
         "BigQuery — Google's enterprise data warehouse for analytics at scale",
         "Automated sync every 60 seconds — operational data flows to BigQuery continuously",
         "Delta sync (watermark-based) — only new records are transferred; no full reloads",
-        "Pure REST API integration — no native SDK dependencies; runs on any infrastructure",
+        "18 tables mirrored to BigQuery — full operational coverage in the analytics warehouse",
         "Service account authentication — secure, credential-based GCP access"
       ],
       "id": "95zKtOdL6KxW9TONeYrg5"
@@ -51,8 +51,8 @@
         "Looker Studio (Google Data Studio) — professional, shareable dashboards",
         "Dashboards pull directly from BigQuery — always reflecting the latest sync",
         "G-Dash — operations overview dashboard (productivity, WO status, QA metrics)",
-        "Puls-Dash — real-time pulse dashboard for management visibility",
-        "15 on-demand report types available within the portal"
+        "Pulse-Dash — real-time metrics dashboard for management visibility",
+        "25+ on-demand report and data export types available within the portal"
       ],
       "id": "bPEn8lGKxgnV-dRsXkq2h"
     },
@@ -77,14 +77,14 @@
       "subtitle": "Enterprise-grade security posture",
       "accentVar": "--accent",
       "points": [
-        "Role-based access control — Tech, QA, Receiving, Admin roles with strict gating",
+        "Role-based access control — 8 distinct roles with strict module gating",
         "bcrypt password hashing (cost factor 12) — industry-standard credential storage",
+        "WebAuthn / Passkey login — biometric authentication (Face ID, Touch ID, Windows Hello)",
         "Account lockout after 5 failed attempts — 15-minute automatic lock",
         "Session tokens (256-bit, 8-hour TTL) — stored client-side, never in cookies",
         "Full HTTP security headers — CSP, X-Frame-Options, HSTS, referrer policy",
         "Rate limiting on all endpoints — auth endpoints strictly throttled",
-        "Immutable audit log — every write action recorded with user, timestamp, and IP",
-        "CORS locked to your domain — no cross-origin access from unknown sources"
+        "Immutable audit log — every write action recorded with user, timestamp, and IP"
       ],
       "id": "JNNEE07Fd1mV4LPXFLzUE"
     }
@@ -93,61 +93,67 @@
     {
       "icon": "⏱️",
       "name": "Task Timesheet Tracker",
-      "desc": "Clock in/out by task and aircraft",
+      "desc": "Clock in/out by task and aircraft S/N",
       "id": "oXHrZdwVOCLyQ1Q_-ckCD"
     },
     {
       "icon": "📋",
       "name": "WO Timesheet Tracker",
-      "desc": "Work order time tracking",
+      "desc": "Work order time tracking with rework flagging",
       "id": "8mFKeaJ_tLOvR4v1GggnE"
     },
     {
       "icon": "📝",
       "name": "WO Planner",
-      "desc": "7-step sign-off workflow",
+      "desc": "7-step sign-off workflow with PDF generation",
       "id": "kD1beW23dz-nqdVf_bc7c"
     },
     {
       "icon": "🔍",
       "name": "QA Tracker",
-      "desc": "Inspection queue and approvals",
+      "desc": "Inspection queue, approvals, and photo capture",
       "id": "0bigTVKSRByEhabEYodgA"
     },
     {
       "icon": "⚠️",
       "name": "NCR Process Tracker",
-      "desc": "6-step non-conformance workflow",
+      "desc": "6-step non-conformance workflow with compliance emails",
       "id": "7R6RF1uuylNyhzwLsr6Y-"
     },
     {
       "icon": "📦",
       "name": "Receiving Inspection",
-      "desc": "Inbound parts and NCR logging",
+      "desc": "Inbound parts inspection and Rec-NCR logging",
       "id": "CucX65fEIKbzpj6Q4UsVC"
+    },
+    {
+      "icon": "🏭",
+      "name": "Inventory & Stockroom",
+      "desc": "Two-stage inventory workflow: receiving inspection → stockroom movement",
+      "id": "inv-stockroom-001"
     },
     {
       "icon": "🔧",
       "name": "Tooling Cert Tracker",
-      "desc": "Tool certification status and expiry",
+      "desc": "Tool certification status and expiry tracking",
       "id": "V_iWNFR_GMtmEu4BHXjS9"
     },
     {
       "icon": "🎓",
       "name": "Employee Training Tracker",
-      "desc": "Training records and qualification status",
+      "desc": "Training records and task qualification status",
       "id": "TWEC8w1ROXDhk3wTLtpm2"
     },
     {
       "icon": "📐",
       "name": "Planning Dashboard",
-      "desc": "WO planning history and reporting",
+      "desc": "WO planning history, hours analysis, and reporting",
       "id": "C8Qp6eGMPIJ9dL1bH6fFq"
     },
     {
       "icon": "⚙️",
       "name": "Admin Panel",
-      "desc": "Users, aircraft, tasks, work orders",
+      "desc": "Users, aircraft, tasks, bulk import, audit log, and registry",
       "id": "f9SAiLwTutaopfz30OjL8"
     }
   ],
@@ -161,7 +167,7 @@
       "tasks": [
         "Confirm the client's company name, primary contact, and preferred subdomain slug (e.g. acme → acme.shoptrack360.com)",
         "Decide on plan tier: Starter, Professional, or Enterprise — this determines which modules are available",
-        "Collect the list of users who will need access and their intended roles (Tech, QA, Receiving, Admin)",
+        "Collect the list of users who will need access and their intended roles (Tech, QA, Receiving, Admin, etc.)",
         "Confirm whether the client wants a custom domain (portal.acme.com) in addition to the subdomain"
       ]
     },
@@ -201,9 +207,9 @@
       "tasks": [
         "Log in to the portal at the client's URL and navigate to /admin",
         "Use the Users tab → Add User form to create each team member",
-        "Assign the correct role: Tech (timesheet/WO), QA (inspection/NCR), Receiving, or Admin",
+        "Assign the correct role: Tech, QA, Receiving, Stockroom, Helpdesk, or Admin",
         "Tech and Inspector roles require a stamp number — collect these in advance",
-        "Set a temporary passcode for each user — they can change it after first login",
+        "Set a temporary passcode for each user — they can register a biometric passkey after first login",
         "Use the Module Access Matrix to grant or restrict specific module access per user"
       ]
     },
@@ -214,7 +220,7 @@
       "title": "Seed reference data for the client's operation",
       "accentVar": "--secondary",
       "tasks": [
-        "Add aircraft tail numbers and work order templates relevant to the client's fleet",
+        "Add aircraft tail numbers (S/Ns) and work order templates relevant to the client's fleet",
         "Import or enter tooling certification records into the Tooling Cert Tracker",
         "Enter employee training records and qualification data into the Training Tracker",
         "Verify all reference data appears correctly in the portal before going live"
@@ -231,7 +237,8 @@
         "NCR: create a test non-conformance, walk through all 6 steps, verify compliance email fires",
         "Receiving: log a test inbound part and confirm it appears in the inspection queue",
         "WO Planner: create a test work order, complete all 7 sign-off steps, verify the PDF",
-        "Reports: open the Reports panel and confirm all 15 report types load correctly",
+        "QA Tracker: submit a test inspection with an approval photo — confirm photo saves and displays",
+        "Reports: open the Reports panel and confirm report types load correctly",
         "Admin: confirm the audit log captured every action taken during the dry-run"
       ]
     },

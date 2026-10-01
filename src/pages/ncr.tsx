@@ -248,7 +248,7 @@ export default function NcrPage() {
               className="text-[10px] font-mono tracking-[0.12em] uppercase whitespace-nowrap"
               style={{ color: 'hsl(var(--muted-foreground))' }}
             >
-              All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v2.4.1 &nbsp;·&nbsp; Engineered by{' '}
+              All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v3.0.0 &nbsp;·&nbsp; Engineered by{' '}
               <a
                 href="https://shoptracksoft.com"
                 target="_blank"

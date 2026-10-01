@@ -100,10 +100,10 @@ export default function SystemStatusPage() {
               <motion.div variants={fadeUp}
                 className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
                 {[
-                  { value: '26',    label: 'Database Tables' },
+                  { value: '33',    label: 'Database Tables' },
                   { value: '60s',   label: 'BigQuery Sync Interval' },
-                  { value: '15+',   label: 'Report Types' },
-                  { value: '256-bit', label: 'Session Token Strength' },
+                  { value: '25+',   label: 'Reports & Exports' },
+                  { value: '170+',  label: 'API Endpoints' },
                 ].map(s => (
                   <div key={s.label} className="rounded-lg px-4 py-3 text-center"
                     style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
@@ -202,7 +202,7 @@ export default function SystemStatusPage() {
             <motion.div variants={fadeUp}>
               <SectionLabel>Operational Modules</SectionLabel>
               <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                10 integrated modules, one portal
+                11 integrated modules, one portal
               </h2>
               <p className="text-sm mb-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Each module is role-gated, fully audited, and feeds data into the BigQuery analytics pipeline.
@@ -400,7 +400,7 @@ export default function SystemStatusPage() {
         {/* Page footer */}
         <div className="border-t py-1 text-center text-[10px] shrink-0 whitespace-nowrap overflow-hidden text-ellipsis"
           style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
-          All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v2.4.1 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
+          All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v3.0.0 &nbsp;·&nbsp; Commit 31280e3 &nbsp;·&nbsp; Sep 30, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
         </div>
       </main>
     </>

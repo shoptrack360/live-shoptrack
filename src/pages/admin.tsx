@@ -1157,7 +1157,8 @@ function SystemStatusTab() {
         'The page includes: technology stack, data flow diagram, all active modules, SaaS architecture, security posture, and the client onboarding roadmap.',
         'To update the content, ask Airo to edit the system-status page — changes go live on next publish.',
         'The Preview URL reflects unpublished builder changes — use it to verify updates before publishing.',
-        'The page is indexed by search engines but contains no sensitive operational data.'].
+        'The page is indexed by search engines but contains no sensitive operational data.',
+        'Current build: v3.0.0 · Commit 31280e3 · Sep 30, 2026'].
         map((note, i) =>
         <div key={i} className="flex items-start gap-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
             <span className="shrink-0 mt-0.5" style={{ color: 'hsl(var(--primary))' }}>▸</span>
