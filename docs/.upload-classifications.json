@@ -2877,6 +2877,22 @@
       "classifiedAt": 1790882658021,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790882647698_file_QVg7LnkX0D.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data management interface showing parameter configuration fields. User is asking for feedback/troubleshooting on a filter issue, not requesting any site build or asset placement.",
+      "fileName": "screenshot-2026-10-01T19-48-59.jpg",
+      "classifiedAt": 1790884149954,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790884140231_file_yhDya58i2Y.jpg"
     }
   ]
 }
