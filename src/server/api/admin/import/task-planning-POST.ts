@@ -2,11 +2,12 @@
  * POST /api/admin/import/task-planning
  *
  * Bulk upsert task_planning baseline rows.
+ * Flat template — no S/N required at import time; S/N is assigned at runtime.
  * Only writes planning fields (plannedHours, target, plannedProductivity, team).
  * Never touches actualHours, reworkHours, nonReworkHours, status, qaStatus, qaState,
  * or productivity — those are owned by the live tracker.
  *
- * Body: { rows: Array<{ aircraftNumber, taskNumber, team, plannedHours, target, plannedProductivity? }> }
+ * Body: { rows: Array<{ taskNumber, plannedHours, target, team?, plannedProductivity? }> }
  * Returns: { inserted, updated, skipped, errors, results }
  */
 import type { Request, Response } from 'express';
@@ -19,11 +20,10 @@ import { logAudit } from '../../../lib/audit.js';
 const MAX_ROWS = 2000;
 
 interface PlanningRow {
-  aircraftNumber:      string;
-  taskNumber:          string;
-  team?:               string;
-  plannedHours?:       string;
-  target?:             string;
+  taskNumber:           string;
+  team?:                string;
+  plannedHours?:        string;
+  target?:              string;
   plannedProductivity?: string;
 }
 
@@ -49,16 +49,15 @@ export default async function handler(req: Request, res: Response) {
     let inserted = 0, updated = 0, skipped = 0, errors = 0;
 
     for (const raw of rows) {
-      const aircraftNumber     = raw.aircraftNumber?.toString().trim();
-      const taskNumber         = raw.taskNumber?.toString().trim();
-      const team               = raw.team?.toString().trim() || null;
-      const plannedHours       = raw.plannedHours?.toString().trim() || '0:00:00';
-      const target             = raw.target?.toString().trim() || '90.00%';
+      const taskNumber          = raw.taskNumber?.toString().trim();
+      const team                = raw.team?.toString().trim() || null;
+      const plannedHours        = raw.plannedHours?.toString().trim() || '0:00:00';
+      const target              = raw.target?.toString().trim() || '90.00%';
       const plannedProductivity = raw.plannedProductivity?.toString().trim() || null;
-      const key = `${aircraftNumber}/${taskNumber}`;
+      const key = taskNumber || '(blank)';
 
-      if (!aircraftNumber || !taskNumber) {
-        results.push({ key: key || '(blank)', status: 'error', message: 'aircraftNumber and taskNumber are required' });
+      if (!taskNumber) {
+        results.push({ key, status: 'error', message: 'taskNumber is required' });
         errors++;
         continue;
       }
@@ -69,16 +68,15 @@ export default async function handler(req: Request, res: Response) {
           .from(taskPlanning)
           .where(and(
             eq(taskPlanning.tenantId, tenant.id),
-            eq(taskPlanning.aircraftNumber, aircraftNumber),
             eq(taskPlanning.taskNumber, taskNumber),
           ));
 
         if (existing.length === 0) {
           await db.insert(taskPlanning).values({
-            tenantId: tenant.id,
-            aircraftNumber,
+            tenantId:            tenant.id,
+            aircraftNumber:      '',           // no S/N at import time; assigned at runtime
             taskNumber,
-            team:               team ?? undefined,
+            team:                team ?? undefined,
             plannedHours,
             target,
             plannedProductivity: plannedProductivity ?? undefined,
@@ -88,14 +86,13 @@ export default async function handler(req: Request, res: Response) {
         } else {
           await db.update(taskPlanning)
             .set({
-              team:               team ?? undefined,
+              team:                team ?? undefined,
               plannedHours,
               target,
               plannedProductivity: plannedProductivity ?? undefined,
             })
             .where(and(
               eq(taskPlanning.tenantId, tenant.id),
-              eq(taskPlanning.aircraftNumber, aircraftNumber),
               eq(taskPlanning.taskNumber, taskNumber),
             ));
           results.push({ key, status: 'updated' });

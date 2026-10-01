@@ -1437,7 +1437,7 @@ const MODE_HEADERS: Record<ImportMode, string[]> = {
   'tasks': ['taskNumber', 'revLevel'],
   'users': ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'],
   'inventory': ['kitNumber', 'poNumber', 'itemName', 'partNumber'],
-  'task-planning': ['aircraftNumber', 'taskNumber', 'team', 'plannedHours', 'target', 'plannedProductivity'],
+  'task-planning': ['taskNumber', 'plannedHours', 'target', 'team', 'plannedProductivity'],
   'team-hours': ['team', 'aircraftNumber', 'plannedHours'],
   'tooling-certs': ['toolId', 'toolName', 'certificationDate', 'expiryDate', 'certifiedBy'],
   'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email']
@@ -1448,7 +1448,7 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
   'tasks': ['taskNumber', 'revLevel'],
   'users': ['username', 'badgeNumber', 'passcode', 'role'],
   'inventory': ['kitNumber', 'poNumber'],
-  'task-planning': ['aircraftNumber', 'taskNumber', 'team', 'plannedHours', 'target'],
+  'task-planning': ['taskNumber', 'plannedHours', 'target'],
   'team-hours': ['team', 'aircraftNumber', 'plannedHours'],
   'tooling-certs': ['toolId', 'toolName'],
   'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType']
@@ -1458,7 +1458,7 @@ const MODE_SAMPLE: Record<ImportMode, string> = {
   'tasks': 'taskNumber,revLevel\nT-5001,Rev A\nT-5002,Rev C\n',
   'users': 'username,badgeNumber,stampNumber,passcode,role\njsmith,B-1001,S-201,Welcome1!,tech\nmjones,B-1002,,Welcome1!,planner\n',
   'inventory': 'kitNumber,poNumber,itemName,partNumber\nKIT-001,PO-9001,Hydraulic Actuator Kit,HYD-ACT-001\n',
-  'task-planning': 'aircraftNumber,taskNumber,team,plannedHours,target,plannedProductivity\n1050,T-5001,Team A,120:00:00,90.00%,85.00%\n',
+  'task-planning': 'taskNumber,plannedHours,target,team,plannedProductivity\nT-5001,120:00:00,90.00%,Team A,85.00%\n',
   'team-hours': 'team,aircraftNumber,plannedHours\nTeam A,1050,480:00:00\nTeam B,1050,320:00:00\n',
   'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\nTOOL-001,Torque Wrench 50Nm,01-15-2026,01-15-2027,J. Smith\n',
   'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\nTR-001,John Smith,B-1001,OJT,T-5001,Structures,Wing Assembly Basics,01-10-2026,01-10-2028,M. Williams,jsmith@example.com\n'
@@ -2028,7 +2028,7 @@ function ImportTab() {
     if (m === 'tasks') return 'Required: taskNumber, revLevel. Existing tasks are updated; new tasks get a rev history seed row.';
     if (m === 'users') return 'Required: username, badgeNumber, passcode, role. stampNumber required for tech/inspector. Existing usernames are skipped.';
     if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber. No S/N needed — assigned at runtime in the Inventory Tracker. Status/stock/kitState are managed by the Inventory Tracker.';
-    if (m === 'task-planning') return 'Required: aircraftNumber, taskNumber, team, plannedHours, target. Optional: plannedProductivity. Actuals are tracked by the system.';
+    if (m === 'task-planning') return 'Required: taskNumber, plannedHours, target. Optional: team, plannedProductivity. No S/N needed — assigned at runtime. Actuals are tracked by the system.';
     if (m === 'team-hours') return 'Required: team, aircraftNumber, plannedHours. Actual hours are tracked by the system.';
     if (m === 'tooling-certs') return 'Required: toolId, toolName. Optional: certificationDate, expiryDate, certifiedBy. Dates: MM-DD-YYYY.';
     return 'Required: trainingId, employeeName, badgeNumber, trainingType. Optional: taskNumber, department, courseName, completionDate, expiryDate, instructor, email.';
