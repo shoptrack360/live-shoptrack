@@ -1096,7 +1096,7 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
             style={{ background: loading ? 'hsl(var(--muted))' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: loading ? 'wait' : 'pointer' }}>
             {loading ? planning.gateVerifying : planning.gateAuthorize}
           </button>
-          <a href="/" onClick={e => { e.preventDefault(); window.history.back(); }}
+          <a href="/"
             className="text-center text-[10px] tracking-widest uppercase font-mono transition-opacity hover:opacity-70"
             style={{ color: 'hsl(var(--muted-foreground))' }}>
             {planning.gateBack}
@@ -1134,12 +1134,12 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
       <div className="relative z-10 flex items-center justify-between px-4 py-3 border-b"
         style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.06)' }}>
         <div className="flex items-center gap-3">
-          <a href="/" onClick={e => { e.preventDefault(); window.history.back(); }}
+          <a href="/"
             className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
             style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
             onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted))'; (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
             onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted) / 0.5)'; (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--border))'; }}>
-            ← Portal</a>
+            ← Workspace</a>
           <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
           <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
             ⚙ <span>{planning.moduleLabel}</span>

@@ -74,7 +74,7 @@ export default function SystemStatusPage() {
                 <div className="flex items-center gap-2 mb-4">
                   <a href="/" className="text-[11px] font-mono px-2 py-1 rounded"
                     style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
-                    ← Portal
+                    ← Workspace
                   </a>
                   <span className="text-[11px]" style={{ color: 'hsl(var(--muted-foreground))' }}>/ System Architecture</span>
                 </div>

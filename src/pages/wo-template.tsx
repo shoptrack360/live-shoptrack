@@ -167,7 +167,7 @@ export default function WoTemplatePage() {
               (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--border))';
             }}
           >
-            ← Portal
+            ← Workspace
           </a>
         </div>
 
