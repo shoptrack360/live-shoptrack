@@ -727,7 +727,7 @@ export default function HomePage() {
 
                   {/* Left — tracker buttons */}
                   <motion.div
-                  className="relative rounded-sm p-6 flex flex-col gap-2"
+                  className="relative rounded-sm p-4 flex flex-col gap-2"
                   style={{
                     background: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--primary) / 0.25)'
@@ -759,7 +759,7 @@ export default function HomePage() {
                     key={label}
                     type="button"
                     onClick={onClick}
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
+                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2 px-4"
                     style={{
                       background: 'transparent',
                       border: '1px solid hsl(var(--primary) / 0.35)',
@@ -845,7 +845,7 @@ export default function HomePage() {
                     </AnimatePresence>
 
                     {/* Report shortcut buttons */}
-                    <div className="p-6 flex flex-col gap-2">
+                    <div className="p-4 flex flex-col gap-2">
                       <p
                       className="text-[10px] tracking-[0.25em] uppercase font-mono mb-2"
                       style={{ color: 'hsl(var(--muted-foreground))' }}>
@@ -876,7 +876,7 @@ export default function HomePage() {
                         }
                         window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));
                       }}
-                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2.5 px-4"
+                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2 px-4"
                       style={{
                         background: 'transparent',
                         border: '1px solid hsl(var(--primary) / 0.35)',
