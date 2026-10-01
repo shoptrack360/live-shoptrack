@@ -32,6 +32,11 @@
       "id": "support",
       "label": "Support",
       "icon": "🎧"
+    },
+    {
+      "id": "instructions",
+      "label": "Instructions",
+      "icon": "📖"
     }
   ]
 }
