@@ -167,7 +167,7 @@ function AircraftTab({ planner }: { planner: string }) {
       <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Aircraft</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-          <input placeholder="Serial Number *" value={sn} onChange={e => setSn(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Aircraft S/N *" value={sn} onChange={e => setSn(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Model (optional)" value={model} onChange={e => setModel(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Description (optional)" value={desc} onChange={e => setDesc(e.target.value)} className={fieldClass} style={inputStyle()} />
         </div>
@@ -182,7 +182,7 @@ function AircraftTab({ planner }: { planner: string }) {
         <table className="text-xs w-full border-collapse" style={{ minWidth: '600px' }}>
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Serial Number','Model','Description','Active','Actions'].map(h => (
+              {['Aircraft S/N','Model','Description','Active','Actions'].map(h => (
                 <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
               ))}
             </tr>
@@ -943,12 +943,12 @@ function RecordsTab() {
         <>
           {/* Aircraft */}
           <div>
-            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>✈ Aircraft Registry — current state</p>
+            <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>✈ Aircraft Serial Numbers — current state</p>
             <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '240px' }}>
               <table className="text-xs w-full border-collapse" style={{ minWidth: '500px' }}>
                 <thead>
                   <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                    {['S/N','Model','Description','Status'].map(h => (
+                    {['Aircraft S/N','Model','Description','Status'].map(h => (
                       <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
                     ))}
                   </tr>

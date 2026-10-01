@@ -12,7 +12,7 @@
   "lockSession": "⎋ Lock Session",
   "footerNote": "All actions are audit-logged · ShopTrack 360 v2.4.1 · Engineered by ShopTrack Soft · Confidential",
   "tabAircraftIcon": "✈",
-  "tabAircraftLabel": "Aircraft",
+  "tabAircraftLabel": "Aircraft S/N",
   "tabTasksIcon": "📝",
   "tabTasksLabel": "Tasks",
   "tabWorkOrdersIcon": "🗂",
