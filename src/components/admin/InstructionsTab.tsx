@@ -140,33 +140,45 @@ const SECTIONS: Section[] = [
     footer: 'Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time.'
   },
   {
-    id: 'aircraft-registry',
-    icon: '✈',
-    title: 'Aircraft Registry — Read & Delete Only',
-    subtitle: 'The Aircraft Registry panel in the Bulk Import tab is the master S/N management console.',
+    id: 'registry-panels',
+    icon: '🗂',
+    title: 'Registry Panels — Verify & Manage Imported Data',
+    subtitle: 'All 8 registry panels live at the bottom of the Bulk Import tab. Each panel lets you search, refresh, and delete records for its data type. Use these after every import to confirm data loaded correctly. All panels are read + delete only — new records are created exclusively via CSV import.',
     steps: [
       {
-        label: 'What the registry shows',
-        detail: 'All registered aircraft serial numbers (S/Ns) for the current tenant, including model and active status. Every other table in the system references aircraft by S/N.'
+        label: '✈ Aircraft Registry',
+        detail: 'Shows: S/N, Model, Active status. Searchable by S/N or model. Delete triggers a two-step confirmation warning — any tasks, planning rows, or inventory linked to that S/N will lose their reference. New aircraft are added via the ✈ Aircraft import mode only.'
       },
       {
-        label: 'How to search',
-        detail: 'Use the search box at the top of the panel to filter by S/N or model. Results update as you type.'
+        label: '📋 Task Registry',
+        detail: 'Shows: Task #, Rev Level, Description, Active status. Searchable by task number, rev level, or description. Use this to confirm all task numbers from 2-tasks.csv loaded correctly before importing Task Planning or Employee Training.'
       },
       {
-        label: 'How to refresh',
-        detail: 'Click the Refresh button to reload the list from the database. Use this after an import to confirm new S/Ns were added correctly.'
+        label: '👤 User Registry',
+        detail: 'Shows: Username, Badge #, Stamp #, Role, Active status. Searchable by username, badge number, or role. Use this to verify users from 3-users.csv and confirm roles were assigned correctly.'
       },
       {
-        label: 'How to delete an aircraft',
-        detail: 'Click the red Delete button next to an S/N. A two-step confirmation warning appears — it explicitly states that any tasks, planning rows, or inventory linked to that S/N will lose their reference. Confirm only if you are certain the record should be removed.'
+        label: '📦 Inventory Registry',
+        detail: 'Shows: S/N, Item Name, Kit/Part #, PO #, Status, Stock. Searchable by S/N, item name, part number, or PO number. Use this to confirm inventory records from 4-inventory.csv loaded against the correct aircraft S/Ns.'
       },
       {
-        label: 'How to add new aircraft',
-        detail: 'New aircraft S/Ns are created exclusively through the ✈ Aircraft bulk import mode (CSV upload). You cannot add a new S/N directly from the registry panel.'
+        label: '📅 Task Planning Registry',
+        detail: 'Shows: S/N, Task #, Team, Planned Hours, Status. Searchable by S/N, task number, or team. Use this to confirm planned baselines from 5-task-planning.csv loaded correctly. Actual hours and productivity are tracked by the system — not set here.'
+      },
+      {
+        label: '⏱ Team Hours Registry',
+        detail: 'Shows: Team, S/N, Actual Hours, Planned Hours. Searchable by team or S/N. Use this to confirm team hour baselines from 6-team-hours.csv. Actual hours are tracked by the system after import.'
+      },
+      {
+        label: '🔧 Tooling Certifications Registry',
+        detail: 'Shows: Tool ID, Tool Name, Cert Date, Expiry Date, Certified By, Active status. Searchable by tool ID, tool name, or certified by. Use this to confirm tooling cert records from 7-tooling-certs.csv. Existing tool IDs are updated on re-import; new ones are inserted.'
+      },
+      {
+        label: '🎓 Employee Training Registry',
+        detail: 'Shows: Training ID, Employee Name, Badge #, Training Type, Task #, Completion Date, Expiry Date. Searchable by employee name, badge number, training type, or task number. Use this to confirm training records from 8-employee-training.csv. Existing training IDs are updated on re-import.'
       }
     ],
-    footer: 'Deleting an aircraft S/N is permanent and cannot be undone from the UI. Always verify in the Registry after import to confirm S/Ns loaded correctly.'
+    footer: 'All deletes are permanent and cannot be undone from the UI. Always verify all 8 registry panels after a full client onboarding import before handing the workspace over to the client.'
   }
 ];
 
