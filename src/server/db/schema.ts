@@ -8,6 +8,7 @@ import {
   text,
   date as dateColumn,
   index,
+  uniqueIndex,
 } from 'drizzle-orm/mysql-core';
 
 // ── Tenants ───────────────────────────────────────────────────────────────────
@@ -84,7 +85,10 @@ export const tasks = mysqlTable('tasks', {
   description: varchar('description', { length: 255 }),
   active:      boolean('active').notNull().default(true),
   createdAt:   timestamp('created_at').defaultNow(),
-}, (t) => [index('idx_tasks_tenant').on(t.tenantId)]);
+}, (t) => [
+  index('idx_tasks_tenant').on(t.tenantId),
+  uniqueIndex('uq_tasks_tenant_number').on(t.tenantId, t.taskNumber),
+]);
 
 // ── User Module Access ─────────────────────────────────────────────────────────
 // Controls which tracker modules each user is approved to access

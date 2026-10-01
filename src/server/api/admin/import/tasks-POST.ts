@@ -18,7 +18,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { tasks, taskRevHistory } from '../../../db/schema.js';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
 
@@ -63,20 +63,22 @@ export default async function handler(req: Request, res: Response) {
       }
 
       try {
-        // Check if task already exists for this tenant
+        // Fetch existing row (if any) to detect rev change for history
         const existing = await db
           .select({ id: tasks.id, revLevel: tasks.revLevel })
           .from(tasks)
           .where(and(eq(tasks.tenantId, tenant.id), eq(tasks.taskNumber, taskNumber)));
 
         if (existing.length === 0) {
-          // ── INSERT ──────────────────────────────────────────────────────────
+          // ── INSERT (upsert — unique constraint prevents duplicates) ──────────
           await db.insert(tasks).values({
             tenantId:    tenant.id,
             taskNumber,
             revLevel,
             description,
             active: true,
+          }).onDuplicateKeyUpdate({
+            set: { revLevel: sql`VALUES(rev_level)`, description: sql`VALUES(description)` },
           });
 
           // Seed rev history baseline row
