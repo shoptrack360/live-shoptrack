@@ -2731,6 +2731,22 @@
       "classifiedAt": 1790825064969,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790825057539_file_siu6ioq7us.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a web application (Airo) showing a Task Registry, User Registry, and Inventory Registry interface with error states. User is asking a question about the error display, not requesting any site changes or generation.",
+      "fileName": "screenshot-2026-10-01T04-32-31.jpg",
+      "classifiedAt": 1790829230129,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790829152289_file_LxJ1EQMEn9.jpg"
     }
   ]
 }
