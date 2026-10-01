@@ -2982,6 +2982,26 @@
       "classifiedAt": 1790893621876,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790893612977_file__oHded4XJt.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0ea5e9",
+        "#ef4444",
+        "#1e293b"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Planning Registry interface showing a search bar, Hide/Refresh buttons, and a SyntaxError message. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-10-01T22-35-48.jpg",
+      "classifiedAt": 1790894154352,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790894148956_file_5cTLHuWAuc.jpg"
     }
   ]
 }
