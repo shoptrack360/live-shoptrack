@@ -1,7 +1,7 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import { fileURLToPath } from "node:url";
 import { dirname, extname, join } from "node:path";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { seedOwnerIfEmpty } from "./db/seed-owner.js";
 import { seedDemoData } from "./db/seed-demo.js";
 import { migratePasscodes } from "./auth/migrate-passcodes.js";
@@ -379,6 +379,19 @@ app.get("/api/export/tasks", export__tasks__get);
 app.get("/api/export/user-module-access", export__user_module_access__get);
 app.get("/api/export/users", export__users__get);
 app.get("/api/export/work-orders", export__work_orders__get);
+
+// G-Dash Excel export download
+app.get("/gdash-data-export.xlsx", (_req, res) => {
+	const filePath = "/private/exports/gdash-data-export.xlsx";
+	if (!existsSync(filePath)) {
+		res.status(404).json({ error: "Export file not found. Run the export script first." });
+		return;
+	}
+	res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+	res.setHeader("Content-Disposition", "attachment; filename=\"gdash-data-export.xlsx\"");
+	res.setHeader("Cache-Control", "no-cache");
+	res.sendFile(filePath);
+});
 app.get("/api/feature-flags", feature_flags__get);
 app.get("/api/health", health__get);
 app.post("/api/helpdesk/reset-passcode", helpdesk__reset_passcode__post);
