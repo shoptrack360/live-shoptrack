@@ -134,6 +134,55 @@ export async function bqInsertAll(
   }
 }
 
+// ── Create or replace a BigQuery VIEW ─────────────────────────────────────────
+// Uses the REST tables.insert / tables.update API to upsert a view definition.
+// The view query is stored in BQ and evaluated at query time — no data is copied.
+
+export async function createOrReplaceView(
+  datasetId: string,
+  viewId: string,
+  query: string,
+): Promise<void> {
+  const sa = getServiceAccount();
+  const token = await getAccessToken();
+  const baseUrl = `https://bigquery.googleapis.com/bigquery/v2/projects/${sa.project_id}`;
+  const tableUrl = `${baseUrl}/datasets/${datasetId}/tables/${viewId}`;
+
+  const body = JSON.stringify({
+    tableReference: { projectId: sa.project_id, datasetId, tableId: viewId },
+    view: { query, useLegacySql: false },
+  });
+
+  // Check if view already exists
+  const checkRes = await fetch(tableUrl, { headers: { Authorization: `Bearer ${token}` } });
+
+  if (checkRes.status === 404) {
+    // Create new view
+    const createRes = await fetch(`${baseUrl}/datasets/${datasetId}/tables`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body,
+    });
+    if (!createRes.ok) {
+      const t = await createRes.text();
+      throw new Error(`[bq-client] Create view ${viewId} failed ${createRes.status}: ${t}`);
+    }
+    console.log(`[bq-client] Created view ${datasetId}.${viewId}`);
+  } else {
+    // Update existing view
+    const updateRes = await fetch(tableUrl, {
+      method: 'PUT',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body,
+    });
+    if (!updateRes.ok) {
+      const t = await updateRes.text();
+      throw new Error(`[bq-client] Update view ${viewId} failed ${updateRes.status}: ${t}`);
+    }
+    console.log(`[bq-client] Updated view ${datasetId}.${viewId}`);
+  }
+}
+
 // ── Drop and recreate a table (for schema type migrations) ────────────────────
 // BigQuery does not support ALTER COLUMN type changes in place.
 // Call this when a column type has changed (e.g. FLOAT → STRING).
