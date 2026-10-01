@@ -2913,6 +2913,22 @@
       "classifiedAt": 1790890796660,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790890771572_file_UAOMjxwsJz.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data management interface showing import options (Aircraft, Tasks, Users, Inventory, Task Planning, Team Hours, Tooling Certs, Employee Training). User is asking a clarification question about workflow, not requesting any site build or asset placement.",
+      "fileName": "screenshot-2026-10-01T21-57-49.jpg",
+      "classifiedAt": 1790891875643,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790891869825_file_hoJsXIDQjb.jpg"
     }
   ]
 }
