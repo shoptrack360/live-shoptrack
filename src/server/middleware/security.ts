@@ -54,13 +54,27 @@ export const helmetMiddleware = helmet({
 
 // ── 2. CORS — locked to *.shoptrack360.com + *.live-shoptrack.com + localhost dev ──
 // Also allows *.c24.airoapp.ai (builder shell) and *.preview.c24.airoapp.ai (preview iframe)
-const ALLOWED_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$|^https:\/\/([a-z0-9-]+\.)?live-shoptrack\.com$|^https:\/\/([a-z0-9-]+\.)?shoptrack360\.com$|^https:\/\/[a-z0-9]+\.preview\.c24\.airoapp\.ai$|^https:\/\/[a-z0-9]+\.c24\.airoapp\.ai$/;
+// Origin allowlist — pure string operations, no regex, to avoid ReDoS risk
+function isAllowedOrigin(origin: string): boolean {
+  // localhost / 127.0.0.1 (with optional port) — dev only
+  if (origin === 'http://localhost' || origin === 'https://localhost') return true;
+  if (origin === 'http://127.0.0.1' || origin === 'https://127.0.0.1') return true;
+  if (origin.startsWith('http://localhost:') || origin.startsWith('https://localhost:')) return true;
+  if (origin.startsWith('http://127.0.0.1:') || origin.startsWith('https://127.0.0.1:')) return true;
+  // Production domains
+  if (origin === 'https://live-shoptrack.com' || origin === 'https://shoptrack360.com') return true;
+  if (origin.endsWith('.live-shoptrack.com') && origin.startsWith('https://')) return true;
+  if (origin.endsWith('.shoptrack360.com') && origin.startsWith('https://')) return true;
+  if (origin.endsWith('.preview.c24.airoapp.ai') && origin.startsWith('https://')) return true;
+  if (origin.endsWith('.c24.airoapp.ai') && origin.startsWith('https://')) return true;
+  return false;
+}
 
 const corsOptions: CorsOptions = {
   origin(origin, callback) {
     // Allow same-origin requests (no Origin header) and server-to-server calls
     if (!origin) return callback(null, true);
-    if (ALLOWED_ORIGIN_RE.test(origin)) return callback(null, true);
+    if (isAllowedOrigin(origin)) return callback(null, true);
     callback(new Error(`CORS: origin not allowed — ${origin}`));
   },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],

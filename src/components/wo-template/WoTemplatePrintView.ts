@@ -341,8 +341,13 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
 // ─────────────────────────────────────────────────────────────────────────────
 export function openWoPrintView(wo: WoTemplate, mode: 'step5' | 'step6' | 'step7'): void {
   const html = buildHtml(wo, mode);
-  const win = window.open('', '_blank');
-  if (!win) return;
-  win.document.write(html);
-  win.document.close();
+  // Use a Blob URL instead of document.write to avoid unsafe DOM injection
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const win = window.open(url, '_blank');
+  if (win) {
+    win.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
+  } else {
+    URL.revokeObjectURL(url);
+  }
 }

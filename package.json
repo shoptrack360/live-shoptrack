@@ -60,7 +60,11 @@
     "@simplewebauthn/server": "^14.0.3",
     "@tanstack/react-query": "^5.95.2",
     "@types/qrcode": "^1.5.6",
+    "@yarnpkg/parsers": "^3.1.0",
     "bcryptjs": "^3.0.3",
+    "body-parser": "^2.3.0",
+    "brace-expansion": "^5.0.12",
+    "browserslist": "^4.29.3",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -73,14 +77,18 @@
     "express": "^5.1.0",
     "express-rate-limit": "^8.7.0",
     "express-validator": "^7.3.2",
+    "fast-uri": "^4.2.1",
     "helmet": "^8.3.0",
     "html-to-image": "^1.11.11",
     "input-otp": "^1.4.2",
+    "js-yaml": "^5.4.2",
     "lexical": "^0.43.0",
     "lucide-react": "^0.454.0",
     "motion": "^12.29.2",
     "mysql2": "^3.24.4",
+    "postcss-selector-parser": "^7.1.6",
     "qrcode": "^1.5.4",
+    "qs": "^6.16.0",
     "react": "^19.2.7",
     "react-day-picker": "^9.9.0",
     "react-dom": "^19.2.7",
@@ -94,6 +102,7 @@
     "rrweb-snapshot": "^2.0.0-alpha.18",
     "sonner": "^2.0.7",
     "tailwind-merge": "^2.6.1",
+    "undici": "^8.11.2",
     "uuid": "^14.0.2",
     "vaul": "^1.1.2",
     "zod": "^3.25.76",
@@ -148,6 +157,8 @@
   },
   "overrides": {
     "cmdk": "^1.1.1",
-    "react-day-picker": "^9.9.0"
+    "react-day-picker": "^9.9.0",
+    "fflate": "^0.8.3",
+    "minimatch": "^9.0.5"
   }
 }
