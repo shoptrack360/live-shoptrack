@@ -119,7 +119,22 @@ async function main() {
   let skipped = 0;
 
   for (const row of rows) {
-    const sn = row.aircraft_number ? `S/N ${row.aircraft_number}`.replace(/^S\/N S\/N /, 'S/N ') : '';
+    const sn = row.aircraft_number
+      ? row.aircraft_number.startsWith('S/N ')
+        ? row.aircraft_number
+        : `S/N ${row.aircraft_number}`
+      : '';
+
+    // Convert plain decimal hours (e.g. "12") to HH:MM:SS if needed
+    const toHMS = (val) => {
+      if (!val || val === '0') return '0:00:00';
+      if (String(val).includes(':')) return val; // already HH:MM:SS
+      const totalSecs = Math.round(parseFloat(val) * 3600);
+      const h = Math.floor(totalSecs / 3600);
+      const m = Math.floor((totalSecs % 3600) / 60);
+      const s = totalSecs % 60;
+      return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    };
     const productivity = row.productivity
       ? (row.productivity.includes('%') ? row.productivity : `${row.productivity}%`)
       : '';
@@ -143,7 +158,7 @@ async function main() {
       row.qa_state || '',
       row.rework_hours || '0:00:00',
       row.non_rework_hours || '0:00:00',
-      row.planned_hours || '0:00:00',
+      toHMS(row.planned_hours),
       productivity,
       target,
     ]);
