@@ -789,5 +789,33 @@
     },
     "uploadContentHash": "eb0747137fc67c958ea71a04ae8047aa223d14c42aca9eb0c5ca7682d62089c2",
     "caption": "airo beta project management interface dashboard"
+  },
+  "debug/sn-filter-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-sn-filter-1-a7da42d5.jpg",
+    "searchQuery": "aircraft production dashboard analytics metrics",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-01T19:58:08.566Z",
+    "lastUpdated": "2026-10-01T19:58:08.566Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-sn-filter-1-a7da42d5.jpg": "e8miftci25_1790882647698_file_QVg7LnkX0D.jpg"
+    },
+    "uploadContentHash": "4d20bdb5b8780edfc9f2283807fc7bc8c0e5ba78be8ac8c89c799ccae3607bc0",
+    "caption": "aircraft production dashboard analytics metrics"
+  },
+  "debug/sn-filter-latest": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-sn-filter-latest-321939a6.jpg",
+    "searchQuery": "data parameter configuration interface form",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-01T19:58:08.902Z",
+    "lastUpdated": "2026-10-01T19:58:08.902Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-sn-filter-latest-321939a6.jpg": "e8miftci25_1790884140231_file_yhDya58i2Y.jpg"
+    },
+    "uploadContentHash": "41735d224ab02ff9b259b025ff2642ed2944f590c2433df63be8a44f10531564",
+    "caption": "data parameter configuration interface form"
   }
 }
