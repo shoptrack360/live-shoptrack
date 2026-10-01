@@ -1,6 +1,6 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
-import { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { qa_tracker } from 'virtual:content';
 import ModuleLoginGate, { clearModuleSession } from '../components/ModuleLoginGate';
@@ -122,6 +122,36 @@ function InspectionModal({ item, inspectorName, onClose, onDone }: InspectionMod
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Photo capture state
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setPhotoDataUrl(reader.result as string);
+    reader.readAsDataURL(file);
+  }
+
+  async function uploadPhoto(dataUrl: string): Promise<string> {
+    const [meta, b64] = dataUrl.split(',');
+    const mimeMatch = meta.match(/data:([^;]+);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const blob = new Blob([bytes], { type: mime });
+    const res = await fetch('/api/qa/inspect/photo', {
+      method: 'POST',
+      headers: { 'Content-Type': mime },
+      body: blob,
+    });
+    if (!res.ok) throw new Error('Photo upload failed');
+    const data = await res.json() as { photoUrl: string };
+    return data.photoUrl;
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -133,6 +163,14 @@ function InspectionModal({ item, inspectorName, onClose, onDone }: InspectionMod
     }
     setLoading(true);
     try {
+      // Upload photo first if one was captured
+      let photoUrl: string | null = null;
+      if (photoDataUrl) {
+        setPhotoUploading(true);
+        photoUrl = await uploadPhoto(photoDataUrl);
+        setPhotoUploading(false);
+      }
+
       const res = await fetch('/api/qa/inspect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -145,6 +183,7 @@ function InspectionModal({ item, inspectorName, onClose, onDone }: InspectionMod
           ncrRequired: result === 'REJECTED' ? ncrRequired : false,
           ncrType: result === 'REJECTED' && ncrRequired ? ncrType : null,
           notes,
+          photoUrl,
         }),
       });
       const data = await res.json();
@@ -347,6 +386,71 @@ function InspectionModal({ item, inspectorName, onClose, onDone }: InspectionMod
               onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
 
+          {/* Photo capture — shown when APPROVED */}
+          <AnimatePresence>
+            {result === 'APPROVED' && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <div className="flex flex-col gap-2 p-3 rounded-sm"
+                  style={{
+                    background: 'hsl(var(--portal-status-green) / 0.05)',
+                    border: '1px solid hsl(var(--portal-status-green) / 0.2)',
+                  }}>
+                  <p className={labelClass} style={{ color: 'hsl(var(--portal-status-green))' }}>
+                    Approval Photo (optional)
+                  </p>
+                  {photoDataUrl ? (
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={photoDataUrl}
+                        alt="Approval photo preview"
+                        className="rounded-sm object-cover"
+                        style={{ width: 72, height: 72, border: '1px solid hsl(var(--portal-status-green) / 0.4)' }}
+                      />
+                      <div className="flex flex-col gap-1.5">
+                        <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>
+                          Photo captured
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => { setPhotoDataUrl(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}
+                          className="text-[10px] font-mono px-2 py-1 rounded-sm"
+                          style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="flex items-center gap-2 py-2 px-3 rounded-sm text-xs font-mono transition-all duration-150 w-fit"
+                      style={{
+                        color: 'hsl(var(--portal-status-green))',
+                        border: '1px solid hsl(var(--portal-status-green) / 0.3)',
+                        background: 'hsl(var(--portal-status-green) / 0.06)',
+                      }}>
+                      <span>📷</span> Capture / Upload Photo
+                    </button>
+                  )}
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="hidden"
+                    onChange={handlePhotoChange}
+                  />
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           {error && (
             <p className="text-xs font-mono py-2 px-3 rounded-sm"
               style={{
@@ -370,7 +474,7 @@ function InspectionModal({ item, inspectorName, onClose, onDone }: InspectionMod
                 background: !result || loading ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))',
                 color: 'hsl(var(--primary-foreground))',
               }}>
-              {loading ? 'Submitting…' : 'Submit Inspection'}
+              {loading ? (photoUploading ? 'Uploading Photo…' : 'Submitting…') : 'Submit Inspection'}
             </button>
           </div>
         </form>

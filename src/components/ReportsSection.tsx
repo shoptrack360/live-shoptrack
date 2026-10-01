@@ -171,6 +171,7 @@ interface QaActivitiesRow {
   ncrNumber: string | null;
   status: string;
   dateTime: string;
+  photoUrl: string | null;
 }
 
 interface FilterState {
@@ -1008,12 +1009,12 @@ function QaActivitiesReport({ filters, period }: {filters: FilterState;period: P
 
   if (loading) return <LoadingRow />;
 
-  const sourceLabel = (s: string) => s === 'rec-inspection' ? 'REC INSP' : 'QA TASK';
-  const sourceColor = (s: string) => s === 'rec-inspection' ? 'hsl(var(--portal-status-blue))' : 'hsl(var(--primary))';
+  const sourceLabel = (s: string) => s === 'rec-inspection' ? 'REC INSP' : s === 'qa-inspect' ? 'QA INSP' : 'QA TASK';
+  const sourceColor = (s: string) => s === 'rec-inspection' ? 'hsl(var(--portal-status-blue))' : s === 'qa-inspect' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--primary))';
 
   return (
     <ReportTable
-      columns={['Source', 'Log ID', 'Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'WO #', 'PO #', 'NCR #', 'Status', 'Date/Time']}
+      columns={['Source', 'Log ID', 'Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'WO #', 'PO #', 'NCR #', 'Status', 'Photo', 'Date/Time']}
       empty={rows.length === 0}>
       
       {rows.map((row, ri) =>
@@ -1029,6 +1030,17 @@ function QaActivitiesReport({ filters, period }: {filters: FilterState;period: P
           <TCell>{row.poNumber ?? '—'}</TCell>
           <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.ncrNumber ?? '—'}</TCell>
           <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
+          <TCell>
+            {row.photoUrl ? (
+              <a href={row.photoUrl} target="_blank" rel="noopener noreferrer">
+                <img
+                  src={row.photoUrl}
+                  alt="Approval photo"
+                  style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 3, border: '1px solid hsl(var(--portal-status-green) / 0.4)', display: 'block' }}
+                />
+              </a>
+            ) : <span style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>—</span>}
+          </TCell>
           <TCell>{fmtDt(row.dateTime)}</TCell>
         </tr>
       )}

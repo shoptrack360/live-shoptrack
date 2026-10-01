@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { qaTaskApprovals, receivingInspection } from '../../../db/schema.js';
+import { qaTaskApprovals, receivingInspection, qaInspections } from '../../../db/schema.js';
 import { desc, inArray, and, gte, lt, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -57,6 +57,24 @@ export default async function handler(req: Request, res: Response) {
       .orderBy(desc(receivingInspection.dateTime))
       .limit(500);
 
+    // ── QA Inspections (modal-based, with photo) ─────────────────────────────
+    const inspConditions: SQL[] = [eq(qaInspections.tenantId, tenant.id) as SQL];
+    if (snList.length)   inspConditions.push(inArray(qaInspections.aircraftSN, snList));
+    if (taskList.length) inspConditions.push(inArray(qaInspections.taskNumber, taskList));
+    if (range) {
+      inspConditions.push(gte(qaInspections.createdAt, range.from) as SQL);
+    } else if (dateStart && dateEnd) {
+      inspConditions.push(gte(qaInspections.createdAt, dateStart));
+      inspConditions.push(lt(qaInspections.createdAt, dateEnd));
+    }
+
+    const inspRows = await db
+      .select()
+      .from(qaInspections)
+      .where(and(...inspConditions))
+      .orderBy(desc(qaInspections.createdAt))
+      .limit(500);
+
     // ── Merge + sort by dateTime descending ──────────────────────────────────
     const merged = [
       ...qaRows.map((r) => ({
@@ -72,6 +90,7 @@ export default async function handler(req: Request, res: Response) {
         ncrNumber:      r.ncrNumber ?? null,
         status:         r.status,
         dateTime:       r.dateTime,
+        photoUrl:       null as string | null,
       })),
       ...recRows.map((r) => ({
         id:             r.id,
@@ -86,6 +105,22 @@ export default async function handler(req: Request, res: Response) {
         ncrNumber:      r.recNcrNumber ?? null,
         status:         r.status,
         dateTime:       r.dateTime,
+        photoUrl:       null as string | null,
+      })),
+      ...inspRows.map((r) => ({
+        id:             r.id,
+        source:         'qa-inspect',
+        logId:          r.inspectionId,
+        name:           r.inspectorName,
+        stampNumber:    r.inspectorStamp,
+        aircraftNumber: r.aircraftSN ?? null,
+        taskNumber:     r.taskNumber ?? null,
+        workOrder:      r.workOrderNumber ?? null,
+        poNumber:       null as string | null,
+        ncrNumber:      null as string | null,
+        status:         r.result,
+        dateTime:       r.createdAt,
+        photoUrl:       (r as typeof r & { photoUrl?: string | null }).photoUrl ?? null,
       })),
     ].sort((a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
 

@@ -495,6 +495,7 @@ export const qaInspections = mysqlTable('qa_inspections', {
   ncrRequired:      boolean('ncr_required').notNull().default(false),
   ncrType:          varchar('ncr_type', { length: 16 }),
   notes:            text('notes'),
+  photoUrl:         varchar('photo_url', { length: 512 }),
   createdAt:        timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_qa_inspections_tenant').on(t.tenantId)]);
 

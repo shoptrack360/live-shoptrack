@@ -12,6 +12,7 @@
  *   ncrRequired      boolean
  *   ncrType          'SHOP' | 'RECEIVING' | null
  *   notes            string (optional)
+ *   photoUrl         string (optional) — URL from /api/qa/inspect/photo upload
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
@@ -38,6 +39,7 @@ export default async function handler(req: Request, res: Response) {
       ncrRequired,
       ncrType,
       notes,
+      photoUrl,
     } = req.body as {
       inspectorName: string;
       inspectorStamp: string;
@@ -47,6 +49,7 @@ export default async function handler(req: Request, res: Response) {
       ncrRequired: boolean;
       ncrType?: 'SHOP' | 'RECEIVING' | null;
       notes?: string;
+      photoUrl?: string | null;
     };
 
     if (!inspectorName || !inspectorStamp || !inspectionType || !sourceId || !result) {
@@ -105,6 +108,7 @@ export default async function handler(req: Request, res: Response) {
       ncrRequired: Boolean(ncrRequired),
       ncrType: ncrRequired && ncrType ? ncrType : null,
       notes: notes ? String(notes).trim() : null,
+      photoUrl: photoUrl ? String(photoUrl).trim() : null,
     });
 
     return res.status(201).json({
