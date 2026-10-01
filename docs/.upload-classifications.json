@@ -2961,6 +2961,27 @@
       "classifiedAt": 1790892161049,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790892064689_file_qB3JwgpG-D.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00A8E8",
+        "#FF6B6B",
+        "#1A1A1A",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an Aircraft Registry dashboard interface showing a data table with search, filter, and action controls. Demonstrates a dark-themed UI with cyan and red accent colors.",
+      "fileName": "screenshot-2026-10-01T22-26-52.jpg",
+      "classifiedAt": 1790893621876,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790893612977_file__oHded4XJt.jpg"
     }
   ]
 }
