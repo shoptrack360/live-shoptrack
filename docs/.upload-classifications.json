@@ -2813,6 +2813,22 @@
       "classifiedAt": 1790881247919,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790881140737_file_sTlclY8yNt.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data sources configuration panel showing connected Google Sheets and BigQuery data sources with their status and usage metrics. Provides structural/technical reference for site data integration setup.",
+      "fileName": "screenshot-2026-10-01T19-08-49.jpg",
+      "classifiedAt": 1790881738556,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790881731024_file_kW6CGSfj1C.jpg"
     }
   ]
 }
