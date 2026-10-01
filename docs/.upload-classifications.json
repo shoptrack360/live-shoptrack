@@ -2829,6 +2829,22 @@
       "classifiedAt": 1790881738556,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790881731024_file_kW6CGSfj1C.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Data Studio dashboard (G-Dash Rev_1) displaying aircraft productivity metrics, S/N status, delivery dates, and various performance charts with a dark theme and multi-colored data visualizations.",
+      "fileName": "screenshot-2026-10-01T19-13-09.jpg",
+      "classifiedAt": 1790881997549,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790881990568_file_N0bdD0aHEB.jpg"
     }
   ]
 }
