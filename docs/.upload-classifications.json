@@ -2683,6 +2683,22 @@
       "classifiedAt": 1790819780270,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790819771837_file_McPD4keSCj.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A database import preview showing user records with fields like username, ID, role, and permissions. This is a backend data/content document, not a design or visual asset for the website.",
+      "fileName": "screenshot-2026-10-01T02-36-14.jpg",
+      "classifiedAt": 1790822181319,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790822175122_file_KeAu-EU5qD.jpg"
     }
   ]
 }
