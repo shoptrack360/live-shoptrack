@@ -775,5 +775,19 @@
     },
     "uploadContentHash": "f2d58d66bc97177fe74d4874e6094d277edfb90bf48b091e013cf93f9ecad3a0",
     "caption": "shoptrack live aircraft maintenance dashboard analytics"
+  },
+  "debug/registry-issue-latest": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-registry-issue-latest-86347611.jpg",
+    "searchQuery": "airo beta project management interface dashboard",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-01T04:37:05.920Z",
+    "lastUpdated": "2026-10-01T04:37:05.920Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-registry-issue-latest-86347611.jpg": "e8miftci25_1790829152289_file_LxJ1EQMEn9.jpg"
+    },
+    "uploadContentHash": "eb0747137fc67c958ea71a04ae8047aa223d14c42aca9eb0c5ca7682d62089c2",
+    "caption": "airo beta project management interface dashboard"
   }
 }
