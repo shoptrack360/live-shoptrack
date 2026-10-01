@@ -1698,7 +1698,23 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)';}}
                 aria-label="Open Metrics Dashboard">
                   <ExternalLink size={10} />Looker Metrics
+              </a>
 
+                {/* Historical KPIs */}
+                <a
+                href="https://datastudio.google.com/reporting/79fecdec-7db2-4ea3-ac00-2f70cd824c9d"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+                style={{
+                  color: 'hsl(var(--portal-status-green))',
+                  border: '1px solid hsl(var(--portal-status-green) / 0.35)',
+                  background: 'hsl(var(--portal-status-green) / 0.06)'
+                }}
+                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-green) / 0.14)';}}
+                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-green) / 0.06)';}}
+                aria-label="Open Historical Metrics in Looker Studio">
+                  <ExternalLink size={10} />Looker KPI History
               </a>
 
                 {/* Close ✕ */}
