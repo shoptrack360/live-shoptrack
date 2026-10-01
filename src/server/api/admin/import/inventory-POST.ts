@@ -2,10 +2,12 @@
  * POST /api/admin/import/inventory
  *
  * Bulk insert inventory_tracker seed rows (kit/PO baseline).
- * Skip-on-duplicate: if a row with the same aircraftNumber + kitNumber (partNumber)
- * already exists it is skipped — use the Inventory Tracker UI to edit live rows.
+ * Flat template — no S/N required at import time; S/N is assigned at runtime
+ * in the Inventory Tracker module.
+ * Skip-on-duplicate: if a row with the same kitNumber (partNumber) already exists
+ * it is skipped — use the Inventory Tracker UI to edit live rows.
  *
- * Body: { rows: Array<{ aircraftNumber, kitNumber, poNumber, itemName?, partNumber? }> }
+ * Body: { rows: Array<{ kitNumber, poNumber, itemName?, partNumber? }> }
  *   kitNumber  → stored as partNumber (the "Kit ID" column)
  *   itemName   → stored as itemName (defaults to kitNumber if blank)
  *   partNumber → informational only; stored as itemDescription prefix if provided
@@ -15,18 +17,17 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { inventoryTracker } from '../../../db/schema.js';
-import { and, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
 
 const MAX_ROWS = 2000;
 
 interface InventoryRow {
-  aircraftNumber: string;
-  kitNumber:      string;
-  poNumber?:      string;
-  itemName?:      string;
-  partNumber?:    string;
+  kitNumber:   string;
+  poNumber?:   string;
+  itemName?:   string;
+  partNumber?: string;
 }
 
 interface RowResult {
@@ -52,28 +53,24 @@ export default async function handler(req: Request, res: Response) {
     let inserted = 0, skipped = 0, errors = 0;
 
     for (const raw of rows) {
-      const aircraftNumber = raw.aircraftNumber?.toString().trim();
-      const kitNumber      = raw.kitNumber?.toString().trim();
-      const poNumber       = raw.poNumber?.toString().trim() || null;
-      const itemName       = raw.itemName?.toString().trim() || kitNumber;
-      const partNumber     = raw.partNumber?.toString().trim() || null;
-      const key = `${aircraftNumber}/${kitNumber}`;
+      const kitNumber  = raw.kitNumber?.toString().trim();
+      const poNumber   = raw.poNumber?.toString().trim() || null;
+      const itemName   = raw.itemName?.toString().trim() || kitNumber;
+      const partNumber = raw.partNumber?.toString().trim() || null;
+      const key = kitNumber || '(blank)';
 
-      if (!aircraftNumber || !kitNumber) {
-        results.push({ key: key || '(blank)', status: 'error', message: 'aircraftNumber and kitNumber are required' });
+      if (!kitNumber) {
+        results.push({ key, status: 'error', message: 'kitNumber is required' });
         errors++;
         continue;
       }
 
       try {
-        // Check duplicate: same aircraft + kit ID (partNumber column)
+        // Check duplicate: same kit ID (partNumber column)
         const existing = await db
           .select({ id: inventoryTracker.id })
           .from(inventoryTracker)
-          .where(and(
-            eq(inventoryTracker.aircraftNumber, aircraftNumber),
-            eq(inventoryTracker.partNumber, kitNumber),
-          ));
+          .where(eq(inventoryTracker.partNumber, kitNumber));
 
         if (existing.length > 0) {
           results.push({ key, status: 'skipped', message: 'kit already exists' });
@@ -82,8 +79,8 @@ export default async function handler(req: Request, res: Response) {
         }
 
         await db.insert(inventoryTracker).values({
-          aircraftNumber,
-          partNumber:      kitNumber,          // Kit ID stored in partNumber column
+          aircraftNumber:  '',                   // no S/N at import time; assigned at runtime
+          partNumber:      kitNumber,            // Kit ID stored in partNumber column
           itemName:        itemName ?? kitNumber,
           poNumber:        poNumber ?? undefined,
           itemDescription: partNumber ? `Part #: ${partNumber}` : undefined,

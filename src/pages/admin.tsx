@@ -1436,7 +1436,7 @@ const MODE_HEADERS: Record<ImportMode, string[]> = {
   'aircraft': ['serialNumber', 'model'],
   'tasks': ['taskNumber', 'revLevel'],
   'users': ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'],
-  'inventory': ['aircraftNumber', 'kitNumber', 'poNumber', 'itemName', 'partNumber'],
+  'inventory': ['kitNumber', 'poNumber', 'itemName', 'partNumber'],
   'task-planning': ['aircraftNumber', 'taskNumber', 'team', 'plannedHours', 'target', 'plannedProductivity'],
   'team-hours': ['team', 'aircraftNumber', 'plannedHours'],
   'tooling-certs': ['toolId', 'toolName', 'certificationDate', 'expiryDate', 'certifiedBy'],
@@ -1447,7 +1447,7 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
   'aircraft': ['serialNumber'],
   'tasks': ['taskNumber', 'revLevel'],
   'users': ['username', 'badgeNumber', 'passcode', 'role'],
-  'inventory': ['aircraftNumber', 'kitNumber', 'poNumber'],
+  'inventory': ['kitNumber', 'poNumber'],
   'task-planning': ['aircraftNumber', 'taskNumber', 'team', 'plannedHours', 'target'],
   'team-hours': ['team', 'aircraftNumber', 'plannedHours'],
   'tooling-certs': ['toolId', 'toolName'],
@@ -1457,7 +1457,7 @@ const MODE_SAMPLE: Record<ImportMode, string> = {
   'aircraft': 'serialNumber,model\n1050,737-800\n1051,737-900\n',
   'tasks': 'taskNumber,revLevel\nT-5001,Rev A\nT-5002,Rev C\n',
   'users': 'username,badgeNumber,stampNumber,passcode,role\njsmith,B-1001,S-201,Welcome1!,tech\nmjones,B-1002,,Welcome1!,planner\n',
-  'inventory': 'aircraftNumber,kitNumber,poNumber,itemName,partNumber\n1050,KIT-001,PO-9001,Hydraulic Actuator Kit,HYD-ACT-001\n',
+  'inventory': 'kitNumber,poNumber,itemName,partNumber\nKIT-001,PO-9001,Hydraulic Actuator Kit,HYD-ACT-001\n',
   'task-planning': 'aircraftNumber,taskNumber,team,plannedHours,target,plannedProductivity\n1050,T-5001,Team A,120:00:00,90.00%,85.00%\n',
   'team-hours': 'team,aircraftNumber,plannedHours\nTeam A,1050,480:00:00\nTeam B,1050,320:00:00\n',
   'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\nTOOL-001,Torque Wrench 50Nm,01-15-2026,01-15-2027,J. Smith\n',
@@ -2027,7 +2027,7 @@ function ImportTab() {
     if (m === 'aircraft') return 'Required: serialNumber | Optional: model. Existing serial numbers are skipped.';
     if (m === 'tasks') return 'Required: taskNumber, revLevel. Existing tasks are updated; new tasks get a rev history seed row.';
     if (m === 'users') return 'Required: username, badgeNumber, passcode, role. stampNumber required for tech/inspector. Existing usernames are skipped.';
-    if (m === 'inventory') return 'Required: aircraftNumber, kitNumber, poNumber. Optional: itemName, partNumber. Status/stock/kitState are managed by the Inventory Tracker.';
+    if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber. No S/N needed — assigned at runtime in the Inventory Tracker. Status/stock/kitState are managed by the Inventory Tracker.';
     if (m === 'task-planning') return 'Required: aircraftNumber, taskNumber, team, plannedHours, target. Optional: plannedProductivity. Actuals are tracked by the system.';
     if (m === 'team-hours') return 'Required: team, aircraftNumber, plannedHours. Actual hours are tracked by the system.';
     if (m === 'tooling-certs') return 'Required: toolId, toolName. Optional: certificationDate, expiryDate, certifiedBy. Dates: MM-DD-YYYY.';
