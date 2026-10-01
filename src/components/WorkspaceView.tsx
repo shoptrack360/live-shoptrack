@@ -2,8 +2,9 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Activity, LayoutDashboard } from 'lucide-react';
+import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Activity, LayoutDashboard, Fingerprint } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
+import { registerPasskey } from '@/hooks/usePasskey';
 
 // Days/months for the clock display
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
@@ -155,6 +156,23 @@ interface WorkspaceViewProps {
 
 export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEnabled = true }: WorkspaceViewProps) {
   const navigate = useNavigate();
+  const [passkeyStatus, setPasskeyStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
+  const [passkeyMsg, setPasskeyMsg] = useState('');
+
+  async function handleRegisterPasskey() {
+    setPasskeyStatus('loading');
+    setPasskeyMsg('');
+    const result = await registerPasskey();
+    if (result.ok) {
+      setPasskeyStatus('ok');
+      setPasskeyMsg('Passkey registered!');
+      setTimeout(() => { setPasskeyStatus('idle'); setPasskeyMsg(''); }, 3000);
+    } else {
+      setPasskeyStatus('error');
+      setPasskeyMsg(result.error ?? 'Registration failed');
+      setTimeout(() => { setPasskeyStatus('idle'); setPasskeyMsg(''); }, 4000);
+    }
+  }
   const [deniedMsg, setDeniedMsg] = useState<string | null>(null);
 
   // Lazy initializers — read sessionStorage synchronously on first render so role-gated
@@ -230,6 +248,73 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
                   src="/airo-assets/images/logo/horizontal"
                   alt="ShopTrack 360"
                   className="h-10 w-auto object-contain" />
+                <div className="flex items-center gap-2">
+                  {/* Register Passkey — mobile */}
+                  <button
+                    type="button"
+                    onClick={handleRegisterPasskey}
+                    disabled={passkeyStatus === 'loading'}
+                    title="Register biometric login (Face ID / Touch ID)"
+                    className="flex items-center gap-1.5 text-[11px] tracking-[0.12em] uppercase font-mono font-semibold px-3 py-2 rounded-sm transition-all duration-150"
+                    style={{
+                      border: '1px solid hsl(var(--primary) / 0.35)',
+                      color: passkeyStatus === 'ok' ? 'hsl(var(--portal-status-green))' : passkeyStatus === 'error' ? 'hsl(var(--destructive))' : 'hsl(var(--primary))',
+                      background: 'transparent'
+                    }}>
+                    <Fingerprint size={13} strokeWidth={2} />
+                    {passkeyStatus === 'loading' ? '…' : passkeyStatus === 'ok' ? '✓' : passkeyStatus === 'error' ? '!' : 'Passkey'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onLock}
+                    className="flex items-center gap-2 text-[12px] tracking-[0.18em] uppercase font-mono font-semibold px-4 py-2 rounded-sm transition-all duration-150"
+                    style={{ border: '1px solid transparent', color: 'hsl(var(--destructive))', background: 'transparent' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)'; e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'transparent'; }}>
+                    <LogOut size={14} strokeWidth={2} />
+                    Lock Session
+                  </button>
+                </div>
+              </div>
+              {passkeyMsg && (
+                <p className="text-[10px] font-mono text-right pr-1" style={{ color: passkeyStatus === 'ok' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                  {passkeyMsg}
+                </p>
+              )}
+              <LiveClock />
+            </div>
+
+            {/* Desktop layout: single row — logo · divider · clock · passkey · lock (far right) */}
+            <div className="hidden md:flex items-center gap-3 h-full" style={{ minHeight: '32px' }}>
+              <img
+                src="/airo-assets/images/logo/horizontal"
+                alt="ShopTrack 360"
+                className="h-10 w-auto object-contain shrink-0" />
+              <div className="self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+              <LiveClock />
+              {/* Register Passkey — desktop */}
+              <div className="ml-auto flex items-center gap-2">
+                {passkeyMsg && (
+                  <span className="text-[10px] font-mono" style={{ color: passkeyStatus === 'ok' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                    {passkeyMsg}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={handleRegisterPasskey}
+                  disabled={passkeyStatus === 'loading'}
+                  title="Register biometric login (Face ID / Touch ID)"
+                  className="flex items-center gap-1.5 text-[11px] tracking-[0.12em] uppercase font-mono font-semibold px-3 py-2 rounded-sm transition-all duration-150"
+                  style={{
+                    border: '1px solid hsl(var(--primary) / 0.35)',
+                    color: passkeyStatus === 'ok' ? 'hsl(var(--portal-status-green))' : passkeyStatus === 'error' ? 'hsl(var(--destructive))' : 'hsl(var(--primary))',
+                    background: 'transparent'
+                  }}
+                  onMouseEnter={(e) => { if (passkeyStatus === 'idle') { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; } }}
+                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+                  <Fingerprint size={13} strokeWidth={2} />
+                  {passkeyStatus === 'loading' ? 'Registering…' : passkeyStatus === 'ok' ? 'Passkey Saved' : passkeyStatus === 'error' ? 'Failed' : 'Register Passkey'}
+                </button>
                 <button
                   type="button"
                   onClick={onLock}
@@ -241,27 +326,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
                   Lock Session
                 </button>
               </div>
-              <LiveClock />
-            </div>
-
-            {/* Desktop layout: single row — logo · divider · clock · lock (far right) */}
-            <div className="hidden md:flex items-center gap-3 h-full" style={{ minHeight: '32px' }}>
-              <img
-                src="/airo-assets/images/logo/horizontal"
-                alt="ShopTrack 360"
-                className="h-10 w-auto object-contain shrink-0" />
-              <div className="self-stretch w-px mx-1" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-              <LiveClock />
-              <button
-                type="button"
-                onClick={onLock}
-                className="ml-auto flex items-center gap-2 text-[12px] tracking-[0.18em] uppercase font-mono font-semibold px-4 py-2 rounded-sm transition-all duration-150"
-                style={{ border: '1px solid transparent', color: 'hsl(var(--destructive))', background: 'transparent' }}
-                onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)'; e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'transparent'; }}>
-                <LogOut size={14} strokeWidth={2} />
-                Lock Session
-              </button>
             </div>
           </div>
 

@@ -140,6 +140,35 @@ const SECTIONS: Section[] = [
     footer: 'Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time.'
   },
   {
+    id: 'biometric-login',
+    icon: '🪪',
+    title: 'Biometric Login — Face ID / Touch ID (Passkey)',
+    subtitle: 'Passkeys let you log in with Face ID or Touch ID instead of typing your passcode. Each user registers their own passkey from their own device after logging in normally.',
+    steps: [
+      {
+        label: 'Step 1 — Log in normally with your Workspace ID and passcode',
+        detail: 'Biometric registration requires an active portal session. Log in with your passcode first before registering a passkey.'
+      },
+      {
+        label: 'Step 2 — Click "Register Passkey" in the workspace header',
+        detail: 'Once logged in, you will see a "Register Passkey" button in the top-right area of the workspace header (next to Lock Session). Click it to start the registration.'
+      },
+      {
+        label: 'Step 3 — Approve the biometric prompt on your device',
+        detail: 'Your device will show a Face ID, Touch ID, or Windows Hello prompt. Approve it to register your passkey. The button will confirm "Passkey Saved" when complete.'
+      },
+      {
+        label: 'Step 4 — Next login: enter your Workspace ID, then tap "Use Biometrics"',
+        detail: 'On your next login, type your Workspace ID. A "Use Biometrics" button will appear automatically below the Authorize button. Tap it and approve the biometric prompt — no passcode needed.'
+      },
+      {
+        label: 'Re-registering a passkey',
+        detail: 'Each user can have one passkey at a time. If you register again (e.g. on a new device), the previous passkey is replaced. You can always fall back to your passcode if biometrics are unavailable.'
+      }
+    ],
+    footer: 'Passkeys are device-bound. A passkey registered on your phone will not work on a different device. Each device needs its own registration. The passcode login always remains available as a fallback.'
+  },
+  {
     id: 'registry-panels',
     icon: '🗂',
     title: 'Registry Panels — Verify & Manage Imported Data',

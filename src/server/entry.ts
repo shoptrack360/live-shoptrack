@@ -26,6 +26,7 @@ import { migrateSupportIssues } from "./db/migrate-support-issues.js";
 import { migrateInventoryStages } from "./db/migrate-inventory-stages.js";
 import { migrateQaPhoto } from "./db/migrate-qa-photo.js";
 import { migrateInventorySummaryCols } from "./db/migrate-inventory-summary-cols.js";
+import { migratePasskeys } from "./db/migrate-passkeys.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -125,6 +126,10 @@ import ncr__workflow__id__supersede__post from "./api/ncr/workflow/[id]/supersed
 import onboarding__check_slug__get from "./api/onboarding/check-slug/GET";
 import onboarding__register__post from "./api/onboarding/register/POST";
 import portal__auth__post from "./api/portal/auth/POST";
+import portal__passkey__register_options__post from "./api/portal/passkey/register-options/POST";
+import portal__passkey__register_verify__post from "./api/portal/passkey/register-verify/POST";
+import portal__passkey__auth_options__post from "./api/portal/passkey/auth-options/POST";
+import portal__passkey__auth_verify__post from "./api/portal/passkey/auth-verify/POST";
 import portal__kpis__get from "./api/portal/kpis/GET";
 import portal__qr_login__get from "./api/portal/qr-login/GET";
 import portal__qr_token__post from "./api/portal/qr-token/POST";
@@ -389,6 +394,10 @@ app.post("/api/ncr/workflow/:id/supersede", ncr__workflow__id__supersede__post);
 app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
 app.post("/api/onboarding/register", onboarding__register__post);
 app.post("/api/portal/auth", portal__auth__post);
+app.post("/api/portal/passkey/register-options", portal__passkey__register_options__post);
+app.post("/api/portal/passkey/register-verify", portal__passkey__register_verify__post);
+app.post("/api/portal/passkey/auth-options", portal__passkey__auth_options__post);
+app.post("/api/portal/passkey/auth-verify", portal__passkey__auth_verify__post);
 app.get("/api/portal/kpis", portal__kpis__get);
 app.get("/api/portal/qr-login", portal__qr_login__get);
 app.post("/api/portal/qr-token", portal__qr_token__post);
@@ -481,6 +490,7 @@ void migrateDemoTenant();
 void migrateInventoryStages();
 void migrateInventorySummaryCols();
 void migrateQaPhoto();
+void migratePasskeys();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

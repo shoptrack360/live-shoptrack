@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
@@ -12,6 +12,7 @@ import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
 import { bootstrapDemoSession, endDemoSession, isDemoSession } from '@/lib/demo-session';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
+import { authenticateWithPasskey, checkPasskeyExists } from '@/hooks/usePasskey';
 
 
 const SESSION_KEY = 'lst_portal_user';
@@ -87,6 +88,8 @@ export default function HomePage() {
     if (userParam) setUsername(userParam);
   }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
   const [authError, setAuthError] = useState('');
+  const [passkeyAvailable, setPasskeyAvailable] = useState(false);
+  const [passkeyLoading, setPasskeyLoading] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const guidePanelRef = useRef<HTMLDivElement>(null);
   const [reportsOpen, setReportsOpen] = useState(false);
@@ -189,6 +192,37 @@ export default function HomePage() {
   useEffect(() => {
     if (loginTab === 'qr' && !isMobile) setLoginTab('passcode');
   }, [isMobile, loginTab]);
+
+  // Check if a passkey is registered for the entered username
+  useEffect(() => {
+    if (!username.trim() || authorized) { setPasskeyAvailable(false); return; }
+    const t = setTimeout(() => {
+      checkPasskeyExists(username.trim()).then(setPasskeyAvailable).catch(() => setPasskeyAvailable(false));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [username, authorized]);
+
+  async function handlePasskeyLogin() {
+    if (!username.trim()) { setAuthError('Enter your Workspace ID first.'); return; }
+    setPasskeyLoading(true);
+    setAuthError('');
+    try {
+      const result = await authenticateWithPasskey(username.trim());
+      if (!result.ok) {
+        if (result.error === 'NO_PASSKEY') { setPasskeyAvailable(false); return; }
+        setAuthError(result.error ?? 'Biometric login failed.');
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, result.username!);
+      sessionStorage.setItem(SESSION_ROLE_KEY, result.role ?? '');
+      if (result.token) sessionStorage.setItem(SESSION_TOKEN_KEY, result.token);
+      setPasscode('');
+      setAuthorized(true);
+      window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
+    } finally {
+      setPasskeyLoading(false);
+    }
+  }
 
   return (
     <>
@@ -364,6 +398,28 @@ export default function HomePage() {
                       <Zap size={15} />
                       {home.authorizeButton}
                     </motion.button>
+
+                    {/* Biometric login button — shown only when a passkey is registered for this username */}
+                    {passkeyAvailable && (
+                      <motion.button
+                        type="button"
+                        onClick={handlePasskeyLogin}
+                        disabled={passkeyLoading}
+                        className="w-full py-3 rounded-md text-sm font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-2"
+                        style={{
+                          background: passkeyLoading ? 'hsl(var(--primary) / 0.08)' : 'hsl(var(--primary) / 0.1)',
+                          color: 'hsl(var(--primary))',
+                          border: '1px solid hsl(var(--primary) / 0.4)'
+                        }}
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2, ease: 'easeOut' as const }}
+                        whileHover={{ filter: 'brightness(1.1)' }}
+                        whileTap={{ scale: 0.98 }}>
+                        <Fingerprint size={15} />
+                        {passkeyLoading ? 'Verifying…' : 'Use Biometrics'}
+                      </motion.button>
+                    )}
 
                     {authError &&
                   <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
