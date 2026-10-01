@@ -604,7 +604,7 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
             <thead>
               <tr>
                 <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
-                <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '110px' }}>Aircraft #</th>
+                <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '110px' }}>S/N</th>
                 <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '100px' }}>Task #</th>
                 <th colSpan={2} className="px-3 py-2 text-center font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>Rework</th>
                 <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '100px' }}>Grand Total</th>
@@ -656,7 +656,7 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
             <thead>
               <tr>
                 <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
-                <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '110px' }}>Aircraft #</th>
+                <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '110px' }}>S/N</th>
                 <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '110px' }}>Work Order #</th>
                 <th colSpan={2} className="px-3 py-2 text-center font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>Rework</th>
                 <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, minWidth: '100px' }}>Grand Total</th>
@@ -826,7 +826,7 @@ function QaTaskApprovalsReport({ filters, period }: {filters: FilterState;period
 
   return (
     <ReportTable
-      columns={['Log ID', 'Name', 'Stamp #', 'Aircraft #', 'Task #', 'NCR #', 'Status', 'Date/Time']}
+      columns={['Log ID', 'Name', 'Stamp #', 'S/N', 'Task #', 'NCR #', 'Status', 'Date/Time']}
       empty={rows.length === 0}>
       
       {rows.map((row, ri) =>
