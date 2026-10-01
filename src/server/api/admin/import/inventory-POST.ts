@@ -17,7 +17,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { inventoryTracker } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
 
@@ -66,7 +66,8 @@ export default async function handler(req: Request, res: Response) {
       }
 
       try {
-        // Check duplicate: same kit ID (partNumber column)
+        // Upsert on unique key (part_number, aircraft_number) — atomic, no race condition.
+        // Skip-on-duplicate: existing kit rows are not overwritten by re-import.
         const existing = await db
           .select({ id: inventoryTracker.id })
           .from(inventoryTracker)
@@ -79,13 +80,16 @@ export default async function handler(req: Request, res: Response) {
         }
 
         await db.insert(inventoryTracker).values({
-          aircraftNumber:  '',                   // no S/N at import time; assigned at runtime
-          partNumber:      kitNumber,            // Kit ID stored in partNumber column
+          aircraftNumber:  '',
+          partNumber:      kitNumber,
           itemName:        itemName ?? kitNumber,
           poNumber:        poNumber ?? undefined,
           itemDescription: partNumber ? `Part #: ${partNumber}` : undefined,
           status:          'In stock',
           stock:           0,
+        }).onDuplicateKeyUpdate({
+          // On collision just keep existing — same as skip behaviour
+          set: { partNumber: sql`VALUES(part_number)` },
         });
         results.push({ key, status: 'inserted' });
         inserted++;

@@ -211,7 +211,7 @@ export const ncrLog = mysqlTable('ncr_log', {
 //   all qty = 0                               → "Re-purchase Needed"
 export const inventoryTracker = mysqlTable('inventory_tracker', {
   id:              int('id').primaryKey().autoincrement(),
-  partNumber:      varchar('part_number', { length: 64 }), // kit identifier (not MRP part #)
+  partNumber:      varchar('part_number', { length: 64 }).notNull(), // kit identifier (not MRP part #)
   aircraftNumber:  varchar('aircraft_number', { length: 64 }).notNull(),
   itemName:        varchar('item_name', { length: 128 }).notNull(),
   poNumber:        varchar('po_number', { length: 64 }),
@@ -224,7 +224,9 @@ export const inventoryTracker = mysqlTable('inventory_tracker', {
   qtyStaging:      int('qty_staging').notNull().default(0),
   qtyQuarantine:   int('qty_quarantine').notNull().default(0),
   createdAt:       timestamp('created_at').defaultNow(),
-});
+}, (t) => [
+  uniqueIndex('uq_inventory_key').on(t.partNumber, t.aircraftNumber),
+]);
 
 // ── Rec NCR Log ───────────────────────────────────────────────────────────────
 // Columns: Rec NCR # | P.O # | Kit # | Discrepancy | QA Closing Sign | Date Closed
@@ -613,7 +615,10 @@ export const taskPlanning = mysqlTable('task_planning', {
   plannedProductivity:  varchar('planned_productivity', { length: 16 }),
   target:               varchar('target', { length: 16 }).notNull().default('90.00%'),
   createdAt:            timestamp('created_at').defaultNow(),
-}, (t) => [index('idx_task_planning_tenant').on(t.tenantId)]);
+}, (t) => [
+  index('idx_task_planning_tenant').on(t.tenantId),
+  uniqueIndex('uq_task_planning_key').on(t.tenantId, t.aircraftNumber, t.taskNumber),
+]);
 
 // ── Team Hours (Puls-Dash source) ─────────────────────────────────────────────
 // Columns: Team | Aircraft S/N # | Actual Hours | Planned Hours
@@ -627,7 +632,10 @@ export const teamHours = mysqlTable('team_hours', {
   actualHours:    varchar('actual_hours', { length: 16 }).notNull().default('0:00:00'),
   plannedHours:   varchar('planned_hours', { length: 16 }).notNull().default('0:00:00'),
   createdAt:      timestamp('created_at').defaultNow(),
-}, (t) => [index('idx_team_hours_tenant').on(t.tenantId)]);
+}, (t) => [
+  index('idx_team_hours_tenant').on(t.tenantId),
+  uniqueIndex('uq_team_hours_key').on(t.tenantId, t.team, t.aircraftNumber),
+]);
 
 // ── Aircraft Summary (KPI dashboard source) ───────────────────────────────────
 // Columns: Aircraft S/N # | Productivity per S/N | # of NCRs | QA Inspector |

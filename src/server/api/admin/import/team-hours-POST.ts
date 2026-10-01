@@ -10,7 +10,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { teamHours } from '../../../db/schema.js';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
 
@@ -56,6 +56,8 @@ export default async function handler(req: Request, res: Response) {
       }
 
       try {
+        // Upsert on unique key (tenant_id, team, aircraft_number) — atomic, no race condition.
+        // Only plannedHours is written; actualHours is owned by the live tracker.
         const existing = await db
           .select({ id: teamHours.id })
           .from(teamHours)
@@ -66,7 +68,8 @@ export default async function handler(req: Request, res: Response) {
           ));
 
         if (existing.length === 0) {
-          await db.insert(teamHours).values({ tenantId: tenant.id, team, aircraftNumber, plannedHours });
+          await db.insert(teamHours).values({ tenantId: tenant.id, team, aircraftNumber, plannedHours })
+            .onDuplicateKeyUpdate({ set: { plannedHours: sql`VALUES(planned_hours)` } });
           results.push({ key, status: 'inserted' });
           inserted++;
         } else {

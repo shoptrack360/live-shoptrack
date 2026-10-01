@@ -14,7 +14,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { taskPlanning } from '../../../db/schema.js';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
 
@@ -71,7 +71,9 @@ export default async function handler(req: Request, res: Response) {
       }
 
       try {
-        // Composite key: tenantId + aircraftNumber + taskNumber
+        // Upsert on unique key (tenant_id, aircraft_number, task_number).
+        // onDuplicateKeyUpdate is atomic — no SELECT+INSERT race condition.
+        // Only planning fields are written; live tracker fields are never touched.
         const existing = await db
           .select({ id: taskPlanning.id })
           .from(taskPlanning)
@@ -90,6 +92,13 @@ export default async function handler(req: Request, res: Response) {
             plannedHours,
             target,
             plannedProductivity: plannedProductivity ?? undefined,
+          }).onDuplicateKeyUpdate({
+            set: {
+              team:                sql`VALUES(team)`,
+              plannedHours:        sql`VALUES(planned_hours)`,
+              target:              sql`VALUES(target)`,
+              plannedProductivity: sql`VALUES(planned_productivity)`,
+            },
           });
           results.push({ key, status: 'inserted' });
           inserted++;
