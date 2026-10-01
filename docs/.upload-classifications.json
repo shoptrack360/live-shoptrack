@@ -3002,6 +3002,22 @@
       "classifiedAt": 1790894154352,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790894148956_file_5cTLHuWAuc.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Planning Registry interface showing a table with task IDs, team assignments, planned hours, and status tracking. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-01T22-39-15.jpg",
+      "classifiedAt": 1790894363768,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790894356245_file_sAGjgtm3_8.jpg"
     }
   ]
 }
