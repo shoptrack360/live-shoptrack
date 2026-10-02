@@ -1606,12 +1606,15 @@ function modeResultKey(mode: ImportMode, r: RowResult): string | undefined {
 }
 
 function parseCsv(text: string): Record<string, string>[] {
-  // Strip comment lines (starting with #)
-  const lines = text.trim().split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith('#'));
+  // Strip BOM, then strip comment lines (starting with #)
+  const cleaned = text.replace(/^\uFEFF/, '');
+  const lines = cleaned.trim().split(/\r?\n/).filter((l) => l.trim() && !l.trim().startsWith('#'));
   if (lines.length < 2) return [];
-  const headers = lines[0].split(',').map((h) => h.trim());
+  // Strip surrounding quotes from each header/value cell
+  const stripQuotes = (s: string) => s.trim().replace(/^["']|["']$/g, '');
+  const headers = lines[0].split(',').map(stripQuotes);
   return lines.slice(1).map((line) => {
-    const vals = line.split(',').map((v) => v.trim());
+    const vals = line.split(',').map(stripQuotes);
     const obj: Record<string, string> = {};
     headers.forEach((h, i) => {obj[h] = vals[i] ?? '';});
     return obj;
