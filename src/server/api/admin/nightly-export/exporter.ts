@@ -1,9 +1,16 @@
 /**
  * Nightly Compliance Export — Core Engine
  *
- * Exports all 11 operational tracker tables for a given tenant to CSV,
- * writes them to /private/exports/{tenantId}/YYYY-MM-DD/, emails them
- * to PLANNING_REPORT_EMAIL, and enforces a 90-day rolling retention window.
+ * Exports all 11 operational tracker tables for a given tenant to:
+ *   - Individual CSV files written to /private/exports/{tenantId}/YYYY-MM-DD/
+ *   - A single multi-sheet .xlsx workbook (one sheet per table) emailed as
+ *     one attachment to all configured recipients
+ *
+ * Recipients:
+ *   - COMPLIANCE_RECIPIENTS_1 — dedicated compliance inbox (primary archive)
+ *   - PLANNING_REPORT_EMAIL   — client QA lead / secondary recipient
+ *
+ * Enforces a 90-day rolling retention window on the on-platform CSV archive.
  *
  * Designed for AS9100 Rev D Clause 7.5 (documented information protection)
  * and FAA Part 145 records retention requirements.
@@ -11,6 +18,7 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import * as XLSX from 'xlsx';
 import { db } from '../../../db/client.js';
 import {
   tenants,
@@ -182,7 +190,6 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
 
       const trackers = makeTrackers(tenant.id);
       const tableResults: ExportResult['tables'] = [];
-      const attachments: { filename: string; content: Buffer; contentType: string }[] = [];
 
       for (const tracker of trackers) {
         try {
@@ -192,11 +199,6 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
           await fs.writeFile(filePath, csv, 'utf-8');
 
           tableResults.push({ label: tracker.label, filename: tracker.filename, rowCount: rows.length });
-          attachments.push({
-            filename: tracker.filename,
-            content: Buffer.from(csv, 'utf-8'),
-            contentType: 'text/csv',
-          });
         } catch (tableErr) {
           console.error(`[nightly-export] Failed to export ${tracker.label} for tenant ${tenant.id}:`, tableErr);
           tableResults.push({ label: tracker.label, filename: tracker.filename, rowCount: -1 });
@@ -214,13 +216,41 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
       };
       await fs.writeFile(path.join(exportDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf-8');
 
-      // Email delivery
-      const recipient = getSecret('PLANNING_REPORT_EMAIL');
+      // ── Build .xlsx workbook (one sheet per table) ──────────────────────────
+      const workbook = XLSX.utils.book_new();
+      for (const tracker of trackers) {
+        try {
+          const rows = await tracker.fetch(tenant.id);
+          const worksheet = XLSX.utils.json_to_sheet(rows);
+          // Sheet names max 31 chars; truncate if needed
+          const sheetName = tracker.label.slice(0, 31);
+          XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
+        } catch {
+          // Add an empty sheet with an error note so the workbook is still complete
+          const ws = XLSX.utils.aoa_to_sheet([['Export failed for this table']]);
+          XLSX.utils.book_append_sheet(workbook, ws, tracker.label.slice(0, 31));
+        }
+      }
+      const xlsxBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' }) as Buffer;
+      const xlsxFilename = `ShopTrack-Compliance-${tenant.name.replace(/\s+/g, '-')}-${dateLabel}.xlsx`;
+
+      // Also write the .xlsx to the on-platform archive folder
+      await fs.writeFile(path.join(exportDir, xlsxFilename), xlsxBuffer);
+
+      // ── Email delivery ───────────────────────────────────────────────────────
+      // Slot 1: dedicated compliance inbox (COMPLIANCE_RECIPIENTS_1)
+      // Slot 2: client QA lead / secondary (PLANNING_REPORT_EMAIL)
+      const slot1 = getSecret('COMPLIANCE_RECIPIENTS_1');
+      const slot2 = getSecret('PLANNING_REPORT_EMAIL');
+      const recipients: string[] = [slot1, slot2]
+        .filter((r): r is string => typeof r === 'string' && r.trim().length > 0)
+        .map(r => r.trim());
+
       const emailedTo: string[] = [];
       let skippedEmail = false;
 
-      if (!recipient || recipient.trim().length === 0) {
-        console.warn(`[nightly-export] No PLANNING_REPORT_EMAIL configured for tenant ${tenant.id} — files saved to disk only`);
+      if (recipients.length === 0) {
+        console.warn(`[nightly-export] No recipients configured (COMPLIANCE_RECIPIENTS_1 / PLANNING_REPORT_EMAIL) for tenant ${tenant.id} — files saved to disk only`);
         skippedEmail = true;
       } else {
         const totalRows = manifest.totalRows;
@@ -230,7 +260,7 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
 
         await sendEmail({
           fromName: 'ShopTrack 360 — Compliance Archive',
-          to: recipient.trim(),
+          to: recipients,
           subject: `ShopTrack Nightly Compliance Export — ${tenant.name} — ${dateLabel}`,
           text: [
             `ShopTrack 360 Nightly Compliance Export`,
@@ -242,11 +272,15 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
             `Tables included:`,
             tableList,
             ``,
-            `All 11 tracker tables are attached as CSV files.`,
-            `A 90-day rolling archive is also stored on-platform.`,
+            `All 11 tracker tables are attached as a single Excel workbook (.xlsx).`,
+            `Each table appears on its own sheet. A 90-day rolling CSV archive is`,
+            `also stored on-platform.`,
             ``,
             `This export satisfies AS9100 Rev D Clause 7.5 documented information`,
             `protection requirements and FAA Part 145 records retention obligations.`,
+            ``,
+            `Note: The client is responsible for retaining records for a minimum of`,
+            `2 years per FAA Part 145 requirements.`,
           ].join('\n'),
           html: `
             <div style="font-family:sans-serif;font-size:14px;max-width:600px;">
@@ -262,17 +296,28 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
               <ul style="font-size:13px;line-height:1.8;margin:0;padding-left:20px;">
                 ${tableResults.map(t => `<li><strong>${t.label}</strong> — ${t.rowCount >= 0 ? t.rowCount + ' records' : '<span style="color:red;">export failed</span>'}</li>`).join('')}
               </ul>
+              <p style="font-size:13px;color:#444;margin-top:16px;">
+                All 11 tables are attached as a single Excel workbook — one sheet per table.
+              </p>
               <p style="font-size:12px;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:12px;">
                 This export satisfies AS9100 Rev D Clause 7.5 documented information protection requirements
-                and FAA Part 145 records retention obligations. A 90-day rolling archive is also stored on-platform.
+                and FAA Part 145 records retention obligations. A 90-day rolling archive is also stored on-platform.<br/><br/>
+                <strong>Note:</strong> The client is responsible for retaining records for a minimum of 2 years
+                per FAA Part 145 requirements.
               </p>
             </div>
           `,
-          attachments,
+          attachments: [
+            {
+              filename: xlsxFilename,
+              content: xlsxBuffer,
+              contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            },
+          ],
         });
 
-        emailedTo.push(recipient.trim());
-        console.log(`[nightly-export] ${dateLabel} | tenant: ${tenant.name} (${tenant.id}) | rows: ${totalRows} | emailed to: ${recipient.trim()}`);
+        emailedTo.push(...recipients);
+        console.log(`[nightly-export] ${dateLabel} | tenant: ${tenant.name} (${tenant.id}) | rows: ${totalRows} | emailed to: ${recipients.join(', ')} | file: ${xlsxFilename}`);
       }
 
       results.push({
