@@ -1539,7 +1539,7 @@ const CURRENT_SESSION_VER = '2'; // bump this to force all existing sessions to 
 type ImportMode =
 'aircraft' | 'tasks' | 'users' |
 'inventory' | 'task-planning' | 'team-hours' |
-'tooling-certs' | 'employee-training';
+'tooling-certs' | 'employee-training' | 'delivery-dates';
 
 interface RowResult {
   taskNumber?: string;username?: string;serialNumber?: string;
@@ -1557,12 +1557,13 @@ const MODE_ENDPOINT: Record<ImportMode, string> = {
   'task-planning': '/api/admin/import/task-planning',
   'team-hours': '/api/admin/import/team-hours',
   'tooling-certs': '/api/admin/import/tooling-certs',
-  'employee-training': '/api/admin/import/employee-training'
+  'employee-training': '/api/admin/import/employee-training',
+  'delivery-dates': '/api/admin/import/delivery-dates',
 };
 const MODE_MAX_ROWS: Record<ImportMode, number> = {
   'aircraft': 1000, 'tasks': 1000, 'users': 500,
   'inventory': 2000, 'task-planning': 2000, 'team-hours': 2000,
-  'tooling-certs': 1000, 'employee-training': 1000
+  'tooling-certs': 1000, 'employee-training': 1000, 'delivery-dates': 1000,
 };
 const MODE_HEADERS: Record<ImportMode, string[]> = {
   'aircraft': ['serialNumber', 'model'],
@@ -1572,7 +1573,8 @@ const MODE_HEADERS: Record<ImportMode, string[]> = {
   'task-planning': ['aircraftNumber', 'taskNumber', 'revLevel', 'plannedHours', 'target', 'team', 'plannedProductivity'],
   'team-hours': ['team', 'aircraftNumber', 'plannedHours'],
   'tooling-certs': ['toolId', 'toolName', 'certificationDate', 'expiryDate', 'certifiedBy'],
-  'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email']
+  'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email'],
+  'delivery-dates': ['serialNumber', 'promiseDeliveryDate'],
 };
 // Required columns per mode (subset of headers; rest are optional)
 const MODE_REQUIRED: Record<ImportMode, string[]> = {
@@ -1583,7 +1585,8 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
   'task-planning': ['taskNumber', 'plannedHours', 'target'],
   'team-hours': ['team', 'aircraftNumber', 'plannedHours'],
   'tooling-certs': ['toolId', 'toolName'],
-  'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType']
+  'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType'],
+  'delivery-dates': ['serialNumber', 'promiseDeliveryDate'],
 };
 const MODE_SAMPLE: Record<ImportMode, string> = {
   'aircraft': 'serialNumber,model\n',
@@ -1593,7 +1596,8 @@ const MODE_SAMPLE: Record<ImportMode, string> = {
   'task-planning': 'aircraftNumber,taskNumber,revLevel,plannedHours,target,team,plannedProductivity\n',
   'team-hours': 'team,aircraftNumber,plannedHours\n',
   'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\n',
-  'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\n'
+  'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\n',
+  'delivery-dates': 'serialNumber,promiseDeliveryDate\n1050,05-10-2026\n1051,06-15-2026\n',
 };
 
 function modeResultKey(mode: ImportMode, r: RowResult): string | undefined {
@@ -2104,7 +2108,7 @@ function AssignProductStructurePanel() {
   );
 }
 
-interface AircraftRow {id: number;serialNumber: string;model: string | null;active: boolean;createdAt: string | null;}
+interface AircraftRow {id: number;serialNumber: string;model: string | null;active: boolean;promiseDeliveryDate: string | null;createdAt: string | null;}
 
 function AircraftRegistryPanel() {
   const [rows, setRows] = useState<AircraftRow[]>([]);
@@ -2116,6 +2120,9 @@ function AircraftRegistryPanel() {
   const [error, setError] = useState('');
   const [open, setOpen] = useState(false);
   const [showInactive, setShowInactive] = useState(true);
+  const [editingDelivery, setEditingDelivery] = useState<number | null>(null);
+  const [deliveryDraft, setDeliveryDraft] = useState('');
+  const [savingDelivery, setSavingDelivery] = useState<number | null>(null);
 
   async function load() {
     setLoading(true);setError('');
@@ -2154,6 +2161,22 @@ function AircraftRegistryPanel() {
       setRows((prev) => prev.map((r) => r.id === row.id ? { ...r, active: !r.active } : r));
     } catch (e) {setError(String(e));}
     setToggling(null);
+  }
+
+  async function handleSaveDelivery(row: AircraftRow) {
+    setSavingDelivery(row.id);setError('');
+    try {
+      const res = await fetch(`/api/admin/aircraft/${row.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ promiseDeliveryDate: deliveryDraft.trim() || null }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Update failed');
+      setRows((prev) => prev.map((r) => r.id === row.id ? { ...r, promiseDeliveryDate: deliveryDraft.trim() || null } : r));
+      setEditingDelivery(null);
+    } catch (e) {setError(String(e));}
+    setSavingDelivery(null);
   }
 
   const filtered = rows.filter((r) => {
@@ -2234,6 +2257,7 @@ function AircraftRegistryPanel() {
                   <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Aircraft S/N</th>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Model</th>
+                    <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Delivery Date</th>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Status</th>
                     <th className="px-3 py-2 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Actions</th>
                   </tr>
@@ -2243,6 +2267,39 @@ function AircraftRegistryPanel() {
               <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)', opacity: row.active ? 1 : 0.6 }}>
                       <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{row.serialNumber}</td>
                       <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{row.model || '—'}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', minWidth: '160px' }}>
+                        {editingDelivery === row.id ? (
+                          <div className="flex items-center gap-1">
+                            <input
+                              value={deliveryDraft}
+                              onChange={(e) => setDeliveryDraft(e.target.value)}
+                              placeholder="MM-DD-YYYY"
+                              className="rounded border px-2 py-0.5 text-xs font-mono w-28"
+                              style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))', outline: 'none' }}
+                              onKeyDown={(e) => { if (e.key === 'Enter') handleSaveDelivery(row); if (e.key === 'Escape') setEditingDelivery(null); }}
+                              autoFocus
+                            />
+                            <button onClick={() => handleSaveDelivery(row)} disabled={savingDelivery === row.id}
+                              className="px-2 py-0.5 rounded text-[10px] font-bold"
+                              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: savingDelivery === row.id ? 0.6 : 1 }}>
+                              {savingDelivery === row.id ? '…' : '✓'}
+                            </button>
+                            <button onClick={() => setEditingDelivery(null)}
+                              className="px-2 py-0.5 rounded text-[10px]"
+                              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+                              ✕
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => { setEditingDelivery(row.id); setDeliveryDraft(row.promiseDeliveryDate || ''); }}
+                            className="text-xs font-mono hover:underline text-left w-full"
+                            style={{ color: row.promiseDeliveryDate ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}
+                            title="Click to edit delivery date">
+                            {row.promiseDeliveryDate || '— set date'}
+                          </button>
+                        )}
+                      </td>
                       <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: row.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
                         {row.active ? 'Active' : 'Inactive'}
                       </td>
@@ -2372,7 +2429,7 @@ function ImportTab() {
   const modeRows: ImportMode[][] = [
   ['aircraft', 'tasks', 'users'],
   ['inventory', 'task-planning', 'team-hours'],
-  ['tooling-certs', 'employee-training']];
+  ['tooling-certs', 'employee-training', 'delivery-dates']];
 
 
   // Per-mode label — inline so no named object holds user-visible strings
@@ -2384,6 +2441,7 @@ function ImportTab() {
     if (m === 'task-planning') return '📊 Task Planning';
     if (m === 'team-hours') return '⏱ Team Hours';
     if (m === 'tooling-certs') return '🔧 Tooling Certs';
+    if (m === 'delivery-dates') return '📅 Delivery Dates';
     return '🎓 Employee Training';
   }
 
@@ -2395,6 +2453,7 @@ function ImportTab() {
     if (m === 'task-planning') return 'Required: taskNumber. Optional: aircraftNumber (omit for template rows), plannedHours, target, revLevel (e.g. "Rev B"), team, plannedProductivity. To update a single aircraft rev: include aircraftNumber + taskNumber + revLevel only.';
     if (m === 'team-hours') return 'Required: team, aircraftNumber. Optional: plannedHours (actual hours are tracked by the system). team and plannedHours are optional for clients without a team structure.';
     if (m === 'tooling-certs') return 'Required: toolId, toolName. Optional: certificationDate, expiryDate, certifiedBy. Dates: MM-DD-YYYY.';
+    if (m === 'delivery-dates') return 'Required: serialNumber, promiseDeliveryDate. Updates the contracted delivery date on existing aircraft. Aircraft must already be registered. Date format: MM-DD-YYYY.';
     return 'Required: trainingId, employeeName, badgeNumber, trainingType. Optional: taskNumber, department, courseName, completionDate, expiryDate, instructor, email.';
   }
 

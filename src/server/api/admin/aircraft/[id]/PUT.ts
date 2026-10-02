@@ -16,11 +16,12 @@ export default async function handler(req: Request, res: Response) {
     if (!before.length) return res.status(404).json({ error: 'Not found' });
     const prev = before[0];
 
-    const { serialNumber, model, description, active, changedBy } = req.body as {
+    const { serialNumber, model, description, active, promiseDeliveryDate, changedBy } = req.body as {
       serialNumber?: string;
       model?: string;
       description?: string;
       active?: boolean;
+      promiseDeliveryDate?: string | null;
       changedBy?: string;
     };
 
@@ -29,6 +30,7 @@ export default async function handler(req: Request, res: Response) {
       ...(model !== undefined && { model: model.trim() || null }),
       ...(description !== undefined && { description: description.trim() || null }),
       ...(active !== undefined && { active }),
+      ...(promiseDeliveryDate !== undefined && { promiseDeliveryDate: promiseDeliveryDate?.trim() || null }),
     }).where(and(eq(aircraft.id, id), eq(aircraft.tenantId, tenant.id)));
 
     const rows = await db.select().from(aircraft)
@@ -40,9 +42,9 @@ export default async function handler(req: Request, res: Response) {
       'aircraft',
       id,
       updated.serialNumber,
-      { serialNumber: prev.serialNumber, model: prev.model, description: prev.description, active: prev.active },
-      { serialNumber: updated.serialNumber, model: updated.model, description: updated.description, active: updated.active },
-      ['serialNumber', 'model', 'description', 'active'],
+      { serialNumber: prev.serialNumber, model: prev.model, description: prev.description, active: prev.active, promiseDeliveryDate: prev.promiseDeliveryDate },
+      { serialNumber: updated.serialNumber, model: updated.model, description: updated.description, active: updated.active, promiseDeliveryDate: updated.promiseDeliveryDate },
+      ['serialNumber', 'model', 'description', 'active', 'promiseDeliveryDate'],
       changedBy ?? null,
     );
 

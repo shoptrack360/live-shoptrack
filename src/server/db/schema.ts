@@ -67,13 +67,14 @@ export const users = mysqlTable('users', {
 
 // ── Aircraft ───────────────────────────────────────────────────────────────────
 export const aircraft = mysqlTable('aircraft', {
-  id:           int('id').primaryKey().autoincrement(),
-  tenantId:     int('tenant_id').notNull().default(1),
-  serialNumber: varchar('serial_number', { length: 64 }).notNull().unique(),
-  model:        varchar('model', { length: 128 }),
-  description:  varchar('description', { length: 255 }),
-  active:       boolean('active').notNull().default(true),
-  createdAt:    timestamp('created_at').defaultNow(),
+  id:                   int('id').primaryKey().autoincrement(),
+  tenantId:             int('tenant_id').notNull().default(1),
+  serialNumber:         varchar('serial_number', { length: 64 }).notNull().unique(),
+  model:                varchar('model', { length: 128 }),
+  description:          varchar('description', { length: 255 }),
+  active:               boolean('active').notNull().default(true),
+  promiseDeliveryDate:  varchar('promise_delivery_date', { length: 16 }),
+  createdAt:            timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_aircraft_tenant').on(t.tenantId)]);
 
 // ── Tasks (with Rev Level baked in) ───────────────────────────────────────────
