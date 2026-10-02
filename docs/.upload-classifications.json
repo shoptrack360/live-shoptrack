@@ -3034,6 +3034,22 @@
       "classifiedAt": 1790898616386,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790898609741_file_IeKYivUZJv.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a CSV import interface showing an aircraft data upload form with multiple tabs and a validation error. The user's comment indicates they are providing context about data structure, not requesting this interface be placed on the site.",
+      "fileName": "screenshot-2026-10-02T01-56-55.jpg",
+      "classifiedAt": 1790906222046,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790906216261_file_HC4io7DmYV.jpg"
     }
   ]
 }
