@@ -3226,6 +3226,22 @@
       "classifiedAt": 1790912912229,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790912907008_file_7kEy-CDEsO.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Data Studio dashboard (G-Dash Rev_1) displaying aircraft productivity metrics, KPI status, and performance data across multiple charts and visualizations. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-02T05-47-49.jpg",
+      "classifiedAt": 1790920076792,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790920070339_file_0JtlbAD26x.jpg"
     }
   ]
 }
