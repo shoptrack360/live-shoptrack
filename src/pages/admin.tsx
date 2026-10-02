@@ -1586,14 +1586,14 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
   'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType']
 };
 const MODE_SAMPLE: Record<ImportMode, string> = {
-  'aircraft': 'serialNumber,model\n1050,737-800\n1051,737-900\n',
-  'tasks': 'taskNumber,revLevel\nT-5001,Rev A\nT-5002,Rev C\n',
-  'users': 'username,badgeNumber,stampNumber,passcode,role\njsmith,B-1001,S-201,Welcome1!,tech\nmjones,B-1002,,Welcome1!,planner\n',
-  'inventory': 'kitNumber,poNumber,itemName,partNumber\nKIT-001,PO-9001,Hydraulic Actuator Kit,HYD-ACT-001\n',
-  'task-planning': 'aircraftNumber,taskNumber,plannedHours,target,team,plannedProductivity\nS/N 1050,T-5001,120:00:00,90.00%,Team A,85.00%\nS/N 1050,T-5002,80:00:00,88.00%,Team B,82.00%\n',
-  'team-hours': 'team,aircraftNumber,plannedHours\nTeam A,1050,480:00:00\nTeam B,1050,320:00:00\n',
-  'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\nTOOL-001,Torque Wrench 50Nm,01-15-2026,01-15-2027,J. Smith\n',
-  'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\nTR-001,John Smith,B-1001,OJT,T-5001,Structures,Wing Assembly Basics,01-10-2026,01-10-2028,M. Williams,jsmith@example.com\n'
+  'aircraft': 'serialNumber,model\n',
+  'tasks': 'taskNumber,revLevel\n',
+  'users': 'username,badgeNumber,stampNumber,passcode,role\n',
+  'inventory': 'kitNumber,poNumber,itemName,partNumber\n',
+  'task-planning': 'aircraftNumber,taskNumber,plannedHours,target,team,plannedProductivity\n',
+  'team-hours': 'team,aircraftNumber,plannedHours\n',
+  'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\n',
+  'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\n'
 };
 
 function modeResultKey(mode: ImportMode, r: RowResult): string | undefined {
