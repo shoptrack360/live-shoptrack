@@ -160,6 +160,9 @@ export default function HomePage() {
       }
       sessionStorage.setItem(SESSION_KEY, data.username);
       sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
+      if (data.stampNumber != null) {
+        sessionStorage.setItem('lst_portal_stamp', data.stampNumber);
+      }
       if (data.token) {
         sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         localStorage.setItem(SESSION_TOKEN_KEY, data.token); // persist for G-Dash overhead monitor
@@ -183,6 +186,7 @@ export default function HomePage() {
     sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_ROLE_KEY);
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    sessionStorage.removeItem('lst_portal_stamp');
     localStorage.removeItem(SESSION_TOKEN_KEY); // clear G-Dash persistent token on lock
     setAuthorized(false);
     setUsername('');
@@ -219,6 +223,9 @@ export default function HomePage() {
       }
       sessionStorage.setItem(SESSION_KEY, result.username!);
       sessionStorage.setItem(SESSION_ROLE_KEY, result.role ?? '');
+      if (result.stampNumber != null) {
+        sessionStorage.setItem('lst_portal_stamp', result.stampNumber as string);
+      }
       if (result.token) {
         sessionStorage.setItem(SESSION_TOKEN_KEY, result.token);
         localStorage.setItem(SESSION_TOKEN_KEY, result.token); // persist for G-Dash overhead monitor

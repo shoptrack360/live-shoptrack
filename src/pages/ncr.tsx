@@ -24,6 +24,24 @@ import NcrSupersede from '../components/ncr/NcrSupersede';
 
 const SESSION_KEY = 'ncr_session';
 
+// NCR roles that are allowed to access the workflow
+const NCR_ELIGIBLE_ROLES = new Set(['inspector', 'manufacturing_engineer', 'mrb_engineer', 'qa', 'admin']);
+
+/** Try to build an NcrSession from the portal session stored in sessionStorage. */
+function getPortalSession(): NcrSession | null {
+  try {
+    const username = sessionStorage.getItem('lst_portal_user');
+    const role = sessionStorage.getItem('lst_portal_role');
+    const stampNumber = sessionStorage.getItem('lst_portal_stamp') ?? null;
+    if (username && role && NCR_ELIGIBLE_ROLES.has(role)) {
+      return { username, role: role as NcrSession['role'], stampNumber };
+    }
+  } catch {
+    // sessionStorage not available (SSR)
+  }
+  return null;
+}
+
 type ViewState = 'log' | 'new' | 'workflow' | 'supersede';
 
 export default function NcrPage() {
@@ -36,10 +54,19 @@ export default function NcrPage() {
   // ── SSR-safe session restore ──────────────────────────────────────────────────
   useEffect(() => {
     try {
+      // 1. Check for an existing NCR-specific session
       const raw = sessionStorage.getItem(SESSION_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as NcrSession;
         setSession(parsed);
+        setSessionLoaded(true);
+        return;
+      }
+      // 2. Fall back to portal session — auto-login if role is NCR-eligible
+      const portalSession = getPortalSession();
+      if (portalSession) {
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify(portalSession));
+        setSession(portalSession);
       }
     } catch {
       // ignore
