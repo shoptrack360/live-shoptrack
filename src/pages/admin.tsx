@@ -1633,6 +1633,9 @@ function downloadCsv(content: string, filename: string) {
   URL.revokeObjectURL(url);
 }
 
+// ── Admin inbox address — swap to a secret when a real client domain is live ──
+const ADMIN_INBOX_EMAIL = 'admin@shoptracksoft.com';
+
 // ── Send Data Request panel ───────────────────────────────────────────────────
 function SendDataRequestPanel() {
   const [clientName, setClientName] = useState('');
@@ -1663,61 +1666,99 @@ function SendDataRequestPanel() {
   }
 
   return (
-    <div className="rounded border p-5 space-y-4" style={{ borderColor: 'hsl(var(--secondary) / 0.35)', background: 'hsl(var(--secondary) / 0.04)' }}>
-      <div>
-        <p className="text-xs font-bold mb-0.5" style={{ color: 'hsl(var(--secondary))' }}>Send Data Request to Client</p>
-        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Emails the client a .zip of all 8 pre-formatted CSV templates with instructions. They fill them in and return the zip — you upload each file here.
-        </p>
-      </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        <div>
-          <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Client Name <span style={{ color: 'hsl(var(--destructive))' }}>*</span></label>
-          <input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Acme Aviation"
-          className="w-full rounded border px-3 py-2 text-xs"
-          style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
-        </div>
-        <div>
-          <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Client Email <span style={{ color: 'hsl(var(--destructive))' }}>*</span></label>
-          <input type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} placeholder="contact@client.com"
-          className="w-full rounded border px-3 py-2 text-xs"
-          style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
-        </div>
-      </div>
-      <div>
-        <p className="text-xs font-semibold mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Legacy Number Seeds <span className="font-normal">(optional — leave blank to start from 1)</span>
-        </p>
-        <div className="grid grid-cols-3 gap-3">
-          <div>
-            <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Last NCR #</label>
-            <input type="number" value={ncrSeed} onChange={(e) => setNcrSeed(e.target.value)} placeholder="e.g. 142"
-            className="w-full rounded border px-3 py-2 text-xs"
-            style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Last Rec NCR #</label>
-            <input type="number" value={rncrSeed} onChange={(e) => setRncrSeed(e.target.value)} placeholder="e.g. 38"
-            className="w-full rounded border px-3 py-2 text-xs"
-            style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Last WO #</label>
-            <input type="number" value={woSeed} onChange={(e) => setWoSeed(e.target.value)} placeholder="e.g. 501"
-            className="w-full rounded border px-3 py-2 text-xs"
-            style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
-          </div>
-        </div>
-      </div>
-      {sendErr && <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>⚠ {sendErr}</p>}
-      {sent && <p className="text-xs font-semibold" style={{ color: 'hsl(var(--portal-status-green))' }}>{sent}</p>}
-      <button onClick={handleSend} disabled={sending}
-      className="px-5 py-2 rounded text-xs font-bold tracking-wider transition-all"
-      style={{ background: sending ? 'hsl(var(--secondary) / 0.5)' : 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))', cursor: sending ? 'not-allowed' : 'pointer' }}>
-        {sending ? 'Sending…' : '✉ Send Data Request'}
-      </button>
-    </div>);
+    <div className="space-y-4">
 
+      {/* ── Send Data Request card ── */}
+      <div className="rounded border p-5 space-y-4" style={{ borderColor: 'hsl(var(--secondary) / 0.35)', background: 'hsl(var(--secondary) / 0.04)' }}>
+        {/* Header row: title + mailbox icon */}
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold mb-0.5" style={{ color: 'hsl(var(--secondary))' }}>Send Data Request to Departments / Client</p>
+            <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Emails the departments a .zip of all 8 pre-formatted CSV templates with instructions. They fill them in and return the files — you upload each one here.
+            </p>
+          </div>
+          {/* Mailbox shortcut — opens admin inbox in default email client */}
+          <a
+            href={`mailto:${ADMIN_INBOX_EMAIL}`}
+            title={`Open Admin Inbox — ${ADMIN_INBOX_EMAIL}`}
+            className="flex-shrink-0 flex flex-col items-center gap-1 rounded-lg border px-3 py-2 transition-all hover:opacity-75"
+            style={{ borderColor: 'hsl(var(--secondary) / 0.4)', background: 'hsl(var(--secondary) / 0.1)', color: 'hsl(var(--secondary))' }}
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect width="20" height="16" x="2" y="4" rx="2"/>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+            </svg>
+            <span style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.02em' }}>Admin Inbox</span>
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Client Name <span style={{ color: 'hsl(var(--destructive))' }}>*</span></label>
+            <input value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Acme Aviation"
+            className="w-full rounded border px-3 py-2 text-xs"
+            style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Client Email <span style={{ color: 'hsl(var(--destructive))' }}>*</span></label>
+            <input type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} placeholder="contact@client.com"
+            className="w-full rounded border px-3 py-2 text-xs"
+            style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+          </div>
+        </div>
+        <div>
+          <p className="text-xs font-semibold mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Legacy Number Seeds <span className="font-normal">(optional — leave blank to start from 1)</span>
+          </p>
+          <div className="grid grid-cols-3 gap-3">
+            <div>
+              <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Last NCR #</label>
+              <input type="number" value={ncrSeed} onChange={(e) => setNcrSeed(e.target.value)} placeholder="e.g. 142"
+              className="w-full rounded border px-3 py-2 text-xs"
+              style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Last Rec NCR #</label>
+              <input type="number" value={rncrSeed} onChange={(e) => setRncrSeed(e.target.value)} placeholder="e.g. 38"
+              className="w-full rounded border px-3 py-2 text-xs"
+              style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>Last WO #</label>
+              <input type="number" value={woSeed} onChange={(e) => setWoSeed(e.target.value)} placeholder="e.g. 501"
+              className="w-full rounded border px-3 py-2 text-xs"
+              style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--secondary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+            </div>
+          </div>
+        </div>
+        {sendErr && <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>⚠ {sendErr}</p>}
+        {sent && <p className="text-xs font-semibold" style={{ color: 'hsl(var(--portal-status-green))' }}>{sent}</p>}
+        <button onClick={handleSend} disabled={sending}
+        className="px-5 py-2 rounded text-xs font-bold tracking-wider transition-all"
+        style={{ background: sending ? 'hsl(var(--secondary) / 0.5)' : 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))', cursor: sending ? 'not-allowed' : 'pointer' }}>
+          {sending ? 'Sending…' : '✉ Send Data Request'}
+        </button>
+      </div>
+
+      {/* ── Received Submissions placeholder — reserved for inbound email parsing ── */}
+      <div className="rounded border p-5" style={{ borderColor: 'hsl(var(--border))', background: 'hsl(var(--muted) / 0.3)' }}>
+        <div className="flex items-center gap-2 mb-2">
+          {/* Inbox tray icon */}
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/>
+            <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+          </svg>
+          <p className="text-xs font-bold" style={{ color: 'hsl(var(--muted-foreground))' }}>Received Submissions</p>
+          <span className="text-xs rounded px-2 py-0.5 font-semibold" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', fontSize: '10px' }}>Coming Soon</span>
+        </div>
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Inbound CSV submissions from departments will appear here once email parsing is configured for the admin address. Departments will be able to reply directly with their completed files and they will land here automatically — ready to review and load into the importer.
+        </p>
+      </div>
+
+    </div>
+  );
 }
 
 // ── Generic Registry Panel (reusable for all 8 data types) ───────────────────
