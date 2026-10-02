@@ -64,8 +64,8 @@ const SECTIONS: Section[] = [
   {
     id: 'qa-photo',
     icon: '📸',
-    title: 'QA Inspection — Approval Photo Capture',
-    subtitle: 'The photo capture step is optional and only appears when an inspection result is set to APPROVED.',
+    title: 'QA Inspection — Approval Photo Capture, Storage & Manager Access',
+    subtitle: 'The photo capture step is optional and only appears when an inspection result is set to APPROVED. Photos are stored on the server and always accessible to managers through the QA Activities report.',
     steps: [
       {
         label: 'Step 1 — Open the QA Tracker and select an aircraft S/N',
@@ -92,11 +92,23 @@ const SECTIONS: Section[] = [
         detail: 'Tap Submit Inspection. If a photo is attached, the button shows "Uploading Photo…" first, then "Submitting…". Both steps complete automatically — do not close the modal during upload.'
       },
       {
-        label: 'Step 7 — View the photo in the QA Live Data report',
-        detail: 'After submission, the inspection appears in the QA Live Data report. The Photo column shows a 36×36 thumbnail. Tap it to open the full-size image in a new tab.'
+        label: 'Where photos are stored',
+        detail: 'Photos are saved to persistent server storage at /shared-storage/public/assets/qa-photos/ using a unique filename (UUID). The file survives server restarts and deployments. The photo URL is saved directly on the inspection record in the database — the two are always linked.'
+      },
+      {
+        label: 'Step 7 — View the photo in the QA Activities report (inspector & manager)',
+        detail: 'After submission, the inspection appears in the QA Activities report under Reports. The Photo column shows a 36×36 thumbnail for any inspection that has a photo attached. Click the thumbnail to open the full-size image in a new browser tab. Inspections without a photo show a dash in that column.'
+      },
+      {
+        label: 'Manager access — how to find a specific photo',
+        detail: 'Managers access QA photos through the QA Activities report (Reports → QA Activities). Filter by aircraft S/N, task number, or date range to locate the inspection. The thumbnail is visible directly in the table row — no separate photo viewer or download step is needed. Clicking the thumbnail opens the full-size image in a new tab, which can be saved or shared from there.'
+      },
+      {
+        label: 'Direct photo URL',
+        detail: 'Every photo has a permanent web-accessible URL in the format /airo-assets/uploads/qa-photos/{unique-id}.jpg. This URL is stored on the inspection record and can be copied from the browser address bar when the full-size image is open. It remains valid as long as the server storage is intact.'
       }
     ],
-    footer: 'Photos are stored securely on the server. The photo URL is saved with the inspection record and is always accessible from the QA Live Data report.'
+    footer: 'Photos are stored persistently on the server and are always accessible from the QA Activities report. There is no separate photo gallery — all photos are viewed in context of their inspection record. Maximum photo size is 8 MB.'
   },
   {
     id: 'user-roles',
