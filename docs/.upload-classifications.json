@@ -3258,6 +3258,35 @@
       "classifiedAt": 1790920931996,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790920926164_file_G28PR8fnJZ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00A8E8",
+        "#1A1A1A",
+        "#FFFFFF",
+        "#00D084"
+      ],
+      "extractedPages": [
+        "Product Planning",
+        "Aircraft S/N",
+        "Tasks",
+        "Work Orders",
+        "Tooling Certification",
+        "Employee Training",
+        "Records"
+      ],
+      "summary": "Screenshot of a product planning dashboard showing an Aircraft S/N management interface with a dark theme, cyan/blue accents, and navigation tabs. The user is clarifying the location of this page within the site structure.",
+      "fileName": "screenshot-2026-10-02T06-13-36.jpg",
+      "classifiedAt": 1790921630270,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790921617034_file_3FJmT1BSMN.jpg"
     }
   ]
 }
