@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { useState, useEffect, useRef } from 'react';
-import { BookOpen } from 'lucide-react';
+import { BookOpen, House } from 'lucide-react';
 
 const SESSION_KEY      = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
@@ -134,22 +134,25 @@ export default function Header() {
           {!isHome && (
             <Link
               to="/"
+              aria-label="Back to Workspace"
               className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
               style={{
-                background:   'hsl(var(--muted) / 0.5)',
-                border:       '1px solid hsl(var(--border))',
-                color:        'hsl(var(--foreground))',
+                background:   'hsl(var(--portal-status-red) / 0.12)',
+                border:       '1px solid hsl(var(--portal-status-red) / 0.4)',
+                color:        'hsl(var(--portal-status-red))',
               }}
               onMouseEnter={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.background    = 'hsl(var(--muted))';
-                (e.currentTarget as HTMLAnchorElement).style.borderColor   = 'hsl(var(--primary) / 0.4)';
+                (e.currentTarget as HTMLAnchorElement).style.background  = 'hsl(var(--portal-status-red) / 0.22)';
+                (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--portal-status-red) / 0.7)';
               }}
               onMouseLeave={(e) => {
-                (e.currentTarget as HTMLAnchorElement).style.background    = 'hsl(var(--muted) / 0.5)';
-                (e.currentTarget as HTMLAnchorElement).style.borderColor   = 'hsl(var(--border))';
+                (e.currentTarget as HTMLAnchorElement).style.background  = 'hsl(var(--portal-status-red) / 0.12)';
+                (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--portal-status-red) / 0.4)';
               }}
             >
-              ← Workspace
+              {/* Mobile: house icon only — Desktop: arrow + text */}
+              <House size={12} strokeWidth={2.5} className="shrink-0 sm:hidden" />
+              <span className="hidden sm:inline">← Workspace</span>
             </Link>
           )}
         </div>
