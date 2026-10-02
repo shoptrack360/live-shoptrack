@@ -1871,26 +1871,30 @@ function AssignProductStructurePanel() {
   } | null>(null);
   const [error, setError]           = useState('');
 
-  async function loadData() {
-    setLoading(true); setError('');
-    try {
-      const [acRes, countRes] = await Promise.all([
-        fetch('/api/admin/aircraft'),
-        fetch('/api/admin/assign-product-structure/count'),
-      ]);
-      if (!acRes.ok) throw new Error('Failed to load aircraft');
-      if (!countRes.ok) throw new Error('Failed to load template count');
-      const rows: { id: number; serialNumber: string; active: boolean }[] = await acRes.json();
-      const { distinctTasks: tc }: { distinctTasks: number } = await countRes.json();
-      setAircraft(rows.filter((r) => r.active));
-      setTemplateCount(tc);
-    } catch (e) { setError(String(e)); }
-    setLoading(false);
-  }
-
-  function handleOpen() {
-    if (!open) { setOpen(true); loadData(); }
-    else { setOpen(false); setResult(null); setSelected(new Set()); setError(''); setTemplateCount(null); }
+  async function handleOpen() {
+    if (!open) {
+      setOpen(true);
+      setLoading(true); setError('');
+      try {
+        const [acRes, countRes] = await Promise.all([
+          fetch('/api/admin/aircraft'),
+          fetch('/api/admin/assign-product-structure/count'),
+        ]);
+        if (!acRes.ok) throw new Error('Failed to load aircraft');
+        if (!countRes.ok) throw new Error('Failed to load template count');
+        const rows: { id: number; serialNumber: string; active: boolean }[] = await acRes.json();
+        const { distinctTasks: tc }: { distinctTasks: number } = await countRes.json();
+        const active = rows.filter((r) => r.active);
+        setAircraft(active);
+        setTemplateCount(tc);
+        // Auto-select all aircraft on open so nothing needs to be manually picked
+        setSelected(new Set(active.map((a) => a.serialNumber)));
+      } catch (e) { setError(String(e)); }
+      setLoading(false);
+    } else {
+      setOpen(false); setResult(null); setError(''); setTemplateCount(null);
+      // Preserve selection so it's still set next time the panel opens
+    }
   }
 
   function toggleSN(sn: string) {
