@@ -115,7 +115,9 @@ interface InspectionModalProps {
 }
 
 function InspectionModal({ item, inspectorName, onClose, onDone }: InspectionModalProps) {
-  const [stamp, setStamp] = useState('');
+  const [stamp, setStamp] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
+  );
   const [result, setResult] = useState<'APPROVED' | 'REJECTED' | ''>('');
   const [ncrRequired, setNcrRequired] = useState(false);
   const [ncrType, setNcrType] = useState<'SHOP' | 'RECEIVING' | ''>('');
@@ -711,7 +713,9 @@ function InspectionToast({ result, onDismiss }: ToastProps) {
 
 export default function QaTrackerPage() {
   const navigate = useNavigate();
-  const [inspectorName, setInspectorName] = useState('');
+  const [inspectorName, setInspectorName] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+  );
   const [activeTab, setActiveTab] = useState<'queue' | 'search'>('queue');
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [searchResults, setSearchResults] = useState<QueueItem[]>([]);

@@ -95,8 +95,12 @@ interface ClockInFormProps {
 }
 
 function ClockInForm({ onSuccess }: ClockInFormProps) {
-  const [name, setName] = useState('');
-  const [stampNumber, setStampNumber] = useState('');
+  const [name, setName] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+  );
+  const [stampNumber, setStampNumber] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
+  );
   const [aircraftNumber, setAircraftNumber] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
   const [rework, setRework] = useState(false);

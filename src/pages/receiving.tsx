@@ -206,7 +206,9 @@ interface LogFormProps {
 }
 
 function LogForm({ inspectorName }: LogFormProps) {
-  const [inspectorStamp, setInspectorStamp] = useState('');
+  const [inspectorStamp, setInspectorStamp] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
+  );
   const [poNumber, setPoNumber] = useState('');
   const [kitNumber, setKitNumber] = useState('');
   const [partNumber, setPartNumber] = useState('');
@@ -525,7 +527,9 @@ function InspectionLog() {
 
 export default function ReceivingPage() {
   const navigate = useNavigate();
-  const [inspectorName, setInspectorName] = useState('');
+  const [inspectorName, setInspectorName] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+  );
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
 
   return (

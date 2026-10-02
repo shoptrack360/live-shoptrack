@@ -94,8 +94,12 @@ interface StartFormProps {
 }
 
 function StartForm({ onSuccess }: StartFormProps) {
-  const [name, setName] = useState('');
-  const [stampNumber, setStampNumber] = useState('');
+  const [name, setName] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+  );
+  const [stampNumber, setStampNumber] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
+  );
   const [workOrderNumber, setWorkOrderNumber] = useState('');
   const [aircraftSN, setAircraftSN] = useState('');
   const [stepNumber, setStepNumber] = useState('');

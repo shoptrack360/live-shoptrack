@@ -103,8 +103,12 @@ interface InspectionPanelProps {
 }
 
 function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
-  const [name, setName] = useState('');
-  const [stampNumber, setStampNumber] = useState('');
+  const [name, setName] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+  );
+  const [stampNumber, setStampNumber] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
+  );
   const [status, setStatus] = useState<string>(INSPECTION_STATUSES[0]);
   const [quantity, setQuantity] = useState<string>('1');
   const [recNcrNumber, setRecNcrNumber] = useState('');
