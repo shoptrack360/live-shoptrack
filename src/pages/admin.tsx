@@ -2365,9 +2365,11 @@ function ImportTab() {
   const headers = MODE_HEADERS[mode];
 
   // Mode button groups — 3 rows for visual grouping
+  // team-hours is intentionally excluded: this client has no team concept.
+  // The import handler + registry remain intact for future multi-team clients.
   const modeRows: ImportMode[][] = [
   ['aircraft', 'tasks', 'users'],
-  ['inventory', 'task-planning', 'team-hours'],
+  ['inventory', 'task-planning'],
   ['tooling-certs', 'employee-training']];
 
 
@@ -2698,19 +2700,9 @@ function ImportTab() {
         confirmLabel={(r) => `S/N ${r.aircraftNumber} / Task ${r.taskNumber}`} />
       
 
-      {/* Team Hours Registry */}
-      <RegistryPanel<{id: number;team: string;aircraftNumber: string;actualHours: string;plannedHours: string;}>
-        icon="⏱" title="Team Hours Registry"
-        fetchUrl="/api/admin/registry/team-hours"
-        deleteUrl={(id) => `/api/admin/registry/team-hours/${id}`}
-        cols={[
-        { label: 'Team', render: (r) => <span className="font-semibold">{r.team}</span> },
-        { label: 'S/N', render: (r) => <span className="font-mono">{r.aircraftNumber}</span> },
-        { label: 'Actual Hrs', render: (r) => r.actualHours },
-        { label: 'Planned Hrs', render: (r) => r.plannedHours }]
-        }
-        searchFn={(r, q) => r.team.toLowerCase().includes(q) || r.aircraftNumber.toLowerCase().includes(q)}
-        confirmLabel={(r) => `${r.team} / S/N ${r.aircraftNumber}`} />
+      {/* Team Hours Registry — hidden for this client (no team concept).
+           The table, import handler, and registry API remain intact for future
+           multi-team clients. Re-add 'team-hours' to modeRows above to expose. */}
       
 
       {/* Tooling Certs Registry */}
