@@ -2365,11 +2365,9 @@ function ImportTab() {
   const headers = MODE_HEADERS[mode];
 
   // Mode button groups — 3 rows for visual grouping
-  // team-hours is intentionally excluded: this client has no team concept.
-  // The import handler + registry remain intact for future multi-team clients.
   const modeRows: ImportMode[][] = [
   ['aircraft', 'tasks', 'users'],
-  ['inventory', 'task-planning'],
+  ['inventory', 'task-planning', 'team-hours'],
   ['tooling-certs', 'employee-training']];
 
 
@@ -2390,8 +2388,8 @@ function ImportTab() {
     if (m === 'tasks') return 'Required: taskNumber, revLevel. Existing tasks are updated; new tasks get a rev history seed row.';
     if (m === 'users') return 'Required: username, badgeNumber, passcode, role. stampNumber required for tech/inspector. Existing usernames are skipped.';
     if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber. No S/N needed — assigned at runtime in the Inventory Tracker. Status/stock/kitState are managed by the Inventory Tracker.';
-    if (m === 'task-planning') return 'Required: taskNumber, plannedHours, target. Optional: aircraftNumber (omit for template rows), revLevel (e.g. "Rev B" — per-aircraft; leave blank for default), team, plannedProductivity. To update a single aircraft rev: include aircraftNumber + taskNumber + revLevel only.';
-    if (m === 'team-hours') return 'Required: team, aircraftNumber, plannedHours. Actual hours are tracked by the system.';
+    if (m === 'task-planning') return 'Required: taskNumber. Optional: aircraftNumber (omit for template rows), plannedHours, target, revLevel (e.g. "Rev B"), team, plannedProductivity. To update a single aircraft rev: include aircraftNumber + taskNumber + revLevel only.';
+    if (m === 'team-hours') return 'Required: team, aircraftNumber. Optional: plannedHours (actual hours are tracked by the system). team and plannedHours are optional for clients without a team structure.';
     if (m === 'tooling-certs') return 'Required: toolId, toolName. Optional: certificationDate, expiryDate, certifiedBy. Dates: MM-DD-YYYY.';
     return 'Required: trainingId, employeeName, badgeNumber, trainingType. Optional: taskNumber, department, courseName, completionDate, expiryDate, instructor, email.';
   }
@@ -2700,9 +2698,21 @@ function ImportTab() {
         confirmLabel={(r) => `S/N ${r.aircraftNumber} / Task ${r.taskNumber}`} />
       
 
-      {/* Team Hours Registry — hidden for this client (no team concept).
-           The table, import handler, and registry API remain intact for future
-           multi-team clients. Re-add 'team-hours' to modeRows above to expose. */}
+      {/* Team Hours Registry — team and plannedHours are optional columns;
+           clients without a team structure can leave them blank.
+           Re-populate via Bulk Import → Team Hours when needed. */}
+      <RegistryPanel<{id: number;team: string;aircraftNumber: string;actualHours: string;plannedHours: string;}>
+        icon="⏱" title="Team Hours Registry"
+        fetchUrl="/api/admin/registry/team-hours"
+        deleteUrl={(id) => `/api/admin/registry/team-hours/${id}`}
+        cols={[
+        { label: 'Team', render: (r) => <span className="font-semibold">{r.team || <span className="text-muted-foreground italic">—</span>}</span> },
+        { label: 'S/N', render: (r) => <span className="font-mono">{r.aircraftNumber}</span> },
+        { label: 'Actual Hrs', render: (r) => r.actualHours },
+        { label: 'Planned Hrs', render: (r) => r.plannedHours || <span className="text-muted-foreground italic">—</span> }]
+        }
+        searchFn={(r, q) => (r.team || '').toLowerCase().includes(q) || r.aircraftNumber.toLowerCase().includes(q)}
+        confirmLabel={(r) => `${r.team || 'No team'} / S/N ${r.aircraftNumber}`} />
       
 
       {/* Tooling Certs Registry */}
