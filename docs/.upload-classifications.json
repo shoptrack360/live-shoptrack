@@ -3471,6 +3471,22 @@
       "classifiedAt": 1790976828959,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790976822940_file_4eY65A_Nsy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Planning Registry interface showing a table of tasks with IDs, planned hours, and status. The prompt provides no directive for how this relates to a website build.",
+      "fileName": "screenshot-2026-10-02T21-35-20.jpg",
+      "classifiedAt": 1790976970410,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790976921169_file_lSSnggR6DS.jpg"
     }
   ]
 }
