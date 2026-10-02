@@ -632,6 +632,39 @@ export const schemas = {
           "dateTime": z.string()
         })
       })
+    }),
+    platform_guide: z.object({
+      "ROLES": z.array(z.object({
+        "label": z.string(),
+        "cssVar": z.string(),
+        "desc": z.string(),
+        "id": z.string()
+      })),
+      "TRACKERS": z.array(z.object({
+        "icon": z.string(),
+        "name": z.string(),
+        "route": z.string(),
+        "what": z.string(),
+        "who": z.array(z.string()),
+        "whyItMatters": z.string(),
+        "id": z.string()
+      })),
+      "REPORTS": z.array(z.object({
+        "icon": z.string(),
+        "name": z.string(),
+        "what": z.string(),
+        "who": z.array(z.string()),
+        "id": z.string()
+      })),
+      "OTHER_AREAS": z.array(z.object({
+        "icon": z.string(),
+        "name": z.string(),
+        "route": z.string(),
+        "what": z.string(),
+        "who": z.array(z.string()),
+        "note": z.string(),
+        "id": z.string()
+      }))
     })
   }
 };

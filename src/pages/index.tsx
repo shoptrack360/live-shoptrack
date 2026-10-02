@@ -989,7 +989,14 @@ export default function HomePage() {
                     onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))';}}>
                     ShopTrack Soft
                   </a>
-                  &nbsp;·&nbsp; Confidential
+                  &nbsp;·&nbsp; Confidential &nbsp;·&nbsp;{' '}
+                  <a
+                    href="/platform-guide"
+                    style={{ color: 'hsl(var(--muted-foreground))', textDecoration: 'none' }}
+                    onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))';}}
+                    onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground))';}}>
+                    Platform Guide
+                  </a>
                 </p>
 
                 {/* Reports drawer — fixed to bottom of viewport */}

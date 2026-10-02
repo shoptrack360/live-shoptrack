@@ -39,6 +39,14 @@
     --input: 199 89% 48%;
     --ring: 199 89% 48%;
 
+    /* Platform guide role colors */
+    --role-tech: 199 89% 48%;
+    --role-qa: 142 71% 45%;
+    --role-receiving: 38 92% 50%;
+    --role-mrb: 271 81% 56%;
+    --role-management: 229 89% 48%;
+    --role-hr: 19 89% 48%;
+
     /* Custom portal tokens */
     --portal-btn-text: 240 10% 4%;
     --portal-status-green: 160 84% 39%;

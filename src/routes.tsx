@@ -30,6 +30,7 @@ import StockroomMovementReportPage from './pages/reports/stockroom-movement';
 import RecInspectionReportPage from './pages/reports/rec-inspection';
 import SupportKbPage from './pages/support-kb';
 import ExplorePage from './pages/explore';
+import PlatformGuidePage from './pages/platform-guide';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -131,6 +132,10 @@ export const routes: RouteObject[] = [
   {
     path: '/explore',
     element: <ExplorePage />,
+  },
+  {
+    path: '/platform-guide',
+    element: <PlatformGuidePage />,
   },
   {
     id: 'airo-not-found',
