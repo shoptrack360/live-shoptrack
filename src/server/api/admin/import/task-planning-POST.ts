@@ -21,7 +21,7 @@ import { logAudit } from '../../../lib/audit.js';
 const MAX_ROWS = 2000;
 
 interface PlanningRow {
-  aircraftNumber:       string;
+  aircraftNumber?:      string; // optional — omit for template rows (aircraftNumber='')
   taskNumber:           string;
   team?:                string;
   plannedHours?:        string;
@@ -51,19 +51,15 @@ export default async function handler(req: Request, res: Response) {
     let inserted = 0, updated = 0, skipped = 0, errors = 0;
 
     for (const raw of rows) {
-      const aircraftNumber      = raw.aircraftNumber?.toString().trim();
+      // aircraftNumber is optional — blank means template row; stamped to aircraft later via Assign Product Structure
+      const aircraftNumber      = raw.aircraftNumber?.toString().trim() || '';
       const taskNumber          = raw.taskNumber?.toString().trim();
       const team                = raw.team?.toString().trim() || null;
       const plannedHours        = raw.plannedHours?.toString().trim() || '0:00:00';
       const target              = raw.target?.toString().trim() || '90.00%';
       const plannedProductivity = raw.plannedProductivity?.toString().trim() || null;
-      const key                 = `${aircraftNumber || '(blank)'}::${taskNumber || '(blank)'}`;
+      const key                 = `${aircraftNumber || '(template)'}::${taskNumber || '(blank)'}`;
 
-      if (!aircraftNumber) {
-        results.push({ key, status: 'error', message: 'aircraftNumber is required' });
-        errors++;
-        continue;
-      }
       if (!taskNumber) {
         results.push({ key, status: 'error', message: 'taskNumber is required' });
         errors++;
