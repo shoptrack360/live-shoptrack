@@ -6,12 +6,15 @@
  *   - ncrCount + NCR workflow step counts
  *   - promiseDeliveryDate
  *   - taskStatus counts (completed / in-progress / not-started) from task_planning
- *   - actualHours / reworkHours per S/N (summed from task_timesheets — live tracker)
- *   - inventory bucket totals
+ *   - qaStatus counts (per task_planning.qa_status) per S/N
+ *   - actualHours / reworkHours / nonReworkHours per S/N (summed from task_timesheets — live tracker)
+ *   - inventory bucket totals (all 8 buckets including temp-unavailable + repurchase-needed)
+ *   - teamHours breakdown per S/N (from team_hours table)
+ *   - per-task productivity vs. target summary per S/N
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { aircraftSummary, taskPlanning, taskTimesheets, tenants } from '../../../db/schema.js';
+import { aircraftSummary, taskPlanning, taskTimesheets, tenants, teamHours } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
@@ -68,6 +71,39 @@ export default async function handler(_req: Request, res: Response) {
       .from(taskPlanning)
       .where(eq(taskPlanning.tenantId, tenant.id))
       .groupBy(taskPlanning.aircraftNumber, taskPlanning.status);
+
+    // 2b. QA Status counts per S/N from task_planning
+    const qaStatusRows = await db
+      .select({
+        aircraftNumber: taskPlanning.aircraftNumber,
+        qaStatus: taskPlanning.qaStatus,
+        count: sql<number>`COUNT(*)`,
+      })
+      .from(taskPlanning)
+      .where(eq(taskPlanning.tenantId, tenant.id))
+      .groupBy(taskPlanning.aircraftNumber, taskPlanning.qaStatus);
+
+    // 2c. Per-task productivity vs. target (for avg productivity-per-task and target per S/N)
+    const taskProdRows = await db
+      .select({
+        aircraftNumber:      taskPlanning.aircraftNumber,
+        productivity:        taskPlanning.productivity,
+        target:              taskPlanning.target,
+        plannedProductivity: taskPlanning.plannedProductivity,
+      })
+      .from(taskPlanning)
+      .where(eq(taskPlanning.tenantId, tenant.id));
+
+    // 2d. Team hours per S/N from team_hours table
+    const teamHoursRows = await db
+      .select({
+        aircraftNumber: teamHours.aircraftNumber,
+        team:           teamHours.team,
+        actualHours:    teamHours.actualHours,
+        plannedHours:   teamHours.plannedHours,
+      })
+      .from(teamHours)
+      .where(eq(teamHours.tenantId, tenant.id));
 
     // 3. Actual + rework hours per S/N — summed directly from task_timesheets (live tracker).
     //    totalHours is a decimal; rework flag splits the two buckets.
@@ -127,6 +163,41 @@ export default async function handler(_req: Request, res: Response) {
       else                     taskMap[sn].notStarted  += cnt;
     }
 
+    // Aggregate QA status counts per S/N
+    type QaStatusMap = Record<string, Record<string, number>>;
+    const qaStatusMap: QaStatusMap = {};
+    for (const row of qaStatusRows) {
+      const sn = normSN(row.aircraftNumber);
+      if (!qaStatusMap[sn]) qaStatusMap[sn] = {};
+      const qs = row.qaStatus ?? 'Unknown';
+      qaStatusMap[sn][qs] = (qaStatusMap[sn][qs] ?? 0) + Number(row.count ?? 0);
+    }
+
+    // Aggregate per-task productivity vs. target per S/N
+    type ProdMap = Record<string, { prodSum: number; prodCount: number; targetSum: number; targetCount: number }>;
+    const taskProdMap: ProdMap = {};
+    for (const row of taskProdRows) {
+      const sn = normSN(row.aircraftNumber);
+      if (!taskProdMap[sn]) taskProdMap[sn] = { prodSum: 0, prodCount: 0, targetSum: 0, targetCount: 0 };
+      const prod = pctToNumber(row.productivity);
+      const tgt  = pctToNumber(row.target ?? row.plannedProductivity);
+      if (prod > 0) { taskProdMap[sn].prodSum += prod; taskProdMap[sn].prodCount += 1; }
+      if (tgt  > 0) { taskProdMap[sn].targetSum += tgt; taskProdMap[sn].targetCount += 1; }
+    }
+
+    // Aggregate team hours per S/N
+    type TeamHoursMap = Record<string, Array<{ team: string; actual: number; planned: number }>>;
+    const teamHoursMap: TeamHoursMap = {};
+    for (const row of teamHoursRows) {
+      const sn = normSN(row.aircraftNumber);
+      if (!teamHoursMap[sn]) teamHoursMap[sn] = [];
+      teamHoursMap[sn].push({
+        team:    row.team,
+        actual:  hmsToHours(row.actualHours),
+        planned: hmsToHours(row.plannedHours),
+      });
+    }
+
     // 4. Fetch only tasks that appear in task_planning for these S/Ns (scoped set)
     const taskPlanningTaskRows = await db
       .select({ aircraftNumber: taskPlanning.aircraftNumber, taskNumber: taskPlanning.taskNumber })
@@ -171,6 +242,13 @@ export default async function handler(_req: Request, res: Response) {
         ? parseFloat((hours.plannedProdSum / hours.plannedProdCount).toFixed(1))
         : globalBenchmark; // fall back to tenant-level global benchmark
 
+      // Per-task productivity avg and target avg for this S/N
+      const tprod = taskProdMap[sn];
+      const avgTaskProductivity = tprod && tprod.prodCount > 0
+        ? parseFloat((tprod.prodSum / tprod.prodCount).toFixed(1)) : null;
+      const avgTarget = tprod && tprod.targetCount > 0
+        ? parseFloat((tprod.targetSum / tprod.targetCount).toFixed(1)) : null;
+
       return {
         sn,
         productivity:       pctToNumber(summary.productivityPerSn),
@@ -184,25 +262,32 @@ export default async function handler(_req: Request, res: Response) {
         qaApproval:         summary.qaApproval,
         closedNcrs:         summary.closedNcrs,
         promiseDelivery:    summary.promiseDeliveryDate,
-        // Inventory — qty-based buckets (live from inventory_tracker via sync)
-        invStockRoom:       summary.invStockRoom,
-        invShop:            summary.invShop,
-        invStaging:         summary.invStaging,
-        invQuarantine:      summary.invQuarantine,
-        // Legacy status-count fields (kept for backward compat)
-        invInStock:         summary.invInStock,
-        invTempUnavailable: summary.invTempUnavailable,
-        invRepurchaseNeeded:summary.invRepurchaseNeeded,
-        invMovedToShop:     summary.invMovedToShop,
+        // Inventory — all 8 buckets
+        invStockRoom:          summary.invStockRoom,
+        invShop:               summary.invShop,
+        invStaging:            summary.invStaging,
+        invQuarantine:         summary.invQuarantine,
+        invInStock:            summary.invInStock,
+        invTempUnavailable:    summary.invTempUnavailable,
+        invRepurchaseNeeded:   summary.invRepurchaseNeeded,
+        invMovedToShop:        summary.invMovedToShop,
         // Task status
         tasksCompleted:     tasks.completed,
         tasksInProgress:    tasks.inProgress,
         tasksNotStarted:    tasks.notStarted,
+        // QA status breakdown (per task_planning.qa_status)
+        qaStatusBreakdown:  qaStatusMap[sn] ?? {},
         // Hours — actual/rework from task_timesheets; planned from task_planning baselines
         actualHours:          parseFloat(hours.actual.toFixed(2)),
         plannedHours:         parseFloat(hours.planned.toFixed(2)),
         reworkHours:          parseFloat(hours.rework.toFixed(2)),
+        nonReworkHours:       parseFloat((hours.actual - hours.rework).toFixed(2)),
         plannedProductivity,
+        // Per-task productivity vs. target averages for this S/N
+        avgTaskProductivity,
+        avgTarget,
+        // Team hours breakdown for this S/N
+        teamHours:            teamHoursMap[sn] ?? [],
         // Per-task resolved rev levels for this S/N
         taskRevLevels:        taskRevLevelsMap[sn] ?? {},
       };
