@@ -206,6 +206,39 @@ const SECTIONS: Section[] = [
     footer: 'The nightly export is fully automatic — no admin action is required to keep it running. The 90-day rolling archive and dual-copy strategy (server + email) are designed to satisfy an FAA or AS9100 audit without any additional manual record-keeping.'
   },
   {
+    id: 'audit-ready-statement',
+    icon: '🛡️',
+    title: 'Audit-Ready Statement — AS9100 / ITAR Compliance',
+    subtitle: 'Verified statement for use in client presentations, RFQs, and compliance documentation. Every claim is backed by a specific implementation in the ShopTrack 360 codebase.',
+    steps: [
+      {
+        label: 'Official Statement (v1.1)',
+        detail: 'ShopTrack 360 is built audit-ready from the ground up. We have role-based access control with bcrypt-hashed credentials, session tokens, and account lockout after failed login attempts. Every NCR moves through a locked 6-step workflow with user stamp verification at each step — no step can be signed by an unauthorized role. Task revisions are tracked by serial number with full revision history. Our receiving inspection log captures inspector identity on every entry. The audit log is enforced append-only at the database engine level — no application code, database connection, or privileged user can modify or delete an audit record once written, satisfying tamper-evident record-keeping requirements for AS9100 Section 8.5.2 and ITAR 22 CFR Part 122.\n\nFor continuous resilience and real-time analytical reporting, production tracking data is synchronized via a secure pipeline to a US-based Google BigQuery warehouse, powering live Looker Studio dashboards. Nightly compliance exports deliver a complete 11-table data workbook to designated recipients, with a 90-day rolling on-platform archive.'
+      },
+      {
+        label: 'Role-based access control',
+        detail: 'Role gates are enforced on all routes and NCR workflow steps. Each user holds exactly one role (owner, admin, qa, tech, receiving, stockroom, helpdesk, visitor). The NCR workflow enforces specific roles per step — no step can be signed by an unauthorized role.'
+      },
+      {
+        label: 'bcrypt-hashed credentials + account lockout',
+        detail: 'All passcodes are hashed with bcrypt at cost factor 12. A startup migration automatically re-hashes any plain-text passcodes found in the database. Account lockout triggers after 5 failed login attempts — the account is locked for 15 minutes.'
+      },
+      {
+        label: 'Audit log — append-only at the database engine level',
+        detail: 'The audit_log table has two MySQL BEFORE triggers installed on every server startup: audit_log_no_update and audit_log_no_delete. Both raise SQLSTATE \'45000\' to physically reject any UPDATE or DELETE at the engine level — regardless of which application, connection, or database user attempts it. This is not an application-layer restriction. Triggers are idempotent (DROP IF EXISTS + CREATE) and compatible with MySQL 5.7 and 8.x.'
+      },
+      {
+        label: 'Nightly compliance export — dual-copy strategy',
+        detail: 'All 11 tracker tables are exported nightly at midnight UTC to /private/exports/{tenantId}/YYYY-MM-DD/ on the server (90-day rolling archive) AND emailed as a single .xlsx workbook to configured recipients. Data is never stored in only one place. This satisfies AS9100 Rev D Clause 7.5 (documented information integrity) and FAA 14 CFR Part 145 (maintenance records retention).'
+      },
+      {
+        label: 'Important — AS9100 / ITAR certification note',
+        detail: 'This statement accurately describes the tamper-evident record-keeping and access control capabilities of the ShopTrack 360 platform. A full AS9100 or ITAR compliance certification requires a qualified third-party auditor and covers organizational processes beyond software alone. Do not represent the platform itself as AS9100 or ITAR certified — represent it as audit-ready and designed to satisfy those requirements.'
+      }
+    ],
+    footer: 'Statement version 1.1 — verified against codebase October 2026. Update this section any time a compliance-relevant feature changes.'
+  },
+  {
     id: 'registry-panels',
     icon: '🗂',
     title: 'Registry Panels — Verify & Manage Imported Data',

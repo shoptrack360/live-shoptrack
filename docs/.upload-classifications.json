@@ -3287,6 +3287,26 @@
       "classifiedAt": 1790921630270,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790921617034_file_3FJmT1BSMN.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00A8E8",
+        "#1a1a1a",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an admin control panel interface showing a bulk import feature with navigation tabs and a dark theme design system.",
+      "fileName": "screenshot-2026-10-02T06-15-29.jpg",
+      "classifiedAt": 1790921735135,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790921729514_file_oN84OaaxiX.jpg"
     }
   ]
 }
