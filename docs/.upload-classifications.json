@@ -3455,6 +3455,22 @@
       "classifiedAt": 1790968998231,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790968988334_file_RqMm7C41Zq.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Registry interface showing a data table with task IDs, revision levels, status, and action controls. This appears to be a reference image for a backend or admin panel feature.",
+      "fileName": "screenshot-2026-10-02T21-33-42.jpg",
+      "classifiedAt": 1790976828959,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790976822940_file_4eY65A_Nsy.jpg"
     }
   ]
 }
