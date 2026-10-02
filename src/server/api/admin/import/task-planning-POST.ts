@@ -23,6 +23,7 @@ const MAX_ROWS = 2000;
 interface PlanningRow {
   aircraftNumber?:      string; // optional — omit for template rows (aircraftNumber='')
   taskNumber:           string;
+  revLevel?:            string; // per-aircraft rev override (e.g. "Rev B")
   team?:                string;
   plannedHours?:        string;
   target?:              string;
@@ -54,6 +55,7 @@ export default async function handler(req: Request, res: Response) {
       // aircraftNumber is optional — blank means template row; stamped to aircraft later via Assign Product Structure
       const aircraftNumber      = raw.aircraftNumber?.toString().trim() || '';
       const taskNumber          = raw.taskNumber?.toString().trim();
+      const revLevel            = raw.revLevel?.toString().trim() || null;
       const team                = raw.team?.toString().trim() || null;
       const plannedHours        = raw.plannedHours?.toString().trim() || '0:00:00';
       const target              = raw.target?.toString().trim() || '90.00%';
@@ -84,12 +86,14 @@ export default async function handler(req: Request, res: Response) {
             tenantId:            tenant.id,
             aircraftNumber,
             taskNumber,
+            revLevel:            revLevel ?? undefined,
             team:                team ?? undefined,
             plannedHours,
             target,
             plannedProductivity: plannedProductivity ?? undefined,
           }).onDuplicateKeyUpdate({
             set: {
+              revLevel:            sql`VALUES(rev_level)`,
               team:                sql`VALUES(team)`,
               plannedHours:        sql`VALUES(planned_hours)`,
               target:              sql`VALUES(target)`,
@@ -101,6 +105,7 @@ export default async function handler(req: Request, res: Response) {
         } else {
           await db.update(taskPlanning)
             .set({
+              revLevel:            revLevel ?? undefined,
               team:                team ?? undefined,
               plannedHours,
               target,

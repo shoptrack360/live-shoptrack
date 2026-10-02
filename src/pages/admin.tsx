@@ -1569,7 +1569,7 @@ const MODE_HEADERS: Record<ImportMode, string[]> = {
   'tasks': ['taskNumber', 'revLevel'],
   'users': ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'],
   'inventory': ['kitNumber', 'poNumber', 'itemName', 'partNumber'],
-  'task-planning': ['aircraftNumber', 'taskNumber', 'plannedHours', 'target', 'team', 'plannedProductivity'],
+  'task-planning': ['aircraftNumber', 'taskNumber', 'revLevel', 'plannedHours', 'target', 'team', 'plannedProductivity'],
   'team-hours': ['team', 'aircraftNumber', 'plannedHours'],
   'tooling-certs': ['toolId', 'toolName', 'certificationDate', 'expiryDate', 'certifiedBy'],
   'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email']
@@ -1590,7 +1590,7 @@ const MODE_SAMPLE: Record<ImportMode, string> = {
   'tasks': 'taskNumber,revLevel\n',
   'users': 'username,badgeNumber,stampNumber,passcode,role\n',
   'inventory': 'kitNumber,poNumber,itemName,partNumber\n',
-  'task-planning': 'aircraftNumber,taskNumber,plannedHours,target,team,plannedProductivity\n',
+  'task-planning': 'aircraftNumber,taskNumber,revLevel,plannedHours,target,team,plannedProductivity\n',
   'team-hours': 'team,aircraftNumber,plannedHours\n',
   'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\n',
   'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\n'
@@ -2388,7 +2388,7 @@ function ImportTab() {
     if (m === 'tasks') return 'Required: taskNumber, revLevel. Existing tasks are updated; new tasks get a rev history seed row.';
     if (m === 'users') return 'Required: username, badgeNumber, passcode, role. stampNumber required for tech/inspector. Existing usernames are skipped.';
     if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber. No S/N needed — assigned at runtime in the Inventory Tracker. Status/stock/kitState are managed by the Inventory Tracker.';
-    if (m === 'task-planning') return 'Required: taskNumber, plannedHours, target. Optional: aircraftNumber (omit for template rows — use Assign Product Structure to stamp to aircraft), team, plannedProductivity.';
+    if (m === 'task-planning') return 'Required: taskNumber, plannedHours, target. Optional: aircraftNumber (omit for template rows), revLevel (e.g. "Rev B" — per-aircraft; leave blank for default), team, plannedProductivity. To update a single aircraft rev: include aircraftNumber + taskNumber + revLevel only.';
     if (m === 'team-hours') return 'Required: team, aircraftNumber, plannedHours. Actual hours are tracked by the system.';
     if (m === 'tooling-certs') return 'Required: toolId, toolName. Optional: certificationDate, expiryDate, certifiedBy. Dates: MM-DD-YYYY.';
     return 'Required: trainingId, employeeName, badgeNumber, trainingType. Optional: taskNumber, department, courseName, completionDate, expiryDate, instructor, email.';

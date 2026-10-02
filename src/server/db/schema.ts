@@ -603,6 +603,7 @@ export const taskPlanning = mysqlTable('task_planning', {
   tenantId:             int('tenant_id').notNull().default(1),
   aircraftNumber:       varchar('aircraft_number', { length: 64 }).notNull(),
   taskNumber:           varchar('task_number', { length: 32 }).notNull(),
+  revLevel:             varchar('rev_level', { length: 32 }),               // per-aircraft rev (e.g. "Rev B")
   team:                 varchar('team', { length: 64 }),
   actualHours:          varchar('actual_hours', { length: 16 }).notNull().default('0:00:00'),
   status:               varchar('status', { length: 64 }).notNull().default('Not Started'),

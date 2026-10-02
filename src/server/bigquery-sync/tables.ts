@@ -488,6 +488,7 @@ export const TABLE_DEFS: TableDef[] = [
       { name: 'tenant_id',        type: 'INTEGER' },
       { name: 'aircraft_number',  type: 'STRING' },           // Aircraft S/N #
       { name: 'task_number',      type: 'STRING' },
+      { name: 'rev_level',        type: 'STRING',  mode: 'NULLABLE' }, // per-aircraft rev (e.g. "Rev B")
       { name: 'team',             type: 'STRING',  mode: 'NULLABLE' },
       { name: 'actual_hours',          type: 'STRING',  mode: 'NULLABLE' }, // Text — HH:MM:SS
       { name: 'rework_hours',          type: 'STRING',  mode: 'NULLABLE' }, // Text — HH:MM:SS
@@ -507,6 +508,7 @@ export const TABLE_DEFS: TableDef[] = [
       json: {
         id: num(r.id), tenant_id: num(r.tenant_id),
         aircraft_number: str(r.aircraft_number), task_number: str(r.task_number),
+        rev_level: str(r.rev_level),
         team: str(r.team),
         actual_hours:         str(r.actual_hours),
         rework_hours:         str(r.rework_hours),

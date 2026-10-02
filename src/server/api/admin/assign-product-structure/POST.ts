@@ -45,6 +45,7 @@ export default async function handler(req: Request, res: Response) {
     const templateRows = await db
       .select({
         taskNumber:          taskPlanning.taskNumber,
+        revLevel:            taskPlanning.revLevel,
         team:                taskPlanning.team,
         plannedHours:        taskPlanning.plannedHours,
         target:              taskPlanning.target,
@@ -99,6 +100,7 @@ export default async function handler(req: Request, res: Response) {
               tenantId:            tenant.id,
               aircraftNumber:      sn,
               taskNumber:          tmpl.taskNumber,
+              revLevel:            tmpl.revLevel ?? undefined,
               team:                tmpl.team ?? undefined,
               plannedHours:        tmpl.plannedHours ?? '0:00:00',
               target:              tmpl.target ?? '90.00%',
@@ -109,6 +111,7 @@ export default async function handler(req: Request, res: Response) {
             // Update planning fields only — never touch live tracker fields
             await db.update(taskPlanning)
               .set({
+                revLevel:            tmpl.revLevel ?? undefined,
                 team:                tmpl.team ?? undefined,
                 plannedHours:        tmpl.plannedHours ?? '0:00:00',
                 target:              tmpl.target ?? '90.00%',
