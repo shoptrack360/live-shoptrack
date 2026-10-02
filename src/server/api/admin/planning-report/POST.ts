@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
-import { aircraft, tasks } from '../../../db/schema.js';
-import { asc } from 'drizzle-orm';
+import { taskPlanning, tasks } from '../../../db/schema.js';
+import { asc, eq } from 'drizzle-orm';
 
 // Converts an array of objects to a CSV string
 function toCSV(rows: Record<string, unknown>[]): string {
@@ -19,39 +19,64 @@ function toCSV(rows: Record<string, unknown>[]): string {
   ].join('\n');
 }
 
-// Build the combined product planning CSV (Aircraft + Tasks)
-export async function buildPlanningCSV(): Promise<{ csv: string; filename: string; aircraftCount: number; taskCount: number }> {
-  const [aircraftData, tasksData] = await Promise.all([
-    db.select().from(aircraft).orderBy(asc(aircraft.serialNumber)),
-    db.select().from(tasks).orderBy(asc(tasks.taskNumber)),
-  ]);
+export interface PlanningReportResult {
+  csv: string;
+  filename: string;
+  aircraftCount: number;
+  taskCount: number;
+}
 
-  const aircraftRows = aircraftData.map(r => ({
-    'Section': 'Aircraft',
-    'ID': r.id,
-    'Serial Number': r.serialNumber,
-    'Model': r.model ?? '',
-    'Description': r.description ?? '',
-    'Active': r.active ? 'Yes' : 'No',
-    'Created': r.createdAt?.toISOString() ?? '',
+/**
+ * Build the daily QA task approval report.
+ * One row per task per S/N — sorted by S/N then task number.
+ * Columns: S/N, Task Number, Task Description, Rev Level,
+ *          Status, QA Status, Planned Hours, Actual Hours
+ */
+export async function buildPlanningCSV(): Promise<PlanningReportResult> {
+  // Pull task_planning rows joined with tasks for description
+  const rows = await db
+    .select({
+      aircraftNumber:  taskPlanning.aircraftNumber,
+      taskNumber:      taskPlanning.taskNumber,
+      description:     tasks.description,
+      revLevel:        taskPlanning.revLevel,
+      status:          taskPlanning.status,
+      qaStatus:        taskPlanning.qaStatus,
+      plannedHours:    taskPlanning.plannedHours,
+      actualHours:     taskPlanning.actualHours,
+    })
+    .from(taskPlanning)
+    .leftJoin(tasks, eq(taskPlanning.taskNumber, tasks.taskNumber))
+    .where(eq(taskPlanning.tenantId, 1))
+    .orderBy(asc(taskPlanning.aircraftNumber), asc(taskPlanning.taskNumber));
+
+  // Filter out template rows (aircraftNumber = '')
+  const filtered = rows.filter(r => r.aircraftNumber.trim() !== '');
+
+  const csvRows = filtered.map(r => ({
+    'S/N':              r.aircraftNumber,
+    'Task Number':      r.taskNumber,
+    'Description':      r.description ?? '',
+    'Rev Level':        r.revLevel ?? '',
+    'Status':           r.status,
+    'QA Status':        r.qaStatus,
+    'Planned Hours':    r.plannedHours,
+    'Actual Hours':     r.actualHours,
   }));
 
-  const taskRows = tasksData.map(r => ({
-    'Section': 'Task',
-    'ID': r.id,
-    'Serial Number': r.taskNumber,
-    'Model': r.revLevel,
-    'Description': r.description ?? '',
-    'Active': r.active ? 'Yes' : 'No',
-    'Created': r.createdAt?.toISOString() ?? '',
-  }));
+  const csv = toCSV(csvRows);
+  const dateLabel = new Date().toISOString().slice(0, 10);
+  const filename = `ShopTrack-QA-Task-Approval-${dateLabel}.csv`;
 
-  const allRows = [...aircraftRows, ...taskRows];
-  const csv = toCSV(allRows);
-  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-  const filename = `ShopTrack-Product-Planning-${timestamp}.csv`;
+  // Count distinct S/Ns and total task rows
+  const snSet = new Set(filtered.map(r => r.aircraftNumber));
 
-  return { csv, filename, aircraftCount: aircraftRows.length, taskCount: taskRows.length };
+  return {
+    csv,
+    filename,
+    aircraftCount: snSet.size,
+    taskCount: filtered.length,
+  };
 }
 
 // POST /api/admin/planning-report — manual trigger (returns CSV download)
@@ -59,12 +84,12 @@ export default async function handler(req: Request, res: Response) {
   try {
     const { csv, filename, aircraftCount, taskCount } = await buildPlanningCSV();
 
-    console.log(`[planning-report] Manual trigger | aircraft: ${aircraftCount} | tasks: ${taskCount}`);
+    console.log(`[planning-report] Manual trigger | S/Ns: ${aircraftCount} | tasks: ${taskCount}`);
 
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.send(csv);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to generate planning report', message: String(err) });
+    res.status(500).json({ error: 'Failed to generate QA task approval report', message: String(err) });
   }
 }

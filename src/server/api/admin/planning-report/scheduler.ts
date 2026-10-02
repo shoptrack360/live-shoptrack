@@ -45,17 +45,18 @@ async function runDailyReport() {
       await sendEmail({
         fromName: 'ShopTrack 360',
         to: recipients,
-        subject: `ShopTrack Daily Planning Report — ${dateLabel}`,
-        text: `Daily planning report attached.\n\nAircraft: ${aircraftCount} | Tasks: ${taskCount}\nGenerated: ${timestamp}`,
+        subject: `ShopTrack QA Task Approval Report — ${dateLabel}`,
+        text: `Daily QA task approval report attached.\n\nAircraft (S/Ns): ${aircraftCount} | Tasks: ${taskCount}\nGenerated: ${timestamp}`,
         html: `
           <p style="font-family:sans-serif;font-size:14px;">
-            <strong>ShopTrack Daily Planning Report</strong><br/>
+            <strong>ShopTrack Daily QA Task Approval Report</strong><br/>
             Date: ${dateLabel}<br/>
-            Aircraft records: ${aircraftCount}<br/>
-            Task records: ${taskCount}<br/>
+            Aircraft S/Ns: ${aircraftCount}<br/>
+            Task rows: ${taskCount}<br/>
             Generated: ${timestamp}
           </p>
           <p style="font-family:sans-serif;font-size:13px;color:#666;">
+            This report lists task approval status by serial number for the day.<br/>
             The full report is attached as a CSV file.
           </p>
         `,
@@ -69,7 +70,7 @@ async function runDailyReport() {
       });
 
       console.log(
-        `[planning-report/daily] ${timestamp} | aircraft: ${aircraftCount} | tasks: ${taskCount} | emailed to: ${recipients.join(', ')} | file: ${filename}`
+        `[planning-report/daily] ${timestamp} | S/Ns: ${aircraftCount} | tasks: ${taskCount} | emailed to: ${recipients.join(', ')} | file: ${filename}`
       );
     }
   } catch (err) {
