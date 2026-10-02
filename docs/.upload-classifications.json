@@ -3050,6 +3050,22 @@
       "classifiedAt": 1790906222046,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790906216261_file_HC4io7DmYV.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data import interface showing task records with revision levels and a syntax error. The user is reporting a data quality issue, not requesting any site build action.",
+      "fileName": "screenshot-2026-10-02T02-00-11.jpg",
+      "classifiedAt": 1790906416815,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790906411496_file_TNTx6nqkkX.jpg"
     }
   ]
 }
