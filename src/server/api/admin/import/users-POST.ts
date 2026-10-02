@@ -56,28 +56,23 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: `Max ${MAX_ROWS} rows per import call` });
     }
 
-    // ── Phase 1: validate all rows up-front ──────────────────────────────────
-    const validated: Array<{ row: UserImportRow; error?: string }> = rows.map(raw => {
+    // ── Phase 1: basic parse (username required; passcode validated later) ────
+    const parsed: Array<{ row: UserImportRow; error?: string }> = rows.map(raw => {
       const username    = raw.username?.toString().trim();
       const badgeNumber = raw.badgeNumber?.toString().trim();
-      const passcode    = raw.passcode?.toString().trim();
+      const passcode    = raw.passcode?.toString().trim() || '';
       const role        = raw.role?.toString().trim() || 'tech';
 
       if (!username)    return { row: raw, error: 'username required' };
       if (!badgeNumber) return { row: raw, error: 'badgeNumber required' };
-      if (!passcode)    return { row: raw, error: 'passcode required' };
-      if (STAMP_ROLES.includes(role) && !raw.stampNumber?.toString().trim()) {
-        return { row: raw, error: `stampNumber required for role "${role}"` };
-      }
       return { row: { ...raw, username, badgeNumber, passcode, role } };
     });
 
     // ── Phase 2: check which usernames already exist ─────────────────────────
-    const validRows = validated.filter(v => !v.error);
-    const usernames = validRows.map(v => v.row.username);
+    const parsedOk = parsed.filter(v => !v.error);
+    const allUsernames = parsedOk.map(v => v.row.username);
 
-    // Fetch existing usernames for this tenant in one query
-    const existingRows = usernames.length > 0
+    const existingRows = allUsernames.length > 0
       ? await db
           .select({ username: users.username })
           .from(users)
@@ -85,14 +80,26 @@ export default async function handler(req: Request, res: Response) {
       : [];
     const existingSet = new Set(existingRows.map(r => r.username.toLowerCase()));
 
-    // ── Phase 3: hash passcodes in batches ───────────────────────────────────
+    // ── Phase 3: validate new rows (passcode required only for inserts) ───────
+    const validated: Array<{ row: UserImportRow; error?: string }> = parsed.map(v => {
+      if (v.error) return v; // already failed phase 1
+      if (existingSet.has(v.row.username.toLowerCase())) return v; // will be skipped — no passcode needed
+      // New user — require passcode and stamp
+      if (!v.row.passcode) return { row: v.row, error: 'passcode required' };
+      const role = v.row.role || 'tech';
+      if (STAMP_ROLES.includes(role) && !v.row.stampNumber?.toString().trim()) {
+        return { row: v.row, error: `stampNumber required for role "${role}"` };
+      }
+      return v;
+    });
+
     // Only hash rows that will actually be inserted
-    const toInsert = validRows.filter(v => !existingSet.has(v.row.username.toLowerCase()));
+    const toInsert = validated.filter(v => !v.error && !existingSet.has(v.row.username.toLowerCase()));
 
     const results: RowResult[] = [];
     let inserted = 0, skipped = 0, errors = 0;
 
-    // Collect validation errors first
+    // Collect parse/validation errors first
     for (const v of validated) {
       if (v.error) {
         results.push({ username: v.row.username?.toString().trim() || '(blank)', status: 'error', message: v.error });
@@ -101,13 +108,14 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // Mark already-existing users as skipped
-    for (const v of validRows) {
-      if (existingSet.has(v.row.username.toLowerCase())) {
+    for (const v of validated) {
+      if (!v.error && existingSet.has(v.row.username.toLowerCase())) {
         results.push({ username: v.row.username, status: 'skipped', message: 'Username already exists' });
         skipped++;
       }
     }
 
+    // ── Phase 4: hash passcodes + insert new users ────────────────────────────
     // Hash + insert in batches
     for (let i = 0; i < toInsert.length; i += BATCH_SIZE) {
       const batch = toInsert.slice(i, i + BATCH_SIZE);

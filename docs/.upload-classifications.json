@@ -3114,6 +3114,22 @@
       "classifiedAt": 1790907098483,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790907092426_file_cP_RImalQp.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data import/user management interface showing insertion, skip, and error statuses for multiple user records. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-10-02T02-14-50.jpg",
+      "classifiedAt": 1790907297194,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790907291013_file_8G6vv95s0Y.jpg"
     }
   ]
 }
