@@ -3242,6 +3242,22 @@
       "classifiedAt": 1790920076792,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790920070339_file_0JtlbAD26x.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a chart configuration interface showing dimension/metric setup, filters, and date range options. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-02T06-02-05.jpg",
+      "classifiedAt": 1790920931996,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790920926164_file_G28PR8fnJZ.jpg"
     }
   ]
 }
