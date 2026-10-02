@@ -3178,6 +3178,22 @@
       "classifiedAt": 1790907632810,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790907586540_file_i1ccMGLmqB.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "generic",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Image file uploaded with no accompanying prompt or instruction. Unable to determine intent or role in the website build.",
+      "fileName": "screenshot-2026-10-02T02-21-40.jpg",
+      "classifiedAt": 1790907706475,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790907700614_file_PQ8VHjdHKJ.jpg"
     }
   ]
 }
