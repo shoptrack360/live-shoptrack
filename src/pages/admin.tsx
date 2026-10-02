@@ -1766,7 +1766,7 @@ interface RegistryCol<T> {label: string;render: (row: T) => React.ReactNode;}
 
 // ── Task Planning Registry (with per-S/N bulk delete) ─────────────────────────
 function TaskPlanningRegistry() {
-  type TPRow = { id: number; aircraftNumber: string; taskNumber: string; team: string | null; plannedHours: string; status: string; };
+  type TPRow = { id: number; aircraftNumber: string; taskNumber: string; revLevel: string | null; team: string | null; plannedHours: string; status: string; };
   const [rows, setRows] = useState<TPRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -1816,7 +1816,7 @@ function TaskPlanningRegistry() {
   const uniqueSns = Array.from(new Set(rows.map((r) => r.aircraftNumber))).sort();
   const filtered = rows.filter((r) => {
     const q = search.toLowerCase();
-    return r.aircraftNumber.toLowerCase().includes(q) || r.taskNumber.toLowerCase().includes(q) || (r.team ?? '').toLowerCase().includes(q);
+    return r.aircraftNumber.toLowerCase().includes(q) || r.taskNumber.toLowerCase().includes(q) || (r.team ?? '').toLowerCase().includes(q) || (r.revLevel ?? '').toLowerCase().includes(q);
   });
 
   return (
@@ -1907,7 +1907,7 @@ function TaskPlanningRegistry() {
               <table className="w-full text-xs">
                 <thead>
                   <tr style={{ background: 'hsl(var(--primary) / 0.08)' }}>
-                    {['S/N', 'Task #', 'Team', 'Planned Hrs', 'Status', ''].map((h) => (
+                    {['Task #', 'Rev', 'Team', 'Planned Hrs', 'Status', ''].map((h) => (
                       <th key={h} className="px-3 py-2 text-left font-semibold" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
                     ))}
                   </tr>
@@ -1915,8 +1915,8 @@ function TaskPlanningRegistry() {
                 <tbody>
                   {filtered.map((r, i) => (
                     <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                      <td className="px-3 py-1.5 font-mono font-semibold">{r.aircraftNumber}</td>
                       <td className="px-3 py-1.5">{r.taskNumber}</td>
+                      <td className="px-3 py-1.5 font-mono">{r.revLevel || '—'}</td>
                       <td className="px-3 py-1.5">{r.team || '—'}</td>
                       <td className="px-3 py-1.5">{r.plannedHours}</td>
                       <td className="px-3 py-1.5">{r.status}</td>

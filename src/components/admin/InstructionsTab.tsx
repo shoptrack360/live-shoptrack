@@ -274,7 +274,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: '📅 Task Planning Registry',
-        detail: 'Shows: S/N, Task #, Team, Planned Hours, Status. Searchable by S/N, task number, or team. Use this to confirm planned baselines from 5-task-planning.csv loaded correctly. Actual hours and productivity are tracked by the system — not set here.'
+        detail: 'Shows: Task #, Rev, Team, Planned Hours, Status. Filter by S/N using the search box. Rev reflects the rev level assigned at baseline import for that aircraft — it does not auto-update when the master task rev changes. Use this to confirm planned baselines from 5-task-planning.csv loaded correctly. Actual hours and productivity are tracked by the system — not set here.'
       },
       {
         label: '⏱ Team Hours Registry',
