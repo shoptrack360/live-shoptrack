@@ -3435,6 +3435,26 @@
       "classifiedAt": 1790960085915,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790960077426_file_wQ8I3fFEJD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#1a1a1a",
+        "#00a8ff",
+        "#00ff88"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an operations workspace interface showing a navigation bar with multiple buttons (Visitor Guide, Admin, Product Planning, WO Planner, Pulse-Dash, G-Dash). The user is referencing this layout to request a UI modification—replacing the G-Dash button with a Platform Guid button—but is not asking to display this screenshot on the site itself.",
+      "fileName": "screenshot-2026-10-02T19-23-07.jpg",
+      "classifiedAt": 1790968998231,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790968988334_file_RqMm7C41Zq.jpg"
     }
   ]
 }

@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Activity, LayoutDashboard, Fingerprint } from 'lucide-react';
+import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Activity, Fingerprint } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 import { registerPasskey } from '@/hooks/usePasskey';
 
@@ -397,13 +397,13 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
               onClick={() => navigate('/metrics')}
               borderRight={true} />
 
-              {/* G-Dash — desktop only */}
+              {/* Platform Guide — desktop only */}
               <div className="hidden md:contents">
                 <ModuleButton
-                icon={<LayoutDashboard size={13} strokeWidth={1.8} />}
-                label="G-Dash"
+                icon={<BookOpen size={13} strokeWidth={1.8} />}
+                label="Platform Guide"
                 accentVar="--portal-status-blue"
-                onClick={() => navigate('/gdash')}
+                onClick={() => navigate('/platform-guide')}
                 borderRight={false} />
               </div>
             
