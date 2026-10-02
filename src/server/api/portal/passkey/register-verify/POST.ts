@@ -58,6 +58,8 @@ export default async function handler(req: Request, res: Response) {
 
     // Upsert — delete existing passkey for this user then insert new one
     await db.execute(sql.raw(`DELETE FROM user_passkeys WHERE user_id = ${user.id} AND tenant_id = ${tenant.id}`));
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const cred = credential as any;
     await db.execute(sql.raw(`
       INSERT INTO user_passkeys
         (user_id, tenant_id, credential_id, public_key, counter, device_type, backed_up, transports)
@@ -67,8 +69,8 @@ export default async function handler(req: Request, res: Response) {
         '${credential.id.replace(/'/g, '')}',
         '${Buffer.from(credential.publicKey).toString('base64').replace(/'/g, '')}',
         ${credential.counter},
-        '${(credential.deviceType ?? 'singleDevice').replace(/'/g, '')}',
-        ${credential.backedUp ? 1 : 0},
+        '${((cred.deviceType ?? 'singleDevice') as string).replace(/'/g, '')}',
+        ${cred.backedUp ? 1 : 0},
         '${(credential.transports ?? []).join(',').replace(/'/g, '')}'
       )
     `));

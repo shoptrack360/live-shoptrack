@@ -18,7 +18,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { tasks, taskRevHistory } from '../../../db/schema.js';
-import { and, eq, inArray } from 'drizzle-orm';
+import { and, eq, inArray, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
 
@@ -88,7 +88,7 @@ export default async function handler(req: Request, res: Response) {
             active:      true,
           }))
         ).onDuplicateKeyUpdate({
-          set: { revLevel: tasks.revLevel, description: tasks.description },
+          set: { revLevel: sql`VALUES(rev_level)`, description: sql`VALUES(description)` },
         });
 
         // Seed rev history for all new tasks in one batch
@@ -114,7 +114,7 @@ export default async function handler(req: Request, res: Response) {
               tenantId: tenant.id, taskNumber: r.taskNumber,
               revLevel: r.revLevel, description: r.description, active: true,
             }).onDuplicateKeyUpdate({
-              set: { revLevel: tasks.revLevel, description: tasks.description },
+              set: { revLevel: sql`VALUES(rev_level)`, description: sql`VALUES(description)` },
             });
             await db.insert(taskRevHistory).values({
               tenantId: tenant.id, taskNumber: r.taskNumber,

@@ -122,7 +122,7 @@ export default async function handler(req: Request, res: Response) {
         dateTime:       r.createdAt,
         photoUrl:       (r as typeof r & { photoUrl?: string | null }).photoUrl ?? null,
       })),
-    ].sort((a, b) => new Date(b.dateTime).getTime() - new Date(a.dateTime).getTime());
+    ].sort((a, b) => new Date(b.dateTime ?? 0).getTime() - new Date(a.dateTime ?? 0).getTime());
 
     res.json(merged);
   } catch (error) {

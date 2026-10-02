@@ -191,9 +191,15 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
       const trackers = makeTrackers(tenant.id);
       const tableResults: ExportResult['tables'] = [];
 
+      // Fetch each table once — reuse the same rows for both the CSV on disk
+      // and the xlsx workbook. A second fetch would double DB load and risk
+      // data drift between the two outputs.
+      const fetchedRows: Map<string, Record<string, unknown>[]> = new Map();
+
       for (const tracker of trackers) {
         try {
           const rows = await tracker.fetch(tenant.id);
+          fetchedRows.set(tracker.label, rows);
           const csv = rowsToCsv(rows);
           const filePath = path.join(exportDir, tracker.filename);
           await fs.writeFile(filePath, csv, 'utf-8');
@@ -216,17 +222,15 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
       };
       await fs.writeFile(path.join(exportDir, 'manifest.json'), JSON.stringify(manifest, null, 2), 'utf-8');
 
-      // ── Build .xlsx workbook (one sheet per table) ──────────────────────────
+      // ── Build .xlsx workbook (one sheet per table) — reuse fetched rows ─────
       const workbook = XLSX.utils.book_new();
       for (const tracker of trackers) {
-        try {
-          const rows = await tracker.fetch(tenant.id);
+        const rows = fetchedRows.get(tracker.label);
+        if (rows) {
           const worksheet = XLSX.utils.json_to_sheet(rows);
-          // Sheet names max 31 chars; truncate if needed
-          const sheetName = tracker.label.slice(0, 31);
-          XLSX.utils.book_append_sheet(workbook, worksheet, sheetName);
-        } catch {
-          // Add an empty sheet with an error note so the workbook is still complete
+          XLSX.utils.book_append_sheet(workbook, worksheet, tracker.label.slice(0, 31));
+        } else {
+          // Table failed to fetch — add a placeholder sheet
           const ws = XLSX.utils.aoa_to_sheet([['Export failed for this table']]);
           XLSX.utils.book_append_sheet(workbook, ws, tracker.label.slice(0, 31));
         }

@@ -16,7 +16,7 @@ export default async function handler(req: Request, res: Response) {
     let tenantSnList: string[] = [];
     try {
       const tenantAircraft = await db
-        .select({ sn: aircraftSummary.sn })
+        .select({ sn: aircraftSummary.aircraftNumber })
         .from(aircraftSummary)
         .where(eq(aircraftSummary.tenantId, tenant.id));
       tenantSnList = tenantAircraft.map((r) => r.sn);

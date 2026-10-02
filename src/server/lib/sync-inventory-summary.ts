@@ -9,7 +9,7 @@
  *   POST /api/stockroom/move
  */
 import { db } from '../db/client.js';
-import { inventoryTracker, aircraftSummary } from '../db/schema.js';
+import { inventoryTracker } from '../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 
 export async function syncInventorySummary(aircraftNumber: string): Promise<void> {

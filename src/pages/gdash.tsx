@@ -420,7 +420,6 @@ export default function GDashPage() {
 
   // ── Report arrays ────────────────────────────────────────────────────────
   const techLogRows     = data?.techLog      ?? [];
-  const qaNcrRows       = data?.qaNcr        ?? [];
   const qaActivityRows  = data?.qaActivities ?? [];
   const recNcrRows      = data?.recNcr       ?? [];
   const toolingCertRows = data?.toolingCerts ?? [];
@@ -478,22 +477,6 @@ export default function GDashPage() {
     const colorMap: Record<string, string> = { APPROVED: chartGreen, REJECTED: chartRed, PENDING: chartAmber };
     return Object.entries(map).map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartSlate }));
   })();
-
-  // ── Chart data: QA NCR — open vs closed by S/N ───────────────────────────
-  const qaNcrSnData = (() => {
-    const map: Record<string, { Open: number; Closed: number }> = {};
-    qaNcrRows.filter((r) =>
-      !snFilter || r.aircraftNumber === snFilter || r.aircraftNumber?.includes(snFilter.replace(/^S\/N\s*/i, ''))
-    ).forEach((r) => {
-      const sn = r.aircraftNumber ?? 'Unknown';
-      if (!map[sn]) map[sn] = { Open: 0, Closed: 0 };
-      const closed = (r.status ?? '').toLowerCase().includes('closed');
-      if (closed) map[sn].Closed++; else map[sn].Open++;
-    });
-    return Object.entries(map).map(([sn, v]) => ({ sn, ...v }));
-  })();
-
-
 
   // ── Chart data: Tooling cert status breakdown ─────────────────────────────
   const toolingStatusData = (() => {

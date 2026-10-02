@@ -8,7 +8,7 @@
  */
 
 import { buildPlanningCSV } from './POST.js';
-import { sendEmail } from '@/server/email';
+import { sendEmail } from '../../../email.js';
 import { getSecret } from '#airo/secrets';
 
 // Target hour in UTC (0 = midnight UTC = 5 PM MST / 6 PM MDT)

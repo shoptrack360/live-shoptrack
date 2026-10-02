@@ -59,6 +59,7 @@ export async function authenticateWithPasskey(username: string): Promise<{
   username?: string;
   role?: string;
   token?: string;
+  stampNumber?: string | null;
   error?: string;
 }> {
   try {
@@ -84,12 +85,12 @@ export async function authenticateWithPasskey(username: string): Promise<{
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, response: assertResp }),
     });
-    const data = await verRes.json() as { ok?: boolean; username?: string; role?: string; token?: string; message?: string };
+    const data = await verRes.json() as { ok?: boolean; username?: string; role?: string; token?: string; stampNumber?: string | null; message?: string };
     if (!verRes.ok || !data.ok) {
       return { ok: false, error: data.message ?? 'Biometric verification failed' };
     }
 
-    return { ok: true, username: data.username, role: data.role, token: data.token };
+    return { ok: true, username: data.username, role: data.role, token: data.token, stampNumber: data.stampNumber ?? null };
   } catch (err) {
     if (err instanceof Error && err.name === 'NotAllowedError') {
       return { ok: false, error: 'Biometric prompt was dismissed or denied.' };

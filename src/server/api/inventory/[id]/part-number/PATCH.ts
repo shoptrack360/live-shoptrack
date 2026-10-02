@@ -34,7 +34,7 @@ export default async function handler(req: Request, res: Response) {
 
     await db
       .update(inventoryTracker)
-      .set({ partNumber: partNumber || null })
+      .set({ partNumber: partNumber || undefined })
       .where(eq(inventoryTracker.id, id));
 
     res.json({ ok: true });
