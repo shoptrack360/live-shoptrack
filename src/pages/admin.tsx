@@ -1723,6 +1723,184 @@ function SendDataRequestPanel() {
 // ── Generic Registry Panel (reusable for all 8 data types) ───────────────────
 interface RegistryCol<T> {label: string;render: (row: T) => React.ReactNode;}
 
+// ── Task Planning Registry (with per-S/N bulk delete) ─────────────────────────
+function TaskPlanningRegistry() {
+  type TPRow = { id: number; aircraftNumber: string; taskNumber: string; team: string | null; plannedHours: string; status: string; };
+  const [rows, setRows] = useState<TPRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState('');
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmRow, setConfirmRow] = useState<TPRow | null>(null);
+  const [confirmSn, setConfirmSn] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<number | string | null>(null);
+
+  async function load() {
+    setLoading(true); setError('');
+    try {
+      const res = await fetch('/api/admin/registry/task-planning');
+      if (!res.ok) throw new Error('Failed to load');
+      setRows(await res.json());
+    } catch (e) { setError(String(e)); }
+    setLoading(false);
+  }
+
+  function handleOpen() { if (!open) { setOpen(true); load(); } else setOpen(false); }
+
+  async function handleDeleteRow(row: TPRow) {
+    setDeleting(row.id); setError('');
+    try {
+      const res = await fetch(`/api/admin/registry/task-planning/${row.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      setRows((prev) => prev.filter((r) => r.id !== row.id));
+      setConfirmRow(null);
+    } catch (e) { setError(String(e)); }
+    setDeleting(null);
+  }
+
+  async function handleDeleteBySn(sn: string) {
+    setDeleting(sn); setError('');
+    try {
+      const res = await fetch(`/api/admin/registry/task-planning/by-sn/${encodeURIComponent(sn)}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      setRows((prev) => prev.filter((r) => r.aircraftNumber !== sn));
+      setConfirmSn(null);
+    } catch (e) { setError(String(e)); }
+    setDeleting(null);
+  }
+
+  // Unique S/Ns present in current data
+  const uniqueSns = Array.from(new Set(rows.map((r) => r.aircraftNumber))).sort();
+  const filtered = rows.filter((r) => {
+    const q = search.toLowerCase();
+    return r.aircraftNumber.toLowerCase().includes(q) || r.taskNumber.toLowerCase().includes(q) || (r.team ?? '').toLowerCase().includes(q);
+  });
+
+  return (
+    <div className="border-t pt-5 mt-2" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+      <div className="flex items-center justify-between mb-3">
+        <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>📅 Task Planning Registry</p>
+        <button onClick={handleOpen} className="px-3 py-1 rounded text-xs font-semibold transition-all"
+          style={{ background: open ? 'hsl(var(--primary) / 0.15)' : 'transparent', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+          {open ? '▲ Hide' : '▼ Manage'}
+        </button>
+      </div>
+      {open && (
+        <div className="space-y-3">
+          {/* Search + Refresh */}
+          <div className="flex gap-2 items-center">
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search S/N, task, team…"
+              className="flex-1 rounded border px-3 py-1.5 text-xs"
+              style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))', outline: 'none' }} />
+            <button onClick={load} disabled={loading} className="px-3 py-1.5 rounded text-xs font-semibold"
+              style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+              {loading ? '…' : '↻ Refresh'}
+            </button>
+          </div>
+
+          {/* Delete all rows for a specific S/N */}
+          {uniqueSns.length > 0 && (
+            <div className="rounded border p-3" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+              <p className="text-xs font-bold mb-2" style={{ color: 'hsl(var(--primary))' }}>Delete all rows by S/N</p>
+              <div className="flex flex-wrap gap-2">
+                {uniqueSns.map((sn) => (
+                  <button key={sn} onClick={() => { setConfirmSn(sn); setConfirmRow(null); }}
+                    className="px-3 py-1 rounded text-xs font-mono font-semibold transition-all"
+                    style={{ background: 'hsl(var(--destructive) / 0.08)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.3)' }}>
+                    S/N {sn} ({rows.filter((r) => r.aircraftNumber === sn).length})
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {error && <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>⚠ {error}</p>}
+
+          {/* Confirm delete by S/N */}
+          {confirmSn && (
+            <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--destructive) / 0.4)', background: 'hsl(var(--destructive) / 0.06)' }}>
+              <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--destructive))' }}>Confirm Bulk Delete</p>
+              <p className="text-xs mb-3" style={{ color: 'hsl(var(--foreground))' }}>
+                Permanently delete all <span className="font-mono font-bold">{rows.filter((r) => r.aircraftNumber === confirmSn).length} task planning rows</span> for{' '}
+                <span className="font-mono font-bold">S/N {confirmSn}</span>? This cannot be undone.
+              </p>
+              <div className="flex gap-2">
+                <button onClick={() => handleDeleteBySn(confirmSn)} disabled={deleting === confirmSn}
+                  className="px-4 py-1.5 rounded text-xs font-bold"
+                  style={{ background: 'hsl(var(--destructive))', color: 'hsl(var(--destructive-foreground))', opacity: deleting === confirmSn ? 0.6 : 1 }}>
+                  {deleting === confirmSn ? 'Deleting…' : `Yes, Delete All S/N ${confirmSn}`}
+                </button>
+                <button onClick={() => setConfirmSn(null)} className="px-4 py-1.5 rounded text-xs font-semibold"
+                  style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>Cancel</button>
+              </div>
+            </div>
+          )}
+
+          {/* Confirm delete single row */}
+          {confirmRow && (
+            <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--destructive) / 0.4)', background: 'hsl(var(--destructive) / 0.06)' }}>
+              <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--destructive))' }}>Confirm Delete</p>
+              <p className="text-xs mb-3" style={{ color: 'hsl(var(--foreground))' }}>
+                Permanently delete <span className="font-mono font-bold">S/N {confirmRow.aircraftNumber} / Task {confirmRow.taskNumber}</span>? This cannot be undone.
+              </p>
+              <div className="flex gap-2">
+                <button onClick={() => handleDeleteRow(confirmRow)} disabled={deleting === confirmRow.id}
+                  className="px-4 py-1.5 rounded text-xs font-bold"
+                  style={{ background: 'hsl(var(--destructive))', color: 'hsl(var(--destructive-foreground))', opacity: deleting === confirmRow.id ? 0.6 : 1 }}>
+                  {deleting === confirmRow.id ? 'Deleting…' : 'Yes, Delete'}
+                </button>
+                <button onClick={() => setConfirmRow(null)} className="px-4 py-1.5 rounded text-xs font-semibold"
+                  style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>Cancel</button>
+              </div>
+            </div>
+          )}
+
+          {!loading && filtered.length === 0 && (
+            <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No rows found.</p>
+          )}
+
+          {filtered.length > 0 && (
+            <div className="overflow-x-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+              <table className="w-full text-xs">
+                <thead>
+                  <tr style={{ background: 'hsl(var(--primary) / 0.08)' }}>
+                    {['S/N', 'Task #', 'Team', 'Planned Hrs', 'Status', ''].map((h) => (
+                      <th key={h} className="px-3 py-2 text-left font-semibold" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {filtered.map((r, i) => (
+                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                      <td className="px-3 py-1.5 font-mono font-semibold">{r.aircraftNumber}</td>
+                      <td className="px-3 py-1.5">{r.taskNumber}</td>
+                      <td className="px-3 py-1.5">{r.team || '—'}</td>
+                      <td className="px-3 py-1.5">{r.plannedHours}</td>
+                      <td className="px-3 py-1.5">{r.status}</td>
+                      <td className="px-3 py-1.5 text-right">
+                        <button onClick={() => { setConfirmRow(r); setConfirmSn(null); }}
+                          className="px-2 py-0.5 rounded text-xs font-semibold"
+                          style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.25)' }}>
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {rows.length} total rows · {uniqueSns.length} S/Ns
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function RegistryPanel<T extends {id: number;}>({
   icon, title, fetchUrl, deleteUrl, cols, searchFn, confirmLabel
 
@@ -2746,19 +2924,7 @@ function ImportTab() {
       
 
       {/* Task Planning Registry */}
-      <RegistryPanel<{id: number;aircraftNumber: string;taskNumber: string;team: string | null;plannedHours: string;status: string;}>
-        icon="📅" title="Task Planning Registry"
-        fetchUrl="/api/admin/registry/task-planning"
-        deleteUrl={(id) => `/api/admin/registry/task-planning/${id}`}
-        cols={[
-        { label: 'S/N', render: (r) => <span className="font-mono font-semibold">{r.aircraftNumber}</span> },
-        { label: 'Task #', render: (r) => r.taskNumber },
-        { label: 'Team', render: (r) => r.team || '—' },
-        { label: 'Planned Hrs', render: (r) => r.plannedHours },
-        { label: 'Status', render: (r) => r.status }]
-        }
-        searchFn={(r, q) => r.aircraftNumber.toLowerCase().includes(q) || r.taskNumber.toLowerCase().includes(q) || (r.team ?? '').toLowerCase().includes(q)}
-        confirmLabel={(r) => `S/N ${r.aircraftNumber} / Task ${r.taskNumber}`} />
+      <TaskPlanningRegistry />
       
 
       {/* Team Hours Registry — team and plannedHours are optional columns;
