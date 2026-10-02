@@ -1,14 +1,14 @@
 /**
  * POST /api/admin/import/task-planning
  *
- * Bulk upsert task_planning baseline rows (template / product-structure level).
- * aircraftNumber is NOT required — rows are imported as template rows (aircraftNumber='').
- * The same taskNumber can later be stamped to individual aircraft via Assign Product Structure.
+ * Bulk upsert task_planning baseline rows.
+ * Each row MUST include aircraftNumber + taskNumber — the composite key.
+ * The same taskNumber can exist under multiple aircraft (e.g. T-5001 on 1050 AND 1055).
  * Only writes planning fields (plannedHours, target, plannedProductivity, team).
  * Never touches actualHours, reworkHours, nonReworkHours, status, qaStatus, qaState,
  * or productivity — those are owned by the live tracker.
  *
- * Body: { rows: Array<{ taskNumber, team?, plannedHours?, target?, plannedProductivity? }> }
+ * Body: { rows: Array<{ aircraftNumber, taskNumber, team?, plannedHours?, target?, plannedProductivity? }> }
  * Returns: { inserted, updated, skipped, errors, results }
  */
 import type { Request, Response } from 'express';
@@ -21,12 +21,12 @@ import { logAudit } from '../../../lib/audit.js';
 const MAX_ROWS = 2000;
 
 interface PlanningRow {
+  aircraftNumber:       string;
   taskNumber:           string;
   team?:                string;
   plannedHours?:        string;
   target?:              string;
   plannedProductivity?: string;
-  // aircraftNumber intentionally omitted — template rows always use ''
 }
 
 interface RowResult {
@@ -51,15 +51,19 @@ export default async function handler(req: Request, res: Response) {
     let inserted = 0, updated = 0, skipped = 0, errors = 0;
 
     for (const raw of rows) {
-      // Template rows always have aircraftNumber = '' (blank)
-      const aircraftNumber      = '';
+      const aircraftNumber      = raw.aircraftNumber?.toString().trim();
       const taskNumber          = raw.taskNumber?.toString().trim();
       const team                = raw.team?.toString().trim() || null;
       const plannedHours        = raw.plannedHours?.toString().trim() || '0:00:00';
       const target              = raw.target?.toString().trim() || '90.00%';
       const plannedProductivity = raw.plannedProductivity?.toString().trim() || null;
-      const key                 = `(template)::${taskNumber || '(blank)'}`;
+      const key                 = `${aircraftNumber || '(blank)'}::${taskNumber || '(blank)'}`;
 
+      if (!aircraftNumber) {
+        results.push({ key, status: 'error', message: 'aircraftNumber is required' });
+        errors++;
+        continue;
+      }
       if (!taskNumber) {
         results.push({ key, status: 'error', message: 'taskNumber is required' });
         errors++;
@@ -68,7 +72,8 @@ export default async function handler(req: Request, res: Response) {
 
       try {
         // Upsert on unique key (tenant_id, aircraft_number, task_number).
-        // aircraftNumber is always '' for template rows.
+        // onDuplicateKeyUpdate is atomic — no SELECT+INSERT race condition.
+        // Only planning fields are written; live tracker fields are never touched.
         const existing = await db
           .select({ id: taskPlanning.id })
           .from(taskPlanning)
