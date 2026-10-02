@@ -3130,6 +3130,22 @@
       "classifiedAt": 1790907297194,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790907291013_file_8G6vv95s0Y.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A data validation error report showing 40 failed records with missing aircraftNumber fields. This is a technical/backend specification document, not a visual design or content asset.",
+      "fileName": "screenshot-2026-10-02T02-17-45.jpg",
+      "classifiedAt": 1790907470735,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790907465755_file_CEscE7ced0.jpg"
     }
   ]
 }
