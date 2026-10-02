@@ -1901,6 +1901,196 @@ function TaskPlanningRegistry() {
   );
 }
 
+// ── Task Registry Panel (with inline Rev Level editing) ───────────────────────
+function TaskRegistryPanel() {
+  type TaskRow = { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; };
+  const [rows, setRows] = useState<TaskRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState('');
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
+  const [confirmRow, setConfirmRow] = useState<TaskRow | null>(null);
+  const [deleting, setDeleting] = useState<number | null>(null);
+  // Inline edit state: taskId → draft value
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editDraft, setEditDraft] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  async function load() {
+    setLoading(true); setError('');
+    try {
+      const res = await fetch('/api/admin/registry/tasks');
+      if (!res.ok) throw new Error('Failed to load');
+      setRows(await res.json());
+    } catch (e) { setError(String(e)); }
+    setLoading(false);
+  }
+
+  function handleOpen() { if (!open) { setOpen(true); load(); } else setOpen(false); }
+
+  function startEdit(row: TaskRow) {
+    setEditingId(row.id);
+    setEditDraft(row.revLevel);
+  }
+
+  function cancelEdit() { setEditingId(null); setEditDraft(''); }
+
+  async function saveEdit(row: TaskRow) {
+    if (!editDraft.trim() || editDraft.trim() === row.revLevel) { cancelEdit(); return; }
+    setSaving(true); setError('');
+    try {
+      const res = await fetch(`/api/admin/registry/tasks/${row.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ revLevel: editDraft.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Save failed');
+      setRows((prev) => prev.map((r) => r.id === row.id ? { ...r, revLevel: data.revLevel } : r));
+      cancelEdit();
+    } catch (e) { setError(String(e)); }
+    setSaving(false);
+  }
+
+  async function handleDelete(row: TaskRow) {
+    setDeleting(row.id); setError('');
+    try {
+      const res = await fetch(`/api/admin/registry/tasks/${row.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Delete failed');
+      setRows((prev) => prev.filter((r) => r.id !== row.id));
+      setConfirmRow(null);
+    } catch (e) { setError(String(e)); }
+    setDeleting(null);
+  }
+
+  const filtered = rows.filter((r) =>
+    r.taskNumber.toLowerCase().includes(search.toLowerCase()) ||
+    r.revLevel.toLowerCase().includes(search.toLowerCase()) ||
+    (r.description ?? '').toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div className="border-t pt-5 mt-2" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+      <div className="flex items-center justify-between mb-3">
+        <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>📋 Task Registry</p>
+        <button onClick={handleOpen} className="px-3 py-1 rounded text-xs font-semibold transition-all"
+          style={{ background: open ? 'hsl(var(--primary) / 0.15)' : 'transparent', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+          {open ? '▲ Hide' : '▼ Manage'}
+        </button>
+      </div>
+      {open && (
+        <div className="space-y-3">
+          <div className="flex gap-2 items-center">
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search…"
+              className="flex-1 rounded border px-3 py-1.5 text-xs"
+              style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))', outline: 'none' }} />
+            <button onClick={load} disabled={loading} className="px-3 py-1.5 rounded text-xs font-semibold"
+              style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+              {loading ? '…' : '↻ Refresh'}
+            </button>
+          </div>
+          {error && <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>{error}</p>}
+          <div className="overflow-x-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+            <table className="w-full text-xs">
+              <thead>
+                <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
+                  <th className="text-left px-3 py-2 font-semibold" style={{ color: 'hsl(var(--primary))' }}>Task #</th>
+                  <th className="text-left px-3 py-2 font-semibold" style={{ color: 'hsl(var(--primary))' }}>Rev Level</th>
+                  <th className="text-left px-3 py-2 font-semibold" style={{ color: 'hsl(var(--primary))' }}>Description</th>
+                  <th className="text-left px-3 py-2 font-semibold" style={{ color: 'hsl(var(--primary))' }}>Status</th>
+                  <th className="text-left px-3 py-2 font-semibold" style={{ color: 'hsl(var(--primary))' }}>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {loading && (
+                  <tr><td colSpan={5} className="px-3 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</td></tr>
+                )}
+                {!loading && filtered.length === 0 && (
+                  <tr><td colSpan={5} className="px-3 py-4 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    {rows.length === 0 ? 'No records loaded.' : 'No results match your search.'}
+                  </td></tr>
+                )}
+                {filtered.map((row, i) => (
+                  <tr key={row.id} style={{ borderBottom: '1px solid hsl(var(--primary) / 0.08)', background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                    <td className="px-3 py-2 font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
+                    <td className="px-3 py-2">
+                      {editingId === row.id ? (
+                        <div className="flex items-center gap-1">
+                          <input
+                            autoFocus
+                            value={editDraft}
+                            onChange={(e) => setEditDraft(e.target.value)}
+                            onKeyDown={(e) => { if (e.key === 'Enter') saveEdit(row); if (e.key === 'Escape') cancelEdit(); }}
+                            className="rounded border px-2 py-0.5 text-xs w-24"
+                            style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.5)', color: 'hsl(var(--foreground))', outline: 'none' }}
+                          />
+                          <button onClick={() => saveEdit(row)} disabled={saving}
+                            className="px-2 py-0.5 rounded text-xs font-semibold"
+                            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+                            {saving ? '…' : '✓'}
+                          </button>
+                          <button onClick={cancelEdit}
+                            className="px-2 py-0.5 rounded text-xs font-semibold"
+                            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+                            ✕
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => startEdit(row)}
+                          title="Click to edit rev level"
+                          className="rounded px-2 py-0.5 text-xs transition-all"
+                          style={{ color: 'hsl(var(--foreground))', background: 'hsl(var(--primary) / 0.06)', border: '1px dashed hsl(var(--primary) / 0.3)', cursor: 'pointer' }}>
+                          {row.revLevel} ✎
+                        </button>
+                      )}
+                    </td>
+                    <td className="px-3 py-2" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.description || '—'}</td>
+                    <td className="px-3 py-2">
+                      <span style={{ color: row.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
+                        {row.active ? 'Active' : 'Inactive'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2">
+                      {confirmRow?.id === row.id ? (
+                        <div className="flex items-center gap-1">
+                          <span className="text-xs" style={{ color: 'hsl(var(--portal-status-amber))' }}>Delete?</span>
+                          <button onClick={() => handleDelete(row)} disabled={deleting === row.id}
+                            className="px-2 py-0.5 rounded text-xs font-semibold"
+                            style={{ background: 'hsl(var(--destructive))', color: 'hsl(var(--destructive-foreground))' }}>
+                            {deleting === row.id ? '…' : 'Yes'}
+                          </button>
+                          <button onClick={() => setConfirmRow(null)}
+                            className="px-2 py-0.5 rounded text-xs font-semibold"
+                            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+                            No
+                          </button>
+                        </div>
+                      ) : (
+                        <button onClick={() => setConfirmRow(row)}
+                          className="px-2 py-1 rounded text-xs font-semibold"
+                          style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.3)' }}>
+                          Delete
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {filtered.length > 0 && (
+            <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {filtered.length} of {rows.length} records shown
+            </p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function RegistryPanel<T extends {id: number;}>({
   icon, title, fetchUrl, deleteUrl, cols, searchFn, confirmLabel
 
@@ -2876,18 +3066,7 @@ function ImportTab() {
       <AssignProductStructurePanel />
 
       {/* Tasks Registry */}
-      <RegistryPanel<{id: number;taskNumber: string;revLevel: string;description: string | null;active: boolean;}>
-        icon="📋" title="Task Registry"
-        fetchUrl="/api/admin/registry/tasks"
-        deleteUrl={(id) => `/api/admin/registry/tasks/${id}`}
-        cols={[
-        { label: 'Task #', render: (r) => <span className="font-mono font-semibold">{r.taskNumber}</span> },
-        { label: 'Rev Level', render: (r) => r.revLevel },
-        { label: 'Description', render: (r) => r.description || '—' },
-        { label: 'Status', render: (r) => <span style={{ color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>{r.active ? 'Active' : 'Inactive'}</span> }]
-        }
-        searchFn={(r, q) => r.taskNumber.toLowerCase().includes(q) || r.revLevel.toLowerCase().includes(q) || (r.description ?? '').toLowerCase().includes(q)}
-        confirmLabel={(r) => `${r.taskNumber} ${r.revLevel}`} />
+      <TaskRegistryPanel />
       
 
       {/* Users Registry */}

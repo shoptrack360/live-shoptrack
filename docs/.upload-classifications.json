@@ -3403,6 +3403,22 @@
       "classifiedAt": 1790958660127,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790958653803_file_fuMAMummFh.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Registry interface showing task IDs, revision levels, and status. User is providing this as a reference to document a functional limitation (Rev field is not editable).",
+      "fileName": "screenshot-2026-10-02T16-39-54.jpg",
+      "classifiedAt": 1790959201686,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790959194814_file_EGzOnDXPbx.jpg"
     }
   ]
 }
