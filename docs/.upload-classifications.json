@@ -3307,6 +3307,22 @@
       "classifiedAt": 1790921735135,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790921729514_file_oN84OaaxiX.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task assignment workflow showing completion status for stamping product structure to aircraft. No accompanying user instruction provided.",
+      "fileName": "screenshot-2026-10-02T06-20-20.jpg",
+      "classifiedAt": 1790922026609,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790922020372_file_YsMDbuIofA.jpg"
     }
   ]
 }
