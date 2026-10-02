@@ -3082,6 +3082,22 @@
       "classifiedAt": 1790906608373,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790906604082_file_nRG23HuUe_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data import/user management interface showing insertion results, skipped entries, and errors. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-02T02-09-25.jpg",
+      "classifiedAt": 1790906971249,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790906965958_file_9ZRvSZiMuA.jpg"
     }
   ]
 }
