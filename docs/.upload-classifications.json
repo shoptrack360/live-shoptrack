@@ -3419,6 +3419,22 @@
       "classifiedAt": 1790959201686,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790959194814_file_EGzOnDXPbx.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Planning Registry interface showing a table with task IDs, team assignments, planned hours, and status columns. User is asking for feedback on the current column structure, specifically noting the absence of a 'Rev' column.",
+      "fileName": "screenshot-2026-10-02T16-54-35.jpg",
+      "classifiedAt": 1790960085915,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790960077426_file_wQ8I3fFEJD.jpg"
     }
   ]
 }
