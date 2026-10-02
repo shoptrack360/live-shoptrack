@@ -821,22 +821,21 @@ export default function HomePage() {
                     </p>
 
                     {([
-                  { Icon: Zap, label: 'TASK TIMESHEET TRACKER', onClick: () => navigate('/timesheet') },
-                  { Icon: FilePen, label: 'WO TIMESHEET TRACKER', onClick: () => navigate('/wo-tracker') },
-                  { Icon: ShieldCheck, label: 'QA TRACKER', onClick: () => navigate('/qa-tracker') },
-                  { Icon: ClipboardCheck, label: 'RECEIVING INSPECTION', onClick: () => navigate('/receiving') },
-
-                  { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER', onClick: () => navigate('/ncr') },
-                  { Icon: Wrench, label: 'TOOLING DATABASE', onClick: () => navigate('/tooling-cert') },
-                  { Icon: GraduationCap, label: 'TRAINING DATABASE', onClick: () => navigate('/employee-training') },
-                  { Icon: Package, label: 'INVENTORY TRACKER', onClick: () => navigate('/inventory') },
-                  { Icon: Warehouse, label: 'STOCKROOM', onClick: () => navigate('/stockroom') }] as
-                  {Icon: React.ElementType;label: string;onClick?: () => void;}[]).map(({ Icon, label, onClick }) =>
+                  { Icon: Zap,           label: 'TASK TIMESHEET TRACKER', desc: 'Log hours by aircraft & task',     onClick: () => navigate('/timesheet') },
+                  { Icon: FilePen,       label: 'WO TIMESHEET TRACKER',   desc: 'Log hours against work orders',   onClick: () => navigate('/wo-tracker') },
+                  { Icon: ShieldCheck,   label: 'QA TRACKER',             desc: 'Record inspection results',       onClick: () => navigate('/qa-tracker') },
+                  { Icon: ClipboardCheck,label: 'RECEIVING INSPECTION',   desc: 'Log incoming parts & POs',        onClick: () => navigate('/receiving') },
+                  { Icon: AlertTriangle, label: 'NCR PROCESS TRACKER',    desc: '6-step non-conformance workflow', onClick: () => navigate('/ncr') },
+                  { Icon: Wrench,        label: 'TOOLING DATABASE',       desc: 'Calibration & cert status',       onClick: () => navigate('/tooling-cert') },
+                  { Icon: GraduationCap, label: 'TRAINING DATABASE',      desc: 'Employee quals & certifications', onClick: () => navigate('/employee-training') },
+                  { Icon: Package,       label: 'INVENTORY TRACKER',      desc: 'Parts, materials & stock levels', onClick: () => navigate('/inventory') },
+                  { Icon: Warehouse,     label: 'STOCKROOM',              desc: 'Check-in, check-out & transfers', onClick: () => navigate('/stockroom') },
+                ] as { Icon: React.ElementType; label: string; desc: string; onClick?: () => void }[]).map(({ Icon, label, desc, onClick }) =>
                   <motion.button
                     key={label}
                     type="button"
                     onClick={onClick}
-                    className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2 px-4"
+                    className="w-full rounded-sm font-mono flex items-center justify-start gap-3 py-2.5 px-4"
                     style={{
                       background: 'transparent',
                       border: '1px solid hsl(var(--primary) / 0.35)',
@@ -849,11 +848,13 @@ export default function HomePage() {
                     }}
                     whileTap={{ scale: 0.98 }}
                     transition={{ duration: 0.15 }}>
-                    
-                        <Icon size={15} strokeWidth={2} className="shrink-0" />
-                        <span className="text-[10px] truncate">{label}</span>
-                      </motion.button>
-                  )}
+                    <Icon size={15} strokeWidth={2} className="shrink-0" />
+                    <div className="flex flex-col items-start min-w-0">
+                      <span className="text-[10px] font-bold tracking-[0.12em] uppercase leading-tight truncate">{label}</span>
+                      <span className="text-[9px] tracking-wide leading-tight mt-0.5 truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.7)', fontWeight: 400, textTransform: 'none', letterSpacing: '0.03em' }}>{desc}</span>
+                    </div>
+                  </motion.button>
+                )}
                   </motion.div>
 
                   {/* Right — Report shortcuts + collapsible Visitor Guide */}
@@ -929,16 +930,16 @@ export default function HomePage() {
                         Report Shortcuts
                       </p>
                       {([
-                    { Icon: Zap, label: 'TASK TIMESHEET', id: 'task-timesheet' },
-                    { Icon: Timer, label: 'WO TIMESHEET', id: 'wo-timesheet' },
-                    { Icon: ShieldCheck, label: 'QA TASK REPORT', id: 'qa-task' },
-                    { Icon: ClipboardList, label: 'QA NCR REPORT', id: 'qa-ncr' },
-                    { Icon: FileWarning, label: 'NCR LOG', id: 'ncr-log' },
-                    { Icon: Truck, label: 'REC NCR LOG', id: 'rec-ncr' },
-                    { Icon: Clock, label: 'ACTUAL HOURS', id: 'actual-hours' },
-                    { Icon: CheckSquare, label: 'QA LIVE DATA', id: 'qa-activities' },
-                    { Icon: Package, label: 'REC INSPECTION', id: 'rec-inspection' }] as
-                    {Icon: React.ElementType;label: string;id: string;}[]).map(({ Icon, label, id }) =>
+                    { Icon: Zap,          label: 'TASK TIMESHEET',  desc: 'Hours by aircraft & task',         id: 'task-timesheet' },
+                    { Icon: Timer,        label: 'WO TIMESHEET',    desc: 'Hours by work order',              id: 'wo-timesheet' },
+                    { Icon: ShieldCheck,  label: 'QA TASK REPORT',  desc: 'Inspection results by task',       id: 'qa-task' },
+                    { Icon: ClipboardList,label: 'QA NCR REPORT',   desc: 'NCRs from QA inspections',        id: 'qa-ncr' },
+                    { Icon: FileWarning,  label: 'NCR LOG',         desc: 'All shop NCRs & dispositions',    id: 'ncr-log' },
+                    { Icon: Truck,        label: 'REC NCR LOG',     desc: 'NCRs from receiving inspections', id: 'rec-ncr' },
+                    { Icon: Clock,        label: 'ACTUAL HOURS',    desc: 'Planned vs. actual by aircraft',  id: 'actual-hours' },
+                    { Icon: CheckSquare,  label: 'QA LIVE DATA',    desc: 'Real-time QA activity & photos',  id: 'qa-activities' },
+                    { Icon: Package,      label: 'REC INSPECTION',  desc: 'Full receiving inspection log',   id: 'rec-inspection' },
+                  ] as { Icon: React.ElementType; label: string; desc: string; id: string }[]).map(({ Icon, label, desc, id }) =>
                     <motion.button
                       key={id}
                       type="button"
@@ -953,7 +954,7 @@ export default function HomePage() {
                         }
                         window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));
                       }}
-                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2 px-4"
+                      className="w-full rounded-sm font-mono flex items-center justify-start gap-3 py-2.5 px-4"
                       style={{
                         background: 'transparent',
                         border: '1px solid hsl(var(--primary) / 0.35)',
@@ -966,11 +967,13 @@ export default function HomePage() {
                       }}
                       whileTap={{ scale: 0.98 }}
                       transition={{ duration: 0.15 }}>
-                      
-                          <Icon size={15} strokeWidth={2} className="shrink-0" />
-                          <span className="text-[10px] truncate">{label}</span>
-                        </motion.button>
-                    )}
+                      <Icon size={15} strokeWidth={2} className="shrink-0" />
+                      <div className="flex flex-col items-start min-w-0">
+                        <span className="text-[10px] font-bold tracking-[0.12em] uppercase leading-tight truncate">{label}</span>
+                        <span className="text-[9px] tracking-wide leading-tight mt-0.5 truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.7)', fontWeight: 400, textTransform: 'none', letterSpacing: '0.03em' }}>{desc}</span>
+                      </div>
+                    </motion.button>
+                  )}
                     </div>
                   </motion.div>
                 </motion.div>
