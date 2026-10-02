@@ -1881,7 +1881,7 @@ function AssignProductStructurePanel() {
       if (!acRes.ok) throw new Error('Failed to load aircraft');
       if (!countRes.ok) throw new Error('Failed to load template count');
       const rows: { id: number; serialNumber: string; active: boolean }[] = await acRes.json();
-      const { templateCount: tc }: { templateCount: number } = await countRes.json();
+      const { distinctTasks: tc }: { distinctTasks: number } = await countRes.json();
       setAircraft(rows.filter((r) => r.active));
       setTemplateCount(tc);
     } catch (e) { setError(String(e)); }
