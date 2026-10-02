@@ -16,8 +16,8 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
     if (!tenant) return res.status(401).json({ error: 'Unauthorized' });
 
-    const sn = String(req.params.sn || '').trim();
-    if (!sn) return res.status(400).json({ error: 'Missing S/N parameter' });
+    // Allow empty string to target template rows (aircraftNumber = '')
+    const sn = req.params.sn === '__blank__' ? '' : String(req.params.sn || '').trim();
 
     // Count first so we can report how many rows were removed
     const existing = await db

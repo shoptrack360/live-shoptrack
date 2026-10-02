@@ -3371,6 +3371,22 @@
       "classifiedAt": 1790927851088,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790927783577_file_XC7gETdjNG.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A task planning registry interface showing a project management system with serial numbers, task IDs, team assignments, planned hours, and status tracking. This is a reference document for site structure and workflow, not a visual design asset.",
+      "fileName": "screenshot-2026-10-02T08-12-23.jpg",
+      "classifiedAt": 1790928752836,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790928744343_file_h_2WNn6xmW.jpg"
     }
   ]
 }
