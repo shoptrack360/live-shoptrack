@@ -489,7 +489,6 @@ import admin__registry__task_planning__delete from "./api/admin/registry/task-pl
 import admin__registry__task_planning__by_sn__delete from "./api/admin/registry/task-planning-by-sn-DELETE.js";
 import admin__registry__tasks__get from "./api/admin/registry/tasks-GET.js";
 import admin__registry__tasks__delete from "./api/admin/registry/tasks-DELETE.js";
-import admin__registry__tasks__patch from "./api/admin/registry/tasks-PATCH.js";
 import admin__registry__team_hours__get from "./api/admin/registry/team-hours-GET.js";
 import admin__registry__team_hours__delete from "./api/admin/registry/team-hours-DELETE.js";
 import admin__registry__tooling__get from "./api/admin/registry/tooling-GET.js";
@@ -506,7 +505,6 @@ app.get("/api/admin/registry/task-planning", admin__registry__task_planning__get
 app.delete("/api/admin/registry/task-planning/by-sn/:sn", admin__registry__task_planning__by_sn__delete);
 app.delete("/api/admin/registry/task-planning/:id", admin__registry__task_planning__delete);
 app.get("/api/admin/registry/tasks", admin__registry__tasks__get);
-app.patch("/api/admin/registry/tasks/:id", admin__registry__tasks__patch);
 app.delete("/api/admin/registry/tasks/:id", admin__registry__tasks__delete);
 app.get("/api/admin/registry/team-hours", admin__registry__team_hours__get);
 app.delete("/api/admin/registry/team-hours/:id", admin__registry__team_hours__delete);
