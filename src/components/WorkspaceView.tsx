@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Activity, Fingerprint } from 'lucide-react';
+import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Fingerprint } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 import { registerPasskey } from '@/hooks/usePasskey';
 
@@ -389,23 +389,13 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
               </div>
               )}
 
-              {/* Metrics / Pulse-Dash — always visible */}
+              {/* Platform Guide — always visible */}
               <ModuleButton
-              icon={<Activity size={13} strokeWidth={1.8} />}
-              label="Pulse-Dash"
+              icon={<BookOpen size={13} strokeWidth={1.8} />}
+              label="Platform Guide"
               accentVar="--portal-status-green"
-              onClick={() => navigate('/metrics')}
-              borderRight={true} />
-
-              {/* Platform Guide — desktop only */}
-              <div className="hidden md:contents">
-                <ModuleButton
-                icon={<BookOpen size={13} strokeWidth={1.8} />}
-                label="Platform Guide"
-                accentVar="--portal-status-blue"
-                onClick={() => navigate('/platform-guide')}
-                borderRight={false} />
-              </div>
+              onClick={() => navigate('/platform-guide')}
+              borderRight={false} />
             
 
             </div>
