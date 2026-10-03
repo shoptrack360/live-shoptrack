@@ -331,10 +331,10 @@ export default function MetricsPage() {
             Portal session required to view metrics.
           </p>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-            ← Back to Portal
+            ← Back to Workspace
           </button>
         </div>
       </div>
@@ -461,7 +461,7 @@ export default function MetricsPage() {
         {/* Row 1: Back · Title · Status */}
         <div className="flex items-center justify-between gap-3">
           <button
-            onClick={() => navigate('/')}
+            onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
             className="flex items-center gap-1.5 text-[11px] font-mono transition-colors shrink-0"
             style={{ color: 'hsl(var(--muted-foreground))' }}
             onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
