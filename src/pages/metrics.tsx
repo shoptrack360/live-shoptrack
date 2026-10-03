@@ -308,7 +308,7 @@ export default function MetricsPage() {
 
   useEffect(() => {
     setHydrated(true);
-    const token = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
     if (token) setAuthed(true);
   }, []);
 
