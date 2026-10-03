@@ -3616,6 +3616,54 @@
       "classifiedAt": 1791008106902,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791007941164_file_fc-bspxTNI.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order initiation template showing a card-based planning interface. User is requesting a terminology clarification (replacing 'Step' with 'Section' in card headers) and seeking confirmation on the change.",
+      "fileName": "screenshot-2026-10-03T06-47-58.jpg",
+      "classifiedAt": 1791010114848,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791010078617_file_0pmmKM9p7l.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a planning review interface showing a card header structure. User is requesting clarification on terminology (replacing 'Step' with 'Section' in card headers) and seeking confirmation of the change, not asking for this image to be placed on a website.",
+      "fileName": "screenshot-2026-10-03T06-48-28.jpg",
+      "classifiedAt": 1791010115245,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791010108985_file_uiKY4G4qP-.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A detailed planning template/form specification showing card-based sections with steps, dropdowns, and tracking fields. The user is requesting a terminology clarification (replacing 'Section' headers with 'Section') to resolve ambiguity in how the word 'step' is used across different parts of the interface.",
+      "fileName": "screenshot-2026-10-03T06-47-30.jpg",
+      "classifiedAt": 1791010115549,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791010051454_file_0rRfmr5aJB.jpg"
     }
   ]
 }
