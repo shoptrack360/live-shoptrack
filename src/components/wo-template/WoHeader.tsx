@@ -89,7 +89,7 @@ export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Pr
               background: 'hsl(var(--primary) / 0.07)',
             }}
           >
-            ← Portal
+            ← Workspace
           </a>
         </div>
         <div className="flex items-center gap-1.5">

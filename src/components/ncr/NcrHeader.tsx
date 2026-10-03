@@ -91,7 +91,7 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
               border: '1px solid hsl(var(--primary) / 0.4)',
               background: 'hsl(var(--primary) / 0.07)',
             }}>
-            ← Portal
+            ← Workspace
           </a>
         </div>
         {/* Row 2 (mobile) / inline (desktop): user identity */}
