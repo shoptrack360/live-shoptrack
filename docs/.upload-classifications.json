@@ -3784,6 +3784,44 @@
       "classifiedAt": 1791025228866,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791025222112_file_30vdpyvOMB.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "Stage 1",
+        "Stage 2",
+        "Stage 3",
+        "Stage 4",
+        "Stage 5"
+      ],
+      "summary": "A detailed design specification or project management interface showing multiple stages/sections with form fields, content blocks, and configuration options. Provides comprehensive structural and content guidance for a multi-stage workflow or site build.",
+      "fileName": "screenshot-2026-10-03T19-55-44.jpg",
+      "classifiedAt": 1791057350264,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791057344634_file_3WxEu8QVQy.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A work order planning log from ShopTrack 360 showing task management and workflow status for aircraft maintenance operations. This is a project/process management interface, not a website design asset.",
+      "fileName": "screenshot-2026-10-03T19-54-59.jpg",
+      "classifiedAt": 1791057350432,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791057300119_file_T3bWo7KSsY.jpg"
     }
   ]
 }
