@@ -1678,13 +1678,13 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 }}
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.06)';}}
-                aria-label="Open G-Dash Monitor">
-                  <ExternalLink size={10} />G-Dash Monitor
+                aria-label="Open Looker G-Dash in Looker Studio">
+                  <ExternalLink size={10} />Looker G-Dash
               </a>
 
-                {/* Metrics */}
+                {/* Pulse Dashboard — internal */}
                 <a
-                href="https://datastudio.google.com/reporting/817b8652-6647-434c-aff4-f1165b5e0a40?rm=minimal"
+                href="/metrics"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
@@ -1699,9 +1699,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                   <ExternalLink size={10} />Pulse Dashboard
               </a>
 
-                {/* Historical KPIs */}
+                {/* G-Dash Monitor — internal */}
                 <a
-                href="https://datastudio.google.com/reporting/79fecdec-7db2-4ea3-ac00-2f70cd824c9d"
+                href="/gdash"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
@@ -1712,8 +1712,8 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 }}
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-green) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-green) / 0.06)';}}
-                aria-label="Open Historical KPI Metrics">
-                  <ExternalLink size={10} />KPI History
+                aria-label="Open G-Dash Monitor">
+                  <ExternalLink size={10} />G-Dash Monitor
               </a>
 
                 {/* Close ✕ */}
