@@ -12,7 +12,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../../../db/client.js';
 import { ncrWorkflow, recNcrForms } from '../../../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { sendEmail } from '../../../../../email.js';
 import { getComplianceRecipients } from '../../../../../lib/compliance-recipients.js';
 
@@ -179,8 +179,45 @@ export default async function handler(req: Request, res: Response) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (db.update(table) as any).set(update).where(eq(table.id, id));
 
-    // ── Step 6: fire closure email (non-blocking) ────────────────────────────
+    // ── Step 6: sync to legacy log tables + fire closure email ───────────────
+    // The NCR Log report and nightly compliance export read from ncr_log /
+    // rec_ncr_log. Without this sync, closed NCRs are invisible to both.
+    // INSERT IGNORE: silently skips if the NCR number already exists in the
+    // legacy table (e.g. imported from AppSheet). Never overwrites existing data.
     if (step === 6) {
+      try {
+        if (type === 'rec') {
+          const rows = await db.select().from(recNcrForms).where(eq(recNcrForms.id, id)).limit(1);
+          if (rows.length) {
+            const r = rows[0];
+            await db.execute(
+              sql`INSERT IGNORE INTO rec_ncr_log
+                    (tenant_id, rec_ncr_number, po_number, kit_number, discrepancy,
+                     qa_closing_sign, date_closed)
+                  VALUES
+                    (${r.tenantId}, ${r.recNcrNumber}, ${r.poNumber}, ${r.kitNumber ?? null},
+                     ${r.ncDescription ?? null}, ${signedBy}, ${now})`
+            );
+          }
+        } else {
+          const rows = await db.select().from(ncrWorkflow).where(eq(ncrWorkflow.id, id)).limit(1);
+          if (rows.length) {
+            const r = rows[0];
+            await db.execute(
+              sql`INSERT IGNORE INTO ncr_log
+                    (tenant_id, aircraft_number, ncr_number, generating_doc,
+                     discrepancy, qa_closing_sign, date_closed)
+                  VALUES
+                    (${r.tenantId}, ${r.aircraftSN}, ${r.ncrNumber}, ${r.workOrder ?? null},
+                     ${r.ncDescription ?? null}, ${signedBy}, ${now})`
+            );
+          }
+        }
+      } catch (syncErr) {
+        // Non-fatal — log sync failure should not block the sign response
+        console.error('[ncr/sign] Log sync failed:', String(syncErr));
+      }
+
       void sendNcrClosureEmail(type, id, signedBy, stampNumber, now);
     }
 

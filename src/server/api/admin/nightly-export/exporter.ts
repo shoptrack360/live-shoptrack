@@ -27,6 +27,8 @@ import {
   qaInspections,
   qaTaskApprovals,
   ncrLog,
+  ncrWorkflow,
+  recNcrForms,
   receivingInspection,
   toolingCertifications,
   employeeTraining,
@@ -99,6 +101,16 @@ function makeTrackers(tenantId: number): TrackerTable[] {
       label: 'NCR Log',
       filename: 'ncr-log.csv',
       fetch: (tid) => db.select().from(ncrLog).where(eq(ncrLog.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'NCR Workflow',
+      filename: 'ncr-workflow.csv',
+      fetch: (tid) => db.select().from(ncrWorkflow).where(eq(ncrWorkflow.tenantId, tid)) as Promise<Record<string, unknown>[]>,
+    },
+    {
+      label: 'Rec NCR Forms',
+      filename: 'rec-ncr-forms.csv',
+      fetch: (tid) => db.select().from(recNcrForms).where(eq(recNcrForms.tenantId, tid)) as Promise<Record<string, unknown>[]>,
     },
     {
       label: 'Receiving Inspection',
@@ -276,7 +288,7 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
             `Tables included:`,
             tableList,
             ``,
-            `All 11 tracker tables are attached as a single Excel workbook (.xlsx).`,
+            `All 13 tracker tables are attached as a single Excel workbook (.xlsx).`,
             `Each table appears on its own sheet. A 90-day rolling CSV archive is`,
             `also stored on-platform.`,
             ``,
@@ -301,7 +313,7 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
                 ${tableResults.map(t => `<li><strong>${t.label}</strong> — ${t.rowCount >= 0 ? t.rowCount + ' records' : '<span style="color:red;">export failed</span>'}</li>`).join('')}
               </ul>
               <p style="font-size:13px;color:#444;margin-top:16px;">
-                All 11 tables are attached as a single Excel workbook — one sheet per table.
+                All 13 tables are attached as a single Excel workbook — one sheet per table.
               </p>
               <p style="font-size:12px;color:#888;margin-top:24px;border-top:1px solid #eee;padding-top:12px;">
                 This export satisfies AS9100 Rev D Clause 7.5 documented information protection requirements
