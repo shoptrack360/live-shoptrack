@@ -1,8 +1,9 @@
 /**
  * POST /api/wo-template
  * Creates a new WO Template record (Step 1 initiation).
- * Required: woNumber, workOrderNumber, aircraftSN, initiatedBy
- * Optional: revLevel, serialNumberEffectivity, mroManager, plannedDate, woDescription
+ * Required: woNumber, initiatedBy
+ * Optional: workOrderNumber, aircraftSN, revLevel, serialNumberEffectivity,
+ *           mroManager, plannedDate, woDescription
  */
 import type { Request, Response } from 'express';
 import { db } from '../../db/client.js';
@@ -16,8 +17,8 @@ export default async function handler(req: Request, res: Response) {
       initiatedBy, woDescription,
     } = req.body as {
       woNumber: string;
-      workOrderNumber: string;
-      aircraftSN: string;
+      workOrderNumber?: string;
+      aircraftSN?: string;
       revLevel?: string;
       serialNumberEffectivity?: string;
       mroManager?: string;
@@ -26,22 +27,22 @@ export default async function handler(req: Request, res: Response) {
       woDescription?: string;
     };
 
-    if (!woNumber || !workOrderNumber || !aircraftSN || !initiatedBy) {
-      return res.status(400).json({ error: 'woNumber, workOrderNumber, aircraftSN, and initiatedBy are required' });
+    if (!woNumber || !initiatedBy) {
+      return res.status(400).json({ error: 'woNumber and initiatedBy are required' });
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const result = await (db.insert(woTemplates) as any).values({
       woNumber,
-      workOrderNumber,
-      aircraftSN,
-      taskNumber: '',
-      revLevel: revLevel ?? null,
-      serialNumberEffectivity: serialNumberEffectivity ?? null,
-      mroManager: mroManager ?? null,
-      plannedDate: plannedDate ?? null,
+      workOrderNumber: workOrderNumber?.trim() || null,
+      aircraftSN: aircraftSN?.trim() || null,
+      taskNumber: null,
+      revLevel: revLevel?.trim() || null,
+      serialNumberEffectivity: serialNumberEffectivity?.trim() || null,
+      mroManager: mroManager?.trim() || null,
+      plannedDate: plannedDate?.trim() || null,
       initiatedBy,
-      woDescription: woDescription ?? null,
+      woDescription: woDescription?.trim() || null,
       currentStep: 1,
       woStatus: 'OPEN',
     });

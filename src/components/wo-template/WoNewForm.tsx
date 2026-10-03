@@ -1,12 +1,8 @@
 /**
  * WoNewForm — Step 1 creation form for WO Planners (WOT-XXXX).
  *
- * Header fields (matching legacy WO data schema):
- *   Work Order #, Description, Aircraft S/N, Serial Number Effectivity,
- *   Revision, MRO Manager, Planned Date
- *
- * Planning steps, references, tools, and parts are entered in Steps 2–3
- * of the workflow after creation.
+ * Section 1 required fields: WO # (auto-generated), Date, Initiated By.
+ * All other fields are optional.
  */
 import { useState, useEffect } from 'react';
 import type { WoSession } from './types';
@@ -49,20 +45,27 @@ function Field({
   );
 }
 
+function todayISO(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
 export default function WoNewForm({ session, onCreated, onCancel }: Props) {
   const [nextNum, setNextNum] = useState('');
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  // Header fields
+  // Section 1 fields
   const [workOrderNumber, setWorkOrderNumber] = useState('');
+  const [plannedDate, setPlannedDate] = useState(todayISO());
+  // initiatedBy comes from session — shown read-only, sent on submit
+
+  // Optional fields
   const [woDescription, setWoDescription] = useState('');
   const [aircraftSN, setAircraftSN] = useState('');
   const [serialNumberEffectivity, setSerialNumberEffectivity] = useState('');
   const [revLevel, setRevLevel] = useState('');
   const [mroManager, setMroManager] = useState('');
-  const [plannedDate, setPlannedDate] = useState('');
 
   useEffect(() => {
     fetch('/api/wo-template/next-number')
@@ -73,8 +76,8 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!workOrderNumber.trim() || !aircraftSN.trim()) {
-      setError('Work Order # and Aircraft S/N are required.');
+    if (!plannedDate) {
+      setError('Date is required.');
       return;
     }
     setError('');
@@ -85,12 +88,12 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           woNumber: nextNum,
-          workOrderNumber: workOrderNumber.trim(),
-          aircraftSN: aircraftSN.trim(),
+          workOrderNumber: workOrderNumber.trim() || null,
+          aircraftSN: aircraftSN.trim() || null,
           revLevel: revLevel.trim() || null,
           serialNumberEffectivity: serialNumberEffectivity.trim() || null,
           mroManager: mroManager.trim() || null,
-          plannedDate: plannedDate.trim() || null,
+          plannedDate: plannedDate || null,
           initiatedBy: session.username,
           woDescription: woDescription.trim() || null,
         }),
@@ -120,7 +123,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
             Initiate Work Order Template
           </h2>
           <p className="text-xs mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Step 1 of 7 — Planning steps, references, tools, and parts are added in the workflow after creation.
+            Section 1 — Planning steps, references, tools, and parts are added in the workflow after creation.
           </p>
         </div>
         <button
@@ -137,7 +140,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
       ) : (
         <form onSubmit={e => void handleSubmit(e)} className="flex flex-col gap-4">
 
-          {/* WOT number badge */}
+          {/* WOT number + Initiated By badge */}
           <div
             className="rounded-lg px-4 py-3 flex items-center gap-3 flex-wrap"
             style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border) / 0.2)' }}
@@ -149,74 +152,92 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
             </span>
           </div>
 
-          {/* Row 1: WO # + Description */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label="Work Order #" required>
+          {/* ── Required fields ─────────────────────────────────────────── */}
+          <div
+            className="rounded-lg p-3 flex flex-col gap-3"
+            style={{ border: '1px solid hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.03)' }}
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'hsl(var(--primary))' }}>
+              Required
+            </p>
+
+            {/* Date */}
+            <Field label="Date" required>
               <input
+                type="date"
                 required
-                autoFocus
-                value={workOrderNumber}
-                onChange={e => setWorkOrderNumber(e.target.value)}
-                placeholder="e.g. ST-009"
-                style={inp}
-              />
-            </Field>
-            <Field label="Revision">
-              <input
-                value={revLevel}
-                onChange={e => setRevLevel(e.target.value)}
-                placeholder="e.g. A"
+                value={plannedDate}
+                onChange={e => setPlannedDate(e.target.value)}
                 style={inp}
               />
             </Field>
           </div>
 
-          <Field label="Description" required>
-            <input
-              required
-              value={woDescription}
-              onChange={e => setWoDescription(e.target.value)}
-              placeholder="e.g. Remove and replace the entry door."
-              style={inp}
-            />
-          </Field>
+          {/* ── Optional fields ─────────────────────────────────────────── */}
+          <div
+            className="rounded-lg p-3 flex flex-col gap-3"
+            style={{ border: '1px solid hsl(var(--border) / 0.2)' }}
+          >
+            <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Optional
+            </p>
 
-          {/* Row 2: Aircraft S/N + Serial Number Effectivity */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label="Aircraft S/N" required>
+            {/* WO # + Revision */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field label="Work Order #" hint="optional">
+                <input
+                  value={workOrderNumber}
+                  onChange={e => setWorkOrderNumber(e.target.value)}
+                  placeholder="e.g. ST-009"
+                  style={inp}
+                />
+              </Field>
+              <Field label="Revision" hint="optional">
+                <input
+                  value={revLevel}
+                  onChange={e => setRevLevel(e.target.value)}
+                  placeholder="e.g. A"
+                  style={inp}
+                />
+              </Field>
+            </div>
+
+            {/* Description */}
+            <Field label="Description" hint="optional">
               <input
-                required
-                value={aircraftSN}
-                onChange={e => setAircraftSN(e.target.value)}
-                placeholder="e.g. 5544"
+                value={woDescription}
+                onChange={e => setWoDescription(e.target.value)}
+                placeholder="e.g. Remove and replace the entry door."
                 style={inp}
               />
             </Field>
-            <Field label="Serial Number Effectivity" hint="optional">
-              <input
-                value={serialNumberEffectivity}
-                onChange={e => setSerialNumberEffectivity(e.target.value)}
-                placeholder="e.g. N/A or 5544–5600"
-                style={inp}
-              />
-            </Field>
-          </div>
 
-          {/* Row 3: MRO Manager + Planned Date */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Aircraft S/N + Serial Number Effectivity */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Field label="Aircraft S/N" hint="optional">
+                <input
+                  value={aircraftSN}
+                  onChange={e => setAircraftSN(e.target.value)}
+                  placeholder="e.g. 5544"
+                  style={inp}
+                />
+              </Field>
+              <Field label="Serial Number Effectivity" hint="optional">
+                <input
+                  value={serialNumberEffectivity}
+                  onChange={e => setSerialNumberEffectivity(e.target.value)}
+                  placeholder="e.g. N/A or 5544–5600"
+                  style={inp}
+                />
+              </Field>
+            </div>
+
+            {/* MRO Manager */}
             <Field label="MRO Manager" hint="optional">
               <input
                 value={mroManager}
                 onChange={e => setMroManager(e.target.value)}
                 placeholder="e.g. ES or MM"
-                style={inp}
-              />
-            </Field>
-            <Field label="Planned Date" hint="optional">
-              <input
-                type="date"
-                value={plannedDate}
-                onChange={e => setPlannedDate(e.target.value)}
                 style={inp}
               />
             </Field>
