@@ -3680,6 +3680,22 @@
       "classifiedAt": 1791012939609,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791012934120_file_KXoFvu5cbc.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A data table preview showing product/SKU records with columns for ID, quantity, and percentage values, with a syntax error and import option. The user is asking a clarification question about missing data in the Rev column.",
+      "fileName": "screenshot-2026-10-03T07-43-13.jpg",
+      "classifiedAt": 1791013468496,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791013394212_file_EtStIehvtP.jpg"
     }
   ]
 }
