@@ -32,8 +32,8 @@ const STEP_ROLE_GATES: Record<number, string[]> = {
   2: ['manufacturing_engineer', 'admin'],
   3: ['mrb_engineer', 'admin'],
   4: ['manufacturing_engineer', 'admin'],
-  5: ['inspector', 'manufacturing_engineer', 'mrb_engineer', 'qa', 'admin'],
-  6: ['qa', 'admin'],
+  5: ['inspector', 'qa', 'admin'],   // Tech sign-off — QA/inspection pool only
+  6: ['qa', 'inspector', 'admin'],   // QA approval — same QA/inspection function
 };
 
 const STEP_LABELS: Record<number, string> = {
@@ -396,6 +396,29 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
   const [signError, setSignError] = useState('');
   const [confirmStep, setConfirmStep] = useState<number | null>(null);
 
+  // Email send state — tracks per-mode send status ('idle'|'sending'|'sent'|'error')
+  const [emailStep4Status, setEmailStep4Status] = useState<'idle'|'sending'|'sent'|'error'>('idle');
+  const [emailClosedStatus, setEmailClosedStatus] = useState<'idle'|'sending'|'sent'|'error'>('idle');
+
+  async function handleSendEmail(mode: 'step4' | 'step6') {
+    const setter = mode === 'step4' ? setEmailStep4Status : setEmailClosedStatus;
+    setter('sending');
+    try {
+      const res = await fetch(`/api/ncr/workflow/${ncr.id}/email`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: ncrType, mode }),
+      });
+      if (!res.ok) throw new Error('Send failed');
+      setter('sent');
+      // Reset back to idle after 4 seconds
+      setTimeout(() => setter('idle'), 4000);
+    } catch {
+      setter('error');
+      setTimeout(() => setter('idle'), 4000);
+    }
+  }
+
   function canSign(step: number): boolean {
     if (isSuperseded) return false;
     if (ncr.currentStep !== step) return false;
@@ -569,30 +592,90 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
           </button>
         )}
         {stepSigned(4) && (
-          <button
-            onClick={() => openPrintView(ncr, 'step4', ncrType)}
-            className="text-xs px-3 py-1.5 rounded font-semibold"
-            style={{
-              background: 'hsl(var(--muted))',
-              color: 'hsl(var(--muted-foreground))',
-              border: '1px solid hsl(var(--border) / 0.3)',
-            }}
-          >
-            Print (Sec 1–4)
-          </button>
+          <>
+            <button
+              onClick={() => openPrintView(ncr, 'step4', ncrType)}
+              className="text-xs px-3 py-1.5 rounded font-semibold"
+              style={{
+                background: 'hsl(var(--muted))',
+                color: 'hsl(var(--muted-foreground))',
+                border: '1px solid hsl(var(--border) / 0.3)',
+              }}
+            >
+              Print (Sec 1–4)
+            </button>
+            <button
+              onClick={() => handleSendEmail('step4')}
+              disabled={emailStep4Status === 'sending'}
+              className="text-xs px-3 py-1.5 rounded font-semibold"
+              style={{
+                background: emailStep4Status === 'sent'
+                  ? 'hsl(var(--portal-status-green) / 0.15)'
+                  : emailStep4Status === 'error'
+                    ? 'hsl(var(--destructive) / 0.12)'
+                    : 'hsl(var(--primary) / 0.1)',
+                color: emailStep4Status === 'sent'
+                  ? 'hsl(var(--portal-status-green))'
+                  : emailStep4Status === 'error'
+                    ? 'hsl(var(--destructive))'
+                    : 'hsl(var(--primary))',
+                border: emailStep4Status === 'sent'
+                  ? '1px solid hsl(var(--portal-status-green) / 0.4)'
+                  : emailStep4Status === 'error'
+                    ? '1px solid hsl(var(--destructive) / 0.4)'
+                    : '1px solid hsl(var(--primary) / 0.35)',
+                opacity: emailStep4Status === 'sending' ? 0.6 : 1,
+              }}
+            >
+              {emailStep4Status === 'sending' ? 'Sending…'
+                : emailStep4Status === 'sent' ? '✓ Sent'
+                : emailStep4Status === 'error' ? 'Send Failed'
+                : 'Email (Sec 1–4)'}
+            </button>
+          </>
         )}
         {ncr.ncrStatus === 'CLOSED' && (
-          <button
-            onClick={() => openPrintView(ncr, 'step6', ncrType)}
-            className="text-xs px-3 py-1.5 rounded font-semibold"
-            style={{
-              background: 'hsl(var(--success) / 0.15)',
-              color: 'hsl(var(--success))',
-              border: '1px solid hsl(var(--success) / 0.4)',
-            }}
-          >
-            Print Full NCR
-          </button>
+          <>
+            <button
+              onClick={() => openPrintView(ncr, 'step6', ncrType)}
+              className="text-xs px-3 py-1.5 rounded font-semibold"
+              style={{
+                background: 'hsl(var(--portal-status-green) / 0.12)',
+                color: 'hsl(var(--portal-status-green))',
+                border: '1px solid hsl(var(--portal-status-green) / 0.4)',
+              }}
+            >
+              Print Full NCR
+            </button>
+            <button
+              onClick={() => handleSendEmail('step6')}
+              disabled={emailClosedStatus === 'sending'}
+              className="text-xs px-3 py-1.5 rounded font-semibold"
+              style={{
+                background: emailClosedStatus === 'sent'
+                  ? 'hsl(var(--portal-status-green) / 0.15)'
+                  : emailClosedStatus === 'error'
+                    ? 'hsl(var(--destructive) / 0.12)'
+                    : 'hsl(var(--primary) / 0.1)',
+                color: emailClosedStatus === 'sent'
+                  ? 'hsl(var(--portal-status-green))'
+                  : emailClosedStatus === 'error'
+                    ? 'hsl(var(--destructive))'
+                    : 'hsl(var(--primary))',
+                border: emailClosedStatus === 'sent'
+                  ? '1px solid hsl(var(--portal-status-green) / 0.4)'
+                  : emailClosedStatus === 'error'
+                    ? '1px solid hsl(var(--destructive) / 0.4)'
+                    : '1px solid hsl(var(--primary) / 0.35)',
+                opacity: emailClosedStatus === 'sending' ? 0.6 : 1,
+              }}
+            >
+              {emailClosedStatus === 'sending' ? 'Sending…'
+                : emailClosedStatus === 'sent' ? '✓ Sent'
+                : emailClosedStatus === 'error' ? 'Send Failed'
+                : 'Email Full NCR'}
+            </button>
+          </>
         )}
       </div>
 
