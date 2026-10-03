@@ -3762,6 +3762,28 @@
       "classifiedAt": 1791015489990,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791015483947_file_PHu5ajDNqt.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#00d4ff",
+        "#00ff41",
+        "#ffaa00",
+        "#ff4444",
+        "#1a1a2e"
+      ],
+      "extractedPages": null,
+      "summary": "A KPI dashboard screenshot showing performance metrics with a dark theme, colored status indicators, and data visualization. The user is asking if you can create similar dashboards.",
+      "fileName": "screenshot-2026-10-03T11-00-21.jpg",
+      "classifiedAt": 1791025228866,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791025222112_file_30vdpyvOMB.jpg"
     }
   ]
 }
