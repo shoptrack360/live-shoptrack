@@ -497,7 +497,7 @@ export default function TimesheetPage() {
   }
 
   return (
-    <ModuleLoginGate module="timesheet" onAuth={() => {}}>
+    <ModuleLoginGate module="timesheet" onAuth={(username, _role, stamp) => { setName(username); setStampNumber(stamp); }}>
     <>
       <Helmet>
         <title>Task Timesheet — ShopTrack 360</title>

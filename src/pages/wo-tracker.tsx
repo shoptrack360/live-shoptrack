@@ -521,7 +521,7 @@ export default function WoTrackerPage() {
   }
 
   return (
-    <ModuleLoginGate module="wo-tracker" onAuth={() => {}}>
+    <ModuleLoginGate module="wo-tracker" onAuth={(username, _role, stamp) => { setName(username); setStampNumber(stamp); }}>
     <>
       <Helmet>
         <title>WO Tracker — ShopTrack 360</title>

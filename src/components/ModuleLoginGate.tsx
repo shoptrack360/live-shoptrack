@@ -180,10 +180,11 @@ function PortalRequired({ mod }: { mod: TrackerModule }) {
 interface ModuleLoginFormProps {
   mod: TrackerModule;
   portalUser: string;
-  onAuth: (username: string, role: string) => void;
+  portalStamp: string;
+  onAuth: (username: string, role: string, stampNumber: string) => void;
 }
 
-function ModuleLoginForm({ mod, portalUser, onAuth }: ModuleLoginFormProps) {
+function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFormProps) {
   const navigate = useNavigate();
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
@@ -200,7 +201,7 @@ function ModuleLoginForm({ mod, portalUser, onAuth }: ModuleLoginFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: portalUser, passcode: passcode.trim() }),
       });
-      const data = await res.json() as { ok?: boolean; error?: string; role?: string; username?: string };
+      const data = await res.json() as { ok?: boolean; error?: string; role?: string; username?: string; stampNumber?: string | null };
       if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid passcode');
 
       const role = (data.role ?? '').toLowerCase();
@@ -209,9 +210,12 @@ function ModuleLoginForm({ mod, portalUser, onAuth }: ModuleLoginFormProps) {
         throw new Error(`${MODULE_ROLE_LABELS[mod]} — your role (${role || 'unknown'}) does not have access.`);
       }
 
+      // Stamp: prefer what the auth endpoint returns, fall back to portal session stamp
+      const stamp = data.stampNumber ?? portalStamp;
+
       // Store module session
       sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: data.username, role }));
-      onAuth(data.username ?? portalUser, role);
+      onAuth(data.username ?? portalUser, role, stamp);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
@@ -321,8 +325,8 @@ function ModuleLoginForm({ mod, portalUser, onAuth }: ModuleLoginFormProps) {
 
 interface ModuleLoginGateProps {
   module: TrackerModule;
-  /** Called once both steps pass. Receives the authenticated username and role. */
-  onAuth: (username: string, role: string) => void;
+  /** Called once both steps pass. Receives the authenticated username, role, and stamp number. */
+  onAuth: (username: string, role: string, stampNumber: string) => void;
   children: React.ReactNode;
 }
 
@@ -333,13 +337,16 @@ interface ModuleLoginGateProps {
  */
 export default function ModuleLoginGate({ module: mod, onAuth, children }: ModuleLoginGateProps) {
   const [portalUser, setPortalUser] = useState<string | null>(null);
+  const [portalStamp, setPortalStamp] = useState('');
   const [moduleAuthed, setModuleAuthed] = useState(false);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     // SSR-safe: read sessionStorage only on client
     const portal = sessionStorage.getItem(PORTAL_SESSION_KEY);
+    const stamp  = sessionStorage.getItem('lst_portal_stamp') ?? '';
     setPortalUser(portal);
+    setPortalStamp(stamp);
 
     if (portal) {
       const raw = sessionStorage.getItem(MODULE_SESSION_KEYS[mod]);
@@ -349,7 +356,7 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
           const allowed = ALLOWED_ROLES[mod];
           if (allowed.includes(parsed.role)) {
             setModuleAuthed(true);
-            onAuth(parsed.username, parsed.role);
+            onAuth(parsed.username, parsed.role, stamp);
           }
         } catch { /* invalid — re-auth */ }
       }
@@ -370,9 +377,10 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
       <ModuleLoginForm
         mod={mod}
         portalUser={portalUser}
-        onAuth={(username, role) => {
+        portalStamp={portalStamp}
+        onAuth={(username, role, stamp) => {
           setModuleAuthed(true);
-          onAuth(username, role);
+          onAuth(username, role, stamp);
         }}
       />
     );

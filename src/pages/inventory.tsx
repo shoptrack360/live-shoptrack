@@ -753,7 +753,7 @@ function InventoryContent() {
 
 export default function InventoryPage() {
   return (
-    <ModuleLoginGate module="inventory" onAuth={() => {}}>
+    <ModuleLoginGate module="inventory" onAuth={() => { /* no stamp/name needed for inventory */ }}>
       <InventoryContent />
     </ModuleLoginGate>
   );

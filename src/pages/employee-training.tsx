@@ -552,7 +552,7 @@ export default function EmployeeTrainingPage() {
   }
 
   return (
-    <ModuleLoginGate module="employee-training" onAuth={() => {}}>
+    <ModuleLoginGate module="employee-training" onAuth={() => { /* admin only — no stamp/name needed */ }}>
       <>
         <Helmet>
           <title>Employee Training — ShopTrack 360</title>

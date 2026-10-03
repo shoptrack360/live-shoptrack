@@ -646,8 +646,7 @@ export default function ToolingCertPage() {
   return (
     <ModuleLoginGate
       module="tooling-cert"
-      onAuth={(username, role) => {setAuthUser(username);setAuthRole(role);}}>
-      
+      onAuth={(username, role) => { setAuthUser(username); setAuthRole(role); }}>
       <TrackerContent authUser={authUser} authRole={authRole} onLock={handleLock} />
     </ModuleLoginGate>);
 

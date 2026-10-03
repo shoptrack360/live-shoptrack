@@ -683,7 +683,7 @@ function StockroomContent() {
 
 export default function StockroomPage() {
   return (
-    <ModuleLoginGate module="stockroom" onAuth={() => {}}>
+    <ModuleLoginGate module="stockroom" onAuth={() => { /* no stamp/name needed for stockroom */ }}>
       <StockroomContent />
     </ModuleLoginGate>
   );
