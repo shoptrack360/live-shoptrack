@@ -20,21 +20,32 @@ export interface AircraftMetric {
   qaApproval: number;
   closedNcrs: number;
   promiseDelivery: string;
+  // Inventory — all 8 buckets
   invInStock: number;
   invTempUnavailable: number;
   invRepurchaseNeeded: number;
-  invMovedToShop: number;
-  invQuarantine: number;
   invStockRoom: number;
   invShop: number;
   invStaging: number;
+  invMovedToShop: number;
+  invQuarantine: number;
+  // Task status
   tasksCompleted: number;
   tasksInProgress: number;
   tasksNotStarted: number;
+  // QA status breakdown keyed by status string (e.g. "Approved", "Rejected", "Pending")
+  qaStatusBreakdown: Record<string, number>;
+  // Hours
   actualHours: number;
   plannedHours: number;
   reworkHours: number;
+  nonReworkHours: number;
   plannedProductivity: number;
+  // Per-task productivity vs. target averages (null when no task_planning rows)
+  avgTaskProductivity: number | null;
+  avgTarget: number | null;
+  // Team hours breakdown from team_hours table
+  teamHours: Array<{ team: string; actual: number; planned: number }>;
 }
 
 export interface MetricsSummary {

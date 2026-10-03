@@ -475,6 +475,8 @@ export const schemas = {
         "ncrWorkflow": z.string(),
         "hours": z.string(),
         "inventory": z.string(),
+        "qaStatus": z.string(),
+        "teamHours": z.string(),
         "delivery": z.string()
       })
     }),
@@ -500,6 +502,8 @@ export const schemas = {
         "ncrWorkflow": z.string(),
         "hours": z.string(),
         "inventory": z.string(),
+        "qaStatus": z.string(),
+        "teamHours": z.string(),
         "woLog": z.string(),
         "recNcr": z.string(),
         "qaLive": z.string(),

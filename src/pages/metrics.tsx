@@ -378,10 +378,10 @@ export default function MetricsPage() {
   }));
 
   const hoursData = aircraft.map((a) => ({
-    sn:      a.sn,
-    Rework:  parseFloat(a.reworkHours.toFixed(2)),
-    Actual:  parseFloat(a.actualHours.toFixed(2)),
-    Planned: parseFloat(a.plannedHours.toFixed(2)),
+    sn:           a.sn,
+    Rework:       parseFloat(a.reworkHours.toFixed(2)),
+    'Non-rework': parseFloat(a.nonReworkHours.toFixed(2)),
+    Planned:      parseFloat(a.plannedHours.toFixed(2)),
   }));
 
   const invData = aircraft.map((a) => ({
@@ -389,6 +389,10 @@ export default function MetricsPage() {
     'On Shelf':   a.invStockRoom,
     'In Shop':    a.invShop,
     'Staging':    a.invStaging,
+    'Moved':      a.invMovedToShop,
+    'In Stock':   a.invInStock,
+    'Temp N/A':   a.invTempUnavailable,
+    'Repurchase': a.invRepurchaseNeeded,
     'Quarantine': a.invQuarantine,
   }));
   const totalNcrs      = aircraft.reduce((s, a) => s + a.ncrCount, 0);
@@ -403,6 +407,41 @@ export default function MetricsPage() {
     { name: 'In Progress', value: aircraft.reduce((s, a) => s + a.tasksInProgress, 0),         fill: chartAmber  },
     { name: 'Not Started', value: aircraft.reduce((s, a) => s + a.tasksNotStarted, 0),         fill: chartSlate  },
   ].filter((d) => d.value > 0);
+
+  // QA Status breakdown — aggregate across filtered aircraft
+  const qaStatusChartData = (() => {
+    const map: Record<string, number> = {};
+    for (const a of aircraft) {
+      for (const [status, count] of Object.entries(a.qaStatusBreakdown)) {
+        map[status] = (map[status] ?? 0) + count;
+      }
+    }
+    const colorMap: Record<string, string> = {
+      'Approved':    chartGreen,
+      'Rejected':    chartRed,
+      'Pending':     chartAmber,
+      'Not Started': chartSlate,
+      'In Progress': chartLightBlue,
+    };
+    return Object.entries(map)
+      .filter(([, v]) => v > 0)
+      .map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartPurple }));
+  })();
+
+  // Team Hours — aggregate across filtered aircraft from teamHours breakdown
+  const teamHoursChartData = (() => {
+    const map: Record<string, { actual: number; planned: number }> = {};
+    for (const a of aircraft) {
+      for (const th of a.teamHours) {
+        if (!map[th.team]) map[th.team] = { actual: 0, planned: 0 };
+        map[th.team].actual  += th.actual;
+        map[th.team].planned += th.planned;
+      }
+    }
+    return Object.entries(map)
+      .map(([team, v]) => ({ team, Actual: parseFloat(v.actual.toFixed(1)), Planned: parseFloat(v.planned.toFixed(1)) }))
+      .sort((a, b) => b.Actual - a.Actual);
+  })();
 
   const CHART_H = 220;
   const tickStyle = { fontSize: 9, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
@@ -655,7 +694,7 @@ export default function MetricsPage() {
               </ResponsiveContainer>
             </ChartCard>
 
-            {/* ── Row 4: Total Hours (Actual + Rework) ── */}
+            {/* ── Row 4: Total Hours (Non-rework + Rework vs Planned) ── */}
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <ResponsiveContainer width="100%" height={CHART_H}>
                 <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
@@ -664,23 +703,27 @@ export default function MetricsPage() {
                   <YAxis tick={tickStyleDim} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="Rework"  stackId="a" fill={chartRed}   maxBarSize={20} radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="Actual"  stackId="a" fill={chartBlue}  maxBarSize={20} radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="Planned" fill={chartSlate}             maxBarSize={20} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Rework"      stackId="a" fill={chartRed}   maxBarSize={20} />
+                  <Bar dataKey="Non-rework"  stackId="a" fill={chartBlue}  maxBarSize={20} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Planned"     fill={chartSlate}             maxBarSize={20} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
 
-            {/* ── Row 5: Inventory ── */}
+            {/* ── Row 5: Inventory — all 8 buckets ── */}
             <ChartCard titleNode={<span>{metrics.charts.inventory}</span>}>
-              {/* KPI summary pills */}
+              {/* KPI summary pills — all 8 buckets */}
               <div className="flex flex-wrap gap-2 mb-4">
                 {([
-                  { label: 'On Shelf',   key: 'invStockRoom' as const, color: '--portal-status-green' },
-                  { label: 'In Shop',    key: 'invShop'      as const, color: '--portal-status-blue'  },
-                  { label: 'Staging',    key: 'invStaging'   as const, color: '--portal-status-amber' },
-                  { label: 'Quarantine', key: 'invQuarantine' as const, color: '--portal-status-red'  },
-                ] as { label: string; key: keyof typeof aircraft[0]; color: string }[]).map(({ label, key, color }) => {
+                  { label: 'On Shelf',   key: 'invStockRoom'        as const, color: '--portal-status-green' },
+                  { label: 'In Shop',    key: 'invShop'             as const, color: '--portal-status-blue'  },
+                  { label: 'Staging',    key: 'invStaging'          as const, color: '--metrics-chart-teal'  },
+                  { label: 'Moved',      key: 'invMovedToShop'      as const, color: '--metrics-chart-sky'   },
+                  { label: 'In Stock',   key: 'invInStock'          as const, color: '--metrics-chart-purple'},
+                  { label: 'Temp N/A',   key: 'invTempUnavailable'  as const, color: '--portal-status-amber' },
+                  { label: 'Repurchase', key: 'invRepurchaseNeeded' as const, color: '--metrics-chart-orange'},
+                  { label: 'Quarantine', key: 'invQuarantine'       as const, color: '--portal-status-red'   },
+                ] as { label: string; key: keyof (typeof aircraft)[0]; color: string }[]).map(({ label, key, color }) => {
                   const total = aircraft.reduce((s, a) => s + (Number(a[key]) || 0), 0);
                   return (
                     <div
@@ -694,60 +737,67 @@ export default function MetricsPage() {
                   );
                 })}
               </div>
-              {/* Stacked bar chart */}
               <ResponsiveContainer width="100%" height={CHART_H}>
                 <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} />
                   <YAxis tick={tickStyleDim} allowDecimals={false} />
-                  <Tooltip
-                    cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
-                    content={({ active, payload, label }) => {
-                      if (!active || !payload?.length) return null;
-                      const buckets = [
-                        { key: 'On Shelf',   color: chartGreen },
-                        { key: 'In Shop',    color: chartBlue  },
-                        { key: 'Staging',    color: chartAmber },
-                        { key: 'Quarantine', color: chartRed   },
-                      ];
-                      const total = payload.reduce((s, p) => s + (Number(p.value) || 0), 0);
-                      return (
-                        <div style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', borderRadius: 6, padding: '8px 12px', fontSize: 11, fontFamily: 'monospace', minWidth: 140 }}>
-                          <div style={{ marginBottom: 6, fontWeight: 700, color: 'hsl(var(--foreground))', fontSize: 12 }}>S/N {label}</div>
-                          {buckets.map(({ key, color }) => {
-                            const entry = payload.find((p) => p.dataKey === key);
-                            const val = Number(entry?.value ?? 0);
-                            return (
-                              <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 3 }}>
-                                <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: color, flexShrink: 0 }} />
-                                <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>{key}</span>
-                                <span style={{ marginLeft: 'auto', paddingLeft: 12, color: 'hsl(var(--foreground))', fontWeight: 600 }}>{val}</span>
-                              </div>
-                            );
-                          })}
-                          <div style={{ marginTop: 6, paddingTop: 5, borderTop: '1px solid hsl(var(--metrics-border))', display: 'flex', justifyContent: 'space-between', color: 'hsl(var(--foreground))', fontWeight: 700 }}>
-                            <span>Total</span><span>{total}</span>
-                          </div>
-                        </div>
-                      );
-                    }}
-                  />
-                  {/* Custom legend */}
-                  <Legend
-                    iconType="square"
-                    iconSize={8}
-                    wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }}
-                    formatter={(value) => <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>{value}</span>}
-                  />
-                  <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}  maxBarSize={36} />
-                  <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}   maxBarSize={36} />
-                  <Bar dataKey="Staging"    stackId="c" fill={chartAmber}  maxBarSize={36} />
-                  <Bar dataKey="Quarantine" stackId="c" fill={chartRed}    maxBarSize={36} radius={[3, 3, 0, 0]} />
+                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} />
+                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}     maxBarSize={36} />
+                  <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}      maxBarSize={36} />
+                  <Bar dataKey="Staging"    stackId="c" fill={chartTeal}      maxBarSize={36} />
+                  <Bar dataKey="Moved"      stackId="c" fill={chartLightBlue} maxBarSize={36} />
+                  <Bar dataKey="In Stock"   stackId="c" fill={chartPurple}    maxBarSize={36} />
+                  <Bar dataKey="Temp N/A"   stackId="c" fill={chartAmber}     maxBarSize={36} />
+                  <Bar dataKey="Repurchase" stackId="c" fill={chartOrange}    maxBarSize={36} />
+                  <Bar dataKey="Quarantine" stackId="c" fill={chartRed}       maxBarSize={36} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
 
-            {/* ── Row 6: Delivery cards ── */}
+            {/* ── Row 6: QA Status + Team Hours ── */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <ChartCard titleNode={<span>{metrics.charts.qaStatus}</span>}>
+                {qaStatusChartData.length === 0 ? (
+                  <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                    No QA status data
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={CHART_H}>
+                    <PieChart>
+                      <Pie data={qaStatusChartData} cx="50%" cy="45%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
+                        {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                      </Pie>
+                      <Tooltip contentStyle={makeTooltipStyle()} />
+                      <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                )}
+              </ChartCard>
+
+              <ChartCard titleNode={<span>{metrics.charts.teamHours}</span>}>
+                {teamHoursChartData.length === 0 ? (
+                  <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                    No team hours data
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={CHART_H}>
+                    <BarChart data={teamHoursChartData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                      <XAxis type="number" tick={tickStyleDim} unit=" hrs" />
+                      <YAxis type="category" dataKey="team" tick={tickStyle} width={80} />
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`]} />
+                      <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={18} radius={[0, 3, 3, 0]} />
+                      <Bar dataKey="Planned" fill={chartSlate} maxBarSize={18} radius={[0, 3, 3, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
+              </ChartCard>
+            </div>
+
+            {/* ── Row 7: Delivery cards ── */}
             <ChartCard titleNode={<span>{metrics.charts.delivery}</span>}>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {aircraft.map((a) => (

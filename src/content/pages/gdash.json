@@ -20,6 +20,8 @@
     "ncrWorkflow": "NCR Workflow",
     "hours": "Hours",
     "inventory": "Inventory",
+    "qaStatus": "QA Status per Task",
+    "teamHours": "Team Hours",
     "woLog": "WO Hours Log",
     "recNcr": "Rec NCR by PO",
     "qaLive": "QA Stamp Approvals",

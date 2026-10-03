@@ -399,17 +399,21 @@ export default function GDashPage() {
 
   const hoursData = aircraft.map((a) => ({
     sn: a.sn,
-    Actual:  parseFloat((a.actualHours - a.reworkHours).toFixed(2)),
-    Rework:  a.reworkHours,
-    Planned: a.plannedHours,
+    'Non-rework': a.nonReworkHours,
+    Rework:       a.reworkHours,
+    Planned:      a.plannedHours,
   }));
 
   const invData = aircraft.map((a) => ({
     sn: a.sn,
-    'On Shelf':   a.invStockRoom,
-    'In Shop':    a.invShop,
-    'Staging':    a.invStaging,
-    'Quarantine': a.invQuarantine,
+    'On Shelf':    a.invStockRoom,
+    'In Shop':     a.invShop,
+    'Staging':     a.invStaging,
+    'Moved':       a.invMovedToShop,
+    'In Stock':    a.invInStock,
+    'Temp N/A':    a.invTempUnavailable,
+    'Repurchase':  a.invRepurchaseNeeded,
+    'Quarantine':  a.invQuarantine,
   }));
 
   const taskDonutData = [
@@ -417,6 +421,41 @@ export default function GDashPage() {
     { name: 'In Progress', value: aircraft.reduce((s, a) => s + a.tasksInProgress, 0),         fill: chartAmber },
     { name: 'Not Started', value: aircraft.reduce((s, a) => s + a.tasksNotStarted, 0),         fill: chartSlate },
   ].filter((d) => d.value > 0);
+
+  // QA Status breakdown — aggregate across filtered aircraft
+  const qaStatusChartData = (() => {
+    const map: Record<string, number> = {};
+    for (const a of aircraft) {
+      for (const [status, count] of Object.entries(a.qaStatusBreakdown)) {
+        map[status] = (map[status] ?? 0) + count;
+      }
+    }
+    const colorMap: Record<string, string> = {
+      'Approved':    chartGreen,
+      'Rejected':    chartRed,
+      'Pending':     chartAmber,
+      'Not Started': chartSlate,
+      'In Progress': chartLightBlue,
+    };
+    return Object.entries(map)
+      .filter(([, v]) => v > 0)
+      .map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartPurple }));
+  })();
+
+  // Team Hours — aggregate across filtered aircraft from teamHours breakdown
+  const teamHoursChartData = (() => {
+    const map: Record<string, { actual: number; planned: number }> = {};
+    for (const a of aircraft) {
+      for (const th of a.teamHours) {
+        if (!map[th.team]) map[th.team] = { actual: 0, planned: 0 };
+        map[th.team].actual  += th.actual;
+        map[th.team].planned += th.planned;
+      }
+    }
+    return Object.entries(map)
+      .map(([team, v]) => ({ team, Actual: parseFloat(v.actual.toFixed(1)), Planned: parseFloat(v.planned.toFixed(1)) }))
+      .sort((a, b) => b.Actual - a.Actual);
+  })();
 
   // ── Report arrays ────────────────────────────────────────────────────────
   const techLogRows     = data?.techLog      ?? [];
@@ -736,9 +775,9 @@ export default function GDashPage() {
                       <YAxis tick={tickDim} />
                       <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
                       <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="Rework"  stackId="a" fill={chartRed}   maxBarSize={28} />
-                      <Bar dataKey="Actual"  stackId="a" fill={chartBlue}  maxBarSize={28} radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="Planned" fill={chartSlate} maxBarSize={28} radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Rework"      stackId="a" fill={chartRed}   maxBarSize={28} />
+                      <Bar dataKey="Non-rework"  stackId="a" fill={chartBlue}  maxBarSize={28} radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Planned"     fill={chartSlate} maxBarSize={28} radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -753,17 +792,62 @@ export default function GDashPage() {
                       <YAxis tick={tickDim} />
                       <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
                       <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}  maxBarSize={40} />
-                      <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}   maxBarSize={40} />
-                      <Bar dataKey="Staging"    stackId="c" fill={chartAmber}  maxBarSize={40} />
-                      <Bar dataKey="Quarantine" stackId="c" fill={chartRed}    maxBarSize={40} radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}     maxBarSize={40} />
+                      <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}      maxBarSize={40} />
+                      <Bar dataKey="Staging"    stackId="c" fill={chartTeal}      maxBarSize={40} />
+                      <Bar dataKey="Moved"      stackId="c" fill={chartLightBlue} maxBarSize={40} />
+                      <Bar dataKey="In Stock"   stackId="c" fill={chartPurple}    maxBarSize={40} />
+                      <Bar dataKey="Temp N/A"   stackId="c" fill={chartAmber}     maxBarSize={40} />
+                      <Bar dataKey="Repurchase" stackId="c" fill={chartOrange}    maxBarSize={40} />
+                      <Bar dataKey="Quarantine" stackId="c" fill={chartRed}       maxBarSize={40} radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </Panel>
             </div>
 
-            {/* ── Row 7: WO Hours — full width ── */}
+            {/* ── Row 7: QA Status + Team Hours side by side ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <Panel titleNode={<span>{gdash.panels.qaStatus}</span>}>
+                {qaStatusChartData.length === 0 ? (
+                  <EmptyState message="No QA status data" icon={Activity} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={qaStatusChartData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                          {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Pie>
+                        <Tooltip contentStyle={makeTooltipStyle()} />
+                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+
+              <Panel titleNode={<span>{gdash.panels.teamHours}</span>}>
+                {teamHoursChartData.length === 0 ? (
+                  <EmptyState message="No team hours data" icon={Activity} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={teamHoursChartData} layout="vertical" margin={{ left: 8, right: 32, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} unit=" hrs" />
+                        <YAxis type="category" dataKey="team" tick={tickStyle} width={90} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`]} />
+                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={20} radius={[0, 3, 3, 0]} />
+                        <Bar dataKey="Planned" fill={chartSlate} maxBarSize={20} radius={[0, 3, 3, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+            </div>
+
+            {/* ── Row 8: WO Hours — full width ── */}
             <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
               {woHoursData.length === 0 ? (
                 <EmptyState message="No work order entries today" icon={Clock} />
