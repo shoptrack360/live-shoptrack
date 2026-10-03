@@ -831,5 +831,33 @@
     },
     "uploadContentHash": "ae49e0a585b6b86da888e3341658380eec9d00f275c24e9699a743e98574fad8",
     "caption": "aircraft production dashboard metrics analytics"
+  },
+  "debug/wo-add-button-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-1-1ce1be0b.jpg",
+    "searchQuery": "software development interface code repository",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-03T19:58:33.649Z",
+    "lastUpdated": "2026-10-03T19:58:33.649Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-wo-add-button-1-1ce1be0b.jpg": "e8miftci25_1791057344634_file_3WxEu8QVQy.jpg"
+    },
+    "uploadContentHash": "129e42820eb4a53470519fec8461f91a2a8f51a975a7bf542aa1b4a4484ad974",
+    "caption": "software development interface code repository"
+  },
+  "debug/wo-add-button-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-2-51a09d6f.jpg",
+    "searchQuery": "work order planner log interface dashboard",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-03T19:58:33.995Z",
+    "lastUpdated": "2026-10-03T19:58:33.995Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-wo-add-button-2-51a09d6f.jpg": "e8miftci25_1791057300119_file_T3bWo7KSsY.jpg"
+    },
+    "uploadContentHash": "a3131b83a7366b247f068201ead6a1c6a46b89908f167f058520a72743eddf8c",
+    "caption": "work order planner log interface dashboard"
   }
 }
