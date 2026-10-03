@@ -11,7 +11,7 @@
  *   Step 5 — any NCR-allowed role (tech sign-off)
  *   Step 6 — qa | admin
  */
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import type { NcrSession, NcrType, ShopNcr, RecNcr, AnyNcr } from './types';
 import {
   NC_TYPES, SEVERITIES, DISPOSITIONS, ROOT_CAUSE_CATEGORIES,
@@ -194,6 +194,111 @@ function Section({
 }
 
 // ── Sign button ───────────────────────────────────────────────────────────────
+/**
+ * ReAuthModal — inline passcode re-verification for Steps 5 & 6.
+ * Hits /api/ncr/auth with the current username; on success calls onVerified
+ * with the confirmed stamp number from the server response.
+ */
+function ReAuthModal({
+  username,
+  stepLabel,
+  onVerified,
+  onCancel,
+}: {
+  username: string;
+  stepLabel: string;
+  onVerified: (stampNumber: string | null) => void;
+  onCancel: () => void;
+}) {
+  const [passcode, setPasscode] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  async function handleVerify(e: React.FormEvent) {
+    e.preventDefault();
+    if (!passcode.trim()) { setError('Passcode required'); return; }
+    setError('');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/ncr/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, passcode: passcode.trim() }),
+      });
+      const data = await res.json() as { ok?: boolean; stampNumber?: string | null; error?: string; message?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.message ?? data.error ?? 'Invalid passcode');
+        setPasscode('');
+        inputRef.current?.focus();
+        return;
+      }
+      onVerified(data.stampNumber ?? null);
+    } catch {
+      setError('Network error — please try again');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div
+      className="mt-4 rounded-lg p-4 flex flex-col gap-3"
+      style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--primary) / 0.35)' }}
+    >
+      <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+        Re-enter your passcode to sign{' '}
+        <span style={{ color: 'hsl(var(--primary))' }}>{stepLabel}</span>
+      </p>
+      <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        Signing as <strong>{username}</strong>. This action is permanent and cannot be undone.
+      </p>
+      <form onSubmit={handleVerify} className="flex flex-col gap-2">
+        <input
+          ref={inputRef}
+          type="password"
+          autoComplete="current-password"
+          autoFocus
+          placeholder="Passcode"
+          value={passcode}
+          onChange={e => setPasscode(e.target.value)}
+          className="rounded px-3 py-2 text-sm outline-none w-full max-w-xs"
+          style={{
+            background: 'hsl(var(--background))',
+            border: '1px solid hsl(var(--border) / 0.5)',
+            color: 'hsl(var(--foreground))',
+          }}
+        />
+        {error && (
+          <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>{error}</p>
+        )}
+        <div className="flex flex-wrap gap-2 mt-1">
+          <button
+            type="submit"
+            disabled={loading}
+            className="px-4 py-2 rounded text-sm font-semibold"
+            style={{
+              background: 'hsl(var(--primary))',
+              color: 'hsl(var(--primary-foreground))',
+              opacity: loading ? 0.6 : 1,
+            }}
+          >
+            {loading ? 'Verifying…' : 'Verify & Sign'}
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-4 py-2 rounded text-sm"
+            style={{ background: 'transparent', color: 'hsl(var(--muted-foreground))' }}
+          >
+            Cancel
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 function SignButton({
   step, canSign, confirmStep, signing, signError,
   onRequestConfirm, onConfirm, onCancel, username,
@@ -204,13 +309,32 @@ function SignButton({
   signing: boolean;
   signError: string;
   onRequestConfirm: (step: number) => void;
-  onConfirm: (step: number) => void;
+  onConfirm: (step: number, verifiedStamp?: string | null) => void;
   onCancel: () => void;
   username: string;
 }) {
+  // Steps 5 & 6 require re-authentication before signing.
   if (!canSign) return null;
 
+  const stepLabel = step === 5 ? 'Step 5 — Tech Sign-Off' : step === 6 ? 'Step 6 — QA Sign-Off' : `Step ${step}`;
+  const requiresReAuth = step === 5 || step === 6;
+
   if (confirmStep === step) {
+    // Steps 5 & 6: show re-auth modal — user must re-enter passcode to sign
+    if (requiresReAuth) {
+      return (
+        <ReAuthModal
+          username={username}
+          stepLabel={stepLabel}
+          onVerified={(stamp) => {
+            onConfirm(step, stamp);
+          }}
+          onCancel={() => { onCancel(); }}
+        />
+      );
+    }
+
+    // Steps 1–4: original plain confirm flow
     return (
       <div
         className="mt-4 rounded-lg p-4 flex flex-col gap-3"
@@ -284,12 +408,16 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
     return !!ncr[key];
   }
 
-  async function handleSign(step: number) {
+  // verifiedStamp is passed from the re-auth modal for steps 5 & 6;
+  // for steps 1–4 it is undefined and falls back to session.stampNumber.
+  async function handleSign(step: number, verifiedStamp?: string | null) {
     setSigning(true);
     setSignError('');
     try {
       const fields: Record<string, unknown> = {};
       Object.entries(draft).forEach(([k, v]) => { if (v) fields[k] = v; });
+
+      const stampToUse = verifiedStamp !== undefined ? verifiedStamp : session.stampNumber;
 
       const res = await fetch(`/api/ncr/workflow/${ncr.id}/sign`, {
         method: 'PUT',
@@ -298,7 +426,7 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
           type: ncrType,
           step,
           signedBy: session.username,
-          stampNumber: session.stampNumber,
+          stampNumber: stampToUse,
           fields,
         }),
       });
@@ -336,7 +464,7 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
       signing,
       signError,
       onRequestConfirm: setConfirmStep,
-      onConfirm: (s: number) => { void handleSign(s); },
+      onConfirm: (s: number, verifiedStamp?: string | null) => { void handleSign(s, verifiedStamp); },
       onCancel: () => { setConfirmStep(null); setSignError(''); },
       username: session.username,
     };

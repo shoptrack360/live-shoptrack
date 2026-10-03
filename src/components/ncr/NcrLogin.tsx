@@ -10,7 +10,11 @@ interface Props {
 }
 
 export default function NcrLogin({ onLogin }: Props) {
-  const [username, setUsername] = useState('');
+  // Pre-fill username from portal session (same pattern as all 5 trackers).
+  // Passcode is intentionally left blank — user must type it every time.
+  const [username, setUsername] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+  );
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
