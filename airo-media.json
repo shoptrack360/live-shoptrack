@@ -859,5 +859,33 @@
     },
     "uploadContentHash": "a3131b83a7366b247f068201ead6a1c6a46b89908f167f058520a72743eddf8c",
     "caption": "work order planner log interface dashboard"
+  },
+  "debug/wo-add-button-issue-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-issue-1-d3c8e7d0.jpg",
+    "searchQuery": "wo planner work order management interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-03T20:29:36.154Z",
+    "lastUpdated": "2026-10-03T20:29:36.154Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-wo-add-button-issue-1-d3c8e7d0.jpg": "e8miftci25_1791057928751_file_CzfMOKWNny.jpg"
+    },
+    "uploadContentHash": "395b200f8302795b0a03b34b4361fc00948d465b9f9689176270becbe1d30360",
+    "caption": "wo planner work order management interface"
+  },
+  "debug/wo-add-button-issue-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-issue-2-3afe63ac.jpg",
+    "searchQuery": "work order task management system interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-03T20:29:40.258Z",
+    "lastUpdated": "2026-10-03T20:29:40.258Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-wo-add-button-issue-2-3afe63ac.jpg": "e8miftci25_1791058026017_file_ZZ0eqAFZKA.jpg"
+    },
+    "uploadContentHash": "1ec09c8d3d3ab10987d357be32d5c2766c8f44f45793bd84f704218e3f547b2b",
+    "caption": "work order task management system interface"
   }
 }
