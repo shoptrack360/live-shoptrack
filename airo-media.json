@@ -817,5 +817,19 @@
     },
     "uploadContentHash": "41735d224ab02ff9b259b025ff2642ed2944f590c2433df63be8a44f10531564",
     "caption": "data parameter configuration interface form"
+  },
+  "debug/appsheet-gdash-ref": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-appsheet-gdash-ref-b7faf9d7.jpg",
+    "searchQuery": "aircraft production dashboard metrics analytics",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-03T03:47:49.459Z",
+    "lastUpdated": "2026-10-03T03:47:49.459Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-appsheet-gdash-ref-b7faf9d7.jpg": "e8miftci25_1790999259012_file_F5pLgP_gr-.jpg"
+    },
+    "uploadContentHash": "ae49e0a585b6b86da888e3341658380eec9d00f275c24e9699a743e98574fad8",
+    "caption": "aircraft production dashboard metrics analytics"
   }
 }

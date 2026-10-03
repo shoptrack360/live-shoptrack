@@ -3503,6 +3503,24 @@
       "classifiedAt": 1790978730763,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1790978723763_file_D5qTQTv4XM.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an internal production dashboard (ShopTrack Graphic Dashboard) showing aircraft manufacturing metrics, task status, productivity data, and inventory tracking. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-03T03-47-38.jpg",
+      "classifiedAt": 1790999264298,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1790999259012_file_F5pLgP_gr-.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/appsheet-gdash-ref"
     }
   ]
 }
