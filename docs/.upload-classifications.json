@@ -3569,6 +3569,37 @@
       "classifiedAt": 1791002793379,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791002739744_file_Hvfpibf_Bt.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#1e1e1e",
+        "#0078d4",
+        "#00b050",
+        "#ffffff",
+        "#cccccc"
+      ],
+      "extractedPages": [
+        "Home",
+        "Products",
+        "About",
+        "Contact",
+        "Services",
+        "Blog",
+        "FAQ",
+        "Team"
+      ],
+      "summary": "A detailed design specification document showing site structure, component definitions, color tokens, typography rules, and page layouts with multiple sections and interactive elements. The user is asking for acknowledgment rather than providing a directive for site building.",
+      "fileName": "screenshot-2026-10-03T06-12-20.jpg",
+      "classifiedAt": 1791007970667,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791007941164_file_fc-bspxTNI.jpg"
     }
   ]
 }
