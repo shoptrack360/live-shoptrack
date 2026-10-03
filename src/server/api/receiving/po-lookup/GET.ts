@@ -6,10 +6,12 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/client.js';
 import { receivingLog } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { po } = req.query as { po?: string };
     if (!po || !po.trim()) {
       return res.status(400).json({ error: 'po query param required' });
@@ -22,7 +24,7 @@ export default async function handler(req: Request, res: Response) {
         partDescription: receivingLog.partDescription,
       })
       .from(receivingLog)
-      .where(eq(receivingLog.poNumber, po.trim()));
+      .where(and(eq(receivingLog.tenantId, tenant.id), eq(receivingLog.poNumber, po.trim())));
 
     // Deduplicate kits and parts
     const kits = [...new Set(rows.map(r => r.kitNumber).filter(Boolean))] as string[];

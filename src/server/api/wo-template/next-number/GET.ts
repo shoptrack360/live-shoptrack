@@ -2,7 +2,7 @@
  * GET /api/wo-template/next-number
  *
  * Returns the next available WOT-XXXX number, picking up from the HIGHEST of:
- *   (a) the highest existing WOT number in wo_templates, OR
+ *   (a) the highest existing WOT number in wo_templates for THIS tenant, OR
  *   (b) the tenant's wo_counter_seed (set during onboarding to match legacy numbering).
  */
 import type { Request, Response } from 'express';
@@ -15,10 +15,11 @@ export default async function handler(_req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
 
-    // Highest existing WOT number in DB
+    // Highest existing WOT number in DB for this tenant
     const rows = await db
       .select({ woNumber: woTemplates.woNumber })
       .from(woTemplates)
+      .where(eq(woTemplates.tenantId, tenant.id))
       .orderBy(desc(woTemplates.id))
       .limit(1);
 
