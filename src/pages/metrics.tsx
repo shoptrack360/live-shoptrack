@@ -378,10 +378,10 @@ export default function MetricsPage() {
   }));
 
   const hoursData = aircraft.map((a) => ({
-    sn:           a.sn,
-    Rework:       parseFloat(a.reworkHours.toFixed(2)),
-    'Non-rework': parseFloat(a.nonReworkHours.toFixed(2)),
-    Planned:      parseFloat(a.plannedHours.toFixed(2)),
+    sn:      a.sn,
+    Actual:  parseFloat(a.actualHours.toFixed(2)),
+    Rework:  parseFloat(a.reworkHours.toFixed(2)),
+    Planned: parseFloat(a.plannedHours.toFixed(2)),
   }));
 
   const invData = aircraft.map((a) => ({
@@ -703,9 +703,9 @@ export default function MetricsPage() {
                   <YAxis tick={tickStyleDim} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="Rework"      stackId="a" fill={chartRed}   maxBarSize={20} />
-                  <Bar dataKey="Non-rework"  stackId="a" fill={chartBlue}  maxBarSize={20} radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="Planned"     fill={chartSlate}             maxBarSize={20} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={18} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={18} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Planned" fill={chartSlate} maxBarSize={18} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>

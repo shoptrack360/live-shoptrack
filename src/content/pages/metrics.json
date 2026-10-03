@@ -22,7 +22,7 @@
     "taskDonut": "Task Status",
     "taskPerSn": "Tasks per S/N",
     "ncrWorkflow": "NCR Workflow",
-    "hours": "Hours (Non-rework + Rework vs Planned)",
+    "hours": "Hours — Actual vs Rework vs Planned",
     "inventory": "Inventory",
     "qaStatus": "QA Status per Task",
     "teamHours": "Team Hours",
