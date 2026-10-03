@@ -11,6 +11,10 @@
     --explore-overlay-mid: 0 0% 0%;
     --explore-overlay-bot: 0 0% 0%;
 
+    /* Modal backdrop */
+    --modal-backdrop: 0 0% 0%;
+    --modal-shadow: 0 0% 0%;
+
     /* Core Colors */
     --background: 240 10% 4%;
     --label-soft: 0 0% 96%;
