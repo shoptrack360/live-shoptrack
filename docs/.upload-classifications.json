@@ -3600,6 +3600,22 @@
       "classifiedAt": 1791007970667,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791007941164_file_fc-bspxTNI.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A complete Work Order (WO) form specification showing field structure, layout, and data entry sections. The user is clarifying that this is a full form template, not an NCR template, for reference in understanding the correct form structure.",
+      "fileName": "screenshot-2026-10-03T06-14-58.jpg",
+      "classifiedAt": 1791008106902,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791007941164_file_fc-bspxTNI.jpg"
     }
   ]
 }
