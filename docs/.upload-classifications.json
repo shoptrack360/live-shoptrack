@@ -3728,6 +3728,24 @@
       "classifiedAt": 1791014589396,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791014584950_file_H4l1ieDjUP.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "planning page"
+      ],
+      "summary": "A data table preview showing task planning records (aircraft numbers, task IDs, planned hours, targets, productivity metrics) with a JSON syntax error, indicating a backend data structure or import configuration issue on the planning page.",
+      "fileName": "screenshot-2026-10-03T08-09-29.jpg",
+      "classifiedAt": 1791015046448,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791014969750_file_HQSY9OeJde.jpg"
     }
   ]
 }
