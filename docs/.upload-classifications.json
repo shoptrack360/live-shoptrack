@@ -3746,6 +3746,22 @@
       "classifiedAt": 1791015046448,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791014969750_file_HQSY9OeJde.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A database or backend management interface showing templated records with insertion and update operations. This appears to be a technical/data schema reference rather than a visual design asset for a website.",
+      "fileName": "screenshot-2026-10-03T08-18-03.jpg",
+      "classifiedAt": 1791015489990,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791015483947_file_PHu5ajDNqt.jpg"
     }
   ]
 }
