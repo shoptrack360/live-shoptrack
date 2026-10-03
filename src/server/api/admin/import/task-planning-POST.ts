@@ -86,11 +86,11 @@ export default async function handler(req: Request, res: Response) {
             tenantId:            tenant.id,
             aircraftNumber,
             taskNumber,
-            revLevel:            revLevel ?? undefined,
-            team:                team ?? undefined,
+            revLevel:            revLevel ?? null,
+            team:                team ?? null,
             plannedHours,
             target,
-            plannedProductivity: plannedProductivity ?? undefined,
+            plannedProductivity: plannedProductivity ?? null,
           }).onDuplicateKeyUpdate({
             set: {
               revLevel:            sql`VALUES(rev_level)`,
@@ -105,11 +105,11 @@ export default async function handler(req: Request, res: Response) {
         } else {
           await db.update(taskPlanning)
             .set({
-              revLevel:            revLevel ?? undefined,
-              team:                team ?? undefined,
+              revLevel:            revLevel ?? null,
+              team:                team ?? null,
               plannedHours,
               target,
-              plannedProductivity: plannedProductivity ?? undefined,
+              plannedProductivity: plannedProductivity ?? null,
             })
             .where(and(
               eq(taskPlanning.tenantId,       tenant.id),
