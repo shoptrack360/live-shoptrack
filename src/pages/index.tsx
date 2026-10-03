@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, Monitor, BarChart2 } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
@@ -855,37 +855,6 @@ export default function HomePage() {
                       </motion.button>
                   )}
 
-                  {/* Dashboard monitors section */}
-                  <p className="text-[10px] tracking-[0.25em] uppercase font-mono mt-3 mb-1"
-                    style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    Live Dashboards
-                  </p>
-
-                  {([
-                    { Icon: Monitor, label: 'G-DASH MONITOR', href: '/gdash' },
-                    { Icon: BarChart2, label: 'PULSE DASHBOARD', href: '/metrics' },
-                  ] as { Icon: React.ElementType; label: string; href: string }[]).map(({ Icon, label, href }) => (
-                    <motion.button
-                      key={label}
-                      type="button"
-                      onClick={() => window.open(href, '_blank')}
-                      className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2 px-4"
-                      style={{
-                        background: 'transparent',
-                        border: '1px solid hsl(var(--accent) / 0.35)',
-                        color: 'hsl(var(--accent) / 0.65)'
-                      }}
-                      whileHover={{
-                        borderColor: 'hsl(var(--accent))',
-                        color: 'hsl(var(--accent))',
-                        background: 'hsl(var(--accent) / 0.10)'
-                      }}
-                      whileTap={{ scale: 0.98 }}
-                      transition={{ duration: 0.15 }}>
-                      <Icon size={15} strokeWidth={2} className="shrink-0" />
-                      <span className="text-[10px] truncate">{label}</span>
-                    </motion.button>
-                  ))}
                   </motion.div>
 
                   {/* Right — Report shortcuts + collapsible Visitor Guide */}

@@ -1678,9 +1678,8 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 }}
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.06)';}}
-                aria-label="Open G-Dash in Looker Studio">
-                  <ExternalLink size={10} />Looker G-Dash
-
+                aria-label="Open G-Dash Monitor">
+                  <ExternalLink size={10} />G-Dash Monitor
               </a>
 
                 {/* Metrics */}
@@ -1696,8 +1695,8 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 }}
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)';}}
-                aria-label="Open Metrics Dashboard">
-                  <ExternalLink size={10} />Looker Metrics
+                aria-label="Open Pulse Dashboard">
+                  <ExternalLink size={10} />Pulse Dashboard
               </a>
 
                 {/* Historical KPIs */}
@@ -1713,8 +1712,8 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 }}
                 onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-green) / 0.14)';}}
                 onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-green) / 0.06)';}}
-                aria-label="Open Historical Metrics in Looker Studio">
-                  <ExternalLink size={10} />Looker KPI History
+                aria-label="Open Historical KPI Metrics">
+                  <ExternalLink size={10} />KPI History
               </a>
 
                 {/* Close ✕ */}
