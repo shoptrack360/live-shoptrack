@@ -126,8 +126,8 @@ function StartForm({ onSuccess }: StartFormProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
-      setError('Name, Stamp #, Work Order #, and Step are required.');
+    if (!name || !stampNumber || !workOrderNumber || !stepNumber || !aircraftSN) {
+      setError('Name, Stamp #, Work Order #, Aircraft S/N, and Step are required.');
       return;
     }
     setLoading(true);
@@ -217,10 +217,11 @@ function StartForm({ onSuccess }: StartFormProps) {
           </select>
         </div>
 
-        {/* Aircraft S/N — optional dropdown */}
+        {/* Aircraft S/N — required; hours without S/N cannot roll up to dashboards */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{wo_tracker.form.fields.aircraftLabel}</span>
+            <span style={{ color: 'hsl(var(--destructive))' }}> *</span>
           </label>
           <select
             value={aircraftSN}
@@ -230,6 +231,7 @@ function StartForm({ onSuccess }: StartFormProps) {
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
             disabled={dropdownsLoading}
+            required
           >
             <option value="" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {dropdownsLoading ? 'Loading…' : wo_tracker.form.fields.aircraftPlaceholder}

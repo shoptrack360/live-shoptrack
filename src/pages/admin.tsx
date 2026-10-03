@@ -1766,7 +1766,9 @@ interface RegistryCol<T> {label: string;render: (row: T) => React.ReactNode;}
 
 // ── Task Planning Registry (with per-S/N bulk delete) ─────────────────────────
 function TaskPlanningRegistry() {
-  type TPRow = { id: number; aircraftNumber: string; taskNumber: string; revLevel: string | null; team: string | null; plannedHours: string; status: string; };
+  // #10 — masterRevLevel is annotated by the API from the tasks table so we
+  // can show a ⚠ badge when the planning rev lags the master task registry rev.
+  type TPRow = { id: number; aircraftNumber: string; taskNumber: string; revLevel: string | null; masterRevLevel: string | null; team: string | null; plannedHours: string; status: string; };
   const [rows, setRows] = useState<TPRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState('');
@@ -1916,7 +1918,23 @@ function TaskPlanningRegistry() {
                   {filtered.map((r, i) => (
                     <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                       <td className="px-3 py-1.5">{r.taskNumber}</td>
-                      <td className="px-3 py-1.5 font-mono">{r.revLevel || '—'}</td>
+                      <td className="px-3 py-1.5 font-mono">
+                        <span>{r.revLevel || '—'}</span>
+                        {/* #10 — Rev lag warning: planning rev is behind master task registry */}
+                        {r.masterRevLevel && r.revLevel && r.revLevel !== r.masterRevLevel && (
+                          <span
+                            className="ml-1.5 px-1 py-0.5 rounded text-[10px] font-bold"
+                            title={`Master task registry is at ${r.masterRevLevel} — planning row is at ${r.revLevel}`}
+                            style={{
+                              background: 'hsl(var(--warning) / 0.15)',
+                              color: 'hsl(var(--warning))',
+                              border: '1px solid hsl(var(--warning) / 0.4)',
+                            }}
+                          >
+                            ⚠ {r.masterRevLevel}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-3 py-1.5">{r.team || '—'}</td>
                       <td className="px-3 py-1.5">{r.plannedHours}</td>
                       <td className="px-3 py-1.5">{r.status}</td>

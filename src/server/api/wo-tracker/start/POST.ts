@@ -27,8 +27,10 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
     const { name, stampNumber, workOrderNumber, aircraftSN, stepNumber, rework } = req.body;
 
-    if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
-      return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, stepNumber' });
+    // #7 — Aircraft S/N is now required; hours without an S/N cannot be
+    // attributed to a task planning row and would be orphaned from dashboards.
+    if (!name || !stampNumber || !workOrderNumber || !stepNumber || !aircraftSN) {
+      return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, aircraftSN, stepNumber' });
     }
 
     // ── Red-tag check ─────────────────────────────────────────────────────────
