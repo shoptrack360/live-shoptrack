@@ -108,20 +108,39 @@ function StartForm({ onSuccess }: StartFormProps) {
   const [error, setError] = useState('');
   const [woOptions, setWoOptions] = useState<string[]>([]);
   const [aircraftOptions, setAircraftOptions] = useState<string[]>([]);
-  const [stepOptions, setStepOptions] = useState<string[]>([]);
+  const [stepOptions, setStepOptions] = useState<{ value: string; label: string }[]>([]);
   const [dropdownsLoading, setDropdownsLoading] = useState(true);
+  const [stepsLoading, setStepsLoading] = useState(false);
 
+  // Load WO list + aircraft on mount
   useEffect(() => {
     fetch('/api/wo-tracker/dropdowns')
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then((data: { workOrders: string[]; aircraft: string[]; steps: string[] }) => {
+      .then((data: { workOrders: string[]; aircraft: string[] }) => {
         setWoOptions(data.workOrders);
         setAircraftOptions(data.aircraft);
-        setStepOptions(data.steps);
       })
       .catch(() => { /* keep empty */ })
       .finally(() => setDropdownsLoading(false));
   }, []);
+
+  // When WO changes, fetch that WO's available planned steps
+  useEffect(() => {
+    if (!workOrderNumber) {
+      setStepOptions([]);
+      setStepNumber('');
+      return;
+    }
+    setStepsLoading(true);
+    setStepNumber('');
+    fetch(`/api/wo-tracker/wo-steps?workOrder=${encodeURIComponent(workOrderNumber)}`)
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then((data: { steps: { value: string; label: string }[] }) => {
+        setStepOptions(data.steps);
+      })
+      .catch(() => setStepOptions([]))
+      .finally(() => setStepsLoading(false));
+  }, [workOrderNumber]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -242,7 +261,7 @@ function StartForm({ onSuccess }: StartFormProps) {
           </select>
         </div>
 
-        {/* Step — full width */}
+        {/* Step — full width; loads after WO is selected */}
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{wo_tracker.form.fields.stepLabel}</span>
@@ -254,14 +273,20 @@ function StartForm({ onSuccess }: StartFormProps) {
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
-            disabled={dropdownsLoading}
+            disabled={!workOrderNumber || stepsLoading}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {dropdownsLoading ? 'Loading…' : wo_tracker.form.fields.stepPlaceholder}
+              {stepsLoading
+                ? 'Loading steps…'
+                : !workOrderNumber
+                  ? 'Select a Work Order first'
+                  : stepOptions.length === 0
+                    ? 'No available steps'
+                    : wo_tracker.form.fields.stepPlaceholder}
             </option>
             {stepOptions.map(opt => (
-              <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
-                {opt}
+              <option key={opt.value} value={opt.value} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                {opt.label}
               </option>
             ))}
           </select>

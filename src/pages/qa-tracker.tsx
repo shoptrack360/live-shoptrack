@@ -571,6 +571,41 @@ function SearchPanel({ onResults }: SearchPanelProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // WO dropdown options
+  const [woOptions, setWoOptions] = useState<string[]>([]);
+  const [woOptionsLoading, setWoOptionsLoading] = useState(false);
+  // Step dropdown options for the selected WO (includes already-approved steps for QA search)
+  const [stepOptions, setStepOptions] = useState<{ value: string; label: string }[]>([]);
+  const [stepsLoading, setStepsLoading] = useState(false);
+
+  // Load active WOs when switching to WO_STEP mode
+  useEffect(() => {
+    if (searchType !== 'WO_STEP') return;
+    setWoOptionsLoading(true);
+    fetch('/api/wo-tracker/dropdowns')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then((data: { workOrders: string[] }) => setWoOptions(data.workOrders))
+      .catch(() => setWoOptions([]))
+      .finally(() => setWoOptionsLoading(false));
+  }, [searchType]);
+
+  // Load steps for selected WO — QA sees ALL planned steps (including approved, for re-inspection)
+  useEffect(() => {
+    if (!workOrderNumber || searchType !== 'WO_STEP') {
+      setStepOptions([]);
+      setStepNumber('');
+      return;
+    }
+    setStepsLoading(true);
+    setStepNumber('');
+    // Use the same endpoint but we show all steps (approved ones may need re-inspection)
+    fetch(`/api/wo-tracker/wo-steps?workOrder=${encodeURIComponent(workOrderNumber)}`)
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then((data: { steps: { value: string; label: string }[] }) => setStepOptions(data.steps))
+      .catch(() => setStepOptions([]))
+      .finally(() => setStepsLoading(false));
+  }, [workOrderNumber, searchType]);
+
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     setError('');
@@ -601,7 +636,7 @@ function SearchPanel({ onResults }: SearchPanelProps) {
       {/* Type toggle */}
       <div className="flex gap-2">
         {(['TASK', 'WO_STEP'] as const).map((t) => (
-          <button key={t} type="button" onClick={() => setSearchType(t)}
+          <button key={t} type="button" onClick={() => { setSearchType(t); setWorkOrderNumber(''); setStepNumber(''); }}
             className="flex-1 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-all duration-150"
             style={{
               background: searchType === t ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)',
@@ -632,15 +667,51 @@ function SearchPanel({ onResults }: SearchPanelProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>WO #</label>
-            <input type="text" value={workOrderNumber} onChange={e => setWorkOrderNumber(e.target.value)}
-              placeholder="e.g. WO-2024-001" className={fieldClass} style={inputStyle()}
-              onFocus={onInputFocus} onBlur={onInputBlur} />
+            <select
+              value={workOrderNumber}
+              onChange={e => setWorkOrderNumber(e.target.value)}
+              className={fieldClass}
+              style={selectStyle()}
+              onFocus={onSelectFocus}
+              onBlur={onSelectBlur}
+              disabled={woOptionsLoading}
+            >
+              <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {woOptionsLoading ? 'Loading…' : 'Select WO #'}
+              </option>
+              {woOptions.map(opt => (
+                <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                  {opt}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Step #</label>
-            <input type="text" value={stepNumber} onChange={e => setStepNumber(e.target.value)}
-              placeholder="e.g. Step 3" className={fieldClass} style={inputStyle()}
-              onFocus={onInputFocus} onBlur={onInputBlur} />
+            <select
+              value={stepNumber}
+              onChange={e => setStepNumber(e.target.value)}
+              className={fieldClass}
+              style={selectStyle()}
+              onFocus={onSelectFocus}
+              onBlur={onSelectBlur}
+              disabled={!workOrderNumber || stepsLoading}
+            >
+              <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {stepsLoading
+                  ? 'Loading steps…'
+                  : !workOrderNumber
+                    ? 'Select WO first'
+                    : stepOptions.length === 0
+                      ? 'No steps found'
+                      : 'Select step'}
+              </option>
+              {stepOptions.map(opt => (
+                <option key={opt.value} value={opt.value} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       )}
