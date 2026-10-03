@@ -1,0 +1,22 @@
+{
+  "announcementBar": "Operational KPIs — Performance Scorecard, Workforce Attrition, and Safety & OSHA compliance",
+  "headerTitle": "Operational KPIs",
+  "headerSubtitle": "Scorecard · Workforce Attrition · Safety & OSHA Compliance",
+  "authGateMessage": "Portal session required to view KPIs-Dash.",
+  "perfSummaryTitle": "Overall Scorecard: 3 of 4 KPIs On Target",
+  "perfSummaryBody": "On-Time Delivery is 0.8% below the 95% threshold. All other key performance indicators are within acceptable ranges for the current reporting period.",
+  "perfTableTitle": "Detailed KPI Scorecard — Current Period",
+  "perfTableSubtitle": "All metrics reflect the most recent completed reporting cycle. Targets set by Operations Management.",
+  "attrSummaryTitle": "Attrition Well Below Industry Average",
+  "attrSummaryBody": "At 8.3%, the annual attrition rate is 9.9 percentage points below the aerospace MRO industry average of 18.2%. Workforce stability is a competitive advantage.",
+  "attrBreakdownTitle": "Attrition Breakdown — YTD",
+  "attrBreakdownSubtitle": "Separation types and contributing factors for the current year",
+  "deptHeadcountTitle": "Headcount by Department",
+  "deptHeadcountSubtitle": "Current active employees per functional area",
+  "safetySummaryTitle": "0 OSHA Recordable Incidents — 247 Consecutive Safe Days",
+  "safetySummaryBody": "The facility has maintained a perfect OSHA recordable record for the current year. All 4 close calls were investigated, root-caused, and corrective actions closed within 5 business days. Safety training compliance is at 100%.",
+  "safetyMetricsTitle": "Safety Metrics Detail",
+  "safetyMetricsSubtitle": "Current period safety performance indicators",
+  "oshaTitle": "OSHA Benchmark Comparison",
+  "oshaSubtitle": "Facility performance vs. US aerospace MRO industry averages (NAICS 488190)"
+}

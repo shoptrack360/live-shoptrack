@@ -669,6 +669,28 @@ export const schemas = {
         "note": z.string(),
         "id": z.string()
       }))
+    }),
+    kpis_dash: z.object({
+      "announcementBar": z.string(),
+      "headerTitle": z.string(),
+      "headerSubtitle": z.string(),
+      "authGateMessage": z.string(),
+      "perfSummaryTitle": z.string(),
+      "perfSummaryBody": z.string(),
+      "perfTableTitle": z.string(),
+      "perfTableSubtitle": z.string(),
+      "attrSummaryTitle": z.string(),
+      "attrSummaryBody": z.string(),
+      "attrBreakdownTitle": z.string(),
+      "attrBreakdownSubtitle": z.string(),
+      "deptHeadcountTitle": z.string(),
+      "deptHeadcountSubtitle": z.string(),
+      "safetySummaryTitle": z.string(),
+      "safetySummaryBody": z.string(),
+      "safetyMetricsTitle": z.string(),
+      "safetyMetricsSubtitle": z.string(),
+      "oshaTitle": z.string(),
+      "oshaSubtitle": z.string()
     })
   }
 };

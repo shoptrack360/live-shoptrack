@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, LayoutDashboard, BarChart2 } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
@@ -830,7 +830,9 @@ export default function HomePage() {
                   { Icon: Wrench, label: 'TOOLING DATABASE', onClick: () => navigate('/tooling-cert') },
                   { Icon: GraduationCap, label: 'TRAINING DATABASE', onClick: () => navigate('/employee-training') },
                   { Icon: Package, label: 'INVENTORY TRACKER', onClick: () => navigate('/inventory') },
-                  { Icon: Warehouse, label: 'STOCKROOM', onClick: () => navigate('/stockroom') }] as
+                  { Icon: Warehouse, label: 'STOCKROOM', onClick: () => navigate('/stockroom') },
+                  { Icon: LayoutDashboard, label: 'G-DASH (OVERHEAD)', onClick: () => window.open('/gdash', '_blank') },
+                  { Icon: BarChart2, label: 'KPIS-DASH (OVERHEAD)', onClick: () => window.open('/kpis-dash', '_blank') }] as
                   {Icon: React.ElementType;label: string;onClick?: () => void;}[]).map(({ Icon, label, onClick }) =>
                   <motion.button
                     key={label}

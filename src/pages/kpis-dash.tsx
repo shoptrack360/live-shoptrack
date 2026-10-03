@@ -1,0 +1,505 @@
+/**
+ * /kpis-dash — KPIs-Dash Overhead Monitor
+ *
+ * A second overhead-monitor view alongside G-Dash. Three tab sections:
+ *   1. Performance Scorecard — 4 KPI hero cards + overall summary banner + detailed KPI table
+ *   2. Workforce Attrition   — 4 KPI hero cards + attrition summary banner + breakdown grid + dept headcount
+ *   3. Safety & OSHA         — 4 KPI hero cards + safety summary banner + metrics detail + OSHA benchmark table
+ *
+ * Data: hardcoded snapshot (same "Hardcoded Snapshot" concept as the Looker reference).
+ * Auth: same portal localStorage/sessionStorage token as G-Dash.
+ * Style: matches G-Dash dark aesthetic — metrics-bg/surface/border tokens, mono font.
+ */
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router';
+import { Helmet } from '@dr.pogodin/react-helmet';
+import { ArrowLeft, RefreshCw, BarChart2, LayoutDashboard, ShieldCheck, Users } from 'lucide-react';
+import { kpis_dash } from 'virtual:content';
+
+const SESSION_TOKEN_KEY = 'lst_portal_token';
+
+// ── Colour tokens (mirrors gdash.tsx) ─────────────────────────────────────────
+const CG = {
+  green:  'hsl(var(--portal-status-green))',
+  amber:  'hsl(var(--portal-status-amber))',
+  red:    'hsl(var(--portal-status-red))',
+  blue:   'hsl(var(--portal-status-blue))',
+  purple: 'hsl(var(--metrics-chart-purple))',
+  teal:   'hsl(var(--metrics-chart-teal))',
+  sky:    'hsl(var(--metrics-chart-sky))',
+  dim:    'hsl(var(--metrics-text-dim))',
+  mid:    'hsl(var(--metrics-text-mid))',
+  fg:     'hsl(var(--foreground))',
+  muted:  'hsl(var(--muted-foreground))',
+  surf:   'hsl(var(--metrics-surface))',
+  border: 'hsl(var(--metrics-border))',
+  raised: 'hsl(var(--metrics-surface-raised))',
+  raisedBorder: 'hsl(var(--metrics-border-raised))',
+};
+
+// ── Snapshot data ─────────────────────────────────────────────────────────────
+
+type HeroCard = { label: string; value: string; sub: string; badge: string; badgeColor: string; topColor: string };
+type PerfRow  = { metric: string; category: string; catColor: string; target: string; actual: string; actualColor: string; trend: string; trendColor: string; status: string; statusColor: string; progress: number; progressColor: string };
+type AttrBreak = { label: string; value: string; sub: string; note: string };
+type DeptRow   = { dept: string; count: number; color: string };
+type SafetyMetric = { label: string; value: string; sub: string; note: string };
+type BenchRow  = { metric: string; facility: string; facilityColor: string; industry: string; vs: string; vsColor: string };
+
+// Tab 1 — Performance Scorecard
+const PERF_HEROES: HeroCard[] = [
+  { label: 'ON-TIME DELIVERY',       value: '94.2%',   sub: 'Target: ≥ 95%',         badge: 'Near Target',   badgeColor: CG.amber, topColor: CG.amber },
+  { label: 'FIRST-PASS YIELD',       value: '97.1%',   sub: 'Target: ≥ 95%',         badge: 'On Target',     badgeColor: CG.green, topColor: CG.green },
+  { label: 'REWORK RATE',            value: '2.9%',    sub: 'Target: ≤ 3%',          badge: 'Within Limit',  badgeColor: CG.green, topColor: CG.amber },
+  { label: 'CUSTOMER SATISFACTION',  value: '4.7 / 5', sub: 'Based on 38 reviews',   badge: 'Excellent',     badgeColor: CG.green, topColor: CG.green },
+];
+
+const PERF_ROWS: PerfRow[] = [
+  { metric: 'On-Time Delivery',      category: 'Delivery',   catColor: CG.blue,   target: '≥ 95.0%',    actual: '94.2%',     actualColor: CG.amber, trend: '↑ +1.2%',     trendColor: CG.green, status: 'Near Target',  statusColor: CG.amber, progress: 94,  progressColor: CG.amber },
+  { metric: 'First-Pass Yield',      category: 'Quality',    catColor: CG.green,  target: '≥ 95.0%',    actual: '97.1%',     actualColor: CG.green, trend: '↑ +0.4%',     trendColor: CG.green, status: 'On Target',    statusColor: CG.green, progress: 97,  progressColor: CG.green },
+  { metric: 'Rework Rate',           category: 'Quality',    catColor: CG.green,  target: '≤ 3.0%',     actual: '2.9%',      actualColor: CG.green, trend: '↓ -0.3%',     trendColor: CG.green, status: 'Within Limit', statusColor: CG.green, progress: 97,  progressColor: CG.green },
+  { metric: 'Schedule Adherence',    category: 'Planning',   catColor: CG.purple, target: '≥ 90.0%',    actual: '91.8%',     actualColor: CG.green, trend: '→ 0.0%',      trendColor: CG.mid,   status: 'On Target',    statusColor: CG.green, progress: 92,  progressColor: CG.green },
+  { metric: 'MRO Cycle Time',        category: 'Efficiency', catColor: CG.teal,   target: '≤ 14 days',  actual: '11.4 days', actualColor: CG.green, trend: '↓ -0.8 days', trendColor: CG.green, status: 'On Target',    statusColor: CG.green, progress: 81,  progressColor: CG.green },
+  { metric: 'Open NCRs',             category: 'Quality',    catColor: CG.green,  target: '≤ 5',        actual: '7',         actualColor: CG.amber, trend: '↓ -2',        trendColor: CG.green, status: 'Above Target', statusColor: CG.amber, progress: 71,  progressColor: CG.amber },
+  { metric: 'Customer Satisfaction', category: 'Customer',   catColor: CG.sky,    target: '≥ 4.5 / 5',  actual: '4.7 / 5',   actualColor: CG.green, trend: '↑ +0.1',      trendColor: CG.green, status: 'Excellent',    statusColor: CG.green, progress: 94,  progressColor: CG.green },
+  { metric: 'Labor Utilization',     category: 'Workforce',  catColor: CG.blue,   target: '≥ 85%',      actual: '88.3%',     actualColor: CG.green, trend: '↑ +2.1%',     trendColor: CG.green, status: 'On Target',    statusColor: CG.green, progress: 88,  progressColor: CG.blue  },
+];
+
+// Tab 2 — Workforce Attrition
+const ATTR_HEROES: HeroCard[] = [
+  { label: 'CURRENT HEADCOUNT',    value: '24',      sub: 'Active employees',              badge: 'Full Roster',      badgeColor: CG.blue,  topColor: CG.blue   },
+  { label: 'ANNUAL ATTRITION RATE',value: '8.3%',    sub: 'Industry avg: 18.2%',           badge: 'Well Below Avg',   badgeColor: CG.green, topColor: CG.green  },
+  { label: 'YTD SEPARATIONS',      value: '2',       sub: 'Voluntary: 1 · Involuntary: 1', badge: 'Low Activity',     badgeColor: CG.amber, topColor: CG.amber  },
+  { label: 'AVG TENURE',           value: '4.2 yrs', sub: 'Median: 3.8 years',             badge: 'Stable Workforce', badgeColor: CG.green, topColor: CG.green  },
+];
+
+const ATTR_BREAKDOWN: AttrBreak[] = [
+  { label: 'VOLUNTARY',     value: '1', sub: 'Resignation',       note: '→ Normal'   },
+  { label: 'INVOLUNTARY',   value: '1', sub: 'Performance',       note: '→ Normal'   },
+  { label: 'RETIREMENTS',   value: '0', sub: 'YTD',               note: '↓ None'     },
+  { label: 'NEW HIRES YTD', value: '3', sub: 'Net +1 headcount',  note: '↑ Growing'  },
+];
+
+const DEPT_HEADCOUNT: DeptRow[] = [
+  { dept: 'Shop Technicians',     count: 15, color: CG.sky    },
+  { dept: 'QA / Inspection',      count: 4,  color: CG.green  },
+  { dept: 'Planning & Scheduling',count: 2,  color: CG.amber  },
+  { dept: 'Receiving / Stores',   count: 2,  color: CG.purple },
+  { dept: 'Management',           count: 1,  color: CG.dim    },
+];
+
+// Tab 3 — Safety & OSHA
+const SAFETY_HEROES: HeroCard[] = [
+  { label: 'OSHA RECORDABLE INCIDENTS', value: '0',    sub: 'YTD · Target: 0',          badge: 'Perfect Record',  badgeColor: CG.green, topColor: CG.green },
+  { label: 'CLOSE CALLS LOGGED',        value: '4',    sub: 'All investigated & closed', badge: 'All Resolved',   badgeColor: CG.green, topColor: CG.green },
+  { label: 'DAYS WITHOUT INCIDENT',     value: '247',  sub: 'Consecutive safe days',     badge: 'Outstanding',    badgeColor: CG.green, topColor: CG.green },
+  { label: 'SAFETY TRAINING COMPLETE',  value: '100%', sub: '24 of 24 employees',        badge: 'Fully Current',  badgeColor: CG.green, topColor: CG.green },
+];
+
+const SAFETY_METRICS: SafetyMetric[] = [
+  { label: 'OSHA RECORDABLES',   value: '0', sub: 'YTD · Target: 0',            note: 'Beats US MRO average of 2.1 per 100 workers' },
+  { label: 'LOST TIME INCIDENTS',value: '0', sub: 'YTD · Target: 0',            note: 'No lost-time days recorded'                  },
+  { label: 'FIRST AID CASES',    value: '2', sub: 'Minor · Non-recordable',     note: 'Both treated on-site, no medical referral'   },
+  { label: 'NEAR MISSES',        value: '4', sub: 'All investigated & closed',  note: 'Avg close-out: 3.2 business days'            },
+];
+
+const OSHA_BENCHMARK: BenchRow[] = [
+  { metric: 'OSHA Recordable Rate',  facility: '0.0',      facilityColor: CG.green, industry: '2.1 per 100',             vs: '↓ 2.1 Better',  vsColor: CG.green },
+  { metric: 'Lost Time Rate (DART)', facility: '0.0',      facilityColor: CG.green, industry: '1.4 per 100',             vs: '↓ 1.4 Better',  vsColor: CG.green },
+  { metric: 'Severity Rate',         facility: '0.0',      facilityColor: CG.green, industry: '18.3 days/case',          vs: '↓ 18.3 Better', vsColor: CG.green },
+  { metric: 'Near Miss Reporting',   facility: '4 logged', facilityColor: CG.sky,   industry: 'Industry: under-reported',vs: '✓ Proactive',   vsColor: CG.green },
+  { metric: 'Training Compliance',   facility: '100%',     facilityColor: CG.green, industry: '~82% avg',                vs: '↑ 18% Better',  vsColor: CG.green },
+];
+
+// ── Shared components ─────────────────────────────────────────────────────────
+
+function LiveClock() {
+  const [time, setTime] = useState(() => new Date());
+  const rafRef = useRef<number | null>(null);
+  useEffect(() => {
+    let last = -1;
+    function tick() {
+      const now = new Date();
+      if (now.getSeconds() !== last) { last = now.getSeconds(); setTime(new Date(now)); }
+      rafRef.current = requestAnimationFrame(tick);
+    }
+    rafRef.current = requestAnimationFrame(tick);
+    return () => { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current); };
+  }, []);
+  const hh = String(time.getHours()).padStart(2, '0');
+  const mm = String(time.getMinutes()).padStart(2, '0');
+  const ss = String(time.getSeconds()).padStart(2, '0');
+  return (
+    <div className="flex items-center gap-1 shrink-0 select-none">
+      <span className="text-[18px] font-mono font-bold tabular-nums tracking-tight" style={{ color: CG.fg }}>{hh}:{mm}</span>
+      <span className="text-[13px] font-mono tabular-nums" style={{ color: CG.mid }}>:{ss}</span>
+    </div>
+  );
+}
+
+function KpiHeroCard({ card }: { card: HeroCard }) {
+  return (
+    <div className="flex-1 min-w-[180px] rounded-lg p-4 flex flex-col gap-2 relative overflow-hidden"
+      style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
+      <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-lg" style={{ background: card.topColor }} />
+      <p className="text-[10px] font-mono tracking-[0.2em] uppercase mt-1" style={{ color: CG.muted }}>{card.label}</p>
+      <p className="text-[32px] font-mono font-bold tabular-nums leading-none" style={{ color: card.topColor }}>{card.value}</p>
+      <p className="text-[11px] font-mono" style={{ color: CG.mid }}>{card.sub}</p>
+      <span className="self-start text-[10px] font-mono font-semibold px-2 py-0.5 rounded-sm"
+        style={{ background: `${card.badgeColor}22`, color: card.badgeColor, border: `1px solid ${card.badgeColor}55` }}>
+        {card.badge}
+      </span>
+    </div>
+  );
+}
+
+function SummaryBanner({ titleNode, bodyNode }: { titleNode: React.ReactNode; bodyNode: React.ReactNode }) {
+  return (
+    <div className="rounded-lg p-4 flex items-start gap-3"
+      style={{ background: `${CG.green}18`, border: `1px solid ${CG.green}44` }}>
+      <div className="w-5 h-5 rounded flex items-center justify-center shrink-0 mt-0.5" style={{ background: CG.green }}>
+        <svg width="11" height="11" viewBox="0 0 12 12" fill="none">
+          <path d="M2 6l3 3 5-5" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </div>
+      <div>
+        <p className="text-[13px] font-semibold mb-1" style={{ color: CG.green }}>{titleNode}</p>
+        <p className="text-[12px] font-mono leading-relaxed" style={{ color: CG.mid }}>{bodyNode}</p>
+      </div>
+    </div>
+  );
+}
+
+function SectionCard({ titleNode, subtitleNode, children }: { titleNode: React.ReactNode; subtitleNode?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg p-5 flex flex-col gap-4" style={{ background: CG.raised, border: `1px solid ${CG.raisedBorder}` }}>
+      <div>
+        <p className="text-[13px] font-semibold" style={{ color: CG.fg }}>📋 {titleNode}</p>
+        {subtitleNode && <p className="text-[11px] font-mono mt-0.5" style={{ color: CG.muted }}>{subtitleNode}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function CatPill({ label, color }: { label: string; color: string }) {
+  return (
+    <span className="inline-block text-[10px] font-mono font-semibold px-2 py-0.5 rounded-sm"
+      style={{ background: `${color}22`, color, border: `1px solid ${color}55` }}>
+      {label}
+    </span>
+  );
+}
+
+function ProgressBar({ pct, color }: { pct: number; color: string }) {
+  return (
+    <div className="flex items-center gap-2 min-w-[100px]">
+      <div className="flex-1 h-1.5 rounded-full" style={{ background: `${color}22` }}>
+        <div className="h-1.5 rounded-full" style={{ width: `${Math.min(pct, 100)}%`, background: color }} />
+      </div>
+      <span className="text-[11px] font-mono tabular-nums w-10 text-right" style={{ color }}>{pct}%</span>
+    </div>
+  );
+}
+
+// ── Tab content ───────────────────────────────────────────────────────────────
+
+function PerformanceTab() {
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap gap-4">
+        {PERF_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
+      </div>
+      <SummaryBanner
+        titleNode={<span>{kpis_dash.perfSummaryTitle}</span>}
+        bodyNode={<span>{kpis_dash.perfSummaryBody}</span>} />
+      <SectionCard
+        titleNode={<span>{kpis_dash.perfTableTitle}</span>}
+        subtitleNode={<span>{kpis_dash.perfTableSubtitle}</span>}>
+        <div className="overflow-x-auto">
+          <table className="w-full text-[12px] font-mono border-collapse">
+            <thead>
+              <tr style={{ borderBottom: `1px solid ${CG.border}` }}>
+                {['METRIC', 'CATEGORY', 'TARGET', 'ACTUAL', 'TREND', 'STATUS', 'PROGRESS'].map((col) => (
+                  <th key={col} className="text-left pb-2 pr-4 font-normal tracking-[0.15em] text-[10px]" style={{ color: CG.muted }}>{col}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {PERF_ROWS.map((row, i) => (
+                <tr key={i} style={{ borderBottom: `1px solid ${CG.border}44` }}>
+                  <td className="py-2.5 pr-4 font-semibold" style={{ color: CG.fg }}>{row.metric}</td>
+                  <td className="py-2.5 pr-4"><CatPill label={row.category} color={row.catColor} /></td>
+                  <td className="py-2.5 pr-4" style={{ color: CG.muted }}>{row.target}</td>
+                  <td className="py-2.5 pr-4 font-bold tabular-nums" style={{ color: row.actualColor }}>{row.actual}</td>
+                  <td className="py-2.5 pr-4 tabular-nums" style={{ color: row.trendColor }}>{row.trend}</td>
+                  <td className="py-2.5 pr-4">
+                    <span className="text-[10px] font-semibold px-2 py-0.5 rounded-sm"
+                      style={{ background: `${row.statusColor}22`, color: row.statusColor, border: `1px solid ${row.statusColor}55` }}>
+                      {row.status}
+                    </span>
+                  </td>
+                  <td className="py-2.5 min-w-[140px]"><ProgressBar pct={row.progress} color={row.progressColor} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </SectionCard>
+    </div>
+  );
+}
+
+function WorkforceTab() {
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap gap-4">
+        {ATTR_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
+      </div>
+      <SummaryBanner
+        titleNode={<span>{kpis_dash.attrSummaryTitle}</span>}
+        bodyNode={<span>{kpis_dash.attrSummaryBody}</span>} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <SectionCard
+          titleNode={<span>{kpis_dash.attrBreakdownTitle}</span>}
+          subtitleNode={<span>{kpis_dash.attrBreakdownSubtitle}</span>}>
+          <div className="grid grid-cols-2 gap-3">
+            {ATTR_BREAKDOWN.map((item, i) => (
+              <div key={i} className="rounded-md p-3 flex flex-col gap-1"
+                style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
+                <p className="text-[9px] font-mono tracking-[0.2em] uppercase" style={{ color: CG.muted }}>{item.label}</p>
+                <p className="text-[28px] font-mono font-bold tabular-nums leading-none" style={{ color: CG.fg }}>{item.value}</p>
+                <p className="text-[11px] font-mono" style={{ color: CG.mid }}>{item.sub}</p>
+                <p className="text-[11px] font-mono" style={{ color: item.note.startsWith('↑') ? CG.green : CG.mid }}>{item.note}</p>
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+        <SectionCard
+          titleNode={<span>{kpis_dash.deptHeadcountTitle}</span>}
+          subtitleNode={<span>{kpis_dash.deptHeadcountSubtitle}</span>}>
+          <div className="flex flex-col gap-3">
+            {DEPT_HEADCOUNT.map((d, i) => (
+              <div key={i} className="flex items-center gap-3">
+                <span className="text-[12px] font-mono w-44 shrink-0" style={{ color: CG.fg }}>{d.dept}</span>
+                <div className="flex-1 h-2.5 rounded-full" style={{ background: `${d.color}22` }}>
+                  <div className="h-2.5 rounded-full" style={{ width: `${(d.count / 15) * 100}%`, background: d.color }} />
+                </div>
+                <span className="text-[12px] font-mono tabular-nums w-6 text-right" style={{ color: d.color }}>{d.count}</span>
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+      </div>
+    </div>
+  );
+}
+
+function SafetyTab() {
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap gap-4">
+        {SAFETY_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
+      </div>
+      <SummaryBanner
+        titleNode={<span>{kpis_dash.safetySummaryTitle}</span>}
+        bodyNode={<span>{kpis_dash.safetySummaryBody}</span>} />
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <SectionCard
+          titleNode={<span>{kpis_dash.safetyMetricsTitle}</span>}
+          subtitleNode={<span>{kpis_dash.safetyMetricsSubtitle}</span>}>
+          <div className="grid grid-cols-2 gap-3">
+            {SAFETY_METRICS.map((m, i) => (
+              <div key={i} className="rounded-md p-3 flex flex-col gap-1"
+                style={{ background: CG.surf, border: `1px solid ${CG.green}33` }}>
+                <p className="text-[9px] font-mono tracking-[0.2em] uppercase" style={{ color: CG.muted }}>{m.label}</p>
+                <p className="text-[28px] font-mono font-bold tabular-nums leading-none" style={{ color: CG.green }}>{m.value}</p>
+                <p className="text-[11px] font-mono" style={{ color: CG.mid }}>{m.sub}</p>
+                <p className="text-[11px] font-mono leading-snug" style={{ color: CG.muted }}>{m.note}</p>
+              </div>
+            ))}
+          </div>
+        </SectionCard>
+        <SectionCard
+          titleNode={<span>{kpis_dash.oshaTitle}</span>}
+          subtitleNode={<span>{kpis_dash.oshaSubtitle}</span>}>
+          <table className="w-full text-[12px] font-mono border-collapse">
+            <thead>
+              <tr style={{ borderBottom: `1px solid ${CG.border}` }}>
+                {['METRIC', 'THIS FACILITY', 'US INDUSTRY AVG', 'VS. AVG'].map((col) => (
+                  <th key={col} className="text-left pb-2 pr-3 font-normal tracking-[0.12em] text-[10px]" style={{ color: CG.muted }}>{col}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {OSHA_BENCHMARK.map((row, i) => (
+                <tr key={i} style={{ borderBottom: `1px solid ${CG.border}44` }}>
+                  <td className="py-2.5 pr-3" style={{ color: CG.fg }}>{row.metric}</td>
+                  <td className="py-2.5 pr-3 font-bold tabular-nums" style={{ color: row.facilityColor }}>{row.facility}</td>
+                  <td className="py-2.5 pr-3" style={{ color: CG.mid }}>{row.industry}</td>
+                  <td className="py-2.5 font-semibold" style={{ color: row.vsColor }}>{row.vs}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </SectionCard>
+      </div>
+    </div>
+  );
+}
+
+// ── Tab definitions ───────────────────────────────────────────────────────────
+type TabId = 'performance' | 'workforce' | 'safety';
+
+const TABS: { id: TabId; label: string; icon: React.ReactNode; accentColor: string }[] = [
+  { id: 'performance', label: 'Performance Scorecard', icon: <BarChart2 size={13} />,  accentColor: CG.blue   },
+  { id: 'workforce',   label: 'Workforce Attrition',   icon: <Users size={13} />,       accentColor: CG.purple },
+  { id: 'safety',      label: 'Safety & OSHA',         icon: <ShieldCheck size={13} />, accentColor: CG.green  },
+];
+
+// ── Main page ─────────────────────────────────────────────────────────────────
+export default function KpisDashPage() {
+  const navigate = useNavigate();
+  const [authed,    setAuthed]    = useState(false);
+  const [hydrated,  setHydrated]  = useState(false);
+  const [activeTab, setActiveTab] = useState<TabId>('performance');
+  const [lastRefreshed, setLastRefreshed] = useState(() => new Date());
+
+  useEffect(() => {
+    setHydrated(true);
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
+    if (token) setAuthed(true);
+  }, []);
+
+  if (!hydrated) return null;
+
+  // ── Auth gate ────────────────────────────────────────────────────────────
+  if (!authed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--metrics-bg))' }}>
+        <div className="rounded-xl p-8 text-center max-w-sm w-full mx-4"
+          style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
+          <BarChart2 size={36} className="mx-auto mb-4" style={{ color: 'hsl(var(--primary))' }} />
+          <p className="text-sm font-mono mb-4" style={{ color: CG.fg }}><span>{kpis_dash.authGateMessage}</span></p>
+          <button onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+            className="w-full py-2 rounded-md text-sm font-mono transition-colors"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+            ← Workspace
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const activeTabDef = TABS.find((t) => t.id === activeTab)!;
+
+  return (
+    <div className="min-h-screen" style={{ background: 'hsl(var(--metrics-bg))', color: CG.fg }}>
+      <Helmet>
+        <title>KPIs-Dash — ShopTrack 360</title>
+        <meta name="description" content="KPIs-Dash overhead monitor — operational KPI scorecard, workforce attrition, and Safety & OSHA compliance metrics." />
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
+      <h1 className="sr-only">KPIs-Dash Overhead Monitor</h1>
+
+      {/* ── Announcement bar ── */}
+      <div className="px-6 py-1.5 flex items-center justify-between"
+        style={{ background: 'hsl(var(--metrics-header))', borderBottom: `1px solid ${CG.border}` }}>
+        <p className="text-[11px] font-mono" style={{ color: CG.mid }}>
+          <span>{kpis_dash.announcementBar}</span>
+        </p>
+        <span className="text-[11px] font-mono" style={{ color: CG.blue }}>Open full report ↗</span>
+      </div>
+
+      {/* ── Main header ── */}
+      <div className="sticky top-0 z-20 flex flex-col"
+        style={{ background: 'hsl(var(--metrics-header))', borderBottom: `1px solid ${CG.border}` }}>
+
+        {/* Header row */}
+        <div className="flex items-center justify-between px-6 py-3 gap-4">
+          <button
+            onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+            className="flex items-center gap-1.5 text-[12px] font-mono transition-colors shrink-0"
+            style={{ color: CG.muted }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = CG.fg)}
+            onMouseLeave={(e) => (e.currentTarget.style.color = CG.muted)}>
+            <ArrowLeft size={14} />
+            Workspace
+          </button>
+
+          <div className="flex items-center gap-3">
+            <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-7 w-auto object-contain" />
+            <div>
+              <p className="text-[14px] font-mono font-bold" style={{ color: CG.fg }}><span>{kpis_dash.headerTitle}</span></p>
+              <p className="text-[10px] font-mono" style={{ color: CG.muted }}>
+                <span>{kpis_dash.headerSubtitle}</span>
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <span className="text-[10px] font-mono px-2.5 py-1 rounded-full flex items-center gap-1.5"
+              style={{ background: `${CG.green}22`, color: CG.green, border: `1px solid ${CG.green}55` }}>
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: CG.green }} />
+              Hardcoded Snapshot
+            </span>
+            <span className="text-[10px] font-mono px-2.5 py-1 rounded-full"
+              style={{ background: `${CG.blue}22`, color: CG.blue, border: `1px solid ${CG.blue}55` }}>
+              Read-Only
+            </span>
+            <button
+              onClick={() => setLastRefreshed(new Date())}
+              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full transition-colors"
+              style={{ background: CG.surf, border: `1px solid ${CG.border}`, color: CG.muted }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = CG.fg)}
+              onMouseLeave={(e) => (e.currentTarget.style.color = CG.muted)}>
+              <RefreshCw size={11} />
+              Refresh
+            </button>
+            <LiveClock />
+          </div>
+        </div>
+
+        {/* Tab bar */}
+        <div className="flex items-center px-6 border-t" style={{ borderColor: CG.border }}>
+          {TABS.map((tab) => {
+            const active = tab.id === activeTab;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className="flex items-center gap-2 px-4 py-2.5 text-[12px] font-mono transition-colors relative"
+                style={{ color: active ? tab.accentColor : CG.muted }}
+                onMouseEnter={(e) => { if (!active) e.currentTarget.style.color = CG.fg; }}
+                onMouseLeave={(e) => { if (!active) e.currentTarget.style.color = CG.muted; }}>
+                {tab.icon}
+                {tab.label}
+                {active && (
+                  <span className="absolute bottom-0 left-0 right-0 h-[2px] rounded-t-sm"
+                    style={{ background: tab.accentColor }} />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ── Content ── */}
+      <div className="px-6 py-5 max-w-[1600px] mx-auto">
+        <div className="flex items-center gap-2 mb-5">
+          <LayoutDashboard size={14} style={{ color: activeTabDef.accentColor }} />
+          <p className="text-[11px] font-mono tracking-[0.15em] uppercase" style={{ color: activeTabDef.accentColor }}>
+            {activeTabDef.label}
+          </p>
+          <span className="text-[10px] font-mono ml-auto" style={{ color: CG.muted }}>
+            Last refreshed: {lastRefreshed.toLocaleTimeString()}
+          </span>
+        </div>
+
+        {activeTab === 'performance' && <PerformanceTab />}
+        {activeTab === 'workforce'   && <WorkforceTab />}
+        {activeTab === 'safety'      && <SafetyTab />}
+      </div>
+    </div>
+  );
+}

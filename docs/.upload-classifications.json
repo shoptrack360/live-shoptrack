@@ -3866,6 +3866,76 @@
       "storedUploadFilename": "e8miftci25_1791058026017_file_ZZ0eqAFZKA.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/wo-add-button-issue-2"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an operational KPI dashboard showing performance metrics, workforce attrition, and safety compliance. The user wants to create a similar dashboard view called 'KPIs-Dash' for overhead monitors, using this design as a reference for layout and structure.",
+      "fileName": "screenshot-2026-10-03T23-46-10.jpg",
+      "classifiedAt": 1791071374257,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791071171549_file_BhvVWqBKPH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#00FF41",
+        "#1E90FF",
+        "#FFA500",
+        "#1A1A2E",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "A Looker dashboard screenshot showing operational KPIs with a dark theme, three-section layout (Performance Scorecard, Workforce Attrition, Safety & OSHA), and color-coded metrics. User wants to create a new 'KPIs-Dash' view for overhead monitors using this design as a visual reference.",
+      "fileName": "screenshot-2026-10-03T23-47-47.jpg",
+      "classifiedAt": 1791071375262,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791071267725_file_aoO3wD0UGo.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A Looker KPI scorecard dashboard screenshot showing operational metrics with color-coded status indicators and progress bars. The user wants to create a new dashboard view inspired by this design concept for overhead monitors.",
+      "fileName": "screenshot-2026-10-03T23-46-58.jpg",
+      "classifiedAt": 1791071377018,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791071219171_file_t0hnVC4mxh.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A ShopTrack Live operational KPI dashboard screenshot showing Safety & OSHA metrics with three main sections (scorecard, safety metrics detail, and benchmark comparison). User wants to create a similar Looker dashboard view for overhead monitors.",
+      "fileName": "screenshot-2026-10-03T23-48-45.jpg",
+      "classifiedAt": 1791071377605,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791071326111_file_4Gwp2ckYxX.jpg"
     }
   ]
 }
