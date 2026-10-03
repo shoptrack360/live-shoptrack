@@ -21,7 +21,7 @@
     "hours": "Hours — Actual vs Rework vs Planned",
     "inventory": "Inventory",
     "qaStatus": "QA Status per Task",
-    "teamHours": "Team Hours",
+    "scheduleAttainment": "Schedule Attainment — Actual vs Planned hrs per S/N",
     "woLog": "WO Hours Log",
     "recNcr": "Rec NCR by PO",
     "qaLive": "QA Stamp Approvals",

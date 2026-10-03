@@ -428,20 +428,13 @@ export default function MetricsPage() {
       .map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartPurple }));
   })();
 
-  // Team Hours — aggregate across filtered aircraft from teamHours breakdown
-  const teamHoursChartData = (() => {
-    const map: Record<string, { actual: number; planned: number }> = {};
-    for (const a of aircraft) {
-      for (const th of a.teamHours) {
-        if (!map[th.team]) map[th.team] = { actual: 0, planned: 0 };
-        map[th.team].actual  += th.actual;
-        map[th.team].planned += th.planned;
-      }
-    }
-    return Object.entries(map)
-      .map(([team, v]) => ({ team, Actual: parseFloat(v.actual.toFixed(1)), Planned: parseFloat(v.planned.toFixed(1)) }))
-      .sort((a, b) => b.Actual - a.Actual);
-  })();
+  // Schedule Attainment — Actual vs Planned hours per S/N
+  const scheduleAttainmentData = aircraft.map((a) => ({
+    sn:      a.sn,
+    Actual:  parseFloat(a.actualHours.toFixed(1)),
+    Planned: parseFloat(a.plannedHours.toFixed(1)),
+    pct:     a.plannedHours > 0 ? parseFloat(((a.actualHours / a.plannedHours) * 100).toFixed(1)) : 0,
+  }));
 
   const CHART_H = 220;
   const tickStyle = { fontSize: 9, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
@@ -776,21 +769,29 @@ export default function MetricsPage() {
                 )}
               </ChartCard>
 
-              <ChartCard titleNode={<span>{metrics.charts.teamHours}</span>}>
-                {teamHoursChartData.length === 0 ? (
+              <ChartCard titleNode={<span>{metrics.charts.scheduleAttainment}</span>}>
+                {scheduleAttainmentData.length === 0 ? (
                   <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-                    No team hours data
+                    No hours data
                   </div>
                 ) : (
                   <ResponsiveContainer width="100%" height={CHART_H}>
-                    <BarChart data={teamHoursChartData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                      <XAxis type="number" tick={tickStyleDim} unit=" hrs" />
-                      <YAxis type="category" dataKey="team" tick={tickStyle} width={80} />
-                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`]} />
+                    <BarChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                      <XAxis dataKey="sn" tick={tickStyle} />
+                      <YAxis tick={tickStyleDim} unit=" hrs" />
+                      <Tooltip
+                        contentStyle={makeTooltipStyle()}
+                        cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
+                        formatter={(v, name) => [`${v} hrs`, name]}
+                        labelFormatter={(label, payload) => {
+                          const pct = payload?.[0]?.payload?.pct ?? 0;
+                          return `S/N ${label} — ${pct}% attainment`;
+                        }}
+                      />
                       <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={18} radius={[0, 3, 3, 0]} />
-                      <Bar dataKey="Planned" fill={chartSlate} maxBarSize={18} radius={[0, 3, 3, 0]} />
+                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={18} radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Planned" fill={chartSlate} maxBarSize={18} radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 )}

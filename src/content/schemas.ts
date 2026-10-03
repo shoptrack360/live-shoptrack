@@ -476,7 +476,7 @@ export const schemas = {
         "hours": z.string(),
         "inventory": z.string(),
         "qaStatus": z.string(),
-        "teamHours": z.string(),
+        "scheduleAttainment": z.string(),
         "delivery": z.string()
       })
     }),
@@ -503,7 +503,7 @@ export const schemas = {
         "hours": z.string(),
         "inventory": z.string(),
         "qaStatus": z.string(),
-        "teamHours": z.string(),
+        "scheduleAttainment": z.string(),
         "woLog": z.string(),
         "recNcr": z.string(),
         "qaLive": z.string(),
