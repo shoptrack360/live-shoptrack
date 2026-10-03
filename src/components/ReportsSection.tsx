@@ -1716,6 +1716,23 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                   <ExternalLink size={10} />G-Dash Monitor
               </a>
 
+                {/* Looker Metrics — external */}
+                <a
+                href="https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+                style={{
+                  color: 'hsl(var(--portal-status-amber))',
+                  border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
+                  background: 'hsl(var(--portal-status-amber) / 0.06)'
+                }}
+                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)';}}
+                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)';}}
+                aria-label="Open Looker Metrics Dashboard">
+                  <ExternalLink size={10} />Looker Metrics
+              </a>
+
                 {/* Close ✕ */}
                 <button
                 type="button"
@@ -1870,69 +1887,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
             </div>
           }
 
-            {/* ── Looker Metrics embed — shown in All Reports view only ── */}
-            {!shortcutMode &&
-            <div
-              className="pl-5 pr-8 py-4 border-b shrink-0"
-              style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}>
 
-              {/* Section header */}
-              <div className="flex items-center justify-between mb-3">
-                <div className="flex items-center gap-2">
-                  <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-amber))' }} />
-                  <span className="text-[9px] tracking-[0.28em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--portal-status-amber))' }}>
-                    Looker Metrics Dashboard
-                  </span>
-                  <span className="text-[8px] font-mono px-1.5 py-0.5 rounded-sm" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.04)' }}>
-                    Live · Google Looker Studio
-                  </span>
-                </div>
-                <a
-                  href="https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-colors whitespace-nowrap"
-                  style={{
-                    color: 'hsl(var(--portal-status-amber))',
-                    border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
-                    background: 'hsl(var(--portal-status-amber) / 0.06)'
-                  }}
-                  onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)'; }}
-                  onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)'; }}
-                  aria-label="Open Looker Metrics in full screen">
-                  <ExternalLink size={9} />
-                  Open Full Screen
-                </a>
-              </div>
-
-              {/* Iframe embed */}
-              <div
-                className="w-full rounded-sm overflow-hidden relative"
-                style={{
-                  border: '1px solid hsl(var(--primary) / 0.2)',
-                  background: 'hsl(var(--card))',
-                  height: '480px'
-                }}>
-                <iframe
-                  src="https://datastudio.google.com/embed/reporting/4a5924f7-1294-4c35-8e24-64409b17a977"
-                  title="Looker Metrics Dashboard"
-                  width="100%"
-                  height="100%"
-                  style={{ border: 'none', display: 'block' }}
-                  allowFullScreen
-                  loading="lazy"
-                />
-                {/* Subtle corner badge */}
-                <div
-                  className="absolute bottom-2 right-2 flex items-center gap-1 px-2 py-0.5 rounded-sm pointer-events-none"
-                  style={{ background: 'hsl(var(--background) / 0.85)', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-                  <span className="inline-block w-1 h-1 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
-                  <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Looker Studio</span>
-                </div>
-              </div>
-
-            </div>
-            }
 
             {/* ── Data panel header ── */}
             <div
