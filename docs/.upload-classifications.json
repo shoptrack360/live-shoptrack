@@ -3846,6 +3846,22 @@
       "classifiedAt": 1791057934303,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791057928751_file_CzfMOKWNny.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A work order management system interface showing task tracking with IDs, statuses, and timestamps. This is a backend/operational tool, not a website design asset.",
+      "fileName": "screenshot-2026-10-03T20-07-05.jpg",
+      "classifiedAt": 1791058032194,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791058026017_file_ZZ0eqAFZKA.jpg"
     }
   ]
 }
