@@ -3521,6 +3521,22 @@
       "storedUploadFilename": "e8miftci25_1790999259012_file_F5pLgP_gr-.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/appsheet-gdash-ref"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a portal session error message showing a metrics access restriction. User is reporting a technical issue, not requesting design or content changes.",
+      "fileName": "screenshot-2026-10-03T04-00-11.jpg",
+      "classifiedAt": 1791000017696,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791000012493_file_Oh5Ux0sFSD.jpg"
     }
   ]
 }
