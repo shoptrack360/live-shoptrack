@@ -475,6 +475,15 @@ import admin__registry__task_planning__delete from "./api/admin/registry/task-pl
 import admin__registry__task_planning__by_sn__delete from "./api/admin/registry/task-planning-by-sn-DELETE.js";
 import admin__registry__tasks__get from "./api/admin/registry/tasks-GET.js";
 import admin__registry__tasks__delete from "./api/admin/registry/tasks-DELETE.js";
+import admin__import__aircraft__post from "./api/admin/import/aircraft-POST.js";
+import admin__import__tasks__post from "./api/admin/import/tasks-POST.js";
+import admin__import__users__post from "./api/admin/import/users-POST.js";
+import admin__import__inventory__post from "./api/admin/import/inventory-POST.js";
+import admin__import__task_planning__post from "./api/admin/import/task-planning-POST.js";
+import admin__import__team_hours__post from "./api/admin/import/team-hours-POST.js";
+import admin__import__tooling_certs__post from "./api/admin/import/tooling-certs-POST.js";
+import admin__import__employee_training__post from "./api/admin/import/employee-training-POST.js";
+import admin__import__delivery_dates__post from "./api/admin/import/delivery-dates-POST.js";
 import admin__registry__team_hours__get from "./api/admin/registry/team-hours-GET.js";
 import admin__registry__team_hours__delete from "./api/admin/registry/team-hours-DELETE.js";
 import admin__registry__tooling__get from "./api/admin/registry/tooling-GET.js";
@@ -492,6 +501,17 @@ app.delete("/api/admin/registry/task-planning/by-sn/:sn", admin__registry__task_
 app.delete("/api/admin/registry/task-planning/:id", admin__registry__task_planning__delete);
 app.get("/api/admin/registry/tasks", admin__registry__tasks__get);
 app.delete("/api/admin/registry/tasks/:id", admin__registry__tasks__delete);
+
+// ── Bulk Import endpoints ─────────────────────────────────────────────────────
+app.post("/api/admin/import/aircraft",          admin__import__aircraft__post);
+app.post("/api/admin/import/tasks",             admin__import__tasks__post);
+app.post("/api/admin/import/users",             admin__import__users__post);
+app.post("/api/admin/import/inventory",         admin__import__inventory__post);
+app.post("/api/admin/import/task-planning",     admin__import__task_planning__post);
+app.post("/api/admin/import/team-hours",        admin__import__team_hours__post);
+app.post("/api/admin/import/tooling-certs",     admin__import__tooling_certs__post);
+app.post("/api/admin/import/employee-training", admin__import__employee_training__post);
+app.post("/api/admin/import/delivery-dates",    admin__import__delivery_dates__post);
 app.get("/api/admin/registry/team-hours", admin__registry__team_hours__get);
 app.delete("/api/admin/registry/team-hours/:id", admin__registry__team_hours__delete);
 app.get("/api/admin/registry/tooling", admin__registry__tooling__get);
