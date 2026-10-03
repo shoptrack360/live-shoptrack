@@ -27,10 +27,12 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
     const { name, stampNumber, workOrderNumber, aircraftSN, stepNumber, rework } = req.body;
 
-    // #7 — Aircraft S/N is now required; hours without an S/N cannot be
-    // attributed to a task planning row and would be orphaned from dashboards.
-    if (!name || !stampNumber || !workOrderNumber || !stepNumber || !aircraftSN) {
-      return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, aircraftSN, stepNumber' });
+    // Aircraft S/N is optional — some WOs are facility-level or task-level jobs
+    // not tied to a specific aircraft (tooling, training, general shop tasks).
+    // Hours without an S/N still save and appear in the log but are excluded
+    // from the per-aircraft dashboard rollup by design.
+    if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
+      return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, stepNumber' });
     }
 
     // ── Red-tag check ─────────────────────────────────────────────────────────
