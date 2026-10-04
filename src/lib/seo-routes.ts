@@ -57,4 +57,5 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/explore", changefreq: "monthly", priority: 0.8 },
   { path: "/platform-guide", changefreq: "monthly", priority: 0.8 },
   { path: "/reports", changefreq: "monthly", priority: 0.8 },
+  { path: "/test", changefreq: "monthly", priority: 0.8 },
 ];
