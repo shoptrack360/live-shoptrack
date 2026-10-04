@@ -532,32 +532,37 @@ export default function MroDemoPage() {
             </div>
           </div>
 
-          {/* Right side — badges + back button */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Live count badges */}
-            <div className="flex items-center gap-2">
-              <span
-                className="px-2.5 py-1 rounded-full text-xs font-semibold"
-                style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}
-              >
-                {WORK_ORDERS.length} Work Orders
-              </span>
-              <span
-                className="px-2.5 py-1 rounded-full text-xs font-semibold"
-                style={{ background: 'hsl(var(--accent) / 0.12)', color: 'hsl(var(--accent))' }}
-              >
-                {TIMESHEET.length} Timesheet
-              </span>
-              <span
-                className="px-2.5 py-1 rounded-full text-xs font-semibold"
-                style={{ background: 'hsl(var(--secondary) / 0.12)', color: 'hsl(var(--secondary))' }}
-              >
-                {QA_APPROVALS.length} QA Records
-              </span>
-            </div>
+          {/* Right side — status buttons + back */}
+          <div className="flex items-center gap-2 shrink-0">
+            {/* Live Sheets — blue, pulsing dot */}
+            <span
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold"
+              style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ background: 'hsl(var(--primary))' }} />
+              Live Sheets
+            </span>
+
+            {/* Synced — green dot */}
+            <span
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold"
+              style={{ background: 'hsl(var(--role-qa) / 0.15)', color: 'hsl(var(--role-qa))' }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--role-qa))' }} />
+              Synced
+            </span>
+
+            {/* Read-Only — muted */}
+            <span
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-semibold"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--muted-foreground))' }} />
+              Read-Only
+            </span>
 
             {/* Divider */}
-            <div className="h-5 w-px" style={{ background: 'hsl(var(--border))' }} />
+            <div className="h-5 w-px mx-1" style={{ background: 'hsl(var(--border))' }} />
 
             {/* Back to Workspace */}
             <button
