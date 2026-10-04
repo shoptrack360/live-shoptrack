@@ -136,9 +136,14 @@ function IndirectClockInForm({ onSuccess }: { onSuccess: (row: IndirectRow) => v
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
-  const [stampNumber] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
-  );
+  const [stampNumber] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    const stamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
+    // Admin / master-key accounts have no stamp — fall back to username so the
+    // required-field check doesn't block clock-in.
+    if (stamp) return stamp;
+    return sessionStorage.getItem('lst_portal_user') ?? '';
+  });
   const [category, setCategory] = useState('');
   const [categories, setCategories] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
