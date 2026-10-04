@@ -24,6 +24,7 @@ export default async function handler(req: Request, res: Response) {
     const tmplRows = await db.select().from(woTemplates).where(eq(woTemplates.id, id)).limit(1);
     if (!tmplRows.length) return res.status(404).json({ error: 'WO Template not found' });
     const woNumber = tmplRows[0].workOrderNumber;
+    if (!woNumber) return res.status(404).json({ error: 'WO Template has no work order number' });
 
     // Fetch all wo_tracker rows for this work order number
     const trackerRows = await db

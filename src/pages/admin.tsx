@@ -2333,7 +2333,7 @@ function AssignProductStructurePanel() {
                 </table>
               </div>
 
-              <button onClick={() => { setResult(null); setSelected(new Set()); loadData(); }}
+              <button onClick={() => { setResult(null); setSelected(new Set()); handleOpen(); }}
                 className="px-4 py-1.5 rounded text-xs font-semibold"
                 style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
                 ↩ Assign Again
