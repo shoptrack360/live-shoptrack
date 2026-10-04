@@ -958,26 +958,62 @@ export function QaWoReport({ filters, period }: { filters: FilterState; period: 
 
   if (loading) return <LoadingRow />;
 
+  // Group rows by WO number for the grouped header display
+  const groups: { wo: string; rows: QaWoRow[] }[] = [];
+  for (const row of rows) {
+    const wo = row.workOrderNumber ?? '—';
+    const last = groups[groups.length - 1];
+    if (last && last.wo === wo) {
+      last.rows.push(row);
+    } else {
+      groups.push({ wo, rows: [row] });
+    }
+  }
+
+  let globalIdx = 0;
+
   return (
     <ReportTable
       columns={['Log ID', 'Inspector', 'Stamp #', 'Work Order #', 'Step #', 'S/N', 'Task #', 'Result', 'NCR?', 'Date/Time']}
       empty={rows.length === 0}>
-      {rows.map((row, ri) => (
-        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-          <RowNum n={ri} />
-          <TCell color="hsl(var(--muted-foreground))">{row.inspectionId}</TCell>
-          <TCell>{row.inspectorName}</TCell>
-          <TCell>{row.inspectorStamp}</TCell>
-          <TCell>{row.workOrderNumber ?? '—'}</TCell>
-          <TCell>{row.stepNumber ?? '—'}</TCell>
-          <TCell>{row.aircraftSN ?? '—'}</TCell>
-          <TCell>{row.taskNumber ?? '—'}</TCell>
-          <TCell color={statusColor(row.result)} bold>{row.result}</TCell>
-          <TCell color={row.ncrRequired ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)'}>
-            {row.ncrRequired ? (row.ncrType ?? 'YES') : '—'}
-          </TCell>
-          <TCell>{fmtDt(row.createdAt)}</TCell>
-        </tr>
+      {groups.map((group) => (
+        <>
+          {/* WO group header row */}
+          <tr key={`hdr-${group.wo}`} style={{ background: 'hsl(var(--primary) / 0.08)' }}>
+            <td
+              colSpan={11}
+              style={{
+                padding: '4px 10px',
+                fontSize: '0.7rem',
+                fontWeight: 700,
+                letterSpacing: '0.05em',
+                color: 'hsl(var(--primary))',
+                borderBottom: '1px solid hsl(var(--border))',
+              }}>
+              {group.wo} — {group.rows.length} inspection{group.rows.length !== 1 ? 's' : ''}
+            </td>
+          </tr>
+          {group.rows.map((row) => {
+            const ri = globalIdx++;
+            return (
+              <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                <RowNum n={ri} />
+                <TCell color="hsl(var(--muted-foreground))">{row.inspectionId}</TCell>
+                <TCell>{row.inspectorName}</TCell>
+                <TCell>{row.inspectorStamp}</TCell>
+                <TCell>{row.workOrderNumber ?? '—'}</TCell>
+                <TCell>{row.stepNumber ?? '—'}</TCell>
+                <TCell>{row.aircraftSN ?? '—'}</TCell>
+                <TCell>{row.taskNumber ?? '—'}</TCell>
+                <TCell color={statusColor(row.result)} bold>{row.result}</TCell>
+                <TCell color={row.ncrRequired ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)'}>
+                  {row.ncrRequired ? (row.ncrType ?? 'YES') : '—'}
+                </TCell>
+                <TCell>{fmtDt(row.createdAt)}</TCell>
+              </tr>
+            );
+          })}
+        </>
       ))}
     </ReportTable>
   );
