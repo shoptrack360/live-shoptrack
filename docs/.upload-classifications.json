@@ -4133,6 +4133,22 @@
       "classifiedAt": 1791084726074,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791084721316_file_DjyU8fR52-.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an admin task management interface showing a clock-in error message. The user is sharing this to report a technical issue, not to build a website.",
+      "fileName": "screenshot-2026-10-04T03-49-15.jpg",
+      "classifiedAt": 1791085792443,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791085755743_file_bguiyDcbwr.jpg"
     }
   ]
 }
