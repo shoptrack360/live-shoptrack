@@ -62,7 +62,7 @@ export default async function handler(req: Request, res: Response) {
       eq(woTracker.tenantId, tenant.id) as SQL,
     ];
     if (range) {
-      conditions.push(gte(woTracker.dateTimeIn, range.from) as SQL);
+      conditions.push(gte(woTracker.dateTimeOut, range.from) as SQL);
     }
 
     const records = await db
