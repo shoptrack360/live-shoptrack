@@ -3936,6 +3936,22 @@
       "classifiedAt": 1791071377605,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791071326111_file_4Gwp2ckYxX.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Gmail Help 404 error page showing a robot illustration and error messaging. The user is providing this as a reference point for a navigation or user flow issue they're experiencing.",
+      "fileName": "screenshot-2026-10-04T00-03-19.jpg",
+      "classifiedAt": 1791072205292,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791072199706_file_uxAIWZc_Ow.jpg"
     }
   ]
 }
