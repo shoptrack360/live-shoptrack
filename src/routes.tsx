@@ -25,7 +25,6 @@ import SystemStatusPage from './pages/system-status';
 import MetricsPage from './pages/metrics';
 import GDashPage from './pages/gdash';
 import KpisDashPage from './pages/kpis-dash';
-import MroDashboardPage from './pages/mro-dashboard';
 import InventoryPage from './pages/inventory';
 import StockroomPage from './pages/stockroom';
 import StockroomMovementReportPage from './pages/reports/stockroom-movement';
@@ -116,10 +115,6 @@ export const routes: RouteObject[] = [
   {
     path: '/kpis-dash',
     element: <KpisDashPage />,
-  },
-  {
-    path: '/mro-dashboard',
-    element: <MroDashboardPage />,
   },
   {
     path: '/inventory',

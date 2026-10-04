@@ -698,15 +698,7 @@ export const schemas = {
         "label": z.string()
       }))
     }),
-    mro_dashboard: z.object({
-      "header": z.object({
-        "title": z.string(),
-        "subtitle": z.string(),
-        "tagline": z.string(),
-        "backLabel": z.string(),
-        "pollLabel": z.string()
-      })
-    })
+
   }
 };
 export type Schemas = typeof schemas;
