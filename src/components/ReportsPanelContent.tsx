@@ -1,4 +1,5 @@
 /**
+ * TREAT AS IMMUTABLE
  * ReportsPanelContent
  * ───────────────────
  * The full reports UI — header bar, dashboard links, left sidebar nav, right

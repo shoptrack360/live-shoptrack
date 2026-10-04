@@ -1,3 +1,4 @@
+// TREAT AS IMMUTABLE
 import { useNavigate, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import ReportsPanelContent from '@/components/ReportsPanelContent';
