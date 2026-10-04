@@ -4064,6 +4064,27 @@
       "classifiedAt": 1791075129902,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791075123349_file_lgNNs6zon4.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00A8E8",
+        "#FF6B35",
+        "#1A1A1A",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a task/timesheet management dashboard (appears to be an aviation or logistics system) showing a dark-themed UI with navigation menu, filters, and reporting options. Provides visual reference for dashboard layout and color scheme.",
+      "fileName": "screenshot-2026-10-04T00-55-22.jpg",
+      "classifiedAt": 1791075328604,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791075323104_file_ov6yIQgTP5.jpg"
     }
   ]
 }

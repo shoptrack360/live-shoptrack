@@ -386,8 +386,8 @@ function ReportTable({ columns, children, empty
 
 }: {columns: string[];children: React.ReactNode;empty?: boolean;}) {
   return (
-    <div className="w-full overflow-hidden" style={{ userSelect: 'none' }}>
-      <table className="w-full text-[11px] font-mono border-collapse table-fixed">
+    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+      <table className="w-full text-[11px] font-mono border-collapse">
         <thead>
           <tr>
             <th
@@ -426,7 +426,7 @@ function ReportTable({ columns, children, empty
 function TCell({ children, color, bold }: {children: React.ReactNode;color?: string;bold?: boolean;}) {
   return (
     <td
-      className="px-3 py-1.5 border-r border-b truncate max-w-0"
+      className="px-3 py-1.5 border-r border-b whitespace-nowrap"
       style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: color ?? 'hsl(var(--foreground))', fontWeight: bold ? 600 : 400 }}>
       
       {children}
@@ -600,8 +600,8 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
 
       {/* Task Actuals table */}
       {tab === 'task' &&
-      <div className="w-full overflow-hidden" style={{ userSelect: 'none' }}>
-          <table className="w-full text-[11px] font-mono border-collapse table-fixed">
+      <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+          <table className="w-full text-[11px] font-mono border-collapse">
             <thead>
               <tr>
                 <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
@@ -630,7 +630,7 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
               <tr key={`${row.aircraftNumber}-${row.taskNumber}`} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
                       <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-medium" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
-                      <td className="px-3 py-1.5 border-r border-b truncate max-w-0" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.hoursNo > 0 ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{row.hoursNo > 0 ? row.hoursNo.toFixed(2) : '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.hoursYes > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{row.hoursYes > 0 ? row.hoursYes.toFixed(2) : '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.grandTotal.toFixed(2)}</td>
@@ -652,8 +652,8 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
 
       {/* WO Actuals table */}
       {tab === 'wo' &&
-      <div className="w-full overflow-hidden" style={{ userSelect: 'none' }}>
-          <table className="w-full text-[11px] font-mono border-collapse table-fixed">
+      <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+          <table className="w-full text-[11px] font-mono border-collapse">
             <thead>
               <tr>
                 <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
@@ -682,7 +682,7 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
               <tr key={`${row.aircraftNumber}-${row.workOrder}`} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
                       <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-medium" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
-                      <td className="px-3 py-1.5 border-r border-b truncate max-w-0" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.workOrder}</td>
+                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.workOrder}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.hoursNo > 0 ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{row.hoursNo > 0 ? row.hoursNo.toFixed(2) : '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.hoursYes > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{row.hoursYes > 0 ? row.hoursYes.toFixed(2) : '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.grandTotal.toFixed(2)}</td>
@@ -749,8 +749,8 @@ function WoTrackerHoursReport({ filters, period }: {filters: FilterState;period:
   const thSubStyle = { background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' };
 
   return (
-    <div className="w-full overflow-hidden" style={{ userSelect: 'none' }}>
-      <table className="w-full text-[11px] font-mono border-collapse table-fixed">
+    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+      <table className="w-full text-[11px] font-mono border-collapse">
         <thead>
           <tr>
             <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
@@ -784,7 +784,7 @@ function WoTrackerHoursReport({ filters, period }: {filters: FilterState;period:
               <tr key={`${wo.workOrderNumber}-${step.stepNumber}`} style={{ background: si % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
                       <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }} />
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-medium" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{step.workOrderNumber}</td>
-                      <td className="px-3 py-1.5 border-r border-b truncate max-w-0" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{step.stepNumber}</td>
+                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{step.stepNumber}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: step.hoursNo > 0 ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{step.hoursNo > 0 ? fmtHms(step.hoursNo) : '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: step.hoursYes > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.35)' }}>{step.hoursYes > 0 ? fmtHms(step.hoursYes) : '—'}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{fmtHms(step.grandTotal)}</td>
