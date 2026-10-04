@@ -4312,6 +4312,28 @@
       "storedUploadFilename": "e8miftci25_1791088371823_file_DcYDTJx5OH.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/mro-ref-4"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#1a1a1a",
+        "#00ff00",
+        "#ff6600",
+        "#ff0000",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack MRO Overhaul Operations & QA Dashboard showing live operational metrics, KPIs, and data visualization. No accompanying prompt provided to determine intended use.",
+      "fileName": "screenshot-2026-10-04T04-44-25.jpg",
+      "classifiedAt": 1791089071508,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791089066196_file_gkz9cgoXz2.jpg"
     }
   ]
 }
