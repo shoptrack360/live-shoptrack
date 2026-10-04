@@ -132,6 +132,23 @@ export const woTimesheets = mysqlTable('wo_timesheets', {
   createdAt:   timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_wo_timesheets_tenant').on(t.tenantId)]);
 
+// ── Indirect Hours ────────────────────────────────────────────────────────────
+// Non-aircraft, non-task time entries: cleaning, training, general shop activities
+// Columns: Log ID | Name | Stamp # | Category | Date/Time In | Date/Time Out | Total Hours
+export const indirectHours = mysqlTable('indirect_hours', {
+  id:          int('id').primaryKey().autoincrement(),
+  tenantId:    int('tenant_id').notNull().default(1),
+  logId:       varchar('log_id', { length: 64 }).notNull().unique(),
+  name:        varchar('name', { length: 128 }).notNull(),
+  stampNumber: varchar('stamp_number', { length: 32 }).notNull(),
+  category:    varchar('category', { length: 64 }).notNull(),
+  dateTimeIn:  timestamp('date_time_in').notNull(),
+  dateTimeOut: timestamp('date_time_out'),
+  totalHours:  decimal('total_hours', { precision: 8, scale: 6 }),
+  status:      varchar('status', { length: 32 }).notNull().default('IN PROGRESS'),
+  createdAt:   timestamp('created_at').defaultNow(),
+}, (t) => [index('idx_indirect_hours_tenant').on(t.tenantId)]);
+
 // ── QA Task Approvals ─────────────────────────────────────────────────────────
 // Columns: Log ID | Name | Stamp # | Aircraft # | Task # | NCR # | Status | Date/Time
 export const qaTaskApprovals = mysqlTable('qa_task_approvals', {

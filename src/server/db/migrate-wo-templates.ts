@@ -108,6 +108,25 @@ export async function migrateWoTemplates(): Promise<void> {
       )
     `);
     console.log('[migrate-wo-templates] wo_timesheets table ready');
+
+    // ── indirect_hours ────────────────────────────────────────────────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS indirect_hours (
+        id            INT AUTO_INCREMENT PRIMARY KEY,
+        tenant_id     INT          NOT NULL DEFAULT 1,
+        log_id        VARCHAR(64)  NOT NULL UNIQUE,
+        name          VARCHAR(128) NOT NULL,
+        stamp_number  VARCHAR(32)  NOT NULL,
+        category      VARCHAR(64)  NOT NULL,
+        date_time_in  TIMESTAMP    NOT NULL,
+        date_time_out TIMESTAMP    NULL,
+        total_hours   DECIMAL(10,6) NULL,
+        status        VARCHAR(32)  NOT NULL DEFAULT 'IN PROGRESS',
+        created_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP,
+        INDEX idx_indirect_hours_tenant (tenant_id)
+      )
+    `);
+    console.log('[migrate-wo-templates] indirect_hours table ready');
   } catch (err) {
     console.error('[migrate-wo-templates] failed:', String(err));
   }

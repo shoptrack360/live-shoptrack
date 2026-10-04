@@ -1,0 +1,85 @@
+import type { Request, Response } from 'express';
+import { db } from '../../../db/client.js';
+import { sql } from 'drizzle-orm';
+
+export const INDIRECT_CATEGORIES = [
+  'Cleaning',
+  'Training',
+  'Safety Meeting',
+  'Tool Calibration',
+  'Facility Maintenance',
+  'Administrative',
+  'Non-Aircraft Activity',
+  'Other',
+];
+
+function generateLogId(): string {
+  const now = new Date();
+  const pad = (n: number, d = 2) => String(n).padStart(d, '0');
+  const datePart = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+  const timePart = `${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  const rand = Math.floor(Math.random() * 9000) + 1000;
+  return `IND-${datePart}-${timePart}-${rand}`;
+}
+
+function extractRows(result: unknown): Record<string, unknown>[] {
+  if (Array.isArray(result) && Array.isArray(result[0])) return result[0] as Record<string, unknown>[];
+  if (Array.isArray(result)) return result as Record<string, unknown>[];
+  return (result as { rows?: Record<string, unknown>[] }).rows ?? [];
+}
+
+export default async function handler(req: Request, res: Response) {
+  try {
+    const tenantId: number = (req as Request & { tenantId?: number }).tenantId ?? 1;
+    const { name, stampNumber, category } = req.body as {
+      name?: string;
+      stampNumber?: string;
+      category?: string;
+    };
+
+    if (!name || !stampNumber || !category) {
+      return res.status(400).json({ error: 'name, stampNumber, and category are required.' });
+    }
+    if (!INDIRECT_CATEGORIES.includes(category)) {
+      return res.status(400).json({ error: 'Invalid category.' });
+    }
+
+    const logId = generateLogId();
+    const now = new Date();
+    const nowStr = now.toISOString().slice(0, 19).replace('T', ' ');
+
+    const safeName = name.trim().replace(/'/g, "''");
+    const safeStamp = stampNumber.trim().replace(/'/g, "''");
+    const safeCat = category.replace(/'/g, "''");
+    const safeLogId = logId.replace(/'/g, "''");
+
+    await db.execute(sql.raw(
+      `INSERT INTO indirect_hours (tenant_id, log_id, name, stamp_number, category, date_time_in, status)
+       VALUES (${tenantId}, '${safeLogId}', '${safeName}', '${safeStamp}', '${safeCat}', '${nowStr}', 'IN PROGRESS')`
+    ));
+
+    const fetchResult = await db.execute(sql.raw(
+      `SELECT id, log_id, name, stamp_number, category, date_time_in, date_time_out, total_hours, status
+       FROM indirect_hours WHERE log_id = '${safeLogId}' LIMIT 1`
+    )) as unknown;
+
+    const rows = extractRows(fetchResult);
+    const r = rows[0];
+    if (!r) return res.status(500).json({ error: 'Insert succeeded but row not found.' });
+
+    return res.status(201).json({
+      id: r['id'],
+      logId: r['log_id'],
+      name: r['name'],
+      stampNumber: r['stamp_number'],
+      category: r['category'],
+      dateTimeIn: r['date_time_in'],
+      dateTimeOut: r['date_time_out'] ?? null,
+      totalHours: r['total_hours'] ?? null,
+      status: r['status'],
+    });
+  } catch (err) {
+    console.error('[indirect-hours/clock-in]', err);
+    return res.status(500).json({ error: 'Clock-in failed', message: String(err) });
+  }
+}
