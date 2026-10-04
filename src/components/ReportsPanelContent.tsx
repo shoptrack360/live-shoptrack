@@ -5,7 +5,7 @@
  * content column — rendered as a plain full-page layout (100vw × 100vh).
  * Used by src/pages/reports.tsx.
  */
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X, ExternalLink, Mail, ArrowLeft,
@@ -111,6 +111,14 @@ export default function ReportsPanelContent({
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
   const [shortcutMode, setShortcutMode] = useState(false);
+  const [woRefreshKey, setWoRefreshKey] = useState(0);
+  const [woRefreshing, setWoRefreshing] = useState(false);
+
+  const handleWoRefresh = useCallback(() => {
+    setWoRefreshing(true);
+    setWoRefreshKey((k) => k + 1);
+    setTimeout(() => setWoRefreshing(false), 800);
+  }, []);
 
   const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
   const hasAnyFilter =
@@ -162,7 +170,7 @@ export default function ReportsPanelContent({
       case 'inventory': return <InventoryReport filters={filters} period={activePeriod} />;
       case 'rec-ncr': return <RecNcrReport filters={filters} period={activePeriod} />;
       case 'actual-hours': return <ActualHoursReport filters={filters} period={activePeriod} />;
-      case 'wo-tracker-hours': return <WoTrackerHoursReport filters={filters} period={activePeriod} />;
+      case 'wo-tracker-hours': return <WoTrackerHoursReport filters={filters} period={activePeriod} refreshKey={woRefreshKey} />;
       case 'qa-approvals': return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'rec-inspection': return <RecInspectionReport filters={filters} period={activePeriod} />;
       case 'stockroom-movement': return <StockroomMovementReport filters={filters} period={activePeriod} />;
@@ -366,6 +374,24 @@ export default function ReportsPanelContent({
               </button>
             )}
             <div className="flex items-center gap-1 ml-auto">
+              {activeReport === 'wo-tracker-hours' && (
+                <button type="button" onClick={handleWoRefresh}
+                  className="flex items-center gap-1 px-2 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.06em] uppercase transition-all duration-150 shrink-0"
+                  style={{
+                    background: 'hsl(var(--primary) / 0.08)',
+                    border: '1px solid hsl(var(--primary) / 0.25)',
+                    color: 'hsl(var(--primary) / 0.7)',
+                    opacity: woRefreshing ? 0.5 : 1,
+                  }}>
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={woRefreshing ? 'animate-spin' : ''}>
+                    <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                    <path d="M21 3v5h-5" />
+                    <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                    <path d="M8 16H3v5" />
+                  </svg>
+                  {woRefreshing ? 'Refreshing…' : 'Refresh'}
+                </button>
+              )}
               {PERIODS.map(({ id, label }) => {
                 const isActive = activePeriod === id;
                 return (
@@ -399,7 +425,7 @@ export default function ReportsPanelContent({
           <div className="flex items-center justify-between pl-4 pr-5 py-2 border-t shrink-0"
             style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
             <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
-              12 reports · auto-refresh 60s
+              12 reports · auto-refresh 30s
             </span>
             <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
               Editing disabled

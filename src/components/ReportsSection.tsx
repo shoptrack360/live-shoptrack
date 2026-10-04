@@ -726,16 +726,9 @@ function fmtHms(h: number): string {
   return `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
 }
 
-export function WoTrackerHoursReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function WoTrackerHoursReport({ filters, period, refreshKey = 0 }: {filters: FilterState;period: PeriodId;refreshKey?: number;}) {
   const params = new URLSearchParams({ period });
-  const { data, loading, refresh } = useReportData<WoTrackerPivotResponse>(`/api/wo-tracker/pivot?${params}`, [period]);
-  const [refreshing, setRefreshing] = useState(false);
-
-  const handleRefresh = useCallback(() => {
-    setRefreshing(true);
-    refresh();
-    setTimeout(() => setRefreshing(false), 800);
-  }, [refresh]);
+  const { data, loading } = useReportData<WoTrackerPivotResponse>(`/api/wo-tracker/pivot?${params}`, [period, refreshKey]);
 
   // Keep the module-level ref up to date so the Print button can access it
   useEffect(() => {
@@ -761,22 +754,6 @@ export function WoTrackerHoursReport({ filters, period }: {filters: FilterState;
 
   return (
     <div className="w-full" style={{ userSelect: 'none' }}>
-      {/* Refresh bar */}
-      <div className="flex items-center justify-end px-2 pb-2">
-        <button
-          onClick={handleRefresh}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded text-[10px] font-mono font-medium transition-opacity"
-          style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', background: 'hsl(var(--card))', opacity: refreshing ? 0.5 : 1 }}
-        >
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className={refreshing ? 'animate-spin' : ''}>
-            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
-            <path d="M21 3v5h-5" />
-            <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
-            <path d="M8 16H3v5" />
-          </svg>
-          {refreshing ? 'Refreshing…' : 'Refresh'}
-        </button>
-      </div>
       <table className="w-full text-[11px] font-mono border-collapse">
         <thead>
           <tr>
