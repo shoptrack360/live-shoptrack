@@ -237,49 +237,101 @@ function OverviewTab() {
   );
 }
 
+// ─── Period filter pill ───────────────────────────────────────────────────────
+
+type Period = 'week' | 'all';
+
+function PeriodFilter({ value, onChange }: { value: Period; onChange: (p: Period) => void }) {
+  return (
+    <div className="flex items-center gap-1 mb-4">
+      {(['week', 'all'] as Period[]).map((p) => (
+        <button
+          key={p}
+          onClick={() => onChange(p)}
+          className="px-3 py-1 rounded text-xs font-semibold transition-colors"
+          style={
+            value === p
+              ? { background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }
+              : { background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }
+          }
+        >
+          {p === 'week' ? 'This Week' : 'All Time'}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function isThisWeek(dateStr: string): boolean {
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return false;
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - now.getDay()); // Sunday
+  startOfWeek.setHours(0, 0, 0, 0);
+  const endOfWeek = new Date(startOfWeek);
+  endOfWeek.setDate(startOfWeek.getDate() + 7);
+  return d >= startOfWeek && d < endOfWeek;
+}
+
 // ─── Tab: Timesheet ───────────────────────────────────────────────────────────
 
 function TimesheetTab() {
+  const [period, setPeriod] = useState<Period>('all');
+  const rows = period === 'week' ? TIMESHEET.filter(r => isThisWeek(r.dateIn)) : TIMESHEET;
+
   return (
-    <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead style={{ background: 'hsl(var(--card))' }}>
-            <tr>
-              <Th>Log ID</Th><Th>Name</Th><Th>Stamp</Th><Th>Work Order</Th>
-              <Th>Step</Th><Th>Rework</Th><Th>Date In</Th><Th>Date Out</Th>
-              <Th>Hours</Th><Th>Status</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {TIMESHEET.map((row) => (
-              <tr key={row.logId} className="hover:opacity-80 transition-opacity" style={{ background: 'hsl(var(--background))' }}>
-                <Td mono>{row.logId.slice(0, 8)}</Td>
-                <Td>{row.name}</Td>
-                <Td mono>{row.stamp}</Td>
-                <Td mono>{row.wo}</Td>
-                <Td>{row.step}</Td>
-                <Td>
-                  <span
-                    className="px-2 py-0.5 rounded text-xs font-medium"
-                    style={
-                      row.rework === 'Yes'
-                        ? { background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))' }
-                        : { background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }
-                    }
-                  >
-                    {row.rework}
-                  </span>
-                </Td>
-                <Td>{row.dateIn}</Td>
-                <Td>{row.dateOut}</Td>
-                <Td mono>{row.hours}</Td>
-                <Td><StatusBadge status={row.status} /></Td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div>
+      <PeriodFilter value={period} onChange={setPeriod} />
+      {rows.length === 0 ? (
+        <div
+          className="rounded-xl px-6 py-10 text-center text-sm"
+          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}
+        >
+          No timesheet entries for this week.
+        </div>
+      ) : (
+        <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead style={{ background: 'hsl(var(--card))' }}>
+                <tr>
+                  <Th>Log ID</Th><Th>Name</Th><Th>Stamp</Th><Th>Work Order</Th>
+                  <Th>Step</Th><Th>Rework</Th><Th>Date In</Th><Th>Date Out</Th>
+                  <Th>Hours</Th><Th>Status</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.logId} className="hover:opacity-80 transition-opacity" style={{ background: 'hsl(var(--background))' }}>
+                    <Td mono>{row.logId.slice(0, 8)}</Td>
+                    <Td>{row.name}</Td>
+                    <Td mono>{row.stamp}</Td>
+                    <Td mono>{row.wo}</Td>
+                    <Td>{row.step}</Td>
+                    <Td>
+                      <span
+                        className="px-2 py-0.5 rounded text-xs font-medium"
+                        style={
+                          row.rework === 'Yes'
+                            ? { background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))' }
+                            : { background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }
+                        }
+                      >
+                        {row.rework}
+                      </span>
+                    </Td>
+                    <Td>{row.dateIn}</Td>
+                    <Td>{row.dateOut}</Td>
+                    <Td mono>{row.hours}</Td>
+                    <Td><StatusBadge status={row.status} /></Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -287,31 +339,46 @@ function TimesheetTab() {
 // ─── Tab: QA ──────────────────────────────────────────────────────────────────
 
 function QaTab() {
+  const [period, setPeriod] = useState<Period>('all');
+  const rows = period === 'week' ? QA_APPROVALS.filter(r => isThisWeek(r.date)) : QA_APPROVALS;
+
   return (
-    <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead style={{ background: 'hsl(var(--card))' }}>
-            <tr>
-              <Th>Log ID</Th><Th>Inspector</Th><Th>Stamp</Th>
-              <Th>Work Order</Th><Th>Step</Th><Th>Status</Th><Th>Date</Th>
-            </tr>
-          </thead>
-          <tbody>
-            {QA_APPROVALS.map((row) => (
-              <tr key={row.logId} className="hover:opacity-80 transition-opacity" style={{ background: 'hsl(var(--background))' }}>
-                <Td mono>{row.logId.slice(0, 8)}</Td>
-                <Td>{row.name}</Td>
-                <Td mono>{row.stamp}</Td>
-                <Td mono>{row.wo}</Td>
-                <Td>{row.step}</Td>
-                <Td><StatusBadge status={row.status} /></Td>
-                <Td>{row.date}</Td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <div>
+      <PeriodFilter value={period} onChange={setPeriod} />
+      {rows.length === 0 ? (
+        <div
+          className="rounded-xl px-6 py-10 text-center text-sm"
+          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}
+        >
+          No QA records for this week.
+        </div>
+      ) : (
+        <div className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
+          <div className="overflow-x-auto">
+            <table className="w-full">
+              <thead style={{ background: 'hsl(var(--card))' }}>
+                <tr>
+                  <Th>Log ID</Th><Th>Inspector</Th><Th>Stamp</Th>
+                  <Th>Work Order</Th><Th>Step</Th><Th>Status</Th><Th>Date</Th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.logId} className="hover:opacity-80 transition-opacity" style={{ background: 'hsl(var(--background))' }}>
+                    <Td mono>{row.logId.slice(0, 8)}</Td>
+                    <Td>{row.name}</Td>
+                    <Td mono>{row.stamp}</Td>
+                    <Td mono>{row.wo}</Td>
+                    <Td>{row.step}</Td>
+                    <Td><StatusBadge status={row.status} /></Td>
+                    <Td>{row.date}</Td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -402,19 +469,28 @@ export default function MroDemoPage() {
 
         {/* Header */}
         <div
-          className="sticky top-0 z-10 px-6 py-4 flex items-center justify-between"
+          className="sticky top-0 z-10 px-6 py-3 flex items-center justify-between gap-4"
           style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--border))' }}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
+            <img
+              src="/airo-assets/images/logo/horizontal"
+              alt="ShopTrack 360"
+              className="h-auto w-auto object-contain"
+              style={{ maxHeight: '36px' }}
+            />
+            <div
+              className="h-5 w-px"
+              style={{ background: 'hsl(var(--border))' }}
+            />
             <span
               className="px-2 py-0.5 rounded text-xs font-bold font-mono"
               style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}
             >
               DEMO
             </span>
-            <span className="font-semibold">MRO Dashboard</span>
-            <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              Sample data · not connected to production
+            <span className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+              MRO Overhaul Dashboard
             </span>
           </div>
           <div className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
