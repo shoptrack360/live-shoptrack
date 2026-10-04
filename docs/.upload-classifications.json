@@ -4101,6 +4101,22 @@
       "classifiedAt": 1791081945659,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791081938873_file_Sbon1X4IU2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a work order tracking dashboard showing timesheet and hours data. The user is asking a clarification question about the interface, not requesting any site build or asset placement.",
+      "fileName": "screenshot-2026-10-04T02-48-10.jpg",
+      "classifiedAt": 1791082187254,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791082091145_file_Z5N8_K28oG.jpg"
     }
   ]
 }
