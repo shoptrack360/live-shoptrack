@@ -199,10 +199,8 @@ export default function ReportsPanelContent({
 
   return (
     <div
-      className="flex flex-col"
+      className="flex flex-col min-h-screen"
       style={{
-        width: '100vw',
-        height: '100vh',
         background: 'hsl(var(--background))',
         overflow: 'hidden',
       }}
@@ -260,7 +258,7 @@ export default function ReportsPanelContent({
       </div>
 
       {/* ── Body: left nav sidebar + right content ── */}
-      <div className="flex flex-1 min-h-0 overflow-hidden">
+      <div className="flex flex-1 overflow-hidden" style={{ minHeight: 0, height: 'calc(100vh - 82px)' }}>
 
         {/* ── Left nav sidebar ── */}
         <div
