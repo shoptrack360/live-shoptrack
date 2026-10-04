@@ -4202,6 +4202,22 @@
       "classifiedAt": 1791087032527,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791086926721_file_2q1Ll6hhej.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A QA approvals and reports table showing workflow steps, statuses, and timestamps for a system or admin process. This is operational/administrative documentation, not a design or content asset for website building.",
+      "fileName": "screenshot-2026-10-04T04-18-55.jpg",
+      "classifiedAt": 1791087539993,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791087535345_file_ST4ghmWEY7.jpg"
     }
   ]
 }
