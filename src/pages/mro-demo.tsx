@@ -383,6 +383,34 @@ function QaTab() {
   );
 }
 
+// ─── WO status derivation ─────────────────────────────────────────────────────
+
+type WoStatus = 'Not Started' | 'In Progress' | 'Completed';
+
+function getWoStatus(woNumber: string, totalSteps: number): WoStatus {
+  const logged = TIMESHEET.filter(r => r.wo === woNumber).length;
+  if (logged === 0) return 'Not Started';
+  if (logged >= totalSteps) return 'Completed';
+  return 'In Progress';
+}
+
+function WoStatusBadge({ status }: { status: WoStatus }) {
+  const styles: Record<WoStatus, { bg: string; color: string }> = {
+    'Not Started': { bg: 'hsl(var(--muted))',                    color: 'hsl(var(--muted-foreground))' },
+    'In Progress': { bg: 'hsl(var(--primary) / 0.15)',           color: 'hsl(var(--primary))' },
+    'Completed':   { bg: 'hsl(var(--status-approved) / 0.15)',   color: 'hsl(var(--status-approved))' },
+  };
+  const { bg, color } = styles[status];
+  return (
+    <span
+      className="px-2 py-0.5 rounded text-xs font-semibold whitespace-nowrap"
+      style={{ background: bg, color }}
+    >
+      {status}
+    </span>
+  );
+}
+
 // ─── Tab: Work Orders ─────────────────────────────────────────────────────────
 
 function WorkOrdersTab() {
@@ -392,6 +420,7 @@ function WorkOrdersTab() {
     <div className="space-y-2">
       {WORK_ORDERS.map((wo) => {
         const steps = ACTUAL_HOURS.filter(r => r.wo === wo.wo);
+        const status = getWoStatus(wo.wo, wo.steps);
         const isOpen = expanded === wo.wo;
         return (
           <div key={wo.wo} className="rounded-xl overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
@@ -406,6 +435,7 @@ function WorkOrdersTab() {
                 <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
                   Rev {wo.revision}
                 </span>
+                <WoStatusBadge status={status} />
               </div>
               <div className="flex items-center gap-6 text-xs shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 <span>{wo.steps} steps</span>
