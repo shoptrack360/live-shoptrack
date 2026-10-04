@@ -4483,6 +4483,26 @@
       "classifiedAt": 1791151431600,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791151384958_file_H7MwEoJhLf.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0099FF",
+        "#FF6600",
+        "#1a1a1a"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack 360 MRO Overhaul Dashboard header showing branding and navigation. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-04T22-25-47.jpg",
+      "classifiedAt": 1791152752207,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791152746960_file_Op-h6btCvW.jpg"
     }
   ]
 }
