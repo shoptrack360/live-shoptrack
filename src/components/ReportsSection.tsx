@@ -1607,418 +1607,235 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
           <motion.div
           className="fixed top-0 right-0 bottom-0 z-50 flex flex-col"
           style={{
-            width: 'min(96vw, 1400px)',
+            width: 'min(92vw, 860px)',
             background: 'hsl(var(--background))',
-            borderLeft: '4px solid hsl(var(--panel-edge))',
-            boxShadow: '-16px 0 64px hsl(var(--background) / 0.95)'
+            borderLeft: '3px solid hsl(var(--panel-edge))',
+            boxShadow: '-20px 0 60px hsl(var(--background) / 0.98)'
           }}
           initial={{ x: '100%' }}
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
-          transition={{ type: 'tween', duration: 0.45, ease: [0.25, 0.1, 0.1, 1.0] }}>
-          
+          transition={{ type: 'tween', duration: 0.38, ease: [0.25, 0.1, 0.1, 1.0] }}>
+
             {/* ── Panel header bar ── */}
             <div
-            className="flex items-center justify-between pl-5 pr-4 shrink-0 flex-wrap gap-y-1"
+            className="flex items-center justify-between pl-4 pr-3 shrink-0"
             style={{
-              minHeight: '44px',
-              paddingTop: '6px',
-              paddingBottom: '6px',
+              height: '46px',
               background: 'hsl(var(--card))',
               borderBottom: '1px solid hsl(var(--primary) / 0.25)'
             }}>
-            
-              {/* Left: live dot + label + active report name */}
-              <span className="flex items-center gap-2 shrink-0">
-                <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
-                <span className="text-xs tracking-[0.28em] uppercase font-mono" style={{ color: "#0da2e7" }}>
-                  Reports
-                </span>
-                <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary) / 0.5)' }}>·</span>
-                <span className="text-[9px] font-mono font-semibold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                  {activeReportDef.label}
+              {/* Left: logo + label */}
+              <span className="flex items-center gap-3 shrink-0">
+                <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
+                <span className="text-[9px] tracking-[0.3em] uppercase font-mono" style={{ color: 'hsl(var(--primary) / 0.5)' }}>|</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
+                  <span className="text-[10px] tracking-[0.28em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>Reports</span>
                 </span>
               </span>
-
-              {/* Right: back to workspace + Looker dashboard buttons + close */}
-              <span className="flex items-center gap-2 shrink-0 flex-wrap">
-
-                {/* ← Workspace */}
-                <button
-                type="button"
-                onClick={() => {setOpen(false);setShortcutMode(false);}}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                style={{
-                  color: 'hsl(var(--foreground))',
-                  border: '1px solid hsl(var(--border))',
-                  background: 'hsl(var(--muted) / 0.5)'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.background = 'hsl(var(--muted))';
-                  e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.4)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)';
-                  e.currentTarget.style.borderColor = 'hsl(var(--border))';
-                }}
-                aria-label="Close reports panel and return to workspace">
-                  ✕ Close
-                </button>
-
-                {/* G-Dash */}
-                <a
-                href="https://datastudio.google.com/embed/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9/page/dQAuF?rm=minimal"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                style={{
-                  color: 'hsl(var(--primary))',
-                  border: '1px solid hsl(var(--primary) / 0.35)',
-                  background: 'hsl(var(--primary) / 0.06)'
-                }}
-                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.14)';}}
-                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--primary) / 0.06)';}}
-                aria-label="Open Looker G-Dash in Looker Studio">
-                  <ExternalLink size={10} />Looker G-Dash
-              </a>
-
-                {/* Pulse Dashboard — internal */}
-                <a
-                href="/metrics"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                style={{
-                  color: 'hsl(var(--portal-status-amber))',
-                  border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
-                  background: 'hsl(var(--portal-status-amber) / 0.06)'
-                }}
-                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)';}}
-                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)';}}
-                aria-label="Open Pulse Dashboard">
-                  <ExternalLink size={10} />Pulse Dashboard
-              </a>
-
-                {/* G-Dash Monitor — internal */}
-                <a
-                href="/gdash"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                style={{
-                  color: 'hsl(var(--portal-status-green))',
-                  border: '1px solid hsl(var(--portal-status-green) / 0.35)',
-                  background: 'hsl(var(--portal-status-green) / 0.06)'
-                }}
-                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-green) / 0.14)';}}
-                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-green) / 0.06)';}}
-                aria-label="Open G-Dash Monitor">
-                  <ExternalLink size={10} />G-Dash Monitor
-              </a>
-
-                {/* KPIs-Dash Monitor — internal */}
-                <a
-                href="/kpis-dash"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                style={{
-                  color: 'hsl(var(--portal-status-blue))',
-                  border: '1px solid hsl(var(--portal-status-blue) / 0.35)',
-                  background: 'hsl(var(--portal-status-blue) / 0.06)'
-                }}
-                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-blue) / 0.14)';}}
-                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-blue) / 0.06)';}}
-                aria-label="Open KPIs-Dash Monitor">
-                  <ExternalLink size={10} />KPIs-Dash
-              </a>
-
-                {/* Looker Metrics — external */}
-                <a
-                href="https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-                style={{
-                  color: 'hsl(var(--portal-status-amber))',
-                  border: '1px solid hsl(var(--portal-status-amber) / 0.35)',
-                  background: 'hsl(var(--portal-status-amber) / 0.06)'
-                }}
-                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.14)';}}
-                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-amber) / 0.06)';}}
-                aria-label="Open Looker Metrics Dashboard">
-                  <ExternalLink size={10} />Looker Metrics
-              </a>
-
-                {/* Close ✕ */}
-                <button
-                type="button"
-                onClick={() => {setOpen(false);setShortcutMode(false);}}
-                className="flex items-center justify-center w-7 h-7 rounded-sm transition-colors"
-                style={{
-                  color: 'hsl(var(--muted-foreground))',
-                  border: '1px solid hsl(var(--primary) / 0.2)',
-                  background: 'transparent'
-                }}
-                onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';e.currentTarget.style.color = 'hsl(var(--foreground))';}}
-                onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'hsl(var(--muted-foreground))';}}
-                aria-label="Close reports panel">
-                  <X size={12} />
-                </button>
-              </span>
-            </div>
-
-            {/* ── Filters row ── */}
-            <div
-            className="pl-5 pr-8 py-3 border-b shrink-0"
-            style={{ background: 'hsl(var(--card) / 0.5)', borderColor: 'hsl(var(--primary) / 0.15)' }}>
-            
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: "#f5f5f5" }}>Filters</span>
-                {hasAnyFilter &&
+              {/* Right: ✕ close */}
               <button
-                type="button"
-                onClick={clearAll}
-                className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
-                style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}>
-                
-                    Clear All
-                  </button>
-              }
-              </div>
-              <div className="grid grid-cols-4 gap-3">
-                {activeReportDef.filters.includes('date') &&
-              <div className="col-span-4 flex items-center gap-3">
-                    <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>Date</label>
-                    <div
-                  className="flex items-center gap-2 rounded-sm px-2 py-1"
-                  style={{
-                    background: 'hsl(var(--background))',
-                    border: '1px solid hsl(var(--primary) / 0.35)',
-                    minHeight: '32px'
-                  }}>
-                  
-                      <input
-                    type="date"
-                    value={filters.date}
-                    onChange={(e) => setFilters((f) => ({ ...f, date: e.target.value }))}
-                    className="bg-transparent text-[10px] font-mono outline-none"
-                    style={{ color: 'hsl(var(--foreground))' }} />
-                  
-                      {filters.date &&
-                  <button
-                    type="button"
-                    onClick={() => setFilters((f) => ({ ...f, date: '' }))}
-                    className="opacity-60 hover:opacity-100 transition-opacity"
-                    aria-label="Clear date">
-                    
-                          <X size={9} style={{ color: 'hsl(var(--portal-status-red))' }} />
-                        </button>
-                  }
-                    </div>
-                  </div>
-              }
-                {activeReportDef.filters.includes('sn') &&
-              <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" />
-              }
-                {activeReportDef.filters.includes('task') &&
-              <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" />
-              }
-                {activeReportDef.filters.includes('wo') &&
-              <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" />
-              }
-                {activeReportDef.filters.includes('po') &&
-              <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" />
-              }
-              </div>
-            </div>
-
-            {/* ── Report pill nav OR shortcut back bar ── */}
-            {shortcutMode ?
-          <div
-            className="pl-5 pr-8 py-2 border-b shrink-0 flex items-center gap-3"
-            style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}>
-                <button
               type="button"
-              onClick={() => setShortcutMode(false)}
-              className="text-xs flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
-              style={{
-                color: 'hsl(var(--muted-foreground))',
-                border: '1px solid hsl(var(--primary) / 0.2)',
-                background: 'transparent'
-              }}
+              onClick={() => {setOpen(false);setShortcutMode(false);}}
+              className="flex items-center justify-center w-7 h-7 rounded-sm transition-colors"
+              style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)', background: 'transparent' }}
               onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';e.currentTarget.style.color = 'hsl(var(--foreground))';}}
-              onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'hsl(var(--muted-foreground))';}}>
-                  ← All Reports
-                </button>
-                <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--primary) / 0.3)' }}>·</span>
-                <span className="text-[9px] font-mono font-semibold tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                  {activeReportDef.label}
-                </span>
-              </div> :
+              onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'hsl(var(--muted-foreground))';}}
+              aria-label="Close reports panel">
+                <X size={12} />
+              </button>
+            </div>
 
-          <div
-            className="pl-5 pr-8 py-2.5 border-b shrink-0 flex items-center gap-0 flex-wrap"
-            style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--background))' }}>
-            
+            {/* ── Dashboard links sub-bar ── */}
+            <div
+            className="flex items-center gap-2 px-4 shrink-0 flex-wrap"
+            style={{
+              height: '36px',
+              background: 'hsl(var(--card) / 0.6)',
+              borderBottom: '1px solid hsl(var(--primary) / 0.12)'
+            }}>
               {([
-            { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
-            { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
-            { group: 'NCR', ids: ['ncr-log'] },
-            { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
-            { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] }] as
-            {group: string;ids: string[];}[]).map(({ group, ids }, gi, arr) =>
-            <div key={group} className="flex items-center gap-2 pr-4 mr-3 flex-wrap" style={gi < arr.length - 1 ? { borderRight: '1px solid hsl(var(--primary) / 0.15)' } : {}}>
-                  <span
-                className="text-[8px] tracking-[0.22em] uppercase font-mono shrink-0"
-                style={{ color: "#f59f0a" }}>
-                
-                    {group}
-                  </span>
-                  {ids.map((id) => {
-                const def = REPORTS.find((r) => r.id === id);
-                if (!def) return null;
-                const { label, Icon } = def;
-                const isActive = activeReport === id;
-                return (
-                  <motion.button
-                    key={id}
-                    type="button"
-                    onClick={() => setActiveReport(id)}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.07em] uppercase whitespace-nowrap"
-                    style={{
-                      background: isActive ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary) / 0.05)',
-                      border: isActive ? '1px solid hsl(var(--primary) / 0.7)' : '1px solid hsl(var(--primary) / 0.2)', color: "#0de7d4"
-
-                    }}
-                    whileHover={!isActive ? { background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' } : {}}
-                    transition={{ duration: 0.12 }}>
-                    
-                        <Icon size={11} strokeWidth={2} className="shrink-0" />
-                        {label}
-                      </motion.button>);
-
-              })}
-                </div>
-            )}
+                { label: 'Looker G-Dash', href: 'https://datastudio.google.com/embed/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9/page/dQAuF?rm=minimal', color: 'hsl(var(--primary))' },
+                { label: 'Pulse Dash', href: '/metrics', color: 'hsl(var(--portal-status-amber))' },
+                { label: 'G-Dash Monitor', href: '/gdash', color: 'hsl(var(--portal-status-green))' },
+                { label: 'KPIs-Dash', href: '/kpis-dash', color: 'hsl(var(--portal-status-blue))' },
+                { label: 'Looker Metrics', href: 'https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977', color: 'hsl(var(--portal-status-amber))' },
+              ] as { label: string; href: string; color: string }[]).map(({ label, href, color }) => (
+                <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+                className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
+                style={{ color }}>
+                  <ExternalLink size={9} />{label}
+                </a>
+              ))}
             </div>
-          }
 
 
+            {/* ── Body: left nav sidebar + right content ── */}
+            <div className="flex flex-1 min-h-0 overflow-hidden">
 
-            {/* ── Data panel header ── */}
-            <div
-            className="flex items-center justify-between pl-5 pr-8 py-2 border-b gap-3 shrink-0"
-            style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.12)' }}>
-            
-              <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
-                {activeReportDef.label}
-              </span>
-
-              {/* Email button — compliance reports only */}
-              {isComplianceReport &&
-            <button
-              type="button"
-              onClick={sendComplianceReport}
-              disabled={emailSending}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
-              style={{
-                background: emailStatus === 'sent' ?
-                'hsl(var(--portal-status-green) / 0.15)' :
-                emailStatus === 'error' ?
-                'hsl(var(--destructive) / 0.12)' :
-                'hsl(var(--primary) / 0.08)',
-                border: emailStatus === 'sent' ?
-                '1px solid hsl(var(--portal-status-green) / 0.5)' :
-                emailStatus === 'error' ?
-                '1px solid hsl(var(--destructive) / 0.5)' :
-                '1px solid hsl(var(--primary) / 0.25)',
-                color: emailStatus === 'sent' ?
-                'hsl(var(--portal-status-green))' :
-                emailStatus === 'error' ?
-                'hsl(var(--destructive))' :
-                'hsl(var(--primary) / 0.7)',
-                opacity: emailSending ? 0.6 : 1,
-                cursor: emailSending ? 'not-allowed' : 'pointer'
-              }}>
-                  <Mail size={10} strokeWidth={2} className="shrink-0" />
-                  {emailSending ? 'Sending…' : emailStatus === 'sent' ? 'Sent ✓' : emailStatus === 'error' ? 'Failed ✗' : 'Email Report'}
-                </button>
-            }
-
-              {/* Print button — WO Tracker Hours report only */}
-              {activeReport === 'wo-tracker-hours' &&
-            <button
-              type="button"
-              onClick={() => {
-                if (woTrackerPrintRef.data) {
-                  openWoTrackerPrint(woTrackerPrintRef.data, woTrackerPrintRef.period);
-                }
-              }}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
-              style={{
-                background: 'hsl(var(--primary) / 0.08)',
-                border: '1px solid hsl(var(--primary) / 0.25)',
-                color: 'hsl(var(--primary) / 0.7)',
-                cursor: 'pointer'
-              }}>
-                  <Printer size={10} strokeWidth={2} className="shrink-0" />
-                  Print
-                </button>
-            }
-
-              <div className="flex items-center gap-1 ml-auto">
-                {PERIODS.map(({ id, label }) => {
-                const isActive = activePeriod === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => setActivePeriod(id)}
-                    className="px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150"
-                    style={{
-                      background: isActive ? 'hsl(var(--primary) / 0.18)' : 'transparent',
-                      border: isActive ? '1px solid hsl(var(--primary) / 0.6)' : '1px solid hsl(var(--primary) / 0.18)',
-                      color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.45)'
-                    }}>
-                    
-                      {label}
-                    </button>);
-
-              })}
+              {/* ── Left nav sidebar ── */}
+              <div className="flex flex-col shrink-0 overflow-y-auto"
+                style={{ width: '168px', background: 'hsl(var(--card))', borderRight: '1px solid hsl(var(--primary) / 0.15)' }}>
+                {shortcutMode &&
+                <button type="button" onClick={() => setShortcutMode(false)}
+                  className="flex items-center gap-1.5 mx-3 mt-3 mb-1 px-2 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-colors"
+                  style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+                  onMouseEnter={(e) => {e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)';e.currentTarget.style.color = 'hsl(var(--foreground))';}}
+                  onMouseLeave={(e) => {e.currentTarget.style.background = 'transparent';e.currentTarget.style.color = 'hsl(var(--muted-foreground))';}}>
+                  ← All Reports
+                </button>}
+                {([
+                  { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
+                  { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
+                  { group: 'NCR', ids: ['ncr-log'] },
+                  { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
+                  { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
+                  { group: 'Forms', ids: ['ncr-form'] },
+                ] as { group: string; ids: string[] }[]).map(({ group, ids }) => (
+                  <div key={group} className="px-3 pt-4 pb-1">
+                    <p className="text-[8px] tracking-[0.25em] uppercase font-mono mb-1.5 px-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>{group}</p>
+                    {ids.map((id) => {
+                      const def = REPORTS.find((r) => r.id === id);
+                      if (!def) return null;
+                      const { label, Icon } = def;
+                      const isActive = activeReport === id;
+                      return (
+                        <button key={id} type="button"
+                          onClick={() => { setActiveReport(id); setShortcutMode(false); }}
+                          className="w-full flex items-center gap-2 px-2 py-1.5 rounded-sm text-left mb-0.5 transition-colors"
+                          style={{
+                            background: isActive ? 'hsl(var(--primary) / 0.15)' : 'transparent',
+                            border: isActive ? '1px solid hsl(var(--primary) / 0.5)' : '1px solid transparent',
+                            color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))'
+                          }}
+                          onMouseEnter={(e) => { if (!isActive) { e.currentTarget.style.background = 'hsl(var(--primary) / 0.07)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; } }}
+                          onMouseLeave={(e) => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; } }}>
+                          <Icon size={10} strokeWidth={2} className="shrink-0" />
+                          <span className="text-[9px] font-mono font-semibold tracking-[0.04em] uppercase leading-tight">{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                ))}
               </div>
-              {hasAnyFilter &&
-            <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>
-            }
-            </div>
 
-            {/* ── Scrollable data area ── */}
-            <div className="flex-1 overflow-auto min-h-0">
-              <AnimatePresence mode="wait">
-                <motion.div
-                key={`${activeReport}-${activePeriod}`}
-                initial={{ opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15, ease: 'easeOut' as const }}>
-                
-                  {renderReport()}
-                </motion.div>
-              </AnimatePresence>
-            </div>
+              {/* ── Right content column ── */}
+              <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
 
-            {/* ── Footer ── */}
-            <div
-            className="flex items-center justify-between pl-5 pr-8 py-2 border-t shrink-0"
-            style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
-            
-              <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
-                12 reports · auto-refresh 60s
-              </span>
-              <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
-                Editing disabled
-              </span>
-            </div>
+                {/* Filters */}
+                <div className="pl-4 pr-5 py-3 border-b shrink-0"
+                  style={{ background: 'hsl(var(--card) / 0.5)', borderColor: 'hsl(var(--primary) / 0.15)' }}>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--foreground))' }}>Filters</span>
+                    {hasAnyFilter &&
+                    <button type="button" onClick={clearAll}
+                      className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
+                      style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}>
+                      Clear All
+                    </button>}
+                  </div>
+                  <div className="grid grid-cols-4 gap-3">
+                    {activeReportDef.filters.includes('date') &&
+                    <div className="col-span-4 flex items-center gap-3">
+                      <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>Date</label>
+                      <div className="flex items-center gap-2 rounded-sm px-2 py-1"
+                        style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', minHeight: '32px' }}>
+                        <input type="date" value={filters.date}
+                          onChange={(e) => setFilters((f) => ({ ...f, date: e.target.value }))}
+                          className="bg-transparent text-[10px] font-mono outline-none"
+                          style={{ color: 'hsl(var(--foreground))' }} />
+                        {filters.date &&
+                        <button type="button" onClick={() => setFilters((f) => ({ ...f, date: '' }))}
+                          className="opacity-60 hover:opacity-100 transition-opacity" aria-label="Clear date">
+                          <X size={9} style={{ color: 'hsl(var(--portal-status-red))' }} />
+                        </button>}
+                      </div>
+                    </div>}
+                    {activeReportDef.filters.includes('sn') &&
+                    <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" />}
+                    {activeReportDef.filters.includes('task') &&
+                    <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" />}
+                    {activeReportDef.filters.includes('wo') &&
+                    <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" />}
+                    {activeReportDef.filters.includes('po') &&
+                    <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" />}
+                  </div>
+                  {hasAnyFilter &&
+                  <span className="text-[9px] font-mono mt-1 block" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>}
+                </div>
+
+                {/* Data panel header */}
+                <div className="flex items-center justify-between pl-4 pr-5 py-2 border-b gap-3 shrink-0"
+                  style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.12)' }}>
+                  <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
+                    {activeReportDef.label}
+                  </span>
+                  {isComplianceReport &&
+                  <button type="button" onClick={sendComplianceReport} disabled={emailSending}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
+                    style={{
+                      background: emailStatus === 'sent' ? 'hsl(var(--portal-status-green) / 0.15)' : emailStatus === 'error' ? 'hsl(var(--destructive) / 0.12)' : 'hsl(var(--primary) / 0.08)',
+                      border: emailStatus === 'sent' ? '1px solid hsl(var(--portal-status-green) / 0.5)' : emailStatus === 'error' ? '1px solid hsl(var(--destructive) / 0.5)' : '1px solid hsl(var(--primary) / 0.25)',
+                      color: emailStatus === 'sent' ? 'hsl(var(--portal-status-green))' : emailStatus === 'error' ? 'hsl(var(--destructive))' : 'hsl(var(--primary) / 0.7)',
+                      opacity: emailSending ? 0.6 : 1, cursor: emailSending ? 'not-allowed' : 'pointer'
+                    }}>
+                    <Mail size={10} strokeWidth={2} className="shrink-0" />
+                    {emailSending ? 'Sending…' : emailStatus === 'sent' ? 'Sent ✓' : emailStatus === 'error' ? 'Failed ✗' : 'Email Report'}
+                  </button>}
+                  {activeReport === 'wo-tracker-hours' &&
+                  <button type="button"
+                    onClick={() => { if (woTrackerPrintRef.data) { openWoTrackerPrint(woTrackerPrintRef.data, woTrackerPrintRef.period); } }}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
+                    style={{ background: 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--primary) / 0.7)', cursor: 'pointer' }}>
+                    <Printer size={10} strokeWidth={2} className="shrink-0" />
+                    Print
+                  </button>}
+                  <div className="flex items-center gap-1 ml-auto">
+                    {PERIODS.map(({ id, label }) => {
+                      const isActive = activePeriod === id;
+                      return (
+                        <button key={id} type="button" onClick={() => setActivePeriod(id)}
+                          className="px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150"
+                          style={{
+                            background: isActive ? 'hsl(var(--primary) / 0.18)' : 'transparent',
+                            border: isActive ? '1px solid hsl(var(--primary) / 0.6)' : '1px solid hsl(var(--primary) / 0.18)',
+                            color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.45)'
+                          }}>
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {hasAnyFilter &&
+                  <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>}
+                </div>
+
+                {/* Scrollable data area */}
+                <div className="flex-1 overflow-auto min-h-0">
+                  <AnimatePresence mode="wait">
+                    <motion.div key={`${activeReport}-${activePeriod}`}
+                      initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
+                      transition={{ duration: 0.15, ease: 'easeOut' as const }}>
+                      {renderReport()}
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+
+                {/* Footer */}
+                <div className="flex items-center justify-between pl-4 pr-5 py-2 border-t shrink-0"
+                  style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
+                  <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+                    12 reports · auto-refresh 60s
+                  </span>
+                  <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+                    Editing disabled
+                  </span>
+                </div>
+
+              </div>{/* end right content column */}
+            </div>{/* end body row */}
+
           </motion.div>
         </>
       }
