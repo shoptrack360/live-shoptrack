@@ -697,6 +697,15 @@ export const schemas = {
         "id": z.string(),
         "label": z.string()
       }))
+    }),
+    mro_dashboard: z.object({
+      "header": z.object({
+        "title": z.string(),
+        "subtitle": z.string(),
+        "tagline": z.string(),
+        "backLabel": z.string(),
+        "pollLabel": z.string()
+      })
     })
   }
 };

@@ -4449,6 +4449,22 @@
       "storedUploadFilename": "e8miftci25_1791146966342_file_Oo0yDUe5UU.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/mro-demo-ref"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a dashboard header (ShopTrack MRO) showing layout, typography, and branding style to use as a reference for building a similar header view.",
+      "fileName": "screenshot-2026-10-04T21-33-22.jpg",
+      "classifiedAt": 1791149667458,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791149602913_file_2bM9Kwd_MC.jpg"
     }
   ]
 }

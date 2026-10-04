@@ -24,6 +24,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { motion } from 'motion/react';
+import { mro_dashboard } from 'virtual:content';
 
 const SESSION_TOKEN_KEY = 'lst_portal_token';
 
@@ -1103,14 +1104,33 @@ export default function MroDashboardPage() {
           onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
           onMouseLeave={(e) => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}>
           <ArrowLeft size={14} />
-          Workspace
+          {mro_dashboard.header.backLabel}
         </button>
 
-        <div className="flex items-center gap-2">
-          <Wrench size={16} style={{ color: 'hsl(var(--primary))' }} />
-          <span className="text-[14px] font-mono font-bold tracking-[0.1em]" style={{ color: 'hsl(var(--foreground))' }}>
-            MRO DASHBOARD
-          </span>
+        <div className="flex items-center gap-3">
+          <img
+            src="/airo-assets/images/logo/horizontal"
+            alt="ShopTrack MRO"
+            className="h-auto w-auto object-contain"
+            style={{ maxHeight: '28px' }}
+          />
+          <div
+            className="w-px self-stretch"
+            style={{ background: 'hsl(var(--metrics-border-header))' }}
+          />
+          <div className="flex flex-col justify-center leading-tight">
+            <div className="flex items-baseline gap-2">
+              <span className="text-[14px] font-bold" style={{ color: 'hsl(var(--foreground))' }}>
+                {mro_dashboard.header.title}
+              </span>
+              <span className="text-[13px] font-medium" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {mro_dashboard.header.subtitle}
+              </span>
+            </div>
+            <span className="text-[11px]" style={{ color: 'hsl(var(--muted-foreground))', opacity: 0.7 }}>
+              {mro_dashboard.header.tagline}
+            </span>
+          </div>
         </div>
 
         <LiveClock />
@@ -1135,7 +1155,7 @@ export default function MroDashboardPage() {
         <div className="flex items-center gap-2 shrink-0">
           <RefreshCw size={13} className="opacity-30" style={{ color: 'hsl(var(--muted-foreground))' }} />
           <span className="text-[10px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            60s poll
+            {mro_dashboard.header.pollLabel}
           </span>
         </div>
       </div>
