@@ -974,5 +974,19 @@
     },
     "uploadContentHash": "c28f19b2faad68d2cf7f4c39551071dbfe1817341fc46f51eb251a942c1554d6",
     "caption": "shoptrack mro operations dashboard interface"
+  },
+  "debug/mro-header-ref": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-mro-header-ref-8a140fda.jpg",
+    "searchQuery": "three button options live sheets synced read-only refresh sheets",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-04T22:36:23.608Z",
+    "lastUpdated": "2026-10-04T22:36:23.608Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-mro-header-ref-8a140fda.jpg": "e8miftci25_1791153296651_file_RzCiWcc9Qz.jpg"
+    },
+    "uploadContentHash": "592e7ded745ba9d9941833be492600dc3707075dbc5a2339e776bca6bf1bb773",
+    "caption": "three button options live sheets synced read-only refresh sheets"
   }
 }

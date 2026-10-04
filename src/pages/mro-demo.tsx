@@ -5,6 +5,7 @@ import { mro_demo } from 'virtual:content';
  * 4 tabs: Overview · Timesheet · QA · Work Orders
  */
 import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 
 // ─── Data (from uploaded CSVs) ────────────────────────────────────────────────
@@ -484,6 +485,7 @@ function WorkOrdersTab() {
 type Tab = 'overview' | 'timesheet' | 'qa' | 'workorders';
 
 export default function MroDemoPage() {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('overview');
 
   return (
@@ -528,6 +530,51 @@ export default function MroDemoPage() {
                 Shop Timesheet Tracking · Labor Hours · QA Approvals &amp; Reports · First-Pass Quality
               </div>
             </div>
+          </div>
+
+          {/* Right side — badges + back button */}
+          <div className="flex items-center gap-3 shrink-0">
+            {/* Live count badges */}
+            <div className="flex items-center gap-2">
+              <span
+                className="px-2.5 py-1 rounded-full text-xs font-semibold"
+                style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}
+              >
+                {WORK_ORDERS.length} Work Orders
+              </span>
+              <span
+                className="px-2.5 py-1 rounded-full text-xs font-semibold"
+                style={{ background: 'hsl(var(--accent) / 0.12)', color: 'hsl(var(--accent))' }}
+              >
+                {TIMESHEET.length} Timesheet
+              </span>
+              <span
+                className="px-2.5 py-1 rounded-full text-xs font-semibold"
+                style={{ background: 'hsl(var(--secondary) / 0.12)', color: 'hsl(var(--secondary))' }}
+              >
+                {QA_APPROVALS.length} QA Records
+              </span>
+            </div>
+
+            {/* Divider */}
+            <div className="h-5 w-px" style={{ background: 'hsl(var(--border))' }} />
+
+            {/* Back to Workspace */}
+            <button
+              onClick={() => navigate('/')}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium transition-colors"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+              onMouseEnter={e => {
+                (e.currentTarget as HTMLButtonElement).style.background = 'hsl(var(--border))';
+                (e.currentTarget as HTMLButtonElement).style.color = 'hsl(var(--foreground))';
+              }}
+              onMouseLeave={e => {
+                (e.currentTarget as HTMLButtonElement).style.background = 'hsl(var(--muted))';
+                (e.currentTarget as HTMLButtonElement).style.color = 'hsl(var(--muted-foreground))';
+              }}
+            >
+              ← Workspace
+            </button>
           </div>
         </div>
 
