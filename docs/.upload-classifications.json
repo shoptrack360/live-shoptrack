@@ -4431,6 +4431,24 @@
       "classifiedAt": 1791146581474,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791146575670_file_3Jl33M59-M.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack MRO operations and QA dashboard showing shop timesheet tracking, labor hours, and quality metrics. User's prompt indicates dissatisfaction with the current state.",
+      "fileName": "screenshot-2026-10-04T20-49-25.jpg",
+      "classifiedAt": 1791146971824,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791146966342_file_Oo0yDUe5UU.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/mro-demo-ref"
     }
   ]
 }

@@ -943,5 +943,19 @@
     },
     "uploadContentHash": "4fe0d646e8c12126bf1783ff681f5eb52c60f2ee94aebb50a4390c8c6a05999d",
     "caption": "shop timesheet data work orders completed"
+  },
+  "debug/mro-demo-ref": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-mro-demo-ref-8229cd89.jpg",
+    "searchQuery": "shoptrack mro operations quality dashboard metrics",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-04T20:49:36.773Z",
+    "lastUpdated": "2026-10-04T20:49:36.773Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-mro-demo-ref-8229cd89.jpg": "e8miftci25_1791146966342_file_Oo0yDUe5UU.jpg"
+    },
+    "uploadContentHash": "15070149effb2007b73dd9518ddda9f8c70e2a86e29ced44eb9718d0b160e7d5",
+    "caption": "shoptrack mro operations quality dashboard metrics"
   }
 }
