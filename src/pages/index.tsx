@@ -656,7 +656,7 @@ export default function HomePage() {
                           <button
                             type="button"
                             onClick={() => navigate('/reports')}
-                            className="text-[9px] flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-all whitespace-nowrap"
+                            className="hidden md:flex text-[9px] items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-all whitespace-nowrap"
                             style={{
                               color: 'hsl(var(--label-soft))',
                               border: 'none',
