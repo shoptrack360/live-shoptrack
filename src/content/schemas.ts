@@ -691,6 +691,12 @@ export const schemas = {
       "safetyMetricsSubtitle": z.string(),
       "oshaTitle": z.string(),
       "oshaSubtitle": z.string()
+    }),
+    mro_demo: z.object({
+      "TABS": z.array(z.object({
+        "id": z.string(),
+        "label": z.string()
+      }))
     })
   }
 };

@@ -1,0 +1,20 @@
+{
+  "TABS": [
+    {
+      "id": "overview",
+      "label": "Overview"
+    },
+    {
+      "id": "timesheet",
+      "label": "Timesheet"
+    },
+    {
+      "id": "qa",
+      "label": "QA"
+    },
+    {
+      "id": "workorders",
+      "label": "Work Orders"
+    }
+  ]
+}

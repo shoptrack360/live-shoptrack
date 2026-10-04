@@ -79,7 +79,7 @@ import admin__work_orders__post from "./api/admin/work-orders/POST";
 import admin__work_orders__id__delete from "./api/admin/work-orders/[id]/DELETE";
 import admin__work_orders__id__put from "./api/admin/work-orders/[id]/PUT";
 import datastream__notify__post from "./api/datastream/notify/POST";
-import test__db_probe__get from "./api/test/db-probe/GET";
+
 import demo__cleanup__post from "./api/demo/cleanup/POST";
 import demo__token__post from "./api/demo/token/POST";
 import demo__verify__get from "./api/demo/verify/GET";
@@ -340,7 +340,7 @@ app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
 app.put("/api/admin/work-orders/:id", admin__work_orders__id__put);
 app.post("/api/datastream/notify", datastream__notify__post);
 app.post("/api/demo/cleanup", demo__cleanup__post);
-app.get("/api/test/db-probe", test__db_probe__get);
+
 app.post("/api/demo/token", demo__token__post);
 app.get("/api/demo/verify", demo__verify__get);
 app.get("/api/export/aircraft", export__aircraft__get);

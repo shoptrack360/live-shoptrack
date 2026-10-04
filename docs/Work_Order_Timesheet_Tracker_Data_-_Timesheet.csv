@@ -1,0 +1,26 @@
+Log ID,Name,Stamp #,Work Order #,Step #,Rework,Date/Time In,Date/Time Out,Total Hours,Status
+853c5b2f,Mike,admin,ST-001,Step 2,No,6/29/2026 0:28:35,6/29/2026 0:28:52,0:00:17,Completed
+8466f16d,Mike,admin,ST-001,Step 1,No,6/28/2026 17:55:11,6/28/2026 17:55:34,0:00:23,Completed
+47433b3a,Mike,admin,ST-001,Step 2,No,6/28/2026 18:19:33,6/28/2026 18:20:01,0:00:28,Completed
+fec9d420,Emilia,system,ST-005,Step 4,No,8/17/2026 18:43:36,8/17/2026 18:43:48,0:00:12,Completed
+a31ee7cb,Mike,admin,ST-006,Step 1,No,8/17/2026 8:17:41,8/17/2026 8:23:35,0:05:54,Completed
+118a81b7,Mike,admin,ST-006,Step 2,No,8/17/2026 8:17:59,8/17/2026 8:23:42,0:05:43,Completed
+fed9b646,New hire,Test,ST-006,Step 3,No,8/17/2026 8:21:24,8/17/2026 8:23:52,0:02:28,Completed
+965d016f,Mike,admin,ST-006,Step 4,No,8/17/2026 8:22:00,8/17/2026 8:24:00,0:02:00,Completed
+30a17ee3,Mike,admin,ST-006,Step 5,No,8/17/2026 8:22:35,8/17/2026 8:24:06,0:01:31,Completed
+dddd15e4,Mike,admin,ST-006,Step 5,No,8/17/2026 8:30:42,8/17/2026 8:31:09,0:00:27,Completed
+5f66cdcf,Mike,admin,ST-007,Step 1,No,8/20/2026 12:23:09,8/20/2026 12:23:42,0:00:33,Completed
+f827eb94,Mike,admin,ST-007,Step 2,No,8/20/2026 12:23:26,8/20/2026 12:23:56,0:00:30,Completed
+3c1d5d9f,Mike,admin,ST-007,Step 2,No,8/24/2026 19:34:37,8/24/2026 19:35:04,0:00:27,Completed
+1b6cbbc5,Mike,admin,ST-002,Step 1,Yes,9/1/2026 17:30:45,9/1/2026 17:32:05,0:01:20,Completed
+6a6a4023,New Hire 2,newhire,ST-004,Step 1,No,9/2/2026 6:03:56,9/2/2026 6:04:34,0:00:38,Completed
+ddae2f0c,Mike,admin,ST-011,Step 5,No,9/6/2026 19:58:33,9/6/2026 19:59:01,0:00:28,Completed
+5bd084ff,Mike,admin,ST-011,Step 3,No,9/7/2026 12:50:26,9/7/2026 12:50:48,0:00:22,Completed
+40bddc1b,Mike,admin,ST-011,Step 4,No,9/7/2026 15:42:45,9/7/2026 15:43:11,0:00:26,Completed
+2c931dd0,New Hire,Test,ST-005,Step 1,No,9/12/2026 7:49:53,9/12/2026 7:50:40,0:00:47,Completed
+d34aeb1e,New Hire 2,newhire,ST-005,Step 2,No,9/12/2026 7:52:31,9/12/2026 7:53:12,0:00:41,Completed
+0d36ab80,Mike,admin,ST-001,Step 2,No,9/12/2026 8:13:06,9/12/2026 8:13:25,0:00:19,Completed
+069fb9e9,Mike,admin,ST-005,Step 3,No,9/12/2026 8:38:12,9/12/2026 8:38:32,0:00:20,Completed
+5ecd6288,Mike,admin,ST-002,Step 2,No,9/12/2026 13:06:00,9/12/2026 13:06:23,0:00:23,Completed
+fa25893a,Mike,admin,ST-004,Step 2,No,9/12/2026 23:35:02,9/12/2026 23:35:31,0:00:29,Completed
+58858778,Mike,admin,ST-008,Step 1,No,9/16/2026 1:52:53,9/16/2026 1:53:11,0:00:18,Completed
