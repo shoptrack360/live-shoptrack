@@ -435,10 +435,10 @@ function WorkOrdersTab() {
                 <span className="text-xs px-2 py-0.5 rounded" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
                   Rev {wo.revision}
                 </span>
-                <WoStatusBadge status={status} />
               </div>
-              <div className="flex items-center gap-6 text-xs shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <div className="flex items-center gap-4 text-xs shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 <span>{wo.steps} steps</span>
+                <WoStatusBadge status={status} />
                 <span>Mgr: {wo.manager}</span>
                 <span>{wo.planned}</span>
                 <span>{isOpen ? '▲' : '▼'}</span>
