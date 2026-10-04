@@ -35,6 +35,7 @@ import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";
 import admin__access__post from "./api/admin/access/POST";
+import admin__grant_test_access__post from "./api/admin/grant-test-access/POST";
 import admin__admin_auth__post from "./api/admin/admin-auth/POST";
 import admin__aircraft__get from "./api/admin/aircraft/GET";
 import admin__aircraft__post from "./api/admin/aircraft/POST";
@@ -291,6 +292,7 @@ app.use('/api', apiLimiter);
 // <api-registrations>
 app.get("/api/admin/access", admin__access__get);
 app.post("/api/admin/access", admin__access__post);
+app.post("/api/admin/grant-test-access", admin__grant_test_access__post);
 app.post("/api/admin/admin-auth", admin__admin_auth__post);
 app.get("/api/admin/aircraft", admin__aircraft__get);
 app.post("/api/admin/aircraft", admin__aircraft__post);
