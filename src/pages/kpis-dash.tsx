@@ -139,16 +139,21 @@ function LiveClock() {
 
 function KpiHeroCard({ card }: { card: HeroCard }) {
   return (
-    <div className="flex-1 min-w-[180px] rounded-lg p-4 flex flex-col gap-2 relative overflow-hidden"
+    <div className="flex-1 min-w-[200px] rounded-lg px-4 py-3 flex items-center gap-4 relative overflow-hidden"
       style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
-      <div className="absolute top-0 left-0 right-0 h-[3px] rounded-t-lg" style={{ background: card.topColor }} />
-      <p className="text-[10px] font-mono tracking-[0.2em] uppercase mt-1" style={{ color: CG.muted }}>{card.label}</p>
-      <p className="text-[32px] font-mono font-bold tabular-nums leading-none" style={{ color: card.topColor }}>{card.value}</p>
-      <p className="text-[11px] font-mono" style={{ color: CG.mid }}>{card.sub}</p>
-      <span className="self-start text-[10px] font-mono font-semibold px-2 py-0.5 rounded-sm"
-        style={{ background: `${card.badgeColor}22`, color: card.badgeColor, border: `1px solid ${card.badgeColor}55` }}>
-        {card.badge}
-      </span>
+      <div className="absolute top-0 left-0 bottom-0 w-[3px] rounded-l-lg" style={{ background: card.topColor }} />
+      {/* Label */}
+      <p className="text-[10px] font-mono tracking-[0.18em] uppercase leading-tight w-24 shrink-0" style={{ color: CG.muted }}>{card.label}</p>
+      {/* Value */}
+      <p className="text-[28px] font-mono font-bold tabular-nums leading-none flex-1" style={{ color: card.topColor }}>{card.value}</p>
+      {/* Sub + badge */}
+      <div className="flex flex-col items-end gap-1 shrink-0">
+        <p className="text-[11px] font-mono text-right" style={{ color: CG.mid }}>{card.sub}</p>
+        <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-sm whitespace-nowrap"
+          style={{ background: `${card.badgeColor}22`, color: card.badgeColor, border: `1px solid ${card.badgeColor}55` }}>
+          {card.badge}
+        </span>
+      </div>
     </div>
   );
 }
@@ -207,7 +212,7 @@ function ProgressBar({ pct, color }: { pct: number; color: string }) {
 function PerformanceTab() {
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
         {PERF_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
       </div>
       <SummaryBanner
@@ -253,7 +258,7 @@ function PerformanceTab() {
 function WorkforceTab() {
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
         {ATTR_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
       </div>
       <SummaryBanner
@@ -298,7 +303,7 @@ function WorkforceTab() {
 function SafetyTab() {
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
         {SAFETY_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
       </div>
       <SummaryBanner
@@ -417,18 +422,12 @@ export default function KpisDashPage() {
 
         {/* Header row */}
         <div className="flex items-center justify-between px-6 py-3 gap-4">
-          <button
-            onClick={() => { if (window.opener) { window.close(); } else if (window.history.length > 1) { window.history.back(); } else { navigate('/'); } }}
-            className="flex items-center gap-1.5 text-[12px] font-mono transition-colors shrink-0"
-            style={{ color: CG.muted }}
-            onMouseEnter={(e) => (e.currentTarget.style.color = CG.fg)}
-            onMouseLeave={(e) => (e.currentTarget.style.color = CG.muted)}>
-            <ArrowLeft size={14} />
-            Workspace
-          </button>
 
-          <div className="flex items-center gap-3">
-            <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-7 w-auto object-contain" />
+          {/* Left — logo in place of back button */}
+          <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-7 w-auto object-contain shrink-0" />
+
+          {/* Centre — title block */}
+          <div className="flex items-center gap-3 flex-1 min-w-0">
             <div>
               <p className="text-[14px] font-mono font-bold" style={{ color: CG.fg }}><span>{kpis_dash.headerTitle}</span></p>
               <p className="text-[10px] font-mono" style={{ color: CG.muted }}>
@@ -437,6 +436,7 @@ export default function KpisDashPage() {
             </div>
           </div>
 
+          {/* Right — badges + refresh + clock + back */}
           <div className="flex items-center gap-3 shrink-0">
             <span className="text-[10px] font-mono px-2.5 py-1 rounded-full flex items-center gap-1.5"
               style={{ background: `${CG.green}22`, color: CG.green, border: `1px solid ${CG.green}55` }}>
@@ -457,6 +457,15 @@ export default function KpisDashPage() {
               Refresh
             </button>
             <LiveClock />
+            <button
+              onClick={() => { if (window.opener) { window.close(); } else if (window.history.length > 1) { window.history.back(); } else { navigate('/'); } }}
+              className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full transition-colors"
+              style={{ background: CG.surf, border: `1px solid ${CG.border}`, color: CG.muted }}
+              onMouseEnter={(e) => (e.currentTarget.style.color = CG.fg)}
+              onMouseLeave={(e) => (e.currentTarget.style.color = CG.muted)}>
+              <ArrowLeft size={11} />
+              Workspace
+            </button>
           </div>
         </div>
 

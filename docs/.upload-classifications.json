@@ -3952,6 +3952,27 @@
       "classifiedAt": 1791072205292,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791072199706_file_uxAIWZc_Ow.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FF6B35",
+        "#00D9A3",
+        "#1A1F2E",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "A screenshot of an operational KPIs dashboard showing performance metrics. The user is providing this as a reference to guide layout and component refinements—specifically repositioning the logo, back button, and restructuring the KPI card layouts to reduce height.",
+      "fileName": "screenshot-2026-10-04T00-16-33.jpg",
+      "classifiedAt": 1791073168365,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791072994321_file_gBd98bWbEr.jpg"
     }
   ]
 }
