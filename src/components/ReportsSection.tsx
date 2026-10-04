@@ -386,7 +386,7 @@ function ReportTable({ columns, children, empty
 
 }: {columns: string[];children: React.ReactNode;empty?: boolean;}) {
   return (
-    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+    <div className="w-full" style={{ userSelect: 'none' }}>
       <table className="w-full text-[11px] font-mono border-collapse">
         <thead>
           <tr>
@@ -600,7 +600,7 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
 
       {/* Task Actuals table */}
       {tab === 'task' &&
-      <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+      <div className="w-full" style={{ userSelect: 'none' }}>
           <table className="w-full text-[11px] font-mono border-collapse">
             <thead>
               <tr>
@@ -652,7 +652,7 @@ function ActualHoursReport({ filters, period }: {filters: FilterState;period: Pe
 
       {/* WO Actuals table */}
       {tab === 'wo' &&
-      <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+      <div className="w-full" style={{ userSelect: 'none' }}>
           <table className="w-full text-[11px] font-mono border-collapse">
             <thead>
               <tr>
@@ -749,7 +749,7 @@ function WoTrackerHoursReport({ filters, period }: {filters: FilterState;period:
   const thSubStyle = { background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)' };
 
   return (
-    <div className="w-full overflow-x-auto" style={{ userSelect: 'none' }}>
+    <div className="w-full" style={{ userSelect: 'none' }}>
       <table className="w-full text-[11px] font-mono border-collapse">
         <thead>
           <tr>
