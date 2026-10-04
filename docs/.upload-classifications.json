@@ -4415,6 +4415,22 @@
       "classifiedAt": 1791145093528,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791144098215_file_h0Gm-1PXAq.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an Airo dashboard interface showing a sample MRO (Maintenance, Repair, Operations) data view with KPI cards, charts, and a task list. The user notes only part of the interface is visible.",
+      "fileName": "screenshot-2026-10-04T20-42-55.jpg",
+      "classifiedAt": 1791146581474,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791146575670_file_3Jl33M59-M.jpg"
     }
   ]
 }
