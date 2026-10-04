@@ -1605,16 +1605,16 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
 
           {/* ── Right-side slide-over panel ── */}
           <motion.div
-          className="fixed top-0 right-0 bottom-0 z-50 flex flex-col"
+          className="fixed top-0 left-0 bottom-0 z-50 flex flex-col"
           style={{
             width: 'min(92vw, 920px)',
             background: 'hsl(var(--background))',
-            borderLeft: '3px solid hsl(var(--panel-edge))',
-            boxShadow: '-20px 0 60px hsl(var(--background) / 0.98)'
+            borderRight: '3px solid hsl(var(--panel-edge))',
+            boxShadow: '20px 0 60px hsl(var(--background) / 0.98)'
           }}
-          initial={{ x: '100%' }}
+          initial={{ x: '-100%' }}
           animate={{ x: 0 }}
-          exit={{ x: '100%' }}
+          exit={{ x: '-100%' }}
           transition={{ type: 'tween', duration: 0.38, ease: [0.25, 0.1, 0.1, 1.0] }}>
 
             {/* ── Panel header bar ── */}

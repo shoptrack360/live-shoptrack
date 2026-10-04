@@ -4027,6 +4027,22 @@
       "classifiedAt": 1791074567142,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791074558760_file_O8xIv1R2hV.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a dark-themed aviation/aircraft management dashboard (360 Reports) showing task timesheets, filters, and navigation menus. The prompt 'Move it to the left' is ambiguous without context about what element or section should be repositioned.",
+      "fileName": "screenshot-2026-10-04T00-44-37.jpg",
+      "classifiedAt": 1791074698156,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791074677282_file_Idwi0VB7Fs.jpg"
     }
   ]
 }
