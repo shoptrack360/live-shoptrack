@@ -735,10 +735,10 @@ export default function HomePage() {
 
                   </motion.div>
 
-                  {/* Right — Report shortcuts + collapsible Visitor Guide */}
+                  {/* Right — Report shortcuts + collapsible Visitor Guide (desktop only) */}
                   <motion.div
                   ref={guidePanelRef}
-                  className="relative rounded-sm overflow-hidden flex flex-col"
+                  className="relative rounded-sm overflow-hidden flex-col hidden md:flex"
                   style={{
                     background: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--primary) / 0.25)'
