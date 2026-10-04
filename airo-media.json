@@ -960,5 +960,19 @@
     },
     "uploadContentHash": "c28f19b2faad68d2cf7f4c39551071dbfe1817341fc46f51eb251a942c1554d6",
     "caption": "shoptrack mro operations dashboard interface"
+  },
+  "debug/mro-demo-ref-latest": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-mro-demo-ref-latest-0f1fe925.jpg",
+    "searchQuery": "shoptrack mro operations dashboard interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-04T22:03:07.615Z",
+    "lastUpdated": "2026-10-04T22:03:07.615Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-mro-demo-ref-latest-0f1fe925.jpg": "e8miftci25_1791149602913_file_2bM9Kwd_MC.jpg"
+    },
+    "uploadContentHash": "c28f19b2faad68d2cf7f4c39551071dbfe1817341fc46f51eb251a942c1554d6",
+    "caption": "shoptrack mro operations dashboard interface"
   }
 }
