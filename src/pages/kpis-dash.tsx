@@ -386,7 +386,7 @@ export default function KpisDashPage() {
           style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
           <BarChart2 size={36} className="mx-auto mb-4" style={{ color: 'hsl(var(--primary))' }} />
           <p className="text-sm font-mono mb-4" style={{ color: CG.fg }}><span>{kpis_dash.authGateMessage}</span></p>
-          <button onClick={() => { if (window.opener) { window.close(); } else if (window.history.length > 1) { window.history.back(); } else { navigate('/'); } }}
+          <button onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
             ← Workspace
@@ -450,7 +450,7 @@ export default function KpisDashPage() {
             </button>
             <LiveClock />
             <button
-              onClick={() => { if (window.opener) { window.close(); } else if (window.history.length > 1) { window.history.back(); } else { navigate('/'); } }}
+              onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
               className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full transition-colors"
               style={{ background: CG.surf, border: `1px solid ${CG.border}`, color: CG.muted }}
               onMouseEnter={(e) => (e.currentTarget.style.color = CG.fg)}
