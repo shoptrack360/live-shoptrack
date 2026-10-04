@@ -1716,6 +1716,23 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                   <ExternalLink size={10} />G-Dash Monitor
               </a>
 
+                {/* KPIs-Dash Monitor — internal */}
+                <a
+                href="/kpis-dash"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-sm text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors whitespace-nowrap"
+                style={{
+                  color: 'hsl(var(--portal-status-blue))',
+                  border: '1px solid hsl(var(--portal-status-blue) / 0.35)',
+                  background: 'hsl(var(--portal-status-blue) / 0.06)'
+                }}
+                onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-blue) / 0.14)';}}
+                onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--portal-status-blue) / 0.06)';}}
+                aria-label="Open KPIs-Dash Monitor">
+                  <ExternalLink size={10} />KPIs-Dash
+              </a>
+
                 {/* Looker Metrics — external */}
                 <a
                 href="https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977"
