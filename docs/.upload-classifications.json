@@ -4233,7 +4233,9 @@
       "fileName": "screenshot-2026-10-04T04-22-49.jpg",
       "classifiedAt": 1791088154633,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1791087769831_file_lezkHAzqCO.jpg"
+      "storedUploadFilename": "e8miftci25_1791087769831_file_lezkHAzqCO.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/mro-ref-1"
     },
     {
       "variant": "spec-driven",
@@ -4249,7 +4251,9 @@
       "fileName": "screenshot-2026-10-04T04-29-09.jpg",
       "classifiedAt": 1791088154692,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1791088149337_file_5_S49K1q2Z.jpg"
+      "storedUploadFilename": "e8miftci25_1791088149337_file_5_S49K1q2Z.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/mro-ref-3"
     },
     {
       "variant": "spec-driven",
@@ -4265,7 +4269,9 @@
       "fileName": "screenshot-2026-10-04T04-27-35.jpg",
       "classifiedAt": 1791088154848,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1791087769831_file_lezkHAzqCO.jpg"
+      "storedUploadFilename": "e8miftci25_1791087769831_file_lezkHAzqCO.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/mro-ref-1"
     },
     {
       "variant": "spec-driven",
@@ -4281,7 +4287,9 @@
       "fileName": "screenshot-2026-10-04T04-28-32.jpg",
       "classifiedAt": 1791088155087,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1791088112634_file_3caJHCDWbe.jpg"
+      "storedUploadFilename": "e8miftci25_1791088112634_file_3caJHCDWbe.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/mro-ref-2"
     },
     {
       "variant": "adaptive",
@@ -4301,7 +4309,9 @@
       "fileName": "screenshot-2026-10-04T04-32-51.jpg",
       "classifiedAt": 1791088377988,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1791088371823_file_DcYDTJx5OH.jpg"
+      "storedUploadFilename": "e8miftci25_1791088371823_file_DcYDTJx5OH.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/mro-ref-4"
     }
   ]
 }
