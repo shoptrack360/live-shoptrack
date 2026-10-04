@@ -476,8 +476,10 @@ export default function TestPage() {
     <>
       <Helmet>
         <title>Dev Sandbox — ShopTrack 360</title>
+        <meta name="description" content="Internal developer sandbox — UI components, MRO preview, and DB probe. Not for production use." />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
+      <h1 className="sr-only">Dev Sandbox</h1>
 
       <div
         className="min-h-screen"
