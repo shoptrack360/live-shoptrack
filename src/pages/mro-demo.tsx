@@ -519,12 +519,15 @@ export default function MroDemoPage() {
             >
               DEMO
             </span>
-            <span className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-              MRO Overhaul Dashboard
-            </span>
-          </div>
-          <div className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {WORK_ORDERS.length} WOs · {TIMESHEET.length} timesheet entries · {QA_APPROVALS.length} QA records
+            <div className="flex flex-col gap-0.5">
+              <div className="flex items-baseline gap-2">
+                <span className="text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>ShopTrack MRO</span>
+                <span className="text-sm font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>Overhaul Operations &amp; QA Dashboard</span>
+              </div>
+              <div className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Shop Timesheet Tracking · Labor Hours · QA Approvals &amp; Reports · First-Pass Quality
+              </div>
+            </div>
           </div>
         </div>
 
