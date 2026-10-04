@@ -199,14 +199,14 @@ export const REPORTS: ReadonlyArray<{
   filters: FilterKey[];
 }> = [
 { id: 'task-timesheet', label: 'Task Timesheet', Icon: Zap, filters: ['sn', 'task', 'wo'] },
-{ id: 'wo-timesheet', label: 'WO Timesheet', Icon: Timer, filters: ['sn', 'task', 'wo'] },
+{ id: 'wo-timesheet', label: 'Indirect Hours', Icon: Timer, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-task', label: 'QA Task Report by S/N', Icon: ShieldCheck, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-ncr', label: 'QA NCR Report by S/N', Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
 { id: 'ncr-log', label: 'NCR Log by S/N', Icon: FileWarning, filters: ['sn', 'task', 'wo'] },
 { id: 'inventory', label: 'Inventory Tracker', Icon: Package, filters: ['sn', 'po'] },
 { id: 'rec-ncr', label: 'Rec NCR Log by PO', Icon: Truck, filters: ['po'] },
 { id: 'actual-hours', label: 'Actual Hours', Icon: Clock, filters: ['sn', 'task', 'wo'] },
-{ id: 'wo-tracker-hours', label: 'WO Tracker Hours', Icon: Timer, filters: ['wo'] },
+{ id: 'wo-tracker-hours', label: 'WO Timesheet', Icon: Timer, filters: ['wo'] },
 { id: 'qa-approvals', label: 'QA Approvals', Icon: CheckSquare, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-activities', label: 'QA Live Data', Icon: CheckSquare, filters: ['date', 'sn', 'task', 'wo'] },
 { id: 'rec-inspection', label: 'Rec Inspection', Icon: Truck, filters: ['sn', 'po'] },
