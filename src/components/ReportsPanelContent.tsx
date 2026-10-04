@@ -22,6 +22,7 @@ import {
   QaNcrReport,
   NcrLogReport,
   InventoryReport,
+  StockroomMovementReport,
   RecNcrReport,
   ActualHoursReport,
   WoTrackerHoursReport,
@@ -164,7 +165,7 @@ export default function ReportsPanelContent({
       case 'wo-tracker-hours': return <WoTrackerHoursReport filters={filters} period={activePeriod} />;
       case 'qa-approvals': return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'rec-inspection': return <RecInspectionReport filters={filters} period={activePeriod} />;
-      case 'stockroom-movement': window.location.href = '/reports/stockroom-movement'; return <PlaceholderReport label="Inventory Report" />;
+      case 'stockroom-movement': return <StockroomMovementReport filters={filters} period={activePeriod} />;
       case 'qa-activities': return <QaActivitiesReport filters={filters} period={activePeriod} />;
       case 'tooling-cert-status': return <ToolingCertStatusReport />;
       case 'employee-training-log': return <EmployeeTrainingLogReport />;

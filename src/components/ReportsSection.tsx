@@ -1448,6 +1448,66 @@ export function NcrFormReport() {
 
 }
 
+// ─── Stockroom Movement Report ────────────────────────────────────────────────
+
+interface StockroomMovementRow {
+  id: number;
+  itemName: string;
+  aircraftNumber: string;
+  poNumber: string;
+  action: string;
+  quantity: number;
+  movedBy: string;
+  dateTime: string;
+}
+
+const STOCKROOM_ACTION_META: Record<string, { color: string; label: string }> = {
+  'confirm-shelf':   { color: 'hsl(var(--portal-status-green))', label: 'Confirm on Shelf' },
+  'move-to-shop':    { color: 'hsl(var(--portal-status-blue))',  label: 'Move to Shop'     },
+  'move-to-staging': { color: 'hsl(var(--primary))',             label: 'Move to Staging'  },
+};
+
+function stockroomActionMeta(action: string) {
+  return STOCKROOM_ACTION_META[action] ?? { color: 'hsl(var(--muted-foreground))', label: action };
+}
+
+export function StockroomMovementReport({ filters, period }: { filters: FilterState; period: PeriodId }) {
+  const params = new URLSearchParams({ period });
+  if (filters.sn.length) params.set('sn', filters.sn.join(','));
+  const { data, loading } = useReportData<{ rows: StockroomMovementRow[] }>(
+    `/api/reports/stockroom-movement?${params}`,
+    [period, filters.sn.join(',')]
+  );
+  const rows = data?.rows ?? [];
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <ReportTable
+      columns={['Log ID', 'Item Name', 'Aircraft S/N', 'PO #', 'Action', 'Qty', 'Moved By', 'Date/Time']}
+      empty={rows.length === 0}>
+      {rows.map((row, ri) => {
+        const meta = stockroomActionMeta(row.action);
+        return (
+          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+            <RowNum n={ri} />
+            <TCell color="hsl(var(--muted-foreground))">#{row.id}</TCell>
+            <TCell bold>{row.itemName}</TCell>
+            <TCell>{row.aircraftNumber}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.poNumber || '—'}</TCell>
+            <TCell color={meta.color} bold>{meta.label}</TCell>
+            <TCell>{row.action === 'confirm-shelf' ? '—' : String(row.quantity)}</TCell>
+            <TCell>{row.movedBy}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">
+              {row.dateTime ? new Date(row.dateTime).toLocaleString() : '—'}
+            </TCell>
+          </tr>
+        );
+      })}
+    </ReportTable>
+  );
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export const EVT_REPORTS_OPEN = 'lst:reports-open';
