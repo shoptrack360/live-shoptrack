@@ -1,4 +1,5 @@
 /**
+ * TREAT AS IMMUTABLE
  * /reports/stockroom-movement — Stockroom Movement Report
  *
  * Gated: portal session (admin / receiving / helpdesk).
