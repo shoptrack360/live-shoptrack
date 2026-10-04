@@ -4085,6 +4085,22 @@
       "classifiedAt": 1791075328604,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791075323104_file_ov6yIQgTP5.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a dark-themed dashboard interface (appears to be an aviation/logistics management system) showing a left sidebar menu and main content area. User is providing this as a reference for how the site should open/display, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-10-04T01-01-15.jpg",
+      "classifiedAt": 1791075730325,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791075675477_file_Vg4CthoNCf.jpg"
     }
   ]
 }
