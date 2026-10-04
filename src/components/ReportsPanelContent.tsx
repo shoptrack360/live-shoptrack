@@ -1,0 +1,414 @@
+/**
+ * ReportsPanelContent
+ * ───────────────────
+ * The full reports UI — header bar, dashboard links, left sidebar nav, right
+ * content column — rendered as a plain full-page layout (100vw × 100vh).
+ * Used by src/pages/reports.tsx.
+ */
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  X, ExternalLink, Mail, ArrowLeft,
+} from 'lucide-react';
+
+// openWoTrackerPrint and WoTrackerPivotData are not needed here — WoTrackerHoursReport
+// manages its own print via the module-level ref in ReportsSection.
+// ─── Types & report sub-components (from ReportsSection) ─────────────────────
+
+import {
+  TaskTimesheetReport,
+  WoTimesheetReport,
+  QaTaskApprovalsReport,
+  QaNcrReport,
+  NcrLogReport,
+  InventoryReport,
+  RecNcrReport,
+  ActualHoursReport,
+  WoTrackerHoursReport,
+  QaActivitiesReport,
+  RecInspectionReport,
+  ToolingCertStatusReport,
+  EmployeeTrainingLogReport,
+  NcrFormReport,
+  REPORTS,
+} from '@/components/ReportsSection';
+import type { ReportId, PeriodId, FilterState } from '@/components/ReportsSection';
+
+// ─── Chip input ───────────────────────────────────────────────────────────────
+
+function ChipInput({
+  label, chips, onAdd, onRemove, onClear, placeholder,
+}: {
+  label: string; chips: string[]; onAdd: (v: string) => void;
+  onRemove: (v: string) => void; onClear: () => void; placeholder?: string;
+}) {
+  const [draft, setDraft] = useState('');
+  const commit = () => {
+    const v = draft.trim();
+    if (v && !chips.includes(v)) onAdd(v);
+    setDraft('');
+  };
+  return (
+    <div className="flex flex-col gap-1">
+      <div className="flex items-center justify-between">
+        <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>{label}</label>
+        {chips.length > 0 && (
+          <button type="button" onClick={onClear} className="text-[8px] font-mono opacity-50 hover:opacity-100 transition-opacity" style={{ color: 'hsl(var(--portal-status-red))' }}>clear</button>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-1 rounded-sm px-2 py-1 min-h-[32px]"
+        style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)' }}>
+        {chips.map((c) => (
+          <span key={c} className="flex items-center gap-0.5 px-1.5 py-0.5 rounded-sm text-[9px] font-mono"
+            style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>
+            {c}
+            <button type="button" onClick={() => onRemove(c)} className="opacity-60 hover:opacity-100 ml-0.5" aria-label={`Remove ${c}`}>
+              <X size={8} />
+            </button>
+          </span>
+        ))}
+        <input
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commit(); } }}
+          onBlur={commit}
+          placeholder={chips.length === 0 ? placeholder : ''}
+          className="bg-transparent text-[10px] font-mono outline-none flex-1 min-w-[60px]"
+          style={{ color: 'hsl(var(--foreground))' }}
+        />
+      </div>
+    </div>
+  );
+}
+
+// ─── Placeholder ──────────────────────────────────────────────────────────────
+
+function PlaceholderReport({ label }: { label: string }) {
+  return (
+    <div className="flex items-center justify-center py-16">
+      <span className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{label} — coming soon</span>
+    </div>
+  );
+}
+
+// ─── Main component ───────────────────────────────────────────────────────────
+
+export default function ReportsPanelContent({
+  initialReport,
+  onClose,
+  woTemplateEnabled = true,
+}: {
+  initialReport?: string;
+  onClose?: () => void;
+  woTemplateEnabled?: boolean;
+}) {
+  const [activeReport, setActiveReport] = useState<ReportId>(
+    (initialReport as ReportId) ?? 'task-timesheet'
+  );
+  const [activePeriod, setActivePeriod] = useState<PeriodId>('daily');
+  const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
+  const [emailSending, setEmailSending] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
+  const [shortcutMode, setShortcutMode] = useState(false);
+
+  const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
+  const hasAnyFilter =
+    filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0) > 0;
+
+  function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));
+  }
+  function removeChip(key: keyof Omit<FilterState, 'date'>, value: string) {
+    setFilters((f) => ({ ...f, [key]: (f[key] as string[]).filter((v) => v !== value) }));
+  }
+  function clearField(key: keyof Omit<FilterState, 'date'>) {
+    setFilters((f) => ({ ...f, [key]: [] }));
+  }
+  function clearAll() {
+    setFilters({ sn: [], task: [], wo: [], po: [], date: '' });
+  }
+
+  async function sendComplianceReport() {
+    const reportKey = activeReport === 'tooling-cert-status' ? 'tooling-certs' : 'employee-training';
+    setEmailSending(true);
+    setEmailStatus('idle');
+    try {
+      const res = await fetch('/api/admin/compliance-report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ report: reportKey }),
+      });
+      if (!res.ok) throw new Error(await res.text());
+      setEmailStatus('sent');
+    } catch {
+      setEmailStatus('error');
+    } finally {
+      setEmailSending(false);
+      setTimeout(() => setEmailStatus('idle'), 4000);
+    }
+  }
+
+  const isComplianceReport =
+    activeReport === 'tooling-cert-status' || activeReport === 'employee-training-log';
+
+  function renderReport() {
+    switch (activeReport) {
+      case 'task-timesheet': return <TaskTimesheetReport filters={filters} period={activePeriod} />;
+      case 'wo-timesheet': return <WoTimesheetReport filters={filters} period={activePeriod} />;
+      case 'qa-task': return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
+      case 'qa-ncr': return <QaNcrReport filters={filters} period={activePeriod} />;
+      case 'ncr-log': return <NcrLogReport filters={filters} period={activePeriod} />;
+      case 'inventory': return <InventoryReport filters={filters} period={activePeriod} />;
+      case 'rec-ncr': return <RecNcrReport filters={filters} period={activePeriod} />;
+      case 'actual-hours': return <ActualHoursReport filters={filters} period={activePeriod} />;
+      case 'wo-tracker-hours': return <WoTrackerHoursReport filters={filters} period={activePeriod} />;
+      case 'qa-approvals': return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
+      case 'rec-inspection': return <RecInspectionReport filters={filters} period={activePeriod} />;
+      case 'stockroom-movement': window.location.href = '/reports/stockroom-movement'; return <PlaceholderReport label="Inventory Report" />;
+      case 'qa-activities': return <QaActivitiesReport filters={filters} period={activePeriod} />;
+      case 'tooling-cert-status': return <ToolingCertStatusReport />;
+      case 'employee-training-log': return <EmployeeTrainingLogReport />;
+      case 'ncr-form': return <NcrFormReport />;
+      default: return <PlaceholderReport label={activeReportDef.label} />;
+    }
+  }
+
+  const PERIODS: { id: PeriodId; label: string }[] = [
+    { id: 'daily', label: 'Daily' },
+    { id: 'weekly', label: 'Weekly' },
+    { id: 'cum-monthly', label: 'Cum Monthly' },
+    { id: 'cum-yearly', label: 'Cum Yearly' },
+  ];
+
+  const NAV_GROUPS = [
+    { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
+    { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
+    { group: 'NCR', ids: ['ncr-log'] },
+    { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
+    { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
+    { group: 'Forms', ids: ['ncr-form'] },
+  ] as { group: string; ids: string[] }[];
+
+  const DASH_LINKS = [
+    { label: 'Looker G-Dash', href: 'https://datastudio.google.com/embed/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9/page/dQAuF?rm=minimal', color: 'hsl(var(--primary))' },
+    { label: 'Pulse Dash', href: '/metrics', color: 'hsl(var(--portal-status-amber))' },
+    { label: 'G-Dash Monitor', href: '/gdash', color: 'hsl(var(--portal-status-green))' },
+    { label: 'KPIs-Dash', href: '/kpis-dash', color: 'hsl(var(--portal-status-blue))' },
+    { label: 'Looker Metrics', href: 'https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977', color: 'hsl(var(--portal-status-amber))' },
+  ] as { label: string; href: string; color: string }[];
+
+  return (
+    <div
+      className="flex flex-col"
+      style={{
+        width: '100vw',
+        height: '100vh',
+        background: 'hsl(var(--background))',
+        overflow: 'hidden',
+      }}
+    >
+      {/* ── Header bar ── */}
+      <div
+        className="flex items-center justify-between pl-4 pr-3 shrink-0"
+        style={{
+          height: '46px',
+          background: 'hsl(var(--card))',
+          borderBottom: '1px solid hsl(var(--primary) / 0.25)',
+        }}
+      >
+        {/* Left: logo + label */}
+        <span className="flex items-center gap-3 shrink-0">
+          <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-5 w-auto object-contain" />
+          <span className="text-[9px] tracking-[0.3em] uppercase font-mono" style={{ color: 'hsl(var(--primary) / 0.5)' }}>|</span>
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
+            <span className="text-[10px] tracking-[0.28em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>Reports</span>
+          </span>
+        </span>
+        {/* Right: ← Workspace */}
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-colors"
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+            onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}
+          >
+            <ArrowLeft size={10} />
+            Workspace
+          </button>
+        )}
+      </div>
+
+      {/* ── Dashboard links sub-bar ── */}
+      <div
+        className="flex items-center gap-4 px-5 shrink-0 flex-wrap"
+        style={{
+          height: '36px',
+          background: 'hsl(var(--card) / 0.6)',
+          borderBottom: '1px solid hsl(var(--primary) / 0.12)',
+        }}
+      >
+        {DASH_LINKS.map(({ label, href, color }) => (
+          <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
+            style={{ color }}>
+            <ExternalLink size={9} />{label}
+          </a>
+        ))}
+      </div>
+
+      {/* ── Body: left nav sidebar + right content ── */}
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+
+        {/* ── Left nav sidebar ── */}
+        <div
+          className="flex flex-col shrink-0 overflow-y-auto"
+          style={{ width: '196px', background: 'hsl(var(--card))', borderRight: '1px solid hsl(var(--primary) / 0.15)' }}
+        >
+          {shortcutMode && (
+            <button type="button" onClick={() => setShortcutMode(false)}
+              className="flex items-center gap-1.5 mx-3 mt-3 mb-1 px-2 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-colors"
+              style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+              onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
+              ← All Reports
+            </button>
+          )}
+          {NAV_GROUPS.map(({ group, ids }) => (
+            <div key={group} className="px-3 pt-4 pb-1">
+              <p className="text-[8px] tracking-[0.25em] uppercase font-mono mb-1.5 px-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>{group}</p>
+              {ids.map((id) => {
+                const def = REPORTS.find((r) => r.id === id);
+                if (!def) return null;
+                const { label, Icon } = def;
+                const isActive = activeReport === id;
+                return (
+                  <button key={id} type="button"
+                    onClick={() => { setActiveReport(id as ReportId); setShortcutMode(false); }}
+                    className="w-full flex items-center gap-2 px-2 py-1.5 rounded-sm text-left mb-0.5 transition-colors"
+                    style={{
+                      background: isActive ? 'hsl(var(--primary) / 0.15)' : 'transparent',
+                      border: isActive ? '1px solid hsl(var(--primary) / 0.5)' : '1px solid transparent',
+                      color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                    }}
+                    onMouseEnter={(e) => { if (!isActive) { e.currentTarget.style.background = 'hsl(var(--primary) / 0.07)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; } }}
+                    onMouseLeave={(e) => { if (!isActive) { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; } }}>
+                    <Icon size={10} strokeWidth={2} className="shrink-0" />
+                    <span className="text-[9px] font-mono font-semibold tracking-[0.04em] uppercase leading-tight">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+
+        {/* ── Right content column ── */}
+        <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
+
+          {/* Filters */}
+          <div className="pl-4 pr-5 py-3 border-b shrink-0"
+            style={{ background: 'hsl(var(--card) / 0.5)', borderColor: 'hsl(var(--primary) / 0.15)' }}>
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--foreground))' }}>Filters</span>
+              {hasAnyFilter && (
+                <button type="button" onClick={clearAll}
+                  className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
+                  style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}>
+                  Clear All
+                </button>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {activeReportDef.filters.includes('date') && (
+                <div className="col-span-3 flex items-center gap-3">
+                  <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>Date</label>
+                  <div className="flex items-center gap-2 rounded-sm px-2 py-1"
+                    style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', minHeight: '32px' }}>
+                    <input type="date" value={filters.date}
+                      onChange={(e) => setFilters((f) => ({ ...f, date: e.target.value }))}
+                      className="bg-transparent text-[10px] font-mono outline-none"
+                      style={{ color: 'hsl(var(--foreground))' }} />
+                    {filters.date && (
+                      <button type="button" onClick={() => setFilters((f) => ({ ...f, date: '' }))}
+                        className="opacity-60 hover:opacity-100 transition-opacity" aria-label="Clear date">
+                        <X size={9} style={{ color: 'hsl(var(--portal-status-red))' }} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+              {activeReportDef.filters.includes('sn') && <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" />}
+              {activeReportDef.filters.includes('task') && <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" />}
+              {activeReportDef.filters.includes('wo') && <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" />}
+              {activeReportDef.filters.includes('po') && <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" />}
+            </div>
+            {hasAnyFilter && <span className="text-[9px] font-mono mt-1 block" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>}
+          </div>
+
+          {/* Data panel header */}
+          <div className="flex items-center justify-between pl-4 pr-5 py-2 border-b gap-3 shrink-0"
+            style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.12)' }}>
+            <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
+              {activeReportDef.label}
+            </span>
+            {isComplianceReport && (
+              <button type="button" onClick={sendComplianceReport} disabled={emailSending}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 shrink-0"
+                style={{
+                  background: emailStatus === 'sent' ? 'hsl(var(--portal-status-green) / 0.15)' : emailStatus === 'error' ? 'hsl(var(--destructive) / 0.12)' : 'hsl(var(--primary) / 0.08)',
+                  border: emailStatus === 'sent' ? '1px solid hsl(var(--portal-status-green) / 0.5)' : emailStatus === 'error' ? '1px solid hsl(var(--destructive) / 0.5)' : '1px solid hsl(var(--primary) / 0.25)',
+                  color: emailStatus === 'sent' ? 'hsl(var(--portal-status-green))' : emailStatus === 'error' ? 'hsl(var(--destructive))' : 'hsl(var(--primary) / 0.7)',
+                  opacity: emailSending ? 0.6 : 1, cursor: emailSending ? 'not-allowed' : 'pointer',
+                }}>
+                <Mail size={10} strokeWidth={2} className="shrink-0" />
+                {emailSending ? 'Sending…' : emailStatus === 'sent' ? 'Sent ✓' : emailStatus === 'error' ? 'Failed ✗' : 'Email Report'}
+              </button>
+            )}
+            <div className="flex items-center gap-1 ml-auto">
+              {PERIODS.map(({ id, label }) => {
+                const isActive = activePeriod === id;
+                return (
+                  <button key={id} type="button" onClick={() => setActivePeriod(id)}
+                    className="px-2.5 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150"
+                    style={{
+                      background: isActive ? 'hsl(var(--primary) / 0.18)' : 'transparent',
+                      border: isActive ? '1px solid hsl(var(--primary) / 0.6)' : '1px solid hsl(var(--primary) / 0.18)',
+                      color: isActive ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.45)',
+                    }}>
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            {hasAnyFilter && <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>}
+          </div>
+
+          {/* Scrollable data area */}
+          <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
+            <AnimatePresence mode="wait">
+              <motion.div key={`${activeReport}-${activePeriod}`}
+                initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
+                transition={{ duration: 0.15, ease: 'easeOut' as const }}>
+                {renderReport()}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Footer */}
+          <div className="flex items-center justify-between pl-4 pr-5 py-2 border-t shrink-0"
+            style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
+            <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+              12 reports · auto-refresh 60s
+            </span>
+            <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+              Editing disabled
+            </span>
+          </div>
+
+        </div>{/* end right content column */}
+      </div>{/* end body row */}
+    </div>
+  );
+}

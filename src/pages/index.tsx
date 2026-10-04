@@ -6,7 +6,6 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
-import ReportsSection, { EVT_REPORTS_STATE, type FilterState } from '@/components/ReportsSection';
 import { useLiveKpis } from '@/hooks/useLiveKpis';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
 import { bootstrapDemoSession, endDemoSession, isDemoSession } from '@/lib/demo-session';
@@ -92,10 +91,6 @@ export default function HomePage() {
   const [passkeyLoading, setPasskeyLoading] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const guidePanelRef = useRef<HTMLDivElement>(null);
-  const [reportsOpen, setReportsOpen] = useState(false);
-  const [reportsShortcutMode, setReportsShortcutMode] = useState(false);
-  const [reportFilters, setReportFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
-  const [reportActiveLabel, setReportActiveLabel] = useState('Task Timesheet');
 
   // Feature flags
   const [woTemplateEnabled, setWoTemplateEnabled] = useState(true);
@@ -129,19 +124,6 @@ export default function HomePage() {
     }
     window.addEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
     return () => window.removeEventListener(EVT_GUIDE_TOGGLE, onGuideToggle);
-  }, []);
-
-  // Mirror reports panel state for KPI crossfade
-  useEffect(() => {
-    function onReportsState(e: Event) {
-      const d = (e as CustomEvent<{open: boolean;filters: FilterState;activeReport: string;activePeriod: string;shortcutMode: boolean;}>).detail;
-      setReportsOpen(d.open);
-      setReportFilters(d.filters);
-      setReportActiveLabel(d.activeReport.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()));
-      setReportsShortcutMode(d.shortcutMode ?? false);
-    }
-    window.addEventListener(EVT_REPORTS_STATE, onReportsState);
-    return () => window.removeEventListener(EVT_REPORTS_STATE, onReportsState);
   }, []);
 
   async function handleAuthorize() {
@@ -582,16 +564,8 @@ export default function HomePage() {
             /* KPI strip / Filter summary — crossfade when reports panel opens */
             <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>
 
-                  <AnimatePresence mode="sync">
-                    {!reportsOpen ? (
-                /* ── KPI metric cards ── */
-                <motion.div
-                  key="kpi-cards"
-                  className="flex flex-col gap-1"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0, position: 'absolute', top: 0, left: 0, right: 0 } as never}
-                  transition={{ duration: 1.8, ease: 'easeInOut' as const }}>
+                  {/* ── KPI metric cards ── */}
+                <div className="flex flex-col gap-1">
                   
                         <div className="grid grid-cols-4 gap-2">
                           {/* Card 1 — Rework Hours */}
@@ -681,125 +655,29 @@ export default function HomePage() {
                     <span />}
                           <button
                             type="button"
-                            onClick={() => {
-                              window.dispatchEvent(new Event('lst:reports-open'));
-                              window.dispatchEvent(new Event('lst:reports-clear-shortcut'));
-                            }}
+                            onClick={() => navigate('/reports')}
                             className="text-[9px] flex items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-all whitespace-nowrap"
                             style={{
                               color: 'hsl(var(--label-soft))',
                               border: 'none',
-                              background: reportsShortcutMode ? 'hsl(var(--primary) / 0.08)' : 'transparent',
+                              background: 'transparent',
                             }}
                             onMouseEnter={e => {
                               e.currentTarget.style.background = 'hsl(var(--primary) / 0.12)';
                             }}
                             onMouseLeave={e => {
-                              e.currentTarget.style.background = reportsShortcutMode ? 'hsl(var(--primary) / 0.08)' : 'transparent';
+                              e.currentTarget.style.background = 'transparent';
                             }}>
                             ← All Reports
                           </button>
                         </div>
 
-                      </motion.div>) : (
-
-                /* ── Active filter summary bar ── */
-                <motion.div
-                  key="filter-bar"
-                  className="w-full rounded-sm px-4 flex items-center gap-2"
-                  style={{
-                    background: 'hsl(var(--background))',
-                    border: '1px solid hsl(var(--primary) / 0.35)',
-                    borderTop: '2px solid hsl(var(--primary) / 0.7)',
-                    height: '56px'
-                  }}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 1.8, ease: 'easeInOut' as const }}>
-                  
-                        {/* Report label */}
-                        <span className="text-[9px] tracking-[0.22em] uppercase font-mono font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>
-                          {reportActiveLabel}
-                        </span>
-                        <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--primary) / 0.3)' }}>·</span>
-
-                        {/* Up to 5 active filter chips */}
-                        {(() => {
-                    const chips = [
-                    ...reportFilters.sn.map((v) => `S/N: ${v}`),
-                    ...reportFilters.task.map((v) => `Task: ${v}`),
-                    ...reportFilters.wo.map((v) => `WO: ${v}`),
-                    ...reportFilters.po.map((v) => `PO: ${v}`),
-                    ...(reportFilters.date ? [`Date: ${reportFilters.date}`] : [])];
-
-                    if (chips.length === 0) {
-                      return (
-                        <span className="text-[9px] font-mono italic" style={{ color: 'hsl(var(--muted-foreground) / 0.45)' }}>
-                                No filters active
-                              </span>);
-
-                    }
-                    const visible = chips.slice(0, 5);
-                    const overflow = chips.length - visible.length;
-                    return (
-                      <>
-                              {visible.map((lbl) =>
-                        <span
-                          key={lbl}
-                          className="px-2 py-0.5 rounded-sm text-[9px] font-mono font-semibold shrink-0"
-                          style={{
-                            background: 'hsl(var(--primary) / 0.12)',
-                            border: '1px solid hsl(var(--primary) / 0.4)',
-                            color: 'hsl(var(--primary))'
-                          }}>
-                          
-                                  {lbl}
-                                </span>
-                        )}
-                              {overflow > 0 &&
-                        <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-                                  +{overflow} more
-                                </span>
-                        }
-                            </>);
-
-                  })()}
-
-                        {/* Spacer */}
-                        <span className="flex-1" />
-
-                        {/* Clear All — only when filters are active */}
-                        {reportFilters.sn.length + reportFilters.task.length + reportFilters.wo.length + reportFilters.po.length + (reportFilters.date ? 1 : 0) > 0 &&
-                  <button
-                    type="button"
-                    onClick={() => window.dispatchEvent(new CustomEvent('lst:reports-clear-filters'))}
-                    className="shrink-0 text-[9px] font-mono px-2.5 py-1 rounded-sm tracking-[0.12em] uppercase"
-                    style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)', background: 'transparent' }}>
-                    
-                            Clear All
-                          </button>
-                  }
-
-                        {/* Live indicator */}
-                        <span className="flex items-center gap-1.5 shrink-0 ml-2">
-                          <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
-                          <span className="text-[9px] tracking-[0.18em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.45)' }}>
-                            Live
-                          </span>
-                        </span>
-                      </motion.div>)
-                }
-                  </AnimatePresence>
+                      </div>
                 </div>
             }>
 
-                {/* Two-column grid — fades when reports panel is open */}
-                <motion.div
-                className="grid grid-cols-1 md:grid-cols-2 gap-6"
-                animate={{ opacity: reportsOpen ? 0.08 : 1 }}
-                transition={{ duration: 2.4, ease: 'easeInOut' as const }}
-                style={{ pointerEvents: reportsOpen ? 'none' : 'auto' }}>
+                {/* Two-column grid */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
 
                   {/* Left — tracker buttons */}
@@ -952,7 +830,7 @@ export default function HomePage() {
                           window.location.href = '/reports/rec-inspection';
                           return;
                         }
-                        window.dispatchEvent(new CustomEvent('lst:report-select', { detail: { id } }));
+                        navigate(`/reports?report=${id}`);
                       }}
                       className="w-full rounded-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-start gap-3 py-2 px-4"
                       style={{
@@ -974,7 +852,7 @@ export default function HomePage() {
                     )}
                     </div>
                   </motion.div>
-                </motion.div>
+                </div>
 
                 {/* Footer */}
                 <p
@@ -1000,8 +878,6 @@ export default function HomePage() {
                   </a>
                 </p>
 
-                {/* Reports drawer — fixed to bottom of viewport */}
-                <ReportsSection woTemplateEnabled={woTemplateEnabled} />
 
               </WorkspaceView>
             </motion.div>)

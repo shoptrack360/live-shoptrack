@@ -188,7 +188,7 @@ type PeriodId = 'daily' | 'weekly' | 'cum-monthly' | 'cum-yearly';
 
 type FilterKey = keyof FilterState;
 
-const REPORTS: ReadonlyArray<{
+export const REPORTS: ReadonlyArray<{
   id: string;
   label: string;
   Icon: React.ElementType;
@@ -436,7 +436,7 @@ function TCell({ children, color, bold }: {children: React.ReactNode;color?: str
 
 // ─── Individual report panels ─────────────────────────────────────────────────
 
-function TaskTimesheetReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function TaskTimesheetReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   const { data, loading } = useReportData<TechLogRow[]>(`/api/timesheet/tech-log?${params}`, [period]);
   const rows = data ?? [];
@@ -481,7 +481,7 @@ function TaskTimesheetReport({ filters, period }: {filters: FilterState;period: 
 }
 
 
-function WoTimesheetReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function WoTimesheetReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   const { data, loading } = useReportData<TechLogRow[]>(`/api/timesheet/tech-log?${params}`, [period]);
   const rows = (data ?? []).filter((r) => r.workOrder && r.workOrder.trim() !== '');
@@ -536,7 +536,7 @@ interface WoPivotRow {
   grandTotal: number;
 }
 
-function ActualHoursReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function ActualHoursReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const [tab, setTab] = useState<'task' | 'wo'>('task');
   const params = new URLSearchParams({ period });
   const { data: taskData, loading: loadingTask } = useReportData<PivotData>(`/api/timesheet/pivot?${params}`, [period]);
@@ -722,7 +722,7 @@ function fmtHms(h: number): string {
   return `${hh}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
 }
 
-function WoTrackerHoursReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function WoTrackerHoursReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   const { data, loading } = useReportData<WoTrackerPivotResponse>(`/api/wo-tracker/pivot?${params}`, [period]);
 
@@ -816,7 +816,7 @@ function WoTrackerHoursReport({ filters, period }: {filters: FilterState;period:
 
 }
 
-function QaTaskApprovalsReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function QaTaskApprovalsReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   if (filters.sn.length) params.set('sn', filters.sn.join(','));
   if (filters.task.length) params.set('task', filters.task.join(','));
@@ -847,7 +847,7 @@ function QaTaskApprovalsReport({ filters, period }: {filters: FilterState;period
 
 }
 
-function QaNcrReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function QaNcrReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   if (filters.sn.length) params.set('sn', filters.sn.join(','));
   if (filters.task.length) params.set('task', filters.task.join(','));
@@ -878,7 +878,7 @@ function QaNcrReport({ filters, period }: {filters: FilterState;period: PeriodId
 
 }
 
-function NcrLogReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function NcrLogReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   if (filters.sn.length) params.set('sn', filters.sn.join(','));
   if (filters.task.length) params.set('task', filters.task.join(','));
@@ -909,7 +909,7 @@ function NcrLogReport({ filters, period }: {filters: FilterState;period: PeriodI
 
 }
 
-function InventoryReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function InventoryReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   if (filters.sn.length) params.set('sn', filters.sn.join(','));
   if (filters.po.length) params.set('po', filters.po.join(','));
@@ -939,7 +939,7 @@ function InventoryReport({ filters, period }: {filters: FilterState;period: Peri
 
 }
 
-function RecNcrReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function RecNcrReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   if (filters.po.length) params.set('po', filters.po.join(','));
   const { data, loading } = useReportData<RecNcrRow[]>(`/api/reports/rec-ncr?${params}`, [period, filters.po.join(',')]);
@@ -967,7 +967,7 @@ function RecNcrReport({ filters, period }: {filters: FilterState;period: PeriodI
 
 }
 
-function RecInspectionReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function RecInspectionReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   if (filters.sn.length) params.set('sn', filters.sn.join(','));
   if (filters.po.length) params.set('po', filters.po.join(','));
@@ -998,7 +998,7 @@ function RecInspectionReport({ filters, period }: {filters: FilterState;period: 
 
 }
 
-function QaActivitiesReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export function QaActivitiesReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
   if (filters.date) params.set('date', filters.date);
   if (filters.sn.length) params.set('sn', filters.sn.join(','));
@@ -1071,7 +1071,7 @@ function toolingCertStatus(row: ToolingCertRow): {label: string;color: string;} 
   return { label: 'Current', color: 'hsl(var(--portal-status-green))' };
 }
 
-function ToolingCertStatusReport() {
+export function ToolingCertStatusReport() {
   const { data, loading } = useReportData<ToolingCertRow[]>('/api/admin/tooling-certs');
   const rows = data ?? [];
   if (loading) return <LoadingRow />;
@@ -1116,7 +1116,7 @@ interface EmployeeTrainingRow {
   courseName: string | null;
 }
 
-function EmployeeTrainingLogReport() {
+export function EmployeeTrainingLogReport() {
   const { data, loading } = useReportData<EmployeeTrainingRow[]>('/api/admin/employee-training');
   const rows = data ?? [];
   if (loading) return <LoadingRow />;
@@ -1242,7 +1242,7 @@ function NcrField({ label, children, full }: {label: string;children: React.Reac
 
 }
 
-function NcrFormReport() {
+export function NcrFormReport() {
   const [form, setForm] = useState<NcrFormState>(EMPTY_NCR);
   const [sections, setSections] = useState({ s1: true, s2: false, s3: false, s4: false, s5: false });
   const [submitting, setSubmitting] = useState(false);
