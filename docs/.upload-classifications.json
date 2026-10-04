@@ -4043,6 +4043,27 @@
       "classifiedAt": 1791074698156,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791074677282_file_Idwi0VB7Fs.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#1a1a1a",
+        "#0066cc",
+        "#ff9900",
+        "#00ccff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance reporting dashboard (380 Reports) showing a task timesheet interface. The user is providing this as a reference to critique a design decision—specifically the horizontal scrollbar placement and the large black sidebar area—to guide UI/UX improvements.",
+      "fileName": "screenshot-2026-10-04T00-52-03.jpg",
+      "classifiedAt": 1791075129902,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791075123349_file_lgNNs6zon4.jpg"
     }
   ]
 }
