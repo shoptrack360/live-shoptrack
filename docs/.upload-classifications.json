@@ -4366,6 +4366,35 @@
       "classifiedAt": 1791090766342,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791090723170_file_HORFx_6l-g.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#FF6B35",
+        "#00A8E8",
+        "#FF4757",
+        "#1A1A1A",
+        "#2D3436"
+      ],
+      "extractedPages": [
+        "MRO Dashboard",
+        "Overview",
+        "Timesheet",
+        "QA",
+        "WO Tracker",
+        "Users"
+      ],
+      "summary": "Screenshot of a ShopTrack 360 MRO Dashboard preview showing a dark-themed interface with navigation tabs, metric cards (Total Steps Logged, First Pass Yield, Shop Rework Rate, Active Quality Holds), and a placeholder for overview charts. Provides visual reference for dashboard layout and color scheme.",
+      "fileName": "screenshot-2026-10-04T20-01-38.jpg",
+      "classifiedAt": 1791144104968,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791144098215_file_h0Gm-1PXAq.jpg"
     }
   ]
 }
