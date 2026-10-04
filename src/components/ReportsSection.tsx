@@ -199,7 +199,7 @@ export const REPORTS: ReadonlyArray<{
   filters: FilterKey[];
 }> = [
 { id: 'task-timesheet', label: 'Task Timesheet', Icon: Zap, filters: ['sn', 'task', 'wo'] },
-{ id: 'wo-timesheet', label: 'Indirect Hours', Icon: Timer, filters: ['sn', 'task', 'wo'] },
+{ id: 'wo-timesheet', label: 'Indirect Hours', Icon: Timer, filters: [] },
 { id: 'qa-task', label: 'QA Task Report by S/N', Icon: ShieldCheck, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-ncr', label: 'QA NCR Report by S/N', Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
 { id: 'ncr-log', label: 'NCR Log by S/N', Icon: FileWarning, filters: ['sn', 'task', 'wo'] },
@@ -485,51 +485,54 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
 }
 
 
-export function WoTimesheetReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const params = new URLSearchParams({ period });
-  const { data, loading } = useReportData<TechLogRow[]>(`/api/timesheet/tech-log?${params}`, [period]);
-  const rows = (data ?? []).filter((r) => r.workOrder && r.workOrder.trim() !== '');
+interface IndirectHoursRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  category: string;
+  dateTimeIn: string | null;
+  dateTimeOut: string | null;
+  totalHours: string | null;
+  status: string;
+}
 
-  const filtered = rows.filter((r) => {
-    if (filters.sn.length && !filters.sn.includes(r.aircraftNumber.toUpperCase())) return false;
-    if (filters.task.length && !filters.task.includes(r.taskNumber.toUpperCase())) return false;
-    if (filters.wo.length && r.workOrder && !filters.wo.includes(r.workOrder.toUpperCase())) return false;
-    return true;
-  });
+export function WoTimesheetReport({ period }: {filters: FilterState;period: PeriodId;}) {
+  const params = new URLSearchParams({ period });
+  const { data, loading } = useReportData<IndirectHoursRow[]>(`/api/indirect-hours?${params}`, [period]);
+  const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
 
   return (
     <ReportTable
-      columns={['Log ID', 'Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'W/O #', 'Rework', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
-      empty={filtered.length === 0}>
-      
-      {filtered.map((row, ri) => {
-        const dtIn = row.dateTimeIn ?
-        new Date(row.dateTimeIn).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
-        '—';
-        const dtOut = row.dateTimeOut ?
-        new Date(row.dateTimeOut).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
-        '—';
+      columns={['Log ID', 'Name', 'Stamp #', 'Category', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
+      empty={rows.length === 0}>
+      {rows.map((row, ri) => {
+        const dtIn = row.dateTimeIn
+          ? new Date(row.dateTimeIn).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
+          : '—';
+        const dtOut = row.dateTimeOut
+          ? new Date(row.dateTimeOut).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
+          : '—';
+        const hoursVal = row.totalHours ? parseFloat(row.totalHours) : 0;
+        const hoursDisplay = hoursVal > 0 ? `${hoursVal.toFixed(2)}h` : '—';
         return (
           <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
             <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
             <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
             <TCell>{row.name}</TCell>
             <TCell>{row.stampNumber}</TCell>
-            <TCell>{row.aircraftNumber}</TCell>
-            <TCell>{row.taskNumber}</TCell>
-            <TCell color="hsl(var(--primary))" bold>{row.workOrder || '—'}</TCell>
-            <TCell color={row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)'} bold>{row.rework ? 'Yes' : '—'}</TCell>
+            <TCell color="hsl(var(--portal-status-amber))" bold>{row.category}</TCell>
             <TCell>{dtIn}</TCell>
             <TCell>{dtOut}</TCell>
-            <TCell>{row.totalHours ? `${row.totalHours}h` : '—'}</TCell>
+            <TCell>{hoursDisplay}</TCell>
             <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
-          </tr>);
-
+          </tr>
+        );
       })}
-    </ReportTable>);
-
+    </ReportTable>
+  );
 }
 
 interface WoPivotRow {

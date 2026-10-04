@@ -4117,6 +4117,22 @@
       "classifiedAt": 1791082187254,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791082091145_file_Z5N8_K28oG.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an indirect hours timesheet report showing column headers and data fields. User is requesting a correction to the report header to properly label it as 'Indirect Hours' rather than the current label.",
+      "fileName": "screenshot-2026-10-04T03-32-01.jpg",
+      "classifiedAt": 1791084726074,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791084721316_file_DjyU8fR52-.jpg"
     }
   ]
 }
