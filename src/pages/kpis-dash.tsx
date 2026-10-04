@@ -407,14 +407,6 @@ export default function KpisDashPage() {
       </Helmet>
       <h1 className="sr-only">KPIs-Dash Overhead Monitor</h1>
 
-      {/* ── Announcement bar ── */}
-      <div className="px-6 py-1.5 flex items-center justify-between"
-        style={{ background: 'hsl(var(--metrics-header))', borderBottom: `1px solid ${CG.border}` }}>
-        <p className="text-[11px] font-mono" style={{ color: CG.mid }}>
-          <span>{kpis_dash.announcementBar}</span>
-        </p>
-        <span className="text-[11px] font-mono" style={{ color: CG.blue }}>Open full report ↗</span>
-      </div>
 
       {/* ── Main header ── */}
       <div className="sticky top-0 z-20 flex flex-col"

@@ -3973,6 +3973,22 @@
       "classifiedAt": 1791073168365,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791072994321_file_gBd98bWbEr.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an existing reports page section showing 'Operational KPIs' header. User is referencing this section to request its removal from the site.",
+      "fileName": "screenshot-2026-10-04T00-22-06.jpg",
+      "classifiedAt": 1791073369408,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791073327208_file_wR2tbbiZ5q.jpg"
     }
   ]
 }
