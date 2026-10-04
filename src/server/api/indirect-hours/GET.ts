@@ -11,11 +11,23 @@ function extractRows(result: unknown): Record<string, unknown>[] {
 export default async function handler(req: Request, res: Response) {
   try {
     const tenantId: number = (req as Request & { tenantId?: number }).tenantId ?? 1;
+    const period = (req.query['period'] as string | undefined) ?? 'all';
+
+    let dateFilter = '';
+    const now = new Date();
+    if (period === 'daily') {
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      dateFilter = `AND DATE(date_time_in) = '${y}-${m}-${d}'`;
+    } else if (period === 'weekly') {
+      dateFilter = `AND date_time_in >= DATE_SUB(NOW(), INTERVAL 7 DAY)`;
+    }
 
     const result = await db.execute(sql.raw(
       `SELECT id, log_id, name, stamp_number, category, date_time_in, date_time_out, total_hours, status
        FROM indirect_hours
-       WHERE tenant_id = ${tenantId}
+       WHERE tenant_id = ${tenantId} ${dateFilter}
        ORDER BY date_time_in DESC
        LIMIT 500`
     )) as unknown;

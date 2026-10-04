@@ -502,36 +502,84 @@ export function WoTimesheetReport({ period }: {filters: FilterState;period: Peri
   const { data, loading } = useReportData<IndirectHoursRow[]>(`/api/indirect-hours?${params}`, [period]);
   const rows = data ?? [];
 
+  // Build category summary — only completed rows with actual hours
+  const completedRows = rows.filter(r => r.totalHours && parseFloat(r.totalHours) > 0);
+  const categoryMap = new Map<string, { hours: number; sessions: number }>();
+  for (const r of completedRows) {
+    const h = parseFloat(r.totalHours!);
+    const existing = categoryMap.get(r.category) ?? { hours: 0, sessions: 0 };
+    categoryMap.set(r.category, { hours: existing.hours + h, sessions: existing.sessions + 1 });
+  }
+  const categoryTotals = Array.from(categoryMap.entries())
+    .map(([cat, v]) => ({ cat, ...v }))
+    .sort((a, b) => b.hours - a.hours);
+  const grandTotal = categoryTotals.reduce((s, c) => s + c.hours, 0);
+
   if (loading) return <LoadingRow />;
 
   return (
-    <ReportTable
-      columns={['Log ID', 'Name', 'Stamp #', 'Category', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
-      empty={rows.length === 0}>
-      {rows.map((row, ri) => {
-        const dtIn = row.dateTimeIn
-          ? new Date(row.dateTimeIn).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
-          : '—';
-        const dtOut = row.dateTimeOut
-          ? new Date(row.dateTimeOut).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
-          : '—';
-        const hoursVal = row.totalHours ? parseFloat(row.totalHours) : 0;
-        const hoursDisplay = hoursVal > 0 ? `${hoursVal.toFixed(2)}h` : '—';
-        return (
-          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-            <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
-            <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
-            <TCell>{row.name}</TCell>
-            <TCell>{row.stampNumber}</TCell>
-            <TCell color="hsl(var(--portal-status-amber))" bold>{row.category}</TCell>
-            <TCell>{dtIn}</TCell>
-            <TCell>{dtOut}</TCell>
-            <TCell>{hoursDisplay}</TCell>
-            <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
-          </tr>
-        );
-      })}
-    </ReportTable>
+    <div className="flex flex-col">
+      {/* ── Category breakdown summary ── */}
+      {categoryTotals.length > 0 && (
+        <div className="px-4 pt-4 pb-3 flex flex-col gap-2 border-b" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.15)' }}>
+          <span className="text-[9px] tracking-[0.2em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+            Hours by Activity — {grandTotal.toFixed(2)}h total
+          </span>
+          <div className="flex flex-col gap-1.5">
+            {categoryTotals.map(({ cat, hours, sessions }) => {
+              const pct = grandTotal > 0 ? (hours / grandTotal) * 100 : 0;
+              return (
+                <div key={cat} className="flex flex-col gap-0.5">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{cat}</span>
+                    <span className="text-[10px] font-mono tabular-nums" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                      {hours.toFixed(2)}h &nbsp;
+                      <span style={{ color: 'hsl(var(--muted-foreground))' }}>({sessions} session{sessions !== 1 ? 's' : ''})</span>
+                    </span>
+                  </div>
+                  {/* Progress bar */}
+                  <div className="h-1 rounded-full overflow-hidden" style={{ background: 'hsl(var(--portal-status-amber) / 0.12)' }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-500"
+                      style={{ width: `${pct.toFixed(1)}%`, background: 'hsl(var(--portal-status-amber))' }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* ── Detail log table ── */}
+      <ReportTable
+        columns={['Log ID', 'Name', 'Stamp #', 'Category', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
+        empty={rows.length === 0}>
+        {rows.map((row, ri) => {
+          const dtIn = row.dateTimeIn
+            ? new Date(row.dateTimeIn).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
+            : '—';
+          const dtOut = row.dateTimeOut
+            ? new Date(row.dateTimeOut).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
+            : '—';
+          const hoursVal = row.totalHours ? parseFloat(row.totalHours) : 0;
+          const hoursDisplay = hoursVal > 0 ? `${hoursVal.toFixed(2)}h` : '—';
+          return (
+            <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+              <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+              <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
+              <TCell>{row.name}</TCell>
+              <TCell>{row.stampNumber}</TCell>
+              <TCell color="hsl(var(--portal-status-amber))" bold>{row.category}</TCell>
+              <TCell>{dtIn}</TCell>
+              <TCell>{dtOut}</TCell>
+              <TCell>{hoursDisplay}</TCell>
+              <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
+            </tr>
+          );
+        })}
+      </ReportTable>
+    </div>
   );
 }
 
@@ -1834,8 +1882,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
 
                 {/* Data panel header */}
                 <div className="flex items-center justify-between pl-4 pr-5 py-2 border-b gap-3 shrink-0"
-                  style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.12)' }}>
-                  <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
+                  style={{ background: 'hsl(var(--card))', borderColor: activeReport === 'wo-timesheet' ? 'hsl(var(--portal-status-amber) / 0.2)' : 'hsl(var(--primary) / 0.12)' }}>
+                  <span className="text-[10px] font-mono font-semibold tracking-[0.08em] uppercase shrink-0"
+                    style={{ color: activeReport === 'wo-timesheet' ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--foreground))' }}>
                     {activeReportDef.label}
                   </span>
                   {isComplianceReport &&
