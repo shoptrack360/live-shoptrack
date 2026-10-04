@@ -1607,7 +1607,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
           <motion.div
           className="fixed top-0 right-0 bottom-0 z-50 flex flex-col"
           style={{
-            width: 'min(92vw, 860px)',
+            width: 'min(92vw, 920px)',
             background: 'hsl(var(--background))',
             borderLeft: '3px solid hsl(var(--panel-edge))',
             boxShadow: '-20px 0 60px hsl(var(--background) / 0.98)'
@@ -1649,7 +1649,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
 
             {/* ── Dashboard links sub-bar ── */}
             <div
-            className="flex items-center gap-2 px-4 shrink-0 flex-wrap"
+            className="flex items-center gap-4 px-5 shrink-0 flex-wrap"
             style={{
               height: '36px',
               background: 'hsl(var(--card) / 0.6)',
@@ -1676,7 +1676,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
 
               {/* ── Left nav sidebar ── */}
               <div className="flex flex-col shrink-0 overflow-y-auto"
-                style={{ width: '168px', background: 'hsl(var(--card))', borderRight: '1px solid hsl(var(--primary) / 0.15)' }}>
+                style={{ width: '196px', background: 'hsl(var(--card))', borderRight: '1px solid hsl(var(--primary) / 0.15)' }}>
                 {shortcutMode &&
                 <button type="button" onClick={() => setShortcutMode(false)}
                   className="flex items-center gap-1.5 mx-3 mt-3 mb-1 px-2 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-colors"
@@ -1735,9 +1735,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                       Clear All
                     </button>}
                   </div>
-                  <div className="grid grid-cols-4 gap-3">
+                  <div className="grid grid-cols-3 gap-2">
                     {activeReportDef.filters.includes('date') &&
-                    <div className="col-span-4 flex items-center gap-3">
+                    <div className="col-span-3 flex items-center gap-3">
                       <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold shrink-0" style={{ color: 'hsl(var(--primary))' }}>Date</label>
                       <div className="flex items-center gap-2 rounded-sm px-2 py-1"
                         style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', minHeight: '32px' }}>

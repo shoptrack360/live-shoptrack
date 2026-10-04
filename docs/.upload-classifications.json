@@ -3989,6 +3989,44 @@
       "classifiedAt": 1791073369408,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791073327208_file_wR2tbbiZ5q.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#1a1a1a",
+        "#00a8ff",
+        "#ff6600",
+        "#ffffff"
+      ],
+      "extractedPages": [
+        "Locker Dashboard",
+        "Pulse Dash",
+        "Dash Monitor",
+        "Keel Dash",
+        "Locker Metrics",
+        "QA Task Report",
+        "QA RCR Report",
+        "QA Approvals",
+        "QA Live Data",
+        "RCR Log",
+        "REC Inspection",
+        "Inventory Tracker",
+        "Inventory Report",
+        "Tooling Cert Status",
+        "Employee Training Log",
+        "RCR Form"
+      ],
+      "summary": "Screenshot of a dark-themed reporting dashboard (360 Reports) showing a multi-section navigation menu with task timesheet filters and various operational reports. Provides visual design direction (dark UI, cyan/orange accents) and structural content mapping for a complex internal reporting system.",
+      "fileName": "screenshot-2026-10-04T00-42-38.jpg",
+      "classifiedAt": 1791074567142,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791074558760_file_O8xIv1R2hV.jpg"
     }
   ]
 }
