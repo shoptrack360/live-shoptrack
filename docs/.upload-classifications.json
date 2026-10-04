@@ -4467,6 +4467,22 @@
       "storedUploadFilename": "e8miftci25_1791149602913_file_2bM9Kwd_MC.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/mro-demo-ref-latest"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack MRO dashboard showing overhaul operations and QA metrics with timesheet tracking data. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-04T22-03-04.jpg",
+      "classifiedAt": 1791151431600,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791151384958_file_H7MwEoJhLf.jpg"
     }
   ]
 }
