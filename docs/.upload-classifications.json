@@ -4170,6 +4170,38 @@
       "classifiedAt": 1791086162508,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791086156198_file_fIUGP5pu6e.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA task report interface showing an empty state with no matching records. User is reporting a data discrepancy between two reports for troubleshooting purposes.",
+      "fileName": "screenshot-2026-10-04T04-09-26.jpg",
+      "classifiedAt": 1791087032330,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791086966586_file_U6R3nulsP0.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA live data dashboard showing task reports with columns for source, log ID, name, stamp, aircraft S/N, task number, and status. User is providing this as a reference to illustrate a data display issue.",
+      "fileName": "screenshot-2026-10-04T04-08-46.jpg",
+      "classifiedAt": 1791087032527,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791086926721_file_2q1Ll6hhej.jpg"
     }
   ]
 }
