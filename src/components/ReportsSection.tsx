@@ -105,6 +105,22 @@ interface QaTaskApprovalRow {
   dateTime: string;
 }
 
+interface QaWoRow {
+  id: number;
+  inspectionId: string;
+  inspectorName: string;
+  inspectorStamp: string;
+  workOrderNumber: string | null;
+  stepNumber: string | null;
+  aircraftSN: string | null;
+  taskNumber: string | null;
+  result: string;
+  ncrRequired: boolean;
+  ncrType: string | null;
+  notes: string | null;
+  createdAt: string;
+}
+
 interface QaNcrRow {
   id: number;
   aircraftNumber: string;
@@ -202,6 +218,7 @@ export const REPORTS: ReadonlyArray<{
 { id: 'wo-timesheet', label: 'Indirect Hours', Icon: Timer, filters: [] },
 { id: 'qa-task', label: 'QA Task Report by S/N', Icon: ShieldCheck, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-ncr', label: 'QA NCR Report by S/N', Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
+{ id: 'qa-wo', label: 'QA WO Report', Icon: ShieldCheck, filters: ['wo'] },
 { id: 'ncr-log', label: 'NCR Log by S/N', Icon: FileWarning, filters: ['sn', 'task', 'wo'] },
 { id: 'inventory', label: 'Inventory Tracker', Icon: Package, filters: ['sn', 'po'] },
 { id: 'rec-ncr', label: 'Rec NCR Log by PO', Icon: Truck, filters: ['po'] },
@@ -931,6 +948,39 @@ export function QaNcrReport({ filters, period }: {filters: FilterState;period: P
       )}
     </ReportTable>);
 
+}
+
+export function QaWoReport({ filters, period }: { filters: FilterState; period: PeriodId }) {
+  const params = new URLSearchParams({ period });
+  if (filters.wo.length) params.set('wo', filters.wo.join(','));
+  const { data, loading } = useReportData<QaWoRow[]>(`/api/reports/qa-wo?${params}`, [period, filters.wo.join(',')]);
+  const rows = data ?? [];
+
+  if (loading) return <LoadingRow />;
+
+  return (
+    <ReportTable
+      columns={['Log ID', 'Inspector', 'Stamp #', 'Work Order #', 'Step #', 'S/N', 'Task #', 'Result', 'NCR?', 'Date/Time']}
+      empty={rows.length === 0}>
+      {rows.map((row, ri) => (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+          <RowNum n={ri} />
+          <TCell color="hsl(var(--muted-foreground))">{row.inspectionId}</TCell>
+          <TCell>{row.inspectorName}</TCell>
+          <TCell>{row.inspectorStamp}</TCell>
+          <TCell>{row.workOrderNumber ?? '—'}</TCell>
+          <TCell>{row.stepNumber ?? '—'}</TCell>
+          <TCell>{row.aircraftSN ?? '—'}</TCell>
+          <TCell>{row.taskNumber ?? '—'}</TCell>
+          <TCell color={statusColor(row.result)} bold>{row.result}</TCell>
+          <TCell color={row.ncrRequired ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)'}>
+            {row.ncrRequired ? (row.ncrType ?? 'YES') : '—'}
+          </TCell>
+          <TCell>{fmtDt(row.createdAt)}</TCell>
+        </tr>
+      ))}
+    </ReportTable>
+  );
 }
 
 export function NcrLogReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
@@ -1680,6 +1730,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
       case 'wo-timesheet':return <WoTimesheetReport filters={filters} period={activePeriod} />;
       case 'qa-task':return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'qa-ncr':return <QaNcrReport filters={filters} period={activePeriod} />;
+      case 'qa-wo':return <QaWoReport filters={filters} period={activePeriod} />;
       case 'ncr-log':return <NcrLogReport filters={filters} period={activePeriod} />;
       case 'inventory':return <InventoryReport filters={filters} period={activePeriod} />;
       case 'rec-ncr':return <RecNcrReport filters={filters} period={activePeriod} />;
