@@ -7,6 +7,7 @@ import { platform_guide } from 'virtual:content';
  */
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion } from 'motion/react';
+import { useNavigate } from 'react-router';
 
 // ── Animation variants ────────────────────────────────────────────────────────
 const fadeUp = {
@@ -53,6 +54,7 @@ function roleBadgeStyle(role: string): React.CSSProperties {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function PlatformGuidePage() {
+  const navigate = useNavigate();
   const siteUrl = 'https://shoptrack360.com';
   const pageUrl = `${siteUrl}/platform-guide`;
   const title   = 'Platform Guide — ShopTrack 360';
@@ -80,11 +82,15 @@ export default function PlatformGuidePage() {
             <motion.div initial="hidden" animate="visible" variants={stagger}>
               <motion.div variants={fadeUp}>
                 <div className="flex items-center gap-2 mb-4">
-                  <a href="/"
-                    className="text-[11px] font-mono px-2 py-1 rounded"
-                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/')}
+                    className="text-[11px] font-mono px-2 py-1 rounded transition-colors"
+                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--border))'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'hsl(var(--muted))'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
                     ← Workspace
-                  </a>
+                  </button>
                   <span className="text-[11px]" style={{ color: 'hsl(var(--muted-foreground))' }}>/ Platform Guide</span>
                 </div>
               </motion.div>
@@ -344,16 +350,19 @@ export default function PlatformGuidePage() {
             <p className="text-sm max-w-md" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Log in to the workspace with your Workspace ID and passcode. If you need access, contact your system administrator.
             </p>
-            <a
-              href="/"
+            <button
+              type="button"
+              onClick={() => navigate('/')}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold font-mono tracking-widest uppercase transition-all"
               style={{
                 background: 'hsl(var(--primary))',
                 color: 'hsl(var(--primary-foreground))',
                 border: '1px solid hsl(var(--primary))',
-              }}>
+              }}
+              onMouseEnter={e => { e.currentTarget.style.opacity = '0.88'; }}
+              onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}>
               ← Back to Workspace
-            </a>
+            </button>
           </motion.div>
 
         </div>
