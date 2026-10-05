@@ -704,7 +704,7 @@ export default function HomePage() {
                         {([
                           { Icon: Zap,           label: 'Task Timesheet',   desc: 'Log task hours by S/N',         onClick: () => navigate('/timesheet') },
                           { Icon: FilePen,       label: 'WO Timesheet',     desc: 'Track hours per work order',    onClick: () => navigate('/wo-tracker') },
-                          { Icon: Coffee,        label: 'Indirect Hours',   desc: 'Log non-task labor time',       onClick: () => navigate('/timesheet') },
+                          { Icon: Coffee,        label: 'Indirect Hours',   desc: 'Log non-task labor time',       onClick: () => navigate('/timesheet', { state: { tab: 'indirect' } }) },
                           { Icon: Wrench,        label: 'Tooling Database', desc: 'Certifications & tool records', onClick: () => navigate('/tooling-cert') },
                           { Icon: GraduationCap, label: 'Training Database',desc: 'Employee training & certs',    onClick: () => navigate('/employee-training') },
                         ] as { Icon: React.ElementType; label: string; desc: string; onClick: () => void }[]).map(({ Icon, label, desc, onClick }) => (

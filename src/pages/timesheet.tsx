@@ -1,7 +1,7 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useLocation } from 'react-router';
 import { timesheet } from 'virtual:content';
 import ModuleLoginGate from '../components/ModuleLoginGate';
 import IndirectHoursPanel from '../components/IndirectHoursPanel';
@@ -439,7 +439,10 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
 export default function TimesheetPage() {
   const navigate = useNavigate();
   
-  const [mode, setMode] = useState<'task' | 'indirect'>('task');
+  const location = useLocation();
+  const [mode, setMode] = useState<'task' | 'indirect'>(
+    (location.state as { tab?: string } | null)?.tab === 'indirect' ? 'indirect' : 'task'
+  );
   const [activeSessions, setActiveSessions] = useState<TimesheetRow[]>([]);
   const [allRows, setAllRows] = useState<TimesheetRow[]>([]);
   const [clockingOut, setClockingOut] = useState<number | null>(null);
