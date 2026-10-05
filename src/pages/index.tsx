@@ -821,24 +821,10 @@ export default function HomePage() {
                             Reports
                           </p>
                         </div>
-                        {/* Top row: All Reports + MRO Report side by side */}
-                        <div className="grid grid-cols-2 gap-2">
-                          <WorkspaceGroupBtn
-                            Icon={BarChart2}
-                            label="All Reports"
-                            desc="Open the full reports panel"
-                            onClick={() => navigate('/reports')}
-                            accent />
-                          <WorkspaceGroupBtn
-                            Icon={LayoutDashboard}
-                            label="MRO Report"
-                            desc="MRO operations overview"
-                            onClick={() => navigate('/mro-demo')}
-                            accent />
-                        </div>
                         {/* Report shortcuts — 3-col grid keeps height minimal */}
                         <div className="grid grid-cols-3 gap-2 mt-1">
                           {([
+                            { Icon: BarChart2,     label: 'All Reports',     id: 'all-reports' },
                             { Icon: Zap,          label: 'Task Timesheet',  id: 'task-timesheet' },
                             { Icon: Timer,        label: 'WO Timesheet',    id: 'wo-timesheet' },
                             { Icon: ShieldCheck,  label: 'QA Task Report',  id: 'qa-task' },
@@ -848,11 +834,14 @@ export default function HomePage() {
                             { Icon: Clock,        label: 'Actual Hours',    id: 'actual-hours' },
                             { Icon: CheckSquare,  label: 'QA Live Data',    id: 'qa-activities' },
                             { Icon: Package,      label: 'Rec Inspection',  id: 'rec-inspection' },
+                            { Icon: LayoutDashboard, label: 'MRO Report',   id: 'mro-report' },
                           ] as { Icon: React.ElementType; label: string; id: string }[]).map(({ Icon, label, id }) => (
                             <motion.button
                               key={id}
                               type="button"
                               onClick={() => {
+                                if (id === 'all-reports') { navigate('/reports'); return; }
+                                if (id === 'mro-report') { navigate('/mro-demo'); return; }
                                 if (id === 'rec-inspection') { window.location.href = '/reports/rec-inspection'; return; }
                                 navigate(`/reports?report=${id}`);
                               }}
