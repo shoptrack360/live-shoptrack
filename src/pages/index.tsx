@@ -742,11 +742,12 @@ export default function HomePage() {
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                         {([
-                          { Icon: Zap,          label: 'Task Timesheet',   desc: 'Log task hours by S/N',          onClick: () => navigate('/timesheet') },
-                          { Icon: FilePen,      label: 'WO Timesheet',     desc: 'Track hours per work order',     onClick: () => navigate('/wo-tracker') },
-                          { Icon: Coffee,       label: 'Indirect Hours',   desc: 'Log non-task labor time',        onClick: () => navigate('/indirect-hours') },
-                          { Icon: Wrench,       label: 'Tooling Database', desc: 'Certifications & tool records',  onClick: () => navigate('/tooling-cert') },
-                          { Icon: GraduationCap,label: 'Training Database',desc: 'Employee training & certs',     onClick: () => navigate('/employee-training') },
+                          { Icon: Zap,           label: 'Task Timesheet',   desc: 'Log task hours by S/N',         onClick: () => navigate('/timesheet') },
+                          { Icon: FilePen,       label: 'WO Timesheet',     desc: 'Track hours per work order',    onClick: () => navigate('/wo-tracker') },
+                          { Icon: Coffee,        label: 'Indirect Hours',   desc: 'Log non-task labor time',       onClick: () => navigate('/indirect-hours') },
+                          { Icon: Wrench,        label: 'Tooling Database', desc: 'Certifications & tool records', onClick: () => navigate('/tooling-cert') },
+                          { Icon: GraduationCap, label: 'Training Database',desc: 'Employee training & certs',    onClick: () => navigate('/employee-training') },
+                          { Icon: ClipboardList, label: 'WO Planning',      desc: 'Work order template builder',   onClick: () => navigate('/wo-template') },
                         ] as { Icon: React.ElementType; label: string; desc: string; onClick: () => void }[]).map(({ Icon, label, desc, onClick }) => (
                           <WorkspaceGroupBtn key={label} Icon={Icon} label={label} desc={desc} onClick={onClick} />
                         ))}
@@ -795,12 +796,11 @@ export default function HomePage() {
                         </p>
                       </div>
                       <div className="flex flex-col gap-2">
-                        {([
-                          { Icon: ClipboardList, label: 'Product Planning', desc: 'Aircraft task planning board',   onClick: () => navigate('/planning') },
-                          { Icon: FilePen,       label: 'WO Planning',      desc: 'Work order template builder',   onClick: () => navigate('/wo-template') },
-                        ] as { Icon: React.ElementType; label: string; desc: string; onClick: () => void }[]).map(({ Icon, label, desc, onClick }) => (
-                          <WorkspaceGroupBtn key={label} Icon={Icon} label={label} desc={desc} onClick={onClick} />
-                        ))}
+                        <WorkspaceGroupBtn
+                          Icon={ClipboardList}
+                          label="Product Planning"
+                          desc="Aircraft task planning board"
+                          onClick={() => navigate('/planning')} />
                       </div>
                     </motion.div>
 
