@@ -597,7 +597,7 @@ export default function HomePage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
             
-              <WorkspaceView onLock={handleLock} kpiSlot={
+              <WorkspaceView onLock={handleLock} liveUpdatedAt={kpiUpdatedAt ?? undefined} kpiSlot={
             /* KPI strip / Filter summary — crossfade when reports panel opens */
             <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>
 
@@ -676,38 +676,7 @@ export default function HomePage() {
 
 
 
-                        {/* Last-updated timestamp (left) + All Reports button (right, shortcut mode only) */}
-                        <div className="flex items-center justify-between pr-0.5 pl-0.5">
-                          {kpiUpdatedAt ?
-                    <div className="flex items-center gap-1">
-                              <span
-                        className="inline-block w-1.5 h-1.5 rounded-full"
-                        style={{ background: 'hsl(var(--primary))' }} />
-                              <span
-                        className="text-[8px] font-mono tracking-[0.12em]"
-                        style={{ color: "hsl(var(--label-soft))" }}>
-                                LIVE · UPDATED {kpiUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
-                              </span>
-                            </div> :
-                    <span />}
-                          <button
-                            type="button"
-                            onClick={() => navigate('/reports')}
-                            className="hidden md:flex text-[9px] items-center gap-1.5 px-2.5 py-1 rounded-sm font-mono font-semibold tracking-[0.12em] uppercase transition-all whitespace-nowrap"
-                            style={{
-                              color: 'hsl(var(--label-soft))',
-                              border: 'none',
-                              background: 'transparent',
-                            }}
-                            onMouseEnter={e => {
-                              e.currentTarget.style.background = 'hsl(var(--primary) / 0.12)';
-                            }}
-                            onMouseLeave={e => {
-                              e.currentTarget.style.background = 'transparent';
-                            }}>
-                            ← All Reports
-                          </button>
-                        </div>
+                        {/* Last-updated timestamp removed — badge moved to workspace header */}
 
                       </div>
                 </div>

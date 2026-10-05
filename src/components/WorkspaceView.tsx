@@ -149,9 +149,10 @@ interface WorkspaceViewProps {
   onLock: () => void;
   kpiSlot?: ReactNode;
   children: ReactNode;
+  liveUpdatedAt?: Date;
 }
 
-export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceViewProps) {
+export default function WorkspaceView({ onLock, kpiSlot, children, liveUpdatedAt }: WorkspaceViewProps) {
   const navigate = useNavigate();
   const [passkeyStatus, setPasskeyStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [passkeyMsg, setPasskeyMsg] = useState('');
@@ -324,8 +325,9 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
 
           {/* Module nav row */}
           {isLoggedIn &&
-          <div className="flex items-stretch" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+          <div className="flex items-stretch justify-between" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
 
+            <div className="flex items-stretch">
               {/* Visitor Guide — always visible */}
               <ModuleButton
               icon={<BookOpen size={13} strokeWidth={1.8} />}
@@ -352,9 +354,23 @@ export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceVi
               accentVar="--portal-status-green"
               onClick={() => navigate('/platform-guide')}
               borderRight={false} />
-            
-
             </div>
+
+            {/* Live update badge — right side */}
+            {liveUpdatedAt && (
+              <div className="flex items-center gap-1.5 px-4">
+                <span
+                  className="inline-block w-1.5 h-1.5 rounded-full shrink-0"
+                  style={{ background: 'hsl(var(--primary))' }} />
+                <span
+                  className="text-[8px] font-mono tracking-[0.12em] whitespace-nowrap"
+                  style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  LIVE · UPDATED {liveUpdatedAt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false })}
+                </span>
+              </div>
+            )}
+
+          </div>
           }
 
           {/* KPI strip slot — rendered by parent via children prop */}
