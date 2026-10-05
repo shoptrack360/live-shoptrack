@@ -433,7 +433,7 @@ export default function KpisDashPage() {
             <span className="text-[10px] font-mono px-2.5 py-1 rounded-full flex items-center gap-1.5"
               style={{ background: `${CG.green}22`, color: CG.green, border: `1px solid ${CG.green}55` }}>
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: CG.green }} />
-              Hardcoded Snapshot
+              Demo Data
             </span>
             <span className="text-[10px] font-mono px-2.5 py-1 rounded-full"
               style={{ background: `${CG.blue}22`, color: CG.blue, border: `1px solid ${CG.blue}55` }}>
