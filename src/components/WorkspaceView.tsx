@@ -336,6 +336,16 @@ export default function WorkspaceView({ onLock, kpiSlot, children, liveUpdatedAt
               onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
               borderRight />
 
+              {/* Platform Guide — desktop only */}
+              <div className="hidden md:contents">
+                <ModuleButton
+                icon={<BookOpen size={13} strokeWidth={1.8} />}
+                label="Platform Guide"
+                accentVar="--portal-status-green"
+                onClick={() => navigate('/platform-guide')}
+                borderRight />
+              </div>
+
               {/* Admin — desktop only */}
               <div className="hidden md:contents">
                 <ModuleButton
@@ -344,16 +354,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children, liveUpdatedAt
                 accentVar="--primary"
                 onClick={handleAdmin}
                 locked={!canAdmin}
-                borderRight />
-              </div>
-
-              {/* Platform Guide — desktop only */}
-              <div className="hidden md:contents">
-                <ModuleButton
-                icon={<BookOpen size={13} strokeWidth={1.8} />}
-                label="Platform Guide"
-                accentVar="--portal-status-green"
-                onClick={() => navigate('/platform-guide')}
                 borderRight={false} />
               </div>
             </div>
