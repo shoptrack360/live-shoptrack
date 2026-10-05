@@ -604,7 +604,7 @@ export default function HomePage() {
                   {/* ── KPI metric cards ── */}
                 <div className="flex flex-col gap-1">
                   
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-4 gap-2">
                           {/* Card 1 — Rework Hours */}
                           <motion.div
                       className="relative rounded-sm px-3 py-0.5 flex flex-col gap-0"
