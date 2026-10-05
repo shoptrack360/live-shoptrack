@@ -716,12 +716,12 @@ export default function HomePage() {
                 {/* ── 5-Group Workspace Card Grid ── */}
                 <div className="flex flex-col gap-4">
 
-                  {/* Row 1: Manufacturing (3 col) + Quality Assurance (2 col) */}
-                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                  {/* Row 1: Manufacturing (equal) + Quality Assurance (equal) */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                     {/* Manufacturing */}
                     <motion.div
-                      className="md:col-span-3 rounded-sm p-4 flex flex-col gap-2"
+                      className="md:col-span-1 rounded-sm p-4 flex flex-col gap-2"
                       style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
                       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.32, delay: 0.28, ease: 'easeOut' as const }}>
@@ -731,7 +731,7 @@ export default function HomePage() {
                           Manufacturing
                         </p>
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                         {([
                           { Icon: Zap,           label: 'Task Timesheet',   desc: 'Log task hours by S/N',         onClick: () => navigate('/timesheet') },
                           { Icon: FilePen,       label: 'WO Timesheet',     desc: 'Track hours per work order',    onClick: () => navigate('/wo-tracker') },
@@ -746,7 +746,7 @@ export default function HomePage() {
 
                     {/* Quality Assurance */}
                     <motion.div
-                      className="md:col-span-2 rounded-sm p-4 flex flex-col gap-2"
+                      className="md:col-span-1 rounded-sm p-4 flex flex-col gap-2"
                       style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
                       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.32, delay: 0.34, ease: 'easeOut' as const }}>
