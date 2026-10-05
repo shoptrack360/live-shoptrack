@@ -4535,6 +4535,33 @@
       "classifiedAt": 1791158861461,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791158835342_file_AlWxz89cX0.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#D4AF37",
+        "#00A8E8",
+        "#0066CC",
+        "#00D084"
+      ],
+      "extractedPages": [
+        "Visitor Guide",
+        "Admin",
+        "Product Planning",
+        "WD Planner",
+        "Platform"
+      ],
+      "summary": "Screenshot of a navigation header showing a dark-themed interface with multiple section tabs (Visitor Guide, Admin, Product Planning, WD Planner, Platform). Provides partial visual direction through color scheme and layout structure.",
+      "fileName": "screenshot-2026-10-05T00-16-28.jpg",
+      "classifiedAt": 1791159393562,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791159388991_file_byS0Sy1Gth.jpg"
     }
   ]
 }

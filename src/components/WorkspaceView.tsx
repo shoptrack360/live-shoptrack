@@ -382,8 +382,8 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
               <div className="hidden md:contents">
                 <ModuleButton
                 icon={<FilePen size={13} strokeWidth={1.8} />}
-                label="WO Planner"
-                accentVar="--secondary"
+                label="WO Planning"
+                accentVar="--primary"
                 onClick={handleWoTemplate}
                 locked={!canWoTemplate} />
               </div>
