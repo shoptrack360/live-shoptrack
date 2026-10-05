@@ -4,10 +4,10 @@
  * Daily build report for the Admin → System Status tab.
  * Update this file each session — admin.tsx imports it directly.
  *
- * Last updated: October 4, 2026
+ * Last updated: October 4, 2026 — Rev 1.4 "Clean House"
  */
 
-export const STATUS_REPORT_DATE = 'October 4, 2026';
+export const STATUS_REPORT_DATE = 'October 4, 2026 — Rev 1.4 "Clean House"';
 
 // ── Session Log ────────────────────────────────────────────────────────────────
 // Add one row per session, newest first. Keep the last 7.
@@ -17,13 +17,13 @@ export interface SessionLogEntry {
 }
 
 export const SESSION_LOG: SessionLogEntry[] = [
+  { date: 'Oct 4',  summary: 'Rev 1.4 "Clean House" — PRE-DEMO · Planning report email fixed · COMPLIANCE_RECIPIENTS_1 configured (Slot 1 internal) + PLANNING_REPORT_EMAIL (Slot 2 client) · All systems green · 0 open issues · 8 secrets configured · nightly export healthy · BQ sync healthy' },
   { date: 'Oct 4',  summary: 'Full pre-demo audit · KPIs-Dash badge → "Demo Data" · WO Planner renamed to WO Planning across all pages, headers, login screens, log views, form buttons, page titles, and system-status copy · Admin + Planning buttons color-consistent on workspace belt · MRO Demo header status buttons confirmed · System Status updated' },
   { date: 'Oct 1',  summary: 'Nightly compliance export live · 11 tables · midnight UTC · 90-day archive · email delivery · AS9100 Rev D Clause 7.5 + FAA Part 145 · Instructions tab updated · System Status card added' },
   { date: 'Sep 30', summary: 'Admin PinGate session bypass fixed · role default changed from "admin" to "" · stale sessionStorage no longer grants silent access · System Status now always requires fresh owner login' },
   { date: 'Sep 29', summary: 'Inventory workflow Stage 1–3 complete · Rec Inspection + Stockroom Movement reports live · G-Dash & Pulse-Dash qty bucket charts · aircraft_summary sync · BQ schema v7 (18 tables)' },
   { date: 'Sep 27', summary: 'SSR hydration flash eliminated · hydrated flag + CSS masking on passcode field · QR tab hidden on desktop' },
   { date: 'Sep 26', summary: 'Custom domain shoptrack360.com connected · tenant_domains table + white-label domain verification' },
-  { date: 'Sep 25', summary: 'Multi-tenant onboarding flow · /api/onboarding/register · demo data seed · welcome email' },
 ];
 
 // ── Status Sections ────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'Primary domain — shoptrack360.com',    status: 'live' },
       { item: 'Legacy domain — live-shoptrack.com',   status: 'live' },
       { item: 'Build',                                status: 'live',  note: 'Clean — 0 errors' },
-      { item: 'Published commit',                     status: 'live',  note: '0388244' },
+      { item: 'Published commit',                     status: 'live',  note: '1879206 — Rev 1.4 "Clean House"' },
     ],
   },
   {
@@ -80,7 +80,7 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'stockroom_movement log',                                     status: 'live',  note: 'tenantId · inventoryId · action · quantity · movedBy · dateTime' },
       { item: 'aircraft_summary sync — syncInventorySummary()',             status: 'live',  note: 'Fires after every inspect + stockroom move · SUMs all qty fields per S/N' },
       { item: 'Nightly compliance export — 11 tables',                      status: 'live',  note: 'Midnight UTC · CSV per table · /private/exports/{tenantId}/YYYY-MM-DD/ · 90-day retention' },
-      { item: 'Compliance email delivery',                                  status: 'live',  note: 'All 11 CSVs attached · sent to PLANNING_REPORT_EMAIL · AS9100 Rev D Cl. 7.5 + FAA Part 145' },
+      { item: 'Compliance email delivery',                                  status: 'live',  note: 'Slot 1: COMPLIANCE_RECIPIENTS_1 (internal) · Slot 2: PLANNING_REPORT_EMAIL (client) · AS9100 Rev D Cl. 7.5 + FAA Part 145' },
       { item: 'GET /api/admin/nightly-export/status',                       status: 'live',  note: 'Returns last run date, manifest, archive count, next scheduled run' },
       { item: 'aircraft_summary.updated_at migration',                      status: 'fixed', note: 'db.execute(sql.raw()) + information_schema pre-check' },
       { item: 'Tenant middleware — fail-closed on DB error',                status: 'fixed', note: 'Was fail-open to tenant 1 · Now returns 503 · No cross-tenant leak' },
