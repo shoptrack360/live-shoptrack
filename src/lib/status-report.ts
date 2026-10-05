@@ -17,7 +17,7 @@ export interface SessionLogEntry {
 }
 
 export const SESSION_LOG: SessionLogEntry[] = [
-  { date: 'Oct 4',  summary: 'KPIs-Dash badge renamed "Demo Data" (was "Hardcoded Snapshot") · WO Planner renamed to WO Planning · WO Planning button color matched to primary (was secondary) · Admin button color confirmed consistent · MRO Demo header status buttons confirmed (Live Sheets / Synced / Read-Only)' },
+  { date: 'Oct 4',  summary: 'Full pre-demo audit · KPIs-Dash badge → "Demo Data" · WO Planner renamed to WO Planning across all pages, headers, login screens, log views, form buttons, page titles, and system-status copy · Admin + Planning buttons color-consistent on workspace belt · MRO Demo header status buttons confirmed · System Status updated' },
   { date: 'Oct 1',  summary: 'Nightly compliance export live · 11 tables · midnight UTC · 90-day archive · email delivery · AS9100 Rev D Clause 7.5 + FAA Part 145 · Instructions tab updated · System Status card added' },
   { date: 'Sep 30', summary: 'Admin PinGate session bypass fixed · role default changed from "admin" to "" · stale sessionStorage no longer grants silent access · System Status now always requires fresh owner login' },
   { date: 'Sep 29', summary: 'Inventory workflow Stage 1–3 complete · Rec Inspection + Stockroom Movement reports live · G-Dash & Pulse-Dash qty bucket charts · aircraft_summary sync · BQ schema v7 (18 tables)' },

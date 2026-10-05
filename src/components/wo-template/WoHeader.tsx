@@ -40,7 +40,7 @@ export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Pr
           className="text-xs font-semibold tracking-wide hidden sm:block"
           style={{ color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-heading)' }}
         >
-          WO Planner
+          WO Planning
         </span>
         {activeWoNumber && (
           <>

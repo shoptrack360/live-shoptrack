@@ -282,7 +282,7 @@ export default function SystemStatusPage() {
             <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
                 { icon: '📝', title: 'Immutable Audit Log', body: 'All create, update, and delete operations are logged with user identity, timestamp, IP address, and before/after values. Logs cannot be edited or deleted.' },
-                { icon: '📧', title: 'Compliance Email Notifications', body: 'NCR closures, Rec-NCR completions, and WO Planner sign-offs automatically trigger compliance email notifications to designated recipients.' },
+                { icon: '📧', title: 'Compliance Email Notifications', body: 'NCR closures, Rec-NCR completions, and WO Planning sign-offs automatically trigger compliance email notifications to designated recipients.' },
                 { icon: '🔑', title: 'Role-Based Access Control', body: 'Four distinct roles (Tech, QA, Receiving, Admin) with strict module gating. Users can only access the modules their role permits.' },
                 { icon: '⏱️', title: 'Session Management', body: 'Portal sessions expire after 8 hours. Module-level secondary authentication adds an additional layer for sensitive operations.' },
               ].map(item => (

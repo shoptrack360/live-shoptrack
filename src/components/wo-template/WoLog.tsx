@@ -140,7 +140,7 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
           className="text-base font-bold"
           style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
         >
-          WO Planner Log
+          WO Planning Log
         </h2>
 
         <div className="flex items-center gap-2">
@@ -347,7 +347,7 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
           style={{ border: '1px dashed hsl(var(--border) / 0.4)' }}
         >
           <p className="text-sm mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {rows.length === 0 ? 'No WO Planners yet.' : 'No results match your filters.'}
+            {rows.length === 0 ? 'No WO Planning records yet.' : 'No results match your filters.'}
           </p>
           {canCreate && rows.length === 0 && (
             <button
@@ -355,7 +355,7 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
               className="text-xs px-4 py-2 rounded font-semibold"
               style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
             >
-              + Create First WO Planner
+              + Create First WO Plan
             </button>
           )}
         </div>

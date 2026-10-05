@@ -43,7 +43,7 @@ function onInputBlur(e: React.FocusEvent<HTMLInputElement>) {
 const labelClass = 'text-[10px] tracking-[0.25em] uppercase font-mono';
 const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
 
-// ── WO Planner icon ───────────────────────────────────────────────────────────
+// ── WO Planning icon ───────────────────────────────────────────────────────────
 
 function WoPlannerIcon() {
   return (
@@ -143,7 +143,7 @@ export default function WoLogin({ onLogin }: Props) {
               <WoPlannerIcon />
             </div>
             <h1 className="text-base font-semibold tracking-wide text-center" style={{ color: 'hsl(var(--foreground))' }}>
-              WO Planner
+              WO Planning
             </h1>
             <p className="text-[10px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Inspector · Mfg Engineer · Tech · QA · Admin

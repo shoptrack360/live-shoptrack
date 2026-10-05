@@ -1001,7 +1001,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               className="rounded px-3 py-2 text-xs font-semibold"
               style={{ background: 'hsl(var(--success, 142 71% 45%) / 0.12)', color: 'hsl(var(--success, 142 71% 45%))', border: '1px solid hsl(var(--success, 142 71% 45%) / 0.3)' }}
             >
-              ✓ WO Planner CLOSED — compliance email sent automatically
+              ✓ WO Planning CLOSED — compliance email sent automatically
             </div>
             <button
               onClick={() => openWoPrintView(wo, 'step7')}

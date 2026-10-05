@@ -71,7 +71,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
     fetch('/api/wo-template/next-number')
       .then(r => r.json() as Promise<{ nextNumber: string }>)
       .then(d => { setNextNum(d.nextNumber); setLoading(false); })
-      .catch(() => { setError('Failed to get next WO Planner number'); setLoading(false); });
+      .catch(() => { setError('Failed to get next WO Planning number'); setLoading(false); });
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -100,7 +100,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
       });
       const data = await res.json() as { ok?: boolean; id?: number; error?: string };
       if (!res.ok || !data.ok) {
-        setError(data.error ?? 'Failed to create WO Planner');
+        setError(data.error ?? 'Failed to create WO Plan');
         return;
       }
       onCreated(data.id!);
@@ -136,7 +136,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
       </div>
 
       {loading ? (
-        <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>Assigning WO Planner number…</p>
+        <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>Assigning WO Planning number…</p>
       ) : (
         <form onSubmit={e => void handleSubmit(e)} className="flex flex-col gap-4">
 
@@ -258,7 +258,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
                 opacity: submitting ? 0.6 : 1,
               }}
             >
-              {submitting ? 'Creating…' : 'Create WO Planner'}
+              {submitting ? 'Creating…' : 'Create WO Plan'}
             </button>
             <button
               type="button"

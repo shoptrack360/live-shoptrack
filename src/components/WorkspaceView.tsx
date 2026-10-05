@@ -214,7 +214,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
     if (canWoTemplate) {
       navigate('/wo-template');
     } else {
-      showDenied('WO Planner', 'admin');
+      showDenied('WO Planning', 'admin');
     }
   }
 
@@ -377,7 +377,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
                 borderRight />
               </div>
 
-              {/* WO Planner — desktop only */}
+              {/* WO Planning — desktop only */}
               {woTemplateEnabled && (
               <div className="hidden md:contents">
                 <ModuleButton

@@ -90,7 +90,7 @@ export default function WoTemplatePage() {
     return (
       <>
         <Helmet>
-          <title>WO Planner — ShopTrack 360</title>
+          <title>WO Planning — ShopTrack 360</title>
           <meta name="description" content="Work Order Template workflow — internal use only." />
           <meta name="robots" content="noindex,nofollow" />
         </Helmet>
@@ -104,8 +104,8 @@ export default function WoTemplatePage() {
   return (
     <>
       <Helmet>
-        <title>WO Planner — ShopTrack 360</title>
-        <meta name="description" content="Work Order Planner workflow — internal use only." />
+        <title>WO Planning — ShopTrack 360</title>
+        <meta name="description" content="Work Order Planning workflow — internal use only." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
 
