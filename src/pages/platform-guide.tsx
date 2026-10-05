@@ -107,8 +107,8 @@ export default function PlatformGuidePage() {
               {/* Stat strip */}
               <motion.div variants={fadeUp} className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
                 {[
-                  { value: '9',  label: 'Tracker Modules' },
-                  { value: '9',  label: 'Report Shortcuts' },
+                  { value: '10', label: 'Tracker Modules' },
+                  { value: '11', label: 'Report Shortcuts' },
                   { value: '6',  label: 'User Roles' },
                   { value: '26', label: 'Aircraft Tracked' },
                 ].map(s => (

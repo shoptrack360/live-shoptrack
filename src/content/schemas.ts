@@ -639,35 +639,35 @@ export const schemas = {
     }),
     platform_guide: z.object({
       "ROLES": z.array(z.object({
+        "id": z.string(),
         "label": z.string(),
         "cssVar": z.string(),
-        "desc": z.string(),
-        "id": z.string()
+        "desc": z.string()
       })),
       "TRACKERS": z.array(z.object({
+        "id": z.string(),
         "icon": z.string(),
         "name": z.string(),
         "route": z.string(),
-        "what": z.string(),
         "who": z.array(z.string()),
-        "whyItMatters": z.string(),
-        "id": z.string()
+        "what": z.string(),
+        "whyItMatters": z.string()
       })),
       "REPORTS": z.array(z.object({
+        "id": z.string(),
         "icon": z.string(),
         "name": z.string(),
         "what": z.string(),
-        "who": z.array(z.string()),
-        "id": z.string()
+        "who": z.array(z.string())
       })),
       "OTHER_AREAS": z.array(z.object({
+        "id": z.string(),
         "icon": z.string(),
         "name": z.string(),
         "route": z.string(),
-        "what": z.string(),
         "who": z.array(z.string()),
-        "note": z.string(),
-        "id": z.string()
+        "what": z.string(),
+        "note": z.string()
       }))
     }),
     kpis_dash: z.object({
@@ -697,8 +697,7 @@ export const schemas = {
         "id": z.string(),
         "label": z.string()
       }))
-    }),
-
+    })
   }
 };
 export type Schemas = typeof schemas;

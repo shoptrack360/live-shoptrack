@@ -1,184 +1,208 @@
 {
   "ROLES": [
     {
+      "id": "shop-tech",
       "label": "Shop / Tech",
       "cssVar": "--role-tech",
-      "desc": "Technicians on the shop floor logging time, tasks, and work orders.",
-      "id": "4FMD9I2bE0BwAak8LtUgG"
+      "desc": "Technicians who log task hours, WO hours, and indirect time. Primary users of the timesheet modules."
     },
     {
+      "id": "qa",
       "label": "QA",
       "cssVar": "--role-qa",
-      "desc": "Quality Assurance inspectors approving tasks, filing NCRs, and logging receiving inspections.",
-      "id": "V9IxiOUht4KsfLKVpa3J6"
+      "desc": "Quality assurance inspectors who sign off on tasks, raise NCRs, and review inspection results."
     },
     {
+      "id": "receiving",
       "label": "Receiving",
       "cssVar": "--role-receiving",
-      "desc": "Receiving team logging incoming parts, POs, and inspection results.",
-      "id": "bf52FIKPk7cbWAWHLKA21"
+      "desc": "Receiving staff who log incoming parts, run receiving inspections, and manage PO-level discrepancies."
     },
     {
+      "id": "mrb-eng",
       "label": "MRB / Eng",
       "cssVar": "--role-mrb",
-      "desc": "MRB and manufacturing engineers reviewing and dispositioning non-conformances.",
-      "id": "FWS4oVR9ed1MlliP0nSS5"
+      "desc": "MRB and engineering personnel who review NCRs, issue dispositions, and approve corrective actions."
     },
     {
+      "id": "management",
       "label": "Management",
       "cssVar": "--role-management",
-      "desc": "Operations managers and VPs monitoring KPIs, reports, and compliance dashboards.",
-      "id": "0TKxUk5YnRZtx4Iijfzfq"
+      "desc": "Supervisors and managers who monitor productivity, review reports, and oversee all modules."
     },
     {
+      "id": "hr-admin",
       "label": "HR / Admin",
       "cssVar": "--role-hr",
-      "desc": "HR and system administrators managing users, training records, and system configuration.",
-      "id": "YtaDSr8kMwbD2a0BtFIB-"
+      "desc": "HR and admin staff who manage user accounts, training records, and compliance exports."
     }
   ],
   "TRACKERS": [
     {
+      "id": "task-timesheet",
       "icon": "⚡",
-      "name": "Task Timesheet Tracker",
+      "name": "Task Timesheet",
       "route": "/timesheet",
-      "what": "Log actual hours worked against specific aircraft tasks. Each entry ties a technician, a serial number, a task number, and a time value to a permanent record.",
       "who": [
         "Shop / Tech",
         "QA"
       ],
-      "whyItMatters": "Every hour logged here flows into BigQuery and appears in management dashboards within 60 seconds. It is the primary source of actual-hours data across the platform.",
-      "id": "F_QIwTnaA3kSKqJ-iN3_M"
+      "what": "Technicians clock in and out of specific tasks on specific aircraft. Each entry captures the S/N, task number, work order, and total hours worked.",
+      "whyItMatters": "The primary source of labor data for every report, dashboard, and compliance export in the system."
     },
     {
+      "id": "wo-timesheet",
       "icon": "📋",
-      "name": "WO Timesheet Tracker",
-      "route": "/wo-tracker",
-      "what": "Log hours against Work Orders (WOs) rather than individual tasks. Used when work is tracked at the WO level instead of per-task.",
+      "name": "WO Timesheet",
+      "route": "/wo-timesheet",
       "who": [
         "Shop / Tech"
       ],
-      "whyItMatters": "Feeds the WO Timesheet report and the Actual Hours report. Keeps WO-level labor data separate from task-level data so both views stay clean.",
-      "id": "lyGeoFHZsk_G6MDzWfGTY"
+      "what": "Hours logged directly against work orders rather than individual tasks. Used when work spans multiple tasks under a single WO.",
+      "whyItMatters": "Gives management a WO-level view of labor without requiring task-by-task breakdown."
     },
     {
-      "icon": "✅",
-      "name": "QA Tracker",
-      "route": "/qa-tracker",
-      "what": "QA inspectors record inspection results for each task on each aircraft — approved, rejected, or flagged for re-inspection. Photos can be attached.",
-      "who": [
-        "QA"
-      ],
-      "whyItMatters": "Drives the QA 1st-Pass % KPI on the workspace dashboard and the daily QA Task Approval Report. Management sees real-time quality metrics without asking anyone.",
-      "id": "fSuCSuolGWWSYg0OaLWwm"
-    },
-    {
-      "icon": "📦",
-      "name": "Receiving Inspection",
-      "route": "/receiving",
-      "what": "Log incoming parts and materials against purchase orders. Record inspection pass/fail, quantity, condition, and any discrepancies found at the dock.",
-      "who": [
-        "Receiving",
-        "QA"
-      ],
-      "whyItMatters": "Creates a permanent receiving record tied to each PO. Discrepancies automatically feed the Rec-NCR workflow. Compliance email notifications fire on completion.",
-      "id": "T2g1xKJSQHleY9aAzZfAG"
-    },
-    {
-      "icon": "⚠️",
-      "name": "NCR Process Tracker",
-      "route": "/ncr",
-      "what": "A 6-step non-conformance workflow. Inspectors open NCRs, engineers disposition them, MRB reviews, and QA closes. Each step requires role-specific sign-off.",
-      "who": [
-        "QA",
-        "MRB / Eng",
-        "Shop / Tech"
-      ],
-      "whyItMatters": "Replaces paper NCR forms with a fully audited digital workflow. Every step is time-stamped, signed, and locked once completed. Nothing can be backdated or altered.",
-      "id": "zLGDAedOKDjmGGNopWhJW"
-    },
-    {
-      "icon": "🔧",
-      "name": "Tooling Database",
-      "route": "/tooling-cert",
-      "what": "Track calibration and certification status for all shop tools and equipment. Log cert dates, expiration dates, and tool condition.",
+      "id": "indirect-hours",
+      "icon": "🕐",
+      "name": "Indirect Hours",
+      "route": "/timesheet (toggle)",
       "who": [
         "Shop / Tech",
-        "QA",
         "Management"
       ],
-      "whyItMatters": "Keeps the shop compliant with calibration requirements. Expired tools are flagged automatically so nothing slips through.",
-      "id": "VCKZYdSJt4fb9be2hzeUM"
+      "what": "Non-productive time categories: training, meetings, tooling, facility work. Logged separately from direct task hours.",
+      "whyItMatters": "Separates billable from non-billable time and feeds the productivity calculation in dashboards."
     },
     {
-      "icon": "🎓",
-      "name": "Training Database",
-      "route": "/employee-training",
-      "what": "Record employee training completions, certifications, and qualification status by task. Tracks who is qualified to perform what.",
+      "id": "tooling-db",
+      "icon": "🔧",
+      "name": "Tooling DB",
+      "route": "/tooling",
       "who": [
+        "Shop / Tech",
+        "Management"
+      ],
+      "what": "Tracks calibrated tools — serial numbers, calibration dates, expiry, and assignment history.",
+      "whyItMatters": "Ensures technicians are only using in-calibration tools. Flags expired tools before they cause a finding."
+    },
+    {
+      "id": "training-db",
+      "icon": "🎓",
+      "name": "Training DB",
+      "route": "/training",
+      "who": [
+        "Shop / Tech",
         "HR / Admin",
         "Management"
       ],
-      "whyItMatters": "Provides a single source of truth for workforce qualifications. Managers can see at a glance whether the right people are assigned to the right tasks.",
-      "id": "Roi51nCK2BGbdiBB0XcVd"
+      "what": "Tracks employee training certifications, task qualifications, and expiry dates.",
+      "whyItMatters": "Prevents unqualified technicians from being assigned to tasks they are not certified for."
     },
     {
-      "icon": "📦",
-      "name": "Inventory Tracker",
-      "route": "/inventory",
-      "what": "Track parts, materials, and consumables in the shop. Log quantities, locations, part numbers, and stock levels.",
+      "id": "qa-tracker",
+      "icon": "✅",
+      "name": "QA Tracker",
+      "route": "/qa-tracker",
       "who": [
-        "Shop / Tech",
+        "QA",
+        "Management"
+      ],
+      "what": "QA inspectors log inspection results step-by-step: task, aircraft, result (approved/rejected), NCR flag, and photo evidence.",
+      "whyItMatters": "The authoritative record of every inspection. Feeds QA reports, NCR workflow, and the compliance export."
+    },
+    {
+      "id": "ncr-process",
+      "icon": "⚠️",
+      "name": "NCR Process Tracker",
+      "route": "/ncr",
+      "who": [
+        "QA",
+        "MRB / Eng",
+        "Management"
+      ],
+      "what": "6-step NCR workflow: initiation, review, disposition, corrective action, verification, and closure. Each step is role-gated and re-authenticated.",
+      "whyItMatters": "Ensures every non-conformance is formally dispositioned and closed before the aircraft moves forward."
+    },
+    {
+      "id": "rec-inspection",
+      "icon": "📦",
+      "name": "Receiving Inspection",
+      "route": "/receiving",
+      "who": [
+        "Receiving",
+        "QA"
+      ],
+      "what": "Logs incoming parts against POs: quantity, condition, inspection result, and any discrepancies found at receiving.",
+      "whyItMatters": "Catches defective or wrong parts before they reach the shop floor."
+    },
+    {
+      "id": "stockroom",
+      "icon": "🗄️",
+      "name": "Stockroom",
+      "route": "/stockroom",
+      "who": [
         "Receiving",
         "Management"
       ],
-      "whyItMatters": "Prevents stockouts and over-ordering. Gives management visibility into what is on hand without a physical count.",
-      "id": "0rUDOxllXAA9MSYsZHTKW"
+      "what": "Tracks parts in the stockroom: location, quantity on hand, and movement history.",
+      "whyItMatters": "Gives the shop real-time visibility into what parts are available without a physical stockroom visit."
     },
     {
-      "icon": "🏭",
-      "name": "Stockroom",
-      "route": "/stockroom",
-      "what": "Manage stockroom inventory movements — check-in, check-out, and transfers between locations. Tracks who took what and when.",
+      "id": "inventory",
+      "icon": "📊",
+      "name": "Inventory Tracker",
+      "route": "/inventory",
       "who": [
-        "Shop / Tech",
-        "Receiving"
+        "Receiving",
+        "Management"
       ],
-      "whyItMatters": "Creates a movement log for every part that leaves or enters the stockroom. Accountability without paperwork.",
-      "id": "DnduNnpyW63pAlBPUxFSi"
+      "what": "Broader inventory view across all parts, bins, and locations. Supports cycle counts and discrepancy logging.",
+      "whyItMatters": "Keeps the parts database accurate so planners can schedule work against actual availability."
     }
   ],
   "REPORTS": [
     {
+      "id": "all-reports",
+      "icon": "📂",
+      "name": "All Reports",
+      "what": "Opens the full reports panel with all available report types, filters, and export options in one place.",
+      "who": [
+        "Management",
+        "QA",
+        "Receiving"
+      ]
+    },
+    {
+      "id": "task-timesheet-report",
       "icon": "⚡",
       "name": "Task Timesheet",
       "what": "All logged task hours across all aircraft and technicians. Filter by S/N, task number, work order, or date range.",
       "who": [
         "Management",
         "QA"
-      ],
-      "id": "JvubzH9Ic-RdA7hqL_n-r"
+      ]
     },
     {
+      "id": "wo-timesheet-report",
       "icon": "⏱️",
       "name": "WO Timesheet",
       "what": "Hours logged against work orders. Shows WO-level labor totals and technician breakdowns.",
       "who": [
         "Management"
-      ],
-      "id": "gE43JZLOyVXQNfGENf0VF"
+      ]
     },
     {
+      "id": "qa-task-report",
       "icon": "✅",
       "name": "QA Task Report",
       "what": "QA inspection results by task and aircraft. Shows approved, rejected, and pending counts with inspector attribution.",
       "who": [
         "QA",
         "Management"
-      ],
-      "id": "5pClWxaY9lrcdBpLWrfil"
+      ]
     },
     {
+      "id": "qa-ncr-report",
       "icon": "📋",
       "name": "QA NCR Report",
       "what": "NCRs that originated from QA inspections. Links NCR number, disposition, and resolution status.",
@@ -186,10 +210,10 @@
         "QA",
         "MRB / Eng",
         "Management"
-      ],
-      "id": "1L7VD_sBwZJnFfi6zWisl"
+      ]
     },
     {
+      "id": "ncr-log-report",
       "icon": "⚠️",
       "name": "NCR Log",
       "what": "Full log of all shop NCRs — open, in-progress, and closed. Filterable by S/N, task, and status.",
@@ -197,10 +221,10 @@
         "QA",
         "MRB / Eng",
         "Management"
-      ],
-      "id": "KKX8BSaldlW1x1RdZLn-n"
+      ]
     },
     {
+      "id": "rec-ncr-log-report",
       "icon": "🚚",
       "name": "Rec NCR Log",
       "what": "Non-conformances that originated from receiving inspections. Tied to PO numbers and supplier records.",
@@ -208,29 +232,29 @@
         "Receiving",
         "QA",
         "Management"
-      ],
-      "id": "OA39xy3JriAClzU5AkR2l"
+      ]
     },
     {
+      "id": "actual-hours-report",
       "icon": "🕐",
       "name": "Actual Hours",
       "what": "Planned vs. actual hours by aircraft and task. Shows where the shop is over or under on time.",
       "who": [
         "Management"
-      ],
-      "id": "c7p-2W9msWv3kyqBO__BJ"
+      ]
     },
     {
+      "id": "qa-activities-report",
       "icon": "📸",
       "name": "QA Live Data",
       "what": "Real-time QA inspection activity including photos, inspector notes, and approval timestamps.",
       "who": [
         "QA",
         "Management"
-      ],
-      "id": "Um1OKIpXsqU8F0o4by8Je"
+      ]
     },
     {
+      "id": "rec-inspection-report",
       "icon": "📦",
       "name": "Rec Inspection",
       "what": "Full receiving inspection log — all POs, quantities, inspection results, and discrepancy notes.",
@@ -238,45 +262,74 @@
         "Receiving",
         "QA",
         "Management"
-      ],
-      "id": "xKagFa-jbidMOADjrxwLV"
+      ]
+    },
+    {
+      "id": "mro-report",
+      "icon": "🛠️",
+      "name": "MRO Report",
+      "what": "4-tab MRO operations dashboard covering shop timesheet, QA overview, labor distribution, and work order status.",
+      "who": [
+        "Management"
+      ]
     }
   ],
   "OTHER_AREAS": [
     {
+      "id": "gdash",
       "icon": "📊",
       "name": "G-Dash (Overhead Monitor)",
       "route": "/gdash",
-      "what": "A full-screen, dark-mode operations dashboard designed to run on a large monitor in the shop or operations center. Displays live KPIs, task status, and NCR counts — auto-refreshes every 60 seconds.",
       "who": [
-        "Management",
-        "Shop / Tech"
+        "Management"
       ],
-      "note": "No interaction required. Just put it on a screen and it stays current.",
-      "id": "9_mSPDXofM817XZblLiVF"
+      "what": "A dark-mode overhead display designed for shop floor monitors. Shows live productivity, NCR counts, and schedule attainment at a glance. Refreshes every 60 seconds.",
+      "note": "Designed for large screens mounted in the shop. Not intended for individual use on a laptop or phone."
     },
     {
-      "icon": "✈️",
-      "name": "Product Planning",
-      "route": "/planning",
-      "what": "Aircraft-level task planning view. Shows all 26 aircraft with their assigned tasks, planned hours, rev levels, and delivery dates. Used by planning and operations to track build progress.",
+      "id": "pulse-dash",
+      "icon": "📈",
+      "name": "Pulse Dash",
+      "route": "/metrics",
       "who": [
-        "Management",
-        "MRB / Eng"
+        "Management"
       ],
-      "note": "Has its own login gate separate from the main portal.",
-      "id": "TOJHrZQd7Aj36C4XQ-6QU"
+      "what": "Hours chart with 3 bars per aircraft S/N and a Schedule Attainment panel. Shows how the shop is tracking against plan in near real-time.",
+      "note": "Best viewed on a desktop or tablet. Data refreshes automatically."
     },
     {
+      "id": "kpis-dash",
+      "icon": "🎯",
+      "name": "KPIs Dash",
+      "route": "/kpis-dash",
+      "who": [
+        "Management"
+      ],
+      "what": "Three-tab KPI dashboard: rework hours, open NCRs, productivity, and first-pass QA rate. Includes a Demo Data badge until live data is fully wired.",
+      "note": "Currently shows demo data. Will switch to live MySQL data once client onboarding is complete."
+    },
+    {
+      "id": "admin",
       "icon": "⚙️",
       "name": "Admin Panel",
       "route": "/admin",
-      "what": "System administration — user management, bulk data imports, audit log review, system health, and BigQuery configuration. Protected by a secondary PIN gate.",
       "who": [
-        "HR / Admin"
+        "HR / Admin",
+        "Management"
       ],
-      "note": "Destructive operations (bulk delete, re-import) are behind the PinGate. All actions are audit-logged.",
-      "id": "1tv9rdJ-Mp4T0Pl9LMOg0"
+      "what": "User management, module access grants, bulk import, and system configuration. Accessible only to admin and planner roles.",
+      "note": "Admin actions are permanent and audit-logged. Use with care."
+    },
+    {
+      "id": "wo-planning",
+      "icon": "🗂️",
+      "name": "WO Planning",
+      "route": "/wo-template",
+      "who": [
+        "Management"
+      ],
+      "what": "7-step work order creation workflow. Atomically creates the WO record and links it to the planning system. WOs are immutable once created — deactivate rather than delete.",
+      "note": "WO numbers are permanent. If a WO was created in error, set it to inactive via the PUT endpoint."
     }
   ]
 }
