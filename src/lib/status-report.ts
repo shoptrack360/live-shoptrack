@@ -4,10 +4,10 @@
  * Daily build report for the Admin → System Status tab.
  * Update this file each session — admin.tsx imports it directly.
  *
- * Last updated: October 1, 2026
+ * Last updated: October 4, 2026
  */
 
-export const STATUS_REPORT_DATE = 'October 1, 2026';
+export const STATUS_REPORT_DATE = 'October 4, 2026';
 
 // ── Session Log ────────────────────────────────────────────────────────────────
 // Add one row per session, newest first. Keep the last 7.
@@ -17,13 +17,13 @@ export interface SessionLogEntry {
 }
 
 export const SESSION_LOG: SessionLogEntry[] = [
+  { date: 'Oct 4',  summary: 'KPIs-Dash badge renamed "Demo Data" (was "Hardcoded Snapshot") · WO Planner renamed to WO Planning · WO Planning button color matched to primary (was secondary) · Admin button color confirmed consistent · MRO Demo header status buttons confirmed (Live Sheets / Synced / Read-Only)' },
   { date: 'Oct 1',  summary: 'Nightly compliance export live · 11 tables · midnight UTC · 90-day archive · email delivery · AS9100 Rev D Clause 7.5 + FAA Part 145 · Instructions tab updated · System Status card added' },
   { date: 'Sep 30', summary: 'Admin PinGate session bypass fixed · role default changed from "admin" to "" · stale sessionStorage no longer grants silent access · System Status now always requires fresh owner login' },
   { date: 'Sep 29', summary: 'Inventory workflow Stage 1–3 complete · Rec Inspection + Stockroom Movement reports live · G-Dash & Pulse-Dash qty bucket charts · aircraft_summary sync · BQ schema v7 (18 tables)' },
   { date: 'Sep 27', summary: 'SSR hydration flash eliminated · hydrated flag + CSS masking on passcode field · QR tab hidden on desktop' },
   { date: 'Sep 26', summary: 'Custom domain shoptrack360.com connected · tenant_domains table + white-label domain verification' },
   { date: 'Sep 25', summary: 'Multi-tenant onboarding flow · /api/onboarding/register · demo data seed · welcome email' },
-  { date: 'Sep 24', summary: 'GCP BigQuery mirror wired · 18 tables · schema v6 · pure HTTP REST (no glibc) · BQ sync running' },
 ];
 
 // ── Status Sections ────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'Primary domain — shoptrack360.com',    status: 'live' },
       { item: 'Legacy domain — live-shoptrack.com',   status: 'live' },
       { item: 'Build',                                status: 'live',  note: 'Clean — 0 errors' },
-      { item: 'Published commit',                     status: 'live',  note: 'b09f35f' },
+      { item: 'Published commit',                     status: 'live',  note: '0388244' },
     ],
   },
   {
@@ -57,7 +57,10 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: '17+ pages total',                                    status: 'live' },
       { item: '/gdash — G-Dash overhead monitor',                   status: 'live',  note: 'All 7 panels, 60s poll · stacked bar qty buckets' },
       { item: '/metrics — Pulse-Dash',                              status: 'live',  note: '7 KPI panels + 4 inventory pills · DO NOT MODIFY' },
+      { item: '/kpis-dash — KPIs Dashboard',                        status: 'live',  note: 'Demo Data badge · hardcoded snapshot · 3 tabs' },
       { item: '/planning — Product Planning',                       status: 'live',  note: '4 tabs: Aircraft / Tasks / WOs / Records' },
+      { item: '/wo-template — WO Planning',                         status: 'live',  note: 'Renamed from WO Planner · 7-step workflow · button color matched to primary' },
+      { item: '/mro-demo — MRO Demo Dashboard',                     status: 'live',  note: '4-tab dark dashboard · hardcoded CSV data · linked from Reports green button · header: Live Sheets / Synced / Read-Only status buttons' },
       { item: '/admin — Admin Panel',                               status: 'live',  note: '7 tabs · role + master key gated · System Status owner-only' },
       { item: '/tenant-admin — Super-Admin Portal',                 status: 'live' },
       { item: '/inventory — Rec Inspection (Stage 1)',              status: 'live',  note: 'receiving role · writes receiving_inspection + inventory_tracker' },
@@ -107,6 +110,8 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'Pulse-Dash — stacked bar qty buckets per aircraft',          status: 'live',  note: 'AircraftMetric interface patched · invStockRoom/invShop/invStaging fields added' },
       { item: 'Pulse-Dash — 4 KPI inventory pills (fleet-wide totals)',     status: 'live',  note: 'Above chart · per-bucket fleet totals' },
       { item: 'Pulse-Dash — custom tooltip (all 4 buckets + Total row)',    status: 'live',  note: 'Wider bars (36px)' },
+      { item: 'KPIs-Dash — Demo Data badge',                                status: 'fixed', note: 'Was "Hardcoded Snapshot" · renamed to "Demo Data" for client-facing clarity' },
+      { item: 'MRO Demo — header status buttons',                           status: 'live',  note: 'Live Sheets (blue + pulse) · Synced (green) · Read-Only (muted) · ← Workspace back button' },
     ],
   },
   {
