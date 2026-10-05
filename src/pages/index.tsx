@@ -739,8 +739,27 @@ export default function HomePage() {
                     </motion.div>
                   </div>
 
-                  {/* Row 2: Planning (1 col) + Reports (3 col) + Dashboards (1 col) */}
-                  <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                  {/* Mobile-only: Pulse Dash shortcut */}
+                  <motion.div
+                    className="md:hidden rounded-sm p-4 flex flex-col gap-2"
+                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
+                    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.32, delay: 0.40, ease: 'easeOut' as const }}>
+                    <div className="flex items-center gap-2 mb-1">
+                      <div className="w-0.5 h-3 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
+                      <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Dashboard
+                      </p>
+                    </div>
+                    <WorkspaceGroupBtn
+                      Icon={Activity}
+                      label="Pulse Dash"
+                      desc="Hours & schedule attainment"
+                      onClick={() => navigate('/metrics')} />
+                  </motion.div>
+
+                  {/* Row 2: Planning (1 col) + Reports (3 col) + Dashboards (1 col) — desktop only */}
+                  <div className="hidden md:grid md:grid-cols-5 gap-4">
 
                     {/* Planning */}
                     <motion.div

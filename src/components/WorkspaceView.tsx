@@ -347,18 +347,20 @@ export default function WorkspaceView({ onLock, kpiSlot, children, liveUpdatedAt
                 borderRight />
               </div>
 
-              {/* Platform Guide — always visible */}
-              <ModuleButton
-              icon={<BookOpen size={13} strokeWidth={1.8} />}
-              label="Platform Guide"
-              accentVar="--portal-status-green"
-              onClick={() => navigate('/platform-guide')}
-              borderRight={false} />
+              {/* Platform Guide — desktop only */}
+              <div className="hidden md:contents">
+                <ModuleButton
+                icon={<BookOpen size={13} strokeWidth={1.8} />}
+                label="Platform Guide"
+                accentVar="--portal-status-green"
+                onClick={() => navigate('/platform-guide')}
+                borderRight={false} />
+              </div>
             </div>
 
-            {/* Live update badge — right side */}
+            {/* Live update badge — right side, desktop only */}
             {liveUpdatedAt && (
-              <div className="flex items-center gap-1.5 px-4">
+              <div className="hidden md:flex items-center gap-1.5 px-4">
                 <span
                   className="inline-block w-1.5 h-1.5 rounded-full shrink-0"
                   style={{ background: 'hsl(var(--primary))' }} />
@@ -373,9 +375,9 @@ export default function WorkspaceView({ onLock, kpiSlot, children, liveUpdatedAt
           </div>
           }
 
-          {/* KPI strip slot — rendered by parent via children prop */}
+          {/* KPI strip slot — desktop only */}
           {kpiSlot &&
-          <div className="px-4 pt-0 pb-2">
+          <div className="hidden md:block px-4 pt-0 pb-2">
               {kpiSlot}
             </div>
           }
