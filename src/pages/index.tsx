@@ -138,15 +138,6 @@ export default function HomePage() {
   const [guideOpen, setGuideOpen] = useState(false);
   const guidePanelRef = useRef<HTMLDivElement>(null);
 
-  // Feature flags
-  const [woTemplateEnabled, setWoTemplateEnabled] = useState(true);
-  useEffect(() => {
-    fetch('/api/feature-flags').
-    then((r) => r.json()).
-    then((d) => {if (typeof d.woTemplateEnabled === 'boolean') setWoTemplateEnabled(d.woTemplateEnabled);}).
-    catch(() => {/* default true on error */});
-  }, []);
-
   // Live KPI polling — only active once the user is authorized
   const { data: liveKpis, lastUpdated: kpiUpdatedAt } = useLiveKpis(authorized);
 
@@ -606,7 +597,7 @@ export default function HomePage() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
             
-              <WorkspaceView onLock={handleLock} woTemplateEnabled={woTemplateEnabled} kpiSlot={
+              <WorkspaceView onLock={handleLock} kpiSlot={
             /* KPI strip / Filter summary — crossfade when reports panel opens */
             <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>
 
@@ -747,7 +738,6 @@ export default function HomePage() {
                           { Icon: Coffee,        label: 'Indirect Hours',   desc: 'Log non-task labor time',       onClick: () => navigate('/indirect-hours') },
                           { Icon: Wrench,        label: 'Tooling Database', desc: 'Certifications & tool records', onClick: () => navigate('/tooling-cert') },
                           { Icon: GraduationCap, label: 'Training Database',desc: 'Employee training & certs',    onClick: () => navigate('/employee-training') },
-                          { Icon: ClipboardList, label: 'WO Planning',      desc: 'Work order template builder',   onClick: () => navigate('/wo-template') },
                         ] as { Icon: React.ElementType; label: string; desc: string; onClick: () => void }[]).map(({ Icon, label, desc, onClick }) => (
                           <WorkspaceGroupBtn key={label} Icon={Icon} label={label} desc={desc} onClick={onClick} />
                         ))}
@@ -801,6 +791,11 @@ export default function HomePage() {
                           label="Product Planning"
                           desc="Aircraft task planning board"
                           onClick={() => navigate('/planning')} />
+                        <WorkspaceGroupBtn
+                          Icon={FilePen}
+                          label="WO Planning"
+                          desc="Work order template builder"
+                          onClick={() => navigate('/wo-template')} />
                       </div>
                     </motion.div>
 

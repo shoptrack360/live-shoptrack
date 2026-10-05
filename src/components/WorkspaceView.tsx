@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen, Settings2, ClipboardList, LogOut, ChevronRight, FilePen, Fingerprint } from 'lucide-react';
+import { BookOpen, Settings2, LogOut, ChevronRight, Fingerprint } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 import { registerPasskey } from '@/hooks/usePasskey';
 
@@ -144,17 +144,14 @@ const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
 
 const ADMIN_ROLES = ['admin'];
-const PLANNING_ROLES = ['planner', 'p_planning', 'admin'];
-const WO_ROLES = ['admin'];
 
 interface WorkspaceViewProps {
   onLock: () => void;
   kpiSlot?: ReactNode;
   children: ReactNode;
-  woTemplateEnabled?: boolean;
 }
 
-export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEnabled = true }: WorkspaceViewProps) {
+export default function WorkspaceView({ onLock, kpiSlot, children }: WorkspaceViewProps) {
   const navigate = useNavigate();
   const [passkeyStatus, setPasskeyStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [passkeyMsg, setPasskeyMsg] = useState('');
@@ -186,8 +183,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
   );
 
   const canAdmin = ADMIN_ROLES.includes(role);
-  const canPlanning = PLANNING_ROLES.includes(role);
-  const canWoTemplate = WO_ROLES.includes(role);
 
   function showDenied(module: string, required: string) {
     setDeniedMsg(`Access denied — ${module} requires ${required} authorization.`);
@@ -199,22 +194,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
       navigate('/admin');
     } else {
       showDenied('Admin', 'admin');
-    }
-  }
-
-  function handlePlanning() {
-    if (canPlanning) {
-      navigate('/planning');
-    } else {
-      showDenied('Product Planning', 'planner or admin');
-    }
-  }
-
-  function handleWoTemplate() {
-    if (canWoTemplate) {
-      navigate('/wo-template');
-    } else {
-      showDenied('WO Planning', 'admin');
     }
   }
 
@@ -365,29 +344,6 @@ export default function WorkspaceView({ onLock, kpiSlot, children, woTemplateEna
                 locked={!canAdmin}
                 borderRight />
               </div>
-
-              {/* Product Planning — desktop only */}
-              <div className="hidden md:contents">
-                <ModuleButton
-                icon={<ClipboardList size={13} strokeWidth={1.8} />}
-                label="Product Planning"
-                accentVar="--primary"
-                onClick={handlePlanning}
-                locked={!canPlanning}
-                borderRight />
-              </div>
-
-              {/* WO Planning — desktop only */}
-              {woTemplateEnabled && (
-              <div className="hidden md:contents">
-                <ModuleButton
-                icon={<FilePen size={13} strokeWidth={1.8} />}
-                label="WO Planning"
-                accentVar="--primary"
-                onClick={handleWoTemplate}
-                locked={!canWoTemplate} />
-              </div>
-              )}
 
               {/* Platform Guide — always visible */}
               <ModuleButton
