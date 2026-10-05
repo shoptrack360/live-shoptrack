@@ -4600,6 +4600,22 @@
       "classifiedAt": 1791164436102,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791164372352_file_xmM37bagRr.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a placeholder page state showing 'This page isn't built yet' with messaging about Indirect Hours and a project called 'Indirect Hours'. User is referencing this as context for a feature discussion, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-10-05T02-36-50.jpg",
+      "classifiedAt": 1791167816820,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791167810883_file_MsYTQUPpMp.jpg"
     }
   ]
 }
