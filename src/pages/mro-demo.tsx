@@ -1,6 +1,6 @@
 import { mro_demo } from 'virtual:content';
 /**
- * /mro-demo — MRO Demo Dashboard
+ * /mro-demo — MRO Demo Report
  * Standalone dark dashboard powered by hardcoded CSV data (no ShopTrack 360 DB).
  * 4 tabs: Overview · Timesheet · QA · Work Orders
  */
@@ -491,11 +491,11 @@ export default function MroDemoPage() {
   return (
     <>
       <Helmet>
-        <title>MRO Demo Dashboard — ShopTrack 360</title>
-        <meta name="description" content="MRO demo dashboard with sample work order, timesheet, and QA data." />
+        <title>MRO Report — ShopTrack 360</title>
+        <meta name="description" content="MRO demo report with sample work order, timesheet, and QA data." />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <h1 className="sr-only">MRO Demo Dashboard</h1>
+      <h1 className="sr-only">MRO Report</h1>
 
       <div className="min-h-screen" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
 
