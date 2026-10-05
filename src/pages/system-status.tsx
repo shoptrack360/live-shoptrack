@@ -6,6 +6,7 @@ import { system_status } from 'virtual:content';
  */
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion } from 'motion/react';
+import { useNavigate } from 'react-router';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface FlowStep {
@@ -46,6 +47,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function SystemStatusPage() {
+  const navigate     = useNavigate();
   const siteUrl     = 'https://shoptrack360.com';
   const pageUrl     = `${siteUrl}/system-status`;
   const title       = 'System Architecture — ShopTrack 360';
@@ -72,10 +74,15 @@ export default function SystemStatusPage() {
             <motion.div initial="hidden" animate="visible" variants={stagger}>
               <motion.div variants={fadeUp}>
                 <div className="flex items-center gap-2 mb-4">
-                  <a href="/" className="text-[11px] font-mono px-2 py-1 rounded"
-                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/')}
+                    className="text-[11px] font-mono px-2 py-1 rounded transition-colors"
+                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+                    onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--border))'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+                    onMouseLeave={e => { e.currentTarget.style.background = 'hsl(var(--muted))'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
                     ← Workspace
-                  </a>
+                  </button>
                   <span className="text-[11px]" style={{ color: 'hsl(var(--muted-foreground))' }}>/ System Architecture</span>
                 </div>
               </motion.div>
@@ -387,11 +394,15 @@ export default function SystemStatusPage() {
                 for aviation MRO and precision manufacturing operations. Every feature was built to solve
                 real problems on the shop floor — not adapted from a generic template.
               </p>
-              <a href="/"
-                className="inline-block px-6 py-2.5 rounded-lg text-sm font-bold"
-                style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="inline-block px-6 py-2.5 rounded-lg text-sm font-bold transition-opacity"
+                style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+                onMouseEnter={e => { e.currentTarget.style.opacity = '0.88'; }}
+                onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}>
                 Access the Portal
-              </a>
+              </button>
             </div>
           </motion.section>
 
