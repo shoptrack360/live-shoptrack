@@ -19,7 +19,7 @@
  * Scalable: 1500 tasks × 147 aircraft = 220,500 upserts — handled in batches.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { taskPlanning } from '../../../db/schema.js';
 import { and, eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

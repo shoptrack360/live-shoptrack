@@ -5,7 +5,7 @@
  * Protected: only callable with the OWNER_PASSCODE header or the seed token.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { getSecret } from '#airo/secrets';
 

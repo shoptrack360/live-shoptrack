@@ -1,4 +1,4 @@
-import { db } from '../src/server/db/client.ts';
+import { db } from '../src/server/db/index.ts';
 import { sql } from 'drizzle-orm';
 
 async function run() {

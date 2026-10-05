@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { qaTaskApprovals, receivingInspection, qaInspections } from '../../../db/schema.js';
 import { desc, inArray, and, gte, lt, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';

@@ -3,7 +3,7 @@
  * Returns all rev history rows for a task, newest first.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { taskRevHistory } from '../../../../db/schema.js';
 import { and, eq, desc } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';

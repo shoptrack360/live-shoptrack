@@ -4,7 +4,7 @@
  * Used for autocomplete on the receiving form.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { receivingLog } from '../../../db/schema.js';
 import { and, eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

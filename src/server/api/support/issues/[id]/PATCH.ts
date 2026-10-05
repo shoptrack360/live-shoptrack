@@ -4,7 +4,7 @@
  * Body: { status?, resolution? }
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';
 

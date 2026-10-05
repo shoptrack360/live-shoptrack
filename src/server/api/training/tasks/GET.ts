@@ -4,7 +4,7 @@
  * distinct employees trained on each task from employee_training.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { tasks, employeeTraining } from '../../../db/schema.js';
 import { sql, asc, eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

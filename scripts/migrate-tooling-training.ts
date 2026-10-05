@@ -1,4 +1,4 @@
-import { db } from '../src/server/db/client.js';
+import { db } from '../src/server/db/index.js';
 
 async function run() {
   await db.execute(`CREATE TABLE IF NOT EXISTS tooling_certifications (

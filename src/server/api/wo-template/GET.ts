@@ -4,7 +4,7 @@
  * Optional ?id=N to fetch a single record.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../db/client.js';
+import { db } from '../../db/index.js';
 import { woTemplates } from '../../db/schema.js';
 import { eq, desc } from 'drizzle-orm';
 

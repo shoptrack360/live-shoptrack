@@ -5,7 +5,7 @@
  */
 import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { logAudit } from '../../../lib/audit.js';
 

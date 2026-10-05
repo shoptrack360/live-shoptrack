@@ -1,4 +1,4 @@
-import { db } from '../src/server/db/client.js';
+import { db } from '../src/server/db/index.js';
 import { sql } from 'drizzle-orm';
 
 // Add planned_productivity column to task_planning if it doesn't exist

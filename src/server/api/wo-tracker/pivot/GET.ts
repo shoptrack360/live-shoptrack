@@ -5,7 +5,7 @@
  * Also returns WO-level subtotals and a grand total row.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { woTracker } from '../../../db/schema.js';
 import { isNotNull, and, gte, eq } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';

@@ -17,7 +17,7 @@
  */
 import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { users } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { getSecret } from '#airo/secrets';

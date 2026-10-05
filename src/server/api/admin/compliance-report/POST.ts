@@ -12,7 +12,7 @@
  * are always visible and easy to swap independently.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { toolingCertifications, employeeTraining } from '../../../db/schema.js';
 import { asc } from 'drizzle-orm';
 import { sendEmail } from '../../../email.js';

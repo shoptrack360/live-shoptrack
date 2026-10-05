@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { inventoryTracker } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 

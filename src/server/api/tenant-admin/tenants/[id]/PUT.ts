@@ -3,7 +3,7 @@
  * Update tenant fields: name, plan, active (suspend/reactivate).
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { sql, eq } from 'drizzle-orm';
 import { tenants } from '../../../../db/schema.js';
 import { logAudit } from '../../../../lib/audit.js';

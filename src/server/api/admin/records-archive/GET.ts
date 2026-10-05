@@ -11,7 +11,7 @@
  *   Record ID, When, Changed By, Entity Type, Entity Ref, Action, Field, Old Value, New Value
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { planningHistory } from '../../../db/schema.js';
 import { and, gte, lt, asc } from 'drizzle-orm';
 

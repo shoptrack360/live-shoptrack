@@ -8,7 +8,7 @@
  *   POST /api/inventory/inspect
  *   POST /api/stockroom/move
  */
-import { db } from '../db/client.js';
+import { db } from '../db/index.js';
 import { inventoryTracker } from '../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 

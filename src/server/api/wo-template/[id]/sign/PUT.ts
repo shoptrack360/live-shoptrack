@@ -14,7 +14,7 @@
  * Print unlocks: steps 5, 6, 7 (frontend checks woStatus)
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { woTemplates } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { sendEmail } from '../../../../email.js';

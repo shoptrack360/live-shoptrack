@@ -8,7 +8,7 @@
  * the latest rev at a glance (tasks.rev_level is now a derived display field).
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { taskRevHistory, tasks } from '../../../../db/schema.js';
 import { and, eq } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';

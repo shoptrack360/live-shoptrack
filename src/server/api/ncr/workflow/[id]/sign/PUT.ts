@@ -10,7 +10,7 @@
  * compliance recipients (see src/server/lib/compliance-recipients.ts).
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../../db/client.js';
+import { db } from '../../../../../db/index.js';
 import { ncrWorkflow, recNcrForms } from '../../../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { sendEmail } from '../../../../../email.js';

@@ -3,7 +3,7 @@
  * List all custom domains for a tenant. Super-admin only.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../../db/client.js';
+import { db } from '../../../../../db/index.js';
 import { sql } from 'drizzle-orm';
 
 function extractRows(result: unknown): Array<Record<string, unknown>> {

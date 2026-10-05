@@ -9,7 +9,7 @@
  *   sn     — filter by aircraft number (optional, matched via inventory join)
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { receivingInspection } from '../../../db/schema.js';
 import { desc, eq, gte, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

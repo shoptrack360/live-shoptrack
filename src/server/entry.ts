@@ -788,7 +788,7 @@ if (import.meta.env.PROD) {
 		// swallowed - it indicates a real db-close failure worth logging.
 		let mod: { closeConnection?: () => Promise<void> | void } | null = null;
 		try {
-			const dbClient = "./db/client" + ".js";
+			const dbClient = "./db/index" + ".js";
 			// Source-literal optional module path; no request, environment, or user input reaches import().
 			// eslint-disable-next-line no-unsanitized/method
 			mod = await import(/* @vite-ignore */ dbClient);

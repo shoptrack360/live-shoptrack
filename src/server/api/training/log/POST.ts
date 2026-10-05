@@ -3,7 +3,7 @@
  * Adds a new training record. Auto-generates trainingId.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { employeeTraining } from '../../../db/schema.js';
 import { getTenant } from '../../../middleware/tenant.js';
 

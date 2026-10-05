@@ -15,7 +15,7 @@
  * Returns: { inserted, skipped, errors, results }
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { inventoryTracker } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

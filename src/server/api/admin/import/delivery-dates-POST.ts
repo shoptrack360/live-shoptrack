@@ -16,7 +16,7 @@
  * Date format: MM-DD-YYYY (stored as varchar; no parsing enforced — client supplies as-is).
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { aircraft } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

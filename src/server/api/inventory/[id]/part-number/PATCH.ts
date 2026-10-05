@@ -5,7 +5,7 @@
  * Scoped to the current tenant via aircraft_summary cross-check.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { inventoryTracker, aircraftSummary } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';

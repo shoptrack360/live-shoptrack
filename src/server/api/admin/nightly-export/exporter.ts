@@ -19,7 +19,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import * as XLSX from 'xlsx';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import {
   tenants,
   taskTimesheets,

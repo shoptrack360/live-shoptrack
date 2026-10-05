@@ -6,7 +6,7 @@
  *   (b) the tenant's wo_counter_seed (set during onboarding to match legacy numbering).
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { woTemplates, tenants } from '../../../db/schema.js';
 import { desc, eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

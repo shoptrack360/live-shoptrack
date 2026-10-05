@@ -5,7 +5,7 @@
  * Query params: type=TASK|WO_STEP, aircraftSN, taskNumber, workOrderNumber, stepNumber
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { taskTimesheets, woTracker } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

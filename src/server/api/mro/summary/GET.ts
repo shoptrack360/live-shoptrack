@@ -9,7 +9,7 @@
  *   period             — echoed back
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { woTracker, qaInspections, ncrLog } from '../../../db/schema.js';
 import { eq, and, gte, isNull, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';

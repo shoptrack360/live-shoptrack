@@ -19,7 +19,7 @@
  *   all qty = 0                                     → "Re-purchase Needed"
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { inventoryTracker, receivingInspection, aircraftSummary } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

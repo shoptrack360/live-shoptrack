@@ -11,7 +11,7 @@
  * Non-fatal: returns 500 on email failure but does not affect NCR record state.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../../db/client.js';
+import { db } from '../../../../../db/index.js';
 import { ncrWorkflow, recNcrForms } from '../../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { sendEmail } from '../../../../../email.js';

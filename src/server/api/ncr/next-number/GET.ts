@@ -9,7 +9,7 @@
  * Receiving: RNCR-0001, RNCR-0002 … (from rec_ncr_log + rec_ncr_forms)
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { tenants } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

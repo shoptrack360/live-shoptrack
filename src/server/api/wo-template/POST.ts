@@ -10,7 +10,7 @@
  * manually pre-inserted WO) is silently skipped rather than erroring.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../db/client.js';
+import { db } from '../../db/index.js';
 import { woTemplates } from '../../db/schema.js';
 import { getTenant } from '../../middleware/tenant.js';
 import { sql } from 'drizzle-orm';

@@ -6,7 +6,7 @@
  * Safe to call multiple times.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { woTracker } from '../../../db/schema.js';
 import { sql, isNotNull, and } from 'drizzle-orm';
 import { getSecret } from '#airo/secrets';

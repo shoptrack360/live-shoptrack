@@ -15,7 +15,7 @@
  *   photoUrl         string (optional) — URL from /api/qa/inspect/photo upload
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { taskTimesheets, woTracker, qaInspections } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

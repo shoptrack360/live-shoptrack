@@ -10,7 +10,7 @@
  *   firstPassTotal    — total count (for tooltip)
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { taskTimesheets, ncrWorkflow, qaTaskApprovals, receivingInspection } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

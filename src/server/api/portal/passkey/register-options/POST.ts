@@ -7,7 +7,7 @@
  */
 import type { Request, Response } from 'express';
 import { generateRegistrationOptions } from '@simplewebauthn/server';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { users } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { validatePortalToken } from '../../../../lib/portal-sessions.js';

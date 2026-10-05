@@ -2,7 +2,7 @@
  * Seed two test red-tagged tool records with expired certification dates.
  * Run once: npx tsx scripts/seed-red-tag-test.ts
  */
-import { db } from '../src/server/db/client.js';
+import { db } from '../src/server/db/index.js';
 import { toolingCertifications } from '../src/server/db/schema.js';
 import { eq } from 'drizzle-orm';
 

@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { recNcrLog } from '../../../db/schema.js';
 import { desc, inArray, and, gte, or, isNull, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';

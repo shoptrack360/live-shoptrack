@@ -22,7 +22,7 @@
  *   await clearLockout(tenantId, username);
  */
 
-import { db } from '../db/client.js';
+import { db } from '../db/index.js';
 import { sql } from 'drizzle-orm';
 
 const MAX_ATTEMPTS   = 5;

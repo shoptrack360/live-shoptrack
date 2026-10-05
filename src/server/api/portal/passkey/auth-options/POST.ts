@@ -7,7 +7,7 @@
  */
 import type { Request, Response } from 'express';
 import { generateAuthenticationOptions } from '@simplewebauthn/server';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { users } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';

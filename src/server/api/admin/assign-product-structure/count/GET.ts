@@ -6,7 +6,7 @@
  * plus the count of DISTINCT task numbers among them.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { taskPlanning } from '../../../../db/schema.js';
 import { and, eq, ne, sql } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';

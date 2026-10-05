@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { ncrForms } from '../../../db/schema.js';
 
 export default async function handler(req: Request, res: Response) {

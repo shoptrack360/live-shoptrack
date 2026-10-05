@@ -1,4 +1,4 @@
-import { db } from '../src/server/db/client.js';
+import { db } from '../src/server/db/index.js';
 import { sql } from 'drizzle-orm';
 
 const cols = await db.execute(sql`SHOW COLUMNS FROM task_planning`);

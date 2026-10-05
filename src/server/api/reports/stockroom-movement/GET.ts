@@ -10,7 +10,7 @@
  *   q      — full-text search across item name, action, movedBy
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { stockroomMovement, inventoryTracker, aircraftSummary } from '../../../db/schema.js';
 import { eq, gte, and, inArray } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

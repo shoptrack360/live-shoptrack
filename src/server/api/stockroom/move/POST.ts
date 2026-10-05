@@ -13,7 +13,7 @@
  * Status is recalculated after every update.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { inventoryTracker, stockroomMovement, aircraftSummary } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

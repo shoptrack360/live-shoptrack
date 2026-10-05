@@ -14,7 +14,7 @@
  * Phase 2 Sync Status panel in /admin.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { datastreamSyncLog } from '../../../db/schema.js';
 import { getSecret } from '#airo/secrets';
 

@@ -16,7 +16,7 @@
  * Aircraft 1053 → Rev B  ('0' and '1052' <= 1053; '1054' > 1053)
  * Aircraft 1054 → Rev C  ('0', '1052', '1054' all <= 1054; highest wins)
  */
-import { db } from '../db/client.js';
+import { db } from '../db/index.js';
 import { taskRevHistory } from '../db/schema.js';
 import { and, eq, desc } from 'drizzle-orm';
 import { sql } from 'drizzle-orm';

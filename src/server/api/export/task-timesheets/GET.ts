@@ -5,7 +5,7 @@
  * Secured by DATASTREAM_BEARER_TOKEN middleware.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { taskTimesheets, datastreamSyncLog } from '../../../db/schema.js';
 import { gte } from 'drizzle-orm';
 

@@ -15,7 +15,7 @@
  *   - all 8 inventory bucket totals including temp-unavailable + repurchase-needed
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { aircraftSummary, taskPlanning, taskTimesheets, tenants, teamHours } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

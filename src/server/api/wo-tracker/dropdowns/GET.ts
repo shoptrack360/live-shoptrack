@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { workOrders, aircraft } from '../../../db/schema.js';
 import { asc, eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

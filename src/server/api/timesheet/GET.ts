@@ -1,5 +1,5 @@
 import type { Request, Response } from 'express';
-import { db } from '../../db/client.js';
+import { db } from '../../db/index.js';
 import { taskTimesheets } from '../../db/schema.js';
 import { desc, eq } from 'drizzle-orm';
 import { getTenant } from '../../middleware/tenant.js';

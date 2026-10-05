@@ -5,7 +5,7 @@
  * type=rec   → list all rec NCRs (rec_ncr_forms) or single by id
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { ncrWorkflow, recNcrForms } from '../../../db/schema.js';
 import { eq, desc, asc, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

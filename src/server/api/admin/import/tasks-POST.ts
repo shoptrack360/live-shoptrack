@@ -16,7 +16,7 @@
  * Max 2 000 rows per call.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { tasks, taskRevHistory } from '../../../db/schema.js';
 import { and, eq, inArray, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';

@@ -3,7 +3,7 @@
  * Returns all training records for a specific task number.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../../db/client.js';
+import { db } from '../../../../db/index.js';
 import { employeeTraining } from '../../../../db/schema.js';
 import { eq, desc } from 'drizzle-orm';
 

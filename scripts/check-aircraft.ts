@@ -1,4 +1,4 @@
-import { db } from '../src/server/db/client';
+import { db } from './db/index.js';
 import { aircraft } from '../src/server/db/schema';
 import { eq, asc } from 'drizzle-orm';
 

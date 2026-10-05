@@ -7,7 +7,7 @@
  *
  * changedBy: the planner's username, passed in from the request body.
  */
-import { db } from '../../db/client.js';
+import { db } from '../../db/index.js';
 import { planningHistory } from '../../db/schema.js';
 
 export type HistoryAction = 'added' | 'updated' | 'deactivated' | 'activated' | 'deleted';

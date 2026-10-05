@@ -4,7 +4,7 @@
  * Query params: po, kit, part, result (PASS|FAIL|HOLD), from (ISO date), to (ISO date), limit (default 200)
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/client.js';
+import { db } from '../../../db/index.js';
 import { receivingLog } from '../../../db/schema.js';
 import { eq, and, gte, lte, like, desc } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
