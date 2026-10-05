@@ -4519,6 +4519,22 @@
       "classifiedAt": 1791153026265,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791153021142_file_hqc16vZP_H.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack 360 Operational KPIs dashboard showing a Performance Scorecard interface with a 'Hard-coded' badge in the header. User is asking a question about the badge's purpose and suggesting it should say 'demo' instead.",
+      "fileName": "screenshot-2026-10-05T00-07-15.jpg",
+      "classifiedAt": 1791158861461,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791158835342_file_AlWxz89cX0.jpg"
     }
   ]
 }
