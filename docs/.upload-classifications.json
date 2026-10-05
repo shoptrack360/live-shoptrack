@@ -4562,6 +4562,28 @@
       "classifiedAt": 1791159393562,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791159388991_file_byS0Sy1Gth.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#0066CC",
+        "#FF6600",
+        "#00CC66",
+        "#FF3333",
+        "#1A1A2E"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an existing manufacturing portal dashboard showing layout, component structure, color scheme, and UI patterns. Provided as a reference for building a similar site.",
+      "fileName": "screenshot-2026-10-05T01-07-51.jpg",
+      "classifiedAt": 1791162477166,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791162471272_file_IFf7nTfFLI.jpg"
     }
   ]
 }
