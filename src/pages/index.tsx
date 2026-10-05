@@ -780,7 +780,7 @@ export default function HomePage() {
                     </motion.div>
                   </div>
 
-                  {/* Row 2: Planning (1 col) + Reports (2 col) + Dashboards (2 col) */}
+                  {/* Row 2: Planning (1 col) + Reports (3 col) + Dashboards (1 col) */}
                   <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
 
                     {/* Planning */}
@@ -804,10 +804,10 @@ export default function HomePage() {
                       </div>
                     </motion.div>
 
-                    {/* Reports */}
+                    {/* Reports — 3 cols wide; shortcuts in 3-col grid to stay compact */}
                     <motion.div
                       ref={guidePanelRef}
-                      className="md:col-span-2 rounded-sm overflow-hidden flex flex-col"
+                      className="md:col-span-3 rounded-sm overflow-hidden flex flex-col"
                       style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
                       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.32, delay: 0.46, ease: 'easeOut' as const }}>
@@ -857,15 +857,23 @@ export default function HomePage() {
                             Reports
                           </p>
                         </div>
-                        {/* All Reports entry point */}
-                        <WorkspaceGroupBtn
-                          Icon={BarChart2}
-                          label="All Reports"
-                          desc="Open the full reports panel"
-                          onClick={() => navigate('/reports')}
-                          accent />
-                        {/* Report shortcuts */}
-                        <div className="grid grid-cols-2 gap-2 mt-1">
+                        {/* Top row: All Reports + MRO Report side by side */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <WorkspaceGroupBtn
+                            Icon={BarChart2}
+                            label="All Reports"
+                            desc="Open the full reports panel"
+                            onClick={() => navigate('/reports')}
+                            accent />
+                          <WorkspaceGroupBtn
+                            Icon={LayoutDashboard}
+                            label="MRO Report"
+                            desc="MRO operations overview"
+                            onClick={() => navigate('/mro-demo')}
+                            accent />
+                        </div>
+                        {/* Report shortcuts — 3-col grid keeps height minimal */}
+                        <div className="grid grid-cols-3 gap-2 mt-1">
                           {([
                             { Icon: Zap,          label: 'Task Timesheet',  id: 'task-timesheet' },
                             { Icon: Timer,        label: 'WO Timesheet',    id: 'wo-timesheet' },
@@ -897,9 +905,9 @@ export default function HomePage() {
                       </div>
                     </motion.div>
 
-                    {/* Dashboards */}
+                    {/* Dashboards — 1 col; 3 items stack cleanly */}
                     <motion.div
-                      className="md:col-span-2 rounded-sm p-4 flex flex-col gap-2"
+                      className="md:col-span-1 rounded-sm p-4 flex flex-col gap-2"
                       style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
                       initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.32, delay: 0.52, ease: 'easeOut' as const }}>
@@ -909,12 +917,11 @@ export default function HomePage() {
                           Dashboards
                         </p>
                       </div>
-                      <div className="grid grid-cols-2 gap-2">
+                      <div className="flex flex-col gap-2">
                         {([
-                          { Icon: MonitorDot,    label: 'G-Dash',      desc: 'Live overhead monitor',         onClick: () => navigate('/gdash') },
-                          { Icon: Activity,      label: 'Pulse Dash',  desc: 'Hours & schedule attainment',   onClick: () => navigate('/metrics') },
-                          { Icon: TrendingUp,    label: 'KPIs Dash',   desc: 'Key performance indicators',    onClick: () => navigate('/kpis-dash') },
-                          { Icon: LayoutDashboard,label: 'MRO Report', desc: 'MRO operations overview',       onClick: () => navigate('/mro-demo') },
+                          { Icon: MonitorDot,     label: 'G-Dash',     desc: 'Live overhead monitor',       onClick: () => navigate('/gdash') },
+                          { Icon: Activity,       label: 'Pulse Dash', desc: 'Hours & schedule attainment', onClick: () => navigate('/metrics') },
+                          { Icon: TrendingUp,     label: 'KPIs Dash',  desc: 'Key performance indicators',  onClick: () => navigate('/kpis-dash') },
                         ] as { Icon: React.ElementType; label: string; desc: string; onClick: () => void }[]).map(({ Icon, label, desc, onClick }) => (
                           <WorkspaceGroupBtn key={label} Icon={Icon} label={label} desc={desc} onClick={onClick} />
                         ))}
