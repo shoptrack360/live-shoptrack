@@ -386,10 +386,10 @@ export default function KpisDashPage() {
           style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
           <BarChart2 size={36} className="mx-auto mb-4" style={{ color: 'hsl(var(--primary))' }} />
           <p className="text-sm font-mono mb-4" style={{ color: CG.fg }}><span>{kpis_dash.authGateMessage}</span></p>
-          <button onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+          <button onClick={() => { if (window.opener) { window.close(); } else { navigate('/?returnTo=/kpis-dash'); } }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-            ← Workspace
+            ← Sign In
           </button>
         </div>
       </div>

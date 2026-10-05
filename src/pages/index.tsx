@@ -191,6 +191,11 @@ export default function HomePage() {
       setPasscode('');
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
+      // Return-URL: if the user was redirected here from a protected page, send them back
+      const returnTo = searchParams.get('returnTo');
+      if (returnTo && returnTo.startsWith('/')) {
+        navigate(returnTo, { replace: true });
+      }
     } catch {
       setAuthError('Connection error — please try again.');
     }
@@ -252,6 +257,11 @@ export default function HomePage() {
       setPasscode('');
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
+      // Return-URL: same pattern as passcode login
+      const returnTo = searchParams.get('returnTo');
+      if (returnTo && returnTo.startsWith('/')) {
+        navigate(returnTo, { replace: true });
+      }
     } finally {
       setPasskeyLoading(false);
     }

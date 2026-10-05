@@ -357,10 +357,10 @@ export default function GDashPage() {
           style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))' }}>
           <LayoutDashboard size={36} className="mx-auto mb-4" style={{ color: 'hsl(var(--primary))' }} />
           <p className="text-sm font-mono mb-4" style={{ color: 'hsl(var(--foreground))' }}>Portal session required to view G-Dash.</p>
-          <button onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+          <button onClick={() => { if (window.opener) { window.close(); } else { navigate('/?returnTo=/gdash'); } }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-            ← Workspace
+            ← Sign In
           </button>
         </div>
       </div>

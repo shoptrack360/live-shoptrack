@@ -331,10 +331,10 @@ export default function MetricsPage() {
             Portal session required to view metrics.
           </p>
           <button
-            onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+            onClick={() => { if (window.opener) { window.close(); } else { navigate('/?returnTo=/metrics'); } }}
             className="w-full py-2 rounded-md text-sm font-mono transition-colors"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-            ← Back to Workspace
+            ← Sign In
           </button>
         </div>
       </div>
