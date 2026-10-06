@@ -152,7 +152,18 @@ function textRow(content: string | null | undefined, minH = 48): string {
 
 function formatDT(v: string | null | undefined): string {
   if (!v) return '—';
-  try { return new Date(v).toLocaleString('en-US'); } catch { return v; }
+  // Plain YYYY-MM-DD — parse as local to avoid UTC day shift, output MM/DD/YYYY
+  const plain = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (plain) {
+    const [, y, m, d] = plain;
+    return `${m}/${d}/${y}`;
+  }
+  try {
+    const dt = new Date(v);
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    return `${mm}/${dd}/${dt.getFullYear()}`;
+  } catch { return v; }
 }
 
 function sigBlock(
@@ -196,7 +207,6 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
     </div>
     <div class="meta-row">
       <div class="meta-cell"><div class="meta-label">WO Planner #</div><div class="meta-value">${w.woNumber}</div></div>
-      <div class="meta-cell"><div class="meta-label">Work Order #</div><div class="meta-value" style="color:#111;">${fmt(w.workOrderNumber)}</div></div>
       <div class="meta-cell"><div class="meta-label">Aircraft S/N</div><div class="meta-value" style="color:#111;">${fmt(w.aircraftSN)}</div></div>
       <div class="meta-cell"><div class="meta-label">Print Date</div><div class="meta-value" style="color:#111;">${today}</div></div>
     </div>`;

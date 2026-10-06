@@ -168,7 +168,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
             </p>
 
             {/* Date */}
-            <Field label="Date" required>
+            <Field label="Planned Date" required hint="when work is scheduled to begin">
               <input
                 type="date"
                 required

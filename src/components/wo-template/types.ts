@@ -143,6 +143,27 @@ export function formatDT(v: string | null | undefined): string {
   try { return new Date(v).toLocaleString('en-US'); } catch { return v; }
 }
 
+/**
+ * Formats a stored date string (YYYY-MM-DD or ISO) to MM/DD/YYYY for display.
+ * Treats the value as a local date to avoid UTC-offset day shifts.
+ */
+export function formatDateMMDDYYYY(v: string | null | undefined): string {
+  if (!v) return '—';
+  // Handle plain YYYY-MM-DD without time — parse as local to avoid UTC shift
+  const plain = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (plain) {
+    const [, y, m, d] = plain;
+    return `${m}/${d}/${y}`;
+  }
+  try {
+    const dt = new Date(v);
+    const mm = String(dt.getMonth() + 1).padStart(2, '0');
+    const dd = String(dt.getDate()).padStart(2, '0');
+    const yyyy = dt.getFullYear();
+    return `${mm}/${dd}/${yyyy}`;
+  } catch { return v; }
+}
+
 // ── Role gates per step ───────────────────────────────────────────────────────
 export const WO_STEP_ROLE_GATES: Record<number, string[]> = {
   1: ['inspector', 'admin'],
