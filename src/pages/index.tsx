@@ -854,43 +854,25 @@ export default function HomePage() {
                       )}
                     </AnimatePresence>
 
-                    <div className="p-4 flex flex-col gap-2 flex-1">
-                      <div className="flex items-center gap-2 mb-1">
+                    {/* Collapsed state — tap All Reports to go to full reports page */}
+                    <div className="p-4 flex items-center justify-between">
+                      <div className="flex items-center gap-2">
                         <div className="w-0.5 h-3 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
                         <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
                           Reports
                         </p>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 mt-1">
-                        {([
-                          { Icon: BarChart2,      label: 'All Reports',    id: 'all-reports' },
-                          { Icon: Zap,            label: 'Task Timesheet', id: 'task-timesheet' },
-                          { Icon: Timer,          label: 'WO Timesheet',   id: 'wo-tracker-hours' },
-                          { Icon: ShieldCheck,    label: 'QA Task',        id: 'qa-task' },
-                          { Icon: ClipboardList,  label: 'QA NCR',         id: 'qa-ncr' },
-                          { Icon: FileWarning,    label: 'NCR Log',        id: 'ncr-log' },
-                          { Icon: Truck,          label: 'Rec NCR',        id: 'rec-ncr' },
-                          { Icon: Clock,          label: 'Actual Hours',   id: 'actual-hours' },
-                          { Icon: LayoutDashboard,label: 'MRO Report',     id: 'mro-report' },
-                        ] as { Icon: React.ElementType; label: string; id: string }[]).map(({ Icon, label, id }) => (
-                          <motion.button
-                            key={id}
-                            type="button"
-                            onClick={() => {
-                              if (id === 'all-reports') { navigate('/reports'); return; }
-                              if (id === 'mro-report') { navigate('/mro-demo'); return; }
-                              navigate(`/reports?report=${id}`);
-                            }}
-                            className="rounded-sm font-mono flex items-center gap-2 py-2 px-3 text-left"
-                            style={{ background: 'transparent', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--primary) / 0.65)' }}
-                            whileHover={{ borderColor: 'hsl(var(--primary))', color: 'hsl(var(--primary))', background: 'hsl(var(--primary) / 0.08)' }}
-                            whileTap={{ scale: 0.98 }}
-                            transition={{ duration: 0.15 }}>
-                            <Icon size={12} strokeWidth={2} className="shrink-0" />
-                            <span className="text-[9px] tracking-[0.1em] uppercase font-semibold truncate">{label}</span>
-                          </motion.button>
-                        ))}
-                      </div>
+                      <motion.button
+                        type="button"
+                        onClick={() => navigate('/reports')}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-mono text-[9px] tracking-[0.1em] uppercase font-semibold"
+                        style={{ background: 'transparent', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--primary) / 0.65)' }}
+                        whileHover={{ borderColor: 'hsl(var(--primary))', color: 'hsl(var(--primary))', background: 'hsl(var(--primary) / 0.08)' }}
+                        whileTap={{ scale: 0.98 }}
+                        transition={{ duration: 0.15 }}>
+                        <BarChart2 size={11} strokeWidth={2} className="shrink-0" />
+                        All Reports
+                      </motion.button>
                     </div>
                   </motion.div>
 
