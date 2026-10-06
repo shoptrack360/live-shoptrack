@@ -137,9 +137,6 @@ export default function HomePage() {
   const [passkeyAvailable, setPasskeyAvailable] = useState(false);
   const [passkeyLoading, setPasskeyLoading] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  // Two refs — one for the mobile card, one for the desktop card.
-  // scrollIntoView targets whichever is currently visible (offsetParent !== null).
-  const guidePanelMobileRef = useRef<HTMLDivElement>(null);
   const guidePanelDesktopRef = useRef<HTMLDivElement>(null);
 
   // Live KPI polling — only active once the user is authorized
@@ -157,11 +154,7 @@ export default function HomePage() {
         const next = !o;
         if (next) {
           setTimeout(() => {
-            // Scroll to whichever panel is currently in the layout (visible)
-            const target = guidePanelMobileRef.current?.offsetParent !== null
-              ? guidePanelMobileRef.current
-              : guidePanelDesktopRef.current;
-            target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            guidePanelDesktopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
           }, 50);
         }
         return next;
@@ -808,73 +801,7 @@ export default function HomePage() {
                       onClick={() => navigate('/metrics')} />
                   </motion.div>
 
-                  {/* Mobile-only: Reports card with Visitor Guide */}
-                  <motion.div
-                    ref={guidePanelMobileRef}
-                    className="md:hidden rounded-sm overflow-hidden flex flex-col"
-                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
-                    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.32, delay: 0.44, ease: 'easeOut' as const }}>
 
-                    {/* Visitor Guide panel — slides in when open */}
-                    <AnimatePresence initial={false}>
-                      {guideOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22, ease: 'easeInOut' as const }}
-                          className="overflow-hidden"
-                          style={{ borderBottom: '1px solid hsl(var(--portal-status-amber) / 0.25)' }}>
-                          <div className="px-5 pt-4 pb-4 flex flex-col gap-3" style={{ background: 'hsl(var(--portal-guide-card))' }}>
-                            <div className="flex items-center justify-between">
-                              <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
-                                {workspace.guideTitle}
-                              </p>
-                              <button
-                                type="button"
-                                onClick={() => setGuideOpen(false)}
-                                className="text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm transition-all duration-150"
-                                style={{ color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.35)', background: 'transparent' }}
-                                onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.12)'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
-                                ✕ Retract
-                              </button>
-                            </div>
-                            <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
-                            <ol className="flex flex-col gap-2.5">
-                              {workspace.guideInstructions.map((item) => (
-                                <li key={item.id} className="text-xs font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                  {item.text}
-                                </li>
-                              ))}
-                            </ol>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-
-                    {/* Collapsed state — tap All Reports to go to full reports page */}
-                    <div className="p-4 flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <div className="w-0.5 h-3 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
-                        <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          Reports
-                        </p>
-                      </div>
-                      <motion.button
-                        type="button"
-                        onClick={() => navigate('/reports')}
-                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm font-mono text-[9px] tracking-[0.1em] uppercase font-semibold"
-                        style={{ background: 'transparent', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--primary) / 0.65)' }}
-                        whileHover={{ borderColor: 'hsl(var(--primary))', color: 'hsl(var(--primary))', background: 'hsl(var(--primary) / 0.08)' }}
-                        whileTap={{ scale: 0.98 }}
-                        transition={{ duration: 0.15 }}>
-                        <BarChart2 size={11} strokeWidth={2} className="shrink-0" />
-                        All Reports
-                      </motion.button>
-                    </div>
-                  </motion.div>
 
                   {/* Row 2: Planning (1 col) + Reports (3 col) + Dashboards (1 col) — desktop only */}
                   <div className="hidden md:grid md:grid-cols-5 gap-4">
