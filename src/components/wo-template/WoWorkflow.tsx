@@ -680,8 +680,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <FieldRow label="Work Order #"><ReadonlyField value={wo.workOrderNumber} /></FieldRow>
           <FieldRow label="Revision"><ReadonlyField value={wo.revLevel} /></FieldRow>
-          <FieldRow label="Aircraft S/N"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
-          <FieldRow label="Serial Number Effectivity"><ReadonlyField value={wo.serialNumberEffectivity} /></FieldRow>
+          <FieldRow label="Aircraft N #"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
           <FieldRow label="MRO Manager"><ReadonlyField value={wo.mroManager} /></FieldRow>
           <FieldRow label="Planned Date"><ReadonlyField value={wo.plannedDate} /></FieldRow>
           <FieldRow label="Initiated By"><ReadonlyField value={wo.initiatedBy} /></FieldRow>
