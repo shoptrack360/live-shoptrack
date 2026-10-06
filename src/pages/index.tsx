@@ -7,6 +7,7 @@ import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, G
 
 import WorkspaceView from '@/components/WorkspaceView';
 import { useLiveKpis } from '@/hooks/useLiveKpis';
+import { useInactivityTimeout } from '@/hooks/useInactivityTimeout';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
 import { bootstrapDemoSession, endDemoSession, isDemoSession } from '@/lib/demo-session';
 import { home } from 'virtual:content';
@@ -219,6 +220,15 @@ export default function HomePage() {
     window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
   }
 
+
+  // ── 10-minute inactivity timeout (shop floor sessions) ───────────────────────
+  // Disabled for demo visitor sessions — those have their own lifecycle.
+  const isRealSession = authorized && !isDemoSession();
+  const { warningSecs } = useInactivityTimeout({
+    timeoutMs: 10 * 60 * 1000, // 10 minutes
+    onTimeout: handleLock,
+    enabled: isRealSession,
+  });
 
   // Auto-switch back to passcode tab if somehow on QR tab on desktop
   useEffect(() => {
@@ -606,6 +616,16 @@ export default function HomePage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' as const }}>
+
+            {/* ── Inactivity warning banner ── */}
+            {warningSecs !== null && (
+              <div
+                className="fixed top-0 left-0 right-0 z-50 flex items-center justify-center gap-3 px-4 py-2.5 text-xs font-mono"
+                style={{ background: 'hsl(var(--destructive))', color: 'hsl(var(--destructive-foreground))' }}>
+                <span className="font-bold tracking-wide uppercase">Session timeout in {warningSecs}s</span>
+                <span style={{ opacity: 0.75 }}>— Move or tap to stay logged in</span>
+              </div>
+            )}
             
               <WorkspaceView onLock={handleLock} liveUpdatedAt={kpiUpdatedAt ?? undefined} kpiSlot={
             /* KPI strip / Filter summary — crossfade when reports panel opens */
