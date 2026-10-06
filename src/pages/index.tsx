@@ -606,6 +606,19 @@ export default function HomePage() {
               style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
               🔒 <span>{home.footerNote}</span>
             </p>
+
+            {/* Visitor CTA */}
+            <p className="mt-3 text-[11px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+              Just browsing?{' '}
+              <a
+                href="/explore"
+                className="underline underline-offset-2 transition-colors duration-150"
+                style={{ color: 'hsl(var(--primary) / 0.7)' }}
+                onMouseEnter={(e) => { e.currentTarget.style.color = 'hsl(var(--primary))'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.color = 'hsl(var(--primary) / 0.7)'; }}>
+                Request a visitor pass
+              </a>
+            </p>
           </motion.div>) : (
 
           /* ── WORKSPACE VIEW ── */
