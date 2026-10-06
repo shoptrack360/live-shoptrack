@@ -78,7 +78,7 @@ function SectionHeader({
       style={{ background: color }}
     >
       <div className="flex items-center gap-2 min-w-0">
-        <span className="text-white font-bold text-sm shrink-0">Step {step}</span>
+        <span className="text-white font-bold text-sm shrink-0">Section {step}</span>
         <span className="text-white text-sm opacity-90 truncate">— {label}</span>
         <span className="text-white text-xs opacity-70 hidden sm:inline shrink-0">({roleLabel})</span>
       </div>
@@ -174,7 +174,7 @@ function SignButton({
         style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border) / 0.3)' }}
       >
         <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-          Sign Step {step} as <span style={{ color: 'hsl(var(--primary))' }}>{username}</span>?
+          Sign Section {step} as <span style={{ color: 'hsl(var(--primary))' }}>{username}</span>?
           {' '}This action is permanent and cannot be undone.
           {step === 7 && (
             <span className="block mt-1 text-xs font-normal" style={{ color: 'hsl(var(--muted-foreground))' }}>
@@ -209,7 +209,7 @@ function SignButton({
       className="mt-4 px-5 py-2 rounded text-sm font-semibold"
       style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
     >
-      Sign Step {step}
+      Sign Section {step}
     </button>
   );
 }
@@ -518,7 +518,7 @@ function QaResultsTable({ plannedSteps, trackerRows, qaRows }: {
   plannedSteps: PlannedStep[]; trackerRows: WoTrackerRow[]; qaRows: QaInspRow[];
 }) {
   if (!plannedSteps.length) {
-    return <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No planned steps defined in Step 2.</p>;
+    return <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No planned steps defined in Section 2.</p>;
   }
   return (
     <div className="rounded-lg overflow-hidden mb-4" style={{ border: '1px solid hsl(var(--border) / 0.3)' }}>
@@ -851,7 +851,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       <Section step={4} wo={wo}>
         {plannedSteps.length === 0 ? (
           <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            No planned steps defined in Step 2. Complete Step 2 first.
+            No planned steps defined in Section 2. Complete Section 2 first.
           </p>
         ) : (
           <>

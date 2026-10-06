@@ -296,7 +296,7 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
 
   const wetSig6 = mode === 'step6' ? `
     <div class="wet-sig-section">
-      <div class="wet-sig-title">To be completed — Supervisor Close-Out (Step 7):</div>
+      <div class="wet-sig-title">To be completed — Supervisor Close-Out (Section 7):</div>
       <div class="wet-sig-grid">
         <div class="wet-sig-col"><div class="line"></div><div class="label">Supervisor Sign-Off</div><div class="sub">Supervisor Stamp #</div></div>
         <div class="wet-sig-col"><div class="line"></div><div class="label">Date Closed</div><div class="sub">MM / DD / YYYY</div></div>
