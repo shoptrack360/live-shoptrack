@@ -58,6 +58,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
   // Section 1 fields
   const [workOrderNumber, setWorkOrderNumber] = useState('');
   const [plannedDate, setPlannedDate] = useState(todayISO());
+  const [targetCompletionDate, setTargetCompletionDate] = useState('');
   // initiatedBy comes from session — shown read-only, sent on submit
 
   // Optional fields
@@ -80,6 +81,10 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
       setError('Date is required.');
       return;
     }
+    if (!targetCompletionDate) {
+      setError('Target Completion Date is required.');
+      return;
+    }
     setError('');
     setSubmitting(true);
     try {
@@ -94,6 +99,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
           serialNumberEffectivity: serialNumberEffectivity.trim() || null,
           mroManager: mroManager.trim() || null,
           plannedDate: plannedDate || null,
+          targetCompletionDate: targetCompletionDate.trim() || null,
           initiatedBy: session.username,
           woDescription: woDescription.trim() || null,
         }),
@@ -168,6 +174,17 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
                 required
                 value={plannedDate}
                 onChange={e => setPlannedDate(e.target.value)}
+                style={inp}
+              />
+            </Field>
+
+            {/* Target Completion Date */}
+            <Field label="Target Completion Date" required hint="when work must be done">
+              <input
+                type="date"
+                required
+                value={targetCompletionDate}
+                onChange={e => setTargetCompletionDate(e.target.value)}
                 style={inp}
               />
             </Field>

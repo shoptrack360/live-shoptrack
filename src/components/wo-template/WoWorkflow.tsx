@@ -683,6 +683,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           <FieldRow label="Aircraft N #"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
           <FieldRow label="MRO Manager"><ReadonlyField value={wo.mroManager} /></FieldRow>
           <FieldRow label="Planned Date"><ReadonlyField value={wo.plannedDate} /></FieldRow>
+          <FieldRow label="Target Completion Date"><ReadonlyField value={wo.targetCompletionDate} /></FieldRow>
           <FieldRow label="Initiated By"><ReadonlyField value={wo.initiatedBy} /></FieldRow>
         </div>
         <FieldRow label="Description">

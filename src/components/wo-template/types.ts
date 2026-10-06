@@ -13,6 +13,7 @@ export interface WoTemplate {
   serialNumberEffectivity: string | null;
   mroManager: string | null;
   plannedDate: string | null;
+  targetCompletionDate: string | null;
   initiatedBy: string;
   // Step 1
   woDescription: string | null;

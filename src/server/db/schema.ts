@@ -440,6 +440,7 @@ export const woTemplates = mysqlTable('wo_templates', {
   serialNumberEffectivity: varchar('serial_number_effectivity', { length: 64 }),
   mroManager:           varchar('mro_manager', { length: 128 }),
   plannedDate:          varchar('planned_date', { length: 32 }),
+  targetCompletionDate: varchar('target_completion_date', { length: 32 }),
   initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
   woDescription:        text('wo_description'),
   step1SignedBy:        varchar('step1_signed_by', { length: 128 }),

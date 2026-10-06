@@ -21,7 +21,7 @@ export default async function handler(req: Request, res: Response) {
     const {
       woNumber, workOrderNumber, aircraftSN,
       revLevel, serialNumberEffectivity, mroManager, plannedDate,
-      initiatedBy, woDescription,
+      targetCompletionDate, initiatedBy, woDescription,
     } = req.body as {
       woNumber: string;
       workOrderNumber?: string;
@@ -30,6 +30,7 @@ export default async function handler(req: Request, res: Response) {
       serialNumberEffectivity?: string;
       mroManager?: string;
       plannedDate?: string;
+      targetCompletionDate?: string;
       initiatedBy: string;
       woDescription?: string;
     };
@@ -49,6 +50,7 @@ export default async function handler(req: Request, res: Response) {
       serialNumberEffectivity: serialNumberEffectivity?.trim() || null,
       mroManager: mroManager?.trim() || null,
       plannedDate: plannedDate?.trim() || null,
+      targetCompletionDate: targetCompletionDate?.trim() || null,
       initiatedBy,
       woDescription: woDescription?.trim() || null,
       currentStep: 1,
