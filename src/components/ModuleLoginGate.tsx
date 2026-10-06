@@ -171,10 +171,10 @@ function PortalRequired({ mod }: { mod: TrackerModule }) {
               <path d="M7 11V7a5 5 0 0110 0v4" />
             </svg>
           </div>
-          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-2" style={{ color: 'hsl(var(--portal-status-amber))' }}>Workstation Login Required</p>
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-2" style={{ color: 'hsl(var(--portal-status-amber))' }}>Workspace Login Required</p>
           <h2 className="text-base font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>{MODULE_LABELS[mod]}</h2>
           <p className="text-xs font-mono mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            You must log in to the workstation first before accessing this module.
+            You must log in to the workspace first before accessing this module.
           </p>
           <button
             onClick={() => navigate('/')}
