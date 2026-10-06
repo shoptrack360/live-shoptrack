@@ -4632,6 +4632,22 @@
       "classifiedAt": 1791216641316,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791216630332_file_PxPRVcVHdl.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A work order initiation form showing a multi-step workflow process with fields for work order number, aircraft serial number, MRO manager, and task description. This appears to be a reference document for a maintenance or operations management system.",
+      "fileName": "screenshot-2026-10-06T02-02-12.jpg",
+      "classifiedAt": 1791252235337,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791252133328_file_znj1BEyCUT.jpg"
     }
   ]
 }
