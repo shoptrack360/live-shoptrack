@@ -444,7 +444,7 @@ export default function MetricsPage() {
 
   return (
     <div
-      className="min-h-screen"
+      className="min-h-screen overflow-x-hidden"
       style={{ background: 'hsl(var(--metrics-bg))', color: 'hsl(var(--foreground))' }}>
       <Helmet>
         <title>Pulse-Dash — ShopTrack 360</title>

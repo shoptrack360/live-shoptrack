@@ -229,7 +229,7 @@ function SnDropdown({ value, onChange, options }: { value: string; onChange: (v:
   );
 
   return (
-    <div className="relative" style={{ minWidth: 180 }}>
+    <div className="relative" style={{ minWidth: 0 }}>
       <button
         onClick={() => setOpen((p) => !p)}
         className="flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-mono w-full"
@@ -534,7 +534,7 @@ export default function GDashPage() {
   const gridColor = 'hsl(var(--metrics-border))';
 
   return (
-    <div className="min-h-screen" style={{ background: 'hsl(var(--metrics-bg))', color: 'hsl(var(--foreground))' }}>
+    <div className="min-h-screen overflow-x-hidden" style={{ background: 'hsl(var(--metrics-bg))', color: 'hsl(var(--foreground))' }}>
       <Helmet>
         <title>G-Dash — ShopTrack 360</title>
         <meta name="description" content="G-Dash overhead monitor dashboard — live production metrics, task status, NCR workflow, QA activity, inventory, and tooling status across all active aircraft." />
@@ -544,33 +544,38 @@ export default function GDashPage() {
 
       {/* ── Header ── */}
       <div
-        className="sticky top-0 z-20 flex items-center justify-between px-6 py-3 gap-4"
+        className="sticky top-0 z-20 flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-2 sm:py-3 gap-2"
         style={{ background: 'hsl(var(--metrics-header))', borderBottom: '1px solid hsl(var(--metrics-border-header))' }}>
 
-        <button
-          onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
-          className="flex items-center gap-1.5 text-[12px] font-mono transition-colors shrink-0"
-          style={{ color: 'hsl(var(--muted-foreground))' }}
-          onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
-          onMouseLeave={(e) => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}>
-          <ArrowLeft size={14} />
-          Workspace
-        </button>
+        {/* Row 1 on mobile: back + title + clock */}
+        <div className="flex items-center justify-between gap-3 min-w-0">
+          <button
+            onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+            className="flex items-center gap-1.5 text-[12px] font-mono transition-colors shrink-0"
+            style={{ color: 'hsl(var(--muted-foreground))' }}
+            onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
+            onMouseLeave={(e) => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}>
+            <ArrowLeft size={14} />
+            Workspace
+          </button>
 
-        <div className="flex items-center gap-2">
-          <LayoutDashboard size={16} style={{ color: 'hsl(var(--primary))' }} />
-          <span className="text-[14px] font-mono font-bold tracking-[0.1em]" style={{ color: 'hsl(var(--foreground))' }}>
-            <span>{gdash.header.title}</span>
-          </span>
+          <div className="flex items-center gap-2 min-w-0">
+            <LayoutDashboard size={16} className="shrink-0" style={{ color: 'hsl(var(--primary))' }} />
+            <span className="text-[13px] font-mono font-bold tracking-[0.1em] truncate" style={{ color: 'hsl(var(--foreground))' }}>
+              <span>{gdash.header.title}</span>
+            </span>
+          </div>
+
+          {/* Live clock — always visible */}
+          <LiveClock />
         </div>
 
-        {/* Live clock */}
-        <LiveClock />
-
-        {/* Searchable S/N selector */}
-        <div className="flex items-center gap-2">
+        {/* Row 2 on mobile: S/N selector full-width */}
+        <div className="flex items-center gap-2 w-full sm:w-auto">
           <span className="text-[11px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/N</span>
-          <SnDropdown value={snFilter} onChange={setSnFilter} options={snOptions} />
+          <div className="flex-1 sm:flex-none sm:w-44">
+            <SnDropdown value={snFilter} onChange={setSnFilter} options={snOptions} />
+          </div>
         </div>
 
         <div className="flex items-center gap-3 shrink-0">
