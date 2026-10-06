@@ -4648,6 +4648,22 @@
       "classifiedAt": 1791252235337,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791252133328_file_znj1BEyCUT.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A work order timesheet screenshot showing task tracking data with columns for work order number, step, rework status, and grand total times. The user is asking questions about data integrity and database values, not requesting any website build or design work.",
+      "fileName": "screenshot-2026-10-06T04-23-26.jpg",
+      "classifiedAt": 1791260619681,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791260606724_file_lxxNus5sB2.jpg"
     }
   ]
 }
