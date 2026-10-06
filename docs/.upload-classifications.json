@@ -4664,6 +4664,22 @@
       "classifiedAt": 1791260619681,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791260606724_file_lxxNus5sB2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a work order log entry (WOT-0009) showing a reference number and revision details. The user is asking a clarification question about the entry, not requesting any site placement or generation.",
+      "fileName": "screenshot-2026-10-06T05-18-15.jpg",
+      "classifiedAt": 1791263901945,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791263895492_file_DWxHb1HMg2.jpg"
     }
   ]
 }
