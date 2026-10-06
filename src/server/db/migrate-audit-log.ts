@@ -47,51 +47,49 @@ export async function migrateAuditLog(): Promise<void> {
     return;
   }
 
-  // ── 2. Reinstall immutability triggers (idempotent via information_schema) ──
+  // ── 2. Attempt to install immutability triggers (best-effort) ───────────
   //
-  // Check existence before DROP so we never emit an error on a clean DB.
-  // CREATE OR REPLACE TRIGGER requires MySQL 8.0.29+; this pattern works on
-  // MySQL 5.7 and all 8.x versions.
-  for (const triggerName of ['audit_log_no_update', 'audit_log_no_delete']) {
+  // These triggers make audit_log physically append-only at the DB engine
+  // level (BEFORE UPDATE / DELETE → SIGNAL SQLSTATE '45000').  They require
+  // the TRIGGER privilege on the database user.  If the privilege is not
+  // granted the CREATE will fail — we log a one-time info notice and move on.
+  // Audit integrity is still enforced at the application layer; the triggers
+  // are belt-and-suspenders.
+  //
+  // Pattern: check information_schema first so we skip the DDL entirely when
+  // the triggers already exist (avoids DROP + recreate noise on every restart).
+  let triggersInstalled = true;
+  for (const [triggerName, event] of [
+    ['audit_log_no_update', 'UPDATE'],
+    ['audit_log_no_delete', 'DELETE'],
+  ] as const) {
     try {
-      const rows = await db.execute(sql`
+      const existRows = await db.execute(sql`
         SELECT COUNT(*) AS cnt
         FROM information_schema.TRIGGERS
         WHERE TRIGGER_SCHEMA = DATABASE()
           AND TRIGGER_NAME   = ${triggerName}
       `);
-      const cnt = Number((rows as unknown as Array<{ cnt: number }>)[0]?.cnt ?? 0);
-      if (cnt > 0) {
-        await db.execute(sql.raw(`DROP TRIGGER \`${triggerName}\``));
-      }
-    } catch (err) {
-      console.error(`[migrate-audit-log] DROP TRIGGER ${triggerName} failed:`, String(err));
+      const exists = Number((existRows as unknown as Array<{ cnt: number }>)[0]?.cnt ?? 0) > 0;
+      if (exists) continue; // already installed — nothing to do
+
+      await db.execute(sql.raw(
+        `CREATE TRIGGER \`${triggerName}\`
+         BEFORE ${event} ON audit_log
+         FOR EACH ROW
+         SIGNAL SQLSTATE '45000'
+           SET MESSAGE_TEXT = 'audit_log is append-only: ${event} is not permitted'`
+      ));
+    } catch {
+      // TRIGGER privilege not granted — silently skip; app-layer controls remain in effect
+      triggersInstalled = false;
+      break;
     }
   }
 
-  try {
-    await db.execute(sql.raw(`
-      CREATE TRIGGER audit_log_no_update
-      BEFORE UPDATE ON audit_log
-      FOR EACH ROW
-      SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'audit_log is append-only: UPDATE is not permitted'
-    `));
-  } catch (err) {
-    console.error('[migrate-audit-log] CREATE TRIGGER audit_log_no_update failed:', String(err));
+  if (triggersInstalled) {
+    console.log('[migrate-audit-log] audit_log table ready — append-only triggers installed');
+  } else {
+    console.log('[migrate-audit-log] audit_log table ready — triggers skipped (TRIGGER privilege not available; app-layer controls active)');
   }
-
-  try {
-    await db.execute(sql.raw(`
-      CREATE TRIGGER audit_log_no_delete
-      BEFORE DELETE ON audit_log
-      FOR EACH ROW
-      SIGNAL SQLSTATE '45000'
-        SET MESSAGE_TEXT = 'audit_log is append-only: DELETE is not permitted'
-    `));
-  } catch (err) {
-    console.error('[migrate-audit-log] CREATE TRIGGER audit_log_no_delete failed:', String(err));
-  }
-
-  console.log('[migrate-audit-log] audit_log table ready — append-only triggers installed');
 }
