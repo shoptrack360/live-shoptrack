@@ -1,43 +1,39 @@
 /**
  * GET /api/wo-template/next-number
  *
- * Returns the next available WOT-XXXX number, picking up from the HIGHEST of:
- *   (a) the highest existing WOT number in wo_templates for THIS tenant, OR
- *   (b) the tenant's wo_counter_seed (set during onboarding to match legacy numbering).
+ * Returns the next available ST-XXX number, picking up from the HIGHEST
+ * existing ST-XXX in work_orders for this tenant.
+ * Counter format: ST-010, ST-011, ST-012 … (zero-padded to 3 digits minimum)
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { woTemplates, tenants } from '../../../db/schema.js';
-import { desc, eq } from 'drizzle-orm';
+import { workOrders } from '../../../db/schema.js';
+import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(_req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
 
-    // Highest existing WOT number in DB for this tenant
+    // Pull all ST-XXX order_numbers for this tenant and find the highest numeric value
     const rows = await db
-      .select({ woNumber: woTemplates.woNumber })
-      .from(woTemplates)
-      .where(eq(woTemplates.tenantId, tenant.id))
-      .orderBy(desc(woTemplates.id))
-      .limit(1);
+      .select({ orderNumber: workOrders.orderNumber })
+      .from(workOrders)
+      .where(eq(workOrders.tenantId, tenant.id));
 
-    let dbMax = 0;
-    if (rows.length) {
-      const match = rows[0].woNumber.match(/WOT-(\d+)/);
-      if (match) dbMax = parseInt(match[1], 10);
+    let max = 0;
+    for (const row of rows) {
+      const match = row.orderNumber?.match(/^ST-(\d+)$/);
+      if (match) {
+        const n = parseInt(match[1], 10);
+        if (n > max) max = n;
+      }
     }
 
-    // Tenant seed
-    const tenantRows = await db
-      .select({ woCounterSeed: tenants.woCounterSeed })
-      .from(tenants)
-      .where(eq(tenants.id, tenant.id));
-    const seed = tenantRows[0]?.woCounterSeed ?? 0;
-
-    const next = Math.max(dbMax, Number(seed)) + 1;
-    res.json({ nextNumber: `WOT-${String(next).padStart(4, '0')}` });
+    const next = max + 1;
+    // Pad to at least 3 digits (ST-010, ST-100, ST-1000 …)
+    const padded = String(next).padStart(3, '0');
+    res.json({ nextNumber: `ST-${padded}` });
   } catch (err) {
     res.status(500).json({ error: 'Failed to get next WO number', message: String(err) });
   }
