@@ -339,7 +339,7 @@ export default function HomePage() {
                   className="block h-auto max-h-10 w-auto max-w-[160px] object-contain" />
               </div>
 
-              <h1 className="text-xl font-bold text-center" style={{ color: 'hsl(var(--foreground))' }}>Secure Portal Login
+              <h1 className="text-xl font-bold text-center" style={{ color: 'hsl(var(--foreground))' }}>Secure Workstation Login
               </h1>
               <p className="text-sm text-center -mt-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 Authorized personnel only

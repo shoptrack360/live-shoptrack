@@ -151,16 +151,30 @@ function PortalRequired({ mod }: { mod: TrackerModule }) {
       >
         <div className="relative rounded-sm p-8 text-center" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
           <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
-          <div className="w-10 h-10 rounded-sm flex items-center justify-center mx-auto mb-4" style={{ background: 'hsl(var(--portal-status-amber) / 0.12)', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>
+
+          {/* Back button — top left, always visible including mobile */}
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="absolute top-4 left-4 flex items-center gap-1.5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
+            style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}
+          >
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+            Workspace
+          </button>
+
+          <div className="w-10 h-10 rounded-sm flex items-center justify-center mx-auto mb-4 mt-4" style={{ background: 'hsl(var(--portal-status-amber) / 0.12)', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--portal-status-amber))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
               <path d="M7 11V7a5 5 0 0110 0v4" />
             </svg>
           </div>
-          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-2" style={{ color: 'hsl(var(--portal-status-amber))' }}>Portal Login Required</p>
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-2" style={{ color: 'hsl(var(--portal-status-amber))' }}>Workstation Login Required</p>
           <h2 className="text-base font-semibold mb-1" style={{ color: 'hsl(var(--foreground))' }}>{MODULE_LABELS[mod]}</h2>
           <p className="text-xs font-mono mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            You must log in to the portal first before accessing this module.
+            You must log in to the workstation first before accessing this module.
           </p>
           <button
             onClick={() => navigate('/')}
@@ -251,7 +265,7 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFo
           <div className="flex items-center gap-2 mb-6">
             <div className="flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold" style={{ background: 'hsl(var(--portal-status-green))', color: 'hsl(var(--pure-white))' }}>✓</span>
-              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>PORTAL</span>
+              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>WORKSTATION</span>
             </div>
             <div className="flex-1 h-px" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
             <div className="flex items-center gap-1.5">
