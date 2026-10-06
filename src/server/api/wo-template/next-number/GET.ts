@@ -1,21 +1,41 @@
 /**
  * GET /api/wo-template/next-number
  *
- * Returns the next available ST-XXX number, picking up from the HIGHEST
- * existing ST-XXX in work_orders for this tenant.
- * Counter format: ST-010, ST-011, ST-012 … (zero-padded to 3 digits minimum)
+ * Returns the next available WO number for the requested type:
+ *   ?type=mro  (default) → ST-XXX  (reads work_orders, finds highest ST-XXX)
+ *   ?type=mfg            → MFG-XXXX (reads/increments wo_mfg_counter)
+ *
+ * ST-XXX  : zero-padded to 3 digits minimum  (ST-010, ST-100, ST-1000 …)
+ * MFG-XXXX: zero-padded to 4 digits minimum  (MFG-0001, MFG-0010 …)
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { workOrders } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { sql } from 'drizzle-orm';
 
-export default async function handler(_req: Request, res: Response) {
+export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+    const type = (req.query.type as string | undefined) ?? 'mro';
 
-    // Pull all ST-XXX order_numbers for this tenant and find the highest numeric value
+    if (type === 'mfg') {
+      // ── MFG-XXXX: atomic increment via wo_mfg_counter ──────────────────────
+      await db.execute(
+        sql`INSERT INTO wo_mfg_counter (tenant_id, last_number)
+            VALUES (${tenant.id}, 1)
+            ON DUPLICATE KEY UPDATE last_number = last_number + 1`
+      );
+      const rows = await db.execute(
+        sql`SELECT last_number FROM wo_mfg_counter WHERE tenant_id = ${tenant.id}`
+      ) as unknown as Array<{ last_number: number }>;
+      const num = rows[0]?.last_number ?? 1;
+      const padded = String(num).padStart(4, '0');
+      return res.json({ nextNumber: `MFG-${padded}` });
+    }
+
+    // ── ST-XXX: scan work_orders for highest existing number ─────────────────
     const rows = await db
       .select({ orderNumber: workOrders.orderNumber })
       .from(workOrders)
@@ -31,7 +51,6 @@ export default async function handler(_req: Request, res: Response) {
     }
 
     const next = max + 1;
-    // Pad to at least 3 digits (ST-010, ST-100, ST-1000 …)
     const padded = String(next).padStart(3, '0');
     res.json({ nextNumber: `ST-${padded}` });
   } catch (err) {

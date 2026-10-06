@@ -154,7 +154,15 @@ export default async function handler(req: Request, res: Response) {
         update.step6SignedAt = now;
         if (stampNumber) update.qaFinalStamp = stampNumber;
         const qaFinal = (fields?.qaFinalResult as string | undefined) ?? 'APPROVED';
-        update.woStatus = qaFinal === 'REJECTED' ? 'FINAL_REJECTED' : 'FINAL_APPROVED';
+        // For Mfg WOs (no step 7), step 6 sign-off closes the WO
+        const woRows = await db.select({ woType: woTemplates.woType })
+          .from(woTemplates).where(eq(woTemplates.id, id)).limit(1);
+        const isMfg = woRows[0]?.woType === 'mfg';
+        if (isMfg) {
+          update.woStatus = qaFinal === 'REJECTED' ? 'FINAL_REJECTED' : 'CLOSED';
+        } else {
+          update.woStatus = qaFinal === 'REJECTED' ? 'FINAL_REJECTED' : 'FINAL_APPROVED';
+        }
         break;
       }
       case 7:

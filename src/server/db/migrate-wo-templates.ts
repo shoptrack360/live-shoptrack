@@ -77,6 +77,11 @@ export async function migrateWoTemplates(): Promise<void> {
       `ALTER TABLE wo_templates ADD COLUMN drawings TEXT`,
       `ALTER TABLE wo_templates ADD COLUMN parts TEXT`,
       `ALTER TABLE wo_templates ADD COLUMN step_executions TEXT`,
+      // Manufacturing WO additions
+      `ALTER TABLE wo_templates ADD COLUMN wo_type VARCHAR(32) NOT NULL DEFAULT 'mro'`,
+      `ALTER TABLE wo_templates ADD COLUMN assembly_number VARCHAR(128)`,
+      `ALTER TABLE wo_templates ADD COLUMN assembly_rev_level VARCHAR(32)`,
+      `ALTER TABLE wo_templates ADD COLUMN target_completion_date VARCHAR(32)`,
     ];
     for (const stmt of addCols) {
       try {
@@ -127,6 +132,15 @@ export async function migrateWoTemplates(): Promise<void> {
       )
     `);
     console.log('[migrate-wo-templates] indirect_hours table ready');
+
+    // ── wo_mfg_counter — separate MFG-XXXX sequence per tenant ───────────────
+    await db.execute(sql`
+      CREATE TABLE IF NOT EXISTS wo_mfg_counter (
+        tenant_id   INT NOT NULL PRIMARY KEY,
+        last_number INT NOT NULL DEFAULT 0
+      )
+    `);
+    console.log('[migrate-wo-templates] wo_mfg_counter table ready');
   } catch (err) {
     console.error('[migrate-wo-templates] failed:', String(err));
   }

@@ -15,9 +15,9 @@
  * Step 7 — Supervisor Close-Out: Notes + stamp → CLOSED + compliance email.
  */
 import { useState, useEffect, useCallback } from 'react';
-import type { WoTemplate, WoSession, TrackerData, WoTrackerRow, QaInspRow } from './types';
+import type { WoTemplate, WoSession, TrackerData, WoTrackerRow, QaInspRow, MfgDrawingItem, MfgToolingItem } from './types';
 import {
-  WO_STEP_ROLE_GATES, WO_STEP_LABELS, WO_STEP_ROLE_LABELS,
+  WO_STEP_ROLE_GATES, WO_STEP_LABELS, WO_STEP_ROLE_LABELS, MFG_STEP_LABELS,
   woStatusLabel, woStatusColor, formatDT, formatDateMMDDYYYY,
 } from './types';
 import { openWoPrintView } from './WoTemplatePrintView';
@@ -120,41 +120,6 @@ function ReadonlyField({ value }: { value: string | null | undefined }) {
   );
 }
 
-function Section({ step, wo, children }: { step: number; wo: WoTemplate; children: React.ReactNode }) {
-  const signed = !!(wo as unknown as Record<string, unknown>)[`step${step}SignedBy`];
-  const active = wo.currentStep === step;
-  let color: string;
-  if (signed) color = stepSignedColor(step);
-  else if (active) color = stepActiveColor(step);
-  else color = 'hsl(var(--muted))';
-
-  const signedBy = (wo as unknown as Record<string, string | null>)[`step${step}SignedBy`];
-  const signedAt = (wo as unknown as Record<string, string | null>)[`step${step}SignedAt`];
-
-  return (
-    <div
-      className="rounded-lg mb-4 overflow-hidden"
-      style={{
-        border: active ? `1px solid ${color}` : '1px solid hsl(var(--border) / 0.2)',
-        opacity: !signed && !active ? 0.55 : 1,
-      }}
-    >
-      <SectionHeader
-        step={step}
-        label={WO_STEP_LABELS[step]}
-        roleLabel={WO_STEP_ROLE_LABELS[step]}
-        signed={signed}
-        signedBy={signedBy ?? null}
-        signedAt={signedAt ?? null}
-        color={signed ? stepSignedColor(step) : color}
-      />
-      <div className="p-4" style={{ background: 'hsl(var(--card))' }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 function SignButton({
   step, canSign, confirmStep, signing, signError,
   onRequestConfirm, onConfirm, onCancel, username,
@@ -235,10 +200,10 @@ function NaButton({ onNa, locked }: { onNa: () => void; locked: boolean }) {
 
 // ── Generic list editor (steps, chapters, drawings, tools) ────────────────────
 function ListEditor({
-  label, value, onChange, locked, placeholder, maxItems = 10,
+  label, value, onChange, locked, placeholder, maxItems = 10, multiline = false,
 }: {
   label: string; value: string; onChange: (v: string) => void;
-  locked: boolean; placeholder?: string; maxItems?: number;
+  locked: boolean; placeholder?: string; maxItems?: number; multiline?: boolean;
 }) {
   let items: ListItem[] = [];
   try { items = JSON.parse(value) as ListItem[]; } catch { items = []; }
@@ -269,7 +234,7 @@ function ListEditor({
           {items.map(s => (
             <div key={s.seq} className="flex gap-2 text-sm" style={{ color: 'hsl(var(--foreground))' }}>
               <span className="shrink-0 font-mono text-xs pt-0.5 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
-              <span>{s.description || '—'}</span>
+              <span style={{ whiteSpace: 'pre-wrap' }}>{s.description || '—'}</span>
             </div>
           ))}
         </div>
@@ -293,19 +258,28 @@ function ListEditor({
         ) : (
           <>
             {items.map((s, idx) => (
-              <div key={s.seq} className="flex items-center gap-2">
-                <span className="text-xs font-mono shrink-0 w-5 text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
-                <input
-                  value={s.description}
-                  onChange={e => update(idx, e.target.value)}
-                  placeholder={placeholder ?? `Item ${s.seq}`}
-                  style={inputStyle(false)}
-                />
+              <div key={s.seq} className="flex items-start gap-2">
+                <span className="text-xs font-mono shrink-0 w-5 text-right mt-2" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.seq}.</span>
+                {multiline ? (
+                  <textarea
+                    value={s.description}
+                    onChange={e => update(idx, e.target.value)}
+                    placeholder={placeholder ?? `Step ${s.seq} instructions…`}
+                    style={{ ...textareaStyle(false), minHeight: '80px', flex: 1 }}
+                  />
+                ) : (
+                  <input
+                    value={s.description}
+                    onChange={e => update(idx, e.target.value)}
+                    placeholder={placeholder ?? `Item ${s.seq}`}
+                    style={{ ...inputStyle(false), flex: 1 }}
+                  />
+                )}
                 {items.length > 1 && (
                   <button
                     type="button"
                     onClick={() => remove(idx)}
-                    className="shrink-0 text-xs px-2 py-1 rounded"
+                    className="shrink-0 text-xs px-2 py-1 rounded mt-1"
                     style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}
                   >✕</button>
                 )}
@@ -329,11 +303,247 @@ function ListEditor({
   );
 }
 
+// ── Mfg two-column Drawing editor ─────────────────────────────────────────────
+function MfgDrawingEditor({
+  value, onChange, locked, maxItems = 10,
+}: {
+  value: string; onChange: (v: string) => void; locked: boolean; maxItems?: number;
+}) {
+  let items: MfgDrawingItem[] = [];
+  try { items = JSON.parse(value) as MfgDrawingItem[]; } catch { items = []; }
+  if (!items.length) items = [{ seq: 1, drawingNumber: '', revLevel: '' }];
+
+  const isNa = items.length === 1 && items[0].drawingNumber === 'N/A';
+
+  function update(idx: number, patch: Partial<MfgDrawingItem>) {
+    const next = items.map((s, i) => i === idx ? { ...s, ...patch } : s);
+    onChange(JSON.stringify(next));
+  }
+  function add() {
+    if (items.length >= maxItems) return;
+    onChange(JSON.stringify([...items, { seq: items.length + 1, drawingNumber: '', revLevel: '' }]));
+  }
+  function remove(idx: number) {
+    const next = items.filter((_, i) => i !== idx).map((s, i) => ({ ...s, seq: i + 1 }));
+    onChange(JSON.stringify(next));
+  }
+  function setNa() {
+    onChange(JSON.stringify([{ seq: 1, drawingNumber: 'N/A', revLevel: '' }]));
+  }
+
+  if (locked) {
+    return (
+      <div className="rounded-lg overflow-hidden" style={{ border: '1px solid hsl(var(--border) / 0.3)' }}>
+        <div
+          className="grid text-xs font-semibold px-3 py-2"
+          style={{ gridTemplateColumns: '2rem 1fr 8rem', gap: '8px', background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+        >
+          <span>#</span><span>Drawing Number</span><span>Rev Level</span>
+        </div>
+        {items.map((d, idx) => (
+          <div
+            key={d.seq}
+            className="grid px-3 py-2 text-sm"
+            style={{
+              gridTemplateColumns: '2rem 1fr 8rem', gap: '8px',
+              background: idx % 2 === 0 ? 'hsl(var(--card))' : 'hsl(var(--muted) / 0.2)',
+              borderTop: '1px solid hsl(var(--border) / 0.15)',
+              color: 'hsl(var(--foreground))',
+            }}
+          >
+            <span className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{d.seq}</span>
+            <span>{d.drawingNumber || '—'}</span>
+            <span>{d.revLevel || '—'}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (isNa) {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>N/A</span>
+        <button
+          type="button"
+          onClick={() => onChange(JSON.stringify([{ seq: 1, drawingNumber: '', revLevel: '' }]))}
+          className="text-[10px] px-2 py-0.5 rounded"
+          style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}
+        >Clear</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        className="grid text-xs font-semibold px-1"
+        style={{ gridTemplateColumns: '2rem 1fr 8rem 2rem', gap: '6px', color: 'hsl(var(--muted-foreground))' }}
+      >
+        <span>#</span><span>Drawing Number</span><span>Rev Level</span><span></span>
+      </div>
+      {items.map((d, idx) => (
+        <div key={d.seq} className="grid items-center" style={{ gridTemplateColumns: '2rem 1fr 8rem 2rem', gap: '6px' }}>
+          <span className="text-xs font-mono text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{d.seq}.</span>
+          <input
+            value={d.drawingNumber}
+            onChange={e => update(idx, { drawingNumber: e.target.value })}
+            placeholder="Drawing #"
+            style={inputStyle(false)}
+          />
+          <input
+            value={d.revLevel}
+            onChange={e => update(idx, { revLevel: e.target.value })}
+            placeholder="Rev"
+            style={inputStyle(false)}
+          />
+          {items.length > 1 ? (
+            <button
+              onClick={() => remove(idx)}
+              className="text-xs px-1 py-1 rounded"
+              style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}
+            >✕</button>
+          ) : <span />}
+        </div>
+      ))}
+      <div className="flex gap-2 mt-1">
+        {items.length < maxItems && (
+          <button
+            type="button"
+            onClick={add}
+            className="self-start text-xs px-3 py-1 rounded"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}
+          >+ Add</button>
+        )}
+        <NaButton onNa={setNa} locked={false} />
+      </div>
+    </div>
+  );
+}
+
+// ── Mfg two-column Tooling editor ─────────────────────────────────────────────
+function MfgToolingEditor({
+  value, onChange, locked, maxItems = 10,
+}: {
+  value: string; onChange: (v: string) => void; locked: boolean; maxItems?: number;
+}) {
+  let items: MfgToolingItem[] = [];
+  try { items = JSON.parse(value) as MfgToolingItem[]; } catch { items = []; }
+  if (!items.length) items = [{ seq: 1, toolingNumber: '', description: '' }];
+
+  const isNa = items.length === 1 && items[0].toolingNumber === 'N/A';
+
+  function update(idx: number, patch: Partial<MfgToolingItem>) {
+    const next = items.map((s, i) => i === idx ? { ...s, ...patch } : s);
+    onChange(JSON.stringify(next));
+  }
+  function add() {
+    if (items.length >= maxItems) return;
+    onChange(JSON.stringify([...items, { seq: items.length + 1, toolingNumber: '', description: '' }]));
+  }
+  function remove(idx: number) {
+    const next = items.filter((_, i) => i !== idx).map((s, i) => ({ ...s, seq: i + 1 }));
+    onChange(JSON.stringify(next));
+  }
+  function setNa() {
+    onChange(JSON.stringify([{ seq: 1, toolingNumber: 'N/A', description: '' }]));
+  }
+
+  if (locked) {
+    return (
+      <div className="rounded-lg overflow-hidden" style={{ border: '1px solid hsl(var(--border) / 0.3)' }}>
+        <div
+          className="grid text-xs font-semibold px-3 py-2"
+          style={{ gridTemplateColumns: '2rem 8rem 1fr', gap: '8px', background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+        >
+          <span>#</span><span>Tooling Number</span><span>Description</span>
+        </div>
+        {items.map((t, idx) => (
+          <div
+            key={t.seq}
+            className="grid px-3 py-2 text-sm"
+            style={{
+              gridTemplateColumns: '2rem 8rem 1fr', gap: '8px',
+              background: idx % 2 === 0 ? 'hsl(var(--card))' : 'hsl(var(--muted) / 0.2)',
+              borderTop: '1px solid hsl(var(--border) / 0.15)',
+              color: 'hsl(var(--foreground))',
+            }}
+          >
+            <span className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{t.seq}</span>
+            <span>{t.toolingNumber || '—'}</span>
+            <span>{t.description || '—'}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (isNa) {
+    return (
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>N/A</span>
+        <button
+          type="button"
+          onClick={() => onChange(JSON.stringify([{ seq: 1, toolingNumber: '', description: '' }]))}
+          className="text-[10px] px-2 py-0.5 rounded"
+          style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}
+        >Clear</button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div
+        className="grid text-xs font-semibold px-1"
+        style={{ gridTemplateColumns: '2rem 8rem 1fr 2rem', gap: '6px', color: 'hsl(var(--muted-foreground))' }}
+      >
+        <span>#</span><span>Tooling Number</span><span>Description</span><span></span>
+      </div>
+      {items.map((t, idx) => (
+        <div key={t.seq} className="grid items-center" style={{ gridTemplateColumns: '2rem 8rem 1fr 2rem', gap: '6px' }}>
+          <span className="text-xs font-mono text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{t.seq}.</span>
+          <input
+            value={t.toolingNumber}
+            onChange={e => update(idx, { toolingNumber: e.target.value })}
+            placeholder="Tool #"
+            style={inputStyle(false)}
+          />
+          <input
+            value={t.description}
+            onChange={e => update(idx, { description: e.target.value })}
+            placeholder="Short description"
+            style={inputStyle(false)}
+          />
+          {items.length > 1 ? (
+            <button
+              onClick={() => remove(idx)}
+              className="text-xs px-1 py-1 rounded"
+              style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}
+            >✕</button>
+          ) : <span />}
+        </div>
+      ))}
+      <div className="flex gap-2 mt-1">
+        {items.length < maxItems && (
+          <button
+            type="button"
+            onClick={add}
+            className="self-start text-xs px-3 py-1 rounded"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}
+          >+ Add</button>
+        )}
+        <NaButton onNa={setNa} locked={false} />
+      </div>
+    </div>
+  );
+}
+
 // ── Parts table editor (Step 3) ───────────────────────────────────────────────
 function PartsEditor({
-  value, onChange, locked,
+  value, onChange, locked, maxItems = 25,
 }: {
-  value: string; onChange: (v: string) => void; locked: boolean;
+  value: string; onChange: (v: string) => void; locked: boolean; maxItems?: number;
 }) {
   let parts: PartItem[] = [];
   try { parts = JSON.parse(value) as PartItem[]; } catch { parts = []; }
@@ -344,7 +554,7 @@ function PartsEditor({
     onChange(JSON.stringify(next));
   }
   function add() {
-    if (parts.length >= 10) return;
+    if (parts.length >= maxItems) return;
     onChange(JSON.stringify([...parts, { seq: parts.length + 1, partNumber: '', description: '', quantity: '' }]));
   }
   function remove(idx: number) {
@@ -384,7 +594,6 @@ function PartsEditor({
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Column headers */}
       <div
         className="grid text-xs font-semibold px-1"
         style={{ gridTemplateColumns: '2rem 1fr 2fr 5rem 2rem', gap: '6px', color: 'hsl(var(--muted-foreground))' }}
@@ -421,7 +630,7 @@ function PartsEditor({
           ) : <span />}
         </div>
       ))}
-      {parts.length < 10 && (
+      {parts.length < maxItems && (
         <button
           onClick={add}
           className="self-start text-xs px-3 py-1 rounded mt-1"
@@ -607,6 +816,9 @@ function QaResultsTable({ plannedSteps, trackerRows, qaRows }: {
 // ── Main component ────────────────────────────────────────────────────────────
 export default function WoWorkflow({ wo, session, onRefresh }: Props) {
   const isClosed = wo.woStatus === 'CLOSED';
+  const isMfg = wo.woType === 'mfg';
+  const stepLabels = isMfg ? MFG_STEP_LABELS : WO_STEP_LABELS;
+  const totalSections = isMfg ? 6 : 7;
 
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [signing, setSigning] = useState(false);
@@ -682,6 +894,42 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
     username: session.username,
   };
 
+  // Section wrapper using the correct label set for this WO type
+  function WoSection({ step, children }: { step: number; children: React.ReactNode }) {
+    const signed = stepSigned(step);
+    const active = wo.currentStep === step;
+    let color: string;
+    if (signed) color = stepSignedColor(step);
+    else if (active) color = stepActiveColor(step);
+    else color = 'hsl(var(--muted))';
+
+    const signedBy = (wo as unknown as Record<string, string | null>)[`step${step}SignedBy`];
+    const signedAt = (wo as unknown as Record<string, string | null>)[`step${step}SignedAt`];
+
+    return (
+      <div
+        className="rounded-lg mb-4 overflow-hidden"
+        style={{
+          border: active ? `1px solid ${color}` : '1px solid hsl(var(--border) / 0.2)',
+          opacity: !signed && !active ? 0.55 : 1,
+        }}
+      >
+        <SectionHeader
+          step={step}
+          label={stepLabels[step] ?? `Section ${step}`}
+          roleLabel={WO_STEP_ROLE_LABELS[step] ?? ''}
+          signed={signed}
+          signedBy={signedBy ?? null}
+          signedAt={signedAt ?? null}
+          color={signed ? stepSignedColor(step) : color}
+        />
+        <div className="p-4" style={{ background: 'hsl(var(--card))' }}>
+          {children}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="p-4 max-w-3xl mx-auto">
 
@@ -690,67 +938,160 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
         className="rounded-lg px-4 py-3 mb-5 flex items-center justify-between gap-3 flex-wrap"
         style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--border) / 0.2)' }}
       >
-          <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-0.5">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-bold font-mono text-base" style={{ color: 'hsl(var(--primary))' }}>
+            <span className="font-bold font-mono text-base" style={{ color: isMfg ? 'hsl(var(--secondary))' : 'hsl(var(--primary))' }}>
               {wo.woNumber}
+            </span>
+            <span
+              className="text-[10px] font-bold px-1.5 py-0.5 rounded"
+              style={{
+                background: isMfg ? 'hsl(var(--secondary) / 0.15)' : 'hsl(var(--primary) / 0.15)',
+                color: isMfg ? 'hsl(var(--secondary))' : 'hsl(var(--primary))',
+              }}
+            >
+              {isMfg ? 'MFG' : 'MRO'}
             </span>
             <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {wo.aircraftSN ? `${wo.aircraftSN}` : ''}
+              {isMfg && wo.assemblyNumber ? ` · Asm ${wo.assemblyNumber}` : ''}
               {wo.revLevel ? ` · Rev ${wo.revLevel}` : ''}
-              {wo.mroManager ? ` · ${wo.mroManager}` : ''}
+              {!isMfg && wo.mroManager ? ` · ${wo.mroManager}` : ''}
             </span>
           </div>
           <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
             Initiated by {wo.initiatedBy}
             {wo.plannedDate ? ` · Planned: ${formatDateMMDDYYYY(wo.plannedDate)}` : ''}
+            {!isMfg && wo.targetCompletionDate ? ` · Target: ${formatDateMMDDYYYY(wo.targetCompletionDate)}` : ''}
           </p>
         </div>
-        <span
-          className="px-3 py-1 rounded-full text-xs font-semibold shrink-0"
-          style={{
-            background: `${woStatusColor(wo.woStatus)}22`,
-            color: woStatusColor(wo.woStatus),
-            border: `1px solid ${woStatusColor(wo.woStatus)}44`,
-          }}
-        >
-          {woStatusLabel(wo.woStatus)}
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {wo.currentStep <= totalSections ? `Section ${wo.currentStep} of ${totalSections}` : 'Complete'}
+          </span>
+          <span
+            className="px-3 py-1 rounded-full text-xs font-semibold"
+            style={{
+              background: `${woStatusColor(wo.woStatus)}22`,
+              color: woStatusColor(wo.woStatus),
+              border: `1px solid ${woStatusColor(wo.woStatus)}44`,
+            }}
+          >
+            {woStatusLabel(wo.woStatus)}
+          </span>
+        </div>
       </div>
 
-      {/* ── Step 1 — WO Initiation ─────────────────────────────────────────── */}
-      <Section step={1} wo={wo}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-          <FieldRow label="Revision"><ReadonlyField value={wo.revLevel} /></FieldRow>
-          <FieldRow label="Aircraft N #"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
-          <FieldRow label="MRO Manager"><ReadonlyField value={wo.mroManager} /></FieldRow>
-          <FieldRow label="Planned Date"><ReadonlyField value={formatDateMMDDYYYY(wo.plannedDate)} /></FieldRow>
-          <FieldRow label="Target Completion Date"><ReadonlyField value={formatDateMMDDYYYY(wo.targetCompletionDate)} /></FieldRow>
-          <FieldRow label="Initiated By"><ReadonlyField value={wo.initiatedBy} /></FieldRow>
-        </div>
-        <FieldRow label="Description">
-          {stepSigned(1) ? (
-            <ReadonlyField value={wo.woDescription} />
-          ) : (
-            <textarea
-              value={d('woDescription', wo.woDescription)}
-              onChange={e => set('woDescription', e.target.value)}
-              disabled={!canSign(1)}
-              style={textareaStyle(!canSign(1))}
-              placeholder="Describe the scope of this work order…"
-            />
-          )}
-        </FieldRow>
+      {/* ── Section 1 — WO Initiation ──────────────────────────────────────── */}
+      <WoSection step={1}>
+        {isMfg ? (
+          <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="flex flex-col gap-3">
+                <FieldRow label="Aircraft S/N"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
+                <FieldRow label="Assembly Number"><ReadonlyField value={wo.assemblyNumber} /></FieldRow>
+                <FieldRow label="Assembly Rev Level"><ReadonlyField value={wo.assemblyRevLevel} /></FieldRow>
+              </div>
+              <div className="flex flex-col gap-3">
+                <FieldRow label="Planned Date"><ReadonlyField value={formatDateMMDDYYYY(wo.plannedDate)} /></FieldRow>
+                <FieldRow label="Revision"><ReadonlyField value={wo.revLevel} /></FieldRow>
+                <FieldRow label="Initiated By"><ReadonlyField value={wo.initiatedBy} /></FieldRow>
+              </div>
+            </div>
+            <FieldRow label="Description">
+              {stepSigned(1) ? (
+                <ReadonlyField value={wo.woDescription} />
+              ) : (
+                <textarea
+                  value={d('woDescription', wo.woDescription)}
+                  onChange={e => set('woDescription', e.target.value)}
+                  disabled={!canSign(1)}
+                  style={textareaStyle(!canSign(1))}
+                  placeholder="Brief description of this manufacturing work order…"
+                />
+              )}
+            </FieldRow>
+          </div>
+        ) : (
+          <>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <FieldRow label="Revision"><ReadonlyField value={wo.revLevel} /></FieldRow>
+              <FieldRow label="Aircraft N #"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
+              <FieldRow label="MRO Manager"><ReadonlyField value={wo.mroManager} /></FieldRow>
+              <FieldRow label="Planned Date"><ReadonlyField value={formatDateMMDDYYYY(wo.plannedDate)} /></FieldRow>
+              <FieldRow label="Target Completion Date"><ReadonlyField value={formatDateMMDDYYYY(wo.targetCompletionDate)} /></FieldRow>
+              <FieldRow label="Initiated By"><ReadonlyField value={wo.initiatedBy} /></FieldRow>
+            </div>
+            <FieldRow label="Description">
+              {stepSigned(1) ? (
+                <ReadonlyField value={wo.woDescription} />
+              ) : (
+                <textarea
+                  value={d('woDescription', wo.woDescription)}
+                  onChange={e => set('woDescription', e.target.value)}
+                  disabled={!canSign(1)}
+                  style={textareaStyle(!canSign(1))}
+                  placeholder="Describe the scope of this work order…"
+                />
+              )}
+            </FieldRow>
+          </>
+        )}
         <SignButton step={1} canSign={canSign(1)} {...signProps} />
-      </Section>
+      </WoSection>
 
-      {/* ── Step 2 — Planning Review ───────────────────────────────────────── */}
-      <Section step={2} wo={wo}>
+      {/* ── Section 2 — Planning Review ────────────────────────────────────── */}
+      <WoSection step={2}>
         <div className="flex flex-col gap-4">
 
-          {/* Scope + Hours */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="sm:col-span-2">
+          <FieldRow label="Estimated Hours">
+            {stepSigned(2) ? (
+              <ReadonlyField value={wo.estimatedHours} />
+            ) : (
+              <div className="flex flex-col gap-1">
+                <input
+                  value={d('estimatedHours', wo.estimatedHours)}
+                  onChange={e => set('estimatedHours', e.target.value)}
+                  disabled={!canSign(2)}
+                  style={{ ...inputStyle(!canSign(2)), maxWidth: '180px' }}
+                  placeholder="e.g. 12.5"
+                />
+                <NaButton onNa={() => set('estimatedHours', 'N/A')} locked={!canSign(2)} />
+              </div>
+            )}
+          </FieldRow>
+
+          <ListEditor
+            label="Planned Work Steps (up to 10)"
+            value={d('plannedSteps', wo.plannedSteps)}
+            onChange={v => set('plannedSteps', v)}
+            locked={stepSigned(2) || !canSign(2)}
+            placeholder="Step instructions…"
+            maxItems={10}
+            multiline={true}
+          />
+
+          {isMfg ? (
+            <>
+              <FieldRow label="Engineering Drawings (up to 10)">
+                <MfgDrawingEditor
+                  value={d('drawings', wo.drawings)}
+                  onChange={v => set('drawings', v)}
+                  locked={stepSigned(2) || !canSign(2)}
+                  maxItems={10}
+                />
+              </FieldRow>
+              <FieldRow label="Tooling (up to 10)">
+                <MfgToolingEditor
+                  value={d('specialTooling', wo.specialTooling)}
+                  onChange={v => set('specialTooling', v)}
+                  locked={stepSigned(2) || !canSign(2)}
+                  maxItems={10}
+                />
+              </FieldRow>
+            </>
+          ) : (
+            <>
               <FieldRow label="Scope Notes">
                 {stepSigned(2) ? (
                   <ReadonlyField value={wo.scopeNotes} />
@@ -767,121 +1108,93 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
                   </div>
                 )}
               </FieldRow>
-            </div>
-            <FieldRow label="Estimated Hours">
-              {stepSigned(2) ? (
-                <ReadonlyField value={wo.estimatedHours} />
-              ) : (
-                <div className="flex flex-col gap-1">
-                  <input
-                    value={d('estimatedHours', wo.estimatedHours)}
-                    onChange={e => set('estimatedHours', e.target.value)}
-                    disabled={!canSign(2)}
-                    style={inputStyle(!canSign(2))}
-                    placeholder="e.g. 12.5"
-                  />
-                  <NaButton onNa={() => set('estimatedHours', 'N/A')} locked={!canSign(2)} />
+
+              <div
+                className="rounded-lg p-3 flex flex-col gap-3"
+                style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border) / 0.2)' }}
+              >
+                <p className="text-xs font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Reference — Maintenance Manual
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <FieldRow label="Maintenance Manual">
+                    {stepSigned(2) ? (
+                      <ReadonlyField value={wo.maintenanceManual} />
+                    ) : (
+                      <div className="flex flex-col gap-1">
+                        <input
+                          value={d('maintenanceManual', wo.maintenanceManual)}
+                          onChange={e => set('maintenanceManual', e.target.value)}
+                          disabled={!canSign(2)}
+                          style={inputStyle(!canSign(2))}
+                          placeholder="e.g. Cessna 750 Maintenance Manual Rev B"
+                        />
+                        <NaButton onNa={() => set('maintenanceManual', 'N/A')} locked={!canSign(2)} />
+                      </div>
+                    )}
+                  </FieldRow>
+                  <FieldRow label="Manual Number">
+                    {stepSigned(2) ? (
+                      <ReadonlyField value={wo.maintenanceManualNumber} />
+                    ) : (
+                      <div className="flex flex-col gap-1">
+                        <input
+                          value={d('maintenanceManualNumber', wo.maintenanceManualNumber)}
+                          onChange={e => set('maintenanceManualNumber', e.target.value)}
+                          disabled={!canSign(2)}
+                          style={inputStyle(!canSign(2))}
+                          placeholder="e.g. #22"
+                        />
+                        <NaButton onNa={() => set('maintenanceManualNumber', 'N/A')} locked={!canSign(2)} />
+                      </div>
+                    )}
+                  </FieldRow>
                 </div>
-              )}
-            </FieldRow>
-          </div>
+                <ListEditor
+                  label="Chapters Referenced (up to 10)"
+                  value={d('chapters', wo.chapters)}
+                  onChange={v => set('chapters', v)}
+                  locked={stepSigned(2) || !canSign(2)}
+                  placeholder="e.g. Chapter #8 — Propulsion"
+                  maxItems={10}
+                />
+              </div>
 
-          {/* Planned Work Steps */}
-          <ListEditor
-            label="Planned Work Steps (up to 10)"
-            value={d('plannedSteps', wo.plannedSteps)}
-            onChange={v => set('plannedSteps', v)}
-            locked={stepSigned(2) || !canSign(2)}
-            placeholder="Step description…"
-            maxItems={10}
-          />
+              <ListEditor
+                label="Drawing List (up to 10)"
+                value={d('drawings', wo.drawings)}
+                onChange={v => set('drawings', v)}
+                locked={stepSigned(2) || !canSign(2)}
+                placeholder="Drawing number or description"
+                maxItems={10}
+              />
 
-          {/* Maintenance Manual reference */}
-          <div
-            className="rounded-lg p-3 flex flex-col gap-3"
-            style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border) / 0.2)' }}
-          >
-            <p className="text-xs font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              Reference — Maintenance Manual
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <FieldRow label="Maintenance Manual">
-                {stepSigned(2) ? (
-                  <ReadonlyField value={wo.maintenanceManual} />
-                ) : (
-                  <div className="flex flex-col gap-1">
-                    <input
-                      value={d('maintenanceManual', wo.maintenanceManual)}
-                      onChange={e => set('maintenanceManual', e.target.value)}
-                      disabled={!canSign(2)}
-                      style={inputStyle(!canSign(2))}
-                      placeholder="e.g. Cessna 750 Maintenance Manual Rev B"
-                    />
-                    <NaButton onNa={() => set('maintenanceManual', 'N/A')} locked={!canSign(2)} />
-                  </div>
-                )}
-              </FieldRow>
-              <FieldRow label="Manual Number">
-                {stepSigned(2) ? (
-                  <ReadonlyField value={wo.maintenanceManualNumber} />
-                ) : (
-                  <div className="flex flex-col gap-1">
-                    <input
-                      value={d('maintenanceManualNumber', wo.maintenanceManualNumber)}
-                      onChange={e => set('maintenanceManualNumber', e.target.value)}
-                      disabled={!canSign(2)}
-                      style={inputStyle(!canSign(2))}
-                      placeholder="e.g. #22"
-                    />
-                    <NaButton onNa={() => set('maintenanceManualNumber', 'N/A')} locked={!canSign(2)} />
-                  </div>
-                )}
-              </FieldRow>
-            </div>
-            <ListEditor
-              label="Chapters Referenced (up to 10)"
-              value={d('chapters', wo.chapters)}
-              onChange={v => set('chapters', v)}
-              locked={stepSigned(2) || !canSign(2)}
-              placeholder="e.g. Chapter #8 — Propulsion"
-              maxItems={10}
-            />
-          </div>
-
-          {/* Drawings */}
-          <ListEditor
-            label="Drawing List (up to 10)"
-            value={d('drawings', wo.drawings)}
-            onChange={v => set('drawings', v)}
-            locked={stepSigned(2) || !canSign(2)}
-            placeholder="Drawing number or description"
-            maxItems={10}
-          />
-
-          {/* Tools Required */}
-          <ListEditor
-            label="Tools Required (up to 10)"
-            value={d('specialTooling', wo.specialTooling)}
-            onChange={v => set('specialTooling', v)}
-            locked={stepSigned(2) || !canSign(2)}
-            placeholder="Tool name or part number"
-            maxItems={10}
-          />
+              <ListEditor
+                label="Tools Required (up to 10)"
+                value={d('specialTooling', wo.specialTooling)}
+                onChange={v => set('specialTooling', v)}
+                locked={stepSigned(2) || !canSign(2)}
+                placeholder="Tool name or part number"
+                maxItems={10}
+              />
+            </>
+          )}
         </div>
         <SignButton step={2} canSign={canSign(2)} {...signProps} />
-      </Section>
+      </WoSection>
 
-      {/* ── Step 3 — Parts & Materials (optional, structured) ─────────────── */}
-      <Section step={3} wo={wo}>
+      {/* ── Section 3 — Parts & Materials ─────────────────────────────────── */}
+      <WoSection step={3}>
         <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
           Optional — list parts, part numbers, and quantities. All fields are optional.
         </p>
         <div className="flex flex-col gap-4">
-          <FieldRow label="List of Materials (up to 10 parts)">
+          <FieldRow label={`List of Materials (up to ${isMfg ? 50 : 25} parts)`}>
             <PartsEditor
               value={d('parts', wo.parts)}
               onChange={v => set('parts', v)}
               locked={stepSigned(3)}
+              maxItems={isMfg ? 50 : 25}
             />
           </FieldRow>
           <FieldRow label="Additional Notes">
@@ -902,10 +1215,10 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           </FieldRow>
         </div>
         <SignButton step={3} canSign={canSign(3)} {...signProps} />
-      </Section>
+      </WoSection>
 
-      {/* ── Step 4 — Tech Execution (per planned step) ────────────────────── */}
-      <Section step={4} wo={wo}>
+      {/* ── Section 4 — Tech Execution (shared) ───────────────────────────── */}
+      <WoSection step={4}>
         {plannedSteps.length === 0 ? (
           <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
             No planned steps defined in Section 2. Complete Section 2 first.
@@ -927,10 +1240,10 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           </>
         )}
         <SignButton step={4} canSign={canSign(4)} {...signProps} />
-      </Section>
+      </WoSection>
 
-      {/* ── Step 5 — QA Inspection #1 ─────────────────────────────────────── */}
-      <Section step={5} wo={wo}>
+      {/* ── Section 5 — QA Inspection #1 (shared) ─────────────────────────── */}
+      <WoSection step={5}>
         <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
           QA results per planned step are pulled from the WO Tracker. Review each step result before signing.
         </p>
@@ -982,10 +1295,10 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
             🖨 Print / View (QA1 Signed)
           </button>
         )}
-      </Section>
+      </WoSection>
 
-      {/* ── Step 6 — QA Final Sign-Off ────────────────────────────────────── */}
-      <Section step={6} wo={wo}>
+      {/* ── Section 6 — QA Final Sign-Off (shared) ────────────────────────── */}
+      <WoSection step={6}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <FieldRow label="Final Result">
             {stepSigned(6) ? (
@@ -1029,39 +1342,16 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
             🖨 Print / View (QA Final Signed)
           </button>
         )}
-      </Section>
-
-      {/* ── Step 7 — Supervisor Close-Out ─────────────────────────────────── */}
-      <Section step={7} wo={wo}>
-        <div className="mb-3">
-          <FieldRow label="Supervisor Stamp #">
-            <ReadonlyField value={stepSigned(7) ? wo.supervisorStamp : (session.stampNumber ?? null)} />
-          </FieldRow>
-        </div>
-        <FieldRow label="Close-Out Notes">
-          {stepSigned(7) ? (
-            <ReadonlyField value={wo.closeOutNotes} />
-          ) : (
-            <textarea
-              value={d('closeOutNotes', wo.closeOutNotes)}
-              onChange={e => set('closeOutNotes', e.target.value)}
-              disabled={!canSign(7)}
-              style={textareaStyle(!canSign(7))}
-              placeholder="Final supervisor remarks…"
-            />
-          )}
-        </FieldRow>
-        {!isClosed && <SignButton step={7} canSign={canSign(7)} {...signProps} />}
-        {isClosed && (
+        {isMfg && isClosed && (
           <div className="flex flex-col gap-2 mt-3">
             <div
               className="rounded px-3 py-2 text-xs font-semibold"
               style={{ background: 'hsl(var(--success, 142 71% 45%) / 0.12)', color: 'hsl(var(--success, 142 71% 45%))', border: '1px solid hsl(var(--success, 142 71% 45%) / 0.3)' }}
             >
-              ✓ WO Planning CLOSED — compliance email sent automatically
+              ✓ Manufacturing WO CLOSED
             </div>
             <button
-              onClick={() => openWoPrintView(wo, 'step7')}
+              onClick={() => openWoPrintView(wo, 'step6')}
               className="self-start text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
               style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}
             >
@@ -1069,7 +1359,50 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
             </button>
           </div>
         )}
-      </Section>
+      </WoSection>
+
+      {/* ── Section 7 — Supervisor Close-Out (MRO only) ───────────────────── */}
+      {!isMfg && (
+        <WoSection step={7}>
+          <div className="mb-3">
+            <FieldRow label="Supervisor Stamp #">
+              <ReadonlyField value={stepSigned(7) ? wo.supervisorStamp : (session.stampNumber ?? null)} />
+            </FieldRow>
+          </div>
+          <FieldRow label="Close-Out Notes">
+            {stepSigned(7) ? (
+              <ReadonlyField value={wo.closeOutNotes} />
+            ) : (
+              <textarea
+                value={d('closeOutNotes', wo.closeOutNotes)}
+                onChange={e => set('closeOutNotes', e.target.value)}
+                disabled={!canSign(7)}
+                style={textareaStyle(!canSign(7))}
+                placeholder="Final supervisor remarks…"
+              />
+            )}
+          </FieldRow>
+          {!isClosed && <SignButton step={7} canSign={canSign(7)} {...signProps} />}
+          {isClosed && (
+            <div className="flex flex-col gap-2 mt-3">
+              <div
+                className="rounded px-3 py-2 text-xs font-semibold"
+                style={{ background: 'hsl(var(--success, 142 71% 45%) / 0.12)', color: 'hsl(var(--success, 142 71% 45%))', border: '1px solid hsl(var(--success, 142 71% 45%) / 0.3)' }}
+              >
+                ✓ WO Planning CLOSED — compliance email sent automatically
+              </div>
+              <button
+                onClick={() => openWoPrintView(wo, 'step7')}
+                className="self-start text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
+                style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}
+              >
+                🖨 Print / View Full Document
+              </button>
+            </div>
+          )}
+        </WoSection>
+      )}
     </div>
   );
 }
+

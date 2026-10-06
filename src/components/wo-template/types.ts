@@ -2,18 +2,26 @@
  * Shared types for the WO Planner module.
  */
 
+export type WoType = 'mro' | 'mfg';
+
 export interface WoTemplate {
   id: number;
   woNumber: string;
+  woType: WoType;
   // Header
   workOrderNumber: string;
   aircraftSN: string;
   taskNumber: string;
   revLevel: string | null;
+  // MRO-only header fields
   serialNumberEffectivity: string | null;
   mroManager: string | null;
-  plannedDate: string | null;
   targetCompletionDate: string | null;
+  // Mfg-only header fields
+  assemblyNumber: string | null;
+  assemblyRevLevel: string | null;
+  // Shared header
+  plannedDate: string | null;
   initiatedBy: string;
   // Step 1
   woDescription: string | null;
@@ -194,3 +202,27 @@ export const WO_STEP_ROLE_LABELS: Record<number, string> = {
   6: 'QA Inspector',
   7: 'Supervisor / Admin',
 };
+
+// ── Mfg-specific step labels (Sections 1–3 differ; 4–6 shared; no Section 7) ─
+export const MFG_STEP_LABELS: Record<number, string> = {
+  1: 'WO Initiation',
+  2: 'Planning Review',
+  3: 'Parts & Materials',
+  4: 'Tech Execution',
+  5: 'QA Inspection #1',
+  6: 'QA Final Sign-Off',
+};
+
+// ── Mfg drawing item (two sub-fields) ────────────────────────────────────────
+export interface MfgDrawingItem {
+  seq: number;
+  drawingNumber: string;
+  revLevel: string;
+}
+
+// ── Mfg tooling item (two sub-fields) ────────────────────────────────────────
+export interface MfgToolingItem {
+  seq: number;
+  toolingNumber: string;
+  description: string;
+}
