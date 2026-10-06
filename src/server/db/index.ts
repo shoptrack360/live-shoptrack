@@ -18,7 +18,7 @@ const dbConfig = getDatabaseCredentials();
 
 // Read pool size from secret; fall back to 25 if not set or not a valid number.
 const rawPoolSize = getSecret('DB_POOL_SIZE');
-const parsedPoolSize = rawPoolSize ? parseInt(rawPoolSize, 10) : NaN;
+const parsedPoolSize = rawPoolSize ? parseInt(String(rawPoolSize), 10) : NaN;
 const connectionLimit = Number.isFinite(parsedPoolSize) && parsedPoolSize > 0 ? parsedPoolSize : 25;
 
 const poolConnection = mysql.createPool({

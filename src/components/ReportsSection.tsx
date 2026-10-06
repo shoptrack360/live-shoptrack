@@ -613,8 +613,10 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
   const params = new URLSearchParams({ period });
   const { data: taskData, loading: loadingTask } = useReportData<PivotData>(`/api/timesheet/pivot?${params}`, [period]);
   const { data: woData, loading: loadingWo } = useReportData<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;};}>(`/api/timesheet/pivot-wo?${params}`, [period]);
-  // Only show spinner when both have no data yet — avoids flash on period switch
-  const loading = loadingTask && !taskData || loadingWo && !woData;
+  // Only show spinner when BOTH fetches have no data yet on first load.
+  // This prevents the WO Actuals tab from rendering an empty table during
+  // the window between taskData resolving and woData resolving.
+  const loading = (loadingTask && !taskData) || (loadingWo && !woData);
 
   if (loading) return <LoadingRow />;
 

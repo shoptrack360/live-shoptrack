@@ -31,7 +31,7 @@ import { migratePasskeys } from "./db/migrate-passkeys.js";
 import { migrateTaskPlanningRevLevel } from "./db/migrate-task-planning-rev-level.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
-import { requireSuperAdmin } from "./middleware/super-admin-auth.js";
+import { requirePortalAuth } from "./middleware/portal-auth.js";
 
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";
@@ -379,7 +379,7 @@ app.post("/api/ncr/workflow/:id/supersede", ncr__workflow__id__supersede__post);
 app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
 app.post("/api/onboarding/register", onboarding__register__post);
 app.post("/api/portal/auth", portal__auth__post);
-app.get("/api/portal/kpis", portal__kpis__get);
+app.get("/api/portal/kpis", requirePortalAuth, portal__kpis__get);
 app.post("/api/portal/passkey/auth-options", portal__passkey__auth_options__post);
 app.post("/api/portal/passkey/auth-verify", portal__passkey__auth_verify__post);
 app.post("/api/portal/passkey/register-options", portal__passkey__register_options__post);

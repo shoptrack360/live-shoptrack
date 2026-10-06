@@ -588,7 +588,7 @@ export default function MroDemoPage() {
           {mro_demo.TABS.map(({ id, label }) => (
             <button
               key={id}
-              onClick={() => setTab(id)}
+              onClick={() => setTab(id as Tab)}
               className="px-5 py-3 text-sm font-medium border-b-2 transition-colors"
               style={
                 tab === id

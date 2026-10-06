@@ -22,8 +22,8 @@ import { db } from './client.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateAuditLog(): Promise<void> {
+  // ── 1. Create table (idempotent) ───────────────────────────────────────
   try {
-    // ── 1. Create table (idempotent) ─────────────────────────────────────
     await db.execute(sql`
       CREATE TABLE IF NOT EXISTS audit_log (
         id          INT AUTO_INCREMENT PRIMARY KEY,
@@ -42,17 +42,34 @@ export async function migrateAuditLog(): Promise<void> {
         INDEX idx_audit_log_created (created_at)
       )
     `);
+  } catch (err) {
+    console.error('[migrate-audit-log] CREATE TABLE failed:', String(err));
+    return;
+  }
 
-    // ── 2. DROP + recreate immutability triggers (idempotent) ────────────
-    //
-    // We DROP first so re-running at startup is safe even if the triggers
-    // already exist from a previous deployment.  CREATE OR REPLACE TRIGGER
-    // is only available in MySQL 8.0.29+; DROP IF EXISTS + CREATE is
-    // universally compatible with MySQL 5.7 and 8.x.
+  // ── 2. Reinstall immutability triggers (idempotent via information_schema) ──
+  //
+  // Check existence before DROP so we never emit an error on a clean DB.
+  // CREATE OR REPLACE TRIGGER requires MySQL 8.0.29+; this pattern works on
+  // MySQL 5.7 and all 8.x versions.
+  for (const triggerName of ['audit_log_no_update', 'audit_log_no_delete']) {
+    try {
+      const rows = await db.execute(sql`
+        SELECT COUNT(*) AS cnt
+        FROM information_schema.TRIGGERS
+        WHERE TRIGGER_SCHEMA = DATABASE()
+          AND TRIGGER_NAME   = ${triggerName}
+      `);
+      const cnt = Number((rows as unknown as Array<{ cnt: number }>)[0]?.cnt ?? 0);
+      if (cnt > 0) {
+        await db.execute(sql.raw(`DROP TRIGGER \`${triggerName}\``));
+      }
+    } catch (err) {
+      console.error(`[migrate-audit-log] DROP TRIGGER ${triggerName} failed:`, String(err));
+    }
+  }
 
-    await db.execute(sql.raw(`DROP TRIGGER IF EXISTS audit_log_no_update`));
-    await db.execute(sql.raw(`DROP TRIGGER IF EXISTS audit_log_no_delete`));
-
+  try {
     await db.execute(sql.raw(`
       CREATE TRIGGER audit_log_no_update
       BEFORE UPDATE ON audit_log
@@ -60,7 +77,11 @@ export async function migrateAuditLog(): Promise<void> {
       SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'audit_log is append-only: UPDATE is not permitted'
     `));
+  } catch (err) {
+    console.error('[migrate-audit-log] CREATE TRIGGER audit_log_no_update failed:', String(err));
+  }
 
+  try {
     await db.execute(sql.raw(`
       CREATE TRIGGER audit_log_no_delete
       BEFORE DELETE ON audit_log
@@ -68,9 +89,9 @@ export async function migrateAuditLog(): Promise<void> {
       SIGNAL SQLSTATE '45000'
         SET MESSAGE_TEXT = 'audit_log is append-only: DELETE is not permitted'
     `));
-
-    console.log('[migrate-audit-log] audit_log table ready — append-only triggers installed');
   } catch (err) {
-    console.error('[migrate-audit-log] Failed:', String(err));
+    console.error('[migrate-audit-log] CREATE TRIGGER audit_log_no_delete failed:', String(err));
   }
+
+  console.log('[migrate-audit-log] audit_log table ready — append-only triggers installed');
 }

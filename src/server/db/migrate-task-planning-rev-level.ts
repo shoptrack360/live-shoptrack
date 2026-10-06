@@ -9,16 +9,29 @@ import { sql } from 'drizzle-orm';
 
 export async function migrateTaskPlanningRevLevel(): Promise<void> {
   try {
-    // Check if column already exists — idempotent guard
-    const rows = await db.execute(sql`
+    // ── Guard 1: table must exist ────────────────────────────────────────
+    const tableRows = await db.execute(sql`
+      SELECT COUNT(*) AS cnt
+      FROM information_schema.TABLES
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME   = 'task_planning'
+    `);
+    const tableExists = Number((tableRows as unknown as Array<{ cnt: number }>)[0]?.cnt ?? 0) > 0;
+    if (!tableExists) {
+      console.log('[migrate-task-planning-rev-level] task_planning table does not exist — skipping');
+      return;
+    }
+
+    // ── Guard 2: column must not already exist ───────────────────────────
+    const colRows = await db.execute(sql`
       SELECT COUNT(*) AS cnt
       FROM information_schema.COLUMNS
       WHERE TABLE_SCHEMA = DATABASE()
         AND TABLE_NAME   = 'task_planning'
         AND COLUMN_NAME  = 'rev_level'
     `);
-    const cnt = Number((rows as unknown as Array<{ cnt: number }>)[0]?.cnt ?? 0);
-    if (cnt > 0) {
+    const colExists = Number((colRows as unknown as Array<{ cnt: number }>)[0]?.cnt ?? 0) > 0;
+    if (colExists) {
       console.log('[migrate-task-planning-rev-level] rev_level column already exists — skipping');
       return;
     }
