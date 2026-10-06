@@ -82,6 +82,9 @@ export async function migrateWoTemplates(): Promise<void> {
       `ALTER TABLE wo_templates ADD COLUMN assembly_number VARCHAR(128)`,
       `ALTER TABLE wo_templates ADD COLUMN assembly_rev_level VARCHAR(32)`,
       `ALTER TABLE wo_templates ADD COLUMN target_completion_date VARCHAR(32)`,
+      // Multi-tenancy: tenant_id missing from original CREATE TABLE baseline
+      `ALTER TABLE wo_templates ADD COLUMN tenant_id INT NOT NULL DEFAULT 1`,
+      `ALTER TABLE wo_templates ADD INDEX idx_wo_templates_tenant (tenant_id)`,
     ];
     for (const stmt of addCols) {
       try {
