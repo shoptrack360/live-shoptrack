@@ -3118,7 +3118,7 @@ function SupportTab() {
   useEffect(() => {
     if (showResetPanel && users.length === 0) {
       fetch('/api/admin/users').then((r) => r.json()).then((data: UserRow[]) => {
-        setUsers(data.filter((u) => u.active && u.role !== 'admin' && u.role !== 'system'));
+        setUsers(data.filter((u) => u.active && u.role !== 'admin' && u.role !== 'system' && u.username !== 'system'));
       });
     }
   }, [showResetPanel, users.length]);

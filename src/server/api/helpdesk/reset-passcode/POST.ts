@@ -54,7 +54,7 @@ export default async function handler(req: Request, res: Response) {
     if (!target) return res.status(404).json({ error: 'User not found' });
 
     // Prevent resetting protected roles
-    if (PROTECTED_ROLES.includes(target.role)) {
+    if (PROTECTED_ROLES.includes(target.role) || target.username === 'system') {
       return res.status(403).json({ error: 'FORBIDDEN', message: 'Cannot reset passcode for this role' });
     }
 
