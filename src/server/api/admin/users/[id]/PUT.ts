@@ -42,7 +42,7 @@ export default async function handler(req: Request, res: Response) {
     await db.update(users).set({
       ...(username     !== undefined && { username:     username.trim() }),
       ...(badgeNumber  !== undefined && { badgeNumber:  badgeNumber.trim() }),
-      ...(stampNumber  !== undefined && { stampNumber:  stampNumber.trim() || null }),
+      ...(stampNumber  !== undefined && { stampNumber:  stampNumber ? stampNumber.trim() || null : null }),
       ...(passcodeHash !== undefined && { passcodeHash }),
       ...(role         !== undefined && { role: role.trim() }),
       ...(active       !== undefined && { active }),
