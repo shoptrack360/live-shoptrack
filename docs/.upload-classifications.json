@@ -4919,6 +4919,22 @@
       "classifiedAt": 1791354313062,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791354019192_file_8lAWW-3mth.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin control panel interface showing navigation tabs (Records, User Access, Audit Log, Bulk Import, Support, Instructions). User is reporting a missing system status button as feedback on a previous build or instruction.",
+      "fileName": "screenshot-2026-10-07T06-58-56.jpg",
+      "classifiedAt": 1791356342043,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791356336758_file_fLSeNvM_5R.jpg"
     }
   ]
 }

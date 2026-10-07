@@ -1532,7 +1532,7 @@ const ADMIN_SESSION_KEY = 'lst_admin_planner';
 const ADMIN_TAB_KEY = 'lst_admin_tab';
 const ADMIN_ROLE_SESSION_KEY = 'lst_admin_role';
 const ADMIN_SESSION_VERSION = 'lst_admin_v';
-const CURRENT_SESSION_VER = '2'; // bump this to force all existing sessions to re-login
+const CURRENT_SESSION_VER = '3'; // bump this to force all existing sessions to re-login
 
 // Invalidate any session written before the current version
 (function purgeStaleAdminSession() {
