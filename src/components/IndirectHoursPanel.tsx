@@ -55,10 +55,12 @@ function ActiveIndirectCard({
   row,
   onClockOut,
   clockingOut,
+  isReadOnly = false,
 }: {
   row: IndirectRow;
   onClockOut: (id: number) => void;
   clockingOut: boolean;
+  isReadOnly?: boolean;
 }) {
   const [elapsed, setElapsed] = useState('');
 
@@ -114,7 +116,7 @@ function ActiveIndirectCard({
       <motion.button
         type="button"
         onClick={() => onClockOut(row.id)}
-        disabled={clockingOut}
+        disabled={clockingOut || isReadOnly}
         className="w-full py-2.5 rounded-sm text-xs font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 disabled:opacity-50"
         style={{
           background: 'hsl(var(--portal-status-amber) / 0.15)',
@@ -132,7 +134,7 @@ function ActiveIndirectCard({
 
 // ── Clock-In Form ─────────────────────────────────────────────────────────────
 
-function IndirectClockInForm({ onSuccess }: { onSuccess: (row: IndirectRow) => void }) {
+function IndirectClockInForm({ onSuccess, isReadOnly = false }: { onSuccess: (row: IndirectRow) => void; isReadOnly?: boolean }) {
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
@@ -242,13 +244,13 @@ function IndirectClockInForm({ onSuccess }: { onSuccess: (row: IndirectRow) => v
 
       <motion.button
         type="submit"
-        disabled={loading}
+        disabled={loading || isReadOnly}
         className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
         style={{ background: 'hsl(var(--portal-status-amber))', color: 'hsl(var(--background))' }}
         whileHover={{ filter: 'brightness(1.1)' }}
         whileTap={{ scale: 0.98 }}
       >
-        {loading ? 'Clocking In…' : 'Clock In — Indirect Hours'}
+        {loading ? 'Clocking In…' : isReadOnly ? 'View Only' : 'Clock In — Indirect Hours'}
       </motion.button>
     </form>
   );
@@ -256,7 +258,7 @@ function IndirectClockInForm({ onSuccess }: { onSuccess: (row: IndirectRow) => v
 
 // ── Main Panel ────────────────────────────────────────────────────────────────
 
-export default function IndirectHoursPanel() {
+export default function IndirectHoursPanel({ isReadOnly = false }: { isReadOnly?: boolean }) {
   const [activeSessions, setActiveSessions] = useState<IndirectRow[]>([]);
   const [allRows, setAllRows] = useState<IndirectRow[]>([]);
   const [clockingOut, setClockingOut] = useState<number | null>(null);
@@ -350,7 +352,7 @@ export default function IndirectHoursPanel() {
             Clock In — Indirect Hours
           </p>
           <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
-          <IndirectClockInForm onSuccess={handleClockInSuccess} />
+          <IndirectClockInForm onSuccess={handleClockInSuccess} isReadOnly={isReadOnly} />
         </motion.div>
 
         {/* Right — Active Sessions */}
@@ -381,6 +383,7 @@ export default function IndirectHoursPanel() {
                   row={row}
                   onClockOut={handleClockOut}
                   clockingOut={clockingOut === row.id}
+                  isReadOnly={isReadOnly}
                 />
               ))}
             </AnimatePresence>

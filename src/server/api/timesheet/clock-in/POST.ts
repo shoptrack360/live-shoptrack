@@ -34,7 +34,7 @@ export default async function handler(req: Request, res: Response) {
     // ── Qualification check ───────────────────────────────────────────────────
     // Test accounts bypass the training requirement so all tracker modules
     // can be exercised without seeding training records first.
-    const TEST_ACCOUNTS = ['admin', 'system', 'visitor', 'demo'];
+    const TEST_ACCOUNTS = ['admin', 'system'];
     const isTestAccount = TEST_ACCOUNTS.includes(String(name).trim().toLowerCase());
 
     if (!isTestAccount) {

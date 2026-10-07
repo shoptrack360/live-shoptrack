@@ -91,9 +91,10 @@ function selectStyle(): React.CSSProperties {
 
 interface StartFormProps {
   onSuccess: (row: WoRow) => void;
+  isReadOnly?: boolean;
 }
 
-function StartForm({ onSuccess }: StartFormProps) {
+function StartForm({ onSuccess, isReadOnly = false }: StartFormProps) {
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
@@ -191,6 +192,7 @@ function StartForm({ onSuccess }: StartFormProps) {
             style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
+            disabled={isReadOnly}
           />
         </div>
 
@@ -208,6 +210,7 @@ function StartForm({ onSuccess }: StartFormProps) {
             style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
+            disabled={isReadOnly}
           />
         </div>
 
@@ -330,13 +333,13 @@ function StartForm({ onSuccess }: StartFormProps) {
 
       <motion.button
         type="submit"
-        disabled={loading}
+        disabled={loading || isReadOnly}
         className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
         style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--portal-btn-text))' }}
         whileHover={{ filter: 'brightness(1.15)' }}
         whileTap={{ scale: 0.98 }}
       >
-        {loading ? <span>{wo_tracker.form.submittingLabel}</span> : <span>{wo_tracker.form.submitLabel}</span>}
+        {loading ? <span>{wo_tracker.form.submittingLabel}</span> : <span>{isReadOnly ? 'View Only' : wo_tracker.form.submitLabel}</span>}
       </motion.button>
     </form>
   );
@@ -348,9 +351,10 @@ interface ActiveCardProps {
   row: WoRow;
   onStop: (id: number, status: 'IN PROGRESS' | 'COMPLETE') => void;
   stopping: boolean;
+  isReadOnly?: boolean;
 }
 
-function ActiveCard({ row, onStop, stopping }: ActiveCardProps) {
+function ActiveCard({ row, onStop, stopping, isReadOnly = false }: ActiveCardProps) {
   const [elapsed, setElapsed] = useState('');
 
   useEffect(() => {
@@ -425,7 +429,7 @@ function ActiveCard({ row, onStop, stopping }: ActiveCardProps) {
           <motion.button
             type="button"
             onClick={() => onStop(row.id, 'IN PROGRESS')}
-            disabled={stopping}
+            disabled={stopping || isReadOnly}
             className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
             style={{
               background: 'transparent',
@@ -441,7 +445,7 @@ function ActiveCard({ row, onStop, stopping }: ActiveCardProps) {
           <motion.button
             type="button"
             onClick={() => onStop(row.id, 'COMPLETE')}
-            disabled={stopping}
+            disabled={stopping || isReadOnly}
             className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
             style={{
               background: 'transparent',
@@ -462,6 +466,9 @@ function ActiveCard({ row, onStop, stopping }: ActiveCardProps) {
 
 export default function WoTrackerPage() {
   const navigate = useNavigate();
+  const isReadOnly = ['visitor', 'demo'].includes(
+    sessionStorage.getItem('lst_portal_role') ?? ''
+  );
   
   const [activeSessions, setActiveSessions] = useState<WoRow[]>([]);
   const [allRows, setAllRows] = useState<WoRow[]>([]);
@@ -631,7 +638,7 @@ export default function WoTrackerPage() {
                 <span>{wo_tracker.form.sectionLabel}</span>
               </p>
               <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
-              <StartForm onSuccess={handleStartSuccess} />
+              <StartForm onSuccess={handleStartSuccess} isReadOnly={isReadOnly} />
             </motion.div>
 
             {/* Right — Active Sessions */}
@@ -662,6 +669,7 @@ export default function WoTrackerPage() {
                       row={row}
                       onStop={handleStop}
                       stopping={stopping === row.id}
+                      isReadOnly={isReadOnly}
                     />
                   ))}
                 </AnimatePresence>

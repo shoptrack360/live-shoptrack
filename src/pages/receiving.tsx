@@ -190,8 +190,8 @@ function RncrPanel({ row, inspectorName, onDone, onSkip }: RncrPanelProps) {
           <button type="button" onClick={onSkip} className="flex-1 py-2.5 rounded-sm text-sm font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
             Skip for Now
           </button>
-          <button type="submit" disabled={loading} className="flex-1 py-2.5 rounded-sm text-sm font-semibold tracking-wider uppercase transition-all duration-150" style={{ background: loading ? 'hsl(var(--portal-status-red) / 0.5)' : 'hsl(var(--portal-status-red))', color: 'hsl(var(--pure-white))' }}>
-            {loading ? 'Opening…' : 'Open RNCR'}
+          <button type="submit" disabled={loading || isReadOnly} className="flex-1 py-2.5 rounded-sm text-sm font-semibold tracking-wider uppercase transition-all duration-150" style={{ background: loading || isReadOnly ? 'hsl(var(--portal-status-red) / 0.5)' : 'hsl(var(--portal-status-red))', color: 'hsl(var(--pure-white))' }}>
+            {isReadOnly ? 'View Only' : loading ? 'Opening…' : 'Open RNCR'}
           </button>
         </div>
       </form>
@@ -369,10 +369,10 @@ function LogForm({ inspectorName }: LogFormProps) {
 
         {error && <p className="text-xs font-mono py-2 px-3 rounded-sm" style={{ color: 'hsl(var(--portal-status-red))', background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.2)' }}>{error}</p>}
 
-        <button type="submit" disabled={loading || !result}
+        <button type="submit" disabled={loading || !result || isReadOnly}
           className="py-3 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150"
-          style={{ background: !result || loading ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-          {loading ? 'Logging…' : 'Log Receipt'}
+          style={{ background: !result || loading || isReadOnly ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+          {isReadOnly ? 'View Only' : loading ? 'Logging…' : 'Log Receipt'}
         </button>
       </form>
 
@@ -527,6 +527,9 @@ function InspectionLog() {
 
 export default function ReceivingPage() {
   const navigate = useNavigate();
+  const isReadOnly = ['visitor', 'demo'].includes(
+    sessionStorage.getItem('lst_portal_role') ?? ''
+  );
   const [inspectorName, setInspectorName] = useState('');
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
 

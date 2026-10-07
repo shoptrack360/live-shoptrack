@@ -36,7 +36,7 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── Red-tag check (skipped for test accounts) ─────────────────────────────
-    const TEST_ACCOUNTS = ['admin', 'system', 'visitor', 'demo'];
+    const TEST_ACCOUNTS = ['admin', 'system'];
     const isTestAccount = TEST_ACCOUNTS.includes(String(name).trim().toLowerCase());
 
     if (!isTestAccount) {

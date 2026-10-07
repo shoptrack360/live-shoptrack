@@ -470,13 +470,13 @@ function InspectionModal({ item, inspectorName, onClose, onDone }: InspectionMod
               style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
               Cancel
             </button>
-            <button type="submit" disabled={loading || !result}
+            <button type="submit" disabled={loading || !result || isReadOnly}
               className="flex-1 py-2.5 rounded-sm text-sm font-semibold tracking-wider uppercase transition-all duration-150"
               style={{
-                background: !result || loading ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))',
+                background: !result || loading || isReadOnly ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))',
                 color: 'hsl(var(--primary-foreground))',
               }}>
-              {loading ? (photoUploading ? 'Uploading Photo…' : 'Submitting…') : 'Submit Inspection'}
+              {isReadOnly ? 'View Only' : loading ? (photoUploading ? 'Uploading Photo…' : 'Submitting…') : 'Submit Inspection'}
             </button>
           </div>
         </form>
@@ -784,6 +784,9 @@ function InspectionToast({ result, onDismiss }: ToastProps) {
 
 export default function QaTrackerPage() {
   const navigate = useNavigate();
+  const isReadOnly = ['visitor', 'demo'].includes(
+    sessionStorage.getItem('lst_portal_role') ?? ''
+  );
   const [inspectorName, setInspectorName] = useState('');
   const [activeTab, setActiveTab] = useState<'queue' | 'search'>('queue');
   const [queue, setQueue] = useState<QueueItem[]>([]);

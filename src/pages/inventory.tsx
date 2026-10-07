@@ -323,15 +323,15 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
         {/* Submit */}
         <button
           type="submit"
-          disabled={saving}
+          disabled={saving || isReadOnly}
           className="mt-auto w-full py-2.5 rounded-sm text-[11px] font-mono font-bold uppercase tracking-widest transition-all duration-150"
           style={{
-            background: saving ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
-            color: saving ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary-foreground))',
-            cursor: saving ? 'not-allowed' : 'pointer',
+            background: saving || isReadOnly ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
+            color: saving || isReadOnly ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary-foreground))',
+            cursor: saving || isReadOnly ? 'not-allowed' : 'pointer',
           }}
         >
-          {saving ? 'Submitting…' : 'Submit Inspection'}
+          {isReadOnly ? 'View Only' : saving ? 'Submitting…' : 'Submit Inspection'}
         </button>
       </form>
     </motion.div>
@@ -341,6 +341,9 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 function InventoryContent() {
+  const isReadOnly = ['visitor', 'demo'].includes(
+    sessionStorage.getItem('lst_portal_role') ?? ''
+  );
   const navigate = useNavigate();
   const [rows, setRows] = useState<InvRow[]>([]);
   const [loading, setLoading] = useState(true);

@@ -225,10 +225,10 @@ function AddForm({ employees, tasks, onSaved, onCancel, prefillEmployee, prefill
       )}
 
       <div className="flex gap-3 pt-2">
-        <button type="submit" disabled={saving}
+        <button type="submit" disabled={saving || isReadOnly}
           className="flex-1 py-2.5 rounded-sm text-xs font-semibold tracking-widest uppercase transition-all duration-150"
-          style={{ background: saving ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-          {saving ? 'Saving…' : 'Save Record'}
+          style={{ background: saving || isReadOnly ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+          {isReadOnly ? 'View Only' : saving ? 'Saving…' : 'Save Record'}
         </button>
         <button type="button" onClick={onCancel}
           className="px-5 py-2.5 rounded-sm text-xs font-semibold tracking-widest uppercase transition-all duration-150"
@@ -512,6 +512,9 @@ function TaskDetail({
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function EmployeeTrainingPage() {
+  const isReadOnly = ['visitor', 'demo'].includes(
+    sessionStorage.getItem('lst_portal_role') ?? ''
+  );
   const navigate = useNavigate();
 
   const [view, setView] = useState<View>('dashboard');

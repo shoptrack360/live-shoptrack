@@ -270,11 +270,10 @@ function ToolForm({ initial, onSave, onCancel, authUser }: ToolFormProps) {
         <div className="flex gap-2 pt-1">
           <button
             type="submit"
-            disabled={saving}
+            disabled={saving || isReadOnly}
             className="flex-1 py-2 rounded-sm text-xs font-semibold tracking-widest uppercase transition-all duration-150"
-            style={{ background: saving ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-            
-            {saving ? 'Saving…' : initial ? 'Save Changes' : 'Add Tool'}
+            style={{ background: saving || isReadOnly ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+            {isReadOnly ? 'View Only' : saving ? 'Saving…' : initial ? 'Save Changes' : 'Add Tool'}
           </button>
         </div>
       </form>
@@ -634,6 +633,9 @@ function TrackerContent({ authUser, onLock }: TrackerContentProps) {
 // ── Page export ───────────────────────────────────────────────────────────────
 
 export default function ToolingCertPage() {
+  const isReadOnly = ['visitor', 'demo'].includes(
+    sessionStorage.getItem('lst_portal_role') ?? ''
+  );
   const navigate = useNavigate();
   const [authUser, setAuthUser] = useState('');
   const [authRole, setAuthRole] = useState('');

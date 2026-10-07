@@ -93,9 +93,10 @@ function selectStyle(): React.CSSProperties {
 
 interface ClockInFormProps {
   onSuccess: (row: TimesheetRow) => void;
+  isReadOnly?: boolean;
 }
 
-function ClockInForm({ onSuccess }: ClockInFormProps) {
+function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
@@ -204,6 +205,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
             style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
+            disabled={isReadOnly}
           />
         </div>
 
@@ -221,6 +223,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
             style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
+            disabled={isReadOnly}
           />
         </div>
 
@@ -236,7 +239,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
-            disabled={dropdownsLoading}
+            disabled={dropdownsLoading || isReadOnly}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
               {dropdownsLoading ? 'Loading…' : timesheet.form.fields.aircraftPlaceholder}
@@ -261,7 +264,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
-            disabled={dropdownsLoading || tasksLoading}
+            disabled={dropdownsLoading || tasksLoading || isReadOnly}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
               {dropdownsLoading || tasksLoading ? 'Loading…' : timesheet.form.fields.taskPlaceholder}
@@ -284,6 +287,7 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
           style={{ background: rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted))' }}
           aria-pressed={rework}
           aria-label="Toggle rework"
+          disabled={isReadOnly}
         >
           <span
             className="absolute top-0.5 w-4 h-4 rounded-full transition-transform duration-200"
@@ -312,13 +316,13 @@ function ClockInForm({ onSuccess }: ClockInFormProps) {
 
       <motion.button
         type="submit"
-        disabled={loading}
+        disabled={loading || isReadOnly}
         className="w-full py-3 rounded-sm text-sm font-bold tracking-[0.15em] uppercase font-mono transition-all duration-150 disabled:opacity-50"
         style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--portal-btn-text))' }}
         whileHover={{ filter: 'brightness(1.15)' }}
         whileTap={{ scale: 0.98 }}
       >
-        {loading ? <span>{timesheet.form.submittingLabel}</span> : <span>{timesheet.form.submitLabel}</span>}
+        {loading ? <span>{timesheet.form.submittingLabel}</span> : <span>{isReadOnly ? 'View Only' : timesheet.form.submitLabel}</span>}
       </motion.button>
     </form>
   );
@@ -330,9 +334,10 @@ interface ActiveCardProps {
   row: TimesheetRow;
   onClockOut: (id: number, status: 'IN PROGRESS' | 'COMPLETE') => void;
   clockingOut: boolean;
+  isReadOnly?: boolean;
 }
 
-function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
+function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: ActiveCardProps) {
   const [elapsed, setElapsed] = useState('');
 
   useEffect(() => {
@@ -401,7 +406,7 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
           <motion.button
             type="button"
             onClick={() => onClockOut(row.id, 'IN PROGRESS')}
-            disabled={clockingOut}
+            disabled={clockingOut || isReadOnly}
             className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
             style={{
               background: 'transparent',
@@ -417,7 +422,7 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
           <motion.button
             type="button"
             onClick={() => onClockOut(row.id, 'COMPLETE')}
-            disabled={clockingOut}
+            disabled={clockingOut || isReadOnly}
             className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
             style={{
               background: 'transparent',
@@ -438,6 +443,9 @@ function ActiveCard({ row, onClockOut, clockingOut }: ActiveCardProps) {
 
 export default function TimesheetPage() {
   const navigate = useNavigate();
+  const isReadOnly = ['visitor', 'demo'].includes(
+    sessionStorage.getItem('lst_portal_role') ?? ''
+  );
   
   const location = useLocation();
   const [mode, setMode] = useState<'task' | 'indirect'>(
@@ -634,7 +642,7 @@ export default function TimesheetPage() {
                 exit={{ opacity: 0, y: 8 }}
                 transition={{ duration: 0.2 }}
               >
-                <IndirectHoursPanel />
+                <IndirectHoursPanel isReadOnly={isReadOnly} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -662,7 +670,7 @@ export default function TimesheetPage() {
                     <span>{timesheet.form.sectionLabel}</span>
                   </p>
                   <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
-                  <ClockInForm onSuccess={handleClockInSuccess} />
+                  <ClockInForm onSuccess={handleClockInSuccess} isReadOnly={isReadOnly} />
                 </motion.div>
 
                 {/* Right — Active Sessions */}
@@ -693,6 +701,7 @@ export default function TimesheetPage() {
                           row={row}
                           onClockOut={handleClockOut}
                           clockingOut={clockingOut === row.id}
+                          isReadOnly={isReadOnly}
                         />
                       ))}
                     </AnimatePresence>
