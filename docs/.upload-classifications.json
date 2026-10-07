@@ -4696,6 +4696,22 @@
       "classifiedAt": 1791334455141,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791334448706_file_ZNyxCnSoeW.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a user access control matrix showing role-based permissions across multiple modules. The user is asking a question about the data shown, not requesting any site build or generation.",
+      "fileName": "screenshot-2026-10-07T01-04-00.jpg",
+      "classifiedAt": 1791335045812,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791335040498_file_gw_0KQy1Ws.jpg"
     }
   ]
 }
