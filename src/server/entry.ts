@@ -76,6 +76,7 @@ import admin__work_orders__get from "./api/admin/work-orders/GET";
 import admin__work_orders__post from "./api/admin/work-orders/POST";
 import admin__work_orders__id__delete from "./api/admin/work-orders/[id]/DELETE";
 import admin__work_orders__id__put from "./api/admin/work-orders/[id]/PUT";
+import contact__post from "./api/contact/POST";
 import datastream__notify__post from "./api/datastream/notify/POST";
 import export__aircraft__get from "./api/export/aircraft/GET";
 import export__inventory_tracker__get from "./api/export/inventory-tracker/GET";
@@ -116,6 +117,7 @@ import onboarding__check_slug__get from "./api/onboarding/check-slug/GET";
 import onboarding__register__post from "./api/onboarding/register/POST";
 import portal__auth__post from "./api/portal/auth/POST";
 import portal__kpis__get from "./api/portal/kpis/GET";
+import portal__module_access__get from "./api/portal/module-access/GET";
 import portal__passkey__auth_options__post from "./api/portal/passkey/auth-options/POST";
 import portal__passkey__auth_verify__post from "./api/portal/passkey/auth-verify/POST";
 import portal__passkey__register_options__post from "./api/portal/passkey/register-options/POST";
@@ -123,7 +125,6 @@ import portal__passkey__register_verify__post from "./api/portal/passkey/registe
 import portal__qr_login__get from "./api/portal/qr-login/GET";
 import portal__qr_token__post from "./api/portal/qr-token/POST";
 import portal__visitor_status__get from "./api/portal/visitor-status/GET";
-import portal__module_access__get from "./api/portal/module-access/GET";
 import qa__inspect__post from "./api/qa/inspect/POST";
 import qa__inspect__photo__post from "./api/qa/inspect/photo/POST";
 import qa__pending_ncr__get from "./api/qa/pending-ncr/GET";
@@ -187,7 +188,6 @@ import wo_tracker__pivot__get from "./api/wo-tracker/pivot/GET";
 import wo_tracker__start__post from "./api/wo-tracker/start/POST";
 import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
 import wo_tracker__wo_steps__get from "./api/wo-tracker/wo-steps/GET";
-import contact__post from "./api/contact/POST.js";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -335,6 +335,7 @@ app.get("/api/admin/work-orders", admin__work_orders__get);
 app.post("/api/admin/work-orders", admin__work_orders__post);
 app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
 app.put("/api/admin/work-orders/:id", admin__work_orders__id__put);
+app.post("/api/contact", contact__post);
 app.post("/api/datastream/notify", datastream__notify__post);
 app.get("/api/export/aircraft", export__aircraft__get);
 app.get("/api/export/inventory-tracker", export__inventory_tracker__get);
@@ -374,15 +375,15 @@ app.post("/api/ncr/workflow/:id/supersede", ncr__workflow__id__supersede__post);
 app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
 app.post("/api/onboarding/register", onboarding__register__post);
 app.post("/api/portal/auth", portal__auth__post);
-app.get("/api/portal/visitor-status", portal__visitor_status__get);
+app.get("/api/portal/kpis", portal__kpis__get);
 app.get("/api/portal/module-access", portal__module_access__get);
-app.get("/api/portal/kpis", requirePortalAuth, portal__kpis__get);
 app.post("/api/portal/passkey/auth-options", portal__passkey__auth_options__post);
 app.post("/api/portal/passkey/auth-verify", portal__passkey__auth_verify__post);
 app.post("/api/portal/passkey/register-options", portal__passkey__register_options__post);
 app.post("/api/portal/passkey/register-verify", portal__passkey__register_verify__post);
 app.get("/api/portal/qr-login", portal__qr_login__get);
 app.post("/api/portal/qr-token", portal__qr_token__post);
+app.get("/api/portal/visitor-status", portal__visitor_status__get);
 app.post("/api/qa/inspect", qa__inspect__post);
 app.post("/api/qa/inspect/photo", qa__inspect__photo__post);
 app.get("/api/qa/pending-ncr", qa__pending_ncr__get);
@@ -446,7 +447,6 @@ app.get("/api/wo-tracker/pivot", wo_tracker__pivot__get);
 app.post("/api/wo-tracker/start", wo_tracker__start__post);
 app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
 app.get("/api/wo-tracker/wo-steps", wo_tracker__wo_steps__get);
-app.post("/api/contact", contact__post);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
