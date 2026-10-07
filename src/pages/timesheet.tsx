@@ -444,8 +444,8 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
 
 export default function TimesheetPage() {
   const navigate = useNavigate();
-  const isReadOnly = ['visitor', 'demo'].includes(
-    sessionStorage.getItem('lst_portal_role') ?? ''
+  const [isReadOnly, setIsReadOnly] = useState(() =>
+    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   
   const location = useLocation();
@@ -511,7 +511,11 @@ export default function TimesheetPage() {
   }
 
   return (
-    <ModuleLoginGate module="timesheet" onAuth={(_username, _role, stamp) => { if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp); }}>
+    <ModuleLoginGate module="timesheet" onAuth={(_username, role, stamp) => {
+      if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp);
+      sessionStorage.setItem('lst_portal_role', role);
+      setIsReadOnly(['visitor', 'demo'].includes(role));
+    }}>
     <>
       <Helmet>
         <title>Task Timesheet — ShopTrack 360</title>

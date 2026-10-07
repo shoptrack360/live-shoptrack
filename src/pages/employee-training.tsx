@@ -512,8 +512,8 @@ function TaskDetail({
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function EmployeeTrainingPage() {
-  const isReadOnly = ['visitor', 'demo'].includes(
-    sessionStorage.getItem('lst_portal_role') ?? ''
+  const [isReadOnly, setIsReadOnly] = useState(() =>
+    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   const navigate = useNavigate();
 
@@ -555,7 +555,10 @@ export default function EmployeeTrainingPage() {
   }
 
   return (
-    <ModuleLoginGate module="employee-training" onAuth={() => { /* admin only — no stamp/name needed */ }}>
+    <ModuleLoginGate module="employee-training" onAuth={(_username, role) => {
+      sessionStorage.setItem('lst_portal_role', role);
+      setIsReadOnly(['visitor', 'demo'].includes(role));
+    }}>
       <>
         <Helmet>
           <title>Employee Training — ShopTrack 360</title>

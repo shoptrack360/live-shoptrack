@@ -321,8 +321,8 @@ function MovementPanel({ row, onClose, onSubmit }: MovementPanelProps) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 function StockroomContent() {
-  const isReadOnly = ['visitor', 'demo'].includes(
-    sessionStorage.getItem('lst_portal_role') ?? ''
+  const [isReadOnly] = useState(() =>
+    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   const navigate = useNavigate();
   const [rows, setRows] = useState<InvRow[]>([]);
@@ -686,7 +686,9 @@ function StockroomContent() {
 
 export default function StockroomPage() {
   return (
-    <ModuleLoginGate module="stockroom" onAuth={() => { /* no stamp/name needed for stockroom */ }}>
+    <ModuleLoginGate module="stockroom" onAuth={(_username, role) => {
+      sessionStorage.setItem('lst_portal_role', role);
+    }}>
       <StockroomContent />
     </ModuleLoginGate>
   );

@@ -527,16 +527,18 @@ function InspectionLog() {
 
 export default function ReceivingPage() {
   const navigate = useNavigate();
-  const isReadOnly = ['visitor', 'demo'].includes(
-    sessionStorage.getItem('lst_portal_role') ?? ''
+  const [isReadOnly, setIsReadOnly] = useState(() =>
+    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   const [inspectorName, setInspectorName] = useState('');
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
 
   return (
-    <ModuleLoginGate module="receiving" onAuth={(_username, _role, _stamp) => {
+    <ModuleLoginGate module="receiving" onAuth={(_username, role, _stamp) => {
       const portalUser = sessionStorage.getItem('lst_portal_user') ?? _username;
       setInspectorName(portalUser);
+      sessionStorage.setItem('lst_portal_role', role);
+      setIsReadOnly(['visitor', 'demo'].includes(role));
     }}>
       <>
       <Helmet>

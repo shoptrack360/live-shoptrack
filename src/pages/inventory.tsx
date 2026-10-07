@@ -341,8 +341,8 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 function InventoryContent() {
-  const isReadOnly = ['visitor', 'demo'].includes(
-    sessionStorage.getItem('lst_portal_role') ?? ''
+  const [isReadOnly, setIsReadOnly] = useState(() =>
+    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   const navigate = useNavigate();
   const [rows, setRows] = useState<InvRow[]>([]);
@@ -756,7 +756,9 @@ function InventoryContent() {
 
 export default function InventoryPage() {
   return (
-    <ModuleLoginGate module="inventory" onAuth={() => { /* no stamp/name needed for inventory */ }}>
+    <ModuleLoginGate module="inventory" onAuth={(_username, role) => {
+      sessionStorage.setItem('lst_portal_role', role);
+    }}>
       <InventoryContent />
     </ModuleLoginGate>
   );

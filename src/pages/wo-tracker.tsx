@@ -467,8 +467,8 @@ function ActiveCard({ row, onStop, stopping, isReadOnly = false }: ActiveCardPro
 
 export default function WoTrackerPage() {
   const navigate = useNavigate();
-  const isReadOnly = ['visitor', 'demo'].includes(
-    sessionStorage.getItem('lst_portal_role') ?? ''
+  const [isReadOnly, setIsReadOnly] = useState(() =>
+    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   
   const [activeSessions, setActiveSessions] = useState<WoRow[]>([]);
@@ -529,7 +529,11 @@ export default function WoTrackerPage() {
   }
 
   return (
-    <ModuleLoginGate module="wo-tracker" onAuth={(_username, _role, stamp) => { if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp); }}>
+    <ModuleLoginGate module="wo-tracker" onAuth={(_username, role, stamp) => {
+      if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp);
+      sessionStorage.setItem('lst_portal_role', role);
+      setIsReadOnly(['visitor', 'demo'].includes(role));
+    }}>
     <>
       <Helmet>
         <title>WO Tracker — ShopTrack 360</title>
