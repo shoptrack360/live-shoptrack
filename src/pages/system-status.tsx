@@ -110,7 +110,7 @@ export default function SystemStatusPage() {
                   { value: '33',    label: 'Database Tables' },
                   { value: '60s',   label: 'BigQuery Sync Interval' },
                   { value: '25+',   label: 'Reports & Exports' },
-                  { value: '170+',  label: 'API Endpoints' },
+                  { value: '185+',  label: 'API Endpoints' },
                 ].map(s => (
                   <div key={s.label} className="rounded-lg px-4 py-3 text-center"
                     style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
@@ -290,8 +290,12 @@ export default function SystemStatusPage() {
               {[
                 { icon: '📝', title: 'Immutable Audit Log', body: 'All create, update, and delete operations are logged with user identity, timestamp, IP address, and before/after values. Logs cannot be edited or deleted.' },
                 { icon: '📧', title: 'Compliance Email Notifications', body: 'NCR closures, Rec-NCR completions, and WO Planning sign-offs automatically trigger compliance email notifications to designated recipients.' },
-                { icon: '🔑', title: 'Role-Based Access Control', body: 'Four distinct roles (Tech, QA, Receiving, Admin) with strict module gating. Users can only access the modules their role permits.' },
-                { icon: '⏱️', title: 'Session Management', body: 'Portal sessions expire after 8 hours. Module-level secondary authentication adds an additional layer for sensitive operations.' },
+                { icon: '🔑', title: 'Role-Based Access Control', body: 'Eight distinct roles — Tech, QA, Receiving, Stockroom, Helpdesk, Admin, System, and Owner — with strict module gating. Users can only access the modules their role and the Module Access Matrix permit.' },
+                { icon: '⏱️', title: 'Session Management', body: 'Portal sessions expire after 8 hours. A 10-minute inactivity timeout locks the session automatically with a visible 60-second countdown warning. Module-level secondary authentication adds an additional layer for sensitive operations.' },
+                { icon: '✈️', title: 'FAA Traceability', body: 'Every time entry, inspection, NCR, and WO action is tied to a technician stamp number, aircraft serial number, and work order — providing the full traceability chain required for FAA-regulated MRO operations.' },
+                { icon: '📋', title: 'AS9100 Rev D Support', body: 'The NCR 6-step workflow, WO sign-off chain, employee training records, and tooling certification tracking are designed to support AS9100 Rev D quality management system requirements.' },
+                { icon: '🛡️', title: 'ITAR Access Controls', body: 'Role and module gating prevents unauthorized access to controlled technical data. Visitor and demo accounts are enforced read-only at the API layer — not just the UI — ensuring no controlled data can be written or exported by unauthorized users.' },
+                { icon: '👁️', title: 'Visitor / Demo Read-Only Enforcement', body: 'Visitor and demo roles are blocked from all write operations at the server level. Clock-in, WO start, and all state-changing endpoints validate the portal token and return 403 for these roles regardless of UI state.' },
               ].map(item => (
                 <motion.div key={item.title} variants={fadeUp}
                   className="flex gap-3 px-4 py-4 rounded-lg"
@@ -411,7 +415,7 @@ export default function SystemStatusPage() {
         {/* Page footer */}
         <div className="border-t py-1 text-center text-[10px] shrink-0 whitespace-nowrap overflow-hidden text-ellipsis"
           style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
-          All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v3.0.0 &nbsp;·&nbsp; Commit 31280e3 &nbsp;·&nbsp; Sep 30, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
+          All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v3.1.0 &nbsp;·&nbsp; Oct 7, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
         </div>
       </main>
     </>

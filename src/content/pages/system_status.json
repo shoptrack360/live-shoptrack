@@ -74,17 +74,22 @@
     {
       "icon": "🔐",
       "title": "Security & Compliance",
-      "subtitle": "Enterprise-grade security posture",
+      "subtitle": "Enterprise-grade security posture — FAA, AS9100, ITAR ready",
       "accentVar": "--accent",
       "points": [
-        "Role-based access control — 8 distinct roles with strict module gating",
+        "Role-based access control — 8 distinct roles (Tech, QA, Receiving, Stockroom, Helpdesk, Admin, System, Owner)",
         "bcrypt password hashing (cost factor 12) — industry-standard credential storage",
         "WebAuthn / Passkey login — biometric authentication (Face ID, Touch ID, Windows Hello)",
         "Account lockout after 5 failed attempts — 15-minute automatic lock",
         "Session tokens (256-bit, 8-hour TTL) — stored client-side, never in cookies",
+        "10-minute inactivity timeout — automatic session lock with visible countdown warning",
         "Full HTTP security headers — CSP, X-Frame-Options, HSTS, referrer policy",
-        "Rate limiting on all endpoints — auth endpoints strictly throttled",
-        "Immutable audit log — every write action recorded with user, timestamp, and IP"
+        "Rate limiting on all endpoints — auth endpoints strictly throttled (10 req/15 min)",
+        "Immutable audit log — every write action recorded with user, timestamp, and IP",
+        "FAA traceability — every operation tied to a stamp number, aircraft S/N, and work order",
+        "AS9100 audit trail — NCR workflow, WO sign-off chain, and training records support AS9100 Rev D requirements",
+        "ITAR access controls — role and module gating prevents unauthorized access to controlled technical data",
+        "Visitor/demo read-only enforcement — hardened at the API layer, not just the UI"
       ],
       "id": "JNNEE07Fd1mV4LPXFLzUE"
     }
@@ -93,7 +98,7 @@
     {
       "icon": "⏱️",
       "name": "Task Timesheet Tracker",
-      "desc": "Clock in/out by task and aircraft S/N",
+      "desc": "Clock in/out by task and aircraft S/N; toggle between task time and indirect hours",
       "id": "oXHrZdwVOCLyQ1Q_-ckCD"
     },
     {
@@ -105,7 +110,7 @@
     {
       "icon": "📝",
       "name": "WO Planner",
-      "desc": "7-step sign-off workflow with PDF generation",
+      "desc": "7-step MRO / 6-step Mfg sign-off workflow with PDF generation; ST-XXX and MFG-XXXX WO numbering",
       "id": "kD1beW23dz-nqdVf_bc7c"
     },
     {
@@ -117,7 +122,7 @@
     {
       "icon": "⚠️",
       "name": "NCR Process Tracker",
-      "desc": "6-step non-conformance workflow with compliance emails",
+      "desc": "6-step non-conformance workflow with re-auth on closure steps and compliance email on Step 6",
       "id": "7R6RF1uuylNyhzwLsr6Y-"
     },
     {
@@ -153,7 +158,7 @@
     {
       "icon": "⚙️",
       "name": "Admin Panel",
-      "desc": "Users, aircraft, tasks, bulk import, audit log, and registry",
+      "desc": "Users, Module Access Matrix, aircraft, tasks, bulk import, audit log, registry, Instructions tab, and owner-only System Status tab",
       "id": "f9SAiLwTutaopfz30OjL8"
     }
   ],
@@ -167,7 +172,7 @@
       "tasks": [
         "Confirm the client's company name, primary contact, and preferred subdomain slug (e.g. acme → acme.shoptrack360.com)",
         "Decide on plan tier: Starter, Professional, or Enterprise — this determines which modules are available",
-        "Collect the list of users who will need access and their intended roles (Tech, QA, Receiving, Admin, etc.)",
+        "Collect the list of users who will need access and their intended roles (Tech, QA, Receiving, Stockroom, Helpdesk, Admin)",
         "Confirm whether the client wants a custom domain (portal.acme.com) in addition to the subdomain"
       ]
     },
