@@ -4935,6 +4935,22 @@
       "classifiedAt": 1791356342043,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791356336758_file_fLSeNvM_5R.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a live site element showing a visitor entry note with inconsistent display behavior. User is reporting a bug or rendering issue, not requesting design or placement changes.",
+      "fileName": "screenshot-2026-10-07T07-34-29.jpg",
+      "classifiedAt": 1791358567548,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791358469952_file_aNgfSWbNQ_.jpg"
     }
   ]
 }

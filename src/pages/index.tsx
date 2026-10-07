@@ -118,12 +118,15 @@ export default function HomePage() {
     const userParam = searchParams.get('user');
     if (userParam) setUsername(userParam);
 
-    // ── Visitor access status ─────────────────────────────────────────────────
+  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Visitor access status — always fetch on mount, independent of auth state ──
+  useEffect(() => {
     fetch('/api/portal/visitor-status')
       .then((r) => r.json())
       .then((d: { enabled: boolean }) => setVisitorEnabled(d.enabled))
       .catch(() => { /* non-fatal */ });
-  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
   const [authError, setAuthError] = useState('');
   const [passkeyAvailable, setPasskeyAvailable] = useState(false);
   const [passkeyLoading, setPasskeyLoading] = useState(false);
