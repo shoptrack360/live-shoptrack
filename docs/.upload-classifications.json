@@ -5161,6 +5161,22 @@
       "classifiedAt": 1791362633221,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791362621571_file_LXnGntCmkO.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a JavaScript application error (isReadOnly is not defined) from Shoptrack360, showing a stack trace with multiple file references. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-10-07T08-47-43.jpg",
+      "classifiedAt": 1791362869230,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791362863658_file_28MDUZYjU1.jpg"
     }
   ]
 }
