@@ -30,8 +30,12 @@ const ROLE_LABELS: Record<string, string> = {
   helpdesk: 'Help Desk',
   portal: 'Portal',
   system: 'System',
-  demo: 'Demo'
+  demo: 'Demo',
+  visitor: 'Visitor'
 };
+
+// Roles that do not require a badge number
+const NO_BADGE_ROLES = ['demo', 'visitor', 'system', 'portal'];
 
 function roleColor(role: string): string {
   if (role === 'admin') return 'hsl(var(--primary))';
@@ -46,6 +50,7 @@ function roleColor(role: string): string {
   if (role === 'portal') return 'hsl(var(--secondary))';
   if (role === 'system') return 'hsl(var(--primary))';
   if (role === 'demo') return 'hsl(var(--muted-foreground))';
+  if (role === 'visitor') return 'hsl(var(--muted-foreground))';
   return 'hsl(var(--muted-foreground))';
 }
 
@@ -505,8 +510,11 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   useEffect(() => {loadUsers();}, [loadUsers]);
 
   async function handleAddUser() {
-    if (!uUsername.trim() || !uBadge.trim() || !uPasscode.trim()) {
-      setAddErr('Username, badge number, and passcode are required');return;
+    if (!uUsername.trim() || !uPasscode.trim()) {
+      setAddErr('Username and passcode are required');return;
+    }
+    if (!NO_BADGE_ROLES.includes(uRole) && !uBadge.trim()) {
+      setAddErr('Badge number is required for this role');return;
     }
     if (needsStamp && !uStamp.trim()) {
       setAddErr('Stamp number is required for Tech and Inspector roles');return;
@@ -539,8 +547,11 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   }
 
   async function handleSaveUserEdit(id: number) {
-    if (!editUsername.trim() || !editBadge.trim()) {
-      setEditErr('Username and badge number are required');return;
+    if (!editUsername.trim()) {
+      setEditErr('Username is required');return;
+    }
+    if (!NO_BADGE_ROLES.includes(editRole) && !editBadge.trim()) {
+      setEditErr('Badge number is required for this role');return;
     }
     if (STAMP_ROLES.includes(editRole) && !editStamp.trim()) {
       setEditErr('Stamp number is required for Tech and Inspector roles');return;

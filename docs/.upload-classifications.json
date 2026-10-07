@@ -4712,6 +4712,24 @@
       "classifiedAt": 1791335045812,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791335040498_file_gw_0KQy1Ws.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "Admin"
+      ],
+      "summary": "Screenshot of the User Registry admin interface showing user access management with roles, badges, and action controls. User is reporting a functional issue with the role update dropdown and save functionality.",
+      "fileName": "screenshot-2026-10-07T01-10-24.jpg",
+      "classifiedAt": 1791335431285,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791335424900_file_6LwLH0lbbw.jpg"
     }
   ]
 }
