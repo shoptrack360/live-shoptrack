@@ -158,9 +158,10 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       const revMatch = taskNumber.match(/\(([^)]+)\)\s*$/);
       const resolvedRevLevel = revMatch ? revMatch[1].trim() : undefined;
 
+      const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
       const res = await fetch('/api/timesheet/clock-in', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(portalToken ? { 'X-Portal-Token': portalToken } : {}) },
         body: JSON.stringify({
           name,
           stampNumber,

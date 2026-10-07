@@ -3,6 +3,7 @@ import { db } from '../../../db/index.js';
 import { woTracker, qaInspections, toolingCertifications } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { validatePortalToken } from '../../../lib/portal-sessions.js';
 
 function isExpired(dateStr: string | null): boolean {
   if (!dateStr) return false;
@@ -25,6 +26,13 @@ function generateLogId(): string {
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    // ── Role guard: visitor and demo are read-only ────────────────────────────
+    const session = validatePortalToken(req.headers['x-portal-token']);
+    if (session && ['visitor', 'demo'].includes(session.role)) {
+      return res.status(403).json({ error: 'Read-only access. Starting a WO is not permitted for visitor or demo accounts.', code: 'READ_ONLY' });
+    }
+
     const { name, stampNumber, workOrderNumber, aircraftSN, stepNumber, rework } = req.body;
 
     // Aircraft S/N is optional — some WOs are facility-level or task-level jobs

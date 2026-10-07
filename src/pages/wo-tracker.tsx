@@ -152,9 +152,10 @@ function StartForm({ onSuccess, isReadOnly = false }: StartFormProps) {
     }
     setLoading(true);
     try {
+      const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
       const res = await fetch('/api/wo-tracker/start', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(portalToken ? { 'X-Portal-Token': portalToken } : {}) },
         body: JSON.stringify({ name, stampNumber, workOrderNumber, aircraftSN: aircraftSN || null, stepNumber, rework }),
       });
       if (!res.ok) {
