@@ -4951,6 +4951,27 @@
       "classifiedAt": 1791358567548,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791358469952_file_aNgfSWbNQ_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099FF",
+        "#1A1A1A",
+        "#FFFFFF",
+        "#00FF00"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet Tracker application showing a dark-themed UI with clock-in/out functionality, active session tracking, and a timesheet log. Demonstrates a login/authentication workflow and time-tracking interface design.",
+      "fileName": "screenshot-2026-10-07T07-40-14.jpg",
+      "classifiedAt": 1791358878739,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791358815109_file_J2JrBRHsV8.jpg"
     }
   ]
 }
