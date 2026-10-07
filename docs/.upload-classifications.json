@@ -4806,6 +4806,27 @@
       "storedUploadFilename": "e8miftci25_1791342884949_file_jDG5PCM88W.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/gateway-issue-1"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0099FF",
+        "#FF6600",
+        "#1A1A1A",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a SaaS platform landing page (ShopTrack 360 MRO Platform) showing hero section with headline, description, CTA button, and analytics dashboard background. No user instruction provided to determine placement or generation intent.",
+      "fileName": "screenshot-2026-10-07T05-32-27.jpg",
+      "classifiedAt": 1791351165988,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791351147751_file_AiaM1d9GjU.jpg"
     }
   ]
 }
