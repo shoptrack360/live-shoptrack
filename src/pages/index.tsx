@@ -228,6 +228,7 @@ export default function HomePage() {
   }
 
   function handleLock() {
+    sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_ROLE_KEY);
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
     sessionStorage.removeItem('lst_portal_stamp');

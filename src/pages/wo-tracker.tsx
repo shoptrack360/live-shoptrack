@@ -521,7 +521,7 @@ export default function WoTrackerPage() {
   }
 
   return (
-    <ModuleLoginGate module="wo-tracker" onAuth={(username, _role, stamp) => { sessionStorage.setItem('lst_portal_user', username); if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp); }}>
+    <ModuleLoginGate module="wo-tracker" onAuth={(_username, _role, stamp) => { if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp); }}>
     <>
       <Helmet>
         <title>WO Tracker — ShopTrack 360</title>
