@@ -66,6 +66,7 @@
 
     /* Metrics dashboard surface tokens */
     --metrics-bg: 222 47% 6%;
+    --mro-bg: 222 47% 6%;
     --metrics-surface: 222 47% 8%;
     --metrics-surface-raised: 222 47% 10%;
     --metrics-chip-bar: 222 35% 17%;

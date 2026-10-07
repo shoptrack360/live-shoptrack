@@ -497,7 +497,7 @@ export default function MroDemoPage() {
       </Helmet>
       <h1 className="sr-only">MRO Report</h1>
 
-      <div className="min-h-screen" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+      <div className="min-h-screen" style={{ background: 'hsl(var(--mro-bg))', color: 'hsl(var(--foreground))' }}>
 
         {/* Header */}
         <div
