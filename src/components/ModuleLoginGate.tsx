@@ -241,9 +241,15 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFo
       if (!res.ok || !data.ok) throw new Error(data.error || 'Invalid passcode');
 
       const role = (data.role ?? '').toLowerCase();
+
+      // Portal role is always authoritative for visitor/demo — a visitor who somehow
+      // authenticates with a tech/admin passcode must still be treated as read-only.
+      const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
+      const effectiveRole = ['visitor', 'demo'].includes(portalRole) ? portalRole : role;
+
       const allowed = ALLOWED_ROLES[mod];
 
-      if (!allowed.includes(role)) {
+      if (!allowed.includes(effectiveRole)) {
         // Role not in the hardcoded list — check the userModuleAccess matrix
         const matrixApproved = await checkMatrixAccess(mod);
         if (!matrixApproved) {
@@ -255,8 +261,8 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFo
       const stamp = data.stampNumber ?? portalStamp;
 
       // Store module session
-      sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: data.username, role }));
-      onAuth(data.username ?? portalUser, role, stamp);
+      sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: data.username, role: effectiveRole }));
+      onAuth(data.username ?? portalUser, effectiveRole, stamp);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
@@ -390,23 +396,29 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
     setPortalStamp(stamp);
 
     if (portal) {
+      // The portal role is always authoritative. A visitor/demo must stay read-only
+      // even if a stale module session from a previous tech/admin login is cached.
+      const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
+      const effectiveRole = ['visitor', 'demo'].includes(portalRole) ? portalRole : null;
+
       const raw = sessionStorage.getItem(MODULE_SESSION_KEYS[mod]);
       if (raw) {
         try {
           const parsed = JSON.parse(raw) as { username: string; role: string };
+          // Use portal role for visitor/demo; otherwise trust the cached module role
+          const role = effectiveRole ?? parsed.role;
           const allowed = ALLOWED_ROLES[mod];
-          if (allowed.includes(parsed.role)) {
+          if (allowed.includes(role)) {
             setModuleAuthed(true);
-            // Use current lst_portal_user as the authoritative identity, not the cached username
             const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
-            onAuth(currentPortalUser, parsed.role, stamp);
+            onAuth(currentPortalUser, role, stamp);
           } else {
             // Role not in hardcoded list — verify matrix access before restoring session
             checkMatrixAccess(mod).then((matrixApproved) => {
               if (matrixApproved) {
                 setModuleAuthed(true);
                 const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
-                onAuth(currentPortalUser, parsed.role, stamp);
+                onAuth(currentPortalUser, role, stamp);
               }
               setReady(true);
             }).catch(() => setReady(true));
