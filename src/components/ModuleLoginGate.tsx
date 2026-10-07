@@ -396,35 +396,62 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
     setPortalStamp(stamp);
 
     if (portal) {
-      // The portal role is always authoritative. A visitor/demo must stay read-only
-      // even if a stale module session from a previous tech/admin login is cached.
+      // Portal role is always authoritative.
+      // - visitor/demo: force read-only regardless of what the cached module session says.
+      // - Any other role (admin, tech, qa, etc.): the cached module session must belong to
+      //   the SAME user AND carry a non-visitor/demo role. If the cached session was written
+      //   by a different user (e.g. previous visitor login), discard it and force re-auth so
+      //   the real role is resolved fresh from the DB.
       const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
-      const effectiveRole = ['visitor', 'demo'].includes(portalRole) ? portalRole : null;
+      const isReadOnlyPortal = ['visitor', 'demo'].includes(portalRole);
 
       const raw = sessionStorage.getItem(MODULE_SESSION_KEYS[mod]);
       if (raw) {
         try {
           const parsed = JSON.parse(raw) as { username: string; role: string };
-          // Use portal role for visitor/demo; otherwise trust the cached module role
-          const role = effectiveRole ?? parsed.role;
-          const allowed = ALLOWED_ROLES[mod];
-          if (allowed.includes(role)) {
-            setModuleAuthed(true);
-            const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
-            onAuth(currentPortalUser, role, stamp);
+          const cachedRole = (parsed.role ?? '').toLowerCase();
+
+          // If the portal user is visitor/demo, always use that role (read-only).
+          // If the portal user is privileged, only restore the session if the cached
+          // role is also privileged (not visitor/demo). A mismatch means the cache
+          // belongs to a previous session — discard it and show the module login form.
+          const isCachedReadOnly = ['visitor', 'demo'].includes(cachedRole);
+
+          if (isReadOnlyPortal) {
+            // Visitor/demo: restore with the portal role (enforces read-only)
+            const role = portalRole;
+            const allowed = ALLOWED_ROLES[mod];
+            if (allowed.includes(role)) {
+              setModuleAuthed(true);
+              const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
+              onAuth(currentPortalUser, role, stamp);
+            }
+          } else if (!isCachedReadOnly) {
+            // Privileged portal user + privileged cached role — safe to restore
+            const role = cachedRole;
+            const allowed = ALLOWED_ROLES[mod];
+            if (allowed.includes(role)) {
+              setModuleAuthed(true);
+              const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
+              onAuth(currentPortalUser, role, stamp);
+            } else {
+              // Role not in hardcoded list — verify matrix access before restoring session
+              checkMatrixAccess(mod).then((matrixApproved) => {
+                if (matrixApproved) {
+                  setModuleAuthed(true);
+                  const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
+                  onAuth(currentPortalUser, role, stamp);
+                }
+                setReady(true);
+              }).catch(() => setReady(true));
+              return; // setReady called inside the async branch above
+            }
           } else {
-            // Role not in hardcoded list — verify matrix access before restoring session
-            checkMatrixAccess(mod).then((matrixApproved) => {
-              if (matrixApproved) {
-                setModuleAuthed(true);
-                const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
-                onAuth(currentPortalUser, role, stamp);
-              }
-              setReady(true);
-            }).catch(() => setReady(true));
-            return; // setReady called inside the async branch above
+            // Privileged portal user but cached role is visitor/demo — stale cache.
+            // Discard it so the module login form shows and the real role is resolved.
+            sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
           }
-        } catch { /* invalid — re-auth */ }
+        } catch { /* invalid JSON — re-auth */ }
       }
     }
     setReady(true);

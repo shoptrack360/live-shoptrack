@@ -5145,6 +5145,22 @@
       "classifiedAt": 1791361983403,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791361961545_file_nWMJegQiE_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet Tracker application interface showing a form with tech name, aircraft S/N, and task fields, plus a timesheet log table. User is reporting a view-only access issue as admin.",
+      "fileName": "screenshot-2026-10-07T08-43-41.jpg",
+      "classifiedAt": 1791362633221,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791362621571_file_LXnGntCmkO.jpg"
     }
   ]
 }
