@@ -4883,6 +4883,22 @@
       "classifiedAt": 1791353741605,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791353659983_file_k3YuipVcdm.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet Tracker application showing a data entry form with fields for tech name, stamp number, aircraft serial number, and task number. User is requesting clarification about admin stamp assignment.",
+      "fileName": "screenshot-2026-10-07T06-20-18.jpg",
+      "classifiedAt": 1791354024052,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791354019192_file_8lAWW-3mth.jpg"
     }
   ]
 }
