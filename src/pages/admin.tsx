@@ -35,7 +35,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 // Roles that do not require a badge number
-const NO_BADGE_ROLES = ['demo', 'visitor', 'system', 'portal'];
+const NO_BADGE_ROLES = ['demo', 'visitor', 'system'];
 
 function roleColor(role: string): string {
   if (role === 'admin') return 'hsl(var(--primary))';
