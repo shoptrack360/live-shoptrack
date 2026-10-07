@@ -30,7 +30,6 @@ import StockroomPage from './pages/stockroom';
 import StockroomMovementReportPage from './pages/reports/stockroom-movement';
 import RecInspectionReportPage from './pages/reports/rec-inspection';
 import SupportKbPage from './pages/support-kb';
-import ExplorePage from './pages/explore';
 import PlatformGuidePage from './pages/platform-guide';
 import ReportsPage from './pages/reports';
 import MroDemoPage from './pages/mro-demo';
@@ -135,10 +134,6 @@ export const routes: RouteObject[] = [
   {
     path: '/support-kb',
     element: <SupportKbPage />,
-  },
-  {
-    path: '/explore',
-    element: <ExplorePage />,
   },
   {
     path: '/platform-guide',

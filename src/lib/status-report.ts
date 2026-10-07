@@ -67,7 +67,6 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: '/stockroom — Stockroom (Stage 2)',                   status: 'live',  note: 'stockroom + admin roles · Confirm / Move to Shop / Move to Staging' },
       { item: '/reports/rec-inspection — Rec Inspection Report',   status: 'live',  note: 'Read-only audit log · Stage 3' },
       { item: '/reports/stockroom-movement — Inventory Report',    status: 'live',  note: 'Period filters · S/N dropdown · search · CSV export · Stage 3' },
-      { item: '/explore — Demo Landing Page',                       status: 'live',  note: 'Full-viewport video · 30-min demo session · cleanup on expiry' },
     ],
   },
   {
@@ -118,7 +117,6 @@ export const STATUS_REPORT: ReportSection[] = [
     icon: '🔄',
     title: 'Pending / Next Steps',
     rows: [
-      { item: 'Finalize /explore headline & verbiage copy',                 status: 'pending', note: 'Awaiting final copy from user' },
       { item: 'Update ReportsSection Looker Studio button URLs',            status: 'pending', note: 'Waiting on Looker Studio report URLs from user' },
       { item: 'Build Looker Studio reports',                                status: 'parked',  note: 'Scheduled — needed for G-Dash + ReportsSection buttons' },
       { item: 'GCP account consolidation under admin@shoptracksoft.com',    status: 'pending' },

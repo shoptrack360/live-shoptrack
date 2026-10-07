@@ -548,17 +548,6 @@ export const schemas = {
         "noResults": z.string()
       })
     }),
-    explore: z.object({
-      "hero": z.object({
-        "headline": z.string(),
-        "headlineAccent": z.string(),
-        "subtext": z.string(),
-        "ctaLabel": z.string(),
-        "ctaLoading": z.string(),
-        "finePrint": z.string(),
-        "errorMessage": z.string()
-      })
-    }),
     rec_inspection_report: z.object({
       "meta": z.object({
         "pageTitle": z.string(),

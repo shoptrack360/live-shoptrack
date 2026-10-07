@@ -9,7 +9,6 @@ import WorkspaceView from '@/components/WorkspaceView';
 import { useLiveKpis } from '@/hooks/useLiveKpis';
 import { useInactivityTimeout } from '@/hooks/useInactivityTimeout';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
-import { bootstrapDemoSession, endDemoSession, isDemoSession } from '@/lib/demo-session';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
 import { authenticateWithPasskey, checkPasskeyExists } from '@/hooks/usePasskey';
@@ -110,22 +109,6 @@ export default function HomePage() {
   // On mount: fire the session-change event if already authorized (so the header
   // updates), and pre-fill username from ?user= query param if not already set.
   useEffect(() => {
-    // ── Demo visitor bootstrap ────────────────────────────────────────────────
-    // If ?t= is present, verify the token and auto-log in as a visitor.
-    const tParam = searchParams.get('t');
-    if (tParam && !authorized) {
-      bootstrapDemoSession().then((session) => {
-        if (session) {
-          sessionStorage.setItem(SESSION_KEY, 'Demo Visitor');
-          sessionStorage.setItem(SESSION_ROLE_KEY, 'visitor');
-          sessionStorage.setItem(SESSION_TOKEN_KEY, session.token);
-          setUsername('Demo Visitor');
-          setAuthorized(true);
-          window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
-        }
-      }).catch(() => { /* non-fatal */ });
-      return;
-    }
     // ── Normal session restore ────────────────────────────────────────────────
     if (authorized) {
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
@@ -245,14 +228,10 @@ export default function HomePage() {
   }
 
   function handleLock() {
-    if (isDemoSession()) {
-      void endDemoSession();
-      return;
-    }
     sessionStorage.removeItem(SESSION_ROLE_KEY);
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
     sessionStorage.removeItem('lst_portal_stamp');
-    localStorage.removeItem(SESSION_TOKEN_KEY); // clear G-Dash persistent token on lock
+    localStorage.removeItem(SESSION_TOKEN_KEY);
     setAuthorized(false);
     setUsername('');
     setPasscode('');
@@ -260,10 +239,8 @@ export default function HomePage() {
     window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
   }
 
-
   // ── 10-minute inactivity timeout (shop floor sessions) ───────────────────────
-  // Disabled for demo visitor sessions — those have their own lifecycle.
-  const isRealSession = authorized && !isDemoSession();
+  const isRealSession = authorized;
   const { warningSecs } = useInactivityTimeout({
     timeoutMs: 10 * 60 * 1000, // 10 minutes
     onTimeout: handleLock,
@@ -662,18 +639,7 @@ export default function HomePage() {
               🔒 <span>{home.footerNote}</span>
             </p>
 
-            {/* Visitor CTA */}
-            <p className="mt-3 text-[11px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-              Just browsing?{' '}
-              <a
-                href="/explore"
-                className="underline underline-offset-2 transition-colors duration-150"
-                style={{ color: 'hsl(var(--primary) / 0.7)' }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = 'hsl(var(--primary))'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = 'hsl(var(--primary) / 0.7)'; }}>
-                Request a visitor pass
-              </a>
-            </p>
+
           </motion.div>) : (
 
           /* ── WORKSPACE VIEW ── */

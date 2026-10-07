@@ -54,7 +54,6 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/reports/rec-inspection", changefreq: "monthly", priority: 0.5 },
   { path: "/reports/stockroom-movement", changefreq: "monthly", priority: 0.5 },
   { path: "/support-kb", changefreq: "monthly", priority: 0.8 },
-  { path: "/explore", changefreq: "monthly", priority: 0.8 },
   { path: "/platform-guide", changefreq: "monthly", priority: 0.8 },
   { path: "/reports", changefreq: "monthly", priority: 0.8 },
   { path: "/mro-demo", changefreq: "monthly", priority: 0.8 },
