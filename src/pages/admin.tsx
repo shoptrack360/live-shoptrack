@@ -551,9 +551,6 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
     if (!editUsername.trim()) {
       setEditErr('Username is required');return;
     }
-    if (!NO_BADGE_ROLES.includes(editRole) && !editBadge.trim()) {
-      setEditErr('Badge number is required for this role');return;
-    }
     if (STAMP_ROLES.includes(editRole) && !editStamp.trim()) {
       setEditErr('Stamp number is required for Tech and Inspector roles');return;
     }
@@ -684,7 +681,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
                           <input value={editUsername} onChange={(e) => setEditUsername(e.target.value)} className={fieldClass} style={inputStyle()} placeholder="Username *" />
                         </td>
                         <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                          <input value={editBadge} onChange={(e) => setEditBadge(e.target.value)} className={fieldClass} style={inputStyle()} placeholder="Badge # *" />
+                          <input value={editBadge} onChange={(e) => setEditBadge(e.target.value)} className={fieldClass} style={inputStyle()} placeholder={NO_BADGE_ROLES.includes(editRole) ? 'Badge # (n/a)' : 'Badge #'} />
                         </td>
                         <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                           <input value={editStamp} onChange={(e) => setEditStamp(e.target.value)} className={fieldClass} style={inputStyle()} placeholder={STAMP_ROLES.includes(editRole) ? 'Stamp # *' : 'Stamp # (opt)'} />
