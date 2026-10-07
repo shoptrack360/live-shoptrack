@@ -5123,6 +5123,28 @@
       "classifiedAt": 1791361228584,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791361183728_file_U13eZjaSUD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00D084",
+        "#00A8E8",
+        "#00BFFF",
+        "#FF4444",
+        "#1A1A1A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a login/access screen for a WO Timesheet Tracker module showing a dark UI with cyan and green accent colors. User feedback indicates dissatisfaction with the current design direction.",
+      "fileName": "screenshot-2026-10-07T08-32-41.jpg",
+      "classifiedAt": 1791361983403,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791361961545_file_nWMJegQiE_.jpg"
     }
   ]
 }
