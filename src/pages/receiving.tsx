@@ -103,9 +103,10 @@ interface RncrPanelProps {
   inspectorName: string;
   onDone: (rncrNumber: string) => void;
   onSkip: () => void;
+  isReadOnly?: boolean;
 }
 
-function RncrPanel({ row, inspectorName, onDone, onSkip }: RncrPanelProps) {
+function RncrPanel({ row, inspectorName, onDone, onSkip, isReadOnly = false }: RncrPanelProps) {
   const [ncDescription, setNcDescription] = useState(row.conditionNotes ?? '');
   const [ncType, setNcType] = useState('');
   const [severity, setSeverity] = useState('');
@@ -203,9 +204,10 @@ function RncrPanel({ row, inspectorName, onDone, onSkip }: RncrPanelProps) {
 
 interface LogFormProps {
   inspectorName: string;
+  isReadOnly?: boolean;
 }
 
-function LogForm({ inspectorName }: LogFormProps) {
+function LogForm({ inspectorName, isReadOnly = false }: LogFormProps) {
   const [inspectorStamp, setInspectorStamp] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
   );
@@ -407,6 +409,7 @@ function LogForm({ inspectorName }: LogFormProps) {
                 inspectorName={inspectorName}
                 onDone={(num) => { setRncrOpened(num); setShowRncr(false); }}
                 onSkip={() => setShowRncr(false)}
+                isReadOnly={isReadOnly}
               />
             )}
           </motion.div>
@@ -591,7 +594,7 @@ export default function ReceivingPage() {
                 className="relative rounded-sm p-6" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
                 <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
                 <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-5" style={{ color: 'hsl(var(--primary))' }}>New Receipt Entry</p>
-                <LogForm inspectorName={inspectorName} />
+                <LogForm inspectorName={inspectorName} isReadOnly={isReadOnly} />
               </motion.div>
             ) : (
               <motion.div key="history" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
