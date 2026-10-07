@@ -4762,6 +4762,46 @@
       "classifiedAt": 1791338502813,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791338271293_file_1V2wz71V0H.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FFA500",
+        "#1a1a1a",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet Tracker interface showing a clock-in form with stamp number field and active sessions panel. User is providing feedback on the stamp number requirement across modules.",
+      "fileName": "screenshot-2026-10-07T03-15-34.jpg",
+      "classifiedAt": 1791343020548,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791342935087_file_rJU-GcdBNI.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0891b2",
+        "#000000",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet Tracker interface showing form fields for clock-in/out tracking with tech name, stamp number, aircraft serial number, and task selection. User is providing feedback on stamp number requirements.",
+      "fileName": "screenshot-2026-10-07T03-14-44.jpg",
+      "classifiedAt": 1791343023277,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791342884949_file_jDG5PCM88W.jpg"
     }
   ]
 }
