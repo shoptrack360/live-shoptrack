@@ -8,6 +8,11 @@ interface Section {
   subtitle: string;
   steps: { label: string; detail: string }[];
   footer?: string;
+  ownerOnly?: boolean;
+}
+
+interface InstructionsTabProps {
+  adminRole?: string;
 }
 
 // ── All instruction sections ───────────────────────────────────────────────────
@@ -190,7 +195,8 @@ const SECTIONS: Section[] = [
         detail: 'Because the Owner login bypasses the database entirely, it is not subject to account lockout, rate limiting on failed attempts, or the bcrypt re-hash migration. Treat the OWNER_USERNAME and OWNER_PASSCODE secrets with the same care as a root password. Do not share them with users who only need admin or system access — create a database user with the admin or system role for those cases instead.'
       }
     ],
-    footer: 'The Owner role is intentionally outside the database so it remains accessible even if the database is unavailable or all admin accounts are locked out. It is a recovery mechanism as much as an access tier — use it accordingly.'
+    footer: 'The Owner role is intentionally outside the database so it remains accessible even if the database is unavailable or all admin accounts are locked out. It is a recovery mechanism as much as an access tier — use it accordingly.',
+    ownerOnly: true,
   },
   {
     id: 'biometric-login',
@@ -463,13 +469,14 @@ function InstructionSection({ section }: { section: Section }) {
 }
 
 // ── Main export ────────────────────────────────────────────────────────────────
-export default function InstructionsTab() {
+export default function InstructionsTab({ adminRole }: InstructionsTabProps) {
+  const visibleSections = SECTIONS.filter((s) => !s.ownerOnly || adminRole === 'owner');
   return (
     <div className="space-y-3 max-w-3xl">
       <p className="text-sm pb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
         All operational guides for ShopTrack 360 admin workflows. Tap any section to expand.
       </p>
-      {SECTIONS.map((s) => (
+      {visibleSections.map((s) => (
         <InstructionSection key={s.id} section={s} />
       ))}
     </div>

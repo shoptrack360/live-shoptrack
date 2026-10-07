@@ -950,9 +950,9 @@ function SystemStatusTab() {
   const [seedMsg, setSeedMsg] = useState('');
 
   useEffect(() => {
-    fetch('/api/admin/tenant-settings').
-    then((r) => r.json()).
-    then((d) => {
+    fetch('/api/admin/tenant-settings')
+    .then((r) => r.json())
+    .then((d) => {
       const val = d.plannedProductivity ?? 85;
       setBenchmark(val);
       setBenchmarkInput(String(val));
@@ -3563,7 +3563,7 @@ export default function AdminPage() {
             {effectiveTab === 'audit' && <AuditLogTab />}
             {effectiveTab === 'import' && <ImportTab />}
             {effectiveTab === 'support' && <SupportTab />}
-            {effectiveTab === 'instructions' && <InstructionsTab />}
+            {effectiveTab === 'instructions' && <InstructionsTab adminRole={adminRole} />}
             {effectiveTab === 'system-status' && (
             sysStatusUnlocked ?
             <SystemStatusTab /> :
