@@ -4,6 +4,9 @@ import { db } from '../../../db/index.js';
 import { users } from '../../../db/schema.js';
 import { logAudit } from '../../../lib/audit.js';
 import { getTenant } from '../../../middleware/tenant.js';
+import { validatePortalToken } from '../../../lib/portal-sessions.js';
+
+const ADMIN_ROLES = ['admin', 'system', 'owner'];
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector', 'manufacturing_engineer', 'mrb_engineer'];
@@ -11,6 +14,12 @@ const STAMP_ROLES = ['tech', 'inspector', 'manufacturing_engineer', 'mrb_enginee
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    // ── Auth guard: admin/system/owner only ───────────────────────────────────
+    const session = validatePortalToken(req.headers['x-portal-token']);
+    if (!session || !ADMIN_ROLES.includes(session.role)) {
+      return res.status(401).json({ error: 'UNAUTHORIZED', message: 'Admin access required' });
+    }
     const { username, badgeNumber, stampNumber, passcode, role } = req.body as {
       username:    string;
       badgeNumber: string;

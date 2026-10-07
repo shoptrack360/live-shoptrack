@@ -3,8 +3,9 @@ import { db } from '../../../db/index.js';
 import { users, userModuleAccess } from '../../../db/schema.js';
 import { eq, asc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { validatePortalToken } from '../../../lib/portal-sessions.js';
 
-// All defined tracker modules
+const ADMIN_ROLES = ['admin', 'system', 'owner'];
 
 // All defined tracker modules
 export const MODULES = [
@@ -16,9 +17,15 @@ export const MODULES = [
   { key: 'p_planning',   label: 'P Planning' },
 ];
 
-export default async function handler(_req: Request, res: Response) {
+export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    // ── Auth guard: admin/system/owner only ───────────────────────────────────
+    const session = validatePortalToken(req.headers['x-portal-token']);
+    if (!session || !ADMIN_ROLES.includes(session.role)) {
+      return res.status(401).json({ error: 'UNAUTHORIZED', message: 'Admin access required' });
+    }
 
     const allUsers = await db.select({
       id: users.id,
