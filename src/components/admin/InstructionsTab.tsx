@@ -251,6 +251,55 @@ const SECTIONS: Section[] = [
     footer: 'Statement version 1.1 — verified against codebase October 2026. Update this section any time a compliance-relevant feature changes.'
   },
   {
+    id: 'user-registry-admin',
+    icon: '👤',
+    title: 'User Registry — Add, Edit, Reset & Manage Users',
+    subtitle: 'The User Registry in the Users tab is the primary tool for managing portal accounts. It covers adding new users, editing existing records, resetting passcodes, toggling active status, and controlling per-module access through the Module Access Matrix.',
+    steps: [
+      {
+        label: 'Opening the User Registry',
+        detail: 'Go to Admin Panel → Users tab. The User Registry section appears at the top. Use the "+ Add User" button to expand the add form, and "▼ Show List" to expand the user table. Both panels are collapsed by default to keep the view clean.'
+      },
+      {
+        label: 'Adding a new user',
+        detail: 'Click "+ Add User" to expand the form. Fill in Username (required), Badge Number (required for all roles except Demo, Visitor, and System), Stamp Number (required only for Tech and Inspector roles), Passcode (required), and Role. Click "+ Add User" to save. The new user appears at the top of the list (newest first). Passcodes are bcrypt-hashed at cost factor 12 — they are never stored in plain text.'
+      },
+      {
+        label: 'Badge and stamp number rules',
+        detail: 'Badge Number is required for all roles except Demo, Visitor, and System — those three roles have no badge number. Stamp Number is required only for Tech and Inspector roles. For all other roles, the Stamp # field is visible but dimmed — leave it blank. If you enter a stamp number for a non-Tech/Inspector role, it will be saved but is not used by any module gate.'
+      },
+      {
+        label: 'Editing a user record',
+        detail: 'In the user table, click "Edit" on any row. The row switches to inline edit mode — you can update Username, Badge #, Stamp #, and Role directly in the table. Passcode cannot be changed from the edit row — use "Reset Passcode" for that. Click "Save" to apply changes or "Cancel" to discard. The table refreshes automatically after a successful save.'
+      },
+      {
+        label: 'Resetting a passcode',
+        detail: 'Click "Reset Passcode" on any user row. A modal appears showing the username. Enter a new passcode and confirm it, then click "Reset." The new passcode is bcrypt-hashed and saved immediately. The user can log in with the new passcode right away — no session invalidation is needed.'
+      },
+      {
+        label: 'Activating and deactivating users',
+        detail: 'Click "Deactivate" on an active user to prevent them from logging in. The status column changes to Inactive (shown in red). Click "Activate" to restore access. Deactivated users cannot log in but their records and history are preserved. Use this instead of deleting a user when someone leaves temporarily or their access needs to be suspended.'
+      },
+      {
+        label: 'Module Access Matrix — what it controls',
+        detail: 'Below the User Registry is the Module Access Matrix. It shows a grid of all non-admin users (rows) against the 6 tracker modules (columns): Task Timesheet, QA Approval Tracker, WO Tracker, NCR Tracker, Actual Hours, and P Planning. Each cell is a toggle — ✓ means the user is approved for that module, ✗ means they are not. Admin, System, and Owner roles bypass the matrix entirely and always have full access.'
+      },
+      {
+        label: 'Toggling module access',
+        detail: 'Click any ✓ or ✗ cell in the matrix to flip it. The change saves instantly — there is no Save button. The cell shows a brief "…" spinner while the update is in flight, then refreshes. A user who is toggled off for a module will be denied at the module login gate even if they know the passcode.'
+      },
+      {
+        label: 'How module access interacts with the login gate',
+        detail: 'When a user attempts to enter a module, the ModuleLoginGate checks two things: (1) their role is allowed for that module, and (2) their module access row is approved in the matrix. Both must pass. If a user has the right role but their matrix cell is ✗, they see an access denied message. Toggling the cell to ✓ takes effect immediately — no logout or session restart is needed.'
+      },
+      {
+        label: 'System role is hidden from the matrix',
+        detail: 'The System role does not appear in the Module Access Matrix. System accounts bypass the matrix entirely and always have full workspace access. Demo and Visitor roles appear in the matrix but their access is session-scoped — data they create does not persist after logout regardless of matrix state.'
+      }
+    ],
+    footer: 'All user changes (add, edit, role change, passcode reset, activate/deactivate) are written to the audit log automatically. Module access toggles are not currently audit-logged — this is a known gap.'
+  },
+  {
     id: 'registry-panels',
     icon: '🗂',
     title: 'Registry Panels — Verify & Manage Imported Data',
