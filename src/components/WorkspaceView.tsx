@@ -143,7 +143,7 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
 const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
 
-const ADMIN_ROLES = ['admin'];
+const ADMIN_ROLES = ['admin', 'owner'];
 
 interface WorkspaceViewProps {
   onLock: () => void;
