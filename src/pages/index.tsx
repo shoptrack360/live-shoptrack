@@ -92,6 +92,8 @@ export default function HomePage() {
   });
   const [loginTab, setLoginTab] = useState<'passcode' | 'qr'>('passcode');
   const [helpOpen, setHelpOpen] = useState(false);
+  const [visitorEnabled, setVisitorEnabled] = useState(false);
+  const [visitorLoading, setVisitorLoading] = useState(false);
 
   // QR code state (mobile scanner tab only)
   // Lazy initializer runs synchronously on first render (client-only, no SSR window access needed
@@ -132,6 +134,12 @@ export default function HomePage() {
     // Pre-fill username from ?user= query param (e.g. from a username-only QR code)
     const userParam = searchParams.get('user');
     if (userParam) setUsername(userParam);
+
+    // ── Visitor access status ─────────────────────────────────────────────────
+    fetch('/api/portal/visitor-status')
+      .then((r) => r.json())
+      .then((d: { enabled: boolean }) => setVisitorEnabled(d.enabled))
+      .catch(() => { /* non-fatal */ });
   }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
   const [authError, setAuthError] = useState('');
   const [passkeyAvailable, setPasskeyAvailable] = useState(false);
@@ -202,13 +210,45 @@ export default function HomePage() {
     }
   }
 
+  async function handleVisitorLogin() {
+    if (visitorLoading) return;
+    setVisitorLoading(true);
+    setAuthError('');
+    try {
+      const res = await fetch('/api/portal/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'visitor', passcode: '555555' })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setAuthError(data.error ?? 'Visitor access unavailable.');
+        setVisitorLoading(false);
+        return;
+      }
+      sessionStorage.setItem(SESSION_KEY, data.username);
+      sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
+      if (data.stampNumber != null) {
+        sessionStorage.setItem('lst_portal_stamp', data.stampNumber);
+      }
+      if (data.token) {
+        sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
+        localStorage.setItem(SESSION_TOKEN_KEY, data.token);
+      }
+      setAuthorized(true);
+      window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
+    } catch {
+      setAuthError('Connection error — please try again.');
+    } finally {
+      setVisitorLoading(false);
+    }
+  }
+
   function handleLock() {
-    // If this is a demo visitor session, wipe sandbox data and redirect to /explore
     if (isDemoSession()) {
       void endDemoSession();
       return;
     }
-    sessionStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_ROLE_KEY);
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
     sessionStorage.removeItem('lst_portal_stamp');
@@ -458,6 +498,21 @@ export default function HomePage() {
                       <Zap size={15} />
                       {home.authorizeButton}
                     </motion.button>
+
+                    {/* ── Visitor access hint ── */}
+                    {visitorEnabled && (
+                      <p className="text-center text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        First time here?{' '}
+                        <button
+                          type="button"
+                          onClick={handleVisitorLogin}
+                          disabled={visitorLoading}
+                          className="underline underline-offset-2 transition-colors duration-150"
+                          style={{ color: 'hsl(var(--primary))', background: 'none', border: 'none', padding: 0, cursor: visitorLoading ? 'wait' : 'pointer' }}>
+                          {visitorLoading ? 'Entering…' : 'Click here to enter as a Visitor'}
+                        </button>
+                      </p>
+                    )}
 
                     {/* Biometric login button — shown only when a passkey is registered for this username */}
                     {passkeyAvailable && (

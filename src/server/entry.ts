@@ -127,6 +127,7 @@ import portal__passkey__register_options__post from "./api/portal/passkey/regist
 import portal__passkey__register_verify__post from "./api/portal/passkey/register-verify/POST";
 import portal__qr_login__get from "./api/portal/qr-login/GET";
 import portal__qr_token__post from "./api/portal/qr-token/POST";
+import portal__visitor_status__get from "./api/portal/visitor-status/GET";
 import qa__inspect__post from "./api/qa/inspect/POST";
 import qa__inspect__photo__post from "./api/qa/inspect/photo/POST";
 import qa__pending_ncr__get from "./api/qa/pending-ncr/GET";
@@ -379,6 +380,7 @@ app.post("/api/ncr/workflow/:id/supersede", ncr__workflow__id__supersede__post);
 app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
 app.post("/api/onboarding/register", onboarding__register__post);
 app.post("/api/portal/auth", portal__auth__post);
+app.get("/api/portal/visitor-status", portal__visitor_status__get);
 app.get("/api/portal/kpis", requirePortalAuth, portal__kpis__get);
 app.post("/api/portal/passkey/auth-options", portal__passkey__auth_options__post);
 app.post("/api/portal/passkey/auth-verify", portal__passkey__auth_verify__post);
