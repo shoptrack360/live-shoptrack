@@ -4827,6 +4827,26 @@
       "classifiedAt": 1791351165988,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791351147751_file_AiaM1d9GjU.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099FF",
+        "#FF6600",
+        "#1A1A1A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a live MRO platform landing page showing hero section with ShopTrack 360 branding, task status dashboards, and CTA button. User is flagging this as an unauthorized or incorrect deployment.",
+      "fileName": "screenshot-2026-10-07T05-36-48.jpg",
+      "classifiedAt": 1791351440358,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791351409090_file_tWkYkdLVUh.jpg"
     }
   ]
 }
