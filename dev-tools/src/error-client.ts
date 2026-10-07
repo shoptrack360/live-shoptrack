@@ -19,6 +19,15 @@ function postToParent<K extends BusEventType>(message: BusMessage<K>): void {
 }
 
 /**
+ * The preview is about to apply new files. Called from `vite:beforeUpdate`
+ * and `vite:beforeFullReload`. The HMR audit drawer's `HMR_EVENT` is a
+ * separate, opt-in stream and is not this signal.
+ */
+export function postPreviewContentChanged(kind: 'update' | 'full-reload'): void {
+  postToParent({ type: 'PREVIEW_CONTENT_CHANGED', kind, timestamp: Date.now() });
+}
+
+/**
  * Advance to a new render generation and announce it to the parent.
  * Called from Vite HMR events (`vite:beforeUpdate`, `vite:beforeFullReload`)
  * and once at module init to cover cold-start / full-reload scenarios.
@@ -706,6 +715,21 @@ export function hmrGateMessagePayload(e: MessageEvent): { active: boolean } | nu
   return { active: Boolean(e.data.isProcessing) };
 }
 
+/** Vite `beforeUpdate`. Posts even when the HMR audit drawer is off. */
+export function handlePreviewBeforeUpdate(): void {
+  beginNewRenderCycle();
+  postPreviewContentChanged('update');
+}
+
+/** Vite `beforeFullReload`, including the reload the HMR gate sends at turn end. */
+export function handlePreviewBeforeFullReload(): void {
+  if (currentError || overlayElement) {
+    clearCompileError();
+  }
+  beginNewRenderCycle();
+  postPreviewContentChanged('full-reload');
+}
+
 // Hook into Vite HMR for errors during development
 if (import.meta.env.MODE === 'development' && import.meta.hot) {
   const handleHmrError = (data: any) => {
@@ -736,10 +760,6 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
   // replaced render are evicted. Errors thrown by the subsequent render
   // will be POSTed under the new cycleId and surface on the next
   // validator drain.
-  const handleBeforeUpdate = () => {
-    beginNewRenderCycle();
-  };
-
   // Standard Vite error event
   import.meta.hot.on('vite:error', handleHmrError);
 
@@ -750,7 +770,7 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
   import.meta.hot.on('vite:afterUpdate', handleAfterUpdate);
 
   // New render generation marker
-  import.meta.hot.on('vite:beforeUpdate', handleBeforeUpdate);
+  import.meta.hot.on('vite:beforeUpdate', handlePreviewBeforeUpdate);
 
   // Clear overlay before full reload so a stale one doesn't flash as the
   // new page is initializing. Also start a new cycle here: even though
@@ -758,13 +778,7 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
   // again at top-level), announcing it now guarantees a rotation lands
   // at the server even if the new page's init never runs (e.g. the
   // reload fails partway).
-  const handleBeforeFullReload = () => {
-    if (currentError || overlayElement) {
-      clearCompileError();
-    }
-    beginNewRenderCycle();
-  };
-  import.meta.hot.on('vite:beforeFullReload', handleBeforeFullReload);
+  import.meta.hot.on('vite:beforeFullReload', handlePreviewBeforeFullReload);
 
   // HMR audit: conditionally emit events to the parent builder for the
   // debug drawer. Toggled at runtime via SET_HMR_AUDIT postMessage — no
@@ -835,8 +849,8 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
     import.meta.hot!.off('vite:error', handleHmrError);
     import.meta.hot!.off('compile-error', handleHmrError);
     import.meta.hot!.off('vite:afterUpdate', handleAfterUpdate);
-    import.meta.hot!.off('vite:beforeUpdate', handleBeforeUpdate);
-    import.meta.hot!.off('vite:beforeFullReload', handleBeforeFullReload);
+    import.meta.hot!.off('vite:beforeUpdate', handlePreviewBeforeUpdate);
+    import.meta.hot!.off('vite:beforeFullReload', handlePreviewBeforeFullReload);
     import.meta.hot!.off('vite:beforeUpdate', handleAuditBeforeUpdate);
     import.meta.hot!.off('vite:beforeFullReload', handleAuditBeforeFullReload);
     import.meta.hot!.off('vite:error', handleAuditError);

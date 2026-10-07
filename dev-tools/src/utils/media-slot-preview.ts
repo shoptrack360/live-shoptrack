@@ -5,7 +5,7 @@ import {
   restoreBackgroundVideoHost,
 } from "./autoplay-video";
 import { setMediaReplaceLockedElement } from "./media-replace-session";
-import { collectMediaSlotDomMatches, videoOwnSrcMatchesSlot } from "./media-slot-dom";
+import { collectMediaSlotDomMatches, holdPosterPlayback, releasePosterPlayback, videoOwnSrcMatchesSlot } from "./media-slot-dom";
 import { showSelectionOverlay, updateSelectionOverlay } from "./selection-overlay";
 
 /** Marks provisional preview nodes so MutationObserver media patching ignores them. */
@@ -33,6 +33,8 @@ type PreviewStash =
       element: HTMLVideoElement
       /** null when the video had no resolvable poster — revert skips rather than blanking. */
       originalPoster: string | null
+      /** True when this preview started the poster hold. Revert releases only that hold. */
+      suspendedForPreview: boolean
     })
   | (PreviewStashBase & {
       kind: "background"
@@ -110,6 +112,25 @@ type PreviewStash =
       element: HTMLElement
       insertedVideo: HTMLVideoElement
       pictureDisplay: string
+    })
+  | (PreviewStashBase & {
+      kind: "video-poster-to-video"
+      element: HTMLVideoElement
+      insertedVideo: HTMLVideoElement
+      hiddenVideoDisplay: string
+      /** True when this preview started the poster hold. Revert releases only that hold. */
+      suspendedForPreview: boolean
+    })
+  | (PreviewStashBase & {
+      kind: "video-to-video-poster"
+      element: HTMLVideoElement
+      variant: "reveal-patched"
+      revealedVideo: HTMLVideoElement
+      revealedVideoOriginalPoster: string | null
+      revealedVideoOriginalSrc: string | null
+      revealedVideoSources: HTMLSourceElement[]
+      hiddenVideo: HTMLVideoElement
+      hiddenVideoDisplay: string
     })
 
 let stash: PreviewStash | null = null
@@ -229,6 +250,27 @@ function findPatchedPictureSibling(video: HTMLVideoElement): HTMLElement | null 
   return null
 }
 
+function detachVideoSources(sources: HTMLSourceElement[]): void {
+  sources.forEach((source: HTMLSourceElement): void => {
+    source.remove()
+  })
+}
+
+function restoreVideoSources(video: HTMLVideoElement, sources: HTMLSourceElement[]): void {
+  const anchor: ChildNode | null = video.firstChild
+  sources.forEach((source: HTMLSourceElement): void => {
+    video.insertBefore(source, anchor)
+  })
+}
+
+function findPatchedVideoSibling(video: HTMLVideoElement): HTMLVideoElement | null {
+  const prev: Element | null = video.previousElementSibling
+  if (prev instanceof HTMLVideoElement && prev.getAttribute("data-airo-video-patched")) {
+    return prev
+  }
+  return null
+}
+
 function createPreviewVideo(previewUrl: string, template: HTMLElement): HTMLVideoElement {
   const video: HTMLVideoElement = document.createElement("video")
   video.className = template.className
@@ -282,9 +324,11 @@ function hasRecoverablePreviewNodes(current: PreviewStash): boolean {
       return current.variant === "insert-provisional"
     case "video-to-img":
     case "video-to-picture":
+    case "video-to-video-poster":
       return true
     case "bg-to-video":
     case "picture-to-video":
+    case "video-poster-to-video":
       return true
     case "img":
     case "video":
@@ -342,6 +386,8 @@ export function revertMediaSlotPreview(): boolean {
     }
     case "video-poster": {
       restorePoster(current.element, current.originalPoster)
+      current.element.removeAttribute(PREVIEW_ATTR)
+      if (current.suspendedForPreview) releasePosterPlayback(current.element)
       return true
     }
     case "background": {
@@ -414,6 +460,29 @@ export function revertMediaSlotPreview(): boolean {
     case "picture-to-video": {
       current.insertedVideo.remove()
       current.element.style.display = current.pictureDisplay
+      return true
+    }
+    case "video-poster-to-video": {
+      current.insertedVideo.remove()
+      current.element.removeAttribute(PREVIEW_ATTR)
+      current.element.style.display = current.hiddenVideoDisplay
+      if (current.suspendedForPreview) releasePosterPlayback(current.element)
+      return true
+    }
+    case "video-to-video-poster": {
+      restorePoster(current.revealedVideo, current.revealedVideoOriginalPoster)
+      restoreMediaSrc(current.revealedVideo, current.revealedVideoOriginalSrc)
+      restoreVideoSources(current.revealedVideo, current.revealedVideoSources)
+      if (current.revealedVideoOriginalSrc !== null || current.revealedVideoSources.length > 0) {
+        current.revealedVideo.load()
+      }
+      current.revealedVideo.style.display = "none"
+      current.revealedVideo.setAttribute("data-airo-video-patched", "true")
+      // hiddenVideo's own src is never touched while this preview is active (only its
+      // display is toggled), so there is nothing to restore — calling .load() here would
+      // just restart this actively-playing committed video for no reason.
+      current.hiddenVideo.style.display = current.hiddenVideoDisplay
+      current.revealedVideo.removeAttribute(PREVIEW_ATTR)
       return true
     }
   }
@@ -520,14 +589,56 @@ export function previewMediaSlot(
 
     if (!videoOwnSrcMatchesSlot(video, slotPath)) {
       // Matched only via poster: the video's own content isn't this slot, so only
-      // its poster represents this occurrence — swap the poster, not the video itself.
+      // its poster represents this occurrence.
+      if (wantVideo) {
+        // A <video poster> must be an image, so a video preview can't be assigned there —
+        // insert a provisional preview video instead, mirroring the img/picture insert-provisional paths.
+        const parent: (Node & ParentNode) | null = video.parentNode
+        if (!parent) {
+          return false
+        }
+        // Suspend the original video's own (possibly unrelated, possibly autoplaying)
+        // playback while it's hidden behind the provisional preview video — mirrors the
+        // poster-swap-only branch below, which has the same hazard.
+        const suspendedForPreview: boolean = !video.hasAttribute("data-airo-poster-hold")
+        if (suspendedForPreview) holdPosterPlayback(video)
+        const insertedVideo: HTMLVideoElement = createPreviewVideo(previewUrl, video)
+        if (video.width) insertedVideo.width = video.width
+        if (video.height) insertedVideo.height = video.height
+        stash = {
+          kind: "video-poster-to-video",
+          slotPath,
+          occurrenceIndex,
+          element: video,
+          insertedVideo,
+          hiddenVideoDisplay: video.style.display,
+          suspendedForPreview,
+        }
+        // Mark the host itself, not just the inserted video: otherwise a concurrent
+        // manifest/HMR patch (patchVideoPosterHost) doesn't recognize this provisional
+        // sibling as already representing the slot and inserts a second, committed
+        // one — then revert unconditionally reveals the host next to it.
+        video.setAttribute(PREVIEW_ATTR, "video-poster-to-video")
+        video.style.display = "none"
+        parent.insertBefore(insertedVideo, video.nextSibling)
+        pinOverlay(insertedVideo, previewUrl)
+        return true
+      }
+
+      // Swap the poster, not the video itself. Suspend playback first when this
+      // host was still playing, then mark it so poster observers do not resume
+      // the unrelated source while the CDN image is showing.
+      const suspendedForPreview: boolean = !video.hasAttribute("data-airo-poster-hold")
+      if (suspendedForPreview) holdPosterPlayback(video)
       stash = {
         kind: "video-poster",
         slotPath,
         occurrenceIndex,
         element: video,
         originalPoster: readPoster(video),
+        suspendedForPreview,
       }
+      video.setAttribute(PREVIEW_ATTR, "poster")
       video.poster = previewUrl
       pinOverlay(video, previewUrl)
       return true
@@ -594,6 +705,38 @@ export function previewMediaSlot(
       blankPictureSources(sourceSrcsets)
       patchedPictureFallbackImg.src = previewUrl
       pinOverlay(patchedPictureFallbackImg, previewUrl)
+      return true
+    }
+
+    const patchedVideo: HTMLVideoElement | null = findPatchedVideoSibling(video)
+    if (patchedVideo) {
+      const revealedVideoSources: HTMLSourceElement[] = Array.from(patchedVideo.querySelectorAll("source"))
+      stash = {
+        kind: "video-to-video-poster",
+        variant: "reveal-patched",
+        slotPath,
+        occurrenceIndex,
+        element: video,
+        revealedVideo: patchedVideo,
+        revealedVideoOriginalPoster: readPoster(patchedVideo),
+        revealedVideoOriginalSrc: readMediaSrc(patchedVideo),
+        revealedVideoSources,
+        hiddenVideo: video,
+        hiddenVideoDisplay: video.style.display,
+      }
+      video.style.display = "none"
+      // Mark the host before its poster leaves the video slot. Poster observers
+      // otherwise see no slot, remove this committed sibling, and clear the patch flag.
+      patchedVideo.setAttribute(PREVIEW_ATTR, "poster")
+      // Drop the host's own src and <source> children before load(). removeAttribute("src")
+      // leaves a <source>-backed video selected, so its frames cover the preview poster.
+      patchedVideo.pause()
+      detachVideoSources(revealedVideoSources)
+      patchedVideo.removeAttribute("src")
+      patchedVideo.load()
+      patchedVideo.style.display = ""
+      patchedVideo.poster = previewUrl
+      pinOverlay(patchedVideo, previewUrl)
       return true
     }
 

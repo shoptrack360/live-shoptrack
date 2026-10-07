@@ -16,6 +16,17 @@ const publicScript: string = readFileSync(
   "utf8",
 );
 
+const developmentModeSource: string = readFileSync(
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../components/DevelopmentMode.tsx"),
+  "utf8",
+);
+
+function sourceSlice(source: string, startMarker: string, endMarker: string): string {
+  const start: number = source.indexOf(startMarker);
+  const end: number = source.indexOf(endMarker, start + startMarker.length);
+  return source.slice(start, end);
+}
+
 describe("airo-video-slots.js Safari autoplay parity", function parityTests() {
   it("ships the same background fill style as autoplay-video.ts", function fillStyle() {
     expect(publicScript).toContain(BG_VIDEO_FILL_STYLE);
@@ -31,6 +42,18 @@ describe("airo-video-slots.js Safari autoplay parity", function parityTests() {
     expect(publicScript).toMatch(/if \(video\.readyState >= 2\)/);
     expect(publicScript).toContain("video.addEventListener('loadeddata', kick, { once: true })");
     expect(publicScript).toContain("requestAnimationFrame(kick)");
+  });
+
+  it("treats a present non-video manifest slot as an image in both copies", function imageSlotParity() {
+    const runtimeImageSlot: string = sourceSlice(publicScript, "function isImageSlot", "function isVideoSlot");
+    const devToolsHold: string = sourceSlice(developmentModeSource, "function slotTypeIsImage", "function holdImagePosterHost");
+
+    expect(runtimeImageSlot).toContain("hasOwnProperty.call(mediaTypes, slotPath)");
+    expect(runtimeImageSlot).toContain("mediaTypes[slotPath] !== 'video'");
+    expect(runtimeImageSlot).not.toContain("=== 'image'");
+    expect(devToolsHold).toContain("hasOwnProperty.call(mediaState.types, slotPath)");
+    expect(devToolsHold).toContain("mediaState.types[slotPath] !== 'video'");
+    expect(devToolsHold).not.toContain("=== 'image'");
   });
 
   it("mirrors prepareBackgroundVideoHost Safari clear-bg contract", function hostParity() {

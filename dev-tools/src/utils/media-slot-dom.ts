@@ -178,6 +178,9 @@ export function collectMediaSlotDomMatches(slotPath: string): HTMLElement[] {
   });
 
   document.querySelectorAll<HTMLVideoElement>("video").forEach((video: HTMLVideoElement): void => {
+    if (video.getAttribute("data-airo-video-patched") && hasLiveVideoSibling(video)) {
+      return;
+    }
     if (elementDisplaysSlot(video, slotPath)) {
       matches.push(video);
     }
@@ -228,6 +231,33 @@ export function collectMediaSlotDomMatches(slotPath: string): HTMLElement[] {
  *  `styleSource` supplies the className/style/size to copy onto the video; it defaults
  *  to `host`, but callers should pass the fallback <img> for a <picture> host, since
  *  sizing/positioning classes usually live on the img rather than the bare <picture>. */
+/** Remove an injected video for `slotPath` left orphaned elsewhere in `host`'s parent —
+ *  a remount leftover whose previous sibling is no longer a patched host. A video still
+ *  owned by its own (still-patched) host is left alone, so two poster-only hosts sharing
+ *  one parent and one slot don't clobber each other. Scoped to the video poster-only
+ *  upgrade path; insertVideoSiblingForSlot's own dedup (host's direct next sibling only)
+ *  is what img/picture upgrades rely on and is left as-is. */
+export function removeOrphanedVideoSiblingForSlot(host: HTMLElement, slotPath: string): void {
+  const parent: (Node & ParentNode) | null = host.parentNode;
+  if (!parent) return;
+  let child: Element | null = parent.firstElementChild;
+  while (child) {
+    const next: Element | null = child.nextElementSibling;
+    const previous: Element | null = child.previousElementSibling;
+    const ownedByPatchedHost: boolean = previous !== null && previous.getAttribute("data-airo-video-patched") !== null;
+    if (
+      child !== host &&
+      child instanceof HTMLVideoElement &&
+      child.hasAttribute("data-airo-video") &&
+      child.getAttribute("data-slot") === slotPath &&
+      !ownedByPatchedHost
+    ) {
+      child.remove();
+    }
+    child = next;
+  }
+}
+
 export function insertVideoSiblingForSlot(
   host: HTMLElement,
   videoSrc: string,
@@ -244,7 +274,7 @@ export function insertVideoSiblingForSlot(
   const video: HTMLVideoElement = document.createElement("video");
   video.className = sizingSource.className;
   video.style.cssText = sizingSource.style.cssText;
-  if (sizingSource instanceof HTMLImageElement) {
+  if (sizingSource instanceof HTMLImageElement || sizingSource instanceof HTMLVideoElement) {
     if (sizingSource.width) video.width = sizingSource.width;
     if (sizingSource.height) video.height = sizingSource.height;
   }
@@ -254,6 +284,12 @@ export function insertVideoSiblingForSlot(
   configureAutoplayVideo(video);
   video.src = videoSrc;
   host.setAttribute("data-airo-video-patched", "true");
+  // A <video> host (poster-only upgrade) keeps playing — possibly with audio —
+  // once hidden unless its playback is suspended first; an <img>/<picture> host
+  // has no playback to suspend, so this is a no-op for those.
+  if (host instanceof HTMLVideoElement) {
+    holdPosterPlayback(host);
+  }
   host.style.display = "none";
   host.parentNode?.insertBefore(video, host.nextSibling);
   return video;
@@ -330,6 +366,9 @@ export function restorePatchedHostBeforeVideo(video: HTMLVideoElement, slotPath:
     prevHost.src = url.toString();
   } else if (prevHost.tagName === "PICTURE") {
     cacheBustPictureForSlot(prevHost, slotPath, timestamp);
+  } else if (prevHost instanceof HTMLVideoElement) {
+    cacheBustVideoPosterForSlot(prevHost, slotPath, timestamp);
+    holdPosterPlayback(prevHost);
   }
 
   video.remove();
@@ -349,6 +388,44 @@ export function videoOwnSrcMatchesSlot(video: HTMLVideoElement, slotPath: string
     }
   }
   return false;
+}
+
+const POSTER_HOLD_ATTR: string = "data-airo-poster-hold";
+const PRESERVED_AUTOPLAY_ATTR: string = "data-airo-preserved-autoplay";
+const PRESERVED_PRELOAD_ATTR: string = "data-airo-preserved-preload";
+
+/** Show the poster instead of an autoplaying frame. The host keeps its src and
+ *  <source> children so controls can still play them. A repeat call does not reload. */
+export function holdPosterPlayback(video: HTMLVideoElement): void {
+  if (video.hasAttribute(POSTER_HOLD_ATTR)) return;
+  if (video.hasAttribute("autoplay") || video.autoplay) {
+    video.setAttribute(PRESERVED_AUTOPLAY_ATTR, video.getAttribute("autoplay") ?? "");
+  }
+  video.setAttribute(PRESERVED_PRELOAD_ATTR, video.getAttribute("preload") ?? "");
+  video.setAttribute(POSTER_HOLD_ATTR, "");
+  video.removeAttribute("autoplay");
+  video.autoplay = false;
+  video.preload = "none";
+  video.pause();
+  video.load();
+}
+
+/** Put back the autoplay and preload a poster hold suspended. */
+export function releasePosterPlayback(video: HTMLVideoElement): void {
+  if (!video.hasAttribute(POSTER_HOLD_ATTR)) return;
+  video.removeAttribute(POSTER_HOLD_ATTR);
+  const preload: string | null = video.getAttribute(PRESERVED_PRELOAD_ATTR);
+  video.removeAttribute(PRESERVED_PRELOAD_ATTR);
+  if (preload) video.setAttribute("preload", preload);
+  else video.removeAttribute("preload");
+  const restoreAutoplay: boolean = video.hasAttribute(PRESERVED_AUTOPLAY_ATTR);
+  if (restoreAutoplay) {
+    const autoplayValue: string | null = video.getAttribute(PRESERVED_AUTOPLAY_ATTR);
+    video.removeAttribute(PRESERVED_AUTOPLAY_ATTR);
+    video.setAttribute("autoplay", autoplayValue ?? "");
+    video.autoplay = true;
+  }
+  if (restoreAutoplay && video.style.display !== "none") video.load();
 }
 
 /** Rewrite a <video poster> to bypass cache for a slot, if the poster currently displays it. */
@@ -459,8 +536,14 @@ export function reconcileMediaSlotElement(
 
     if (!isVideo) {
       if (!videoOwnSrcMatchesSlot(video, slotPath)) {
-        // Matched only via poster: the video's own content isn't this slot, so
-        // only its poster represents the "image" side — leave the video intact.
+        // Matched only via poster. Cache-bust that image. An ordinary autoplay
+        // video was never upgraded, so leave its playback alone. Hold only when
+        // this reload reveals a host whose injected sibling is gone.
+        if (video.getAttribute("data-airo-video-patched") && !hasLiveVideoSibling(video)) {
+          video.removeAttribute("data-airo-video-patched");
+          video.style.display = "";
+          holdPosterPlayback(video);
+        }
         cacheBustVideoPosterForSlot(video, slotPath, timestamp);
         return;
       }
@@ -478,8 +561,21 @@ export function reconcileMediaSlotElement(
     } else {
       if (!videoOwnSrcMatchesSlot(video, slotPath)) {
         // Matched only via poster: this video's own content is unrelated to the
-        // slot, so only cache-bust its poster rather than overwriting its src.
-        cacheBustVideoPosterForSlot(video, slotPath, timestamp);
+        // slot, so commit the same video representation the poster-to-video
+        // preview showed by inserting a sibling video, mirroring the img/picture
+        // upgrade path — including their orphan reset, so insertVideoSiblingForSlot
+        // doesn't copy a stale display:none (left over from a sibling an app
+        // re-render/HMR dropped) onto the newly inserted video.
+        const existingVideo: Element | null = video.nextElementSibling;
+        if (existingVideo?.hasAttribute("data-airo-video")) {
+          existingVideo.remove();
+        }
+        video.removeAttribute("data-airo-video-patched");
+        video.style.display = "";
+        removeOrphanedVideoSiblingForSlot(video, slotPath);
+        const videoUrl: URL = new URL(window.location.origin + videoSlotPattern);
+        videoUrl.searchParams.set("_t", String(timestamp));
+        insertVideoSiblingForSlot(video, videoUrl.toString(), slotPath, caption);
         return;
       }
 

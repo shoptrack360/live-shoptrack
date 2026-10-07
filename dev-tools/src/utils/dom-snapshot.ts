@@ -15,10 +15,125 @@ const HMR_EVENT: string = '__dev_tools_hmr_update'
  * walk ≈ MAX_ROUTES × (ROUTE_SETTLE_MAX_MS + per-route capture) + HMR settle +
  * route discovery ≈ 55s; the builder allots 90s so a completed response is never
  * discarded before it arrives. Keep the two comments stating the same figures.
+ *
+ * When a newer `REQUEST_DOM_SNAPSHOT` arrives mid-walk, {@link createDomSnapshotWalkCoordinator}
+ * aborts the in-flight walk (no response for the old requestId) and starts the
+ * latest queued id — so the builder's 90s budget covers one full walk for the
+ * latest commit, not a silent ignore + timeout.
  */
 export const MAX_ROUTES: number = 20
 export const ROUTE_SETTLE_MAX_MS: number = 2000
 export const ROUTE_SETTLE_QUIET_MS: number = 250
+
+/** Poll interval while racing settle waits against a supersede signal. */
+const SUPERSEDE_POLL_MS: number = 50
+
+export interface DomSnapshotWalkHandle {
+  requestId: string
+  /** True once a newer `enqueue` superseded this walk. */
+  isSuperseded: () => boolean
+}
+
+export interface DomSnapshotWalkCoordinator {
+  /**
+   * Request a multi-route walk. If one is already running, queue this id
+   * (latest wins) and mark the in-flight walk superseded so it stops at the
+   * next check and does not `deliver`.
+   */
+  enqueue: (requestId: string) => void
+}
+
+/**
+ * Serialize DOM snapshot walks and prefer the latest requestId.
+ *
+ * Builder cancels pending metadata when commit B arrives during commit A's
+ * walk; without this coordinator the iframe's old re-entrancy guard ignored B
+ * entirely, so B waited ~90s for a reply that never came.
+ *
+ * `TRoute` is the per-route snapshot shape (e.g. agents `RouteSnapshot`) so
+ * `executeWalk` and `deliver` share one type instead of casting through
+ * `unknown[]`.
+ */
+export function createDomSnapshotWalkCoordinator<TRoute>(options: {
+  executeWalk: (handle: DomSnapshotWalkHandle) => Promise<{ routes: TRoute[] }>
+  deliver: (requestId: string, routes: TRoute[]) => void
+}): DomSnapshotWalkCoordinator {
+  let inFlight: boolean = false
+  let generation: number = 0
+  let queuedRequestId: string | null = null
+
+  const run = async (requestId: string): Promise<void> => {
+    inFlight = true
+    const myGeneration: number = generation
+    const isSuperseded = (): boolean => generation !== myGeneration
+
+    let routes: TRoute[] = []
+    try {
+      const result: { routes: TRoute[] } = await options.executeWalk({ requestId, isSuperseded })
+      routes = result.routes
+    } catch (error: unknown) {
+      console.error('DOM snapshot: walk coordinator executeWalk failed', error)
+      routes = []
+    }
+
+    const superseded: boolean = isSuperseded()
+
+    if (!superseded) {
+      try {
+        options.deliver(requestId, routes)
+      } catch (error: unknown) {
+        console.error('DOM snapshot: walk coordinator deliver failed', error)
+      }
+    }
+
+    // Stay inFlight until this drain finishes so enqueue() cannot start a
+    // parallel walk in the gap between this run ending and the next starting.
+    const next: string | null = queuedRequestId
+    queuedRequestId = null
+    if (next !== null) {
+      void run(next)
+      return
+    }
+    inFlight = false
+  }
+
+  return {
+    enqueue: (requestId: string): void => {
+      if (!inFlight) {
+        void run(requestId)
+        return
+      }
+      queuedRequestId = requestId
+      generation += 1
+    },
+  }
+}
+
+/**
+ * Resolve when `settle` completes or `isSuperseded` becomes true, whichever
+ * first — so an aborted walk does not sit out a full route/HMR settle budget.
+ */
+export async function raceOrSuperseded(
+  settle: Promise<void>,
+  isSuperseded: () => boolean,
+  pollMs: number = SUPERSEDE_POLL_MS,
+): Promise<'settled' | 'superseded'> {
+  if (isSuperseded()) return 'superseded'
+
+  let pollId: ReturnType<typeof setInterval> | null = null
+  try {
+    return await Promise.race([
+      settle.then((): 'settled' => 'settled'),
+      new Promise<'superseded'>((resolve: (value: 'superseded') => void) => {
+        pollId = setInterval(() => {
+          if (isSuperseded()) resolve('superseded')
+        }, pollMs)
+      }),
+    ])
+  } finally {
+    if (pollId !== null) clearInterval(pollId)
+  }
+}
 
 /**
  * Curated list of dev-tools / preview chrome injected into the live document.

@@ -539,7 +539,7 @@ function firstMediaWithinRegion<T extends Element>(sibling: Element, selector: "
  *  to the fallback <img>'s own src. Without this, a responsive picture could be resolved
  *  using an inactive source and report the wrong image. Mirrors extractPictureSlotPath in
  *  media-slot-dom.ts. */
-function resolvePictureCandidateUrl(picture: Element, fallbackImg: HTMLImageElement): string | null {
+export function resolvePictureCandidateUrl(picture: Element, fallbackImg: HTMLImageElement): string | null {
   if (fallbackImg.currentSrc) return fallbackImg.currentSrc;
   const sources = picture.querySelectorAll<HTMLSourceElement>("source");
   for (const source of sources) {

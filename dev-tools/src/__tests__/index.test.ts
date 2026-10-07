@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../components/DevelopmentMode', (): { default: () => null } => ({ default: (): null => null }))
 vi.mock('../DevToolsProvider', (): { default: () => null } => ({ default: (): null => null }))
-vi.mock('../vite-plugin', (): { devToolsPlugin: () => null } => ({ devToolsPlugin: (): null => null }))
 vi.mock('../iframe-booting', (): { postIframeBootingBeacon: () => null } => ({ postIframeBootingBeacon: (): null => null }))
 vi.mock('../fullstory-injector', (): { injectFullStory: () => null } => ({ injectFullStory: (): null => null }))
 vi.mock('../utils/edit-mode-timer-pause', (): Record<string, never> => ({}))

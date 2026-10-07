@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
-import { collectMediaSlotDomMatches, findMediaSlotDomIndex, cacheBustPictureForSlot, cacheBustVideoPosterForSlot, videoOwnSrcMatchesSlot, insertVideoSiblingForSlot, reconcileMediaSlotElement, restorePatchedHostBeforeVideo, isPictureFallbackImg, extractSlotPath, extractPictureSlotPath, applyVersionToPictureSources, applyVersionToVideoPoster } from "../media-slot-dom";
+import { collectMediaSlotDomMatches, findMediaSlotDomIndex, cacheBustPictureForSlot, cacheBustVideoPosterForSlot, videoOwnSrcMatchesSlot, insertVideoSiblingForSlot, reconcileMediaSlotElement, restorePatchedHostBeforeVideo, isPictureFallbackImg, extractSlotPath, extractPictureSlotPath, applyVersionToPictureSources, applyVersionToVideoPoster, holdPosterPlayback, releasePosterPlayback } from "../media-slot-dom";
 
 describe("media-slot-dom", function packageTests() {
   let container: HTMLDivElement;
@@ -110,6 +110,20 @@ describe("media-slot-dom", function packageTests() {
         video.appendChild(source);
         container.appendChild(video);
         expect(collectMediaSlotDomMatches(slotPath)).toEqual([video]);
+      });
+
+      it("skips a poster-only video that has been upgraded to a live sibling video", function skipsUpgradedPosterOnlyVideo() {
+        const video: HTMLVideoElement = document.createElement("video");
+        video.src = "/airo-assets/videos/pages/home/unrelated";
+        video.poster = imageUrl;
+        video.setAttribute("data-airo-video-patched", "true");
+        video.style.display = "none";
+        container.appendChild(video);
+        const sibling: HTMLVideoElement = document.createElement("video");
+        sibling.setAttribute("data-airo-video", "true");
+        sibling.src = videoUrl;
+        container.appendChild(sibling);
+        expect(collectMediaSlotDomMatches(slotPath)).toEqual([sibling]);
       });
     });
 
@@ -412,6 +426,40 @@ describe("media-slot-dom", function packageTests() {
       expect(video.height).toBe(360);
     });
 
+    it("sizes the video from a poster-only video host when no styleSource is given", function sizesFromVideoHost() {
+      const posterVideo: HTMLVideoElement = document.createElement("video");
+      posterVideo.width = 640;
+      posterVideo.height = 360;
+      container.appendChild(posterVideo);
+
+      const video: HTMLVideoElement = insertVideoSiblingForSlot(posterVideo, videoUrl, slotPath);
+
+      expect(video.width).toBe(640);
+      expect(video.height).toBe(360);
+    });
+
+    it("suspends a poster-only video host's own playback before hiding it, so its audio doesn't keep playing underneath", function holdsPosterOnlyVideoHostBeforeHiding() {
+      const posterVideo: HTMLVideoElement = document.createElement("video");
+      posterVideo.autoplay = true;
+      posterVideo.src = "/airo-assets/videos/pages/home/unrelated";
+      posterVideo.load = vi.fn();
+      container.appendChild(posterVideo);
+
+      insertVideoSiblingForSlot(posterVideo, videoUrl, slotPath);
+
+      expect(posterVideo.hasAttribute("data-airo-poster-hold")).toBe(true);
+      expect(posterVideo.getAttribute("autoplay")).toBeNull();
+      expect(posterVideo.style.display).toBe("none");
+    });
+
+    it("does not try to suspend playback on an img or picture host", function doesNotHoldNonVideoHost() {
+      const picture: HTMLPictureElement = document.createElement("picture");
+      container.appendChild(picture);
+
+      expect(() => insertVideoSiblingForSlot(picture, videoUrl, slotPath)).not.toThrow();
+      expect(picture.hasAttribute("data-airo-poster-hold")).toBe(false);
+    });
+
     it("removes an existing video for the same slot before inserting a new one", function dedupesExistingVideo() {
       const picture: HTMLPictureElement = document.createElement("picture");
       container.appendChild(picture);
@@ -501,6 +549,37 @@ describe("media-slot-dom", function packageTests() {
       expect(container.contains(video)).toBe(false);
     });
 
+    it("reveals a patched poster video as its poster and keeps the unrelated source", function videoPosterRoundTrip() {
+      const host: HTMLVideoElement = document.createElement("video");
+      host.setAttribute("autoplay", "");
+      host.poster = imageUrl;
+      host.setAttribute("data-airo-video-patched", "true");
+      host.style.display = "none";
+      const source: HTMLSourceElement = document.createElement("source");
+      source.setAttribute("src", "/airo-assets/videos/pages/home/unrelated");
+      source.setAttribute("type", "video/mp4");
+      host.appendChild(source);
+      host.load = vi.fn();
+      container.appendChild(host);
+
+      const video: HTMLVideoElement = document.createElement("video");
+      video.src = videoUrl;
+      video.setAttribute("data-slot", slotPath);
+      video.setAttribute("data-airo-video", "");
+      container.appendChild(video);
+
+      expect(restorePatchedHostBeforeVideo(video, slotPath, 12345)).toBe(true);
+      expect(container.contains(video)).toBe(false);
+      expect(host.style.display).toBe("");
+      expect(host.getAttribute("data-airo-video-patched")).toBeNull();
+      expect(host.getAttribute("autoplay")).toBeNull();
+      expect(host.getAttribute("preload")).toBe("none");
+      expect(source.getAttribute("src")).toBe("/airo-assets/videos/pages/home/unrelated");
+      expect(source.getAttribute("type")).toBe("video/mp4");
+      expect(host.poster).toContain("_t=12345");
+      expect(host.load).toHaveBeenCalled();
+    });
+
     it("returns false and leaves the DOM untouched when there is no live patched predecessor", function noPredecessor() {
       const video: HTMLVideoElement = document.createElement("video");
       video.src = videoUrl;
@@ -510,6 +589,39 @@ describe("media-slot-dom", function packageTests() {
 
       expect(restorePatchedHostBeforeVideo(video, slotPath, 12345)).toBe(false);
       expect(container.contains(video)).toBe(true);
+    });
+  });
+
+  describe("#holdPosterPlayback", function holdPosterPlaybackTests() {
+    it("keeps sources, and restores autoplay without reloading a hold that is already in place", function reversibleHold() {
+      const video: HTMLVideoElement = document.createElement("video");
+      video.setAttribute("autoplay", "");
+      video.setAttribute("preload", "metadata");
+      video.setAttribute("src", "/airo-assets/videos/pages/home/unrelated");
+      video.poster = "/airo-assets/images/pages/home/hero";
+      const source: HTMLSourceElement = document.createElement("source");
+      source.setAttribute("src", "/airo-assets/videos/pages/home/other");
+      video.appendChild(source);
+      video.load = vi.fn();
+      container.appendChild(video);
+
+      holdPosterPlayback(video);
+      holdPosterPlayback(video);
+
+      expect(video.getAttribute("src")).toBe("/airo-assets/videos/pages/home/unrelated");
+      expect(source.getAttribute("src")).toBe("/airo-assets/videos/pages/home/other");
+      expect(video.getAttribute("autoplay")).toBeNull();
+      expect(video.getAttribute("preload")).toBe("none");
+      expect(video.load).toHaveBeenCalledTimes(1);
+
+      releasePosterPlayback(video);
+
+      expect(video.hasAttribute("data-airo-poster-hold")).toBe(false);
+      expect(video.getAttribute("autoplay")).toBe("");
+      expect(video.getAttribute("preload")).toBe("metadata");
+      expect(video.getAttribute("src")).toBe("/airo-assets/videos/pages/home/unrelated");
+      expect(source.getAttribute("src")).toBe("/airo-assets/videos/pages/home/other");
+      expect(video.load).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -985,18 +1097,63 @@ describe("media-slot-dom", function packageTests() {
         expect(img.src).toContain("_t=12345");
       });
 
-      it("cache-busts only the poster, leaving the video src untouched, when the video's own src belongs to a different slot", function posterOnlyMatchImageSide() {
+      it("cache-busts an ordinary autoplay video's poster without pausing it", function posterOnlyMatchImageSide() {
         const video: HTMLVideoElement = document.createElement("video");
         video.src = "/airo-assets/videos/pages/home/unrelated";
+        video.setAttribute("autoplay", "");
         video.poster = imageUrl;
         video.load = vi.fn();
         container.appendChild(video);
 
         reconcileMediaSlotElement(video, slotPath, false, 12345);
 
-        expect(video.src).toContain("unrelated");
+        expect(video.getAttribute("src")).toContain("unrelated");
+        expect(video.getAttribute("autoplay")).toBe("");
+        expect(video.hasAttribute("data-airo-poster-hold")).toBe(false);
         expect(video.poster).toContain("_t=12345");
         expect(video.load).not.toHaveBeenCalled();
+      });
+
+      it("recovers an orphaned poster-only video whose inserted sibling is gone", function recoversOrphanedPosterOnlyVideo() {
+        const video: HTMLVideoElement = document.createElement("video");
+        video.src = "/airo-assets/videos/pages/home/unrelated";
+        video.setAttribute("autoplay", "");
+        video.poster = imageUrl;
+        video.setAttribute("data-airo-video-patched", "true");
+        video.style.display = "none";
+        video.load = vi.fn();
+        container.appendChild(video);
+
+        reconcileMediaSlotElement(video, slotPath, false, 12345);
+
+        expect(video.getAttribute("data-airo-video-patched")).toBeNull();
+        expect(video.style.display).toBe("");
+        expect(video.getAttribute("autoplay")).toBeNull();
+        expect(video.hasAttribute("data-airo-poster-hold")).toBe(true);
+        expect(video.getAttribute("src")).toContain("unrelated");
+        expect(video.poster).toContain("_t=12345");
+      });
+
+      it("leaves a poster-only video patched when its live video sibling still represents the slot", function leavesLiveSiblingPatched() {
+        const video: HTMLVideoElement = document.createElement("video");
+        video.src = "/airo-assets/videos/pages/home/unrelated";
+        video.setAttribute("autoplay", "");
+        video.poster = imageUrl;
+        video.setAttribute("data-airo-video-patched", "true");
+        video.style.display = "none";
+        video.load = vi.fn();
+        const sibling: HTMLVideoElement = document.createElement("video");
+        sibling.setAttribute("data-airo-video", "true");
+        container.appendChild(video);
+        container.appendChild(sibling);
+
+        reconcileMediaSlotElement(video, slotPath, false, 12345);
+
+        expect(video.getAttribute("data-airo-video-patched")).toBe("true");
+        expect(video.style.display).toBe("none");
+        expect(video.getAttribute("autoplay")).toBe("");
+        expect(video.hasAttribute("data-airo-poster-hold")).toBe(false);
+        expect(video.poster).toContain("_t=12345");
       });
 
       it("swaps the src, reloads, and cache-busts the poster when isVideo is true and the video's own src matches", function upgradesVideoSrc() {
@@ -1015,18 +1172,79 @@ describe("media-slot-dom", function packageTests() {
         expect(video.poster).toContain("_t=12345");
       });
 
-      it("cache-busts only the poster, leaving the video src untouched, when isVideo is true but the video's own src belongs to a different slot", function posterOnlyMatchVideoSide() {
+      it("hides the video and inserts a video sibling for the slot when isVideo is true but the video's own src belongs to a different slot", function posterOnlyMatchVideoSide() {
         const video: HTMLVideoElement = document.createElement("video");
         video.src = "/airo-assets/videos/pages/home/unrelated";
         video.poster = imageUrl;
         video.load = vi.fn();
         container.appendChild(video);
 
-        reconcileMediaSlotElement(video, slotPath, true, 12345);
+        reconcileMediaSlotElement(video, slotPath, true, 12345, "Hero caption");
 
         expect(video.src).toContain("unrelated");
-        expect(video.poster).toContain("_t=12345");
-        expect(video.load).not.toHaveBeenCalled();
+        expect(video.style.display).toBe("none");
+        expect(video.getAttribute("data-airo-video-patched")).toBe("true");
+        const inserted: Element | null = video.nextElementSibling;
+        expect(inserted?.tagName.toLowerCase()).toBe("video");
+        expect(inserted?.getAttribute("data-slot")).toBe(slotPath);
+        expect(inserted?.getAttribute("aria-label")).toBe("Hero caption");
+        expect((inserted as HTMLVideoElement).src).toContain(videoUrl);
+      });
+
+      it("resets a stale patched/hidden poster-only video before inserting a sibling, so the new sibling isn't born hidden", function recoversOrphanedPosterOnlyVideoUpgrade() {
+        const video: HTMLVideoElement = document.createElement("video");
+        video.src = "/airo-assets/videos/pages/home/unrelated";
+        video.poster = imageUrl;
+        // Simulate the orphan: a prior upgrade patched+hid this video, but an app
+        // re-render/HMR dropped the inserted sibling before this second upgrade runs.
+        video.setAttribute("data-airo-video-patched", "true");
+        video.style.display = "none";
+        video.load = vi.fn();
+        container.appendChild(video);
+
+        reconcileMediaSlotElement(video, slotPath, true, 12345, "Hero caption");
+
+        const inserted: HTMLVideoElement | null = video.nextElementSibling as HTMLVideoElement | null;
+        expect(inserted?.tagName.toLowerCase()).toBe("video");
+        expect(inserted?.style.display).not.toBe("none");
+        expect(inserted?.getAttribute("data-slot")).toBe(slotPath);
+      });
+
+      it("drops a remounted host's orphaned sibling without touching another host's still-valid pair for the same slot", function removesOrphanSharedParent() {
+        // hostA: a poster-only host already upgraded, with its own live injected sibling.
+        const hostA: HTMLVideoElement = document.createElement("video");
+        hostA.src = "/airo-assets/videos/pages/home/unrelated";
+        hostA.poster = imageUrl;
+        hostA.setAttribute("data-airo-video-patched", "true");
+        hostA.style.display = "none";
+        hostA.load = vi.fn();
+        const siblingA: HTMLVideoElement = document.createElement("video");
+        siblingA.setAttribute("data-airo-video", "");
+        siblingA.setAttribute("data-slot", slotPath);
+        container.append(hostA, siblingA);
+
+        // An orphaned leftover: this slot's injected sibling from a host that React
+        // has since remounted — not preceded by any patched host.
+        const orphan: HTMLVideoElement = document.createElement("video");
+        orphan.setAttribute("data-airo-video", "");
+        orphan.setAttribute("data-slot", slotPath);
+        container.appendChild(orphan);
+
+        // hostB: the fresh, unpatched replacement node being upgraded now.
+        const hostB: HTMLVideoElement = document.createElement("video");
+        hostB.src = "/airo-assets/videos/pages/home/unrelated";
+        hostB.poster = imageUrl;
+        hostB.load = vi.fn();
+        container.appendChild(hostB);
+
+        reconcileMediaSlotElement(hostB, slotPath, true, 12345);
+
+        expect(container.contains(siblingA)).toBe(true);
+        expect(hostA.nextElementSibling).toBe(siblingA);
+        expect(container.contains(orphan)).toBe(false);
+        const insertedForB: HTMLVideoElement | null = hostB.nextElementSibling as HTMLVideoElement | null;
+        expect(insertedForB?.getAttribute("data-slot")).toBe(slotPath);
+        expect(container.querySelectorAll(`video[data-slot="${slotPath}"]`)).toHaveLength(2);
       });
 
       it("skips a devtools-injected background video entirely", function skipsBackgroundVideo() {

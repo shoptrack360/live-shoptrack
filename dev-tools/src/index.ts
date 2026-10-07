@@ -8,8 +8,11 @@ export { default as DevToolsProvider } from './DevToolsProvider'
 // Types
 export type { RuntimeErrorData, ErrorFixRequestMessage } from './types'
 
-// Vite plugin for auto-injection
-export { devToolsPlugin } from './vite-plugin'
+// devToolsPlugin is intentionally not re-exported here: this barrel is pulled into the
+// client-served module graph, but vite-plugin.ts implements a Vite `Plugin` — hooks Vite's
+// Node-based dev server calls directly, never code the browser bundle would run. The generated
+// app's Vite config (app-templates/v8/vite.config.ts) imports it directly from
+// './dev-tools/src/vite-plugin' instead.
 
 // Early "I'm alive" beacon for the builder's evidence-based recovery
 export { postIframeBootingBeacon } from './iframe-booting'

@@ -2,7 +2,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import {
   buildVisitList,
   captureDomSnapshot,
+  createDomSnapshotWalkCoordinator,
   type DetachedNode,
+  raceOrSuperseded,
   restoreInjectedNodes,
   stripInjectedNodes,
   waitForHmrSettle,
@@ -202,5 +204,198 @@ describe('waitForHmrSettle', () => {
     await vi.advanceTimersByTimeAsync(5000)
     clearInterval(interval)
     await promise
+  })
+})
+
+describe('createDomSnapshotWalkCoordinator', () => {
+  it('delivers a single walk under its requestId', async () => {
+    const deliver = vi.fn()
+    const coordinator = createDomSnapshotWalkCoordinator({
+      executeWalk: async () => ({ routes: [{ route: '/', status: 200 }] }),
+      deliver,
+    })
+
+    coordinator.enqueue('req-a')
+    await vi.waitFor(() => {
+      expect(deliver).toHaveBeenCalledWith('req-a', [{ route: '/', status: 200 }])
+    })
+  })
+
+  it('supersedes an in-flight walk and delivers only the latest requestId', async () => {
+    const deliver = vi.fn()
+    let releaseA: (() => void) | undefined
+    const aGate: Promise<void> = new Promise<void>((resolve) => {
+      releaseA = resolve
+    })
+    let aSawSupersede: boolean = false
+
+    const coordinator = createDomSnapshotWalkCoordinator({
+      executeWalk: async ({ requestId, isSuperseded }) => {
+        if (requestId === 'req-a') {
+          await aGate
+          aSawSupersede = isSuperseded()
+          return { routes: [{ route: '/a', status: 200 }] }
+        }
+        return { routes: [{ route: '/b', status: 200 }] }
+      },
+      deliver,
+    })
+
+    coordinator.enqueue('req-a')
+    // Let run() mark inFlight before enqueueing B.
+    await Promise.resolve()
+    coordinator.enqueue('req-b')
+    releaseA!()
+
+    await vi.waitFor(() => {
+      expect(deliver).toHaveBeenCalledTimes(1)
+    })
+    expect(aSawSupersede).toBe(true)
+    expect(deliver).toHaveBeenCalledWith('req-b', [{ route: '/b', status: 200 }])
+    expect(deliver).not.toHaveBeenCalledWith('req-a', expect.anything())
+  })
+
+  it('keeps only the latest queued id when multiple supersedes arrive', async () => {
+    const deliver = vi.fn()
+    let releaseA: (() => void) | undefined
+    const aGate: Promise<void> = new Promise<void>((resolve) => {
+      releaseA = resolve
+    })
+    const started: string[] = []
+
+    const coordinator = createDomSnapshotWalkCoordinator({
+      executeWalk: async ({ requestId }) => {
+        started.push(requestId)
+        if (requestId === 'req-a') {
+          await aGate
+          return { routes: [] }
+        }
+        return { routes: [{ route: `/${requestId}`, status: 200 }] }
+      },
+      deliver,
+    })
+
+    coordinator.enqueue('req-a')
+    await Promise.resolve()
+    coordinator.enqueue('req-b')
+    coordinator.enqueue('req-c')
+    releaseA!()
+
+    await vi.waitFor(() => {
+      expect(deliver).toHaveBeenCalledTimes(1)
+    })
+    expect(started).toEqual(['req-a', 'req-c'])
+    expect(deliver).toHaveBeenCalledWith('req-c', [{ route: '/req-c', status: 200 }])
+  })
+
+  it('logs and delivers empty routes when executeWalk throws', async () => {
+    const errorSpy: ReturnType<typeof vi.spyOn> = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const deliver = vi.fn()
+    const coordinator = createDomSnapshotWalkCoordinator({
+      executeWalk: async (): Promise<{ routes: { route: string; status: number }[] }> => {
+        throw new Error('walk-boom')
+      },
+      deliver,
+    })
+
+    coordinator.enqueue('req-a')
+    await vi.waitFor(() => {
+      expect(deliver).toHaveBeenCalledWith('req-a', [])
+    })
+    expect(errorSpy).toHaveBeenCalledWith(
+      'DOM snapshot: walk coordinator executeWalk failed',
+      expect.any(Error),
+    )
+    errorSpy.mockRestore()
+  })
+
+  it('serializes a walk enqueued from deliver', async () => {
+    let coordinator: ReturnType<typeof createDomSnapshotWalkCoordinator>
+    let concurrent: number = 0
+    let maxConcurrent: number = 0
+    const deliver = vi.fn((requestId: string) => {
+      if (requestId === 'req-a') coordinator.enqueue('req-b')
+    })
+    coordinator = createDomSnapshotWalkCoordinator({
+      executeWalk: async ({ requestId }) => {
+        concurrent += 1
+        maxConcurrent = Math.max(maxConcurrent, concurrent)
+        await Promise.resolve()
+        concurrent -= 1
+        return { routes: [{ route: `/${requestId}`, status: 200 }] }
+      },
+      deliver,
+    })
+
+    coordinator.enqueue('req-a')
+    await vi.waitFor(() => {
+      expect(deliver).toHaveBeenCalledTimes(2)
+    })
+    expect(maxConcurrent).toBe(1)
+    expect(deliver).toHaveBeenNthCalledWith(1, 'req-a', [{ route: '/req-a', status: 200 }])
+    expect(deliver).toHaveBeenNthCalledWith(2, 'req-b', [{ route: '/req-b', status: 200 }])
+  })
+
+  it('logs deliver failures and still drains the queued walk', async () => {
+    const errorSpy: ReturnType<typeof vi.spyOn> = vi.spyOn(console, 'error').mockImplementation(() => {})
+    let coordinator: ReturnType<typeof createDomSnapshotWalkCoordinator>
+    const deliver = vi.fn((requestId: string) => {
+      if (requestId === 'req-a') {
+        coordinator.enqueue('req-b')
+        throw new Error('deliver-boom')
+      }
+    })
+    coordinator = createDomSnapshotWalkCoordinator({
+      executeWalk: async ({ requestId }) => ({
+        routes: [{ route: `/${requestId}`, status: 200 }],
+      }),
+      deliver,
+    })
+
+    coordinator.enqueue('req-a')
+    await vi.waitFor(() => {
+      expect(deliver).toHaveBeenCalledTimes(2)
+    })
+    expect(errorSpy).toHaveBeenCalledWith(
+      'DOM snapshot: walk coordinator deliver failed',
+      expect.any(Error),
+    )
+    expect(deliver).toHaveBeenNthCalledWith(2, 'req-b', [{ route: '/req-b', status: 200 }])
+    errorSpy.mockRestore()
+  })
+})
+
+describe('raceOrSuperseded', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('returns settled when the promise wins', async () => {
+    const outcomePromise: Promise<'settled' | 'superseded'> = raceOrSuperseded(
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, 100)
+      }),
+      () => false,
+    )
+    await vi.advanceTimersByTimeAsync(100)
+    await expect(outcomePromise).resolves.toBe('settled')
+  })
+
+  it('returns superseded when the flag flips before settle', async () => {
+    let superseded: boolean = false
+    const outcomePromise: Promise<'settled' | 'superseded'> = raceOrSuperseded(
+      new Promise<void>((resolve) => {
+        setTimeout(resolve, 5_000)
+      }),
+      () => superseded,
+      50,
+    )
+    superseded = true
+    await vi.advanceTimersByTimeAsync(50)
+    await expect(outcomePromise).resolves.toBe('superseded')
   })
 })

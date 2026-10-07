@@ -10,6 +10,7 @@ import {
   resolveRouteForModule,
   routesMatch,
 } from '../route-discovery';
+import { invalidateRoutesSource } from '../routes-source';
 
 describe('parseRoutesText', () => {
   it('extracts paths and module imports from a typical v8 routes.tsx', () => {
@@ -239,6 +240,61 @@ describe('discoverRoutes', () => {
     );
 
     await expect(discoverRoutes()).resolves.toMatchObject({ routes: [] });
+  });
+
+  it('discards a stale in-flight discover so it cannot overwrite a post-invalidation cache', async () => {
+    const oldRoutes: string = `
+      export const routes = [
+        { path: '/old', element: <Old /> },
+      ];
+    `;
+    const newRoutes: string = `
+      export const routes = [
+        { path: '/new', element: <New /> },
+      ];
+    `;
+
+    let releaseOldFetch: ((value: { ok: boolean; text: () => Promise<string> }) => void) | undefined;
+    const oldFetchGate: Promise<{ ok: boolean; text: () => Promise<string> }> = new Promise(
+      (resolve) => {
+        releaseOldFetch = resolve;
+      },
+    );
+
+    const fetchMock = vi
+      .fn()
+      .mockImplementationOnce(async () => oldFetchGate)
+      .mockImplementationOnce(async () => ({
+        ok: true,
+        text: async () => `export default ${JSON.stringify(newRoutes)}`,
+      }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    // Walk A starts discovery (pre-commit routes) and is still awaiting fetch.
+    const staleDiscover: Promise<Awaited<ReturnType<typeof discoverRoutes>>> = discoverRoutes();
+    await Promise.resolve();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    // HMR / checkout invalidation mid-fetch — clears cache and bumps generation.
+    // Walk B then discovers the post-commit registry and finishes first.
+    invalidateRoutesSource();
+    const freshManifest: Awaited<ReturnType<typeof discoverRoutes>> = await discoverRoutes();
+    expect(freshManifest.routes.map((route) => route.path)).toEqual(['/new']);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    // Stale A resolves with pre-commit routes. It must not poison the shared cache.
+    releaseOldFetch!({
+      ok: true,
+      text: async () => `export default ${JSON.stringify(oldRoutes)}`,
+    });
+    await expect(staleDiscover).resolves.toMatchObject({
+      routes: [{ path: '/old' }],
+    });
+
+    const cachedAfterStale: Awaited<ReturnType<typeof discoverRoutes>> = await discoverRoutes();
+    expect(cachedAfterStale.routes.map((route) => route.path)).toEqual(['/new']);
+    // Still the post-invalidation fetch — no third request and no /old cache write.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });
 

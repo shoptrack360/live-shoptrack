@@ -59,32 +59,53 @@ interface RouteManifest {
 
 let cached: RouteManifest | null = null;
 let inflight: Promise<RouteManifest> | null = null;
+/**
+ * Bumped on every invalidation. An in-flight discover that started before the
+ * bump must not write `cached`: a newer discover may already have populated it
+ * with post-HMR routes (e.g. walk A superseded mid-fetch, walk B discovers the
+ * new commit, then A's stale resolve would otherwise overwrite B's cache).
+ */
+let discoveryGeneration: number = 0;
 
 export async function discoverRoutes(): Promise<RouteManifest> {
   if (cached) return cached;
   if (inflight) return inflight;
 
-  inflight = (async () => {
-    const [routes, pageFiles] = await Promise.all([
-      fetchRoutesText(),
-      enumeratePageFiles(),
-    ]);
-    const manifest: RouteManifest = { routes, pageFiles, builtAt: Date.now() };
-    cached = manifest;
-    inflight = null;
-    return manifest;
-  })().catch((error: unknown) => {
-    // Reset so the next caller can retry. Returning an empty manifest keeps
-    // resolveRouteForModule's "trust the server hint" fallback path live.
-    inflight = null;
-    cached = null;
-    throw error;
-  });
+  const startedGeneration: number = discoveryGeneration;
+  const pending: Promise<RouteManifest> = (async (): Promise<RouteManifest> => {
+    try {
+      const [routes, pageFiles] = await Promise.all([
+        fetchRoutesText(),
+        enumeratePageFiles(),
+      ]);
+      const manifest: RouteManifest = { routes, pageFiles, builtAt: Date.now() };
+      if (startedGeneration === discoveryGeneration) {
+        cached = manifest;
+      }
+      return manifest;
+    } catch (error: unknown) {
+      // Reset so the next caller can retry when this generation still owns the
+      // slot. A newer discover may already own `cached` / `inflight`.
+      if (startedGeneration === discoveryGeneration) {
+        cached = null;
+      }
+      throw error;
+    } finally {
+      // Same generation gate as the cache write: after invalidate(), a newer
+      // discover may own `inflight`. Identity compare against `pending` is
+      // rejected by TS (used before assigned in the const initializer).
+      if (startedGeneration === discoveryGeneration) {
+        inflight = null;
+      }
+    }
+  })();
 
-  return inflight;
+  inflight = pending;
+  return pending;
 }
 
 function invalidate(): void {
+  discoveryGeneration += 1;
   cached = null;
   inflight = null;
 }

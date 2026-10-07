@@ -343,6 +343,12 @@ export interface BusEventMap {
   CONFORM_REQUEST: { data: ConformTarget; requestId: string };
   DOM_SNAPSHOT_RESPONSE: { requestId: string; routes: RouteSnapshot[] };
   HMR_EVENT: { kind: "update" | "full-reload" | "error"; timestamp: number; paths?: string[]; reason?: string; error?: string };
+  /**
+   * The preview is about to show new files. Sent on every `vite:beforeUpdate`
+   * and `vite:beforeFullReload`. Unlike `HMR_EVENT`, this does not wait for
+   * the HMR audit drawer.
+   */
+  PREVIEW_CONTENT_CHANGED: { kind: "update" | "full-reload"; timestamp: number };
   HMR_GATE_TIMEOUT: { suppressedCount: number };
 }
 

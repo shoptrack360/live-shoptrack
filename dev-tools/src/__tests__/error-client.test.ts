@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   clearCompileError,
+  handlePreviewBeforeFullReload,
+  handlePreviewBeforeUpdate,
   hmrGateMessagePayload,
   MAX_CONSECUTIVE_RECOVERY_RELOADS,
   presentCompileError,
@@ -431,5 +433,22 @@ describe('hmrGateMessagePayload', () => {
   it('returns null for an unrelated message type from an allowed origin', () => {
     const e = makeEvent('SOME_OTHER_TYPE', true, 'http://localhost:3000');
     expect(hmrGateMessagePayload(e)).toBeNull();
+  });
+});
+
+describe('preview content changed', () => {
+  afterEach(() => {
+    Object.defineProperty(window, 'parent', { value: window, configurable: true });
+  });
+
+  it('posts PREVIEW_CONTENT_CHANGED on update and full-reload without the audit drawer', () => {
+    const parent = makeEmbedded();
+    handlePreviewBeforeUpdate();
+    handlePreviewBeforeFullReload();
+    const messages = parent.postMessage.mock.calls.map((call) => call[0] as { type?: string; kind?: string });
+    expect(messages).toEqual(expect.arrayContaining([
+      expect.objectContaining({ type: 'PREVIEW_CONTENT_CHANGED', kind: 'update' }),
+      expect.objectContaining({ type: 'PREVIEW_CONTENT_CHANGED', kind: 'full-reload' }),
+    ]));
   });
 });

@@ -5,7 +5,9 @@ import { captureAndResizeScreenshot, captureViewportScreenshot } from '../utils/
 import {
   buildVisitList,
   captureDomSnapshot,
+  createDomSnapshotWalkCoordinator,
   type DetachedNode,
+  raceOrSuperseded,
   restoreInjectedNodes,
   stripInjectedNodes,
   waitForHmrSettle,
@@ -23,12 +25,12 @@ import { PreviewEditAffordance } from "./PreviewEditAffordance";
 import { setTranslations } from "../utils/translations";
 import { discoverRoutes, resolveRouteForModule } from "../route-discovery";
 import { handleMediaReplaceParentMessage } from "../utils/media-replace-messages";
-import { collectMediaSlotDomMatches, COMPUTED_BG_CANDIDATES, insertVideoSiblingForSlot, insertBackgroundVideoForSlot, reconcileMediaSlotElement, isPictureFallbackImg, SLOT_URL_PREFIX_IMAGES as SLOT_URL_PREFIX, SLOT_URL_PREFIX_VIDEOS, extractSlotPath, extractPictureSlotPath, applyVersionToPictureSources, applyVersionToVideoPoster } from "../utils/media-slot-dom";
+import { collectMediaSlotDomMatches, COMPUTED_BG_CANDIDATES, insertVideoSiblingForSlot, insertBackgroundVideoForSlot, reconcileMediaSlotElement, isPictureFallbackImg, SLOT_URL_PREFIX_IMAGES as SLOT_URL_PREFIX, SLOT_URL_PREFIX_VIDEOS, extractSlotPath, extractPictureSlotPath, applyVersionToPictureSources, applyVersionToVideoPoster, videoOwnSrcMatchesSlot, holdPosterPlayback, releasePosterPlayback, removeOrphanedVideoSiblingForSlot } from "../utils/media-slot-dom";
 import { discardMediaSlotPreviewStash, revertMediaSlotPreview } from "../utils/media-slot-preview";
 import { isInteractiveTapTarget, isManagedPath, hasManagedDocMarkup } from "../utils/element-detection";
 import CarouselSlotEditNav from "./CarouselSlotEditNav";
 import { setCarouselSlotEdit, setCarouselToolbarPause } from "../utils/carousel-slot-edit";
-import { bindCarouselSlotPanelSync } from "../utils/carousel-slot-panel-sync";
+import { bindCarouselSlotPanelSync, findCarouselGroupImage, findElementMatchingMediaPattern } from "../utils/carousel-slot-panel-sync";
 import { pauseEditModeTimers, resumeEditModeTimers, advancePausedCarouselTimers, getPausedCarouselTimerCount } from "../utils/edit-mode-timer-pause";
 import { installHoverScopedFreeze, uninstallHoverScopedFreeze } from "../utils/edit-mode-hover-freeze";
 import { HOVER_BAR_VIEWPORT_CHANGE_EVENT } from "../utils/hover-bar-placement";
@@ -317,6 +319,28 @@ export default function DevelopmentMode() {
     // Track slots recently updated by RELOAD_MEDIA_SLOT to prevent HMR-driven patchAllImages
     // from reverting them with stale manifest data (race between postMessage and file-watcher)
     const recentSlotOverrides: Record<string, number> = {}
+    const RECENT_OVERRIDE_WINDOW_MS: number = 5000
+
+    function isRecentlyOverridden(slot: string): boolean {
+      const overrideTime: number | undefined = recentSlotOverrides[slot]
+      return overrideTime !== undefined && Date.now() - overrideTime < RECENT_OVERRIDE_WINDOW_MS
+    }
+
+    // A committed mediaType stays protected until the manifest reports that same type
+    // back — not just for a fixed window — so a slow-resolving manifest fetch can never
+    // outlast the protection and revert a commit. Mirrors public/airo-video-slots.js's
+    // committedSlots guard.
+    const committedSlotTypes: Record<string, string> = {}
+
+    function ingestSlotType(slot: string, mediaType: string): void {
+      const committed: string | undefined = committedSlotTypes[slot]
+      if (committed !== undefined) {
+        if (committed !== mediaType) return
+        delete committedSlotTypes[slot]
+      }
+      mediaState.types[slot] = mediaType
+    }
+
     let mediaObserver: MutationObserver | null = null
 
     function applyVersionToUrl(url: string): string | null {
@@ -397,19 +421,80 @@ export default function DevelopmentMode() {
       insertVideoSiblingForSlot(host, videoSrc, slotPath, mediaState.captions[slotPath], styleSource)
     }
 
-    /** Patch <video> elements: apply version params, or remove if slot changed to image */
+    /** Upgrade a poster-only video host (not one of our injected siblings) to a video
+     *  sibling if its poster's slot is mediaType 'video'. A host React reused already
+     *  carries the patch flag; retarget that host's injected sibling to the current
+     *  poster slot instead of leaving the previous slot's video in place. */
+    function patchVideoPosterHost(video: HTMLVideoElement): void {
+      if (video.hasAttribute('data-airo-video') || video.hasAttribute('data-airo-bg-video') || video.hasAttribute('data-airo-media-preview')) return
+      const posterSlot: { slotPath: string; prefix: string } | null = extractSlotPath(video.poster || video.getAttribute('poster') || '')
+      const posterPath: string | null = posterSlot?.slotPath ?? null
+      const posterIsVideo: boolean = posterPath !== null && mediaState.types[posterPath] === 'video'
+      const ownMatches: boolean = posterPath !== null && videoOwnSrcMatchesSlot(video, posterPath)
+      const sibling: Element | null = video.nextElementSibling
+      const injectedSibling: HTMLVideoElement | null =
+        sibling instanceof HTMLVideoElement && sibling.hasAttribute('data-airo-video') ? sibling : null
+
+      if (video.getAttribute('data-airo-video-patched')) {
+        if (posterIsVideo && !ownMatches && injectedSibling?.getAttribute('data-slot') === posterPath) return
+        if (injectedSibling) injectedSibling.remove()
+        video.removeAttribute('data-airo-video-patched')
+        video.style.display = ''
+        if (posterSlot && slotTypeIsImage(posterSlot.slotPath) && !ownMatches) holdPosterPlayback(video)
+      }
+
+      if (!posterSlot || !posterIsVideo || ownMatches) return
+      if (!video.parentNode) return
+      removeOrphanedVideoSiblingForSlot(video, posterSlot.slotPath)
+      const videoUrl: URL = new URL(window.location.origin + SLOT_URL_PREFIX_VIDEOS + posterSlot.slotPath)
+      const version: string | undefined = mediaState.versions[posterSlot.slotPath]
+      if (version) videoUrl.searchParams.set('_v', version)
+      videoUrl.searchParams.set('_t', String(Date.now()))
+      insertVideoSibling(video, videoUrl.toString(), posterSlot.slotPath)
+    }
+
+    /** A manifest slot is an image when it is present and not video. Matches the
+     *  runtime isImageSlot rule, so generated and logo slots hold the same way. */
+    function slotTypeIsImage(slotPath: string): boolean {
+      return Object.prototype.hasOwnProperty.call(mediaState.types, slotPath)
+        && mediaState.types[slotPath] !== 'video'
+    }
+
+    /** Page load and observer passes must not pause an ordinary video that uses an
+     *  image slot as its poster. A hold starts only when this code reveals a host it
+     *  upgraded. This releases that hold once the poster is no longer an image.
+     *  A provisional preview is marked and left held. */
+    function holdImagePosterHost(video: HTMLVideoElement): void {
+      if (video.hasAttribute('data-airo-video') || video.hasAttribute('data-airo-bg-video') || video.hasAttribute('data-airo-media-preview')) return
+      const posterSlot: { slotPath: string; prefix: string } | null = extractSlotPath(video.poster || video.getAttribute('poster') || '')
+      const shouldHold: boolean = !!posterSlot
+        && slotTypeIsImage(posterSlot.slotPath)
+        && !videoOwnSrcMatchesSlot(video, posterSlot.slotPath)
+      if (!shouldHold) {
+        if (video.style.display === 'none') return
+        releasePosterPlayback(video)
+      }
+    }
+
+    /** Patch <video> elements: apply version params, remove if slot changed to image, or
+     *  upgrade or retarget a poster-only host (see patchVideoPosterHost). */
     function patchVideoElement(video: HTMLVideoElement) {
-      if (!video.src) return
       // Skip our own injected video siblings
-      if (!video.hasAttribute('data-airo-video')) return
+      if (!video.hasAttribute('data-airo-video')) {
+        patchVideoPosterHost(video)
+        holdImagePosterHost(video)
+        return
+      }
+      if (!video.src) return
       const slotPath = video.getAttribute('data-slot')
       if (!slotPath) return
-      if (mediaState.types[slotPath] !== 'video') {
+      if (slotTypeIsImage(slotPath)) {
         // Slot reverted to image — remove video, un-hide the patched img or picture host
         const prevHost = video.previousElementSibling as HTMLElement | null
         if (prevHost?.getAttribute('data-airo-video-patched')) {
           prevHost.removeAttribute('data-airo-video-patched')
           prevHost.style.display = ''
+          if (prevHost instanceof HTMLVideoElement) holdPosterPlayback(prevHost)
         }
         video.remove()
         return
@@ -488,13 +573,32 @@ export default function DevelopmentMode() {
     mediaObserver = new MutationObserver((mutations) => {
       for (const mutation of mutations) {
         if (mutation.type === 'childList') {
+          if (mutation.target instanceof HTMLVideoElement) {
+            const sourceChildChanged: boolean =
+              Array.from(mutation.addedNodes).some((n: Node): boolean => n instanceof HTMLSourceElement) ||
+              Array.from(mutation.removedNodes).some((n: Node): boolean => n instanceof HTMLSourceElement)
+            if (sourceChildChanged) {
+              // A <source> inserted, removed, or replaced under this video changes
+              // what videoOwnSrcMatchesSlot sees — reconcile the host, not just its
+              // own src/poster attributes.
+              patchVideoPosterHost(mutation.target)
+              holdImagePosterHost(mutation.target)
+            }
+          }
           for (const node of mutation.addedNodes) {
             if (!(node instanceof HTMLElement)) continue
             if (node instanceof HTMLImageElement) {
               patchImageElement(node)
+            } else if (node instanceof HTMLVideoElement) {
+              patchVideoPosterHost(node)
+              holdImagePosterHost(node)
             }
             // Check descendants of added nodes
             node.querySelectorAll<HTMLImageElement>('img').forEach(patchImageElement)
+            node.querySelectorAll<HTMLVideoElement>('video').forEach((addedVideo: HTMLVideoElement): void => {
+              patchVideoPosterHost(addedVideo)
+              holdImagePosterHost(addedVideo)
+            })
             // Check added element and descendants for background-images (inline or CSS-class)
             patchBackgroundImage(node)
             node.querySelectorAll<HTMLElement>(`[style*="background"], ${COMPUTED_BG_CANDIDATES}`).forEach(patchBackgroundImage)
@@ -511,10 +615,27 @@ export default function DevelopmentMode() {
           ) {
             // A <source>'s own attributes changed — re-resolve and re-patch the
             // owning <picture>, since the slot the picture represents may have moved.
-            const picture = target.closest('picture')
-            if (picture) patchPictureElement(picture)
+            // A bare <video><source> (no <picture> wrapper) reconciles via the video
+            // host instead, since its own content — not a picture — represents the slot.
+            const picture: HTMLElement | null = target.closest('picture')
+            if (picture) {
+              patchPictureElement(picture)
+            } else {
+              const video: HTMLVideoElement | null = target.closest('video')
+              if (video) {
+                patchVideoPosterHost(video)
+                holdImagePosterHost(video)
+              }
+            }
           } else if (target instanceof HTMLVideoElement && mutation.attributeName === 'poster') {
             applyVersionToVideoPoster(target, applyVersionToUrl)
+            patchVideoPosterHost(target)
+            holdImagePosterHost(target)
+          } else if (target instanceof HTMLVideoElement && mutation.attributeName === 'src') {
+            // The video's own content, not just its poster, decides whether it's a
+            // poster-only match — re-evaluate when that content's src changes too.
+            patchVideoPosterHost(target)
+            holdImagePosterHost(target)
           }
         }
       }
@@ -536,8 +657,8 @@ export default function DevelopmentMode() {
         .then((manifest: Record<string, { lastUpdated?: string; mediaType?: string; caption?: string }>) => {
           for (const [slot, data] of Object.entries(manifest)) {
             if (data.lastUpdated) mediaState.versions[slot] = String(new Date(data.lastUpdated).getTime())
-            if (data.mediaType) mediaState.types[slot] = data.mediaType
-            if (data.caption) mediaState.captions[slot] = data.caption
+            if (data.mediaType) ingestSlotType(slot, data.mediaType)
+            if (data.caption && !isRecentlyOverridden(slot)) mediaState.captions[slot] = data.caption
           }
           patchAllImages()
         })
@@ -548,28 +669,23 @@ export default function DevelopmentMode() {
           mediaState.versions = data.versions
           // Apply new captions but preserve recent RELOAD_MEDIA_SLOT overrides
           if (data.captions) {
-            const now = Date.now()
             for (const [slot, cap] of Object.entries(data.captions)) {
-              const overrideTime = recentSlotOverrides[slot]
-              if (overrideTime && now - overrideTime < 5000) continue
+              if (isRecentlyOverridden(slot)) continue
               mediaState.captions[slot] = cap
             }
             for (const slot of Object.keys(mediaState.captions)) {
-              if (!(slot in data.captions!) && !recentSlotOverrides[slot]) {
+              if (!(slot in data.captions!) && !isRecentlyOverridden(slot)) {
                 delete mediaState.captions[slot]
               }
             }
           }
-          // Apply new mediaTypes but preserve recent RELOAD_MEDIA_SLOT overrides
+          // Apply new mediaTypes but preserve a still-unacknowledged commit
           if (data.mediaTypes) {
-            const now = Date.now()
             for (const [slot, type] of Object.entries(data.mediaTypes)) {
-              const overrideTime = recentSlotOverrides[slot]
-              if (overrideTime && now - overrideTime < 5000) continue
-              mediaState.types[slot] = type
+              ingestSlotType(slot, type)
             }
             for (const slot of Object.keys(mediaState.types)) {
-              if (!(slot in data.mediaTypes) && !recentSlotOverrides[slot]) {
+              if (!(slot in data.mediaTypes) && committedSlotTypes[slot] === undefined) {
                 delete mediaState.types[slot]
               }
             }
@@ -595,7 +711,11 @@ export default function DevelopmentMode() {
       } else if (mediaState.types[slotPath] === 'video') {
         mediaState.types[slotPath] = 'image'
       }
-      window.airoSetMediaSlotType?.(slotPath, mediaState.types[slotPath])
+      const committedType: string | undefined = mediaState.types[slotPath]
+      if (committedType !== undefined) {
+        committedSlotTypes[slotPath] = committedType
+      }
+      window.airoSetMediaSlotType?.(slotPath, committedType)
 
       const matches: HTMLElement[] = collectMediaSlotDomMatches(slotPath)
       for (const el of matches) {
@@ -623,11 +743,8 @@ export default function DevelopmentMode() {
       const parts = slotPath.split('/')
       const groupPrefix = `/airo-assets/images/${parts.slice(0, -1).join('/')}/`
 
-      // Find a currently-visible image from the same group
-      const siblingImg = Array.from(document.querySelectorAll<HTMLImageElement>('img')).find((img) => {
-        const src = img.src || img.getAttribute('src') || ''
-        return src.includes(groupPrefix) && !src.includes(imagePattern)
-      }) || null
+      // A picture-hosted sibling stores its slot on <source srcset>, not img.src.
+      const siblingImg: HTMLImageElement | null = findCarouselGroupImage(groupPrefix, imagePattern)
 
       if (!siblingImg) {
         return false
@@ -730,23 +847,7 @@ export default function DevelopmentMode() {
 
     /** Check if the target image/video is currently in the DOM */
     function findTargetElement(imagePattern: string, videoPattern: string): HTMLElement | null {
-      for (const img of document.querySelectorAll<HTMLImageElement>('img')) {
-        // data-airo-video-patched lives on the <picture> for a picture-hosted slot,
-        // not on its fallback img, so check the closest picture ancestor too.
-        const patchedHost: HTMLElement = img.closest('picture') ?? img
-        if (patchedHost.getAttribute('data-airo-video-patched')) continue
-        const src = img.src || img.getAttribute('src') || ''
-        if (src.includes(imagePattern) || src.includes(videoPattern)) {
-          return img
-        }
-      }
-      for (const video of document.querySelectorAll<HTMLVideoElement>('video')) {
-        const src = video.src || video.getAttribute('src') || ''
-        if (src.includes(imagePattern) || src.includes(videoPattern)) {
-          return video
-        }
-      }
-      return null
+      return findElementMatchingMediaPattern(imagePattern, videoPattern)
     }
 
     /** Scroll to element, show overlay and toolbar */
@@ -1181,12 +1282,11 @@ export default function DevelopmentMode() {
       onNavigate()
     }
 
-    // Re-entrancy guard for the multi-route DOM snapshot walk. A walk takes
-    // multiple seconds; a second trigger (next commit) must NOT start a second
-    // walk fighting over history/popstate and clobbering the builder's pending
-    // request. Effect-scoped so it lives for the mounted iframe.
-    let domSnapshotWalkInProgress = false
-
+    // Multi-route walks are serialized via createDomSnapshotWalkCoordinator:
+    // a newer REQUEST_DOM_SNAPSHOT (commit B while A walks) supersedes A — A
+    // stops at the next settle check and does not deliver; B then runs so the
+    // builder's pending B requestId gets a correctly labeled response instead
+    // of being ignored until the 90s timeout.
     const navigateToRoute = (route: string): void => {
       // Use the un-patched pushState so we don't recurse through onNavigate;
       // popstate notifies React Router of the change.
@@ -1194,71 +1294,95 @@ export default function DevelopmentMode() {
       window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
     }
 
-    const runDomSnapshotWalk = async (requestId: string): Promise<void> => {
-      if (domSnapshotWalkInProgress) {
-        console.warn('[DevTools] DOM snapshot walk already in progress; ignoring request', requestId)
-        return
-      }
-      domSnapshotWalkInProgress = true
+    const domSnapshotWalkCoordinator = createDomSnapshotWalkCoordinator({
+      executeWalk: async ({ isSuperseded }) => {
+        const originalPath: string =
+          window.location.pathname + window.location.search + window.location.hash
+        const originalScroll: { x: number; y: number } = { x: window.scrollX, y: window.scrollY }
+        const routes: RouteSnapshot[] = []
 
-      const originalPath: string =
-        window.location.pathname + window.location.search + window.location.hash
-      const originalScroll: { x: number; y: number } = { x: window.scrollX, y: window.scrollY }
-      const routes: RouteSnapshot[] = []
-
-      try {
-        await waitForHmrSettle()
-
-        let discoveredRoutes: { path: string }[] = []
         try {
-          const manifest: Awaited<ReturnType<typeof discoverRoutes>> = await discoverRoutes()
-          discoveredRoutes = manifest.routes.map((r: { path: string }): { path: string } => ({ path: r.path }))
-        } catch (error: unknown) {
-          console.error('DOM snapshot: route discovery failed', error)
-        }
+          if (isSuperseded()) return { routes }
 
-        const registered: Set<string> = new Set(discoveredRoutes.map((r: { path: string }): string => r.path))
-        const visitList: string[] = buildVisitList(window.location.pathname, discoveredRoutes)
+          const hmrOutcome: 'settled' | 'superseded' = await raceOrSuperseded(
+            waitForHmrSettle(),
+            isSuperseded,
+          )
+          if (hmrOutcome === 'superseded' || isSuperseded()) return { routes }
 
-        for (const route of visitList) {
+          let discoveredRoutes: { path: string }[] = []
           try {
-            navigateToRoute(route)
-            await waitForRouteSettle()
-
-            // Detach dev-tools/preview chrome, capture the rrweb blob from the
-            // stripped view, then restore. The strip → capture → restore runs
-            // synchronously (no paint in between) so the live preview never
-            // visibly flashes.
-            const detached: DetachedNode[] = stripInjectedNodes(document)
-            try {
-              const domSnapshot: unknown = captureDomSnapshot(document)
-              // Routes we visit come from discoverRoutes() → registered → 200.
-              // Only the always-included current route can fall outside the
-              // registry (e.g. a stale/404 URL).
-              const status: number = registered.has(route) ? 200 : 404
-              routes.push({ route, status, snapshot: domSnapshot })
-            } finally {
-              restoreInjectedNodes(detached)
+            let manifest: Awaited<ReturnType<typeof discoverRoutes>> | undefined
+            const discoverSettle: Promise<void> = discoverRoutes().then(
+              (result: Awaited<ReturnType<typeof discoverRoutes>>): void => {
+                manifest = result
+              },
+            )
+            const discoverOutcome: 'settled' | 'superseded' = await raceOrSuperseded(
+              discoverSettle,
+              isSuperseded,
+            )
+            if (discoverOutcome === 'superseded' || isSuperseded()) return { routes }
+            if (manifest) {
+              discoveredRoutes = manifest.routes.map((r: { path: string }): { path: string } => ({ path: r.path }))
             }
           } catch (error: unknown) {
-            console.error('DOM snapshot: failed to capture route', route, error)
+            console.error('DOM snapshot: route discovery failed', error)
+          }
+
+          if (isSuperseded()) return { routes }
+
+          const registered: Set<string> = new Set(discoveredRoutes.map((r: { path: string }): string => r.path))
+          const visitList: string[] = buildVisitList(window.location.pathname, discoveredRoutes)
+
+          for (const route of visitList) {
+            if (isSuperseded()) break
+            try {
+              navigateToRoute(route)
+              const settleOutcome: 'settled' | 'superseded' = await raceOrSuperseded(
+                waitForRouteSettle(),
+                isSuperseded,
+              )
+              if (settleOutcome === 'superseded' || isSuperseded()) break
+
+              // Detach dev-tools/preview chrome, capture the rrweb blob from the
+              // stripped view, then restore. The strip → capture → restore runs
+              // synchronously (no paint in between) so the live preview never
+              // visibly flashes.
+              const detached: DetachedNode[] = stripInjectedNodes(document)
+              try {
+                const domSnapshot: unknown = captureDomSnapshot(document)
+                // Routes we visit come from discoverRoutes() → registered → 200.
+                // Only the always-included current route can fall outside the
+                // registry (e.g. a stale/404 URL).
+                const status: number = registered.has(route) ? 200 : 404
+                routes.push({ route, status, snapshot: domSnapshot })
+              } finally {
+                restoreInjectedNodes(detached)
+              }
+            } catch (error: unknown) {
+              console.error('DOM snapshot: failed to capture route', route, error)
+            }
+          }
+        } catch (error: unknown) {
+          console.error('DOM snapshot: walk failed', error)
+        } finally {
+          try {
+            navigateToRoute(originalPath)
+            window.scrollTo(originalScroll.x, originalScroll.y)
+          } catch (error: unknown) {
+            console.error('DOM snapshot: failed to restore route after walk', error)
           }
         }
-      } catch (error: unknown) {
-        console.error('DOM snapshot: walk failed', error)
-      } finally {
-        try {
-          navigateToRoute(originalPath)
-          window.scrollTo(originalScroll.x, originalScroll.y)
-        } catch (error: unknown) {
-          console.error('DOM snapshot: failed to restore route after walk', error)
-        }
-        domSnapshotWalkInProgress = false
+
+        return { routes }
+      },
+      deliver: (requestId: string, routes: RouteSnapshot[]): void => {
         if (window.parent !== window) {
           send({ type: 'DOM_SNAPSHOT_RESPONSE', requestId, routes })
         }
-      }
-    }
+      },
+    })
 
     // Lightweight single-route capture of the CURRENT page. No route discovery,
     // no navigation, no walk — so it runs safely on the visible preview while a
@@ -1499,7 +1623,7 @@ export default function DevelopmentMode() {
           })
         } else if (event.data && event.data.type === 'REQUEST_DOM_SNAPSHOT') {
           const requestId: string = event.data.requestId
-          void runDomSnapshotWalk(requestId)
+          domSnapshotWalkCoordinator.enqueue(requestId)
         } else if (event.data && event.data.type === 'REQUEST_CURRENT_PAGE_SNAPSHOT') {
           const requestId: string = event.data.requestId
           captureCurrentPage(requestId)
