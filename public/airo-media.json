@@ -988,5 +988,33 @@
     },
     "uploadContentHash": "592e7ded745ba9d9941833be492600dc3707075dbc5a2339e776bca6bf1bb773",
     "caption": "three button options live sheets synced read-only refresh sheets"
+  },
+  "debug/gateway-issue-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gateway-issue-1-57e5118a.jpg",
+    "searchQuery": "task timesheet tracker interface application",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-07T05:31:54.328Z",
+    "lastUpdated": "2026-10-07T05:31:54.328Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gateway-issue-1-57e5118a.jpg": "e8miftci25_1791342884949_file_jDG5PCM88W.jpg"
+    },
+    "uploadContentHash": "73808ab07d35a7c34323c66ccdd74623628c4db37dfe53b6acd8523514689800",
+    "caption": "task timesheet tracker interface application"
+  },
+  "debug/gateway-issue-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gateway-issue-2-5d69a5db.jpg",
+    "searchQuery": "task timesheet tracker interface application",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-07T05:31:58.491Z",
+    "lastUpdated": "2026-10-07T05:31:58.491Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gateway-issue-2-5d69a5db.jpg": "e8miftci25_1791342935087_file_rJU-GcdBNI.jpg"
+    },
+    "uploadContentHash": "88dbae8d88481b8bdf7c7a7200e420d0aedb646c5494f67cd84dc692ca417fac",
+    "caption": "task timesheet tracker interface application"
   }
 }
