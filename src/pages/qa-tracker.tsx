@@ -784,9 +784,7 @@ function InspectionToast({ result, onDismiss }: ToastProps) {
 
 export default function QaTrackerPage() {
   const navigate = useNavigate();
-  const [inspectorName, setInspectorName] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
-  );
+  const [inspectorName, setInspectorName] = useState('');
   const [activeTab, setActiveTab] = useState<'queue' | 'search'>('queue');
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [searchResults, setSearchResults] = useState<QueueItem[]>([]);
@@ -820,7 +818,10 @@ export default function QaTrackerPage() {
   const displayItems = activeTab === 'queue' ? queue : searchResults;
 
   return (
-    <ModuleLoginGate module="qa" onAuth={(name) => setInspectorName(name)}>
+    <ModuleLoginGate module="qa" onAuth={(_username, _role, _stamp) => {
+      const portalUser = sessionStorage.getItem('lst_portal_user') ?? _username;
+      setInspectorName(portalUser);
+    }}>
       <>
       <Helmet>
         <title>{qa_tracker.meta.pageTitle} — {qa_tracker.meta.brandLabel}</title>

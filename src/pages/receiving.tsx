@@ -527,13 +527,14 @@ function InspectionLog() {
 
 export default function ReceivingPage() {
   const navigate = useNavigate();
-  const [inspectorName, setInspectorName] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
-  );
+  const [inspectorName, setInspectorName] = useState('');
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
 
   return (
-    <ModuleLoginGate module="receiving" onAuth={(name) => setInspectorName(name)}>
+    <ModuleLoginGate module="receiving" onAuth={(_username, _role, _stamp) => {
+      const portalUser = sessionStorage.getItem('lst_portal_user') ?? _username;
+      setInspectorName(portalUser);
+    }}>
       <>
       <Helmet>
         <title>{receiving.meta.pageTitle} — {receiving.meta.brandLabel}</title>

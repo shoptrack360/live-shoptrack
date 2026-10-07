@@ -397,13 +397,16 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
           const allowed = ALLOWED_ROLES[mod];
           if (allowed.includes(parsed.role)) {
             setModuleAuthed(true);
-            onAuth(parsed.username, parsed.role, stamp);
+            // Use current lst_portal_user as the authoritative identity, not the cached username
+            const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
+            onAuth(currentPortalUser, parsed.role, stamp);
           } else {
             // Role not in hardcoded list — verify matrix access before restoring session
             checkMatrixAccess(mod).then((matrixApproved) => {
               if (matrixApproved) {
                 setModuleAuthed(true);
-                onAuth(parsed.username, parsed.role, stamp);
+                const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
+                onAuth(currentPortalUser, parsed.role, stamp);
               }
               setReady(true);
             }).catch(() => setReady(true));
