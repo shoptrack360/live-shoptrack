@@ -46,14 +46,14 @@ const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
 // Roles NOT listed here (e.g. 'visitor', 'demo') fall back to the
 // userModuleAccess matrix check via GET /api/portal/module-access.
 const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
-  'timesheet':          ['tech', 'admin', 'helpdesk'],
-  'wo-tracker':         ['tech', 'admin', 'helpdesk'],
-  'qa':                 ['qa', 'admin', 'helpdesk'],
-  'receiving':          ['receiving', 'qa', 'admin', 'helpdesk'],
-  'employee-training':  ['admin', 'helpdesk'],
-  'tooling-cert':       ['admin', 'helpdesk'],
-  'inventory':          ['receiving', 'qa', 'admin', 'helpdesk'],
-  'stockroom':          ['receiving', 'qa', 'admin', 'helpdesk'],
+  'timesheet':          ['tech', 'admin', 'helpdesk', 'visitor', 'demo'],
+  'wo-tracker':         ['tech', 'admin', 'helpdesk', 'visitor', 'demo'],
+  'qa':                 ['qa', 'admin', 'helpdesk', 'visitor', 'demo'],
+  'receiving':          ['receiving', 'qa', 'admin', 'helpdesk', 'visitor', 'demo'],
+  'employee-training':  ['admin', 'helpdesk', 'visitor', 'demo'],
+  'tooling-cert':       ['admin', 'helpdesk', 'visitor', 'demo'],
+  'inventory':          ['receiving', 'qa', 'admin', 'helpdesk', 'visitor', 'demo'],
+  'stockroom':          ['receiving', 'qa', 'admin', 'helpdesk', 'visitor', 'demo'],
 };
 
 /**
