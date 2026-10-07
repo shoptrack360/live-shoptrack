@@ -187,6 +187,7 @@ import wo_tracker__pivot__get from "./api/wo-tracker/pivot/GET";
 import wo_tracker__start__post from "./api/wo-tracker/start/POST";
 import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
 import wo_tracker__wo_steps__get from "./api/wo-tracker/wo-steps/GET";
+import contact__post from "./api/contact/POST.js";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
 import {
@@ -445,6 +446,7 @@ app.get("/api/wo-tracker/pivot", wo_tracker__pivot__get);
 app.post("/api/wo-tracker/start", wo_tracker__start__post);
 app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
 app.get("/api/wo-tracker/wo-steps", wo_tracker__wo_steps__get);
+app.post("/api/contact", contact__post);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)

@@ -6,6 +6,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, LayoutDashboard, MonitorDot, TrendingUp, Coffee } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
+import ContactModal from '@/components/ContactModal';
 import { useLiveKpis } from '@/hooks/useLiveKpis';
 import { useInactivityTimeout } from '@/hooks/useInactivityTimeout';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
@@ -131,6 +132,7 @@ export default function HomePage() {
   const [passkeyAvailable, setPasskeyAvailable] = useState(false);
   const [passkeyLoading, setPasskeyLoading] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const [contactOpen, setContactOpen] = useState(false);
   const guidePanelDesktopRef = useRef<HTMLDivElement>(null);
 
   // Live KPI polling — only active once the user is authorized
@@ -306,6 +308,8 @@ export default function HomePage() {
         <meta name="robots" content="noindex, nofollow" />
         <link rel="canonical" href="https://shoptrack360.com" />
       </Helmet>
+
+      <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
 
       <main
         className="relative min-h-screen w-full flex flex-col items-center justify-center overflow-hidden"
@@ -495,6 +499,18 @@ export default function HomePage() {
                       </p>
                     )}
 
+                    {/* ── Contact button ── */}
+                    <p className="text-center text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      Have a question?{' '}
+                      <button
+                        type="button"
+                        onClick={() => setContactOpen(true)}
+                        className="underline underline-offset-2 transition-colors duration-150"
+                        style={{ color: 'hsl(var(--primary))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+                        Contact us
+                      </button>
+                    </p>
+
                     {/* Biometric login button — shown only when a passkey is registered for this username */}
                     {passkeyAvailable && (
                       <motion.button
@@ -665,7 +681,7 @@ export default function HomePage() {
               </div>
             )}
             
-              <WorkspaceView onLock={handleLock} liveUpdatedAt={kpiUpdatedAt ?? undefined} kpiSlot={
+              <WorkspaceView onLock={handleLock} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined} kpiSlot={
             /* KPI strip / Filter summary — crossfade when reports panel opens */
             <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>
 

@@ -2,7 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 
 import { useState, useEffect, useRef, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { BookOpen, Settings2, LogOut, ChevronRight, Fingerprint } from 'lucide-react';
+import { BookOpen, Settings2, LogOut, ChevronRight, Fingerprint, Mail } from 'lucide-react';
 import { EVT_GUIDE_TOGGLE } from '@/layouts/parts/Header';
 import { registerPasskey } from '@/hooks/usePasskey';
 
@@ -145,14 +145,17 @@ const SESSION_ROLE_KEY = 'lst_portal_role';
 
 const ADMIN_ROLES = ['admin', 'owner'];
 
+const CONTACT_ROLES = ['visitor', 'demo'];
+
 interface WorkspaceViewProps {
   onLock: () => void;
+  onContact?: () => void;
   kpiSlot?: ReactNode;
   children: ReactNode;
   liveUpdatedAt?: Date;
 }
 
-export default function WorkspaceView({ onLock, kpiSlot, children, liveUpdatedAt }: WorkspaceViewProps) {
+export default function WorkspaceView({ onLock, onContact, kpiSlot, children, liveUpdatedAt }: WorkspaceViewProps) {
   const navigate = useNavigate();
   const [passkeyStatus, setPasskeyStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [passkeyMsg, setPasskeyMsg] = useState('');
@@ -184,6 +187,7 @@ export default function WorkspaceView({ onLock, kpiSlot, children, liveUpdatedAt
   );
 
   const canAdmin = ADMIN_ROLES.includes(role);
+  const canContact = CONTACT_ROLES.includes(role);
 
   function showDenied(module: string, required: string) {
     setDeniedMsg(`Access denied — ${module} requires ${required} authorization.`);
@@ -354,8 +358,20 @@ export default function WorkspaceView({ onLock, kpiSlot, children, liveUpdatedAt
                 accentVar="--primary"
                 onClick={handleAdmin}
                 locked={!canAdmin}
-                borderRight={false} />
+                borderRight={canContact} />
               </div>
+
+              {/* Contact — desktop only; visible to visitor/demo roles only */}
+              {canContact && (
+                <div className="hidden md:contents">
+                  <ModuleButton
+                  icon={<Mail size={13} strokeWidth={1.8} />}
+                  label="Contact Us"
+                  accentVar="--portal-status-green"
+                  onClick={() => onContact?.()}
+                  borderRight={false} />
+                </div>
+              )}
             </div>
 
             {/* Live update badge — right side, desktop only */}
