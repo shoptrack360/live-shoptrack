@@ -29,6 +29,7 @@ import { motion } from 'motion/react';
 export type TrackerModule = 'timesheet' | 'wo-tracker' | 'qa' | 'receiving' | 'employee-training' | 'tooling-cert' | 'inventory' | 'stockroom';
 
 const PORTAL_SESSION_KEY = 'lst_portal_user';
+const SESSION_TOKEN_KEY  = 'lst_portal_token';
 
 const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
   'timesheet':          'lst_mod_timesheet',
@@ -41,7 +42,9 @@ const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
   'stockroom':          'lst_mod_stockroom',
 };
 
-// Roles allowed per module (lowercase, matches what /api/portal/auth returns)
+// Roles that are always allowed per module regardless of the matrix.
+// Roles NOT listed here (e.g. 'visitor', 'demo') fall back to the
+// userModuleAccess matrix check via GET /api/portal/module-access.
 const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
   'timesheet':          ['tech', 'admin', 'helpdesk'],
   'wo-tracker':         ['tech', 'admin', 'helpdesk'],
@@ -52,6 +55,25 @@ const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
   'inventory':          ['receiving', 'qa', 'admin', 'helpdesk'],
   'stockroom':          ['receiving', 'qa', 'admin', 'helpdesk'],
 };
+
+/**
+ * Check module access via the matrix for roles not in ALLOWED_ROLES.
+ * Calls GET /api/portal/module-access?module=<key> with the portal token.
+ */
+async function checkMatrixAccess(mod: TrackerModule): Promise<boolean> {
+  const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
+  if (!token) return false;
+  try {
+    const res = await fetch(`/api/portal/module-access?module=${encodeURIComponent(mod)}`, {
+      headers: { 'X-Portal-Token': token },
+    });
+    if (!res.ok) return false;
+    const data = await res.json() as { approved?: boolean };
+    return data.approved === true;
+  } catch {
+    return false;
+  }
+}
 
 const MODULE_LABELS: Record<TrackerModule, string> = {
   'timesheet':          'Task Timesheet Tracker',
@@ -220,8 +242,13 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFo
 
       const role = (data.role ?? '').toLowerCase();
       const allowed = ALLOWED_ROLES[mod];
+
       if (!allowed.includes(role)) {
-        throw new Error(`${MODULE_ROLE_LABELS[mod]} — your role (${role || 'unknown'}) does not have access.`);
+        // Role not in the hardcoded list — check the userModuleAccess matrix
+        const matrixApproved = await checkMatrixAccess(mod);
+        if (!matrixApproved) {
+          throw new Error(`${MODULE_ROLE_LABELS[mod]} — your role (${role || 'unknown'}) does not have access.`);
+        }
       }
 
       // Stamp: prefer what the auth endpoint returns, fall back to portal session stamp
@@ -371,6 +398,16 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
           if (allowed.includes(parsed.role)) {
             setModuleAuthed(true);
             onAuth(parsed.username, parsed.role, stamp);
+          } else {
+            // Role not in hardcoded list — verify matrix access before restoring session
+            checkMatrixAccess(mod).then((matrixApproved) => {
+              if (matrixApproved) {
+                setModuleAuthed(true);
+                onAuth(parsed.username, parsed.role, stamp);
+              }
+              setReady(true);
+            }).catch(() => setReady(true));
+            return; // setReady called inside the async branch above
           }
         } catch { /* invalid — re-auth */ }
       }
