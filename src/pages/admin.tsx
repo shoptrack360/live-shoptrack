@@ -75,6 +75,7 @@ function inputStyleWithCursor() {
 function PrimaryBtn({ onClick, children, disabled }: {onClick?: () => void;children: React.ReactNode;disabled?: boolean;}) {
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
       className={btnPrimary}
@@ -84,7 +85,6 @@ function PrimaryBtn({ onClick, children, disabled }: {onClick?: () => void;child
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.6 : 1
       }}>
-      
       {children}
     </button>);
 
@@ -93,6 +93,7 @@ function PrimaryBtn({ onClick, children, disabled }: {onClick?: () => void;child
 function GhostBtn({ onClick, children }: {onClick: () => void;children: React.ReactNode;}) {
   return (
     <button
+      type="button"
       onClick={onClick}
       className={btnDanger}
       style={{ background: 'hsl(var(--muted) / 0.3)', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
@@ -557,18 +558,24 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
       setEditErr('Stamp number is required for Tech and Inspector roles');return;
     }
     setEditSaving(true);setEditErr('');
-    const res = await fetch(`/api/admin/users/${id}`, {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        username: editUsername.trim(),
-        badgeNumber: editBadge.trim(),
-        stampNumber: editStamp.trim() || null,
-        role: editRole
-      })
-    });
-    if (!res.ok) {const d = await res.json();setEditErr(d.error || 'Save failed');} else
-    {setEditUserId(null);loadUsers();}
-    setEditSaving(false);
+    try {
+      const res = await fetch(`/api/admin/users/${id}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: editUsername.trim(),
+          badgeNumber: editBadge.trim(),
+          stampNumber: editStamp.trim() || null,
+          role: editRole
+        })
+      });
+      const d = await res.json();
+      if (!res.ok) { setEditErr(d.error || 'Save failed'); }
+      else { setEditUserId(null); loadUsers(); }
+    } catch {
+      setEditErr('Connection error — try again');
+    } finally {
+      setEditSaving(false);
+    }
   }
 
   // ── Module access matrix ──
@@ -657,7 +664,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
 
         {/* User table — collapsible, newest first */}
         {showUserTable &&
-        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '400px' }}>
+        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '600px' }}>
             <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
               <thead>
                 <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
