@@ -5265,6 +5265,22 @@
       "classifiedAt": 1791476169453,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791476133703_file_l4k6HaFnbF.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack 360 admin control panel showing the User Access section with an empty user registry, provided as evidence of a system issue or status report.",
+      "fileName": "screenshot-2026-10-08T16-21-25.jpg",
+      "classifiedAt": 1791476492134,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791476486032_file_zvZ4HZ8dJs.jpg"
     }
   ]
 }
