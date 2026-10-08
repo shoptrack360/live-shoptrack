@@ -5233,6 +5233,22 @@
       "classifiedAt": 1791465027268,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791465007995_file_1Iz5h4tq1x.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a JavaScript error from a web application (ShopTrack360). The prompt 'Incognito' provides no clear directive for how this file relates to the website build.",
+      "fileName": "screenshot-2026-10-08T13-13-33.jpg",
+      "classifiedAt": 1791465241556,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791465213575_file_ij6Ls67M9Q.jpg"
     }
   ]
 }
