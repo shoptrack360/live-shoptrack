@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
 import { isOriginAllowed } from "../utils/postMessage";
-import { resolveHoverableAnchor, type HoveredElement } from "./useImageHoverDetection";
+import { resolveHoverableAnchor, type ContainerTier, type HoveredElement } from "./useImageHoverDetection";
 
 const PENDING_EDIT_TARGET = "PENDING_EDIT_TARGET";
 
@@ -42,12 +42,16 @@ function queryTarget(selector: string): HTMLElement | null {
   }
 }
 
-function resolveAnchorFromPoint(clientX: number, clientY: number): HoveredElement | null {
+function resolveAnchorFromPoint(
+  clientX: number,
+  clientY: number,
+  containerTier: ContainerTier,
+): HoveredElement | null {
   if (typeof document.elementsFromPoint !== "function") return null;
   const stack: Element[] = document.elementsFromPoint(clientX, clientY);
   for (const el of stack) {
     if (!(el instanceof HTMLElement)) continue;
-    const anchor: HoveredElement | null = resolveHoverableAnchor(el);
+    const anchor: HoveredElement | null = resolveHoverableAnchor(el, containerTier);
     if (anchor !== null) return anchor;
   }
   return null;
@@ -61,7 +65,10 @@ function applyPendingTarget(payload: PendingEditTargetPayload, apply: PendingEdi
       apply.startEditing(fromSelector);
       return;
     }
-    const fallback: HoveredElement | null = resolveAnchorFromPoint(payload.clientX, payload.clientY);
+    // A stale text selector means the DOM moved under this point, which is exactly
+    // when the hit lands on the enclosing section. Skipping the container tier keeps
+    // startEditing off a whole section and lets the stack walk reach the text below it.
+    const fallback: HoveredElement | null = resolveAnchorFromPoint(payload.clientX, payload.clientY, "skip");
     if (fallback !== null) {
       apply.startEditing(fallback.element);
     }
@@ -74,7 +81,7 @@ function applyPendingTarget(payload: PendingEditTargetPayload, apply: PendingEdi
     apply.openToolbarFor(fromFound);
     return;
   }
-  const fallback: HoveredElement | null = resolveAnchorFromPoint(payload.clientX, payload.clientY);
+  const fallback: HoveredElement | null = resolveAnchorFromPoint(payload.clientX, payload.clientY, "include");
   if (fallback !== null) {
     apply.openToolbarFor(fallback);
   }

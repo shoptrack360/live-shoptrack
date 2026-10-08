@@ -17,7 +17,7 @@ vi.mock("../../utils/eventBus", () => ({
   TextEditErrorCode: {},
 }));
 
-vi.mock("../../utils/inline-edit-tracking", () => ({ trackInlineEdit: vi.fn() }));
+vi.mock("../../utils/inline-edit-tracking", () => ({ trackInlineEdit: vi.fn(), trackNonEditableTextAttempt: vi.fn() }));
 vi.mock("../../utils/translations", () => ({ t: (_k: string, f: string) => f }));
 vi.mock("../../utils/element-helpers", () => ({
   generatePreciseSelector: () => "p.body",
@@ -42,7 +42,11 @@ vi.mock("../../utils/delete-strategy", async (importOriginal) => {
 // the inline editor without depending on the full editability gate.
 vi.mock("../../utils/text-editing-helpers", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../utils/text-editing-helpers")>();
-  return { ...actual, findEditableContainer: (el: HTMLElement) => el, findBrSegment: () => null };
+  return {
+    ...actual,
+    resolveEditableContainer: (el: HTMLElement): import("../../utils/text-editing-helpers").TextEditTargetResolution => ({ element: el, reason: null }),
+    findBrSegment: (): null => null,
+  };
 });
 
 vi.mock("../../utils/element-detection", async (importOriginal) => {

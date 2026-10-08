@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
-import { isDevToolsElement, isContentElement, detectImage, getMediaSlotPath, isInsideNavSurface } from "../utils/element-detection";
+import { isContainerSelectEnabled, isSelectableContainer } from "../utils/container-selection";
+import { isDevToolsElement, isContentElement, hasDirectTextContent, detectImage, getMediaSlotPath, isInsideNavSurface, resolveConformTarget } from "../utils/element-detection";
 import { isTouchDevice } from "../utils/device";
 import { trackEventBus } from "../utils/eventBus";
 import { isOriginAllowed } from "../utils/postMessage";
@@ -15,7 +16,25 @@ export interface HoveredImage {
 
 export type HoveredElement =
   | { type: "image"; element: HTMLElement; imageUrl: string; isMediaSlot: boolean; slotPath: string | null; isVideo: boolean }
-  | { type: "content"; element: HTMLElement };
+  | { type: "content"; element: HTMLElement }
+  | { type: "container"; element: HTMLElement };
+
+export type PointerPosition = { x: number; y: number };
+
+/**
+ * Anchor kinds that can be ranked by area coverage inside a drawn annotation box.
+ * Containers are excluded by construction: one is hit by every sample point, so
+ * ranking it against the text it wraps would always beat that text.
+ */
+export type RankableAnchor = Exclude<HoveredElement, { type: "container" }>;
+
+/**
+ * Whether a resolution pass may return a `container` anchor. Only annotation-box
+ * ranking passes `"skip"`, where a section's rect is hit by every sample point and
+ * would always outrank the text it wraps; hover and click take the `"include"`
+ * default and rely on `isNonRetainingContainerAnchor` to avoid a clinging outline.
+ */
+export type ContainerTier = "include" | "skip";
 
 const INLINE_DEFER_TAGS = ["span", "em", "strong", "b", "i", "code"];
 const ABSORBER_SELECTOR = "p, h1, h2, h3, h4, h5, h6, li, blockquote, figcaption, label, a, button, pre";
@@ -34,7 +53,29 @@ function deferToAbsorber(el: HTMLElement): HTMLElement {
   return absorber as HTMLElement;
 }
 
-export function resolveHoverableAnchor(target: HTMLElement): HoveredElement | null {
+/**
+ * Resolve what a pointer landing on `target` should select, in priority order:
+ * direct text content, then media, then any content-shaped element, then — only
+ * when container selection is enabled and nothing above claimed the point — the
+ * structural block itself.
+ *
+ * Direct text tags and media keep their existing resolution. Two narrowings are
+ * required to reach the container tier at all. First, the content-shaped fallback
+ * accepts anything under 400x300, so a small selectable card would never reach the
+ * tier; a container holding text of its own still wins, one that only wraps
+ * children does not. Second, `detectImage` credits an element with media found on a
+ * child or sibling, and for a selectable container that borrowed media has its own
+ * rect and stays independently clickable, so crediting the container would leave the
+ * container permanently unreachable — no section holding an image could ever be
+ * selected. `resolveHoverableAnchorAtPoint` still runs its stack scan for container
+ * anchors, so media genuinely underneath the pointer continues to win. The ancestor background-image walk stays ahead of
+ * the container tier: a backdrop belongs to the band it fills, and replacing it is
+ * an established flow.
+ */
+export function resolveHoverableAnchor(
+  target: HTMLElement,
+  containerTier: ContainerTier = "include",
+): HoveredElement | null {
   if (isDevToolsElement(target)) return null;
 
   const tag = target.tagName.toLowerCase();
@@ -46,7 +87,14 @@ export function resolveHoverableAnchor(target: HTMLElement): HoveredElement | nu
     return { type: "content", element: deferToAbsorber(target) };
   }
 
+  const selectableContainer: HTMLElement | null =
+    containerTier === "include" && isContainerSelectEnabled() && isSelectableContainer(target)
+      ? target
+      : null;
+
   let imageInfo = detectImage(target);
+  const borrowedMediaOutrankedByContainer: boolean =
+    selectableContainer !== null && imageInfo.isImage && imageInfo.imageElement !== target;
   if (!imageInfo.isImage) {
     let ancestor = target.parentElement;
     while (ancestor && ancestor !== document.body) {
@@ -59,7 +107,12 @@ export function resolveHoverableAnchor(target: HTMLElement): HoveredElement | nu
     }
   }
 
-  if (imageInfo.isImage && imageInfo.imageUrl && imageInfo.imageElement) {
+  if (
+    imageInfo.isImage
+    && imageInfo.imageUrl
+    && imageInfo.imageElement
+    && !borrowedMediaOutrankedByContainer
+  ) {
     const slotPath = getMediaSlotPath(imageInfo.imageUrl);
     return {
       type: "image",
@@ -72,7 +125,16 @@ export function resolveHoverableAnchor(target: HTMLElement): HoveredElement | nu
   }
 
   if (tag !== "body" && tag !== "html" && isContentElement(target)) {
-    return { type: "content", element: deferToAbsorber(target) };
+    // `isContentElement` treats any element under 400x300 as content, which would claim
+    // a small selectable card before the container tier is reached. A container that
+    // holds its own text is still text; one that only wraps children is a container.
+    if (selectableContainer === null || hasDirectTextContent(target)) {
+      return { type: "content", element: deferToAbsorber(target) };
+    }
+  }
+
+  if (selectableContainer !== null) {
+    return { type: "container", element: selectableContainer };
   }
 
   return null;
@@ -83,8 +145,9 @@ export function resolveHoverableAnchorAtPoint(
   target: HTMLElement,
   clientX: number,
   clientY: number,
+  containerTier: ContainerTier = "include",
 ): HoveredElement | null {
-  const primary = resolveHoverableAnchor(target);
+  const primary = resolveHoverableAnchor(target, containerTier);
   if (primary?.type === "image") return primary;
 
   const targetTag = target.tagName.toLowerCase();
@@ -101,6 +164,26 @@ export function resolveHoverableAnchorAtPoint(
     if (anchor?.type === "image") return anchor;
   }
   return primary;
+}
+
+function isRankableAnchor(anchor: HoveredElement): anchor is RankableAnchor {
+  return anchor.type !== "container";
+}
+
+/**
+ * True when the currently tracked anchor is a container that must not hold onto the
+ * hover.
+ *
+ * The hover handlers keep a tracked anchor alive while the pointer is inside its
+ * rect or its subtree, which stops a text element flickering as the pointer crosses
+ * its own inline children. A container contains and covers everything inside it, so
+ * those same rules would pin the outline to the whole section: a heading inside it
+ * could never take the hover, and the bar would only release once the pointer left
+ * the section entirely. Containers therefore opt out and get re-resolved on every
+ * move, which is what makes the outline track the innermost block under the cursor.
+ */
+export function isNonRetainingContainerAnchor(tracked: HoveredElement | null): boolean {
+  return tracked?.type === "container";
 }
 
 const MIN_ELEMENT_INSIDE_RATIO = 0.5;
@@ -139,7 +222,7 @@ export function resolveAnchorInRect(
   box: { x: number; y: number; width: number; height: number },
   scrollX: number,
   scrollY: number,
-): HoveredElement | null {
+): RankableAnchor | null {
   const left = box.x - scrollX;
   const top = box.y - scrollY;
   const w = box.width;
@@ -161,7 +244,7 @@ export function resolveAnchorInRect(
     [left + w - insetX, top + h - insetY],
   ];
 
-  type Candidate = { anchor: HoveredElement; count: number; insideBox: boolean };
+  type Candidate = { anchor: RankableAnchor; count: number; insideBox: boolean };
   const images = new Map<HTMLElement, Candidate>();
   const contents = new Map<HTMLElement, Candidate>();
 
@@ -171,8 +254,8 @@ export function resolveAnchorInRect(
       (el): el is HTMLElement => el instanceof HTMLElement && !isDevToolsElement(el),
     );
     if (!topEl) continue;
-    const anchor = resolveHoverableAnchorAtPoint(topEl, px, py);
-    if (!anchor) continue;
+    const anchor = resolveHoverableAnchorAtPoint(topEl, px, py, "skip");
+    if (!anchor || !isRankableAnchor(anchor)) continue;
     const bucket = anchor.type === "image" ? images : contents;
     const existing = bucket.get(anchor.element);
     if (existing) existing.count += 1;
@@ -186,7 +269,7 @@ export function resolveAnchorInRect(
       });
   }
 
-  const pickTop = (m: Map<HTMLElement, Candidate>, insideBox: boolean): HoveredElement | null => {
+  const pickTop = (m: Map<HTMLElement, Candidate>, insideBox: boolean): RankableAnchor | null => {
     let best: Candidate | null = null;
     for (const entry of m.values()) {
       if (entry.insideBox !== insideBox) continue;
@@ -201,6 +284,11 @@ export function resolveAnchorInRect(
     pickTop(images, false) ??
     pickTop(contents, false)
   );
+}
+
+function isPointerWithin(element: HTMLElement, clientX: number, clientY: number): boolean {
+  const rect: DOMRect = element.getBoundingClientRect();
+  return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
 }
 
 function pointerLeftDocument(relatedTarget: EventTarget | null): boolean {
@@ -220,6 +308,7 @@ export function useImageHoverDetection(
 ) {
   const [hoveredImage, setHoveredImage] = useState<HoveredImage | null>(null);
   const [hoveredElement, setHoveredElement] = useState<HoveredElement | null>(null);
+  const [pointerPosition, setPointerPositionState] = useState<PointerPosition | null>(null);
   // toolbarMode lives here (not in ElementHoverBar) so that a click can update
   // hoveredElement and toolbarMode atomically inside one flushSync — making
   // first-click bar appearance deterministic regardless of hover-timer races.
@@ -230,6 +319,37 @@ export function useImageHoverDetection(
   const showBarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hideBarTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const persistImpressionSentRef = useRef(false);
+  // Latest client coords — updated on every pointer move without React state.
+  // Hover-commit timers and the rAF flush read this so the pill never parks on
+  // stale mouseover coords during the image/content show delay.
+  const latestPointerRef = useRef<PointerPosition | null>(null);
+  const pointerRafRef = useRef<number | null>(null);
+
+  const cancelPointerRaf = useCallback((): void => {
+    if (pointerRafRef.current === null) return;
+    cancelAnimationFrame(pointerRafRef.current);
+    pointerRafRef.current = null;
+  }, []);
+
+  const setPointerPosition = useCallback((value: PointerPosition | null): void => {
+    if (!isContainerSelectEnabled()) return; // the hover label pill is pointerPosition's only consumer, and it ships behind this flag
+    setPointerPositionState(value);
+  }, []);
+
+  const clearPointerPosition = useCallback((): void => {
+    cancelPointerRaf();
+    latestPointerRef.current = null;
+    setPointerPosition(null);
+  }, [cancelPointerRaf, setPointerPosition]);
+
+  const schedulePointerPositionFlush = useCallback((): void => {
+    if (!isContainerSelectEnabled()) return;
+    if (pointerRafRef.current !== null) return;
+    pointerRafRef.current = requestAnimationFrame((): void => {
+      pointerRafRef.current = null;
+      setPointerPosition(latestPointerRef.current);
+    });
+  }, [setPointerPosition]);
 
   // Ref must update in the same tick as state — not in useEffect (runs after paint)
   // or even useLayoutEffect (still after the setState call returns). Event handlers
@@ -267,8 +387,9 @@ export function useImageHoverDetection(
       showBarTimerRef.current = null;
     }
     updateHoveredImage(null);
+    clearPointerPosition();
     setToolbarMode(false);
-  }, [updateHoveredImage, setToolbarMode]);
+  }, [updateHoveredImage, clearPointerPosition, setToolbarMode]);
 
   const openToolbarFor = useCallback((anchor: HoveredElement): void => {
     if (showBarTimerRef.current) {
@@ -329,15 +450,15 @@ export function useImageHoverDetection(
 
       // If we're already tracking an element, handle bubbling:
       const tracked = hoveredElementRef.current?.element;
-      if (tracked) {
+      if (tracked && !isNonRetainingContainerAnchor(hoveredElementRef.current)) {
         // Target is the tracked element or a child of it — keep state
         if (tracked === target || tracked.contains(target)) {
           if (hideBarTimerRef.current) { clearTimeout(hideBarTimerRef.current); hideBarTimerRef.current = null; }
           return;
         }
-        // Target is a parent/ancestor of tracked element — cancel any pending
-        // hide timer (mouse is still within the content hierarchy) and keep state.
-        if (target.contains(tracked)) {
+        const ancestorRetainsHover: boolean =
+          !isContainerSelectEnabled() || isPointerWithin(tracked, e.clientX, e.clientY);
+        if (target.contains(tracked) && ancestorRetainsHover) {
           if (hideBarTimerRef.current) { clearTimeout(hideBarTimerRef.current); hideBarTimerRef.current = null; }
           return;
         }
@@ -372,15 +493,21 @@ export function useImageHoverDetection(
           hideBarTimerRef.current = setTimeout(() => {
             hideBarTimerRef.current = null;
             updateHoveredImage(null);
+            clearPointerPosition();
           }, 200);
         }
         return;
       }
 
-      if (anchor.type === "content") {
+      latestPointerRef.current = { x: e.clientX, y: e.clientY };
+
+      if (anchor.type !== "image") {
         if (hideBarTimerRef.current) { clearTimeout(hideBarTimerRef.current); hideBarTimerRef.current = null; }
         if (hoveredElementRef.current?.element === anchor.element) return;
         if (showBarTimerRef.current) clearTimeout(showBarTimerRef.current);
+        // Hide the pill during the show delay so a prior element's label does not linger.
+        cancelPointerRaf();
+        setPointerPosition(null);
         // Update ref immediately so mouseout bounds check uses this element
         hoveredElementRef.current = anchor;
         hoveredImageRef.current = null;
@@ -389,6 +516,7 @@ export function useImageHoverDetection(
           showBarTimerRef.current = null;
           updateHoveredImage(null);
           updateHoveredElement(anchor);
+          setPointerPosition(latestPointerRef.current);
           // Hover-driven element change: bar must wait for an explicit click.
           setToolbarMode(false);
         }, delay);
@@ -398,6 +526,8 @@ export function useImageHoverDetection(
       if (hideBarTimerRef.current) { clearTimeout(hideBarTimerRef.current); hideBarTimerRef.current = null; }
       if (hoveredImageRef.current?.element === anchor.element) return;
       if (showBarTimerRef.current) clearTimeout(showBarTimerRef.current);
+      cancelPointerRaf();
+      setPointerPosition(null);
       const delay = isMobile ? 0 : SHOW_DELAY_MS;
       showBarTimerRef.current = setTimeout(() => {
         showBarTimerRef.current = null;
@@ -408,9 +538,20 @@ export function useImageHoverDetection(
           slotPath: anchor.slotPath,
           isVideo: anchor.isVideo,
         });
+        setPointerPosition(latestPointerRef.current);
         // Hover shows outline only; toolbar opens on click.
         setToolbarMode(false);
       }, delay);
+    };
+
+    const handleMouseMove = (e: MouseEvent): void => {
+      latestPointerRef.current = { x: e.clientX, y: e.clientY };
+      if (toolbarModeRef.current) return;
+      if (!hoveredElementRef.current) return;
+      // Pending show delay: keep React pointerPosition null so the prior label
+      // cannot reappear; commit reads latestPointerRef when the timer fires.
+      if (showBarTimerRef.current) return;
+      schedulePointerPositionFlush();
     };
 
     const trackToolbarSurvivedDocumentExit = (): void => {
@@ -419,7 +560,9 @@ export function useImageHoverDetection(
       if (persistImpressionSentRef.current) return;
       persistImpressionSentRef.current = true;
       trackEventBus.impression("devtools.toolbar.persist_pointer_out", {
-        surface: hoveredImageRef.current ? "image" : "text",
+        surface: hoveredImageRef.current
+          ? "image"
+          : hoveredElementRef.current?.type === "container" ? "container" : "text",
       });
     };
 
@@ -437,7 +580,8 @@ export function useImageHoverDetection(
 
       // If the mouse is still within the hovered element's bounds, keep the bar.
       const currentEl = hoveredElementRef.current?.element ?? hoveredImageRef.current?.element;
-      if (currentEl && e.clientX && e.clientY) {
+      const retains = !isNonRetainingContainerAnchor(hoveredElementRef.current);
+      if (retains && currentEl && e.clientX && e.clientY) {
         const rect = currentEl.getBoundingClientRect();
         if (
           e.clientX >= rect.left && e.clientX <= rect.right &&
@@ -448,7 +592,7 @@ export function useImageHoverDetection(
       }
 
       // If the related target is a child of the current element, keep the bar
-      if (currentEl && relatedTarget && currentEl.contains(relatedTarget)) {
+      if (retains && currentEl && relatedTarget && currentEl.contains(relatedTarget)) {
         return;
       }
 
@@ -459,6 +603,7 @@ export function useImageHoverDetection(
 
       hideBarTimerRef.current = setTimeout(() => {
         updateHoveredImage(null);
+        clearPointerPosition();
       }, 300);
     };
 
@@ -483,6 +628,7 @@ export function useImageHoverDetection(
         } else if (elemRefValue) {
           updateHoveredElement(elemRefValue);
         }
+        setPointerPosition(latestPointerRef.current);
       });
     };
 
@@ -514,6 +660,20 @@ export function useImageHoverDetection(
       }
       if (!anchor) return;
 
+      // A conformable-array card belongs to useTextEditing's conform-then-edit flow,
+      // which claimed this same click from an earlier listener on document — where
+      // its stopPropagation() cannot reach us. Selecting it as a container too would
+      // open the toolbar under the editor the conform reply is about to start.
+      if (anchor.type === "container" && resolveConformTarget(rawTarget)) return;
+
+      // Text/image clicks are already consumed by useTextEditing's earlier capture
+      // listener, which preventDefaults them. A container anchor is not, so without
+      // this the same trusted event would reach the customer's section/card onClick
+      // and navigate or mutate while we open the toolbar.
+      if (anchor.type === "container") {
+        e.preventDefault();
+        e.stopPropagation();
+      }
       openToolbarFor(anchor);
     };
 
@@ -537,6 +697,7 @@ export function useImageHoverDetection(
 
     document.addEventListener("mouseover", handleMouseOver);
     document.addEventListener("mouseout", handleMouseOut);
+    document.addEventListener("mousemove", handleMouseMove);
     document.addEventListener("mousedown", handleMouseDown, true);
     document.addEventListener("click", handleClick, true);
     document.addEventListener("keydown", handleEscapeDismiss);
@@ -544,13 +705,14 @@ export function useImageHoverDetection(
     return () => {
       document.removeEventListener("mouseover", handleMouseOver);
       document.removeEventListener("mouseout", handleMouseOut);
+      document.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mousedown", handleMouseDown, true);
       document.removeEventListener("click", handleClick, true);
       document.removeEventListener("keydown", handleEscapeDismiss);
       window.removeEventListener("message", handleMessage);
       clearToolbarAnchor();
     };
-  }, [isEditModeActive, editingStateRef, updateHoveredImage, updateHoveredElement, setToolbarMode, clearToolbarAnchor, openToolbarFor]);
+  }, [isEditModeActive, editingStateRef, updateHoveredImage, updateHoveredElement, setToolbarMode, clearToolbarAnchor, openToolbarFor, clearPointerPosition, cancelPointerRaf, schedulePointerPositionFlush]);
 
   const handleBarMouseEnter = useCallback(() => {
     if (hideBarTimerRef.current) {
@@ -567,10 +729,12 @@ export function useImageHoverDetection(
   return {
     hoveredImage,
     hoveredElement,
+    pointerPosition,
     toolbarMode,
     setToolbarMode,
     handleBarMouseEnter,
     handleBarMouseLeave,
     openToolbarFor,
+    clearToolbarAnchor,
   };
 }

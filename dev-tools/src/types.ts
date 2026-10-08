@@ -155,6 +155,7 @@ export interface EditModeEnabledMessage {
   // EDIT_MODE_ENABLED without this field. The handler defaults a missing value
   // to false (content non-editable) — fail-safe.
   cmsInlineEditEnabled?: boolean;
+  containerSelectEnabled?: boolean;
   // Optional for the same version-skew reason: an older builder image never sends this field. Fail-safe: missing means off.
   motionFreezeEnabled?: boolean;
 }

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 
 import { isOriginAllowed } from '../utils/postMessage'
 import { send, type ResolvedAnnotationElement } from '../utils/eventBus'
-import { resolveAnchorInRect, type HoveredElement } from '../hooks/useImageHoverDetection'
+import { resolveAnchorInRect, type RankableAnchor } from '../hooks/useImageHoverDetection'
 import { extractDevContext, generatePreciseSelector, getElementClassName } from '../utils/element-helpers'
 import { captureCroppedDocumentScreenshot } from '../utils/screenshot'
 import { QuickEditBar } from './QuickEditBar'
@@ -153,7 +153,7 @@ function getDocSize(): DocSize {
 
 // Serializable identity of the boxed element. Mirrors the click-to-select
 // path's buildContextData, plus the media slot path.
-function buildResolvedElement(hovered: HoveredElement | null): ResolvedAnnotationElement {
+function buildResolvedElement(hovered: RankableAnchor | null): ResolvedAnnotationElement {
   if (!hovered) {
     return {
       resolved: false,
@@ -228,7 +228,7 @@ export default function AnnotationMode({ isActive }: AnnotationModeProps) {
   const [docSize, setDocSize] = useState<DocSize>({ width: 0, height: 0 })
   const overlayRef = useRef<SVGSVGElement | null>(null)
   // Element resolved under the current pending box, captured at pointer-up.
-  const pendingResolvedRef = useRef<HoveredElement | null>(null)
+  const pendingResolvedRef = useRef<RankableAnchor | null>(null)
   // nextIdRef tracks the next internal ID (unique per component lifetime)
   const nextIdRef = useRef(1)
   // nextNumberRef tracks the next user-visible selection number

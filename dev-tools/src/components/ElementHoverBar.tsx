@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type BusAiEditContextPayload, type BusElementInfo, type BusManualEditActionPayload, send } from "../utils/eventBus";
 import { setCarouselSlotEdit, setCarouselToolbarPause } from "../utils/carousel-slot-edit";
 import { hasActiveCarouselTimers } from "../utils/edit-mode-timer-pause";
@@ -16,6 +16,7 @@ import { isOriginAllowed } from "../utils/postMessage";
 import type { HoveredElement } from "../hooks/useImageHoverDetection";
 import { Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Expand, Image, MousePointerClick, Move, Pencil, Sparkles, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { isClickable, isTextElement, isTextBlockElement, isListElement, isTextFixSaveable } from "../utils/element-detection";
+import { findSelectableContainerAncestor, isSelectableContainer } from "../utils/container-selection";
 import { classifyDeleteStrategy, dispatchElementDelete, type DeleteStrategy } from "../utils/delete-strategy";
 import { followClickableElement, resolveFollowTarget } from "../utils/link-follow";
 import {
@@ -133,6 +134,8 @@ interface ElementHoverBarProps {
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onQuickEditModeChange?: (active: boolean) => void;
+  onSelectParent?: (container: HTMLElement) => void;
+  onDismiss?: () => void;
   saveStatus: SaveStatus;
 }
 
@@ -144,6 +147,8 @@ export default function ElementHoverBar({
   onMouseEnter,
   onMouseLeave,
   onQuickEditModeChange,
+  onSelectParent,
+  onDismiss,
   saveStatus,
 }: ElementHoverBarProps) {
   const { element } = hoveredElement;
@@ -286,7 +291,9 @@ export default function ElementHoverBar({
   // so this fires on open, not on element retarget within an open toolbar.
   useEffect(() => {
     if (!toolbarMode) return;
-    trackEventBus.impression("devtools.toolbar.view", { surface: isImage ? "image" : "text" });
+    trackEventBus.impression("devtools.toolbar.view", {
+      surface: isImage ? "image" : hoveredElement.type === "container" ? "container" : "text",
+    });
   }, [toolbarMode]);
 
   // Release the freeze when this component unmounts
@@ -450,6 +457,7 @@ export default function ElementHoverBar({
         devContext,
         imageType: imgEl ? "img" : "background",
         imageAlt: imgEl?.alt || "",
+        className: getElementClassName(el),
       });
     }
     setToolbarMode(false);
@@ -472,6 +480,7 @@ export default function ElementHoverBar({
         devContext,
         imageType: imgEl ? "img" : "background",
         imageAlt: imgEl?.alt || "",
+        className: getElementClassName(el),
         openEditor: true,
       });
     }
@@ -912,6 +921,23 @@ export default function ElementHoverBar({
   const isBoundTextFormatEligible = !isCommerceMutationBlocked && !!boundFormatElement && !!boundFormatElement.textContent?.trim();
   const elementIsText = !isCommerceMutationBlocked && !isImage && !isBoundTextFormatEligible && isTextElement(element) && !!element.textContent?.trim();
   const targetEl = toolbarElementRef.current || element;
+  const anchorIsItselfASelectableContainer: boolean =
+    hoveredElement.type !== "container" && isSelectableContainer(element);
+  const parentContainer: HTMLElement | null = useMemo((): HTMLElement | null => {
+    if (!onSelectParent) return null;
+    if (anchorIsItselfASelectableContainer) return element;
+    return findSelectableContainerAncestor(element);
+  }, [element, anchorIsItselfASelectableContainer, onSelectParent]);
+  const handleSelectParent = useCallback(() => {
+    if (!parentContainer || !onSelectParent) return;
+    trackEventBus.click("devtools.toolbar.select_parent");
+    onSelectParent(parentContainer);
+  }, [parentContainer, onSelectParent]);
+  const handleDismiss = useCallback(() => {
+    if (!onDismiss) return;
+    trackEventBus.click("devtools.toolbar.dismiss_selection");
+    onDismiss();
+  }, [onDismiss]);
   // Fix is available on any text element with non-trivial text content. The
   // agent prompt handles HTML preservation, and the commit always goes
   // through the `newHtml` path, so nested inline elements (`<br>`, `<span>`,
@@ -1066,6 +1092,14 @@ export default function ElementHoverBar({
           </>
         ) : (
           <>
+            {parentContainer && (
+              <HoverBarButton
+                onClick={handleSelectParent}
+                title={t("devtools_select_parent_title", "Select the section around this")}
+                icon={<ChevronUp width={15} height={15} />}
+                testId="element-select-parent"
+              />
+            )}
             {showImageActions && (
               <>
                 <HoverBarButton
@@ -1135,6 +1169,17 @@ export default function ElementHoverBar({
                 title={t("devtools_edit_with_ai", "Edit with Airo")}
                 icon={<Sparkles width={15} height={15} style={{ color: "var(--color-accent-purple)" }} />}
               />
+            )}
+            {onDismiss && (
+              <>
+                <span style={{ width: "1px", height: "20px", background: "rgba(0,0,0,0.15)", alignSelf: "center" }} />
+                <HoverBarButton
+                  onClick={handleDismiss}
+                  title={t("devtools_dismiss_selection_title", "Dismiss selection")}
+                  icon={<X width={15} height={15} />}
+                  testId="element-dismiss-selection"
+                />
+              </>
             )}
           </>
         )}

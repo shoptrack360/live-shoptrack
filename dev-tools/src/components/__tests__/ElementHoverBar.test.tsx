@@ -49,6 +49,9 @@ vi.mock('../../utils/element-detection', () => ({
   isTextBlockElement: vi.fn(() => false),
   isListElement: vi.fn(() => false),
   isTextFixSaveable: vi.fn(() => true),
+  isDevToolsElement: vi.fn(() => false),
+  isInsideNavSurface: vi.fn(() => false),
+  CONTAINER_TAGS: new Set(['div', 'section', 'main', 'article', 'nav', 'header', 'footer', 'aside', 'form']),
 }));
 
 vi.mock('../../utils/selection-overlay', () => ({
@@ -1127,5 +1130,168 @@ describe('computePopoverPlacement', () => {
 
   it('returns "above" when space below is 1px short', () => {
     expect(computePopoverPlacement(359, 400, 360)).toBe('above');
+  });
+});
+
+describe('ElementHoverBar container anchors', () => {
+  interface Box { top: number; left: number; width: number; height: number }
+
+  function sizedContainer(tag: string, box: Box): HTMLElement {
+    const el: HTMLElement = document.createElement(tag);
+    el.setAttribute('data-dev-id', `dev-${tag}-${box.top}`);
+    el.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    el.getBoundingClientRect = vi.fn(() => ({
+      top: box.top,
+      left: box.left,
+      right: box.left + box.width,
+      bottom: box.top + box.height,
+      width: box.width,
+      height: box.height,
+      x: box.left,
+      y: box.top,
+      toJSON: () => {},
+    } as DOMRect));
+    return el;
+  }
+
+  function renderForContainer(
+    element: HTMLElement,
+    onSelectParent?: (container: HTMLElement) => void,
+    onDismiss?: () => void,
+  ) {
+    return render(
+      createElement(ElementHoverBar, {
+        hoveredElement: { type: 'container', element } as HoveredElement,
+        isMultiSelectActive: false,
+        toolbarMode: true,
+        setToolbarMode: vi.fn(),
+        onMouseEnter: vi.fn(),
+        onMouseLeave: vi.fn(),
+        onSelectParent,
+        onDismiss,
+        saveStatus: 'idle' as const,
+      })
+    );
+  }
+
+  function sectionWithCard(): { section: HTMLElement; card: HTMLElement } {
+    const section: HTMLElement = sizedContainer('section', { top: 0, left: 0, width: 1000, height: 800 });
+    const card: HTMLElement = sizedContainer('div', { top: 100, left: 20, width: 300, height: 200 });
+    section.appendChild(card);
+    document.body.appendChild(section);
+    return { section, card };
+  }
+
+  it('renders the Select-parent control for a container that has a selectable ancestor', () => {
+    const { card } = sectionWithCard();
+
+    renderForContainer(card, vi.fn());
+
+    expect(screen.queryByTestId('element-select-parent')).not.toBeNull();
+  });
+
+  it('passes the enclosing section to onSelectParent when the control is clicked', () => {
+    const { section, card } = sectionWithCard();
+    const onSelectParent = vi.fn();
+
+    renderForContainer(card, onSelectParent);
+    fireEvent.click(screen.getByTestId('element-select-parent'));
+
+    expect(onSelectParent).toHaveBeenCalledTimes(1);
+    expect(onSelectParent).toHaveBeenCalledWith(section);
+  });
+
+  it('omits the control when container selection is off, so the flag-off toolbar is unchanged', () => {
+    const { card } = sectionWithCard();
+
+    renderForContainer(card, undefined);
+
+    expect(screen.queryByTestId('element-select-parent')).toBeNull();
+  });
+
+  it('omits the control at the top of the page, where escalating would do nothing', () => {
+    const section: HTMLElement = sizedContainer('section', { top: 0, left: 0, width: 1000, height: 800 });
+    document.body.appendChild(section);
+
+    renderForContainer(section, vi.fn());
+
+    expect(screen.queryByTestId('element-select-parent')).toBeNull();
+  });
+
+  it('still offers Delete for a container', () => {
+    const { card } = sectionWithCard();
+
+    renderForContainer(card, vi.fn());
+
+    expect(screen.queryByTestId('element-delete-button')).not.toBeNull();
+  });
+
+  it('clears the selection when the Dismiss control is clicked, so hover can retarget a nested element', () => {
+    const { card } = sectionWithCard();
+    const onDismiss = vi.fn();
+
+    renderForContainer(card, vi.fn(), onDismiss);
+    fireEvent.click(screen.getByTestId('element-dismiss-selection'));
+
+    expect(onDismiss).toHaveBeenCalledTimes(1);
+  });
+
+  it('omits the Dismiss control when container selection is off, so the flag-off toolbar is unchanged', () => {
+    const { card } = sectionWithCard();
+
+    renderForContainer(card, undefined, undefined);
+
+    expect(screen.queryByTestId('element-dismiss-selection')).toBeNull();
+  });
+
+  function renderForImageAnchor(
+    element: HTMLElement,
+    onSelectParent?: (container: HTMLElement) => void,
+  ) {
+    return render(
+      createElement(ElementHoverBar, {
+        hoveredElement: makeImageHover(element, { imageUrl: 'https://cdn.example.com/backdrop.jpg' }),
+        isMultiSelectActive: false,
+        toolbarMode: true,
+        setToolbarMode: vi.fn(),
+        onMouseEnter: vi.fn(),
+        onMouseLeave: vi.fn(),
+        onSelectParent,
+        saveStatus: 'idle' as const,
+      })
+    );
+  }
+
+  it('targets the section itself when its own CSS background anchored the toolbar to it', () => {
+    const section: HTMLElement = sizedContainer('section', { top: 0, left: 0, width: 1000, height: 800 });
+    document.body.appendChild(section);
+    const onSelectParent = vi.fn();
+
+    renderForImageAnchor(section, onSelectParent);
+    fireEvent.click(screen.getByTestId('element-select-parent'));
+
+    expect(onSelectParent).toHaveBeenCalledWith(section);
+  });
+
+  it('keeps background-image editing on that section — Replace stays available', () => {
+    const section: HTMLElement = sizedContainer('section', { top: 0, left: 0, width: 1000, height: 800 });
+    document.body.appendChild(section);
+
+    renderForImageAnchor(section, vi.fn());
+
+    expect(screen.getByText('Replace')).toBeTruthy();
+  });
+
+  it('escalates a foreground image to its enclosing section, not to the image itself', () => {
+    const section: HTMLElement = sizedContainer('section', { top: 0, left: 0, width: 1000, height: 800 });
+    document.body.appendChild(section);
+    const image: HTMLElement = makeImageElement({ 'data-dev-id': 'img-1' });
+    section.appendChild(image);
+    const onSelectParent = vi.fn();
+
+    renderForImageAnchor(image, onSelectParent);
+    fireEvent.click(screen.getByTestId('element-select-parent'));
+
+    expect(onSelectParent).toHaveBeenCalledWith(section);
   });
 });

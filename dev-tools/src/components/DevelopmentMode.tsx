@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { safePostMessage, isOriginAllowed } from '../utils/postMessage'
 import { send } from '../utils/eventBus'
 import { captureAndResizeScreenshot, captureViewportScreenshot } from '../utils/screenshot'
@@ -20,6 +20,7 @@ import { useComplianceFieldEditor } from "../hooks/useComplianceFieldEditor";
 import { usePendingEditTarget } from "../hooks/usePendingEditTarget";
 import { usePreviewEditInteraction } from "../hooks/usePreviewEditInteraction";
 import AnnotationMode from "./AnnotationMode";
+import { EditHoverElementTag } from "./EditHoverElementTag";
 import ElementHoverBar from "./ElementHoverBar";
 import { PreviewEditAffordance } from "./PreviewEditAffordance";
 import { setTranslations } from "../utils/translations";
@@ -28,6 +29,9 @@ import { handleMediaReplaceParentMessage } from "../utils/media-replace-messages
 import { collectMediaSlotDomMatches, COMPUTED_BG_CANDIDATES, insertVideoSiblingForSlot, insertBackgroundVideoForSlot, reconcileMediaSlotElement, isPictureFallbackImg, SLOT_URL_PREFIX_IMAGES as SLOT_URL_PREFIX, SLOT_URL_PREFIX_VIDEOS, extractSlotPath, extractPictureSlotPath, applyVersionToPictureSources, applyVersionToVideoPoster, videoOwnSrcMatchesSlot, holdPosterPlayback, releasePosterPlayback, removeOrphanedVideoSiblingForSlot } from "../utils/media-slot-dom";
 import { discardMediaSlotPreviewStash, revertMediaSlotPreview } from "../utils/media-slot-preview";
 import { isInteractiveTapTarget, isManagedPath, hasManagedDocMarkup } from "../utils/element-detection";
+import { getSectionName, setContainerSelectEnabled } from "../utils/container-selection";
+import { getHoverElementLabel } from "../utils/hover-element-label";
+import type { HoveredElement } from "../hooks/useImageHoverDetection";
 import CarouselSlotEditNav from "./CarouselSlotEditNav";
 import { setCarouselSlotEdit, setCarouselToolbarPause } from "../utils/carousel-slot-edit";
 import { bindCarouselSlotPanelSync, findCarouselGroupImage, findElementMatchingMediaPattern } from "../utils/carousel-slot-panel-sync";
@@ -39,6 +43,7 @@ export default function DevelopmentMode() {
   const [isEditModeActive, setIsEditModeActive] = useState(false); // off by default, parent enables via EDIT_MODE_ENABLED message
   const [cmsInlineEditEnabled, setCmsInlineEditEnabled] = useState(false); // off by default, parent sets via EDIT_MODE_ENABLED message payload
   const [isMultiSelectActive, setIsMultiSelectActive] = useState(false); // off by default, parent enables via MULTI_SELECT_ENABLED message
+  const [isContainerSelectActive, setIsContainerSelectActive] = useState(false); // off by default, parent sets via EDIT_MODE_ENABLED message payload
   const [isPreviewDoubleClickEditEnabled, setIsPreviewDoubleClickEditEnabled] = useState<boolean>(false);
   const [isAnnotationModeActive, setIsAnnotationModeActive] = useState(false); // off by default, parent enables via ANNOTATION_MODE_ENABLED message
   const [pausedCarouselCount, setPausedCarouselCount] = useState(0); // count of paused carousel-shaped timers — drives the edit-mode "Next slide" overlay
@@ -62,6 +67,8 @@ export default function DevelopmentMode() {
     startEditing,
     openToolbarFor,
     saveStatus,
+    pointerPosition,
+    clearToolbarAnchor,
   } = useEditMode(isEditModeActive && !isManagedDoc, cmsInlineEditEnabled, isMultiSelectActive)
 
   const { affordance } = usePreviewEditInteraction({
@@ -81,7 +88,18 @@ export default function DevelopmentMode() {
   // markup, and tears its affordances down when edit mode is switched off.
   useComplianceFieldEditor(isEditModeActive)
   const [quickEditActive, setQuickEditActive] = useState(false)
+
+  useEffect(function mirrorContainerSelectFlagToModuleScope() {
+    setContainerSelectEnabled(isContainerSelectActive)
+  }, [isContainerSelectActive])
+
   const frozenElementRef = useRef(hoveredElement)
+
+  const handleSelectParent = useCallback((container: HTMLElement) => {
+    const anchor: HoveredElement = { type: 'container', element: container }
+    frozenElementRef.current = anchor // effectiveElement reads the frozen ref while the toolbar is open, so an explicit re-anchor has to write through the freeze
+    openToolbarFor(anchor)
+  }, [openToolbarFor])
 
   // Keep the frozen ref up to date whenever hover/toolbar state changes, except
   // during quick-edit input where the anchor must stay on the clicked element.
@@ -1043,24 +1061,6 @@ export default function DevelopmentMode() {
     // Track visible area of all observed sections for accurate detection
     const sectionVisibility = new Map<Element, { ratio: number; visibleArea: number }>()
 
-    // Extract a human-readable name for a section element
-    function getSectionName(element: HTMLElement): string {
-      // 1. Explicit attributes
-      if (element.getAttribute('data-section')) return element.getAttribute('data-section')!
-      if (element.getAttribute('id')) return element.getAttribute('id')!
-      if (element.getAttribute('aria-label')) return element.getAttribute('aria-label')!
-
-      // 2. First heading inside the section (most reliable for agent-generated pages)
-      const heading = element.querySelector('h1, h2, h3, h4, h5, h6')
-      if (heading?.textContent) {
-        const text = heading.textContent.trim().substring(0, 60)
-        if (text) return text
-      }
-
-      // 3. Tag name fallback
-      return element.tagName.toLowerCase()
-    }
-
     // Debug overlay for visualizing section detection (Ctrl+Shift+D to toggle)
     let debugVisible = false
     const debugOverlay = document.createElement('div')
@@ -1449,6 +1449,7 @@ export default function DevelopmentMode() {
         }
         if (event.data && event.data.type === 'EDIT_MODE_ENABLED') {
           setCmsInlineEditEnabled(event.data.cmsInlineEditEnabled === true);
+          setIsContainerSelectActive(event.data.containerSelectEnabled === true);
           setIsEditModeActive(true);
           setIsAnnotationModeActive(false);
           window.__airoEditModeActive = true;
@@ -1463,6 +1464,7 @@ export default function DevelopmentMode() {
         }
         if (event.data && event.data.type === 'EDIT_MODE_DISABLED') {
           setIsEditModeActive(false);
+          setIsContainerSelectActive(false);
           window.__airoEditModeActive = false;
           delete document.documentElement.dataset.airoEditMode;
           window.dispatchEvent(new CustomEvent('airo:edit-mode-change', { detail: { active: false } }));
@@ -1788,9 +1790,18 @@ export default function DevelopmentMode() {
           onMouseEnter={handleBarMouseEnter}
           onMouseLeave={handleBarMouseLeave}
           onQuickEditModeChange={setQuickEditActive}
+          onSelectParent={isContainerSelectActive ? handleSelectParent : undefined}
+          onDismiss={isContainerSelectActive ? clearToolbarAnchor : undefined}
           saveStatus={saveStatus}
         />
       )}
+      {isContainerSelectActive && isEditModeActive && !isManagedDoc && !toolbarMode && effectiveElement && pointerPosition && !(isMultiSelectActive && effectiveElement.element.hasAttribute("data-ai-selected-num")) ? (
+        <EditHoverElementTag
+          x={pointerPosition.x}
+          y={pointerPosition.y}
+          label={getHoverElementLabel(effectiveElement)}
+        />
+      ) : null}
       {affordance ? <PreviewEditAffordance x={affordance.x} y={affordance.y} /> : null}
       <AnnotationMode isActive={isAnnotationModeActive} />
       {isEditModeActive && <CarouselSlotEditNav />}

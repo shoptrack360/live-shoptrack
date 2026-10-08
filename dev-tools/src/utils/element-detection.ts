@@ -7,7 +7,7 @@ export const HEADING_TAGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 export const INLINE_TEXT_TAGS = new Set(["span", "a", "label", "button"]);
 
 /** Inline child tags allowed inside a text element (decorative/formatting, not structural). */
-const INLINE_CHILD_TAGS = new Set(["br", "span", "strong", "em", "b", "i", "a", "svg"]);
+export const INLINE_CHILD_TAGS = new Set(["br", "span", "strong", "em", "b", "i", "a", "svg"]);
 
 /** Block-level text: headings + semantic block elements. */
 export const BLOCK_TEXT_TAGS = new Set([...HEADING_TAGS, "p", "li", "blockquote"]);
@@ -23,6 +23,13 @@ export const MEDIA_TAGS = new Set(["img", "video", "svg", "canvas", "picture"]);
 
 /** Form control elements. */
 export const FORM_TAGS = new Set(["input", "textarea", "select"]);
+
+/** Structural block elements — the tags a customer can select or delete as a whole
+ *  unit. Shared by `classifyDeleteStrategy`'s container strategy and
+ *  `isSelectableContainer` so the two cannot drift apart. */
+export const CONTAINER_TAGS: ReadonlySet<string> = new Set([
+  "div", "section", "main", "article", "nav", "header", "footer", "aside", "form",
+]);
 
 /**
  * All content elements — superset of TEXT_TAGS, LIST_TAGS, MEDIA_TAGS, and
@@ -170,15 +177,24 @@ export function hasDynamicContent(element: HTMLElement): boolean {
 
 /** Check if an element is suitable for inline text editing */
 export function isTextEditable(element: HTMLElement, cmsInlineEditEnabled: boolean): boolean {
-  if (isCommerceManagedContent(element)) return false;
+  return getTextEditRejectionReason(element, cmsInlineEditEnabled) === null;
+}
+
+export type TextEditRejectionReason = "commerce_managed" | "content_readonly" | "unresolvable_content" | "dynamic_content" | "not_source_mapped" | "unsupported_structure" | "other";
+
+export function getTextEditRejectionReason(element: HTMLElement, cmsInlineEditEnabled: boolean): TextEditRejectionReason | null {
+  if (isCommerceManagedContent(element)) return "commerce_managed";
 
   // Content-layer elements are editable only when CMS inline-edit is enabled.
   // When the flag is off they are NOT editable AND must not fall through to the
   // AST heuristics below — editing a content-bound element via the JSX source
   // path hardcodes the value and breaks the binding for every mapped item.
-  if (resolveContentKey(element) !== null) return cmsInlineEditEnabled;
+  if (resolveContentKey(element) !== null) return cmsInlineEditEnabled ? null : "other";
 
-  if (isUnresolvableContentOwned(element)) return false;
+  if (isUnresolvableContentOwned(element)) {
+    return element.closest("[data-dev-content-readonly]") || element.querySelector("[data-dev-content-readonly]")
+      ? "content_readonly" : "unresolvable_content";
+  }
 
   // data-dev-bound-text marks text-tag elements whose sole JSX child is a bound
   // expression rendered via a render-prop pattern (e.g. ReactMarkdown renderers:
@@ -197,10 +213,10 @@ export function isTextEditable(element: HTMLElement, cmsInlineEditEnabled: boole
   // (not inside any .map() call), so ancestor dynamic checks are unnecessary —
   // a dynamic ancestor is always a page-level conditional render, not a list.
   // Block only when a descendant is dynamic (nested programmatic subtrees).
-  const hasBoundText = element.getAttribute("data-dev-bound-text") === "true";
+  const hasBoundText: boolean = element.getAttribute("data-dev-bound-text") === "true";
   if (hasBoundText) {
-    if (!cmsInlineEditEnabled && !element.closest("[data-dev-content-file]")) return false;
-    if (element.querySelector("[data-dev-dynamic]")) return false;
+    if (!cmsInlineEditEnabled && !element.closest("[data-dev-content-file]")) return "other";
+    if (element.querySelector("[data-dev-dynamic]")) return "dynamic_content";
   } else if (cmsInlineEditEnabled) {
     // Permissive mode. A content-bound field ({bean.name}, mapped items) already
     // returned editable at the content-key early-return above, so any element
@@ -208,24 +224,24 @@ export function isTextEditable(element: HTMLElement, cmsInlineEditEnabled: boole
     // genuinely non-attributable (e.g. `body.split('\n\n').map(p => <p>{p}</p>)`)
     // and would 400 on the /text/edit AST path (AIROBUILD-4362). Block self-
     // dynamic as well as dynamic descendants, matching conservative mode.
-    if (hasDynamicContent(element)) return false;
+    if (hasDynamicContent(element)) return "dynamic_content";
   } else {
-    if (hasDynamicContent(element)) return false;
+    if (hasDynamicContent(element)) return "dynamic_content";
 
     const isPerItemList: boolean =
       isListElement(element) && element.closest("[data-dev-content-list]") !== null;
-    if (isPerItemList) return false;
+    if (isPerItemList) return "other";
   }
 
-  const tagName = element.tagName.toLowerCase();
-  const textContent = element.textContent?.trim() || "";
+  const tagName: string = element.tagName.toLowerCase();
+  const textContent: string = element.textContent?.trim() || "";
 
-  const hasText = textContent.length > 0;
-  const isListContainer = LIST_TAGS.has(tagName);
-  const hasOnlyText = isListContainer
-    ? Array.from(element.children).every((child) => child.tagName.toLowerCase() === "li")
+  const hasText: boolean = textContent.length > 0;
+  const isListContainer: boolean = LIST_TAGS.has(tagName);
+  const hasOnlyText: boolean = isListContainer
+    ? Array.from(element.children).every((child: Element): boolean => child.tagName.toLowerCase() === "li")
     : element.children.length === 0 ||
-      Array.from(element.children).every((child) =>
+      Array.from(element.children).every((child: Element): boolean =>
         INLINE_CHILD_TAGS.has(child.tagName.toLowerCase())
       );
 
@@ -233,15 +249,17 @@ export function isTextEditable(element: HTMLElement, cmsInlineEditEnabled: boole
   // with text-only content — regardless of tag name. Covers <div> used as text
   // containers in Tailwind-based designs (cards, stats, tips).
   if (cmsInlineEditEnabled) {
-    if (!hasText || !hasOnlyText) return false;
-    return element.hasAttribute("data-dev-file");
+    if (!hasText) return "other";
+    if (!hasOnlyText) return "unsupported_structure";
+    return element.hasAttribute("data-dev-file") ? null : "not_source_mapped";
   }
 
-  if (!(TEXT_TAGS.has(tagName) || isListContainer) || !hasText || !hasOnlyText) return false;
+  if (!(TEXT_TAGS.has(tagName) || isListContainer) || !hasOnlyText) return "unsupported_structure";
+  if (!hasText) return "other";
 
   // Conservative mode: require the source-mapper's authoritative marker.
-  const passesMarkerGate = isListContainer || hasBoundText || element.getAttribute("data-dev-editable") === "text";
-  return passesMarkerGate;
+  const passesMarkerGate: boolean = isListContainer || hasBoundText || element.getAttribute("data-dev-editable") === "text";
+  return passesMarkerGate ? null : "other";
 }
 
 type ContentKeyResolution = { key: string; kind: "copy" | "richText" };
@@ -459,11 +477,15 @@ export function isContentElement(element: HTMLElement): boolean {
   const rect = element.getBoundingClientRect();
   const isSmall = rect.width < 400 && rect.height < 300;
   const hasFewChildren = element.children.length <= 3;
-  const hasDirectText = Array.from(element.childNodes).some(
+
+  return isSmall || (hasFewChildren && hasDirectTextContent(element));
+}
+
+/** True when the element itself holds non-empty text, not only via descendants. */
+export function hasDirectTextContent(element: HTMLElement): boolean {
+  return Array.from(element.childNodes).some(
     (n) => n.nodeType === Node.TEXT_NODE && (n.textContent?.trim().length || 0) > 0,
   );
-
-  return isSmall || (hasFewChildren && hasDirectText);
 }
 
 /** Check whether dev-tools should ignore this element. Covers dev-tools chrome

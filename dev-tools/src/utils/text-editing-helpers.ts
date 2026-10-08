@@ -1,10 +1,12 @@
 import {
+  getTextEditRejectionReason,
   hasDynamicContent,
   isDevToolsElement,
   isTextEditable,
   isUnresolvableContentOwned,
   resolveContentKey,
   resolveOwnContentKey,
+  type TextEditRejectionReason,
 } from "./element-detection";
 import { isCommerceManagedContent } from "./commerce-managed-content";
 import { t } from "./translations";
@@ -62,34 +64,42 @@ const COPY_STYLES = [
 // ── Element finding ──
 
 export function findEditableContainer(el: HTMLElement, cmsInlineEditEnabled: boolean): HTMLElement | null {
+  const resolution: TextEditTargetResolution = resolveEditableContainer(el, cmsInlineEditEnabled);
+  return resolution.reason === null ? resolution.element : null;
+}
+
+export type TextEditTargetResolution = { element: HTMLElement; reason: TextEditRejectionReason | null };
+
+export function resolveEditableContainer(el: HTMLElement, cmsInlineEditEnabled: boolean): TextEditTargetResolution {
   // Hard-stop: isTextEditable rejects Commerce content, but the outermost-inline
   // fallback below bypasses it, so re-apply the check here.
-  if (isCommerceManagedContent(el)) return null;
+  if (isCommerceManagedContent(el)) return { element: el, reason: "commerce_managed" };
 
   let current: HTMLElement | null = el;
   let best: HTMLElement | null = null;
   let outermostInline: HTMLElement | null = null;
   while (current) {
     // Hard-stop: when the flag is off, a content-keyed element must not be walked
-    // past. Returning null here — at the top of each iteration, before any
+    // past. Rejecting here — at the top of each iteration, before any
     // editable-container or outermostInline fallback below can return — prevents
     // the walk from landing on a non-content ancestor and opening the JSX editor
     // on it, which would hardcode the value and corrupt the CMS binding.
-    if (!cmsInlineEditEnabled && resolveContentKey(current) !== null) return null;
+    if (!cmsInlineEditEnabled && resolveContentKey(current) !== null) return { element: current, reason: "other" };
 
-    const isInline = INLINE_TAGS.has(current.tagName.toLowerCase());
-    if (isTextEditable(current, cmsInlineEditEnabled)) {
+    const isInline: boolean = INLINE_TAGS.has(current.tagName.toLowerCase());
+    const reason: TextEditRejectionReason | null = getTextEditRejectionReason(current, cmsInlineEditEnabled);
+    if (reason === null) {
       if (isInline) {
         best = current;
       } else {
-        const result = best || current;
-        return liftToParentList(result, cmsInlineEditEnabled);
+        const result: HTMLElement = best || current;
+        return { element: liftToParentList(result, cmsInlineEditEnabled), reason: null };
       }
     }
     if (isInline) {
       outermostInline = current;
     } else {
-      if (best) return best;
+      if (best) return { element: best, reason: null };
       // Fallback: the outermost inline element (e.g. motion.i used as a heading)
       // may not be in textTags but still looks like a text container. This path
       // bypasses isTextEditable, so it must re-apply isTextEditable's own
@@ -105,13 +115,13 @@ export function findEditableContainer(el: HTMLElement, cmsInlineEditEnabled: boo
         !hasDynamicContent(outermostInline) &&
         !isUnresolvableContentOwned(outermostInline)
       ) {
-        return outermostInline;
+        return { element: outermostInline, reason: null };
       }
-      return null;
+      return { element: current, reason };
     }
     current = current.parentElement;
   }
-  return best;
+  return { element: best ?? el, reason: best ? null : "other" };
 }
 
 function hasOnlyInlineChildren(el: HTMLElement): boolean {
@@ -248,6 +258,11 @@ function caretRangeAt(x: number, y: number): Range | null {
   const range = document.createRange();
   range.setStart(pos.offsetNode, pos.offset);
   return range;
+}
+
+export function getTextNodeAtPoint(x: number, y: number): Text | null {
+  const node: Node | null = caretRangeAt(x, y)?.startContainer ?? null;
+  return node?.nodeType === Node.TEXT_NODE ? node as Text : null;
 }
 
 function wrapTextNode(parent: HTMLElement, node: Text): HTMLElement {

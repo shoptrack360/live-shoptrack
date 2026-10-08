@@ -57,21 +57,19 @@ interface HoverBarButtonProps {
   testId?: string;
 }
 
+function resolveAriaLabel(props: HoverBarButtonProps): string | undefined {
+  if (!props.label) return props.title;
+  if (props.disabled) return `${props.label}, ${props.title}`;
+  return undefined;
+}
+
 /**
  * Toolbar button for use inside a HoverBar.
  * Labeled (with text + icon) or icon-only depending on whether `label` is provided.
  */
-export function HoverBarButton({
-  onClick,
-  title,
-  icon,
-  label,
-  active,
-  pressed,
-  disabled,
-  suppressTooltip,
-  testId,
-}: HoverBarButtonProps) {
+export function HoverBarButton(props: HoverBarButtonProps) {
+  const { onClick, title, icon, label, active, pressed, disabled, suppressTooltip, testId } = props;
+  const ariaLabel: string | undefined = resolveAriaLabel(props);
   const baseBackground = active ? "rgba(59, 130, 246, 0.1)" : "rgba(255, 255, 255, 0.9)";
   const hoverBackground = active ? "rgba(59, 130, 246, 0.18)" : "rgba(245, 245, 245, 0.95)";
   const textColor = active ? "#2563eb" : "var(--color-text-secondary)";
@@ -103,7 +101,7 @@ export function HoverBarButton({
         // semantics + keyboard behavior while keeping mouseenter/leave alive.
         aria-disabled={disabled || undefined}
         {...(pressed === undefined ? {} : { "aria-pressed": pressed })}
-        {...(disabled && label ? { "aria-label": `${label}, ${title}` } : label ? {} : { "aria-label": title })}
+        {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
         {...(testId ? { "data-testid": testId } : {})}
         style={{
           display: "flex",

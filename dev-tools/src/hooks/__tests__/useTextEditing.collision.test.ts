@@ -20,6 +20,7 @@ vi.mock("../../utils/eventBus", () => ({
 
 vi.mock("../../utils/inline-edit-tracking", () => ({
   trackInlineEdit: vi.fn(),
+  trackNonEditableTextAttempt: vi.fn(),
 }));
 
 vi.mock("../../utils/translations", () => ({

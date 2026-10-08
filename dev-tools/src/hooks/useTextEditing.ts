@@ -3,7 +3,7 @@ import { createRoot, Root } from "react-dom/client";
 import { isOriginAllowed } from "../utils/postMessage";
 import { type BusTextUpdatePayload, send, TextEditErrorCode, trackEventBus } from "../utils/eventBus";
 import { t } from "../utils/translations";
-import { trackInlineEdit } from "../utils/inline-edit-tracking";
+import { trackInlineEdit, trackNonEditableTextAttempt } from "../utils/inline-edit-tracking";
 import {
   generatePreciseSelector,
   extractDevContext,
@@ -27,7 +27,8 @@ import { insertPlainTextOnPaste, insertLineBreakOnEnter } from "../utils/content
 import { createElement } from "react";
 import {
   INDICATOR_MS,
-  findEditableContainer,
+  resolveEditableContainer,
+  type TextEditTargetResolution,
   findBrSegment,
   unwrapAiroSpans,
   unwrapAiroSegments,
@@ -684,26 +685,33 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       // Check for br-segment first — inline children of br-containing blocks
       // must be handled as segments, not standalone editable containers
       const brResult = findBrSegment(rawTarget, e.clientX, e.clientY, cmsInlineEditEnabled);
+      const resolution: TextEditTargetResolution | undefined = brResult
+        ? undefined : resolveEditableContainer(rawTarget, cmsInlineEditEnabled);
       if (brResult) {
         target = brResult.segment;
         brParent = brResult.parent;
       } else {
-        target = findEditableContainer(rawTarget, cmsInlineEditEnabled);
+        target = resolution?.reason === null ? resolution.element : null;
       }
       if (!target) {
+        if (!resolution) return;
         if (resolveHoverableAnchorAtPoint(rawTarget, e.clientX, e.clientY)?.type === "image") {
           e.preventDefault();
           e.stopPropagation();
           return;
         }
         const conform = resolveConformTarget(rawTarget);
-        if (conform && !pendingConformRef.current) {
-          e.preventDefault();
-          e.stopPropagation();
-          const requestId: string = Math.random().toString(36).slice(2);
-          pendingConformRef.current = { ...conform, selector: generatePreciseSelector(rawTarget), requestId };
-          send({ type: "CONFORM_REQUEST", data: conform, requestId });
+        if (conform) {
+          if (!pendingConformRef.current) {
+            e.preventDefault();
+            e.stopPropagation();
+            const requestId: string = Math.random().toString(36).slice(2);
+            pendingConformRef.current = { ...conform, selector: generatePreciseSelector(rawTarget), requestId };
+            send({ type: "CONFORM_REQUEST", data: conform, requestId });
+          }
+          return;
         }
+        trackNonEditableTextAttempt(rawTarget, e.clientX, e.clientY, resolution);
         return;
       }
 

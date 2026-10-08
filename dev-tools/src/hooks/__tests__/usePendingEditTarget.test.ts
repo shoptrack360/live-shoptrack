@@ -13,6 +13,7 @@ import { generatePreciseSelector } from '../../utils/element-helpers'
 import { isOriginAllowed } from '../../utils/postMessage'
 import { resolveHoverableAnchor } from '../useImageHoverDetection'
 import { usePendingEditTarget } from '../usePendingEditTarget'
+import { setContainerSelectEnabled } from '../../utils/container-selection'
 import type { HoveredElement } from '../useImageHoverDetection'
 
 const PENDING_EDIT_TARGET = 'PENDING_EDIT_TARGET'
@@ -145,6 +146,75 @@ describe('usePendingEditTarget', () => {
 
     expect(fromPoint).toHaveBeenCalledWith(40, 60)
     expect(startEditing).toHaveBeenCalledWith(heading)
+  })
+
+  it('never starts editing a whole section when a stale text selector falls back to the point', () => {
+    setContainerSelectEnabled(true)
+    const section: HTMLElement = document.createElement('section')
+    section.setAttribute('data-dev-id', 'sec-1')
+    section.setAttribute('data-dev-file', 'src/pages/index.tsx')
+    section.getBoundingClientRect = (): DOMRect => ({
+      top: 0, left: 0, right: 1000, bottom: 800, width: 1000, height: 800, x: 0, y: 0,
+      toJSON: () => {},
+    } as DOMRect)
+    document.body.appendChild(section)
+    document.elementsFromPoint = ((): Element[] => [section]) as Document['elementsFromPoint']
+
+    renderHook(() => usePendingEditTarget(true, { startEditing, openToolbarFor }))
+
+    act(() => {
+      dispatchPendingTarget('#gone', 'text', 40, 60)
+    })
+
+    expect(startEditing).not.toHaveBeenCalled()
+    setContainerSelectEnabled(false)
+  })
+
+  it('reaches text under a selectable section when a stale text selector falls back to the point', () => {
+    setContainerSelectEnabled(true)
+    const section: HTMLElement = document.createElement('section')
+    section.setAttribute('data-dev-id', 'sec-2')
+    section.setAttribute('data-dev-file', 'src/pages/index.tsx')
+    section.getBoundingClientRect = (): DOMRect => ({
+      top: 0, left: 0, right: 1000, bottom: 800, width: 1000, height: 800, x: 0, y: 0,
+      toJSON: () => {},
+    } as DOMRect)
+    document.body.appendChild(section)
+    const heading: HTMLHeadingElement = document.createElement('h2')
+    heading.textContent = 'Results speak'
+    section.appendChild(heading)
+    document.elementsFromPoint = ((): Element[] => [section, heading]) as Document['elementsFromPoint']
+
+    renderHook(() => usePendingEditTarget(true, { startEditing, openToolbarFor }))
+
+    act(() => {
+      dispatchPendingTarget('#gone', 'text', 40, 60)
+    })
+
+    expect(startEditing).toHaveBeenCalledWith(heading)
+    setContainerSelectEnabled(false)
+  })
+
+  it('still opens the toolbar on a section when a stale container selector falls back to the point', () => {
+    setContainerSelectEnabled(true)
+    const section: HTMLElement = document.createElement('section')
+    section.setAttribute('data-dev-id', 'sec-3')
+    section.setAttribute('data-dev-file', 'src/pages/index.tsx')
+    section.getBoundingClientRect = (): DOMRect => ({
+      top: 0, left: 0, right: 1000, bottom: 800, width: 1000, height: 800, x: 0, y: 0,
+      toJSON: () => {},
+    } as DOMRect)
+    document.body.appendChild(section)
+    document.elementsFromPoint = ((): Element[] => [section]) as Document['elementsFromPoint']
+
+    renderHook(() => usePendingEditTarget(true, { startEditing, openToolbarFor }))
+
+    act(() => {
+      dispatchPendingTarget('#gone', 'content', 40, 60)
+    })
+
+    expect(openToolbarFor).toHaveBeenCalledWith({ type: 'container', element: section })
+    setContainerSelectEnabled(false)
   })
 
   it('silently clears when selector and point both miss', () => {

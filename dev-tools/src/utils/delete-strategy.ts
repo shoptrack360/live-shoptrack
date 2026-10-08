@@ -1,5 +1,6 @@
 import { isLoopRenderedElement } from "./formatOverrideMessages";
 import { isCommerceManagedContent } from "./commerce-managed-content";
+import { CONTAINER_TAGS } from "./element-detection";
 import { send, type BusElementInfo } from "./eventBus";
 import { generatePreciseSelector, extractDevContext, getElementClassName } from "./element-helpers";
 
@@ -9,8 +10,6 @@ export type DeleteStrategy =
   | { type: "conformable-item"; page: string; arrayName: string; conformId: string | null; itemIndex: number }
   | { type: "container" }
   | { type: "agent-fallback" };
-
-const CONTAINER_TAGS: Set<string> = new Set(["div", "section", "main", "article", "nav", "header", "footer", "aside", "form"]);
 
 const LEAF_TAGS: Set<string> = new Set([
   "p", "h1", "h2", "h3", "h4", "h5", "h6", "span", "a", "img", "video", "svg",

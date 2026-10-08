@@ -290,6 +290,7 @@ export interface BusEventMap {
     devContext?: BusDevContext;
     imageType: "img" | "background";
     imageAlt?: string;
+    className?: string;
     openEditor?: boolean;
   };
   "error-fix-request": { errorData: BusRuntimeErrorPayload };

@@ -17,8 +17,12 @@ vi.mock("../../utils/eventBus", () => ({
   TextEditErrorCode: {},
 }));
 
+const { trackNonEditableTextAttempt }: { trackNonEditableTextAttempt: ReturnType<typeof vi.fn> } = vi.hoisted(
+  (): { trackNonEditableTextAttempt: ReturnType<typeof vi.fn> } => ({ trackNonEditableTextAttempt: vi.fn() }),
+);
 vi.mock("../../utils/inline-edit-tracking", () => ({
   trackInlineEdit: vi.fn(),
+  trackNonEditableTextAttempt,
 }));
 
 vi.mock("../../utils/translations", () => ({
@@ -147,6 +151,7 @@ describe("useTextEditing — deactivation cancels in-flight conform wait", () =>
     );
     const sentRequestId: string | undefined = (conformRequestCall?.[0] as { requestId?: string })?.requestId;
     expect(sentRequestId).toBeDefined();
+    expect(trackNonEditableTextAttempt).not.toHaveBeenCalled();
 
     // Send CONFORM_SUCCEEDED with the matching requestId — should call waitForContentBacked
     act(() => {

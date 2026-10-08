@@ -22,11 +22,13 @@ export function useEditMode(
   const {
     hoveredImage,
     hoveredElement,
+    pointerPosition,
     toolbarMode,
     setToolbarMode,
     handleBarMouseEnter,
     handleBarMouseLeave,
     openToolbarFor,
+    clearToolbarAnchor,
   } = useImageHoverDetection(isEditModeActive, stateRef);
 
   return {
@@ -35,6 +37,7 @@ export function useEditMode(
     saveStatus,
     hoveredImage,
     hoveredElement,
+    pointerPosition,
     toolbarMode,
     setToolbarMode,
     handleBarMouseEnter,
@@ -42,5 +45,6 @@ export function useEditMode(
     stopEditing,
     startEditing,
     openToolbarFor,
+    clearToolbarAnchor,
   };
 }
