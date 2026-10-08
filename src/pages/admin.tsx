@@ -1491,7 +1491,10 @@ function PinGate({ onUnlock }: {onUnlock: (username: string, role: string) => vo
             className="w-full px-4 py-3 rounded text-sm font-mono border outline-none bg-transparent"
             style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
             autoFocus
-            autoComplete="off" />
+            autoComplete="off"
+            name="admin-username"
+            data-lpignore="true"
+            data-form-type="other" />
           
           <input
             type="password"
@@ -1501,7 +1504,10 @@ function PinGate({ onUnlock }: {onUnlock: (username: string, role: string) => vo
             onChange={(e) => {setPin(e.target.value);setErr('');}}
             className="w-full px-4 py-3 rounded text-center text-lg font-mono tracking-[0.5em] border outline-none bg-transparent"
             style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
-            autoComplete="current-password" />
+            autoComplete="new-password"
+            name="admin-passcode"
+            data-lpignore="true"
+            data-form-type="other" />
           
           {err &&
           <p className="text-xs text-center" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>

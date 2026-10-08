@@ -947,7 +947,6 @@ export default function HomePage() {
                               onClick={() => {
                                 if (id === 'all-reports') { navigate('/reports'); return; }
                                 if (id === 'mro-report') { navigate('/mro-demo'); return; }
-                                if (id === 'rec-inspection') { window.location.href = '/reports/rec-inspection'; return; }
                                 navigate(`/reports?report=${id}`);
                               }}
                               className="rounded-sm font-mono flex items-center gap-2 py-2 px-3 text-left"
