@@ -935,6 +935,79 @@ describe('jsxSourceMapper — bound text format overrides', () => {
     expect(output).not.toContain('<FormattedBoundText');
   });
 
+  it('does not wrap a text-tag element whose sole child is a list-rendering .map() call (e.g. a ticker loop)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => (
+        <span className="flex items-center whitespace-nowrap">
+          {home.tickerMessages.map((msg, i) => <span key={i}>{msg}</span>)}
+        </span>
+      );
+    `);
+
+    expect(output).not.toContain('<FormattedBoundText');
+    expect(output).not.toContain('data-dev-bound-text="true"');
+  });
+
+  it('does not wrap a text-tag element whose sole child is a list-rendering .map() call with a named callback reference', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      const renderMessage = (msg, i) => <span key={i}>{msg}</span>;
+      export default () => (
+        <span className="flex items-center whitespace-nowrap">
+          {home.tickerMessages.map(renderMessage)}
+        </span>
+      );
+    `);
+
+    const outerTicker: string = output.slice(output.indexOf('export default'));
+    expect(outerTicker).not.toContain('<FormattedBoundText');
+    expect(outerTicker).not.toContain('data-dev-bound-text="true"');
+    expect(outerTicker).toContain('{home.tickerMessages.map(renderMessage)}');
+  });
+
+  it('does not wrap a text-tag element whose sole child is a list-rendering .map() call behind a `&&` guard', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => (
+        <span className="flex items-center whitespace-nowrap">
+          {home.tickerMessages.length > 0 && home.tickerMessages.map((msg, i) => <span key={i}>{msg}</span>)}
+        </span>
+      );
+    `);
+
+    expect(output).not.toContain('<FormattedBoundText');
+    expect(output).not.toContain('data-dev-bound-text="true"');
+  });
+
+  it('does not wrap a text-tag element whose sole child is a list-rendering .map() call behind a ternary', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => (
+        <span className="flex items-center whitespace-nowrap">
+          {home.show ? home.tickerMessages.map((msg, i) => <span key={i}>{msg}</span>) : null}
+        </span>
+      );
+    `);
+
+    expect(output).not.toContain('<FormattedBoundText');
+    expect(output).not.toContain('data-dev-bound-text="true"');
+  });
+
+  it('does not wrap a text-tag element whose sole child renders the list from the LEFT side of a `||` fallback', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => (
+        <span className="flex items-center whitespace-nowrap">
+          {home.tickerMessages.map((msg, i) => <span key={i}>{msg}</span>) || []}
+        </span>
+      );
+    `);
+
+    expect(output).not.toContain('<FormattedBoundText');
+    expect(output).not.toContain('data-dev-bound-text="true"');
+  });
+
   it('does not wrap unsupported tags or mixed children', () => {
     const unsupported = transform(`const user = { name: 'Ada' }; export default () => <div>{user.name}</div>;`);
     const mixed = transform(`const user = { name: 'Ada' }; export default () => <h1>Hello {user.name}</h1>;`);
@@ -1655,6 +1728,494 @@ describe('jsxSourceMapper — alias-before-map and derive-before-map attribution
     `);
     expect(output).not.toContain('data-dev-content-list');
     expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('attributes a scalar alias with a NONEMPTY, non-content `??` fallback — only the duplicated-spread math needs the stricter rule', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const title = home.hero.title ?? 'Welcome';
+        return <h1>{title}</h1>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-key="home.hero.title"');
+  });
+
+  it('attributes a destructured alias through a NONEMPTY, non-content `??` fallback on the object being destructured', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const { title } = home.hero ?? {};
+        return <h1>{title}</h1>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-key="home.hero.title"');
+  });
+
+  it('attributes a NON-duplicated list alias with a NONEMPTY, non-content `??` fallback', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      const DEFAULTS = [{ text: 'a' }];
+      export default () => {
+        const items = home.items ?? DEFAULTS;
+        return <ul>{items.map((item, idx) => <li>{item.text}</li>)}</ul>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-list="home.items"');
+    expect(output).toContain('data-dev-content-key-template="home.items[].text"');
+  });
+
+  it('J. duplicated-spread ticker: attributes items via the shared base, wraps the list-index modulo the base length', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-list="home.ticker.items"');
+    expect(output).toContain('data-dev-content-key-template="home.ticker.items[].text"');
+    expect(output).toContain('data-dev-item-id={item.id}');
+    expect(output).toContain('data-dev-content-list-index={idx % (allItems.length / 2)}');
+  });
+
+  it('K. duplicated-spread ticker via an alias base: `const items = catalog[0].retailers; [...items, ...items]`', () => {
+    const output: string = transform(`
+      import { catalog } from 'virtual:content';
+      export default () => {
+        const items = catalog[0].retailers;
+        const allItems = [...items, ...items];
+        return <ul>{allItems.map((r, idx) => <li>{r.name}</li>)}</ul>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-list="catalog[0].retailers"');
+    expect(output).toContain('data-dev-content-key-template="catalog[0].retailers[].name"');
+    expect(output).toContain('data-dev-item-id={r.id}');
+    expect(output).toContain('data-dev-content-list-index={idx % (allItems.length / 2)}');
+  });
+
+  it('L. nested duplicated-spread ticker: pathBase and length resolve against the inner (per-category) base, not the outer map', () => {
+    const output: string = transform(`
+      import { menu } from 'virtual:content';
+      export default () => (
+        <>{menu.categories.map((cat) => {
+          const allItems = [...cat.items, ...cat.items];
+          return <div key={cat.id}>{allItems.map((item, idx) => <span>{item.name}</span>)}</div>;
+        })}</>
+      );
+    `);
+    expect(output).toContain('data-dev-content-list="menu.categories[].items"');
+    expect(output).toContain('data-dev-content-key-template="menu.categories[].items[].name"');
+    expect(output).toContain('data-dev-content-list-index={idx % (allItems.length / 2)}');
+  });
+
+  it('M. does NOT attribute a duplicated-looking array whose two spreads resolve to DIFFERENT bases', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.footer.items];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('N. does NOT attribute a 3-way spread array, even of the same base (exactly-2 is the supported shape)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items, ...home.ticker.items];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('O. does NOT attribute two DIFFERENT derived subsets of the same base as duplicates, even though they resolve to the same path', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.tabs.filter((t) => t.pinned), ...home.tabs.filter((t) => !t.pinned)];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('R. does NOT attribute a duplicated-spread array whose spread operand is a filtered derivation of the base, even when both sides use the identical filter', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.tabs.filter((t) => t.pinned), ...home.tabs.filter((t) => t.pinned)];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('S. resolves the destructured key, not the object being destructured, for a duplicated-spread alias (shorthand form)', () => {
+    const output: string = transform(`
+      import { catalog } from 'virtual:content';
+      export default () => {
+        const { retailers } = catalog[0];
+        const allItems = [...retailers, ...retailers];
+        return <ul>{allItems.map((r, idx) => <li>{r.name}</li>)}</ul>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list="catalog[0]"');
+    expect(output).toContain('data-dev-content-list="catalog[0].retailers"');
+    expect(output).toContain('data-dev-content-list-index={idx % (allItems.length / 2)}');
+  });
+
+  it('T. resolves the destructured key, not the object being destructured, for a duplicated-spread alias (renamed form)', () => {
+    const output: string = transform(`
+      import { catalog } from 'virtual:content';
+      export default () => {
+        const { retailers: items } = catalog[0];
+        const allItems = [...items, ...items];
+        return <ul>{allItems.map((r, idx) => <li>{r.name}</li>)}</ul>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list="catalog[0]"');
+    expect(output).toContain('data-dev-content-list="catalog[0].retailers"');
+    expect(output).toContain('data-dev-content-list-index={idx % (allItems.length / 2)}');
+  });
+
+  it('U. does NOT attribute a duplicated-spread alias bound via array destructuring', () => {
+    const output: string = transform(`
+      import { catalog } from 'virtual:content';
+      export default () => {
+        const [items] = [catalog[0].retailers];
+        const allItems = [...items, ...items];
+        return <ul>{allItems.map((r, idx) => <li>{r.name}</li>)}</ul>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('P. does NOT attribute a duplicated-spread array bound with `let` and then reassigned before use', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        let allItems = [...home.ticker.items, ...home.ticker.items];
+        allItems = getUnrelatedItems();
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('Q. does NOT attribute a duplicated-spread array whose ALIASED base is `let`-bound and reassigned before use', () => {
+    const output: string = transform(`
+      import { catalog } from 'virtual:content';
+      export default () => {
+        let items = catalog[0].retailers;
+        const allItems = [...items, ...items];
+        items = getUnrelatedItems();
+        return <ul>{allItems.map((r, idx) => <li>{r.name}</li>)}</ul>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('V. does NOT attribute a duplicated-spread array whose OWN binding is array-destructured with a rest element (index would be off by one)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const [first, ...allItems] = [...home.items, ...home.items];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('W. attributes a duplicated-spread array whose spread operand falls back with `??` to a non-content default', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...(home.ticker?.items ?? []), ...(home.ticker?.items ?? [])];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-list="home.ticker.items"');
+    expect(output).toContain('data-dev-content-key-template="home.ticker.items[].text"');
+    expect(output).toContain('data-dev-content-list-index={idx % (allItems.length / 2)}');
+  });
+
+  it('X. does NOT attribute a duplicated-spread array when a derive call sits between the duplicate and .map() (index would be into the derived, not the base, array)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        return <div>{allItems.filter((item) => item.visible).map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('Y. does NOT attribute a duplicated-spread array whose ALIASED base is itself a derived (filtered) value', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const visible = home.tags.filter((t) => t.shown);
+        const loop = [...visible, ...visible];
+        return <div>{loop.map((tag, idx) => <span>{tag.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('Z. attributes a duplicated-spread array whose ALIASED base falls back with `??` to a non-content default', () => {
+    const output: string = transform(`
+      import { catalog } from 'virtual:content';
+      export default () => {
+        const items = catalog[0]?.retailers ?? [];
+        const allItems = [...items, ...items];
+        return <ul>{allItems.map((r, idx) => <li>{r.name}</li>)}</ul>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-list="catalog[0].retailers"');
+    expect(output).toContain('data-dev-content-key-template="catalog[0].retailers[].name"');
+    expect(output).toContain('data-dev-content-list-index={idx % (allItems.length / 2)}');
+  });
+
+  it('AA. does NOT attribute a duplicated-spread array whose `??` fallback is itself an alias to a DIFFERENT content list', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const backup = home.featured;
+        const allItems = [...(home.items ?? backup), ...(home.items ?? backup)];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('BB. attributes correctly even when the map callback\'s own item param shadows the ALIAS name, since the length no longer reads the alias', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const tags = home.tags;
+        const doubled = [...tags, ...tags];
+        return <div>{doubled.map((tags, i) => <span>{tags}</span>)}</div>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-list="home.tags"');
+    expect(output).toContain('data-dev-content-list-index={i % (doubled.length / 2)}');
+  });
+
+  it('CC. still attributes a duplicated-spread array via its alias when the map callback uses a non-colliding param name', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const tags = home.tags;
+        const doubled = [...tags, ...tags];
+        return <div>{doubled.map((tag, i) => <span>{tag}</span>)}</div>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-list="home.tags"');
+    expect(output).toContain('data-dev-content-list-index={i % (doubled.length / 2)}');
+  });
+
+  it('DD. attributes correctly even when the map callback\'s THIRD (array) param shadows the ALIAS name, since the length no longer reads the alias', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const items = home.items;
+        const doubled = [...items, ...items];
+        return <div>{doubled.map((item, index, items) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-list="home.items"');
+    expect(output).toContain('data-dev-content-list-index={index % (doubled.length / 2)}');
+  });
+
+  it('FF. does NOT attribute a duplicated-spread array when the map callback\'s own item param shadows the RECEIVER (the duplicated array) itself', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const doubled = [...home.tags, ...home.tags];
+        return <div>{doubled.map((doubled) => <span>{doubled.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('GG. does NOT attribute a duplicated-spread array when a body-local shadows the RECEIVER (the duplicated array) itself', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const doubled = [...home.tags, ...home.tags];
+        return <div>{doubled.map((item, idx) => { const doubled = []; return <span>{item.text}</span>; })}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('HH. does NOT crash and does NOT attribute on a mutual (or self-referential) `??` alias cycle', () => {
+    const mutual: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const a = home.x ?? b.k;
+        const b = home.y ?? a.k;
+        return <h1>{a.title}</h1>;
+      };
+    `);
+    expect(mutual).not.toContain('data-dev-content-key');
+
+    const selfReferential: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const a = home.x ?? a.y;
+        return <h1>{a.title}</h1>;
+      };
+    `);
+    expect(selfReferential).not.toContain('data-dev-content-key');
+  });
+
+  it('EE. does NOT attribute a duplicated-spread array whose `??` fallback could itself render a NONEMPTY, non-content default', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...(home.items ?? [{ text: 'default' }]), ...(home.items ?? [{ text: 'default' }])];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('II. does NOT attribute a duplicated-spread array that is mutated in place (reverse) before .map() — a constant binding does not guarantee stable order', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        allItems.reverse();
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('JJ. does NOT attribute a duplicated-spread array mutated through an ALIAS (the receiver escaping to another binding before mutation)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        const reordered = allItems;
+        reordered.reverse();
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('KK. does NOT attribute a duplicated-spread array mutated via an optionally-chained call (`allItems.reverse?.()`)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        allItems.reverse?.();
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('LL. does NOT attribute a duplicated-spread array mutated via optional-chained MEMBER access (`allItems?.reverse()`)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        allItems?.reverse();
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('MM. does NOT attribute a duplicated-spread array called via a dynamic (computed, non-literal) method name — cannot prove it is not a mutator', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        const methodName = getMethodName();
+        allItems[methodName]();
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('NN. does NOT attribute a duplicated-spread array with a direct index-element write before .map() (`allItems[0] = ...`)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        allItems[0] = { text: 'override' };
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('OO. does NOT attribute a duplicated-spread array with an index deleted before .map() (`delete allItems[0]`)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        delete allItems[0];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('PP. does NOT attribute a duplicated-spread array truncated via `.length =` before .map()', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        allItems.length = 2;
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).not.toContain('data-dev-content-list');
+    expect(output).not.toContain('data-dev-content-key-template');
+  });
+
+  it('QQ. still attributes a duplicated-spread array that is only read, never mutated or escaped (control for LL-PP)', () => {
+    const output: string = transform(`
+      import { home } from 'virtual:content';
+      export default () => {
+        const allItems = [...home.ticker.items, ...home.ticker.items];
+        console.log(allItems.length);
+        const first = allItems[0];
+        return <div>{allItems.map((item, idx) => <span>{item.text}</span>)}</div>;
+      };
+    `);
+    expect(output).toContain('data-dev-content-list="home.ticker.items"');
+    expect(output).toContain('data-dev-content-list-index={idx % (allItems.length / 2)}');
   });
 });
 

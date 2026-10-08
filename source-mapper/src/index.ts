@@ -1,4 +1,5 @@
 import type { PluginObj, PluginPass, types, NodePath } from '@babel/core';
+import type { Binding } from '@babel/traverse';
 import type {
   JSXElement,
   Program,
@@ -8,6 +9,7 @@ import type {
   Identifier,
   JSXAttribute,
   ObjectProperty,
+  SpreadElement,
 } from '@babel/types';
 import {
   buildGuardExpression,
@@ -68,6 +70,8 @@ type PluginState = PluginPass & {
 interface IterationFrame {
   paramName: string;
   pathBase: string;
+  // Set only for a duplicated-array frame (see resolveDuplicatedSpreadListBase) — the base's `.length`.
+  dupLengthExpr?: Expression;
 }
 
 const CONTENT_MODULE = 'virtual:content';
@@ -78,6 +82,18 @@ const COMMERCE_DATA_ROOTS = new Set(['skuGroup', 'sku', 'product', 'node']);
 // A .filter().map() or .slice().map() iterates the same collection — the base path
 // is unchanged, so we can peel through these to reach the content-rooted chain.
 const DERIVE_METHODS = new Set(['filter', 'slice', 'sort', 'reverse', 'toSorted', 'toReversed']);
+// In-place methods `binding.constant` can't catch, since it only blocks reassignment, not mutation.
+const MUTATING_ARRAY_METHODS = new Set([
+  'reverse',
+  'sort',
+  'splice',
+  'push',
+  'pop',
+  'shift',
+  'unshift',
+  'fill',
+  'copyWithin',
+]);
 
 function isDevBuild(): boolean {
   return process.env.NODE_ENV !== 'production';
@@ -385,35 +401,69 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
   // If `node` is a `.map()` call on a content-rooted chain, return the frame
   // metadata; otherwise null.
   function analyzeMapCall(
-    node: AnyCallExpression,
+    path: NodePath<AnyCallExpression>,
     s: PluginState,
-    scope?: NodePath['scope'] | null,
   ): IterationFrame | null {
+    const node = path.node;
+    const scope = path.scope;
     if (!t.isMemberExpression(node.callee) && !t.isOptionalMemberExpression(node.callee)) return null;
     if (node.callee.computed) return null;
     if (!t.isIdentifier(node.callee.property, { name: 'map' })) return null;
+    const cb = node.arguments[0];
+    if (!cb || (!t.isArrowFunctionExpression(cb) && !t.isFunctionExpression(cb))) return null;
+    const first = cb.params[0];
+    if (!t.isIdentifier(first)) return null;
     // Resolve the iterated chain to a content path. This handles both a direct
     // content root (`menu.categories` → `menu.categories`) and a NESTED map over
     // an outer loop param (`cat.items` → `menu.categories[].items`), so nested
     // collections (categories → items → price) are attributable, not just one
     // level deep. The parent map's frame is already on the stack at this point.
     //
-    const iteratee: Expression = normalizeContentExpression(node.callee.object as Expression, s, scope);
+    const rawReceiver: Expression = node.callee.object as Expression;
+    const iteratee: Expression = normalizeContentExpression(rawReceiver, s, scope);
     const pathBase = resolveContentKey(iteratee, s, scope);
-    if (!pathBase) return null;
-    const cb = node.arguments[0];
-    if (!cb || (!t.isArrowFunctionExpression(cb) && !t.isFunctionExpression(cb))) return null;
-    const first = cb.params[0];
-    if (!t.isIdentifier(first)) return null;
-    return { paramName: first.name, pathBase };
+    let duplicated: { pathBase: string; lengthExpr: Expression; receiverName: string } | null = pathBase
+      ? null
+      : resolveDuplicatedSpreadListBase(stripContentFallback(rawReceiver, s, scope), s, scope);
+    // Scope equality, not name matching — catches any shadowing shape, not just params.
+    if (duplicated) {
+      const cbPath: NodePath = path.get('arguments.0') as NodePath;
+      const outerBinding: Binding | undefined = scope?.getBinding(duplicated.receiverName);
+      const innerBinding: Binding | undefined = cbPath.scope.getBinding(duplicated.receiverName);
+      if (!outerBinding || outerBinding !== innerBinding || isMutationUnsafe(outerBinding)) {
+        duplicated = null;
+      }
+    }
+    const resolvedPathBase: string | undefined = pathBase ?? duplicated?.pathBase;
+    if (!resolvedPathBase) return null;
+    return {
+      paramName: first.name,
+      pathBase: resolvedPathBase,
+      ...(duplicated ? { dupLengthExpr: duplicated.lengthExpr } : {}),
+    };
   }
 
-  function isAnyMapCall(node: AnyCallExpression): boolean {
+  // Unlike isAnyMapCall below, matches a named-callback `.map()` too — a rendered list either way.
+  function isMapMethodCall(node: AnyCallExpression): boolean {
     return (t.isMemberExpression(node.callee) || t.isOptionalMemberExpression(node.callee)) &&
       !node.callee.computed &&
       t.isIdentifier(node.callee.property, { name: 'map' }) &&
-      node.arguments.length > 0 &&
+      node.arguments.length > 0;
+  }
+
+  function isAnyMapCall(node: AnyCallExpression): boolean {
+    return isMapMethodCall(node) &&
       (t.isArrowFunctionExpression(node.arguments[0]) || t.isFunctionExpression(node.arguments[0]));
+  }
+
+  // Same unwrap shape as unwrapToJsxElements below, applied to detecting a `.map()` instead.
+  function containsListRender(node: types.Expression): boolean {
+    if (t.isCallExpression(node) || t.isOptionalCallExpression(node)) return isMapMethodCall(node);
+    if (t.isLogicalExpression(node)) return containsListRender(node.left) || containsListRender(node.right);
+    if (t.isConditionalExpression(node)) {
+      return containsListRender(node.consequent) || containsListRender(node.alternate);
+    }
+    return false;
   }
 
   // Unwrap a conditional/logical expression down to a JSXElement, if possible.
@@ -517,11 +567,15 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
       const attrs = root.openingElement.attributes;
       // Guard: skip if already carries data-dev-content-list (e.g. manual ContentListContext)
       if (hasAttr(attrs, 'data-dev-content-list')) continue;
+      // Wrap a duplicated-array frame's index back into the real array's range, so both copies of an item share a key.
+      const indexExpr: Expression = frame.dupLengthExpr
+        ? t.binaryExpression('%', t.identifier(idxParamName), t.cloneNode(frame.dupLengthExpr))
+        : t.identifier(idxParamName);
       attrs.push(
         t.jsxAttribute(t.jsxIdentifier('data-dev-content-list'), t.stringLiteral(frame.pathBase)),
         t.jsxAttribute(
           t.jsxIdentifier('data-dev-content-list-index'),
-          t.jsxExpressionContainer(t.identifier(idxParamName)),
+          t.jsxExpressionContainer(indexExpr),
         ),
       );
       // Defensive: analyzeMapCall already gated on `t.isIdentifier(first)`, so
@@ -558,33 +612,38 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     return scope.getBinding(name)?.identifier === entry.local ? entry : undefined;
   }
 
-  // True when `node`'s chain is rooted in a `virtual:content` binding
-  // (e.g. `catalog[0].retailers`).
+  // The VariableDeclarator for `name`'s binding, only when it's never reassigned (a stale alias otherwise).
+  function resolveConstantDeclarator(
+    name: string,
+    scope: NodePath['scope'],
+  ): types.VariableDeclarator | null {
+    const binding: Binding | undefined = scope.getBinding(name);
+    if (!binding?.constant) return null;
+    const declaratorPath: NodePath | null | undefined = binding.path.isVariableDeclarator()
+      ? binding.path
+      : binding.path.findParent((p: NodePath): boolean => p.isVariableDeclarator());
+    return declaratorPath?.isVariableDeclarator() ? (declaratorPath.node as types.VariableDeclarator) : null;
+  }
+
+  // `_aliasDepth` must be forwarded, not restarted at 0, or a mutual `??` alias cycle recurses forever.
   function isContentRooted(
     node: Expression,
     s: PluginState,
     scope?: NodePath['scope'] | null,
+    _aliasDepth = 0,
+    allowDerive: boolean = true,
   ): boolean {
-    const chain = readChain(node);
-    const root = chain?.[0];
-    return typeof root === 'string' && contentBindingFor(root, s, scope) !== undefined;
+    return resolveContentKey(node, s, scope, _aliasDepth, allowDerive) !== null;
   }
 
   function normalizeContentExpression(
     node: Expression,
     s: PluginState,
     scope?: NodePath['scope'] | null,
+    _aliasDepth = 0,
   ): Expression {
-    let cur: Expression = node;
+    let cur: Expression = stripContentFallback(node, s, scope, _aliasDepth, true);
     for (;;) {
-      if (
-        t.isLogicalExpression(cur) &&
-        (cur.operator === '??' || cur.operator === '||') &&
-        !isContentRooted(cur.right, s, scope)
-      ) {
-        cur = cur.left;
-        continue;
-      }
       if (
         (t.isCallExpression(cur) || t.isOptionalCallExpression(cur)) &&
         (t.isMemberExpression(cur.callee) || t.isOptionalMemberExpression(cur.callee)) &&
@@ -592,7 +651,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
         t.isIdentifier(cur.callee.property) &&
         DERIVE_METHODS.has(cur.callee.property.name)
       ) {
-        cur = cur.callee.object as Expression;
+        cur = stripContentFallback(cur.callee.object as Expression, s, scope, _aliasDepth, true);
         continue;
       }
       return cur;
@@ -612,6 +671,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     s: PluginState,
     scope?: NodePath['scope'] | null,
     _aliasDepth = 0,
+    allowDerive: boolean = true,
   ): string | null {
     const chain = readChain(node);
     if (!chain) return null;
@@ -642,27 +702,129 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     // Walk the scope to find a VariableDeclarator whose init is a MemberExpression
     // that resolves to a content path, then splice the remaining chain segments on.
     if (scope && _aliasDepth < 4) {
-      const binding = scope.getBinding(root);
-      if (binding) {
-        const declaratorPath: NodePath | null = binding.path.isVariableDeclarator()
-          ? binding.path
-          : binding.path.findParent((p: NodePath): boolean => p.isVariableDeclarator());
-        if (declaratorPath?.isVariableDeclarator()) {
-          const rawInit = (declaratorPath.node as types.VariableDeclarator).init;
-          const init = rawInit ? normalizeContentExpression(rawInit as Expression, s, scope) : null;
-          if (init && (t.isMemberExpression(init) || t.isOptionalMemberExpression(init))) {
-            const resolvedBase = resolveContentKey(init, s, scope, _aliasDepth + 1);
-            if (resolvedBase) {
-              const rest = chain.slice(1);
-              return rest.length === 0
-                ? resolvedBase
-                : `${resolvedBase}.${renderChain(rest)}`;
-            }
+      const declarator: types.VariableDeclarator | null = resolveConstantDeclarator(root, scope);
+      if (declarator) {
+        let destructuredKey: string | null = null;
+        if (!t.isIdentifier(declarator.id)) {
+          if (!t.isObjectPattern(declarator.id)) return null;
+          const property: ObjectProperty | undefined = declarator.id.properties.find(
+            (p: types.ObjectProperty | types.RestElement): p is ObjectProperty =>
+              t.isObjectProperty(p) && !p.computed && t.isIdentifier(p.value) && p.value.name === root,
+          );
+          if (!property || !t.isIdentifier(property.key)) return null;
+          destructuredKey = property.key.name;
+        }
+        const rawInit: Expression | null | undefined = declarator.init as Expression | null | undefined;
+        const init = rawInit
+          ? allowDerive
+            ? normalizeContentExpression(rawInit, s, scope, _aliasDepth)
+            : stripContentFallback(rawInit, s, scope, _aliasDepth, allowDerive, true)
+          : null;
+        if (init && (t.isMemberExpression(init) || t.isOptionalMemberExpression(init))) {
+          const resolvedBase = resolveContentKey(init, s, scope, _aliasDepth + 1, allowDerive);
+          if (resolvedBase) {
+            const base = destructuredKey ? `${resolvedBase}.${destructuredKey}` : resolvedBase;
+            const rest = chain.slice(1);
+            return rest.length === 0 ? base : `${base}.${renderChain(rest)}`;
           }
         }
       }
     }
     return null;
+  }
+
+  // A nonempty fallback can render real items too — only a provably empty one is safe to peel.
+  function isProvablyEmptyFallback(node: Expression): boolean {
+    return (t.isArrayExpression(node) && node.elements.length === 0) ||
+      t.isNullLiteral(node) ||
+      t.isIdentifier(node, { name: 'undefined' });
+  }
+
+  // `requireProvablyEmpty` defaults to lenient; only duplicate-index math callers need `true`.
+  function stripContentFallback(
+    node: Expression,
+    s: PluginState,
+    scope?: NodePath['scope'] | null,
+    _aliasDepth = 0,
+    allowDerive: boolean = true,
+    requireProvablyEmpty: boolean = false,
+  ): Expression {
+    let cur: Expression = node;
+    while (
+      t.isLogicalExpression(cur) &&
+      (cur.operator === '??' || cur.operator === '||') &&
+      !isContentRooted(cur.right, s, scope, _aliasDepth + 1, allowDerive) &&
+      (!requireProvablyEmpty || isProvablyEmptyFallback(cur.right))
+    ) {
+      cur = cur.left;
+    }
+    return cur;
+  }
+
+  // Doesn't follow the value past this binding — passed into a call, stored on an object, or a destructuring target, is an accepted gap.
+  function isMutationUnsafe(binding: Binding): boolean {
+    return binding.referencePaths.some((ref: NodePath): boolean => {
+      const parent = ref.parentPath;
+      if (!parent) return false;
+      if (parent.isVariableDeclarator() && parent.node.init === ref.node) return true;
+      if (parent.isAssignmentExpression() && parent.node.right === ref.node) return true;
+      const isMember = parent.isMemberExpression() || parent.isOptionalMemberExpression();
+      if (!isMember || parent.node.object !== ref.node) return false;
+      const computed: boolean = parent.node.computed;
+      const propertyName: string | null = t.isIdentifier(parent.node.property) ? parent.node.property.name : null;
+
+      // A computed call could be any method name, so treat it as unsafe outright.
+      const isPotentialMutatorCall: boolean = computed || (propertyName !== null && MUTATING_ARRAY_METHODS.has(propertyName));
+      const call = parent.parentPath;
+      if (
+        isPotentialMutatorCall &&
+        (!!call?.isCallExpression() || !!call?.isOptionalCallExpression()) &&
+        call.node.callee === parent.node
+      ) {
+        return true;
+      }
+
+      if (!computed && propertyName !== 'length') return false;
+      const writer = parent.parentPath;
+      if (writer?.isAssignmentExpression() && writer.node.left === parent.node) return true;
+      if (writer?.isUpdateExpression() && writer.node.argument === parent.node) return true;
+      return !!writer?.isUnaryExpression() && writer.node.operator === 'delete' && writer.node.argument === parent.node;
+    });
+  }
+
+  function resolveDuplicatedSpreadListBase(
+    node: Expression,
+    s: PluginState,
+    scope?: NodePath['scope'] | null,
+  ): { pathBase: string; lengthExpr: Expression; receiverName: string } | null {
+    if (!t.isIdentifier(node) || !scope) return null;
+    const declarator: types.VariableDeclarator | null = resolveConstantDeclarator(node.name, scope);
+    if (!declarator || !t.isIdentifier(declarator.id)) return null;
+    const init: Expression | null | undefined = declarator.init as Expression | null | undefined;
+    if (!init || !t.isArrayExpression(init) || init.elements.length !== 2) return null;
+    const [a, b]: (Expression | SpreadElement | null)[] = init.elements;
+    if (!t.isSpreadElement(a) || !t.isSpreadElement(b)) return null;
+    if (hashExpression(a.argument) !== hashExpression(b.argument)) return null;
+    // An alias's own derived init breaks the modulo the same way a direct one does.
+    const allowDeriveThroughAlias: boolean = false;
+    const pathBase: string | null = resolveContentKey(
+      stripContentFallback(a.argument, s, scope, 0, allowDeriveThroughAlias, true),
+      s,
+      scope,
+      0,
+      allowDeriveThroughAlias,
+    );
+    if (!pathBase) return null;
+    // The receiver (not the spread operand) is what the caller can verify isn't shadowed.
+    return {
+      pathBase,
+      lengthExpr: t.binaryExpression(
+        '/',
+        t.memberExpression(t.cloneNode(node), t.identifier('length')),
+        t.numericLiteral(2),
+      ),
+      receiverName: node.name,
+    };
   }
 
   // Resolve a content key reached indirectly through a call, e.g.
@@ -818,7 +980,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
       state.genericMapDepth += 1;
     }
 
-    const frame = analyzeMapCall(path.node, state, path.scope);
+    const frame = analyzeMapCall(path, state);
     if (frame) {
       if (
         isDevBuild() &&
@@ -1079,11 +1241,14 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
           const sourceKind = contentKey
             ? contentKey.includes('[]') ? 'content-key-template' : 'content-key'
             : 'bound-expression';
+          // A `.map()` renders a list, not one bound-text node, even behind a `&&`/ternary guard.
+          const isListRenderExpression: boolean = !!expression && containsListRender(expression);
           const candidate: BoundTextCandidate | null =
             textTagName &&
             expression &&
             !isStaticLiteralExpression(expression) &&
             !derivedContentKey &&
+            !isListRenderExpression &&
             state.formatBoundTextRuntimeAvailable &&
             state.genericMapDepth === 0
               ? {
