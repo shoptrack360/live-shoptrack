@@ -1020,7 +1020,7 @@
   "debug/issue-latest-1": {
     "mediaType": "image",
     "currentUrl": "/airo-assets/uploads/debug-issue-latest-1-2b640e91.jpg",
-    "searchQuery": "",
+    "searchQuery": "admin control panel user access interface",
     "alternatives": [
       "/airo-assets/uploads/debug-issue-latest-1-8ce4fbd9.jpg"
     ],
@@ -1031,7 +1031,8 @@
       "/airo-assets/uploads/debug-issue-latest-1-8ce4fbd9.jpg": "e8miftci25_1791362863658_file_28MDUZYjU1.jpg",
       "/airo-assets/uploads/debug-issue-latest-1-2b640e91.jpg": "e8miftci25_1791476486032_file_zvZ4HZ8dJs.jpg"
     },
-    "uploadContentHash": "b07c49acd9a2cadb81a54e84ef9e46d0f66f8a81314ed57f8dadc3eb807911fc"
+    "uploadContentHash": "b07c49acd9a2cadb81a54e84ef9e46d0f66f8a81314ed57f8dadc3eb807911fc",
+    "caption": "admin control panel user access interface"
   },
   "debug/issue-latest-2": {
     "mediaType": "image",
