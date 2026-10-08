@@ -103,9 +103,12 @@ export default function ReportsPanelContent({
   onClose?: () => void;
   woTemplateEnabled?: boolean;
 }) {
-  const [activeReport, setActiveReport] = useState<ReportId>(
-    (initialReport as ReportId) ?? 'task-timesheet'
-  );
+  const [activeReport, setActiveReport] = useState<ReportId>(() => {
+    if (initialReport && REPORTS.some((r) => r.id === initialReport)) {
+      return initialReport as ReportId;
+    }
+    return 'task-timesheet';
+  });
   const [activePeriod, setActivePeriod] = useState<PeriodId>('daily');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
   const [emailSending, setEmailSending] = useState(false);
@@ -120,7 +123,7 @@ export default function ReportsPanelContent({
     setTimeout(() => setWoRefreshing(false), 800);
   }, []);
 
-  const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
+  const activeReportDef = REPORTS.find((r) => r.id === activeReport) ?? REPORTS[0];
   const hasAnyFilter =
     filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0) > 0;
 
