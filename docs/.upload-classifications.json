@@ -5285,6 +5285,66 @@
       "storedUploadFilename": "e8miftci25_1791476486032_file_zvZ4HZ8dJs.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/issue-latest-1"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A Master Production Schedule (MPS) and Line Cadence Dashboard showing manufacturing workflow steps, capacity planning, and delivery tracking with multiple task phases and scheduling controls. This is a reference document for understanding the production process structure.",
+      "fileName": "screenshot-2026-10-08T17-50-31.jpg",
+      "classifiedAt": 1791481885166,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791481832502_file_Eco1PNv9aX.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#1a1a1a",
+        "#00bcd4",
+        "#4caf50",
+        "#ff9800",
+        "#2196f3"
+      ],
+      "extractedPages": null,
+      "summary": "A Master Production Schedule and Line Cadence Dashboard showing a complex operational planning interface with multiple views, ramp-up timelines, delivery schedules, and control panels. This is a reference document for understanding the site's functional requirements and visual design direction.",
+      "fileName": "screenshot-2026-10-08T17-49-57.jpg",
+      "classifiedAt": 1791481885432,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791481798141_file_82p35MaY3_.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#1a1a1a",
+        "#00d4ff",
+        "#ff9500",
+        "#00cc88",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "A Master Production Schedule (MPS) dashboard showing a complex operational planning interface with milestones, timelines, and capacity management controls. This is a reference artifact for understanding the visual design, layout structure, and data presentation approach.",
+      "fileName": "screenshot-2026-10-08T17-49-11.jpg",
+      "classifiedAt": 1791481886023,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791481751652_file_qOUsMUckoe.jpg"
     }
   ]
 }
