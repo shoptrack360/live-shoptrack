@@ -5201,6 +5201,22 @@
       "classifiedAt": 1791464059515,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791464042650_file_0J_wXVQEBq.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "generic",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a JavaScript application error (TypeError) from ShopTrack360. No design, content, or site-building directive provided.",
+      "fileName": "screenshot-2026-10-08T13-00-05.jpg",
+      "classifiedAt": 1791464412045,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791464405729_file_v-_GkpLvXg.jpg"
     }
   ]
 }
