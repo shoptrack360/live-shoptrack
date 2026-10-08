@@ -1036,7 +1036,7 @@
   "debug/issue-latest-2": {
     "mediaType": "image",
     "currentUrl": "/airo-assets/uploads/debug-issue-latest-2-3072edd9.jpg",
-    "searchQuery": "",
+    "searchQuery": "javascript error message stack trace",
     "alternatives": [
       "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg"
     ],
@@ -1047,7 +1047,8 @@
       "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg": "e8miftci25_1791361961545_file_nWMJegQiE_.jpg",
       "/airo-assets/uploads/debug-issue-latest-2-3072edd9.jpg": "e8miftci25_1791476133703_file_l4k6HaFnbF.jpg"
     },
-    "uploadContentHash": "ca9746a710ea0e1dc1ef21cb7bb5740d348c6aad7f35d520acb9332fca01cb7b"
+    "uploadContentHash": "ca9746a710ea0e1dc1ef21cb7bb5740d348c6aad7f35d520acb9332fca01cb7b",
+    "caption": "javascript error message stack trace"
   },
   "debug/issue-latest-4": {
     "mediaType": "image",
