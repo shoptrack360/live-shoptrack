@@ -185,6 +185,22 @@ interface HistoryRow {
   changedAt: string;
 }
 
+// ── Admin session storage keys ─────────────────────────────────────────────────
+const ADMIN_SESSION_KEY = 'lst_admin_planner';
+const ADMIN_TAB_KEY = 'lst_admin_tab';
+const ADMIN_ROLE_SESSION_KEY = 'lst_admin_role';
+const ADMIN_TOKEN_KEY = 'lst_admin_token';
+
+// ── Authenticated fetch helper ─────────────────────────────────────────────────
+// Reads the admin portal token from sessionStorage and injects it as
+// X-Portal-Token on every request. All /api/admin/* calls must use this.
+function adminFetch(url: string, init?: RequestInit): Promise<Response> {
+  const token = sessionStorage.getItem(ADMIN_TOKEN_KEY) ?? '';
+  const headers = new Headers(init?.headers);
+  if (token) headers.set('X-Portal-Token', token);
+  return fetch(url, { ...init, headers });
+}
+
 // ── Tab: Records (Admin audit log — user & access changes only) ────────────────
 function RecordsTab() {
   const [history, setHistory] = useState<HistoryRow[]>([]);
@@ -192,7 +208,7 @@ function RecordsTab() {
 
   const load = useCallback(() => {
     setLoading(true);
-    fetch('/api/admin/planning-history').then((r) => r.json()).then(setHistory).finally(() => setLoading(false));
+    adminFetch('/api/admin/planning-history').then((r) => r.json()).then(setHistory).finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {load();}, [load]);
@@ -375,7 +391,7 @@ function OwnerCredentialsPanel() {
     if (newUsername.trim() && newUsername.trim().length < 3) {setErr('New username must be at least 3 characters');return;}
 
     setSaving(true);
-    const res = await fetch('/api/admin/owner-credentials', {
+    const res = await adminFetch('/api/admin/owner-credentials', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -503,7 +519,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
 
   const loadUsers = useCallback(() => {
     setLoadingUsers(true);
-    fetch('/api/admin/users').then((r) => r.json()).then((data: UserRow[]) => {
+    adminFetch('/api/admin/users').then((r) => r.json()).then((data: UserRow[]) => {
       // newest first — highest id = most recently inserted
       setRows([...data].sort((a, b) => b.id - a.id));
     }).finally(() => setLoadingUsers(false));
@@ -521,7 +537,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
       setAddErr('Stamp number is required for Tech and Inspector roles');return;
     }
     setAdding(true);setAddErr('');
-    const res = await fetch('/api/admin/users', {
+    const res = await adminFetch('/api/admin/users', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username: uUsername, badgeNumber: uBadge, stampNumber: uStamp || undefined, passcode: uPasscode, role: uRole })
     });
@@ -582,14 +598,14 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
 
   const loadAccess = useCallback(() => {
     setLoadingAccess(true);
-    fetch('/api/admin/access').then((r) => r.json()).then(setAccessData).finally(() => setLoadingAccess(false));
+    adminFetch('/api/admin/access').then((r) => r.json()).then(setAccessData).finally(() => setLoadingAccess(false));
   }, []);
   useEffect(() => {loadAccess();}, [loadAccess]);
 
   async function handleToggleModule(userId: number, moduleKey: string, current: boolean) {
     const key = `${userId}-${moduleKey}`;
     setToggling(key);
-    await fetch('/api/admin/access', {
+    await adminFetch('/api/admin/access', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId, module: moduleKey, approved: !current })
     });
@@ -930,7 +946,7 @@ function SystemStatusTab() {
   const [exportLoading, setExportLoading] = useState(true);
 
   useEffect(() => {
-    fetch('/api/admin/nightly-export/status')
+    adminFetch('/api/admin/nightly-export/status')
       .then((r) => r.json())
       .then((d: NightlyExportStatus) => { setExportStatus(d); setExportLoading(false); })
       .catch(() => setExportLoading(false));
@@ -950,7 +966,7 @@ function SystemStatusTab() {
   const [seedMsg, setSeedMsg] = useState('');
 
   useEffect(() => {
-    fetch('/api/admin/tenant-settings')
+    adminFetch('/api/admin/tenant-settings')
     .then((r) => r.json())
     .then((d) => {
       const val = d.plannedProductivity ?? 85;
@@ -967,7 +983,7 @@ function SystemStatusTab() {
     const val = parseInt(benchmarkInput, 10);
     if (isNaN(val) || val < 0 || val > 100) {setBenchmarkMsg('Enter a value between 0 and 100');return;}
     setBenchmarkSaving(true);setBenchmarkMsg('');
-    const res = await fetch('/api/admin/tenant-settings', {
+    const res = await adminFetch('/api/admin/tenant-settings', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ plannedProductivity: val })
     });
@@ -984,7 +1000,7 @@ function SystemStatusTab() {
       setSeedMsg('All values must be non-negative integers');return;
     }
     setSeedSaving(true);setSeedMsg('');
-    const res = await fetch('/api/admin/tenant-settings', {
+    const res = await adminFetch('/api/admin/tenant-settings', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ncrCounterSeed: ncr, rncrCounterSeed: rncr, woCounterSeed: wo })
     });
@@ -1406,7 +1422,7 @@ function SystemStatusTab() {
 // ── Planner Login Gate ─────────────────────────────────────────────────────────
 // Validates username + passcode against the users table (role: planner or admin)
 
-function PinGate({ onUnlock }: {onUnlock: (username: string, role: string) => void;}) {
+function PinGate({ onUnlock }: {onUnlock: (username: string, role: string, token: string) => void;}) {
   const [username, setUsername] = useState('');
   const [pin, setPin] = useState('');
   const [err, setErr] = useState('');
@@ -1425,7 +1441,7 @@ function PinGate({ onUnlock }: {onUnlock: (username: string, role: string) => vo
       });
       const data = await res.json();
       if (res.ok && data.ok && data.role) {
-        onUnlock(data.username, data.role);
+        onUnlock(data.username, data.role, data.token ?? '');
       } else if (res.ok && data.ok && !data.role) {
         setErr('Login succeeded but no role was returned — contact support');
         setShaking(true);
@@ -1534,11 +1550,8 @@ function PinGate({ onUnlock }: {onUnlock: (username: string, role: string) => vo
 
 }
 
-const ADMIN_SESSION_KEY = 'lst_admin_planner';
-const ADMIN_TAB_KEY = 'lst_admin_tab';
-const ADMIN_ROLE_SESSION_KEY = 'lst_admin_role';
 const ADMIN_SESSION_VERSION = 'lst_admin_v';
-const CURRENT_SESSION_VER = '3'; // bump this to force all existing sessions to re-login
+const CURRENT_SESSION_VER = '4'; // bumped: now stores portal token
 
 // Invalidate any session written before the current version
 (function purgeStaleAdminSession() {
@@ -1546,6 +1559,7 @@ const CURRENT_SESSION_VER = '3'; // bump this to force all existing sessions to 
   if (sessionStorage.getItem(ADMIN_SESSION_VERSION) !== CURRENT_SESSION_VER) {
     sessionStorage.removeItem(ADMIN_SESSION_KEY);
     sessionStorage.removeItem(ADMIN_ROLE_SESSION_KEY);
+    sessionStorage.removeItem(ADMIN_TOKEN_KEY);
     sessionStorage.removeItem(ADMIN_TAB_KEY);
     sessionStorage.setItem(ADMIN_SESSION_VERSION, CURRENT_SESSION_VER);
   }
@@ -1676,7 +1690,7 @@ function SendDataRequestPanel() {
       if (ncrSeed.trim()) body.ncrSeed = parseInt(ncrSeed.trim(), 10);
       if (rncrSeed.trim()) body.rncrSeed = parseInt(rncrSeed.trim(), 10);
       if (woSeed.trim()) body.woSeed = parseInt(woSeed.trim(), 10);
-      const res = await fetch('/api/admin/client-intake/send', {
+      const res = await adminFetch('/api/admin/client-intake/send', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
       });
       const data = await res.json();
@@ -1802,7 +1816,7 @@ function TaskPlanningRegistry() {
   async function load() {
     setLoading(true); setError('');
     try {
-      const res = await fetch('/api/admin/registry/task-planning');
+      const res = await adminFetch('/api/admin/registry/task-planning');
       if (!res.ok) throw new Error('Failed to load');
       setRows(await res.json());
     } catch (e) { setError(String(e)); }
@@ -2140,8 +2154,8 @@ function AssignProductStructurePanel() {
       setLoading(true); setError('');
       try {
         const [acRes, countRes] = await Promise.all([
-          fetch('/api/admin/aircraft'),
-          fetch('/api/admin/assign-product-structure/count'),
+          adminFetch('/api/admin/aircraft'),
+          adminFetch('/api/admin/assign-product-structure/count'),
         ]);
         if (!acRes.ok) throw new Error('Failed to load aircraft');
         if (!countRes.ok) throw new Error('Failed to load template count');
@@ -2175,7 +2189,7 @@ function AssignProductStructurePanel() {
     if (selected.size === 0) return;
     setSubmitting(true); setError(''); setResult(null);
     try {
-      const res = await fetch('/api/admin/assign-product-structure', {
+      const res = await adminFetch('/api/admin/assign-product-structure', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ serialNumbers: Array.from(selected) }),
@@ -2386,7 +2400,7 @@ function AircraftRegistryPanel() {
   async function load() {
     setLoading(true);setError('');
     try {
-      const res = await fetch('/api/admin/aircraft');
+      const res = await adminFetch('/api/admin/aircraft');
       if (!res.ok) throw new Error('Failed to load aircraft');
       setRows(await res.json());
     } catch (e) {setError(String(e));}
@@ -2622,7 +2636,7 @@ function ImportTab() {
     setClearing(true);
     setClearResult(null);
     try {
-      const res  = await fetch('/api/admin/clear-planning-data', { method: 'POST' });
+      const res  = await adminFetch('/api/admin/clear-planning-data', { method: 'POST' });
       const data = await res.json();
       setClearResult({ ok: res.ok, message: data.message || (res.ok ? 'Done.' : 'Failed.'), counts: data.counts });
     } catch (err) {
@@ -3113,7 +3127,7 @@ function SupportTab() {
 
   const loadIssues = useCallback(() => {
     setLoadingIssues(true);
-    fetch('/api/support/issues').
+    adminFetch('/api/support/issues').
     then((r) => r.json()).
     then((data: SupportIssue[]) => setIssues(Array.isArray(data) ? data : [])).
     finally(() => setLoadingIssues(false));
@@ -3123,7 +3137,7 @@ function SupportTab() {
 
   useEffect(() => {
     if (showResetPanel && users.length === 0) {
-      fetch('/api/admin/users').then((r) => r.json()).then((data: UserRow[]) => {
+      adminFetch('/api/admin/users').then((r) => r.json()).then((data: UserRow[]) => {
         setUsers(data.filter((u) => u.active && u.role !== 'admin' && u.role !== 'system' && u.username !== 'system'));
       });
     }
@@ -3132,7 +3146,7 @@ function SupportTab() {
   async function handleLogIssue() {
     if (!newDesc.trim()) {setLogErr('Description is required');return;}
     setLogSaving(true);setLogErr('');
-    const res = await fetch('/api/support/issues', {
+    const res = await adminFetch('/api/support/issues', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ description: newDesc, tenantName: newTenant })
@@ -3158,7 +3172,7 @@ function SupportTab() {
     if (!resetUserId || !resetPasscode.trim()) {setResetErr('Select a user and enter a new passcode');return;}
     if (resetPasscode.trim().length < 4) {setResetErr('Passcode must be at least 4 characters');return;}
     setResetting(true);setResetErr('');setResetMsg('');
-    const res = await fetch('/api/helpdesk/reset-passcode', {
+    const res = await adminFetch('/api/helpdesk/reset-passcode', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ userId: parseInt(resetUserId, 10), newPasscode: resetPasscode })
@@ -3455,15 +3469,20 @@ export default function AdminPage() {
   const [adminRole, setAdminRole] = useState<string>(
     () => sessionStorage.getItem(ADMIN_ROLE_SESSION_KEY) ?? ''
   );
+  const [adminToken, setAdminToken] = useState<string>(
+    () => sessionStorage.getItem(ADMIN_TOKEN_KEY) ?? ''
+  );
   const [tab, setTab] = useState<AdminTab>(
     () => sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab ?? 'records'
   );
 
-  function handleUnlock(username: string, role: string) {
+  function handleUnlock(username: string, role: string, token: string) {
     sessionStorage.setItem(ADMIN_SESSION_KEY, username);
     sessionStorage.setItem(ADMIN_ROLE_SESSION_KEY, role);
+    sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
     setPlanner(username);
     setAdminRole(role);
+    setAdminToken(token);
   }
 
   function handleTabChange(t: AdminTab) {

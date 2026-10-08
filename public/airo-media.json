@@ -1019,31 +1019,37 @@
   },
   "debug/issue-latest-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-latest-1-8ce4fbd9.jpg",
-    "searchQuery": "javascript error stack trace console",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-issue-latest-1-2b640e91.jpg",
+    "searchQuery": "admin control panel user access interface",
+    "alternatives": [
+      "/airo-assets/uploads/debug-issue-latest-1-8ce4fbd9.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-10-07T09:05:19.004Z",
-    "lastUpdated": "2026-10-07T09:05:19.004Z",
+    "lastUpdated": "2026-10-08T16:24:19.563Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-issue-latest-1-8ce4fbd9.jpg": "e8miftci25_1791362863658_file_28MDUZYjU1.jpg"
+      "/airo-assets/uploads/debug-issue-latest-1-8ce4fbd9.jpg": "e8miftci25_1791362863658_file_28MDUZYjU1.jpg",
+      "/airo-assets/uploads/debug-issue-latest-1-2b640e91.jpg": "e8miftci25_1791476486032_file_zvZ4HZ8dJs.jpg"
     },
-    "uploadContentHash": "9cc0083015c1cc0dcdc925b5e48c2f6ff53c9407665d0ad2803f05b08deacd77",
-    "caption": "javascript error stack trace console"
+    "uploadContentHash": "b07c49acd9a2cadb81a54e84ef9e46d0f66f8a81314ed57f8dadc3eb807911fc",
+    "caption": "admin control panel user access interface"
   },
   "debug/issue-latest-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg",
-    "searchQuery": "timesheet tracker login access denied screen",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-issue-latest-2-3072edd9.jpg",
+    "searchQuery": "javascript error message stack trace",
+    "alternatives": [
+      "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-10-07T09:05:27.036Z",
-    "lastUpdated": "2026-10-07T09:05:27.036Z",
+    "lastUpdated": "2026-10-08T16:24:19.294Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg": "e8miftci25_1791361961545_file_nWMJegQiE_.jpg"
+      "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg": "e8miftci25_1791361961545_file_nWMJegQiE_.jpg",
+      "/airo-assets/uploads/debug-issue-latest-2-3072edd9.jpg": "e8miftci25_1791476133703_file_l4k6HaFnbF.jpg"
     },
-    "uploadContentHash": "909b3fa92a89928aee7a9f55b33feb96c111ce3397351ac1d4782727f11583ee",
-    "caption": "timesheet tracker login access denied screen"
+    "uploadContentHash": "ca9746a710ea0e1dc1ef21cb7bb5740d348c6aad7f35d520acb9332fca01cb7b",
+    "caption": "javascript error message stack trace"
   },
   "debug/issue-latest-4": {
     "mediaType": "image",

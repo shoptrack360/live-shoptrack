@@ -21,6 +21,7 @@ import { eq, and } from 'drizzle-orm';
 import { getSecret } from '#airo/secrets';
 import { getTenant } from '../../../middleware/tenant.js';
 import { checkLockout, recordFailedAttempt, clearLockout } from '../../../lib/lockout.js';
+import { issuePortalToken } from '../../../lib/portal-sessions.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -38,7 +39,9 @@ export default async function handler(req: Request, res: Response) {
     const ownerPasscode = getSecret('OWNER_PASSCODE');
     if (ownerUsername && ownerPasscode && u === ownerUsername && p === ownerPasscode) {
       // Returns role 'owner' — only this role sees the System Status tab
-      return res.json({ ok: true, username: u, role: 'owner' });
+      const tenant = getTenant(res);
+      const token = issuePortalToken(tenant.id, u, 'owner');
+      return res.json({ ok: true, username: u, role: 'owner', token });
     }
 
     const tenant = getTenant(res);
@@ -78,7 +81,8 @@ export default async function handler(req: Request, res: Response) {
     }
 
     await clearLockout(tenant.id, u);
-    res.json({ ok: true, username: user.username, role: user.role });
+    const token = issuePortalToken(tenant.id, user.username, user.role);
+    res.json({ ok: true, username: user.username, role: user.role, token });
   } catch (err) {
     res.status(500).json({ error: 'AUTH_ERROR', message: String(err) });
   }
