@@ -1033,17 +1033,19 @@
   },
   "debug/issue-latest-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg",
-    "searchQuery": "timesheet tracker login access denied screen",
-    "alternatives": [],
+    "currentUrl": "/airo-assets/uploads/debug-issue-latest-2-3072edd9.jpg",
+    "searchQuery": "",
+    "alternatives": [
+      "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg"
+    ],
     "userModified": true,
     "createdAt": "2026-10-07T09:05:27.036Z",
-    "lastUpdated": "2026-10-07T09:05:27.036Z",
+    "lastUpdated": "2026-10-08T16:24:19.294Z",
     "uploadSources": {
-      "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg": "e8miftci25_1791361961545_file_nWMJegQiE_.jpg"
+      "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg": "e8miftci25_1791361961545_file_nWMJegQiE_.jpg",
+      "/airo-assets/uploads/debug-issue-latest-2-3072edd9.jpg": "e8miftci25_1791476133703_file_l4k6HaFnbF.jpg"
     },
-    "uploadContentHash": "909b3fa92a89928aee7a9f55b33feb96c111ce3397351ac1d4782727f11583ee",
-    "caption": "timesheet tracker login access denied screen"
+    "uploadContentHash": "ca9746a710ea0e1dc1ef21cb7bb5740d348c6aad7f35d520acb9332fca01cb7b"
   },
   "debug/issue-latest-4": {
     "mediaType": "image",
