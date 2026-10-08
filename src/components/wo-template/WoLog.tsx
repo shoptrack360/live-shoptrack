@@ -121,10 +121,10 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
       const matchStatus = statusFilter === 'ALL' || r.woStatus === statusFilter;
       const q           = search.toLowerCase();
       const matchSearch = !q ||
-        r.woNumber.toLowerCase().includes(q) ||
-        r.workOrderNumber.toLowerCase().includes(q) ||
-        r.aircraftSN.toLowerCase().includes(q) ||
-        r.taskNumber.toLowerCase().includes(q) ||
+        (r.woNumber ?? '').toLowerCase().includes(q) ||
+        (r.workOrderNumber ?? '').toLowerCase().includes(q) ||
+        (r.aircraftSN ?? '').toLowerCase().includes(q) ||
+        (r.taskNumber ?? '').toLowerCase().includes(q) ||
         (r.initiatedBy ?? '').toLowerCase().includes(q);
       return matchStatus && matchSearch;
     });
