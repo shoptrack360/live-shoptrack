@@ -450,8 +450,8 @@ function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContent
   const STATUS_FILTERS: {key: StatusFilter;label: string;}[] = [
   { key: 'all', label: 'All' },
   { key: 'current', label: 'Current' },
-  { key: 'due-in-60', label: 'Due in 60' },
   { key: 'due-soon', label: 'Due in 30' },
+  { key: 'due-in-60', label: 'Due in 60' },
   { key: 'past-due', label: 'Past Due' },
   { key: 'inactive', label: 'Inactive' }];
 
@@ -482,7 +482,6 @@ function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContent
             <ToolIcon size={12} />
           </div>
           <div className="min-w-0">
-            <p className="text-[8px] font-mono tracking-[0.2em] uppercase leading-none" style={{ color: 'hsl(var(--primary))' }}>{tooling_cert.brandLabel}</p>
             <h1 className="text-xs font-semibold leading-tight truncate" style={{ color: 'hsl(var(--foreground))' }}>{tooling_cert.pageTitle}</h1>
           </div>
         </div>
@@ -491,10 +490,9 @@ function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContent
           <span className="text-[10px] font-mono hidden md:block" style={{ color: 'hsl(var(--muted-foreground))' }}>{authUser}</span>
           <button
             onClick={() => {setView('add');setEditTarget(null);setSelected(null);}}
-            className="text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
+            className="hidden sm:flex text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-            <span className="hidden sm:inline">{tooling_cert.addButtonLabel}</span>
-            <span className="sm:hidden">+ Tool</span>
+            {tooling_cert.addButtonLabel}
           </button>
           <button
             onClick={onLock}
