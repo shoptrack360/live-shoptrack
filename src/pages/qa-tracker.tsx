@@ -112,9 +112,10 @@ interface InspectionModalProps {
   inspectorName: string;
   onClose: () => void;
   onDone: (result: InspectResult) => void;
+  isReadOnly?: boolean;
 }
 
-function InspectionModal({ item, inspectorName, onClose, onDone }: InspectionModalProps) {
+function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = false }: InspectionModalProps) {
   const [stamp, setStamp] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
   );
@@ -845,6 +846,7 @@ export default function QaTrackerPage() {
             inspectorName={inspectorName}
             onClose={() => setSelectedItem(null)}
             onDone={handleInspectionDone}
+            isReadOnly={isReadOnly}
           />
         )}
       </AnimatePresence>
