@@ -464,38 +464,44 @@ function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContent
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
       {/* Top bar */}
-      <div className="flex items-center justify-between px-5 py-3 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
-        <div className="flex items-center gap-3">
+      <div className="flex items-center justify-between px-4 py-2.5 border-b gap-2" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
+        {/* Left: logo + back + title */}
+        <div className="flex items-center gap-2.5 min-w-0">
           <button
             onClick={() => navigate('/')}
-            className="text-sm font-mono px-2.5 py-1 rounded-sm transition-colors duration-150 flex items-center gap-1.5"
+            className="shrink-0 text-[9px] font-mono px-2 py-1 rounded-sm transition-colors duration-150 flex items-center gap-1"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-            
-            ← Workspace
+            ←<span className="hidden sm:inline"> Workspace</span>
           </button>
-          <div className="w-7 h-7 rounded-sm flex items-center justify-center" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))' }}>
-            <ToolIcon size={14} />
+          <img
+            src="/airo-assets/images/logo/horizontal"
+            alt="ShopTrack 360"
+            className="hidden sm:block h-6 w-auto object-contain shrink-0"
+          />
+          <div className="w-6 h-6 rounded-sm shrink-0 flex items-center justify-center" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))' }}>
+            <ToolIcon size={12} />
           </div>
-          <div>
-            <p className="text-[9px] font-mono tracking-[0.25em] uppercase" style={{ color: 'hsl(var(--primary))' }}>{tooling_cert.brandLabel}</p>
-            <h1 className="text-sm font-semibold leading-tight" style={{ color: 'hsl(var(--foreground))' }}>{tooling_cert.pageTitle}</h1>
+          <div className="min-w-0">
+            <p className="text-[8px] font-mono tracking-[0.2em] uppercase leading-none" style={{ color: 'hsl(var(--primary))' }}>{tooling_cert.brandLabel}</p>
+            <h1 className="text-xs font-semibold leading-tight truncate" style={{ color: 'hsl(var(--foreground))' }}>{tooling_cert.pageTitle}</h1>
           </div>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="text-[10px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>{authUser}</span>
+        {/* Right: user + actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[10px] font-mono hidden md:block" style={{ color: 'hsl(var(--muted-foreground))' }}>{authUser}</span>
           <button
             onClick={() => {setView('add');setEditTarget(null);setSelected(null);}}
-            className="text-[10px] font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+            className="text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
             style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-            
-            {tooling_cert.addButtonLabel}
+            <span className="hidden sm:inline">{tooling_cert.addButtonLabel}</span>
+            <span className="sm:hidden">+ Tool</span>
           </button>
           <button
             onClick={onLock}
-            className="text-[10px] font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+            className="text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
-            
-            {tooling_cert.lockButtonLabel}
+            <span className="hidden sm:inline">{tooling_cert.lockButtonLabel}</span>
+            <span className="sm:hidden">Lock</span>
           </button>
         </div>
       </div>
