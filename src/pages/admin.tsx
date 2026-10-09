@@ -1799,7 +1799,7 @@ function SendDataRequestPanel() {
 // ── Generic Registry Panel (reusable for all 8 data types) ───────────────────
 interface RegistryCol<T> {label: string;render: (row: T) => React.ReactNode;}
 
-// ── Task Planning Registry (with per-S/N bulk delete) ─────────────────────────
+// ── Task Planning Registry (with per-S/N bulk delete + inline team/rev edit) ───
 function TaskPlanningRegistry() {
   // #10 — masterRevLevel is annotated by the API from the tasks table so we
   // can show a ⚠ badge when the planning rev lags the master task registry rev.
@@ -1812,6 +1812,13 @@ function TaskPlanningRegistry() {
   const [confirmRow, setConfirmRow] = useState<TPRow | null>(null);
   const [confirmSn, setConfirmSn] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<number | string | null>(null);
+
+  // Inline team/rev edit state
+  const [editId, setEditId] = useState<number | null>(null);
+  const [editTeam, setEditTeam] = useState('');
+  const [editRev, setEditRev] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState('');
 
   async function load() {
     setLoading(true); setError('');
@@ -1847,6 +1854,34 @@ function TaskPlanningRegistry() {
       setConfirmSn(null);
     } catch (e) { setError(String(e)); }
     setDeleting(null);
+  }
+
+  function startEdit(row: TPRow) {
+    setEditId(row.id);
+    setEditTeam(row.team ?? '');
+    setEditRev(row.revLevel ?? '');
+    setEditError('');
+    setConfirmRow(null);
+    setConfirmSn(null);
+  }
+
+  async function handleSaveEdit(id: number) {
+    setSaving(true); setEditError('');
+    try {
+      const res = await fetch(`/api/admin/registry/task-planning/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ team: editTeam, revLevel: editRev }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Save failed');
+      setRows((prev) => prev.map((r) => r.id === id
+        ? { ...r, team: editTeam.trim() || null, revLevel: editRev.trim() || null }
+        : r
+      ));
+      setEditId(null);
+    } catch (e) { setEditError(String(e)); }
+    setSaving(false);
   }
 
   // Unique S/Ns present in current data
@@ -1951,36 +1986,102 @@ function TaskPlanningRegistry() {
                 </thead>
                 <tbody>
                   {filtered.map((r, i) => (
-                    <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                      <td className="px-3 py-1.5">{r.taskNumber}</td>
-                      <td className="px-3 py-1.5 font-mono">
-                        <span>{r.revLevel || '—'}</span>
-                        {/* #10 — Rev lag warning: planning rev is behind master task registry */}
-                        {r.masterRevLevel && r.revLevel && r.revLevel !== r.masterRevLevel && (
-                          <span
-                            className="ml-1.5 px-1 py-0.5 rounded text-[10px] font-bold"
-                            title={`Master task registry is at ${r.masterRevLevel} — planning row is at ${r.revLevel}`}
-                            style={{
-                              background: 'hsl(var(--warning) / 0.15)',
-                              color: 'hsl(var(--warning))',
-                              border: '1px solid hsl(var(--warning) / 0.4)',
-                            }}
-                          >
-                            ⚠ {r.masterRevLevel}
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3 py-1.5">{r.team || '—'}</td>
-                      <td className="px-3 py-1.5">{r.plannedHours}</td>
-                      <td className="px-3 py-1.5">{r.status}</td>
-                      <td className="px-3 py-1.5 text-right">
-                        <button onClick={() => { setConfirmRow(r); setConfirmSn(null); }}
-                          className="px-2 py-0.5 rounded text-xs font-semibold"
-                          style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.25)' }}>
-                          Delete
-                        </button>
-                      </td>
-                    </tr>
+                    <>
+                      <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                        <td className="px-3 py-1.5">{r.taskNumber}</td>
+                        <td className="px-3 py-1.5 font-mono">
+                          <span>{r.revLevel || '—'}</span>
+                          {/* #10 — Rev lag warning: planning rev is behind master task registry */}
+                          {r.masterRevLevel && r.revLevel && r.revLevel !== r.masterRevLevel && (
+                            <span
+                              className="ml-1.5 px-1 py-0.5 rounded text-[10px] font-bold"
+                              title={`Master task registry is at ${r.masterRevLevel} — planning row is at ${r.revLevel}`}
+                              style={{
+                                background: 'hsl(var(--warning) / 0.15)',
+                                color: 'hsl(var(--warning))',
+                                border: '1px solid hsl(var(--warning) / 0.4)',
+                              }}
+                            >
+                              ⚠ {r.masterRevLevel}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-3 py-1.5">
+                          {r.team
+                            ? <span className="font-semibold" style={{ color: 'hsl(var(--primary))' }}>{r.team}</span>
+                            : <span style={{ color: 'hsl(var(--destructive))' }}>⚠ unassigned</span>
+                          }
+                        </td>
+                        <td className="px-3 py-1.5">{r.plannedHours}</td>
+                        <td className="px-3 py-1.5">{r.status}</td>
+                        <td className="px-3 py-1.5 text-right">
+                          <div className="flex gap-1.5 justify-end">
+                            <button
+                              onClick={() => editId === r.id ? setEditId(null) : startEdit(r)}
+                              className="px-2 py-0.5 rounded text-xs font-semibold"
+                              style={{ background: editId === r.id ? 'hsl(var(--muted))' : 'hsl(var(--primary) / 0.1)', color: editId === r.id ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary))', border: `1px solid ${editId === r.id ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary) / 0.3)'}` }}>
+                              {editId === r.id ? 'Cancel' : 'Edit Team'}
+                            </button>
+                            <button onClick={() => { setConfirmRow(r); setConfirmSn(null); setEditId(null); }}
+                              className="px-2 py-0.5 rounded text-xs font-semibold"
+                              style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.25)' }}>
+                              Delete
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                      {/* Inline edit panel — expands below the row */}
+                      {editId === r.id && (
+                        <tr key={`edit-${r.id}`}>
+                          <td colSpan={6} className="px-3 pb-3 pt-1">
+                            <div className="rounded border p-3" style={{ borderColor: 'hsl(var(--primary) / 0.3)', background: 'hsl(var(--primary) / 0.05)' }}>
+                              <p className="text-xs font-bold mb-2" style={{ color: 'hsl(var(--primary))' }}>
+                                Edit Team / Rev — S/N {r.aircraftNumber} · Task {r.taskNumber}
+                              </p>
+                              <div className="flex flex-wrap gap-2 mb-2">
+                                <div className="flex flex-col gap-1">
+                                  <label className="text-[10px] font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>Team</label>
+                                  <input
+                                    value={editTeam}
+                                    onChange={(e) => setEditTeam(e.target.value)}
+                                    placeholder="e.g. Team #4"
+                                    className="rounded border px-2 py-1 text-xs font-mono"
+                                    style={{ width: '160px', background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))', outline: 'none' }}
+                                  />
+                                </div>
+                                <div className="flex flex-col gap-1">
+                                  <label className="text-[10px] font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>Rev Level</label>
+                                  <input
+                                    value={editRev}
+                                    onChange={(e) => setEditRev(e.target.value)}
+                                    placeholder="e.g. Rev B"
+                                    className="rounded border px-2 py-1 text-xs font-mono"
+                                    style={{ width: '140px', background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.35)', color: 'hsl(var(--foreground))', outline: 'none' }}
+                                  />
+                                </div>
+                              </div>
+                              <p className="text-[10px] mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                Only this row (S/N {r.aircraftNumber}) is updated. Other S/Ns for task {r.taskNumber} are not affected.
+                              </p>
+                              {editError && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>⚠ {editError}</p>}
+                              <div className="flex gap-2">
+                                <button
+                                  onClick={() => handleSaveEdit(r.id)}
+                                  disabled={saving}
+                                  className="px-3 py-1.5 rounded text-xs font-bold"
+                                  style={{ background: saving ? 'hsl(var(--muted))' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: saving ? 0.6 : 1, cursor: saving ? 'not-allowed' : 'pointer' }}>
+                                  {saving ? 'Saving…' : 'Save'}
+                                </button>
+                                <button onClick={() => setEditId(null)} className="px-3 py-1.5 rounded text-xs font-semibold"
+                                  style={{ background: 'hsl(var(--muted) / 0.3)', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                                  Cancel
+                                </button>
+                              </div>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </>
                   ))}
                 </tbody>
               </table>
