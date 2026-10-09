@@ -156,9 +156,10 @@ interface ToolFormProps {
   onSave: (record: ToolRecord) => void;
   onCancel: () => void;
   authUser: string;
+  isReadOnly?: boolean;
 }
 
-function ToolForm({ initial, onSave, onCancel, authUser }: ToolFormProps) {
+function ToolForm({ initial, onSave, onCancel, authUser, isReadOnly = false }: ToolFormProps) {
   const [toolId, setToolId] = useState(initial?.toolId ?? '');
   const [toolName, setToolName] = useState(initial?.toolName ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
@@ -583,6 +584,7 @@ function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContent
             <ToolForm
               key="add"
               authUser={authUser}
+              isReadOnly={isReadOnly}
               onSave={handleSave}
               onCancel={() => setView('dashboard')} />
 
@@ -592,6 +594,7 @@ function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContent
               key={`edit-${editTarget.id}`}
               initial={editTarget}
               authUser={authUser}
+              isReadOnly={isReadOnly}
               onSave={(rec) => {
                 handleSave(rec);
                 setSelected(rec);
