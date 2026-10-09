@@ -139,6 +139,12 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
   const [photoUploading, setPhotoUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Derived source flags — must be declared before handleSubmit references them
+  const isTask = item.source === 'TASK';
+  const isNcr = item.source === 'NCR';
+  const isRecNcr = item.source === 'REC_NCR';
+  const isNcrType = isNcr || isRecNcr;
+
   async function handlePhotoChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -175,7 +181,6 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
     }
     setLoading(true);
     try {
-      // Upload photo first if one was captured
       let photoUrl: string | null = null;
       if (photoDataUrl) {
         setPhotoUploading(true);
@@ -189,7 +194,7 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
         body: JSON.stringify({
           inspectorName,
           inspectorStamp: stamp,
-          inspectionType: item.source,  // 'TASK' | 'WO_STEP' | 'NCR' | 'REC_NCR'
+          inspectionType: item.source,
           sourceId: item.id,
           result,
           ncrRequired: isNcrType ? false : (result === 'REJECTED' ? ncrRequired : false),
@@ -207,11 +212,6 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
       setLoading(false);
     }
   }
-
-  const isTask = item.source === 'TASK';
-  const isNcr = item.source === 'NCR';
-  const isRecNcr = item.source === 'REC_NCR';
-  const isNcrType = isNcr || isRecNcr;
 
   function modalTitle() {
     if (isTask) return `${item.aircraftSN} · Task ${item.taskNumber}`;
