@@ -20,7 +20,7 @@
  *   </ModuleLoginGate>
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { motion } from 'motion/react';
 
@@ -225,6 +225,15 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFo
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const passcodeRef = useRef<HTMLInputElement>(null);
+
+  // Defer focus by one frame so the input is fully painted before the browser
+  // hands it focus — prevents the OS-level "grayed/disabled" visual glitch that
+  // autoFocus can trigger when the component mounts mid-transition.
+  useEffect(() => {
+    const id = setTimeout(() => passcodeRef.current?.focus(), 50);
+    return () => clearTimeout(id);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -334,6 +343,7 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFo
             <div className="flex flex-col gap-1.5">
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Module Passcode</label>
               <input
+                ref={passcodeRef}
                 type="password"
                 value={passcode}
                 onChange={e => setPasscode(e.target.value)}
@@ -342,7 +352,6 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFo
                 style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
                 onFocus={onInputFocus}
                 onBlur={onInputBlur}
-                autoFocus
                 autoComplete="current-password"
               />
             </div>
