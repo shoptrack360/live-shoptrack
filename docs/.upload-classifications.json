@@ -5361,6 +5361,22 @@
       "classifiedAt": 1791509606538,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791509554453_file_dCtXMQqBli.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a JavaScript application error (ReferenceError: isReadOnly is not defined) from Shoptrack360, likely captured to document a technical issue encountered during tool integration.",
+      "fileName": "screenshot-2026-10-09T06-12-42.jpg",
+      "classifiedAt": 1791526398725,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791526363429_file_OZhpuTFhAm.jpg"
     }
   ]
 }
