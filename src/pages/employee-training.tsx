@@ -78,9 +78,10 @@ interface AddFormProps {
   onCancel: () => void;
   prefillEmployee?: string;
   prefillTask?: string;
+  isReadOnly?: boolean;
 }
 
-function AddForm({ employees, tasks, onSaved, onCancel, prefillEmployee, prefillTask }: AddFormProps) {
+function AddForm({ employees, tasks, onSaved, onCancel, prefillEmployee, prefillTask, isReadOnly = false }: AddFormProps) {
   const today = new Date().toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: 'numeric' });
 
   const [employeeName, setEmployeeName] = useState(prefillEmployee ?? '');
@@ -639,6 +640,7 @@ export default function EmployeeTrainingPage() {
                       onCancel={() => setView('dashboard')}
                       prefillEmployee={addPrefillEmployee}
                       prefillTask={addPrefillTask}
+                      isReadOnly={isReadOnly}
                     />
                   </div>
                 </motion.div>
