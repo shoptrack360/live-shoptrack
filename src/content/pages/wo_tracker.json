@@ -1,46 +1,24 @@
 {
+  "meta": {
+    "pageTitle": "WO Tracker",
+    "brandLabel": "ShopTrack 360"
+  },
   "topbar": {
-    "backLabel": "← Workspace",
-    "moduleLabel": "WO Tracker · Module 2"
+    "backLabel": "Workspace",
+    "moduleLabel": "WO Tracker"
   },
   "heading": {
-    "title": "Work Order Tracker",
-    "subtitle": "Log start and stop times against work orders and steps."
+    "title": "WO Tracker",
+    "subtitle": "Track work order steps. All sessions are audit-logged."
   },
   "form": {
-    "sectionLabel": "Start Session",
-    "fields": {
-      "nameLabel": "Tech Name",
-      "namePlaceholder": "Full name",
-      "stampLabel": "Stamp #",
-      "stampPlaceholder": "e.g. 1042",
-      "woLabel": "Work Order #",
-      "woPlaceholder": "Select work order…",
-      "aircraftLabel": "Aircraft S/N (optional)",
-      "aircraftPlaceholder": "Select aircraft…",
-      "stepLabel": "Step #",
-      "stepPlaceholder": "Select step…"
-    },
-    "reworkOn": "REWORK — ON",
-    "reworkOff": "REWORK — OFF",
-    "submitLabel": "START SESSION",
+    "sectionLabel": "Start WO Step",
+    "submitLabel": "Start",
     "submittingLabel": "Starting…"
   },
   "activeSessions": {
     "sectionLabel": "Active Sessions",
-    "emptyLabel": "No active sessions",
-    "elapsedLabel": "Elapsed",
-    "clockOutLabel": "STOP SESSION",
-    "clockingOutLabel": "Stopping…",
-    "fields": {
-      "workOrder": "Work Order",
-      "aircraft": "Aircraft S/N",
-      "step": "Step",
-      "rework": "Rework",
-      "reworkYes": "Yes",
-      "reworkNo": "No",
-      "timeIn": "Time In"
-    }
+    "emptyLabel": "No active sessions"
   },
   "log": {
     "sectionLabel": "Session Log",
@@ -57,7 +35,9 @@
       "Time In",
       "Time Out",
       "Total Hrs",
-      "Status"
+      "Status",
+      "QA Status",
+      "Action"
     ]
   },
   "footer": "All actions are audit-logged · ShopTrack 360 v2.4.1 · Engineered by ShopTrack Soft · Confidential"

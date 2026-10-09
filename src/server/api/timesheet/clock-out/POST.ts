@@ -35,7 +35,14 @@ export default async function handler(req: Request, res: Response) {
 
     await db
       .update(taskTimesheets)
-      .set({ dateTimeOut, totalHours, status: finalStatus })
+      .set({
+        dateTimeOut,
+        totalHours,
+        status: finalStatus,
+        // Explicitly flag for QA on completion — makes intent clear and handles
+        // any edge case where qaStatus drifted from its DB default.
+        ...(finalStatus === 'COMPLETE' ? { qaStatus: 'PENDING_QA' } : {}),
+      })
       .where(eq(taskTimesheets.id, Number(id)));
 
     const [updated] = await db

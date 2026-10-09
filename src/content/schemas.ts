@@ -90,6 +90,10 @@ export const schemas = {
       })
     }),
     timesheet: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string()
+      }),
       "topbar": z.object({
         "backLabel": z.string(),
         "moduleLabel": z.string()
@@ -100,37 +104,14 @@ export const schemas = {
       }),
       "form": z.object({
         "sectionLabel": z.string(),
-        "fields": z.object({
-          "nameLabel": z.string(),
-          "namePlaceholder": z.string(),
-          "stampLabel": z.string(),
-          "stampPlaceholder": z.string(),
-          "aircraftLabel": z.string(),
-          "aircraftPlaceholder": z.string(),
-          "taskLabel": z.string(),
-          "taskPlaceholder": z.string()
-        }),
-        "aircraftOptions": z.array(z.string()),
-        "taskOptions": z.array(z.string()),
-        "reworkOff": z.string(),
-        "reworkOn": z.string(),
         "submitLabel": z.string(),
         "submittingLabel": z.string()
       }),
       "activeSessions": z.object({
         "sectionLabel": z.string(),
-        "elapsedLabel": z.string(),
         "emptyLabel": z.string(),
-        "clockOutLabel": z.string(),
-        "clockingOutLabel": z.string(),
-        "fields": z.object({
-          "aircraft": z.string(),
-          "task": z.string(),
-          "rework": z.string(),
-          "reworkYes": z.string(),
-          "reworkNo": z.string(),
-          "timeIn": z.string()
-        })
+        "elapsedLabel": z.string(),
+        "clockingOutLabel": z.string()
       }),
       "log": z.object({
         "sectionLabel": z.string(),
@@ -184,6 +165,10 @@ export const schemas = {
       "tabRec": z.string()
     }),
     wo_tracker: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string()
+      }),
       "topbar": z.object({
         "backLabel": z.string(),
         "moduleLabel": z.string()
@@ -194,38 +179,12 @@ export const schemas = {
       }),
       "form": z.object({
         "sectionLabel": z.string(),
-        "fields": z.object({
-          "nameLabel": z.string(),
-          "namePlaceholder": z.string(),
-          "stampLabel": z.string(),
-          "stampPlaceholder": z.string(),
-          "woLabel": z.string(),
-          "woPlaceholder": z.string(),
-          "aircraftLabel": z.string(),
-          "aircraftPlaceholder": z.string(),
-          "stepLabel": z.string(),
-          "stepPlaceholder": z.string()
-        }),
-        "reworkOn": z.string(),
-        "reworkOff": z.string(),
         "submitLabel": z.string(),
         "submittingLabel": z.string()
       }),
       "activeSessions": z.object({
         "sectionLabel": z.string(),
-        "emptyLabel": z.string(),
-        "elapsedLabel": z.string(),
-        "clockOutLabel": z.string(),
-        "clockingOutLabel": z.string(),
-        "fields": z.object({
-          "workOrder": z.string(),
-          "aircraft": z.string(),
-          "step": z.string(),
-          "rework": z.string(),
-          "reworkYes": z.string(),
-          "reworkNo": z.string(),
-          "timeIn": z.string()
-        })
+        "emptyLabel": z.string()
       }),
       "log": z.object({
         "sectionLabel": z.string(),

@@ -20,6 +20,7 @@ interface TimesheetRow {
   dateTimeOut: string | null;
   totalHours: string | null;
   status: string;
+  qaStatus: string;
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -455,6 +456,7 @@ export default function TimesheetPage() {
   const [activeSessions, setActiveSessions] = useState<TimesheetRow[]>([]);
   const [allRows, setAllRows] = useState<TimesheetRow[]>([]);
   const [clockingOut, setClockingOut] = useState<number | null>(null);
+  const [submittingQA, setSubmittingQA] = useState<number | null>(null);
   const [toast, setToast] = useState('');
 
   const fetchActive = useCallback(async () => {
@@ -507,6 +509,27 @@ export default function TimesheetPage() {
       showToast('Clock-out failed. Try again.');
     } finally {
       setClockingOut(null);
+    }
+  }
+
+  async function handleSubmitForQA(id: number, name: string) {
+    setSubmittingQA(id);
+    try {
+      const res = await fetch('/api/qa/submit', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: 'TASK', id }),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as { error?: string }).error ?? 'Submit failed');
+      }
+      setAllRows(prev => prev.map(r => r.id === id ? { ...r, qaStatus: 'PENDING_QA' } : r));
+      showToast(`✓ ${name} submitted for QA inspection`);
+    } catch (e) {
+      showToast(e instanceof Error ? e.message : 'Submit for QA failed');
+    } finally {
+      setSubmittingQA(null);
     }
   }
 
@@ -782,7 +805,21 @@ export default function TimesheetPage() {
                             <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</td>
                             <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeOut)}</td>
                             <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.totalHours ? `${row.totalHours}h` : '—'}</td>
-                            <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: statusColor(row.status) }}>{row.status}</td>
+                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: statusColor(row.status) }}>{row.status}</td>
+                            <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold text-[10px]" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: row.qaStatus === 'APPROVED' ? 'hsl(var(--portal-status-green))' : row.qaStatus === 'PENDING_QA' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground) / 0.5)' }}>{row.qaStatus ?? '—'}</td>
+                            <td className="px-3 py-1.5 border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)' }}>
+                              {!isReadOnly && row.status === 'COMPLETE' && row.qaStatus !== 'PENDING_QA' && row.qaStatus !== 'APPROVED' && (
+                                <button
+                                  type="button"
+                                  disabled={submittingQA === row.id}
+                                  onClick={() => handleSubmitForQA(row.id, row.name)}
+                                  className="px-2 py-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.08em] uppercase transition-all duration-150 disabled:opacity-50"
+                                  style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}
+                                >
+                                  {submittingQA === row.id ? 'Submitting…' : 'Submit for QA'}
+                                </button>
+                              )}
+                            </td>
                           </tr>
                         ))
                       )}

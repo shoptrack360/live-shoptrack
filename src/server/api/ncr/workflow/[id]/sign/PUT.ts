@@ -165,6 +165,8 @@ export default async function handler(req: Request, res: Response) {
         update.step5SignedBy = signedBy;
         update.step5SignedAt = now;
         if (stampNumber) update.techStamp = stampNumber;
+        // Tech has completed their part — flag for QA Step 6 sign-off
+        update.qaStatus = 'PENDING_QA';
         break;
       case 6:
         update.step6SignedBy = signedBy;
