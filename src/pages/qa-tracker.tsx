@@ -8,7 +8,7 @@ import ModuleLoginGate, { clearModuleSession } from '../components/ModuleLoginGa
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface QueueItem {
-  source: 'TASK' | 'WO_STEP';
+  source: 'TASK' | 'WO_STEP' | 'NCR' | 'REC_NCR';
   id: number;
   logId: string;
   name: string;
@@ -17,11 +17,20 @@ interface QueueItem {
   taskNumber: string | null;
   workOrderNumber: string | null;
   stepNumber: string | null;
+  ncrNumber: string | null;
   rework: boolean;
-  dateTimeIn: string;
-  dateTimeOut: string | null;
+  dateTimeIn: string | Date | null;
+  dateTimeOut: string | Date | null;
   totalHours: string | null;
   qaStatus: string;
+  // Rec NCR specific (populated on search results)
+  poNumber?: string | null;
+  kitNumber?: string | null;
+  partNumber?: string | null;
+  partDescription?: string | null;
+  ncType?: string | null;
+  severity?: string | null;
+  disposition?: string | null;
 }
 
 interface InspectResult {
@@ -180,11 +189,11 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
         body: JSON.stringify({
           inspectorName,
           inspectorStamp: stamp,
-          inspectionType: item.source,
+          inspectionType: item.source,  // 'TASK' | 'WO_STEP' | 'NCR' | 'REC_NCR'
           sourceId: item.id,
           result,
-          ncrRequired: result === 'REJECTED' ? ncrRequired : false,
-          ncrType: result === 'REJECTED' && ncrRequired ? ncrType : null,
+          ncrRequired: isNcrType ? false : (result === 'REJECTED' ? ncrRequired : false),
+          ncrType: isNcrType ? null : (result === 'REJECTED' && ncrRequired ? ncrType : null),
           notes,
           photoUrl,
         }),
@@ -200,6 +209,29 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
   }
 
   const isTask = item.source === 'TASK';
+  const isNcr = item.source === 'NCR';
+  const isRecNcr = item.source === 'REC_NCR';
+  const isNcrType = isNcr || isRecNcr;
+
+  function modalTitle() {
+    if (isTask) return `${item.aircraftSN} · Task ${item.taskNumber}`;
+    if (isNcr) return `NCR ${item.ncrNumber}`;
+    if (isRecNcr) return `Rec-NCR ${item.ncrNumber}`;
+    return `WO ${item.workOrderNumber} · Step ${item.stepNumber}`;
+  }
+
+  function modalSubtitle() {
+    if (isRecNcr) return `PO: ${item.poNumber ?? item.workOrderNumber} · Kit: ${item.kitNumber ?? '—'} · Part: ${item.partNumber ?? '—'}`;
+    if (isNcr) return `A/C: ${item.aircraftSN} · Task: ${item.taskNumber} · WO: ${item.workOrderNumber ?? '—'}`;
+    return `Tech: ${item.name} · Stamp ${item.stampNumber}`;
+  }
+
+  function inspectionTypeLabel() {
+    if (isTask) return 'Task Inspection';
+    if (isNcr) return 'NCR QA Sign-Off';
+    if (isRecNcr) return 'Rec-NCR QA Sign-Off';
+    return 'WO Step Inspection';
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center px-4"
@@ -219,15 +251,13 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
           <div>
             <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-1"
               style={{ color: 'hsl(var(--primary))' }}>
-              {isTask ? 'Task Inspection' : 'WO Step Inspection'}
+              {inspectionTypeLabel()}
             </p>
             <h2 className="text-base font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-              {isTask
-                ? `${item.aircraftSN} · Task ${item.taskNumber}`
-                : `WO ${item.workOrderNumber} · Step ${item.stepNumber}`}
+              {modalTitle()}
             </h2>
             <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              Tech: {item.name} · Stamp {item.stampNumber}
+              {modalSubtitle()}
               {item.rework && (
                 <span className="ml-2 px-1.5 py-0.5 rounded-sm text-[10px]"
                   style={{
@@ -246,28 +276,47 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
           </button>
         </div>
 
+        {/* Rec NCR detail strip */}
+        {isRecNcr && (item.ncType || item.severity || item.disposition) && (
+          <div className="grid grid-cols-3 gap-3 mb-4 p-3 rounded-sm"
+            style={{ background: 'hsl(var(--portal-status-amber) / 0.05)', border: '1px solid hsl(var(--portal-status-amber) / 0.15)' }}>
+            <div>
+              <p className="text-[9px] tracking-widest uppercase font-mono mb-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>NC Type</p>
+              <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>{item.ncType ?? '—'}</p>
+            </div>
+            <div>
+              <p className="text-[9px] tracking-widest uppercase font-mono mb-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>Severity</p>
+              <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>{item.severity ?? '—'}</p>
+            </div>
+            <div>
+              <p className="text-[9px] tracking-widest uppercase font-mono mb-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>Disposition</p>
+              <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>{item.disposition ?? '—'}</p>
+            </div>
+          </div>
+        )}
+
         {/* Details strip */}
         <div className="grid grid-cols-3 gap-3 mb-5 p-3 rounded-sm"
           style={{ background: 'hsl(var(--primary) / 0.05)', border: '1px solid hsl(var(--primary) / 0.1)' }}>
           <div>
             <p className="text-[9px] tracking-widest uppercase font-mono mb-0.5"
-              style={{ color: 'hsl(var(--muted-foreground))' }}>Clocked In</p>
+              style={{ color: 'hsl(var(--muted-foreground))' }}>{isNcrType ? 'Initiated' : 'Clocked In'}</p>
             <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>
-              {formatDateTime(item.dateTimeIn)}
+              {formatDateTime(item.dateTimeIn ? String(item.dateTimeIn) : null)}
             </p>
           </div>
           <div>
             <p className="text-[9px] tracking-widest uppercase font-mono mb-0.5"
-              style={{ color: 'hsl(var(--muted-foreground))' }}>Clocked Out</p>
+              style={{ color: 'hsl(var(--muted-foreground))' }}>{isNcrType ? 'Step 5 Signed' : 'Clocked Out'}</p>
             <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>
-              {formatDateTime(item.dateTimeOut)}
+              {formatDateTime(item.dateTimeOut ? String(item.dateTimeOut) : null)}
             </p>
           </div>
           <div>
             <p className="text-[9px] tracking-widest uppercase font-mono mb-0.5"
-              style={{ color: 'hsl(var(--muted-foreground))' }}>Total Hours</p>
+              style={{ color: 'hsl(var(--muted-foreground))' }}>{isNcrType ? 'Current Status' : 'Total Hours'}</p>
             <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>
-              {formatHours(item.totalHours)}
+              {isNcrType ? (item.qaStatus ?? 'PENDING_QA') : formatHours(item.totalHours)}
             </p>
           </div>
         </div>
@@ -323,9 +372,9 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
             </div>
           </div>
 
-          {/* NCR options — only on REJECTED */}
+          {/* NCR options — only on REJECTED, and only for TASK / WO_STEP sources */}
           <AnimatePresence>
-            {result === 'REJECTED' && (
+            {result === 'REJECTED' && !isNcrType && (
               <motion.div
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: 'auto' }}
@@ -495,6 +544,38 @@ interface QueueCardProps {
 
 function QueueCard({ item, onInspect }: QueueCardProps) {
   const isTask = item.source === 'TASK';
+  const isNcr = item.source === 'NCR';
+  const isRecNcr = item.source === 'REC_NCR';
+
+  function badgeStyle() {
+    if (isTask) return { bg: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: 'hsl(var(--primary) / 0.25)' };
+    if (isNcr) return { bg: 'hsl(var(--portal-status-amber) / 0.12)', color: 'hsl(var(--portal-status-amber))', border: 'hsl(var(--portal-status-amber) / 0.25)' };
+    if (isRecNcr) return { bg: 'hsl(var(--secondary) / 0.12)', color: 'hsl(var(--secondary))', border: 'hsl(var(--secondary) / 0.25)' };
+    return { bg: 'hsl(var(--muted) / 0.4)', color: 'hsl(var(--muted-foreground))', border: 'hsl(var(--border))' };
+  }
+
+  function badgeLabel() {
+    if (isTask) return 'Task';
+    if (isNcr) return 'NCR';
+    if (isRecNcr) return 'Rec NCR';
+    return 'WO Step';
+  }
+
+  function mainLine() {
+    if (isTask) return `${item.aircraftSN} · Task ${item.taskNumber}`;
+    if (isNcr) return `NCR ${item.ncrNumber} · A/C ${item.aircraftSN}`;
+    if (isRecNcr) return `Rec-NCR ${item.ncrNumber} · PO ${item.workOrderNumber}`;
+    return `WO ${item.workOrderNumber} · Step ${item.stepNumber}`;
+  }
+
+  function subLine() {
+    if (isRecNcr) return `Kit: ${item.kitNumber ?? '—'} · Part: ${item.partNumber ?? '—'} · Initiated by ${item.name}`;
+    if (isNcr) return `Task: ${item.taskNumber} · Initiated by ${item.name}`;
+    return `${item.name} · Stamp ${item.stampNumber}`;
+  }
+
+  const bs = badgeStyle();
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -507,23 +588,21 @@ function QueueCard({ item, onInspect }: QueueCardProps) {
       <div className="flex-shrink-0">
         <span className="text-[9px] tracking-[0.2em] uppercase font-mono px-2 py-1 rounded-sm"
           style={{
-            background: isTask ? 'hsl(var(--primary) / 0.12)' : 'hsl(var(--secondary) / 0.12)',
-            color: isTask ? 'hsl(var(--primary))' : 'hsl(var(--secondary))',
-            border: `1px solid ${isTask ? 'hsl(var(--primary) / 0.25)' : 'hsl(var(--secondary) / 0.25)'}`,
+            background: bs.bg,
+            color: bs.color,
+            border: `1px solid ${bs.border}`,
           }}>
-          {isTask ? 'Task' : 'WO Step'}
+          {badgeLabel()}
         </span>
       </div>
 
       {/* Main info */}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-semibold font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>
-          {isTask
-            ? `${item.aircraftSN} · Task ${item.taskNumber}`
-            : `WO ${item.workOrderNumber} · Step ${item.stepNumber}`}
+          {mainLine()}
         </p>
         <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          {item.name} · Stamp {item.stampNumber}
+          {subLine()}
           {item.rework && (
             <span className="ml-2 px-1.5 py-0.5 rounded-sm text-[9px]"
               style={{
@@ -536,14 +615,16 @@ function QueueCard({ item, onInspect }: QueueCardProps) {
         </p>
       </div>
 
-      {/* Hours */}
+      {/* Hours / date */}
       <div className="text-right flex-shrink-0 hidden sm:block">
-        <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Completed</p>
+        <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {isNcr || isRecNcr ? 'Step 5 Signed' : 'Completed'}
+        </p>
         <p className="text-sm font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-          {formatHours(item.totalHours)}
+          {isNcr || isRecNcr ? '—' : formatHours(item.totalHours)}
         </p>
         <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          {formatDateTime(item.dateTimeOut)}
+          {formatDateTime(item.dateTimeOut ? String(item.dateTimeOut) : null)}
         </p>
       </div>
 
@@ -564,11 +645,14 @@ interface SearchPanelProps {
 }
 
 function SearchPanel({ onResults }: SearchPanelProps) {
-  const [searchType, setSearchType] = useState<'TASK' | 'WO_STEP'>('TASK');
+  const [searchType, setSearchType] = useState<'TASK' | 'WO_STEP' | 'REC_NCR'>('TASK');
   const [aircraftSN, setAircraftSN] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
   const [workOrderNumber, setWorkOrderNumber] = useState('');
   const [stepNumber, setStepNumber] = useState('');
+  const [poNumber, setPoNumber] = useState('');
+  const [kitNumber, setKitNumber] = useState('');
+  const [partNumber, setPartNumber] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -616,15 +700,20 @@ function SearchPanel({ onResults }: SearchPanelProps) {
       if (searchType === 'TASK') {
         if (aircraftSN) params.set('aircraftSN', aircraftSN);
         if (taskNumber) params.set('taskNumber', taskNumber);
-      } else {
+      } else if (searchType === 'WO_STEP') {
         if (workOrderNumber) params.set('workOrderNumber', workOrderNumber);
         if (stepNumber) params.set('stepNumber', stepNumber);
+      } else {
+        // REC_NCR
+        if (poNumber) params.set('poNumber', poNumber);
+        if (kitNumber) params.set('kitNumber', kitNumber);
+        if (partNumber) params.set('partNumber', partNumber);
       }
       const res = await fetch(`/api/qa/search?${params}`);
       if (!res.ok) { const d = await res.json(); throw new Error(d.error || 'Search failed'); }
       const data: QueueItem[] = await res.json();
       onResults(data);
-      if (data.length === 0) setError('No completed records found for those criteria.');
+      if (data.length === 0) setError('No records found for those criteria.');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Search failed');
     } finally {
@@ -635,21 +724,22 @@ function SearchPanel({ onResults }: SearchPanelProps) {
   return (
     <form onSubmit={handleSearch} className="flex flex-col gap-4">
       {/* Type toggle */}
-      <div className="flex gap-2">
-        {(['TASK', 'WO_STEP'] as const).map((t) => (
-          <button key={t} type="button" onClick={() => { setSearchType(t); setWorkOrderNumber(''); setStepNumber(''); }}
+      <div className="flex gap-2 flex-wrap">
+        {(['TASK', 'WO_STEP', 'REC_NCR'] as const).map((t) => (
+          <button key={t} type="button"
+            onClick={() => { setSearchType(t); setWorkOrderNumber(''); setStepNumber(''); setPoNumber(''); setKitNumber(''); setPartNumber(''); }}
             className="flex-1 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-all duration-150"
             style={{
               background: searchType === t ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)',
               color: searchType === t ? 'hsl(var(--primary-foreground))' : 'hsl(var(--primary))',
               border: `1px solid hsl(var(--primary) / ${searchType === t ? '1' : '0.25'})`,
             }}>
-            {t === 'TASK' ? 'Task (Aircraft + Task #)' : 'WO Step (WO # + Step)'}
+            {t === 'TASK' ? 'Task' : t === 'WO_STEP' ? 'WO Step' : 'Rec NCR'}
           </button>
         ))}
       </div>
 
-      {searchType === 'TASK' ? (
+      {searchType === 'TASK' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Aircraft S/N</label>
@@ -664,7 +754,9 @@ function SearchPanel({ onResults }: SearchPanelProps) {
               onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
         </div>
-      ) : (
+      )}
+
+      {searchType === 'WO_STEP' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>WO #</label>
@@ -713,6 +805,29 @@ function SearchPanel({ onResults }: SearchPanelProps) {
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+      )}
+
+      {searchType === 'REC_NCR' && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>PO #</label>
+            <input type="text" value={poNumber} onChange={e => setPoNumber(e.target.value)}
+              placeholder="e.g. PO-12345" className={fieldClass} style={inputStyle()}
+              onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Kit #</label>
+            <input type="text" value={kitNumber} onChange={e => setKitNumber(e.target.value)}
+              placeholder="e.g. KIT-001" className={fieldClass} style={inputStyle()}
+              onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part #</label>
+            <input type="text" value={partNumber} onChange={e => setPartNumber(e.target.value)}
+              placeholder="e.g. P/N-5678" className={fieldClass} style={inputStyle()}
+              onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
         </div>
       )}

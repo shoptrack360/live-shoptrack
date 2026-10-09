@@ -6,25 +6,145 @@
  * Body:
  *   inspectorName    string
  *   inspectorStamp   string
- *   inspectionType   'TASK' | 'WO_STEP'
- *   sourceId         number  (id of the task_timesheets or wo_tracker row)
+ *   inspectionType   'TASK' | 'WO_STEP' | 'NCR' | 'REC_NCR'
+ *   sourceId         number  (id of the source table row)
  *   result           'APPROVED' | 'REJECTED'
- *   ncrRequired      boolean
+ *   ncrRequired      boolean  (only relevant for TASK / WO_STEP)
  *   ncrType          'SHOP' | 'RECEIVING' | null
  *   notes            string (optional)
  *   photoUrl         string (optional) — URL from /api/qa/inspect/photo upload
+ *
+ * NCR / REC_NCR behaviour:
+ *   APPROVED → signs Step 6, sets ncrStatus = 'CLOSED', fires closure email
+ *   REJECTED → signs Step 6 with rejection note, sets ncrStatus = 'REJECTED'
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets, woTracker, qaInspections } from '../../../db/schema.js';
+import {
+  taskTimesheets,
+  woTracker,
+  ncrWorkflow,
+  recNcrForms,
+  qaInspections,
+} from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { sendEmail } from '../../../email.js';
+import { getComplianceRecipients } from '../../../lib/compliance-recipients.js';
 
 function generateInspectionId(): string {
   const now = new Date();
   const ts = now.toISOString().replace(/[-:.TZ]/g, '').slice(0, 14);
   const rand = Math.floor(Math.random() * 9000) + 1000;
   return `QA-${ts}-${rand}`;
+}
+
+async function sendNcrClosureEmail(
+  type: 'NCR' | 'REC_NCR',
+  id: number,
+  inspectorName: string,
+  inspectorStamp: string,
+  closedAt: Date,
+  result: 'APPROVED' | 'REJECTED',
+) {
+  try {
+    const recipients = getComplianceRecipients();
+    const label = type === 'REC_NCR' ? 'Rec-NCR' : 'NCR';
+    const statusLabel = result === 'APPROVED' ? 'CLOSED' : 'REJECTED';
+    let ncrNum = '';
+    let summaryLines: string[] = [];
+
+    if (type === 'REC_NCR') {
+      const rows = await db.select().from(recNcrForms).where(eq(recNcrForms.id, id)).limit(1);
+      if (rows.length) {
+        const r = rows[0];
+        ncrNum = r.recNcrNumber;
+        summaryLines = [
+          `RNCR #:          ${r.recNcrNumber}`,
+          `PO #:            ${r.poNumber}`,
+          `Kit #:           ${r.kitNumber}`,
+          `Part #:          ${r.partNumber}`,
+          `Part Desc:       ${r.partDescription ?? '—'}`,
+          `NC Type:         ${r.ncType ?? '—'}`,
+          `Severity:        ${r.severity ?? '—'}`,
+          `Disposition:     ${r.disposition ?? '—'}`,
+          `Root Cause:      ${r.rootCauseCategory ?? '—'}`,
+          `Initiated By:    ${r.initiatedBy}`,
+          `QA Inspector:    ${inspectorName} (Stamp: ${inspectorStamp})`,
+          `Result:          ${statusLabel}`,
+          `Closed At:       ${closedAt.toISOString()}`,
+        ];
+      }
+    } else {
+      const rows = await db.select().from(ncrWorkflow).where(eq(ncrWorkflow.id, id)).limit(1);
+      if (rows.length) {
+        const r = rows[0];
+        ncrNum = r.ncrNumber;
+        summaryLines = [
+          `NCR #:           ${r.ncrNumber}`,
+          `Aircraft S/N:    ${r.aircraftSN}`,
+          `Task #:          ${r.taskNumber}`,
+          `Work Order:      ${r.workOrder ?? '—'}`,
+          `NC Type:         ${r.ncType ?? '—'}`,
+          `Severity:        ${r.severity ?? '—'}`,
+          `Disposition:     ${r.disposition ?? '—'}`,
+          `Root Cause:      ${r.rootCauseCategory ?? '—'}`,
+          `Corrective Act:  ${r.correctiveAction ? r.correctiveAction.slice(0, 120) + (r.correctiveAction.length > 120 ? '…' : '') : '—'}`,
+          `Initiated By:    ${r.initiatedBy}`,
+          `QA Inspector:    ${inspectorName} (Stamp: ${inspectorStamp})`,
+          `Result:          ${statusLabel}`,
+          `Closed At:       ${closedAt.toISOString()}`,
+        ];
+      }
+    }
+
+    const dateStr = closedAt.toLocaleDateString('en-US', {
+      month: 'long', day: 'numeric', year: 'numeric',
+    });
+    const summaryHtml = summaryLines
+      .map(l => {
+        const colonIdx = l.indexOf(':');
+        const key = l.slice(0, colonIdx);
+        const val = l.slice(colonIdx + 1).trim();
+        return `<tr><td style="padding:3px 12px 3px 0;color:#888;font-size:11px;white-space:nowrap;">${key}:</td><td style="padding:3px 0;font-size:12px;color:#111;">${val}</td></tr>`;
+      })
+      .join('');
+
+    await sendEmail({
+      to: recipients,
+      subject: `[ShopTrack 360] ${label} ${statusLabel} — ${ncrNum || `ID #${id}`} — ${dateStr}`,
+      fromName: 'ShopTrack 360 Compliance',
+      sameDomainFallback: true,
+      html: `
+        <div style="font-family:monospace;font-size:13px;color:#111;max-width:560px;">
+          <p style="margin:0 0 12px;">
+            <strong>ShopTrack 360 — ${label} ${statusLabel}</strong>
+          </p>
+          <p style="margin:0 0 16px;font-size:12px;color:#444;">
+            The following ${label} has been <strong>${statusLabel}</strong> by QA inspection.
+          </p>
+          <table style="border-collapse:collapse;width:100%;margin-bottom:16px;">
+            ${summaryHtml}
+          </table>
+          <hr style="border:none;border-top:1px solid #ddd;margin:16px 0;" />
+          <p style="font-size:11px;color:#888;">
+            This notification was sent automatically when the QA inspection was
+            completed in the ShopTrack 360 portal.
+          </p>
+        </div>
+      `,
+      text: [
+        `ShopTrack 360 — ${label} ${statusLabel}`,
+        ``,
+        ...summaryLines,
+        ``,
+        `This notification was sent automatically when the QA inspection was completed.`,
+      ].join('\n'),
+    });
+  } catch (emailErr) {
+    // Non-fatal — log but don't fail the inspection request
+    console.error('[qa/inspect] Closure email failed:', String(emailErr));
+  }
 }
 
 export default async function handler(req: Request, res: Response) {
@@ -43,7 +163,7 @@ export default async function handler(req: Request, res: Response) {
     } = req.body as {
       inspectorName: string;
       inspectorStamp: string;
-      inspectionType: 'TASK' | 'WO_STEP';
+      inspectionType: 'TASK' | 'WO_STEP' | 'NCR' | 'REC_NCR';
       sourceId: number;
       result: 'APPROVED' | 'REJECTED';
       ncrRequired: boolean;
@@ -55,20 +175,21 @@ export default async function handler(req: Request, res: Response) {
     if (!inspectorName || !inspectorStamp || !inspectionType || !sourceId || !result) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
-    if (!['TASK', 'WO_STEP'].includes(inspectionType)) {
-      return res.status(400).json({ error: 'inspectionType must be TASK or WO_STEP' });
+    if (!['TASK', 'WO_STEP', 'NCR', 'REC_NCR'].includes(inspectionType)) {
+      return res.status(400).json({ error: 'inspectionType must be TASK, WO_STEP, NCR, or REC_NCR' });
     }
     if (!['APPROVED', 'REJECTED'].includes(result)) {
       return res.status(400).json({ error: 'result must be APPROVED or REJECTED' });
     }
 
-    const newQaStatus = result === 'APPROVED' ? 'APPROVED' : 'REJECTED';
-
-    // ── Fetch source row to capture identifiers for qa_inspections ─────────
+    const now = new Date();
     let aircraftSN: string | null = null;
     let taskNumber: string | null = null;
     let workOrderNumber: string | null = null;
     let stepNumber: string | null = null;
+    let ncrNumber: string | null = null;
+
+    // ── Handle each source type ────────────────────────────────────────────────
 
     if (inspectionType === 'TASK') {
       const [row] = await db.select().from(taskTimesheets).where(eq(taskTimesheets.id, sourceId)).limit(1);
@@ -76,23 +197,67 @@ export default async function handler(req: Request, res: Response) {
       aircraftSN = row.aircraftNumber;
       taskNumber = row.taskNumber;
       workOrderNumber = row.workOrder ?? null;
-
       await db.update(taskTimesheets)
-        .set({ qaStatus: newQaStatus })
+        .set({ qaStatus: result === 'APPROVED' ? 'APPROVED' : 'REJECTED' })
         .where(eq(taskTimesheets.id, sourceId));
-    } else {
+
+    } else if (inspectionType === 'WO_STEP') {
       const [row] = await db.select().from(woTracker).where(eq(woTracker.id, sourceId)).limit(1);
       if (!row) return res.status(404).json({ error: 'WO record not found' });
       aircraftSN = row.aircraftSN ?? null;
       workOrderNumber = row.workOrderNumber;
       stepNumber = row.stepNumber;
-
       await db.update(woTracker)
-        .set({ qaStatus: newQaStatus })
+        .set({ qaStatus: result === 'APPROVED' ? 'APPROVED' : 'REJECTED' })
         .where(eq(woTracker.id, sourceId));
+
+    } else if (inspectionType === 'NCR') {
+      const [row] = await db.select().from(ncrWorkflow).where(eq(ncrWorkflow.id, sourceId)).limit(1);
+      if (!row) return res.status(404).json({ error: 'NCR record not found' });
+      if (row.currentStep !== 6) {
+        return res.status(400).json({ error: 'NCR is not at Step 6 — cannot inspect' });
+      }
+      aircraftSN = row.aircraftSN;
+      taskNumber = row.taskNumber;
+      workOrderNumber = row.workOrder ?? null;
+      stepNumber = '6';
+      ncrNumber = row.ncrNumber;
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (db.update(ncrWorkflow) as any).set({
+        step6SignedBy: inspectorName,
+        step6SignedAt: now,
+        qaApprovalStamp: inspectorStamp,
+        ncrStatus: result === 'APPROVED' ? 'CLOSED' : 'REJECTED',
+        currentStep: 7, // past step 6 — workflow complete
+      }).where(eq(ncrWorkflow.id, sourceId));
+
+      void sendNcrClosureEmail('NCR', sourceId, inspectorName, inspectorStamp, now, result);
+
+    } else {
+      // REC_NCR
+      const [row] = await db.select().from(recNcrForms).where(eq(recNcrForms.id, sourceId)).limit(1);
+      if (!row) return res.status(404).json({ error: 'Rec NCR record not found' });
+      if (row.currentStep !== 6) {
+        return res.status(400).json({ error: 'Rec NCR is not at Step 6 — cannot inspect' });
+      }
+      workOrderNumber = row.poNumber; // PO # maps to workOrderNumber in the unified type
+      ncrNumber = row.recNcrNumber;
+      stepNumber = '6';
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (db.update(recNcrForms) as any).set({
+        step6SignedBy: inspectorName,
+        step6SignedAt: now,
+        qaApprovalStamp: inspectorStamp,
+        ncrStatus: result === 'APPROVED' ? 'CLOSED' : 'REJECTED',
+        currentStep: 7,
+      }).where(eq(recNcrForms.id, sourceId));
+
+      void sendNcrClosureEmail('REC_NCR', sourceId, inspectorName, inspectorStamp, now, result);
     }
 
-    // ── Write qa_inspections record ────────────────────────────────────────
+    // ── Write qa_inspections record ────────────────────────────────────────────
     const inspectionId = generateInspectionId();
     await db.insert(qaInspections).values({
       tenantId: tenant.id,
@@ -102,11 +267,11 @@ export default async function handler(req: Request, res: Response) {
       inspectionType,
       aircraftSN,
       taskNumber,
-      workOrderNumber,
+      workOrderNumber: workOrderNumber ?? (ncrNumber ?? null),
       stepNumber,
       result,
-      ncrRequired: Boolean(ncrRequired),
-      ncrType: ncrRequired && ncrType ? ncrType : null,
+      ncrRequired: inspectionType === 'TASK' || inspectionType === 'WO_STEP' ? Boolean(ncrRequired) : false,
+      ncrType: (inspectionType === 'TASK' || inspectionType === 'WO_STEP') && ncrRequired && ncrType ? ncrType : null,
       notes: notes ? String(notes).trim() : null,
       photoUrl: photoUrl ? String(photoUrl).trim() : null,
     });
@@ -115,8 +280,8 @@ export default async function handler(req: Request, res: Response) {
       ok: true,
       inspectionId,
       result,
-      ncrRequired: Boolean(ncrRequired),
-      ncrType: ncrRequired && ncrType ? ncrType : null,
+      ncrRequired: (inspectionType === 'TASK' || inspectionType === 'WO_STEP') ? Boolean(ncrRequired) : false,
+      ncrType: (inspectionType === 'TASK' || inspectionType === 'WO_STEP') && ncrRequired && ncrType ? ncrType : null,
     });
   } catch (err) {
     return res.status(500).json({ error: 'Inspection submit failed', message: String(err) });
