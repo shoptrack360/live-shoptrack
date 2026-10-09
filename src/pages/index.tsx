@@ -37,16 +37,12 @@ function WorkspaceGroupBtn({
     <motion.button
       type="button"
       onClick={onClick}
-      className="rounded-sm flex items-start gap-2.5 py-2.5 px-3 text-left w-full"
+      className="workspace-group-btn rounded-sm flex items-start gap-2.5 py-2.5 px-3 text-left w-full"
       style={{
         background: accent ? 'hsl(var(--primary) / 0.08)' : 'transparent',
         border: `1px solid hsl(var(--primary) / ${accent ? '0.5' : '0.25'})`,
         color: `hsl(var(--primary) / ${accent ? '1' : '0.7'})`,
-      }}
-      whileHover={{
-        borderColor: 'hsl(var(--primary))',
-        color: 'hsl(var(--primary))',
-        background: 'hsl(var(--primary) / 0.10)',
+        transition: 'background 0.15s ease, border-color 0.15s ease, color 0.15s ease',
       }}
       whileTap={{ scale: 0.98 }}
       transition={{ duration: 0.15 }}>

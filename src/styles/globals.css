@@ -4,6 +4,13 @@
 @tailwind components;
 @tailwind utilities;
 
+/* WorkspaceGroupBtn hover — CSS-based to avoid Motion CSS-variable color crash */
+.workspace-group-btn:hover {
+  background: hsl(var(--primary) / 0.10) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary)) !important;
+}
+
 @layer base {
   :root {
     /* Status colors */
