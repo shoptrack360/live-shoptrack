@@ -27,6 +27,7 @@ import { migrateQaPhoto } from "./db/migrate-qa-photo.js";
 import { migrateInventorySummaryCols } from "./db/migrate-inventory-summary-cols.js";
 import { migratePasskeys } from "./db/migrate-passkeys.js";
 import { migrateTaskPlanningRevLevel } from "./db/migrate-task-planning-rev-level.js";
+import { migrateNcrSequences } from "./db/migrate-ncr-sequences.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 import { requirePortalAuth } from "./middleware/portal-auth.js";
@@ -477,6 +478,7 @@ void migrateInventorySummaryCols();
 void migrateQaPhoto();
 void migratePasskeys();
 void migrateTaskPlanningRevLevel();
+void migrateNcrSequences();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

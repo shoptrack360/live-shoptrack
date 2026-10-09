@@ -380,6 +380,8 @@ export const ncrWorkflow = mysqlTable('ncr_workflow', {
   supersedes:           varchar('supersedes', { length: 32 }),
   supersededBy:         varchar('superseded_by', { length: 32 }),
   initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
+  source:               varchar('source', { length: 16 }).notNull().default('shop'),
+  linkedRiId:           varchar('linked_ri_id', { length: 36 }),
   createdAt:            timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_ncr_workflow_tenant').on(t.tenantId)]);
 
@@ -542,11 +544,24 @@ export const datastreamSyncLog = mysqlTable('datastream_sync_log', {
   createdAt:   timestamp('created_at').defaultNow(),
 });
 
+// ── NCR Sequences ─────────────────────────────────────────────────────────────
+// Atomic per-(tenant, year, prefix) counters for NCR, RNCR, and RI numbering.
+// prefix values: 'NCR' | 'RNCR' | 'RI'
+export const ncrSequences = mysqlTable('ncr_sequences', {
+  tenantId: varchar('tenant_id', { length: 36 }).notNull(),
+  year:     int('year').notNull(),
+  prefix:   varchar('prefix', { length: 8 }).notNull(),
+  lastSeq:  int('last_seq').notNull().default(0),
+}, (t) => [
+  uniqueIndex('uq_ncr_sequences_pk').on(t.tenantId, t.year, t.prefix),
+]);
+
 // ── Receiving Log (new — full intake tracker) ─────────────────────────────────
 export const receivingLog = mysqlTable('receiving_log', {
   id:              int('id').primaryKey().autoincrement(),
   tenantId:        int('tenant_id').notNull().default(1),
   logId:           varchar('log_id', { length: 64 }).notNull().unique(),
+  riNumber:        varchar('ri_number', { length: 32 }),
   inspectorName:   varchar('inspector_name', { length: 128 }).notNull(),
   inspectorStamp:  varchar('inspector_stamp', { length: 32 }).notNull(),
   poNumber:        varchar('po_number', { length: 64 }).notNull(),

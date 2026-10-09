@@ -3,11 +3,20 @@
  *
  * Creates a new NCR (shop or receiving).
  * Body must include { type: 'shop'|'rec', ...fields }
+ *
+ * Shop NCRs: ncrNumber is now generated sequentially (NCR-YY-NNNN).
+ *   Callers should NOT pass ncrNumber — it is assigned here.
+ *   If a caller does pass one it is ignored.
+ *
+ * Rec NCRs: recNcrNumber is still caller-supplied (the receiving flow
+ *   auto-creates RNCRs via the receiving/log POST; this path is for
+ *   manual rec NCR creation if needed).
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { ncrWorkflow, recNcrForms } from '../../../db/schema.js';
+import { ncrWorkflow, recNcrForms, auditLog } from '../../../db/schema.js';
 import { getTenant } from '../../../middleware/tenant.js';
+import { nextNcrNumber } from '../../../lib/ncr-sequence.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -42,29 +51,50 @@ export default async function handler(req: Request, res: Response) {
       return res.status(201).json({ ok: true, id: (result as { insertId: number }).insertId });
     }
 
-    // Shop NCR
+    // ── Shop NCR ──────────────────────────────────────────────────────────────
     const {
-      ncrNumber, aircraftSN, taskNumber, workOrder,
+      aircraftSN, taskNumber, workOrder,
       ncDescription, ncType, severity, initiatedBy,
     } = fields as Record<string, string>;
 
-    if (!ncrNumber || !aircraftSN || !taskNumber || !initiatedBy) {
+    if (!aircraftSN || !taskNumber || !initiatedBy) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
+    const year = new Date().getFullYear();
+    const ncrNumber = await nextNcrNumber(String(tenant.id), 'NCR', year);
+
     const [result] = await db.insert(ncrWorkflow).values({
       tenantId: tenant.id,
-      ncrNumber, aircraftSN, taskNumber,
+      ncrNumber,
+      aircraftSN,
+      taskNumber,
       workOrder: workOrder || null,
       ncDescription: ncDescription || null,
       ncType: ncType || null,
       severity: severity || null,
       initiatedBy,
+      source: 'shop',
+      linkedRiId: null,
       currentStep: 1,
       ncrStatus: 'OPEN',
     });
 
-    return res.status(201).json({ ok: true, id: (result as { insertId: number }).insertId });
+    const insertId = Number((result as { insertId: number }).insertId);
+
+    // Audit log — NCR_CREATE
+    try {
+      await db.insert(auditLog).values({
+        tenantId: tenant.id,
+        username: String(initiatedBy).trim(),
+        action: 'NCR_CREATE',
+        entityType: 'ncr_workflow',
+        entityId: String(insertId),
+        newValue: JSON.stringify({ ncrNumber, aircraftSN, taskNumber }).slice(0, 500),
+      });
+    } catch { /* non-fatal */ }
+
+    return res.status(201).json({ ok: true, id: insertId, ncrNumber });
   } catch (err) {
     res.status(500).json({ error: 'Failed to create NCR', message: String(err) });
   }

@@ -1,12 +1,24 @@
 /**
  * POST /api/receiving/log
+ *
  * Create a new receiving inspection record.
  * PO # and Part # are required — nothing is received without a PO.
  * Kit # is optional.
+ *
+ * Sequential numbering:
+ *   - Every record gets an RI-YY-NNNN number (atomic, per-tenant-year)
+ *   - result=FAIL auto-creates an RNCR in ncr_workflow with source='receiving'
+ *     and linkedRiId pointing back to this record
+ *
+ * Response:
+ *   { record: ReceivingLog, autoNcr?: { id: number, ncrNumber: string } }
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { receivingLog } from '../../../db/schema.js';
+import { receivingLog, ncrWorkflow, auditLog } from '../../../db/schema.js';
+import { getTenant } from '../../../middleware/tenant.js';
+import { nextRiNumber, nextNcrNumber } from '../../../lib/ncr-sequence.js';
+import { eq } from 'drizzle-orm';
 
 function generateLogId(): string {
   const now = new Date();
@@ -17,6 +29,7 @@ function generateLogId(): string {
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const {
       inspectorName,
       inspectorStamp,
@@ -52,10 +65,17 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'result must be PASS, FAIL, or HOLD' });
     }
 
+    const year = new Date().getFullYear();
+    const tenantKey = String(tenant.id);
+
+    // Sequential RI number
+    const riNumber = await nextRiNumber(tenantKey, year);
     const logId = generateLogId();
 
     const [insertResult] = await db.insert(receivingLog).values({
+      tenantId: tenant.id,
       logId,
+      riNumber,
       inspectorName: String(inspectorName).trim(),
       inspectorStamp: String(inspectorStamp).trim(),
       poNumber: String(poNumber).trim(),
@@ -67,13 +87,73 @@ export default async function handler(req: Request, res: Response) {
       serialNumber: serialNumber ? String(serialNumber).trim() : null,
       conditionNotes: conditionNotes ? String(conditionNotes).trim() : null,
       result,
+      rncrNumber: null,
     });
 
     const insertId = Number((insertResult as { insertId: number }).insertId);
-    const { eq } = await import('drizzle-orm');
     const [row] = await db.select().from(receivingLog).where(eq(receivingLog.id, insertId)).limit(1);
 
-    return res.status(201).json(row);
+    // Audit log — RI_CREATE
+    try {
+      await db.insert(auditLog).values({
+        tenantId: tenant.id,
+        username: String(inspectorName).trim(),
+        action: 'RI_CREATE',
+        entityType: 'receiving_log',
+        entityId: String(insertId),
+        newValue: JSON.stringify({ riNumber, poNumber, partNumber }).slice(0, 500),
+      });
+    } catch { /* non-fatal */ }
+
+    // Auto-RNCR on FAIL
+    let autoNcr: { id: number; ncrNumber: string } | undefined;
+    if (result === 'FAIL') {
+      const rncrNumber = await nextNcrNumber(tenantKey, 'RNCR', year);
+
+      const kitPart = [
+        kitNumber ? `Kit ${kitNumber}` : null,
+        `Part ${partNumber}`,
+        lotNumber ? `Lot ${lotNumber}` : null,
+        serialNumber ? `S/N ${serialNumber}` : null,
+        conditionNotes ? conditionNotes.slice(0, 120) : null,
+      ].filter(Boolean).join(' · ');
+
+      const [ncrResult] = await db.insert(ncrWorkflow).values({
+        tenantId: tenant.id,
+        ncrNumber: rncrNumber,
+        aircraftSN: '',                         // not applicable for receiving NCRs
+        taskNumber: '',                          // not applicable
+        workOrder: poNumber,
+        ncDescription: `Receiving Rejection — PO ${poNumber} / Part ${partNumber}${kitPart ? ` · ${kitPart}` : ''}`,
+        initiatedBy: String(inspectorName).trim(),
+        source: 'receiving',
+        linkedRiId: String(insertId),
+        currentStep: 1,
+        ncrStatus: 'OPEN',
+      });
+
+      const ncrId = Number((ncrResult as { insertId: number }).insertId);
+      autoNcr = { id: ncrId, ncrNumber: rncrNumber };
+
+      // Back-fill rncrNumber on the RI record
+      await db.update(receivingLog)
+        .set({ rncrNumber })
+        .where(eq(receivingLog.id, insertId));
+
+      // Audit log — RNCR_AUTO_CREATE
+      try {
+        await db.insert(auditLog).values({
+          tenantId: tenant.id,
+          username: String(inspectorName).trim(),
+          action: 'RNCR_AUTO_CREATE',
+          entityType: 'ncr_workflow',
+          entityId: String(ncrId),
+          newValue: JSON.stringify({ rncrNumber, riNumber, poNumber, partNumber }).slice(0, 500),
+        });
+      } catch { /* non-fatal */ }
+    }
+
+    return res.status(201).json({ record: row, autoNcr });
   } catch (err) {
     return res.status(500).json({ error: 'Failed to create receiving log', message: String(err) });
   }

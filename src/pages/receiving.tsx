@@ -10,6 +10,7 @@ import ModuleLoginGate, { clearModuleSession } from '../components/ModuleLoginGa
 interface ReceivingRow {
   id: number;
   logId: string;
+  riNumber: string | null;
   inspectorName: string;
   inspectorStamp: string;
   poNumber: string;
@@ -225,6 +226,7 @@ function LogForm({ inspectorName, isReadOnly = false }: LogFormProps) {
   const [submittedRow, setSubmittedRow] = useState<ReceivingRow | null>(null);
   const [rncrOpened, setRncrOpened] = useState<string | null>(null);
   const [showRncr, setShowRncr] = useState(false);
+  const [autoRncrNumber, setAutoRncrNumber] = useState<string | null>(null);
 
   // PO autocomplete
   const [poSuggestions, setPoSuggestions] = useState<{ kits: string[]; parts: Array<{ partNumber: string; partDescription: string | null }> }>({ kits: [], parts: [] });
@@ -261,8 +263,13 @@ function LogForm({ inspectorName, isReadOnly = false }: LogFormProps) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Submit failed');
-      setSubmittedRow(data as ReceivingRow);
-      setShowRncr(result === 'FAIL' || result === 'HOLD');
+      // New response shape: { record, autoNcr? }
+      const row: ReceivingRow = data.record ?? data;
+      setSubmittedRow(row);
+      setAutoRncrNumber(data.autoNcr?.ncrNumber ?? null);
+      // Auto-RNCR was created for FAIL — show banner, not manual panel
+      // Manual RNCR panel still shown for HOLD
+      setShowRncr(result === 'HOLD');
       setRncrOpened(null);
       // Reset form
       setInspectorStamp(''); setPoNumber(''); setKitNumber(''); setPartNumber('');
@@ -403,6 +410,17 @@ function LogForm({ inspectorName, isReadOnly = false }: LogFormProps) {
               </span>
             </div>
 
+            {/* Auto-RNCR banner — shown when a FAIL auto-created an RNCR */}
+            {autoRncrNumber && (
+              <div className="flex items-center gap-3 p-3 rounded-sm mt-2"
+                style={{ background: 'hsl(var(--portal-status-red) / 0.07)', border: '1px solid hsl(var(--portal-status-red) / 0.25)' }}>
+                <span style={{ color: 'hsl(var(--portal-status-red))' }}>⚠</span>
+                <p className="text-xs font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>
+                  <span className="font-semibold">{autoRncrNumber}</span> auto-created — receiving rejection NCR is now open.
+                </p>
+              </div>
+            )}
+
             {showRncr && !rncrOpened && (
               <RncrPanel
                 row={submittedRow}
@@ -486,7 +504,7 @@ function InspectionLog() {
           <table className="w-full text-xs font-mono">
             <thead>
               <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-                {['Log ID', 'Date', 'Inspector', 'PO #', 'Kit #', 'Part #', 'Qty', 'Lot #', 'Serial #', 'Result', 'RNCR'].map(h => (
+                {['RI #', 'Log ID', 'Date', 'Inspector', 'PO #', 'Kit #', 'Part #', 'Qty', 'Lot #', 'Serial #', 'Result', 'RNCR'].map(h => (
                   <th key={h} className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
                 ))}
               </tr>
@@ -496,6 +514,7 @@ function InspectionLog() {
                 const rc = resultColor(row.result);
                 return (
                   <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)', borderBottom: '1px solid hsl(var(--primary) / 0.08)' }}>
+                    <td className="px-3 py-2.5 whitespace-nowrap font-semibold" style={{ color: 'hsl(var(--primary))' }}>{row.riNumber ?? '—'}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{formatDate(row.createdAt)}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{row.inspectorName} · {row.inspectorStamp}</td>
