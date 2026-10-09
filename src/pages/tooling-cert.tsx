@@ -384,9 +384,10 @@ interface TrackerContentProps {
   authUser: string;
   authRole: string;
   onLock: () => void;
+  isReadOnly?: boolean;
 }
 
-function TrackerContent({ authUser, onLock }: TrackerContentProps) {
+function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContentProps) {
   const navigate = useNavigate();
   const [tools, setTools] = useState<ToolRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -649,7 +650,7 @@ export default function ToolingCertPage() {
     <ModuleLoginGate
       module="tooling-cert"
       onAuth={(username, role) => { setAuthUser(username); setAuthRole(role); sessionStorage.setItem('lst_portal_role', role); setIsReadOnly(['visitor', 'demo'].includes(role)); }}>
-      <TrackerContent authUser={authUser} authRole={authRole} onLock={handleLock} />
+      <TrackerContent authUser={authUser} authRole={authRole} onLock={handleLock} isReadOnly={isReadOnly} />
     </ModuleLoginGate>);
 
 }
