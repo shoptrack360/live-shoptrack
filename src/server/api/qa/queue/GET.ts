@@ -129,6 +129,14 @@ export default async function handler(_req: Request, res: Response) {
       dateTimeOut: r.step5SignedAt ?? null,
       totalHours: null,
       qaStatus: 'PENDING_QA',
+      // Rec NCR detail fields — needed by the inspection modal
+      poNumber: r.poNumber,
+      kitNumber: r.kitNumber,
+      partNumber: r.partNumber,
+      partDescription: r.partDescription ?? null,
+      ncType: r.ncType ?? null,
+      severity: r.severity ?? null,
+      disposition: r.disposition ?? null,
     }));
 
     return res.json([...taskItems, ...woItems, ...ncrItems, ...recNcrItems]);
