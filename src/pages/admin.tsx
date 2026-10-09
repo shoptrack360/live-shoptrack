@@ -1817,6 +1817,7 @@ function TaskPlanningRegistry() {
   const [editId, setEditId] = useState<number | null>(null);
   const [editTeam, setEditTeam] = useState('');
   const [editRev, setEditRev] = useState('');
+  const [editScope, setEditScope] = useState<'single' | 'forward'>('single');
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState('');
 
@@ -1860,25 +1861,50 @@ function TaskPlanningRegistry() {
     setEditId(row.id);
     setEditTeam(row.team ?? '');
     setEditRev(row.revLevel ?? '');
+    setEditScope('single');
     setEditError('');
     setConfirmRow(null);
     setConfirmSn(null);
   }
 
-  async function handleSaveEdit(id: number) {
+  async function handleSaveEdit(row: TPRow) {
     setSaving(true); setEditError('');
     try {
-      const res = await fetch(`/api/admin/registry/task-planning/${id}`, {
+      const body: Record<string, unknown> = { team: editTeam, revLevel: editRev };
+
+      if (editScope === 'forward') {
+        body.applyFromSn = true;
+        body.taskNumber = row.taskNumber;
+        body.fromSn = row.aircraftNumber;
+      }
+
+      const res = await fetch(`/api/admin/registry/task-planning/${row.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ team: editTeam, revLevel: editRev }),
+        body: JSON.stringify(body),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Save failed');
-      setRows((prev) => prev.map((r) => r.id === id
-        ? { ...r, team: editTeam.trim() || null, revLevel: editRev.trim() || null }
-        : r
-      ));
+
+      if (editScope === 'forward') {
+        // Update all rows in local state that match task + S/N >= this row
+        const fromSnNum = parseFloat(row.aircraftNumber);
+        setRows((prev) => prev.map((r) => {
+          if (r.taskNumber !== row.taskNumber) return r;
+          const n = parseFloat(r.aircraftNumber);
+          if (isNaN(n) || n < fromSnNum) return r;
+          return {
+            ...r,
+            team: editTeam.trim() || null,
+            revLevel: editRev.trim() || null,
+          };
+        }));
+      } else {
+        setRows((prev) => prev.map((r) => r.id === row.id
+          ? { ...r, team: editTeam.trim() || null, revLevel: editRev.trim() || null }
+          : r
+        ));
+      }
       setEditId(null);
     } catch (e) { setEditError(String(e)); }
     setSaving(false);
@@ -2038,7 +2064,7 @@ function TaskPlanningRegistry() {
                               <p className="text-xs font-bold mb-2" style={{ color: 'hsl(var(--primary))' }}>
                                 Edit Team / Rev — S/N {r.aircraftNumber} · Task {r.taskNumber}
                               </p>
-                              <div className="flex flex-wrap gap-2 mb-2">
+                              <div className="flex flex-wrap gap-2 mb-3">
                                 <div className="flex flex-col gap-1">
                                   <label className="text-[10px] font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>Team</label>
                                   <input
@@ -2060,17 +2086,50 @@ function TaskPlanningRegistry() {
                                   />
                                 </div>
                               </div>
-                              <p className="text-[10px] mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                Only this row (S/N {r.aircraftNumber}) is updated. Other S/Ns for task {r.taskNumber} are not affected.
-                              </p>
+
+                              {/* Scope selector */}
+                              <div className="flex gap-2 mb-2">
+                                <button
+                                  onClick={() => setEditScope('single')}
+                                  className="px-3 py-1.5 rounded text-xs font-semibold transition-all"
+                                  style={{
+                                    background: editScope === 'single' ? 'hsl(var(--primary))' : 'hsl(var(--muted) / 0.3)',
+                                    color: editScope === 'single' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                                    border: `1px solid ${editScope === 'single' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.2)'}`,
+                                  }}>
+                                  This S/N only
+                                </button>
+                                <button
+                                  onClick={() => setEditScope('forward')}
+                                  className="px-3 py-1.5 rounded text-xs font-semibold transition-all"
+                                  style={{
+                                    background: editScope === 'forward' ? 'hsl(var(--primary))' : 'hsl(var(--muted) / 0.3)',
+                                    color: editScope === 'forward' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                                    border: `1px solid ${editScope === 'forward' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.2)'}`,
+                                  }}>
+                                  S/N {r.aircraftNumber} and all subsequent
+                                </button>
+                              </div>
+
+                              {/* Scope description */}
+                              {editScope === 'single' ? (
+                                <p className="text-[10px] mb-2" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                  Corrects only S/N <strong style={{ color: 'hsl(var(--foreground))' }}>{r.aircraftNumber}</strong> · task <strong style={{ color: 'hsl(var(--foreground))' }}>{r.taskNumber}</strong>. All other S/Ns are untouched.
+                                </p>
+                              ) : (
+                                <p className="text-[10px] mb-2" style={{ color: 'hsl(var(--warning, var(--primary)))' }}>
+                                  S/N effect: applies to S/N <strong style={{ color: 'hsl(var(--foreground))' }}>{r.aircraftNumber}</strong> and every subsequent S/N for task <strong style={{ color: 'hsl(var(--foreground))' }}>{r.taskNumber}</strong> — until a new change is recorded at a later S/N. S/Ns before <strong style={{ color: 'hsl(var(--foreground))' }}>{r.aircraftNumber}</strong> are untouched.
+                                </p>
+                              )}
+
                               {editError && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>⚠ {editError}</p>}
                               <div className="flex gap-2">
                                 <button
-                                  onClick={() => handleSaveEdit(r.id)}
+                                  onClick={() => handleSaveEdit(r)}
                                   disabled={saving}
                                   className="px-3 py-1.5 rounded text-xs font-bold"
                                   style={{ background: saving ? 'hsl(var(--muted))' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: saving ? 0.6 : 1, cursor: saving ? 'not-allowed' : 'pointer' }}>
-                                  {saving ? 'Saving…' : 'Save'}
+                                  {saving ? 'Saving…' : editScope === 'forward' ? `Apply from S/N ${r.aircraftNumber} onward` : 'Save'}
                                 </button>
                                 <button onClick={() => setEditId(null)} className="px-3 py-1.5 rounded text-xs font-semibold"
                                   style={{ background: 'hsl(var(--muted) / 0.3)', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
