@@ -37,6 +37,31 @@ const poolConnection = mysql.createPool({
 
 export const db = drizzle(poolConnection, { schema, mode: 'default' });
 
+/**
+ * Atomically increment the MFG WO counter for a tenant and return the new value.
+ * Uses a dedicated connection so UPDATE + SELECT are guaranteed on the same socket.
+ */
+export async function nextMfgNumber(tenantId: number): Promise<number> {
+  const conn = await poolConnection.getConnection();
+  try {
+    await conn.execute(
+      'INSERT IGNORE INTO wo_mfg_counter (tenant_id, last_number) VALUES (?, 0)',
+      [tenantId]
+    );
+    await conn.execute(
+      'UPDATE wo_mfg_counter SET last_number = last_number + 1 WHERE tenant_id = ?',
+      [tenantId]
+    );
+    const [rows] = await conn.execute(
+      'SELECT last_number FROM wo_mfg_counter WHERE tenant_id = ?',
+      [tenantId]
+    ) as [Array<{ last_number: number }>, unknown];
+    return Number(rows[0]?.last_number ?? 1);
+  } finally {
+    conn.release();
+  }
+}
+
 export async function testConnection(): Promise<boolean> {
   try {
     const connection = await poolConnection.getConnection();

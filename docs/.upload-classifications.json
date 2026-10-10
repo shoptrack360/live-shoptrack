@@ -5457,6 +5457,22 @@
       "classifiedAt": 1791671803649,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791671115683_file_XMSzh3na1U.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order planning interface showing a failed template creation error. User is reporting a technical issue, not requesting design or site content.",
+      "fileName": "screenshot-2026-10-10T22-43-30.jpg",
+      "classifiedAt": 1791672250618,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791672210790_file_JV4GE20Zm1.jpg"
     }
   ]
 }
