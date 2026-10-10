@@ -3285,6 +3285,10 @@ function SupportTab() {
   const [resetErr, setResetErr] = useState('');
   const [resetting, setResetting] = useState(false);
 
+  // ── SLA panel ──
+  const [showSla, setShowSla] = React.useState(false);
+  const [slaCopied, setSlaCopied] = React.useState(false);
+
   const loadIssues = useCallback(() => {
     setLoadingIssues(true);
     adminFetch('/api/support/issues').
@@ -3347,8 +3351,145 @@ function SupportTab() {
   const inProgCount = issues.filter((i) => i.status === 'in_progress').length;
   const resolvedCount = issues.filter((i) => i.status === 'resolved').length;
 
+  const SLA_TEXT = `SHOPTRACK 360 — CLIENT SUPPORT & SERVICE LEVEL AGREEMENT
+Version: 1.0 | Effective: October 2026 | Platform: ShopTrack 360 (shoptrack360.com)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+1. OVERVIEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ShopTrack 360 is a managed, multi-tenant SaaS platform. Each client organization accesses the platform through a dedicated tenant (subdomain or custom domain). All support is handled directly by the ShopTrack 360 team — clients have a single point of contact and never interact with underlying infrastructure providers.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+2. SUPPORT CONTACT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Clients report all issues directly to their designated ShopTrack 360 contact. There is no ticketing portal — communication is direct (email or phone as established at onboarding).
+
+Support Hours: Monday – Friday, 6:00 AM – 6:00 PM PT
+(Extended coverage available by arrangement for clients operating second shifts.)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+3. ISSUE CLASSIFICATION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CRITICAL  — Platform is unusable or data integrity is at risk
+            Examples: Login failures, NCR submissions not saving, QA queue not loading, module completely inaccessible
+
+HIGH      — Core workflow is impaired but a workaround exists
+            Examples: Report not generating, RNCR not auto-creating, incorrect data displayed
+
+MEDIUM    — Non-blocking issue affecting usability
+            Examples: UI layout problem, filter not working, minor display error
+
+LOW       — Cosmetic or informational
+            Examples: Label wording, column order preference, color/style request
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+4. RESPONSE & RESOLUTION TARGETS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CRITICAL  — Response: Within 2 business hours | Resolution: Same business day
+HIGH      — Response: Within 2 business hours | Resolution: Next business day
+MEDIUM    — Response: Within 4 business hours | Resolution: Within 3 business days
+LOW       — Response: Within 1 business day   | Resolution: Scheduled at next release
+
+Response time = acknowledgment that the issue has been received and is being investigated.
+Resolution time = fix deployed or confirmed workaround provided.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+5. UPTIME COMMITMENT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ShopTrack 360 targets 99.5% monthly uptime, measured across the platform's core modules (authentication, workspace, NCR workflow, QA queue, receiving, reports).
+
+Scheduled maintenance windows (typically off-hours) are excluded from uptime calculations and communicated at least 24 hours in advance when possible.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+6. SUPPORT TIERS — WHO DOES WHAT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CLIENT
+  • Reports issues to their ShopTrack 360 contact
+  • Provides screenshots, steps to reproduce, and affected user/tenant info
+  • Does not contact any third-party vendor or infrastructure provider
+
+SHOPTRACK 360 TEAM (Tier 1)
+  • Receives and triages all client reports
+  • Resolves data issues, user access problems, and configuration changes directly
+  • Escalates application bugs for development resolution
+  • Communicates status and resolution back to the client
+
+DEVELOPMENT (Tier 2 — Behind the Scenes)
+  • Investigates and fixes application-level bugs
+  • Deploys patches and updates
+  • The client never interacts with this layer
+
+INFRASTRUCTURE (Tier 3 — Invisible to Client)
+  • Hosting, DNS, database connectivity
+  • Escalated through internal channels only
+  • The client never sees or contacts this layer
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+7. OUT OF SCOPE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  • Issues caused by client-side network or device problems
+  • Feature requests (handled separately through the product roadmap)
+  • Data entry errors made by client users
+  • Third-party integrations not managed by ShopTrack 360
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+8. ONBOARDING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Upon signing up, each client receives:
+  • Tenant provisioning (subdomain or custom domain)
+  • Admin credentials and initial user setup
+  • A walkthrough of the platform modules relevant to their operation
+  • Direct contact information for their ShopTrack 360 support contact
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+9. DATA & CONFIDENTIALITY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+All client data is stored in an isolated tenant partition. ShopTrack 360 does not share data between tenants. Access to client data by the ShopTrack 360 team is limited to support and maintenance purposes only.`;
+
+  function handleCopySla() {
+    navigator.clipboard.writeText(SLA_TEXT).then(() => {
+      setSlaCopied(true);
+      setTimeout(() => setSlaCopied(false), 2500);
+    });
+  }
+
   return (
     <div className="space-y-6">
+
+      {/* ── Client Support & SLA ── */}
+      <div className="rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.03)' }}>
+        <button
+          className="w-full flex items-center justify-between px-4 py-3 text-left"
+          onClick={() => setShowSla((v) => !v)}>
+          <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+            📄 Client Support &amp; SLA
+          </span>
+          <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {showSla ? '▲ collapse' : '▼ expand'}
+          </span>
+        </button>
+
+        {showSla && (
+          <div className="px-4 pb-4 border-t" style={{ borderColor: 'hsl(var(--primary) / 0.1)' }}>
+            <div className="flex items-center justify-between mt-3 mb-2">
+              <p className="text-[11px]" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                View-only reference. Copy to clipboard to share with a prospect or client.
+              </p>
+              <button
+                onClick={handleCopySla}
+                className="ml-4 shrink-0 px-3 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
+                style={{ background: slaCopied ? 'hsl(var(--portal-status-green))' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+                {slaCopied ? '✓ Copied!' : 'Copy to Clipboard'}
+              </button>
+            </div>
+            <pre
+              className="text-[11px] font-mono leading-relaxed rounded p-3 overflow-x-auto whitespace-pre-wrap"
+              style={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--primary) / 0.1)' }}>
+              {SLA_TEXT}
+            </pre>
+          </div>
+        )}
+      </div>
 
       {/* ── Passcode Reset Panel ── */}
       <div className="rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.03)' }}>
