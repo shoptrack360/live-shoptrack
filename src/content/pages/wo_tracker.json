@@ -15,6 +15,8 @@
     "sectionLabel": "Start WO Step",
     "submitLabel": "Start",
     "submittingLabel": "Starting…",
+    "reworkOn": "Rework: ON",
+    "reworkOff": "Rework: OFF",
     "fields": {
       "nameLabel": "Tech Name",
       "namePlaceholder": "Your name",
