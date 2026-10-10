@@ -329,32 +329,88 @@ function ListEditor({
   );
 }
 
+// ── Blur-commit input/textarea wrappers ───────────────────────────────────────
+// These hold local state so keystrokes never bubble up to the parent WoWorkflow.
+// The parent draft is updated only on blur (focus-leave), keeping the page still.
+function DraftTextarea({
+  value, onCommit, disabled, style, placeholder,
+}: {
+  value: string; onCommit: (v: string) => void;
+  disabled?: boolean; style?: React.CSSProperties; placeholder?: string;
+}) {
+  const [local, setLocal] = useState(value);
+  const prevValue = useRef(value);
+  useEffect(() => {
+    if (value !== prevValue.current) { prevValue.current = value; setLocal(value); }
+  }, [value]);
+  return (
+    <textarea
+      value={local}
+      onChange={e => setLocal(e.target.value)}
+      onBlur={e => onCommit(e.target.value)}
+      disabled={disabled}
+      style={style}
+      placeholder={placeholder}
+    />
+  );
+}
+
+function DraftInput({
+  value, onCommit, disabled, style, placeholder,
+}: {
+  value: string; onCommit: (v: string) => void;
+  disabled?: boolean; style?: React.CSSProperties; placeholder?: string;
+}) {
+  const [local, setLocal] = useState(value);
+  const prevValue = useRef(value);
+  useEffect(() => {
+    if (value !== prevValue.current) { prevValue.current = value; setLocal(value); }
+  }, [value]);
+  return (
+    <input
+      value={local}
+      onChange={e => setLocal(e.target.value)}
+      onBlur={e => onCommit(e.target.value)}
+      disabled={disabled}
+      style={style}
+      placeholder={placeholder}
+    />
+  );
+}
+
 // ── Mfg two-column Drawing editor ─────────────────────────────────────────────
 function MfgDrawingEditor({
   value, onChange, locked, maxItems = 10,
 }: {
   value: string; onChange: (v: string) => void; locked: boolean; maxItems?: number;
 }) {
-  let items: MfgDrawingItem[] = [];
-  try { items = JSON.parse(value) as MfgDrawingItem[]; } catch { items = []; }
-  if (!items.length) items = [{ seq: 1, drawingNumber: '', revLevel: '' }];
+  const parseDrawings = (v: string): MfgDrawingItem[] => {
+    let it: MfgDrawingItem[] = [];
+    try { it = JSON.parse(v) as MfgDrawingItem[]; } catch { it = []; }
+    return it.length ? it : [{ seq: 1, drawingNumber: '', revLevel: '' }];
+  };
+  const [items, setItems] = useState<MfgDrawingItem[]>(() => parseDrawings(value));
+  const prevVal = useRef(value);
+  useEffect(() => { if (value !== prevVal.current) { prevVal.current = value; setItems(parseDrawings(value)); } }, [value]);
 
   const isNa = items.length === 1 && items[0].drawingNumber === 'N/A';
 
-  function update(idx: number, patch: Partial<MfgDrawingItem>) {
-    const next = items.map((s, i) => i === idx ? { ...s, ...patch } : s);
-    onChange(JSON.stringify(next));
+  function updateLocal(idx: number, patch: Partial<MfgDrawingItem>) {
+    setItems(prev => prev.map((s, i) => i === idx ? { ...s, ...patch } : s));
   }
+  function commitBlur(current: MfgDrawingItem[]) { onChange(JSON.stringify(current)); }
   function add() {
     if (items.length >= maxItems) return;
-    onChange(JSON.stringify([...items, { seq: items.length + 1, drawingNumber: '', revLevel: '' }]));
+    const next = [...items, { seq: items.length + 1, drawingNumber: '', revLevel: '' }];
+    setItems(next); onChange(JSON.stringify(next));
   }
   function remove(idx: number) {
     const next = items.filter((_, i) => i !== idx).map((s, i) => ({ ...s, seq: i + 1 }));
-    onChange(JSON.stringify(next));
+    setItems(next); onChange(JSON.stringify(next));
   }
   function setNa() {
-    onChange(JSON.stringify([{ seq: 1, drawingNumber: 'N/A', revLevel: '' }]));
+    const next = [{ seq: 1, drawingNumber: 'N/A', revLevel: '' }];
+    setItems(next); onChange(JSON.stringify(next));
   }
 
   if (locked) {
@@ -413,13 +469,15 @@ function MfgDrawingEditor({
           <span className="text-xs font-mono text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{d.seq}.</span>
           <input
             value={d.drawingNumber}
-            onChange={e => update(idx, { drawingNumber: e.target.value })}
+            onChange={e => updateLocal(idx, { drawingNumber: e.target.value })}
+            onBlur={() => commitBlur(items)}
             placeholder="Drawing #"
             style={inputStyle(false)}
           />
           <input
             value={d.revLevel}
-            onChange={e => update(idx, { revLevel: e.target.value })}
+            onChange={e => updateLocal(idx, { revLevel: e.target.value })}
+            onBlur={() => commitBlur(items)}
             placeholder="Rev"
             style={inputStyle(false)}
           />
@@ -453,26 +511,33 @@ function MfgToolingEditor({
 }: {
   value: string; onChange: (v: string) => void; locked: boolean; maxItems?: number;
 }) {
-  let items: MfgToolingItem[] = [];
-  try { items = JSON.parse(value) as MfgToolingItem[]; } catch { items = []; }
-  if (!items.length) items = [{ seq: 1, toolingNumber: '', description: '' }];
+  const parseTooling = (v: string): MfgToolingItem[] => {
+    let it: MfgToolingItem[] = [];
+    try { it = JSON.parse(v) as MfgToolingItem[]; } catch { it = []; }
+    return it.length ? it : [{ seq: 1, toolingNumber: '', description: '' }];
+  };
+  const [items, setItems] = useState<MfgToolingItem[]>(() => parseTooling(value));
+  const prevVal = useRef(value);
+  useEffect(() => { if (value !== prevVal.current) { prevVal.current = value; setItems(parseTooling(value)); } }, [value]);
 
   const isNa = items.length === 1 && items[0].toolingNumber === 'N/A';
 
-  function update(idx: number, patch: Partial<MfgToolingItem>) {
-    const next = items.map((s, i) => i === idx ? { ...s, ...patch } : s);
-    onChange(JSON.stringify(next));
+  function updateLocal(idx: number, patch: Partial<MfgToolingItem>) {
+    setItems(prev => prev.map((s, i) => i === idx ? { ...s, ...patch } : s));
   }
+  function commitBlur(current: MfgToolingItem[]) { onChange(JSON.stringify(current)); }
   function add() {
     if (items.length >= maxItems) return;
-    onChange(JSON.stringify([...items, { seq: items.length + 1, toolingNumber: '', description: '' }]));
+    const next = [...items, { seq: items.length + 1, toolingNumber: '', description: '' }];
+    setItems(next); onChange(JSON.stringify(next));
   }
   function remove(idx: number) {
     const next = items.filter((_, i) => i !== idx).map((s, i) => ({ ...s, seq: i + 1 }));
-    onChange(JSON.stringify(next));
+    setItems(next); onChange(JSON.stringify(next));
   }
   function setNa() {
-    onChange(JSON.stringify([{ seq: 1, toolingNumber: 'N/A', description: '' }]));
+    const next = [{ seq: 1, toolingNumber: 'N/A', description: '' }];
+    setItems(next); onChange(JSON.stringify(next));
   }
 
   if (locked) {
@@ -531,13 +596,15 @@ function MfgToolingEditor({
           <span className="text-xs font-mono text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{t.seq}.</span>
           <input
             value={t.toolingNumber}
-            onChange={e => update(idx, { toolingNumber: e.target.value })}
+            onChange={e => updateLocal(idx, { toolingNumber: e.target.value })}
+            onBlur={() => commitBlur(items)}
             placeholder="Tool #"
             style={inputStyle(false)}
           />
           <input
             value={t.description}
-            onChange={e => update(idx, { description: e.target.value })}
+            onChange={e => updateLocal(idx, { description: e.target.value })}
+            onBlur={() => commitBlur(items)}
             placeholder="Short description"
             style={inputStyle(false)}
           />
@@ -571,21 +638,27 @@ function PartsEditor({
 }: {
   value: string; onChange: (v: string) => void; locked: boolean; maxItems?: number;
 }) {
-  let parts: PartItem[] = [];
-  try { parts = JSON.parse(value) as PartItem[]; } catch { parts = []; }
-  if (!parts.length) parts = [{ seq: 1, partNumber: '', description: '', quantity: '' }];
+  const parseParts = (v: string): PartItem[] => {
+    let it: PartItem[] = [];
+    try { it = JSON.parse(v) as PartItem[]; } catch { it = []; }
+    return it.length ? it : [{ seq: 1, partNumber: '', description: '', quantity: '' }];
+  };
+  const [parts, setParts] = useState<PartItem[]>(() => parseParts(value));
+  const prevVal = useRef(value);
+  useEffect(() => { if (value !== prevVal.current) { prevVal.current = value; setParts(parseParts(value)); } }, [value]);
 
-  function update(idx: number, patch: Partial<PartItem>) {
-    const next = parts.map((p, i) => i === idx ? { ...p, ...patch } : p);
-    onChange(JSON.stringify(next));
+  function updateLocal(idx: number, patch: Partial<PartItem>) {
+    setParts(prev => prev.map((p, i) => i === idx ? { ...p, ...patch } : p));
   }
+  function commitBlur(current: PartItem[]) { onChange(JSON.stringify(current)); }
   function add() {
     if (parts.length >= maxItems) return;
-    onChange(JSON.stringify([...parts, { seq: parts.length + 1, partNumber: '', description: '', quantity: '' }]));
+    const next = [...parts, { seq: parts.length + 1, partNumber: '', description: '', quantity: '' }];
+    setParts(next); onChange(JSON.stringify(next));
   }
   function remove(idx: number) {
     const next = parts.filter((_, i) => i !== idx).map((p, i) => ({ ...p, seq: i + 1 }));
-    onChange(JSON.stringify(next));
+    setParts(next); onChange(JSON.stringify(next));
   }
 
   if (locked) {
@@ -631,19 +704,22 @@ function PartsEditor({
           <span className="text-xs font-mono text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{p.seq}.</span>
           <input
             value={p.partNumber}
-            onChange={e => update(idx, { partNumber: e.target.value })}
+            onChange={e => updateLocal(idx, { partNumber: e.target.value })}
+            onBlur={() => commitBlur(parts)}
             placeholder="Part #"
             style={inputStyle(false)}
           />
           <input
             value={p.description}
-            onChange={e => update(idx, { description: e.target.value })}
+            onChange={e => updateLocal(idx, { description: e.target.value })}
+            onBlur={() => commitBlur(parts)}
             placeholder="Description"
             style={inputStyle(false)}
           />
           <input
             value={p.quantity}
-            onChange={e => update(idx, { quantity: e.target.value })}
+            onChange={e => updateLocal(idx, { quantity: e.target.value })}
+            onBlur={() => commitBlur(parts)}
             placeholder="Qty"
             style={inputStyle(false)}
           />
@@ -741,9 +817,9 @@ function StepExecutionRows({
                   {locked ? (
                     <ReadonlyField value={exec.techNotes} />
                   ) : (
-                    <textarea
+                    <DraftTextarea
                       value={exec.techNotes}
-                      onChange={e => updateExec(ps.seq, { techNotes: e.target.value })}
+                      onCommit={v => updateExec(ps.seq, { techNotes: v })}
                       placeholder="Describe work performed for this step…"
                       style={{ ...textareaStyle(false), minHeight: '60px' }}
                     />
@@ -1028,9 +1104,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               {stepSigned(1) ? (
                 <ReadonlyField value={wo.woDescription} />
               ) : (
-                <textarea
+                <DraftTextarea
                   value={d('woDescription', wo.woDescription)}
-                  onChange={e => set('woDescription', e.target.value)}
+                  onCommit={v => set('woDescription', v)}
                   disabled={!canSign(1)}
                   style={textareaStyle(!canSign(1))}
                   placeholder="Brief description of this manufacturing work order…"
@@ -1053,9 +1129,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               {stepSigned(1) ? (
                 <ReadonlyField value={wo.woDescription} />
               ) : (
-                <textarea
+                <DraftTextarea
                   value={d('woDescription', wo.woDescription)}
-                  onChange={e => set('woDescription', e.target.value)}
+                  onCommit={v => set('woDescription', v)}
                   disabled={!canSign(1)}
                   style={textareaStyle(!canSign(1))}
                   placeholder="Describe the scope of this work order…"
@@ -1076,9 +1152,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               <ReadonlyField value={wo.estimatedHours} />
             ) : (
               <div className="flex flex-col gap-1">
-                <input
+                <DraftInput
                   value={d('estimatedHours', wo.estimatedHours)}
-                  onChange={e => set('estimatedHours', e.target.value)}
+                  onCommit={v => set('estimatedHours', v)}
                   disabled={!canSign(2)}
                   style={{ ...inputStyle(!canSign(2)), maxWidth: '180px' }}
                   placeholder="e.g. 12.5"
@@ -1124,9 +1200,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
                   <ReadonlyField value={wo.scopeNotes} />
                 ) : (
                   <div className="flex flex-col gap-1">
-                    <textarea
+                    <DraftTextarea
                       value={d('scopeNotes', wo.scopeNotes)}
-                      onChange={e => set('scopeNotes', e.target.value)}
+                      onCommit={v => set('scopeNotes', v)}
                       disabled={!canSign(2)}
                       style={textareaStyle(!canSign(2))}
                       placeholder="Define the scope of work…"
@@ -1149,9 +1225,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
                       <ReadonlyField value={wo.maintenanceManual} />
                     ) : (
                       <div className="flex flex-col gap-1">
-                        <input
+                        <DraftInput
                           value={d('maintenanceManual', wo.maintenanceManual)}
-                          onChange={e => set('maintenanceManual', e.target.value)}
+                          onCommit={v => set('maintenanceManual', v)}
                           disabled={!canSign(2)}
                           style={inputStyle(!canSign(2))}
                           placeholder="e.g. Cessna 750 Maintenance Manual Rev B"
@@ -1165,9 +1241,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
                       <ReadonlyField value={wo.maintenanceManualNumber} />
                     ) : (
                       <div className="flex flex-col gap-1">
-                        <input
+                        <DraftInput
                           value={d('maintenanceManualNumber', wo.maintenanceManualNumber)}
-                          onChange={e => set('maintenanceManualNumber', e.target.value)}
+                          onCommit={v => set('maintenanceManualNumber', v)}
                           disabled={!canSign(2)}
                           style={inputStyle(!canSign(2))}
                           placeholder="e.g. #22"
@@ -1229,9 +1305,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               <ReadonlyField value={wo.partsNotes} />
             ) : (
               <div className="flex flex-col gap-1">
-                <textarea
+                <DraftTextarea
                   value={d('partsNotes', wo.partsNotes)}
-                  onChange={e => set('partsNotes', e.target.value)}
+                  onCommit={v => set('partsNotes', v)}
                   disabled={!canSign(3)}
                   style={{ ...textareaStyle(!canSign(3)), minHeight: '56px' }}
                   placeholder="Optional notes on parts sourcing, substitutions, etc."
@@ -1303,9 +1379,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           {stepSigned(5) ? (
             <ReadonlyField value={wo.qa1Notes} />
           ) : (
-            <textarea
+            <DraftTextarea
               value={d('qa1Notes', wo.qa1Notes)}
-              onChange={e => set('qa1Notes', e.target.value)}
+              onCommit={v => set('qa1Notes', v)}
               disabled={!canSign(5)}
               style={textareaStyle(!canSign(5))}
               placeholder="Overall inspection findings and observations…"
@@ -1350,9 +1426,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           {stepSigned(6) ? (
             <ReadonlyField value={wo.qaFinalNotes} />
           ) : (
-            <textarea
+            <DraftTextarea
               value={d('qaFinalNotes', wo.qaFinalNotes)}
-              onChange={e => set('qaFinalNotes', e.target.value)}
+              onCommit={v => set('qaFinalNotes', v)}
               disabled={!canSign(6)}
               style={textareaStyle(!canSign(6))}
               placeholder="Final QA observations and approval notes…"
@@ -1400,9 +1476,9 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
             {stepSigned(7) ? (
               <ReadonlyField value={wo.closeOutNotes} />
             ) : (
-              <textarea
+              <DraftTextarea
                 value={d('closeOutNotes', wo.closeOutNotes)}
-                onChange={e => set('closeOutNotes', e.target.value)}
+                onCommit={v => set('closeOutNotes', v)}
                 disabled={!canSign(7)}
                 style={textareaStyle(!canSign(7))}
                 placeholder="Final supervisor remarks…"
