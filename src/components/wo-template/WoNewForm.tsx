@@ -312,7 +312,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
                   <input
                     value={aircraftSN}
                     onChange={e => setAircraftSN(e.target.value)}
-                    placeholder="e.g. 5544"
+                    placeholder="e.g. N2332"
                     style={inp}
                   />
                 </Field>
@@ -418,7 +418,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
                     <input
                       value={aircraftSN}
                       onChange={e => setAircraftSN(e.target.value)}
-                      placeholder="e.g. 5544"
+                      placeholder="e.g. N2332"
                       style={inp}
                     />
                   </Field>
@@ -426,7 +426,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
                     <input
                       value={serialNumberEffectivity}
                       onChange={e => setSerialNumberEffectivity(e.target.value)}
-                      placeholder="e.g. N/A or 5544–5600"
+                      placeholder="e.g. N/A or N2332–N2340"
                       style={inp}
                     />
                   </Field>

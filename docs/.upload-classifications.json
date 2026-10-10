@@ -5473,6 +5473,22 @@
       "classifiedAt": 1791672250618,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791672210790_file_JV4GE20Zm1.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a form showing Aircraft S/N and Serial Number Effectivity fields, used as a reference to update the MRO Work Order template with aircraft N# format (e.g., 'N2332').",
+      "fileName": "screenshot-2026-10-10T23-24-48.jpg",
+      "classifiedAt": 1791674979115,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791674688250_file_A8n_YZr81s.jpg"
     }
   ]
 }
