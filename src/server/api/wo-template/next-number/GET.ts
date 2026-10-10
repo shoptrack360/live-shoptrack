@@ -21,17 +21,16 @@ export default async function handler(req: Request, res: Response) {
     const type = (req.query.type as string | undefined) ?? 'mro';
 
     if (type === 'mfg') {
-      // ── MFG-XXXX: atomic increment via wo_mfg_counter ──────────────────────
-      await db.execute(
-        sql`INSERT INTO wo_mfg_counter (tenant_id, last_number)
-            VALUES (${tenant.id}, 1)
-            ON DUPLICATE KEY UPDATE last_number = last_number + 1`
-      );
+      // ── MFG-XXXX: peek only — do NOT increment the counter here.
+      // The counter is incremented atomically inside POST /api/wo-template
+      // at create time. This endpoint is display-only so the form can show
+      // the upcoming number without burning it on every form open/cancel.
       const rows = await db.execute(
         sql`SELECT last_number FROM wo_mfg_counter WHERE tenant_id = ${tenant.id}`
       ) as unknown as Array<{ last_number: number }>;
-      const num = rows[0]?.last_number ?? 1;
-      const padded = String(num).padStart(4, '0');
+      const current = rows[0]?.last_number ?? 0;
+      const next = current + 1;
+      const padded = String(next).padStart(4, '0');
       return res.json({ nextNumber: `MFG-${padded}` });
     }
 

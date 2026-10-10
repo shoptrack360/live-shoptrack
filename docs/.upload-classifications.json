@@ -5425,6 +5425,22 @@
       "classifiedAt": 1791663231278,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791663225942_file_xwkYKy7ydH.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShorTrack 360 WO Planning interface showing a work order template initiation form with manufacturing workflow details. Provided as a reference to illustrate current system issues on the manufacturing side.",
+      "fileName": "screenshot-2026-10-10T21-59-50.jpg",
+      "classifiedAt": 1791669597034,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791669591173_file_Z-6-7bJMAs.jpg"
     }
   ]
 }

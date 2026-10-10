@@ -53,15 +53,36 @@ export default async function handler(req: Request, res: Response) {
       woDescription?: string;
     };
 
-    if (!woNumber || !initiatedBy) {
-      return res.status(400).json({ error: 'woNumber and initiatedBy are required' });
+    if (!initiatedBy) {
+      return res.status(400).json({ error: 'initiatedBy is required' });
+    }
+
+    // ── For Mfg WOs, generate the number server-side (atomic increment) ───────
+    // The client may pass a preview woNumber for MRO, but for MFG we always
+    // generate here so the counter is only consumed on a real create.
+    let finalWoNumber = woNumber;
+    if (woType === 'mfg') {
+      await db.execute(
+        sql`INSERT INTO wo_mfg_counter (tenant_id, last_number)
+            VALUES (${tenant.id}, 1)
+            ON DUPLICATE KEY UPDATE last_number = last_number + 1`
+      );
+      const counterRows = await db.execute(
+        sql`SELECT last_number FROM wo_mfg_counter WHERE tenant_id = ${tenant.id}`
+      ) as unknown as Array<{ last_number: number }>;
+      const num = counterRows[0]?.last_number ?? 1;
+      finalWoNumber = `MFG-${String(num).padStart(4, '0')}`;
+    }
+
+    if (!finalWoNumber) {
+      return res.status(400).json({ error: 'woNumber is required' });
     }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const result = await (db.insert(woTemplates) as any).values({
       tenantId: tenant.id,
-      woNumber,
-      workOrderNumber: woNumber,
+      woNumber: finalWoNumber,
+      workOrderNumber: finalWoNumber,
       woType: woType === 'mfg' ? 'mfg' : 'mro',
       aircraftSN: aircraftSN?.trim() || null,
       assemblyNumber: assemblyNumber?.trim() || null,
@@ -85,10 +106,10 @@ export default async function handler(req: Request, res: Response) {
     // ── Sync WO number into work_orders so tracker dropdowns stay current ─────
     await db.execute(
       sql`INSERT IGNORE INTO work_orders (tenant_id, order_number, description, active)
-          VALUES (${tenant.id}, ${woNumber}, ${woDescription?.trim() || null}, true)`
+          VALUES (${tenant.id}, ${finalWoNumber}, ${woDescription?.trim() || null}, true)`
     );
 
-    res.status(201).json({ ok: true, id: insertId });
+    res.status(201).json({ ok: true, id: insertId, woNumber: finalWoNumber });
   } catch (err) {
     res.status(500).json({ error: 'Failed to create WO Template', message: String(err) });
   }

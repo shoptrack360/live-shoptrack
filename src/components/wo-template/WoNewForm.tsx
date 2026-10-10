@@ -124,7 +124,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
       });
-      const data = await res.json() as { ok?: boolean; id?: number; error?: string };
+      const data = await res.json() as { ok?: boolean; id?: number; woNumber?: string; error?: string };
       if (!res.ok || !data.ok) {
         setError(data.error ?? 'Failed to create WO Plan');
         return;
