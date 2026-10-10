@@ -121,7 +121,15 @@ export const schemas = {
         "sectionLabel": z.string(),
         "emptyLabel": z.string(),
         "elapsedLabel": z.string(),
-        "clockingOutLabel": z.string()
+        "clockingOutLabel": z.string(),
+        "fields": z.object({
+          "aircraft": z.string(),
+          "task": z.string(),
+          "rework": z.string(),
+          "reworkYes": z.string(),
+          "reworkNo": z.string(),
+          "timeIn": z.string()
+        })
       }),
       "log": z.object({
         "sectionLabel": z.string(),

@@ -30,7 +30,18 @@
   },
   "activeSessions": {
     "sectionLabel": "Active Sessions",
-    "emptyLabel": "No active sessions"
+    "emptyLabel": "No active sessions",
+    "elapsedLabel": "Elapsed",
+    "clockingOutLabel": "Clocking Out…",
+    "fields": {
+      "workOrder": "Work Order",
+      "aircraft": "Aircraft",
+      "step": "Step",
+      "rework": "Rework",
+      "reworkYes": "Yes",
+      "reworkNo": "No",
+      "timeIn": "Time In"
+    }
   },
   "log": {
     "sectionLabel": "Session Log",
