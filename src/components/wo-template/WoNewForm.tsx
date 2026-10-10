@@ -1,7 +1,7 @@
 /**
  * WoNewForm — Section 1 creation form for WO Planners.
  *
- * Step 0: User selects WO type — MRO (ST-XXX) or Manufacturing (MFG-XXXX).
+ * Step 0: User selects WO type — MRO (MRO-XXXX) or Manufacturing (MFG-XXXX).
  * Step 1: Type-specific Section 1 fields are shown.
  *
  * MRO fields  : Aircraft S/N, S/N Effectivity, Rev, MRO Manager,
@@ -177,7 +177,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
               className="text-xs font-bold font-mono px-2 py-0.5 rounded self-start"
               style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}
             >
-              ST-XXX
+              MRO-XXXX
             </span>
             <span className="text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>
               MRO Work Order

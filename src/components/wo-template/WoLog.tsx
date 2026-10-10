@@ -234,7 +234,7 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
                   required
                   value={addWoNumber}
                   onChange={e => setAddWoNumber(e.target.value)}
-                  placeholder="e.g. ST-010"
+                  placeholder="e.g. MRO-0010"
                   className="rounded px-3 py-2 text-sm outline-none"
                   style={{
                     background: 'hsl(var(--background))',

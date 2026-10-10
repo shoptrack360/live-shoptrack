@@ -2,7 +2,7 @@
  * POST /api/wo-template
  * Creates a new WO Template record (Section 1 initiation).
  *
- * MRO  (woType = 'mro'):  ST-XXX numbering — client supplies woNumber from next-number peek
+ * MRO  (woType = 'mro'):  MRO-XXXX numbering — client supplies woNumber from next-number peek
  * Mfg  (woType = 'mfg'):  MFG-XXXX numbering — server generates atomically via nextMfgNumber()
  *
  * Required: initiatedBy, woType
