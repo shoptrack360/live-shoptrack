@@ -5441,6 +5441,22 @@
       "classifiedAt": 1791669597034,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791669591173_file_Z-6-7bJMAs.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A work order template document (ShopTrack 360) with structured sections for WO initiation, planning review, parts & materials, and tech execution. The user is requesting text corrections and clarifications to the template structure, not asking for it to be displayed on a website.",
+      "fileName": "screenshot-2026-10-10T22-25-15.jpg",
+      "classifiedAt": 1791671803649,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791671115683_file_XMSzh3na1U.jpg"
     }
   ]
 }

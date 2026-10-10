@@ -147,7 +147,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
               className="text-base font-bold"
               style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
             >
-              Initiate Work Order Template
+              Initiate Work Order Planning
             </h2>
             <p className="text-xs mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Select the work order type to begin.
@@ -229,7 +229,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
               className="text-base font-bold"
               style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
             >
-              Initiate Work Order Template
+              Initiate Work Order Planning
             </h2>
             <span
               className="text-[11px] font-bold font-mono px-2 py-0.5 rounded"

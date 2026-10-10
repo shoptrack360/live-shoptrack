@@ -191,13 +191,15 @@ function sigBlock(
 // ─────────────────────────────────────────────────────────────────────────────
 function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
   const today = new Date().toLocaleDateString('en-US');
+  const isMfg = w.woType === 'mfg';
+  const docSubtitle = isMfg ? 'Manufacturing / Production' : 'MRO / Maintenance';
 
   const header = `
     <div class="doc-header">
       <div class="logo-cell"><img src="${LST_LOGO}" alt="ShopTrack 360" /></div>
       <div class="title-cell">
-        <div class="doc-title">Work Order Template</div>
-        <div class="doc-subtitle">Shop / Manufacturing</div>
+        <div class="doc-title">Work Order Planning</div>
+        <div class="doc-subtitle">${docSubtitle}</div>
       </div>
       <div class="client-cell">
         <img class="client-logo-img" src="${CLIENT_LOGO}" alt="Client Logo"
@@ -206,7 +208,7 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
       </div>
     </div>
     <div class="meta-row">
-      <div class="meta-cell"><div class="meta-label">WO Planner #</div><div class="meta-value">${w.woNumber}</div></div>
+      <div class="meta-cell"><div class="meta-label">WO Planning #</div><div class="meta-value">${w.woNumber}</div></div>
       <div class="meta-cell"><div class="meta-label">Aircraft S/N</div><div class="meta-value" style="color:#111;">${fmt(w.aircraftSN)}</div></div>
       <div class="meta-cell"><div class="meta-label">Print Date</div><div class="meta-value" style="color:#111;">${today}</div></div>
     </div>`;
@@ -316,7 +318,7 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
 
   const footer = `
     <div class="doc-footer">
-      <span>ShopTrack 360 &nbsp;·&nbsp; Work Order Template &nbsp;·&nbsp; Shop / Manufacturing</span>
+      <span>ShopTrack 360 &nbsp;·&nbsp; Work Order Planning &nbsp;·&nbsp; ${docSubtitle}</span>
       <span>${w.woNumber} &nbsp;·&nbsp; ${w.woStatus} &nbsp;·&nbsp; ${today}</span>
     </div>`;
 
@@ -331,7 +333,7 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>${w.woNumber} — WO Planner Print</title>
+  <title>${w.woNumber} — WO Planning Print</title>
   <style>${CSS}</style>
 </head>
 <body>
