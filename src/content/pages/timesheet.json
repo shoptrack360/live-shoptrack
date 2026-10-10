@@ -14,7 +14,17 @@
   "form": {
     "sectionLabel": "Clock In",
     "submitLabel": "Clock In",
-    "submittingLabel": "Clocking In…"
+    "submittingLabel": "Clocking In…",
+    "fields": {
+      "nameLabel": "Tech Name",
+      "namePlaceholder": "Your name",
+      "stampLabel": "Stamp #",
+      "stampPlaceholder": "Employee stamp number",
+      "aircraftLabel": "Aircraft S/N",
+      "aircraftPlaceholder": "Select aircraft",
+      "taskLabel": "Task",
+      "taskPlaceholder": "Select task"
+    }
   },
   "activeSessions": {
     "sectionLabel": "Active Sessions",
@@ -31,11 +41,11 @@
       "Name",
       "Stamp #",
       "Aircraft S/N",
-      "Task #",
+      "Task",
+      "Time In",
+      "Time Out",
+      "Total Hrs",
       "Rework",
-      "Date/Time In",
-      "Date/Time Out",
-      "Total Hours",
       "Status",
       "QA Status",
       "Action"

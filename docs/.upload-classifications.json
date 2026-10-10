@@ -5377,6 +5377,22 @@
       "classifiedAt": 1791526398725,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791526363429_file_OZhpuTFhAm.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an application error message from a timesheet module, showing a TypeError related to undefined properties. The prompt provides context but no clear directive for how this file should be used in the website build.",
+      "fileName": "screenshot-2026-10-10T20-04-37.jpg",
+      "classifiedAt": 1791662711902,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791662677668_file_AZVPdLBvQc.jpg"
     }
   ]
 }

@@ -14,7 +14,19 @@
   "form": {
     "sectionLabel": "Start WO Step",
     "submitLabel": "Start",
-    "submittingLabel": "Starting…"
+    "submittingLabel": "Starting…",
+    "fields": {
+      "nameLabel": "Tech Name",
+      "namePlaceholder": "Your name",
+      "stampLabel": "Stamp #",
+      "stampPlaceholder": "Employee stamp number",
+      "woLabel": "Work Order #",
+      "woPlaceholder": "Select work order",
+      "aircraftLabel": "Aircraft S/N",
+      "aircraftPlaceholder": "Select aircraft",
+      "stepLabel": "WO Step",
+      "stepPlaceholder": "Select step"
+    }
   },
   "activeSessions": {
     "sectionLabel": "Active Sessions",

@@ -105,7 +105,17 @@ export const schemas = {
       "form": z.object({
         "sectionLabel": z.string(),
         "submitLabel": z.string(),
-        "submittingLabel": z.string()
+        "submittingLabel": z.string(),
+        "fields": z.object({
+          "nameLabel": z.string(),
+          "namePlaceholder": z.string(),
+          "stampLabel": z.string(),
+          "stampPlaceholder": z.string(),
+          "aircraftLabel": z.string(),
+          "aircraftPlaceholder": z.string(),
+          "taskLabel": z.string(),
+          "taskPlaceholder": z.string()
+        })
       }),
       "activeSessions": z.object({
         "sectionLabel": z.string(),
