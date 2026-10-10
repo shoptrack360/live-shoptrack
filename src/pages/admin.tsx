@@ -3446,11 +3446,34 @@ Upon signing up, each client receives:
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 All client data is stored in an isolated tenant partition. ShopTrack 360 does not share data between tenants. Access to client data by the ShopTrack 360 team is limited to support and maintenance purposes only.`;
 
-  function handleCopySla() {
-    navigator.clipboard.writeText(SLA_TEXT).then(() => {
+  function fallbackCopy() {
+    const el = document.createElement('textarea');
+    el.value = SLA_TEXT;
+    el.style.position = 'fixed';
+    el.style.opacity = '0';
+    document.body.appendChild(el);
+    el.focus();
+    el.select();
+    try {
+      document.execCommand('copy');
       setSlaCopied(true);
       setTimeout(() => setSlaCopied(false), 2500);
-    });
+    } catch {
+      // silently fail — clipboard unavailable in this context
+    } finally {
+      document.body.removeChild(el);
+    }
+  }
+
+  function handleCopySla() {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(SLA_TEXT).then(() => {
+        setSlaCopied(true);
+        setTimeout(() => setSlaCopied(false), 2500);
+      }).catch(() => fallbackCopy());
+    } else {
+      fallbackCopy();
+    }
   }
 
   return (
