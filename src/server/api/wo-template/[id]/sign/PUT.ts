@@ -39,7 +39,7 @@ async function sendWoClosureEmail(
     const summaryLines = [
       `WO Template #:   ${w.woNumber}`,
       `Work Order #:    ${w.workOrderNumber}`,
-      `Aircraft S/N:    ${w.aircraftSN}`,
+      `Aircraft N#:     ${w.aircraftSN ?? '—'}`,
       `Task #:          ${w.taskNumber}`,
       `Rev Level:       ${w.revLevel ?? '—'}`,
       `Initiated By:    ${w.initiatedBy}`,

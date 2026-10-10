@@ -1,7 +1,7 @@
 /**
  * WoWorkflow — 7-step WO Planner workflow.
  *
- * Step 1 — WO Initiation: WO #, Aircraft S/N, S/N Effectivity, Rev, MRO Manager,
+ * Step 1 — WO Initiation: WO #, Aircraft N# + Aircraft Model (MRO) / Aircraft S/N (MFG), Rev, MRO Manager,
  *           Planned Date, Description. Sign locks header.
  * Step 2 — Planning Review: Scope Notes, Estimated Hours, Planned Work Steps (up to 10),
  *           Maintenance Manual + Manual # + Chapters (up to 10), Drawings (up to 10),
@@ -1016,7 +1016,8 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
               <FieldRow label="Revision"><ReadonlyField value={wo.revLevel} /></FieldRow>
-              <FieldRow label="Aircraft N #"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
+              <FieldRow label="Aircraft N#"><ReadonlyField value={wo.aircraftSN} /></FieldRow>
+              <FieldRow label="Aircraft Model"><ReadonlyField value={wo.serialNumberEffectivity} /></FieldRow>
               <FieldRow label="MRO Manager"><ReadonlyField value={wo.mroManager} /></FieldRow>
               <FieldRow label="Planned Date"><ReadonlyField value={formatDateMMDDYYYY(wo.plannedDate)} /></FieldRow>
               <FieldRow label="Target Completion Date"><ReadonlyField value={formatDateMMDDYYYY(wo.targetCompletionDate)} /></FieldRow>

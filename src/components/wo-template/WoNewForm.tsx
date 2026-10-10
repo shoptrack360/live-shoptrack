@@ -4,7 +4,7 @@
  * Step 0: User selects WO type — MRO (MRO-XXXX) or Manufacturing (MFG-XXXX).
  * Step 1: Type-specific Section 1 fields are shown.
  *
- * MRO fields  : Aircraft S/N, S/N Effectivity, Rev, MRO Manager,
+ * MRO fields  : Aircraft N#, Aircraft Model, Rev, MRO Manager,
  *               Planned Date (req), Target Completion Date (req), Description
  * Mfg fields  : Aircraft S/N (opt), Assembly Number (opt), Assembly Rev (opt),
  *               Planned Date (req), Description (opt)
@@ -414,7 +414,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
                   />
                 </Field>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <Field label="Aircraft S/N" hint="optional">
+                  <Field label="Aircraft N#" hint="optional">
                     <input
                       value={aircraftSN}
                       onChange={e => setAircraftSN(e.target.value)}
@@ -422,11 +422,11 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
                       style={inp}
                     />
                   </Field>
-                  <Field label="Serial Number Effectivity" hint="optional">
+                  <Field label="Aircraft Model" hint="optional">
                     <input
                       value={serialNumberEffectivity}
                       onChange={e => setSerialNumberEffectivity(e.target.value)}
-                      placeholder="e.g. N/A or N2332–N2340"
+                      placeholder="e.g. Boeing 737-800"
                       style={inp}
                     />
                   </Field>
