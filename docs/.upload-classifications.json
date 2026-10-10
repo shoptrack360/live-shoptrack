@@ -5489,6 +5489,25 @@
       "classifiedAt": 1791674979115,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791674688250_file_A8n_YZr81s.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "Section 1 — WO Initiation",
+        "Section 2 — Planning Review"
+      ],
+      "summary": "Screenshot of a work order management interface (Airo platform) showing a multi-section form structure with fields for aircraft maintenance tracking. The prompt 'No data shown' indicates the user is flagging that the form displays empty/placeholder fields rather than populated data.",
+      "fileName": "screenshot-2026-10-10T23-42-50.jpg",
+      "classifiedAt": 1791675794288,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791675770576_file_ypacOXlYqg.jpg"
     }
   ]
 }
