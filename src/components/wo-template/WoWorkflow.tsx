@@ -916,6 +916,53 @@ function QaResultsTable({ plannedSteps, trackerRows, qaRows }: {
 }
 
 // ── Main component ────────────────────────────────────────────────────────────
+// ── WoSection — top-level so React never re-creates it on parent re-render ────
+// Defined outside WoWorkflow to keep a stable component identity across renders.
+// If defined inside WoWorkflow, React sees a new function reference every render
+// and unmounts/remounts the entire section, resetting scroll position.
+function WoSection({
+  step, wo, stepLabels, stepSigned, children,
+}: {
+  step: number;
+  wo: WoTemplate;
+  stepLabels: Record<number, string>;
+  stepSigned: (s: number) => boolean;
+  children: React.ReactNode;
+}) {
+  const signed = stepSigned(step);
+  const active = wo.currentStep === step;
+  let color: string;
+  if (signed) color = stepSignedColor(step);
+  else if (active) color = stepActiveColor(step);
+  else color = 'hsl(var(--muted))';
+
+  const signedBy = (wo as unknown as Record<string, string | null>)[`step${step}SignedBy`];
+  const signedAt = (wo as unknown as Record<string, string | null>)[`step${step}SignedAt`];
+
+  return (
+    <div
+      className="rounded-lg mb-4 overflow-hidden"
+      style={{
+        border: active ? `1px solid ${color}` : '1px solid hsl(var(--border) / 0.2)',
+        opacity: !signed && !active ? 0.55 : 1,
+      }}
+    >
+      <SectionHeader
+        step={step}
+        label={stepLabels[step] ?? `Section ${step}`}
+        roleLabel={WO_STEP_ROLE_LABELS[step] ?? ''}
+        signed={signed}
+        signedBy={signedBy ?? null}
+        signedAt={signedAt ?? null}
+        color={signed ? stepSignedColor(step) : color}
+      />
+      <div className="p-4" style={{ background: 'hsl(var(--card))' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
 export default function WoWorkflow({ wo, session, onRefresh }: Props) {
   const isClosed = wo.woStatus === 'CLOSED';
   const isMfg = wo.woType === 'mfg';
@@ -996,41 +1043,6 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
     username: session.username,
   };
 
-  // Section wrapper using the correct label set for this WO type
-  function WoSection({ step, children }: { step: number; children: React.ReactNode }) {
-    const signed = stepSigned(step);
-    const active = wo.currentStep === step;
-    let color: string;
-    if (signed) color = stepSignedColor(step);
-    else if (active) color = stepActiveColor(step);
-    else color = 'hsl(var(--muted))';
-
-    const signedBy = (wo as unknown as Record<string, string | null>)[`step${step}SignedBy`];
-    const signedAt = (wo as unknown as Record<string, string | null>)[`step${step}SignedAt`];
-
-    return (
-      <div
-        className="rounded-lg mb-4 overflow-hidden"
-        style={{
-          border: active ? `1px solid ${color}` : '1px solid hsl(var(--border) / 0.2)',
-          opacity: !signed && !active ? 0.55 : 1,
-        }}
-      >
-        <SectionHeader
-          step={step}
-          label={stepLabels[step] ?? `Section ${step}`}
-          roleLabel={WO_STEP_ROLE_LABELS[step] ?? ''}
-          signed={signed}
-          signedBy={signedBy ?? null}
-          signedAt={signedAt ?? null}
-          color={signed ? stepSignedColor(step) : color}
-        />
-        <div className="p-4" style={{ background: 'hsl(var(--card))' }}>
-          {children}
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="p-4 max-w-3xl mx-auto">
@@ -1085,7 +1097,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       </div>
 
       {/* ── Section 1 — WO Initiation ──────────────────────────────────────── */}
-      <WoSection step={1}>
+      <WoSection step={1} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
         {isMfg ? (
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1144,7 +1156,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       </WoSection>
 
       {/* ── Section 2 — Planning Review ────────────────────────────────────── */}
-      <WoSection step={2}>
+      <WoSection step={2} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
         <div className="flex flex-col gap-4">
 
           <FieldRow label="Estimated Hours">
@@ -1287,7 +1299,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       </WoSection>
 
       {/* ── Section 3 — Parts & Materials ─────────────────────────────────── */}
-      <WoSection step={3}>
+      <WoSection step={3} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
         <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
           Optional — list parts, part numbers, and quantities. All fields are optional.
         </p>
@@ -1321,7 +1333,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       </WoSection>
 
       {/* ── Section 4 — Tech Execution (shared) ───────────────────────────── */}
-      <WoSection step={4}>
+      <WoSection step={4} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
         {plannedSteps.length === 0 ? (
           <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
             No planned steps defined in Section 2. Complete Section 2 first.
@@ -1346,7 +1358,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       </WoSection>
 
       {/* ── Section 5 — QA Inspection #1 (shared) ─────────────────────────── */}
-      <WoSection step={5}>
+      <WoSection step={5} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
         <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
           QA results per planned step are pulled from the WO Tracker. Review each step result before signing.
         </p>
@@ -1401,7 +1413,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       </WoSection>
 
       {/* ── Section 6 — QA Final Sign-Off (shared) ────────────────────────── */}
-      <WoSection step={6}>
+      <WoSection step={6} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
           <FieldRow label="Final Result">
             {stepSigned(6) ? (
@@ -1466,7 +1478,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
 
       {/* ── Section 7 — Supervisor Close-Out (MRO only) ───────────────────── */}
       {!isMfg && (
-        <WoSection step={7}>
+        <WoSection step={7} wo={wo} stepLabels={stepLabels} stepSigned={stepSigned}>
           <div className="mb-3">
             <FieldRow label="Supervisor Stamp #">
               <ReadonlyField value={stepSigned(7) ? wo.supervisorStamp : (session.stampNumber ?? null)} />
