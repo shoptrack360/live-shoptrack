@@ -14,7 +14,7 @@
  * Step 6 — QA Final Sign-Off: APPROVED/REJECTED + notes + stamp.
  * Step 7 — Supervisor Close-Out: Notes + stamp → CLOSED + compliance email.
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import type { WoTemplate, WoSession, TrackerData, WoTrackerRow, QaInspRow, MfgDrawingItem, MfgToolingItem } from './types';
 import {
   WO_STEP_ROLE_GATES, WO_STEP_LABELS, WO_STEP_ROLE_LABELS, MFG_STEP_LABELS,
@@ -199,32 +199,56 @@ function NaButton({ onNa, locked }: { onNa: () => void; locked: boolean }) {
 }
 
 // ── Generic list editor (steps, chapters, drawings, tools) ────────────────────
+function parseItems(value: string): ListItem[] {
+  let items: ListItem[] = [];
+  try { items = JSON.parse(value) as ListItem[]; } catch { items = []; }
+  if (!items.length) items = [{ seq: 1, description: '' }];
+  return items;
+}
+
 function ListEditor({
   label, value, onChange, locked, placeholder, maxItems = 10, multiline = false,
 }: {
   label: string; value: string; onChange: (v: string) => void;
   locked: boolean; placeholder?: string; maxItems?: number; multiline?: boolean;
 }) {
-  let items: ListItem[] = [];
-  try { items = JSON.parse(value) as ListItem[]; } catch { items = []; }
-  if (!items.length) items = [{ seq: 1, description: '' }];
+  // Local state so keystrokes don't bubble up to the parent on every character.
+  // onChange (which triggers a parent setDraft re-render) is called only on blur,
+  // add, remove, and N/A — never on every keystroke.
+  const [items, setItems] = useState<ListItem[]>(() => parseItems(value));
+
+  // Sync if the parent value changes from outside (e.g. after a sign/refresh).
+  const prevValue = useRef(value);
+  useEffect(() => {
+    if (value !== prevValue.current) {
+      prevValue.current = value;
+      setItems(parseItems(value));
+    }
+  }, [value]);
 
   const isNa = items.length === 1 && items[0].description === 'N/A';
 
-  function update(idx: number, desc: string) {
-    const next = items.map((s, i) => i === idx ? { ...s, description: desc } : s);
-    onChange(JSON.stringify(next));
+  function updateLocal(idx: number, desc: string) {
+    setItems(prev => prev.map((s, i) => i === idx ? { ...s, description: desc } : s));
+  }
+  function commitBlur(currentItems: ListItem[]) {
+    onChange(JSON.stringify(currentItems));
   }
   function add() {
     if (items.length >= maxItems) return;
-    onChange(JSON.stringify([...items, { seq: items.length + 1, description: '' }]));
+    const next = [...items, { seq: items.length + 1, description: '' }];
+    setItems(next);
+    onChange(JSON.stringify(next));
   }
   function remove(idx: number) {
     const next = items.filter((_, i) => i !== idx).map((s, i) => ({ ...s, seq: i + 1 }));
+    setItems(next);
     onChange(JSON.stringify(next));
   }
   function setNa() {
-    onChange(JSON.stringify([{ seq: 1, description: 'N/A' }]));
+    const next = [{ seq: 1, description: 'N/A' }];
+    setItems(next);
+    onChange(JSON.stringify(next));
   }
 
   if (locked) {
@@ -250,7 +274,7 @@ function ListEditor({
             <span className="text-sm font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>N/A</span>
             <button
               type="button"
-              onClick={() => onChange(JSON.stringify([{ seq: 1, description: '' }]))}
+              onClick={() => { const next = [{ seq: 1, description: '' }]; setItems(next); onChange(JSON.stringify(next)); }}
               className="text-[10px] px-2 py-0.5 rounded"
               style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border) / 0.3)' }}
             >Clear</button>
@@ -263,14 +287,16 @@ function ListEditor({
                 {multiline ? (
                   <textarea
                     value={s.description}
-                    onChange={e => update(idx, e.target.value)}
+                    onChange={e => updateLocal(idx, e.target.value)}
+                    onBlur={e => { const next = items.map((si, i) => i === idx ? { ...si, description: e.target.value } : si); commitBlur(next); }}
                     placeholder={placeholder ?? `Step ${s.seq} instructions…`}
                     style={{ ...textareaStyle(false), minHeight: '80px', flex: 1 }}
                   />
                 ) : (
                   <input
                     value={s.description}
-                    onChange={e => update(idx, e.target.value)}
+                    onChange={e => updateLocal(idx, e.target.value)}
+                    onBlur={e => { const next = items.map((si, i) => i === idx ? { ...si, description: e.target.value } : si); commitBlur(next); }}
                     placeholder={placeholder ?? `Item ${s.seq}`}
                     style={{ ...inputStyle(false), flex: 1 }}
                   />

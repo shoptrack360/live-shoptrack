@@ -5508,6 +5508,22 @@
       "classifiedAt": 1791675794288,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791675770576_file_ypacOXlYqg.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a form or input interface showing a text field with placeholder text and a 'Planned Work Steps' section. User is reporting a technical issue (typing lag and page jumping) rather than requesting design or content work.",
+      "fileName": "screenshot-2026-10-10T23-46-00.jpg",
+      "classifiedAt": 1791676040462,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791675960416_file_ve3A_lpBab.jpg"
     }
   ]
 }
