@@ -5393,6 +5393,22 @@
       "classifiedAt": 1791662711902,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791662677668_file_AZVPdLBvQc.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an application error message from Shoptrack360, showing a TypeError related to undefined properties. This appears to be a bug report or reference for troubleshooting the WO module login flow.",
+      "fileName": "screenshot-2026-10-10T20-05-44.jpg",
+      "classifiedAt": 1791662782427,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791662677668_file_AZVPdLBvQc.jpg"
     }
   ]
 }
