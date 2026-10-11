@@ -3,7 +3,8 @@
 **Source:** ShopTrack 360 (MySQL / Drizzle ORM)  
 **Target:** Neon PostgreSQL project (Drizzle ORM — already installed)  
 **Prepared:** October 10, 2026  
-**Status:** Complete — ready to port
+**Status:** Complete — ready to port  
+**Last updated:** October 10, 2026 (rev 3.1.2 — MFG WO fixes applied)
 
 ---
 
@@ -545,18 +546,24 @@ For the Airo session on the target project, here is what the 7-step workflow doe
 
 | Step | Role | Action | Status transition |
 |---|---|---|---|
-| 1 | Inspector / Admin | WO Initiation — description, aircraft S/N | stays OPEN |
+| 1 | Inspector / Mfg Engineer / Admin | WO Initiation — description, aircraft S/N | stays OPEN |
 | 2 | Mfg Engineer | Planning Review — scope, hours, steps, manual, drawings, tooling | stays OPEN |
 | 3 | Mfg Engineer | Parts & Materials — parts list, certs required | stays OPEN |
-| 4 | Technician | Tech Execution — step-by-step execution, actual hours, tech stamp | → STEP4_SIGNED |
+| 4 | Technician / Mfg Engineer | Tech Execution — step-by-step execution, actual hours, tech stamp | → STEP4_SIGNED |
 | 5 | QA Inspector | QA Inspection #1 — PASS/FAIL + QA stamp | → QA1_PASSED or QA1_FAILED |
-| 6 | QA Inspector | QA Final Sign-Off — APPROVED/REJECTED + final stamp | → FINAL_APPROVED or FINAL_REJECTED |
-| 7 | Admin / Supervisor | Close-Out — close-out notes, supervisor stamp | → CLOSED + compliance email fires |
+| 6 | QA Inspector | QA Final Sign-Off — APPROVED/REJECTED + final stamp | → FINAL_APPROVED or FINAL_REJECTED (MRO) / CLOSED (MFG) |
+| 7 | Admin / Supervisor | Close-Out — close-out notes, supervisor stamp | → CLOSED + compliance email fires (MRO only) |
 
-- **MRO type** (`ST-XXX` numbering): includes Aircraft S/N, MRO Manager, Serial Number Effectivity, Target Completion Date
-- **Mfg type** (`MFG-XXXX` numbering): includes Assembly Number, Assembly Rev Level; no MRO-specific fields
-- **Print** unlocks after Step 5, 6, or 7 sign-off
-- **Tracker data panel**: pulls live `wo_tracker` and `qa_inspections` rows for the WO number — requires those tables to exist in the target DB
+### MFG vs MRO differences
+
+- **MRO type** (`MRO-XXXX` numbering): 7-step workflow. Includes Aircraft S/N, MRO Manager, Serial Number Effectivity, Target Completion Date. Step 7 → `CLOSED` + compliance email.
+- **MFG type** (`MFG-XXXX` numbering): 6-step workflow (no Step 7). Includes Assembly Number, Assembly Rev Level; no MRO-specific fields. Step 6 → `CLOSED` + compliance email fires at step 6.
+- **`WO_STEP_ROLE_GATES`**: Steps 1 and 4 include `manufacturing_engineer` — MFG shops often have no separate tech or inspector role, so the ME who planned the WO can also initiate and execute it.
+- **WoLog row display**: MFG rows show `MFG` badge (secondary color) + S/N, Assembly #, Rev. MRO rows show `MRO` badge (primary color) + Aircraft S/N, Task #.
+- **WoLog search**: includes `assemblyNumber` so MFG WOs are findable by assembly number.
+- **SignButton compliance notice**: shows on MFG step 6 AND MRO step 7 (both are closure steps).
+- **Print** unlocks after Step 5, 6, or 7 sign-off. MFG final print uses `'step6'` mode.
+- **Tracker data panel**: pulls live `wo_tracker` and `qa_inspections` rows for the WO number — requires those tables to exist in the target DB.
 
 ---
 
@@ -578,6 +585,18 @@ Hand this list to the Airo session on the target project:
 - [ ] **12. HTTP check** — hit `GET /api/wo-template` and `GET /api/admin/aircraft` and confirm 200
 - [ ] **13. Content key audit** — verify all keys in Section 7 exist in the copied JSON files
 - [ ] **14. End-to-end smoke test** — log in to `/planning`, add one aircraft; log in to `/wo-template`, create a WO, sign Step 1
+
+### MFG-specific verification (rev 3.1.2)
+
+After the smoke test, verify MFG WO behaviour specifically:
+
+- [ ] **15. Create a MFG WO** — type selector shows MRO/MFG cards; MFG form shows Assembly Number, Assembly Rev Level, Aircraft S/N, Planned Date; no MRO-specific fields
+- [ ] **16. WoLog MFG row** — row shows `MFG` badge in secondary color + S/N, Asm #, Rev (not `WO #` / `Task`)
+- [ ] **17. WoLog search** — searching by assembly number finds the MFG WO
+- [ ] **18. Step 1 sign as `manufacturing_engineer`** — should be permitted (role gate includes ME)
+- [ ] **19. Step 4 sign as `manufacturing_engineer`** — should be permitted (no separate tech role required)
+- [ ] **20. Step 6 sign** — compliance email notice appears in confirm dialog; on APPROVED → status `CLOSED`; closure email fires
+- [ ] **21. No Step 7** — WO is fully closed after Step 6; no Section 7 block visible for MFG WOs
 
 ---
 
