@@ -77,7 +77,7 @@ async function sendWoClosureEmail(
 
     await sendEmail({
       to: recipients,
-      subject: `[ShopTrack 360] ${woTypeLabel} CLOSED — ${w.woNumber} — ${dateStr}`,
+      subject: `[ShopTrack 360] Work Order #${w.woNumber} CLOSED — ${dateStr}`,
       fromName: 'ShopTrack 360 Compliance',
       sameDomainFallback: true,
       html: `

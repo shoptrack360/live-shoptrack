@@ -18,10 +18,12 @@ import WoHeader from '../components/wo-template/WoHeader';
 import WoLog from '../components/wo-template/WoLog';
 import WoNewForm from '../components/wo-template/WoNewForm';
 import WoWorkflow from '../components/wo-template/WoWorkflow';
+import WoStepBuilder from '../components/wo-template/WoStepBuilder';
+import WoRelease from '../components/wo-template/WoRelease';
 
 const SESSION_KEY = 'wo_template_session';
 
-type ViewState = 'log' | 'new' | 'workflow';
+type ViewState = 'log' | 'new' | 'workflow' | 'steps' | 'release';
 
 export default function WoTemplatePage() {
   const [session, setSession] = useState<WoSession | null>(null);
@@ -180,6 +182,30 @@ export default function WoTemplatePage() {
                 {activeWo.woNumber}
               </button>
             }
+            {activeWo &&
+            <button
+              onClick={() => setView('steps')}
+              className="px-0 mr-6 py-2 text-sm font-semibold transition-colors"
+              style={{
+                borderBottom: view === 'steps' ? '2px solid hsl(var(--primary))' : '2px solid transparent',
+                color: view === 'steps' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                background: 'transparent'
+              }}>
+              Step Builder
+            </button>
+            }
+            {activeWo &&
+            <button
+              onClick={() => setView('release')}
+              className="px-0 mr-6 py-2 text-sm font-semibold transition-colors"
+              style={{
+                borderBottom: view === 'release' ? '2px solid hsl(var(--primary))' : '2px solid transparent',
+                color: view === 'release' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                background: 'transparent'
+              }}>
+              Release
+            </button>
+            }
           </div>
           <a
             href="/"
@@ -221,6 +247,21 @@ export default function WoTemplatePage() {
             wo={activeWo}
             session={session}
             onRefresh={handleRefresh} />
+
+          }
+
+          {view === 'steps' && activeWo &&
+          <WoStepBuilder
+            wo={activeWo}
+            session={session} />
+
+          }
+
+          {view === 'release' && activeWo &&
+          <WoRelease
+            wo={activeWo}
+            session={session}
+            onReleased={(updated) => { setActiveWo(updated); }} />
 
           }
         </div>

@@ -710,6 +710,28 @@ export const aircraftSummary = mysqlTable('aircraft_summary', {
   updatedAt:             timestamp('updated_at').defaultNow(),
 }, (t) => [index('idx_aircraft_summary_tenant').on(t.tenantId)]);
 
+// ── WO Steps (dynamic planning layer on top of fixed WO workflow) ─────────────
+// Each row is one user-defined step attached to a wo_templates record.
+// stepNumber is auto-assigned server-side; reorder swaps values between rows.
+export const woSteps = mysqlTable('wo_steps', {
+  id:             int('id').primaryKey().autoincrement(),
+  woId:           int('wo_id').notNull(),
+  stepNumber:     int('step_number').notNull().default(1),
+  title:          varchar('title', { length: 255 }).notNull(),
+  description:    text('description'),
+  team:           varchar('team', { length: 64 }),
+  estimatedHours: int('estimated_hours'),
+  status:         varchar('status', { length: 32 }).notNull().default('planned'),
+  assignedTo:     varchar('assigned_to', { length: 128 }),
+  notes:          text('notes'),
+  tenantId:       int('tenant_id').notNull().default(1),
+  createdAt:      timestamp('created_at').defaultNow(),
+  updatedAt:      timestamp('updated_at').defaultNow(),
+}, (t) => [
+  index('idx_wo_steps_wo_id').on(t.woId),
+  index('idx_wo_steps_tenant').on(t.tenantId, t.woId),
+]);
+
 // ── Super-admin users ─────────────────────────────────────────────────────────
 // Separate table from shop-floor users — no role escalation possible.
 // super_admin accounts are global (no tenant_id) and can manage all tenants.
