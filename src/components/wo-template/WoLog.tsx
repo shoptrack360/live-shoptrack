@@ -268,7 +268,10 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
                     {woStatusLabel(wo.woStatus)}
                   </span>
                   <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    Step {Math.min(wo.currentStep, 7)}/7
+                    {(() => {
+                      const total = wo.woType === 'mfg' ? 6 : 7;
+                      return `Step ${Math.min(wo.currentStep, total)}/${total}`;
+                    })()}
                   </span>
                   {canCreate && (
                     <button
