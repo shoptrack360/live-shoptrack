@@ -5644,6 +5644,22 @@
       "classifiedAt": 1791690609007,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791690603147_file_nHncoOATb-.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot showing two UI buttons (Refresh and Open New WO) that the user wants repositioned as a layout reference for their site build.",
+      "fileName": "screenshot-2026-10-11T03-53-01.jpg",
+      "classifiedAt": 1791690843398,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791690716561_file_fyNBZsuYnu.jpg"
     }
   ]
 }
