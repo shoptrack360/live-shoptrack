@@ -5660,6 +5660,25 @@
       "classifiedAt": 1791690843398,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791690716561_file_fyNBZsuYnu.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099ff",
+        "#000000"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a button UI element showing current text 'WorkOrderLog' in blue on a dark background. User is providing this as a reference for the desired button text change to 'Work Orders Log'.",
+      "fileName": "screenshot-2026-10-11T03-56-48.jpg",
+      "classifiedAt": 1791691056498,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791691008715_file_qKuHloVjVZ.jpg"
     }
   ]
 }

@@ -163,7 +163,7 @@ export default function WoTemplatePage() {
                 borderBottom: view === 'log' ? '2px solid hsl(var(--primary))' : '2px solid transparent',
                 color: view === 'log' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
                 background: 'transparent'
-              }}>WorkOrderLog
+              }}>Work Orders Log
 
 
             </button>
