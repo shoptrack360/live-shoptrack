@@ -5575,6 +5575,25 @@
       "classifiedAt": 1791680466008,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791680152834_file_Ks5skWLTPA.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "WO Log",
+        "MRO Initiation"
+      ],
+      "summary": "Screenshot of a work order (WO) log form showing MRO initiation fields and workflow progression. User is documenting the current state of their application for reference.",
+      "fileName": "screenshot-2026-10-11T01-11-53.jpg",
+      "classifiedAt": 1791681125345,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791681113346_file_9hzapXPLPs.jpg"
     }
   ]
 }
