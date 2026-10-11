@@ -239,9 +239,9 @@ type ReportId = string;
 
 function statusColor(v: string): string {
   const u = v.toUpperCase();
-  if (u === 'COMPLETE' || u === 'PASS' || u === 'CLOSED' || u.startsWith('APPROVED') || u === 'COMPLETED') return 'hsl(var(--portal-status-green))';
+  if (u === 'COMPLETE' || u === 'CLOSED' || u.startsWith('APPROVED') || u === 'COMPLETED') return 'hsl(var(--portal-status-green))';
   if (u === 'IN PROGRESS') return 'hsl(var(--primary))';
-  if (u === 'FAIL' || u === 'SCRAP' || u === 'CRITICAL' || u.startsWith('REJECTED')) return 'hsl(var(--portal-status-red))';
+  if (u === 'SCRAP' || u === 'CRITICAL' || u.startsWith('REJECTED')) return 'hsl(var(--portal-status-red))';
   if (u === 'REVIEW' || u === 'OPEN' || u === 'MAJOR' || u === 'IN PROGRESS') return 'hsl(var(--portal-status-amber))';
   return 'hsl(var(--foreground))';
 }
