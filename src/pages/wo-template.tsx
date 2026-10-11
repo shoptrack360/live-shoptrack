@@ -68,10 +68,18 @@ export default function WoTemplatePage() {
     setView('log');
   }
 
-  async function afterCreate(id: number) {
+  async function afterCreate(id: number | null) {
+    if (!id) {
+      // insertId missing — fall back to log so the user can open the new WO manually
+      backToLog();
+      return;
+    }
     try {
       const res = await fetch(`/api/wo-template?id=${id}`);
+      if (!res.ok) { backToLog(); return; }
       const data = await res.json() as WoTemplate;
+      // Guard: ensure we got a single object, not an array (id=0 fallthrough defence)
+      if (!data || Array.isArray(data) || !data.id) { backToLog(); return; }
       setActiveWo(data);
       setView('workflow');
     } catch {
@@ -184,7 +192,7 @@ export default function WoTemplatePage() {
           {view === 'new' && (
             <WoNewForm
               session={session}
-              onCreated={id => void afterCreate(id)}
+              onCreated={(id: number | null) => void afterCreate(id)}
               onCancel={backToLog}
             />
           )}

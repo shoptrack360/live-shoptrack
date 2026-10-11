@@ -14,7 +14,7 @@ import type { WoSession, WoType } from './types';
 
 interface Props {
   session: WoSession;
-  onCreated: (id: number) => void;
+  onCreated: (id: number | null) => void;
   onCancel: () => void;
 }
 
@@ -129,7 +129,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
         setError(data.error ?? 'Failed to create WO Plan');
         return;
       }
-      onCreated(data.id!);
+      onCreated(data.id ?? null);
     } catch {
       setError('Network error');
     } finally {

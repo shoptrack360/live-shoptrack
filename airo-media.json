@@ -1088,5 +1088,61 @@
     },
     "uploadContentHash": "8d736110ced1615df8f313c11f9abe7ab48a3511f7f8cb3f959b84a635768710",
     "caption": "two blue action buttons interface"
+  },
+  "debug/issue-view-4": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-issue-view-4-f29be50e.jpg",
+    "searchQuery": "work order log form interface dark",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-11T01:20:31.782Z",
+    "lastUpdated": "2026-10-11T01:20:31.782Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-issue-view-4-f29be50e.jpg": "e8miftci25_1791681113346_file_9hzapXPLPs.jpg"
+    },
+    "uploadContentHash": "0690ec88ed7607352ae80284fb4c67116d9dee6f44711a98fb81c2344944a33f",
+    "caption": "work order log form interface dark"
+  },
+  "debug/issue-view-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-issue-view-2-9e73826d.jpg",
+    "searchQuery": "two blue action buttons interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-11T01:20:31.959Z",
+    "lastUpdated": "2026-10-11T01:20:31.959Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-issue-view-2-9e73826d.jpg": "e8miftci25_1791680152834_file_Ks5skWLTPA.jpg"
+    },
+    "uploadContentHash": "8d736110ced1615df8f313c11f9abe7ab48a3511f7f8cb3f959b84a635768710",
+    "caption": "two blue action buttons interface"
+  },
+  "debug/issue-view-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-issue-view-1-5069052e.jpg",
+    "searchQuery": "software development workflow form interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-11T01:20:32.129Z",
+    "lastUpdated": "2026-10-11T01:20:32.129Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-issue-view-1-5069052e.jpg": "e8miftci25_1791676877117_file_4UZZVL9ZkB.jpg"
+    },
+    "uploadContentHash": "3de2a96a314643a7e0b87a34252cfd3debdb5ab499f61f2cf1035083b30a7a55",
+    "caption": "software development workflow form interface"
+  },
+  "debug/issue-view-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-issue-view-3-b1788901.jpg",
+    "searchQuery": "work order management system interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-11T01:20:32.307Z",
+    "lastUpdated": "2026-10-11T01:20:32.307Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-issue-view-3-b1788901.jpg": "e8miftci25_1791680460298_file_yyp61ve7uq.jpg"
+    },
+    "uploadContentHash": "e8e25017ade3beada24bc2b49de752e5907af23e2c8c98b197a55efcada4b806",
+    "caption": "work order management system interface"
   }
 }

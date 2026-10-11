@@ -5541,7 +5541,7 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791676877117_file_4UZZVL9ZkB.jpg",
       "placed": true,
-      "slotUrl": "/airo-assets/images/debug/issue-latest-4"
+      "slotUrl": "/airo-assets/images/debug/issue-view-1"
     },
     {
       "variant": "adaptive",
@@ -5559,7 +5559,7 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791680460298_file_yyp61ve7uq.jpg",
       "placed": true,
-      "slotUrl": "/airo-assets/images/debug/issue-latest-2"
+      "slotUrl": "/airo-assets/images/debug/issue-view-3"
     },
     {
       "variant": "adaptive",
@@ -5580,7 +5580,7 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791680152834_file_Ks5skWLTPA.jpg",
       "placed": true,
-      "slotUrl": "/airo-assets/images/debug/issue-latest-3"
+      "slotUrl": "/airo-assets/images/debug/issue-view-2"
     },
     {
       "variant": "spec-driven",
@@ -5601,7 +5601,7 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791681113346_file_9hzapXPLPs.jpg",
       "placed": true,
-      "slotUrl": "/airo-assets/images/debug/issue-latest-1"
+      "slotUrl": "/airo-assets/images/debug/issue-view-4"
     }
   ]
 }

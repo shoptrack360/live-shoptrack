@@ -82,9 +82,29 @@ export default async function handler(req: Request, res: Response) {
              ${plannedDate?.trim() || null},
              ${woType === 'mfg' ? null : (targetCompletionDate?.trim() || null)},
              ${initiatedBy}, ${woDescription?.trim() || null}, ${1}, ${'OPEN'})`
-    ) as unknown as { insertId?: number };
+    ) as unknown as { insertId?: number; rows?: unknown[] };
 
-    const insertId = insertResult?.insertId ?? null;
+    // MySQL2 via Drizzle execute() returns the OkPacket as the first element
+    // of a tuple when using the raw driver, or directly as the result object.
+    // Normalise both shapes so insertId is always a positive integer.
+    const rawResult = insertResult as unknown;
+    let insertId: number | null = null;
+    if (Array.isArray(rawResult) && rawResult.length > 0) {
+      // [OkPacket, FieldPacket[]] tuple shape
+      const okPacket = rawResult[0] as { insertId?: number };
+      insertId = okPacket?.insertId ?? null;
+    } else {
+      const okPacket = rawResult as { insertId?: number };
+      insertId = okPacket?.insertId ?? null;
+    }
+    // Fallback: look up by woNumber if insertId is still missing
+    if (!insertId) {
+      const found = await db.execute(
+        sql`SELECT id FROM wo_templates WHERE wo_number = ${finalWoNumber} AND tenant_id = ${tenant.id} LIMIT 1`
+      ) as unknown;
+      const rows = Array.isArray(found) ? (found[0] as { id?: number }[]) : [];
+      insertId = rows[0]?.id ?? null;
+    }
 
     // ── Sync WO number into work_orders so tracker dropdowns stay current ─────
     await db.execute(
