@@ -25,230 +25,268 @@ function fmtDateTime(val: unknown): string {
   if (val === null || val === undefined) return '—';
   if (val instanceof Date) {
     return val.toLocaleString('en-US', {
-      year: 'numeric', month: 'short', day: 'numeric',
+      year: 'numeric', month: 'numeric', day: 'numeric',
       hour: '2-digit', minute: '2-digit',
     });
   }
   return String(val);
 }
 
-function stepRow(
+// Step header color palette — matches the reference form's color progression
+const STEP_COLORS: Record<number, { bg: string; text: string }> = {
+  1: { bg: '#c0392b', text: '#fff' },   // red
+  2: { bg: '#e67e22', text: '#fff' },   // orange
+  3: { bg: '#8e44ad', text: '#fff' },   // purple
+  4: { bg: '#2980b9', text: '#fff' },   // blue
+  5: { bg: '#16a085', text: '#fff' },   // teal
+  6: { bg: '#27ae60', text: '#fff' },   // green
+};
+
+function signedRow(signedBy: unknown, signedAt: unknown, stamp?: unknown): string {
+  const signed = signedBy && String(signedBy).trim() !== '';
+  if (!signed) return '';
+  const stampStr = stamp && String(stamp).trim() !== '' ? ` (Stamp #${stamp})` : '';
+  return `
+    <div class="signed-row">
+      ✓ Signed by <strong>${fmt(signedBy)}${stampStr}</strong> &nbsp;·&nbsp; ${fmtDateTime(signedAt)}
+    </div>`;
+}
+
+function pendingRow(): string {
+  return `<div class="pending-row">Awaiting signature</div>`;
+}
+
+function twoCol(label1: string, val1: unknown, label2: string, val2: unknown): string {
+  return `
+    <div class="two-col">
+      <div class="field-block">
+        <div class="field-label">${label1}</div>
+        <div class="field-value">${fmt(val1)}</div>
+      </div>
+      <div class="field-block">
+        <div class="field-label">${label2}</div>
+        <div class="field-value">${fmt(val2)}</div>
+      </div>
+    </div>`;
+}
+
+function oneCol(label: string, val: unknown): string {
+  return `
+    <div class="field-block full-width">
+      <div class="field-label">${label}</div>
+      <div class="field-value field-multiline">${fmt(val)}</div>
+    </div>`;
+}
+
+function stepCard(
   stepNum: number,
-  label: string,
+  title: string,
+  role: string,
+  body: string,
   signedBy: unknown,
   signedAt: unknown,
   stamp?: unknown,
 ): string {
+  const color = STEP_COLORS[stepNum] ?? { bg: '#555', text: '#fff' };
   const signed = signedBy && String(signedBy).trim() !== '';
-  const statusBadge = signed
-    ? `<span class="badge badge-signed">SIGNED</span>`
-    : `<span class="badge badge-pending">PENDING</span>`;
-
   return `
-    <tr class="step-row ${signed ? 'step-signed' : 'step-pending'}">
-      <td class="step-num">Step ${stepNum}</td>
-      <td class="step-label">${label}</td>
-      <td class="step-status">${statusBadge}</td>
-      <td class="step-signer">${fmt(signedBy)}</td>
-      ${stamp !== undefined ? `<td class="step-stamp">${fmt(stamp)}</td>` : ''}
-      <td class="step-date">${fmtDateTime(signedAt)}</td>
-    </tr>`;
+    <div class="step-card">
+      <div class="step-header" style="background:${color.bg};color:${color.text};">
+        <span class="step-title">Step ${stepNum} — ${title}</span>
+        <span class="step-role">${role}</span>
+      </div>
+      <div class="step-body">
+        ${body}
+        ${signed ? signedRow(signedBy, signedAt, stamp) : pendingRow()}
+      </div>
+    </div>`;
 }
 
-function fieldRow(label: string, value: unknown, wide = false): string {
-  return `
-    <tr>
-      <td class="field-label">${label}</td>
-      <td class="field-value${wide ? ' field-wide' : ''}">${fmt(value)}</td>
-    </tr>`;
-}
-
-function buildShopHtml(r: typeof ncrWorkflow.$inferSelect): string {
-  const statusClass =
-    r.ncrStatus === 'CLOSED' ? 'status-closed'
-    : r.ncrStatus === 'STEP4_SIGNED' ? 'status-step4'
-    : r.supersededBy ? 'status-superseded'
-    : 'status-open';
+// ── Shop NCR ─────────────────────────────────────────────────────────────────
+function buildShopHtml(r: typeof ncrWorkflow.$inferSelect, printedAt: string): string {
+  const isShop = true; void isShop;
+  const statusLabel = r.ncrStatus ?? 'OPEN';
+  const stepLabel = `Step ${r.currentStep} of 6`;
 
   const supersededBanner = r.supersededBy
-    ? `<div class="supersede-banner">⚠ This NCR has been superseded by <strong>${r.supersededBy}</strong></div>`
+    ? `<div class="alert-banner alert-warn">⚠ This NCR has been superseded by <strong>${r.supersededBy}</strong></div>`
     : '';
   const supersedesBanner = r.supersedes
-    ? `<div class="supersedes-banner">↩ This NCR supersedes <strong>${r.supersedes}</strong></div>`
+    ? `<div class="alert-banner alert-info">↩ This NCR supersedes <strong>${r.supersedes}</strong></div>`
     : '';
 
   return `
+    <div class="itar-bar">ITAR CONTROLLED — AUTHORIZED PERSONNEL ONLY — EXPORT CONTROLLED DOCUMENT</div>
+
     ${supersededBanner}${supersedesBanner}
-    <div class="doc-header">
-      <div class="doc-title-block">
-        <div class="doc-type">NON-CONFORMANCE REPORT</div>
-        <div class="doc-number">${r.ncrNumber}</div>
+
+    <!-- Identity block -->
+    <div class="identity-block">
+      <div class="identity-left">
+        <div class="ncr-number-row">
+          <span class="ncr-number">${r.ncrNumber}</span>
+          <span class="severity-badge severity-${(r.severity ?? '').toLowerCase().replace(/\s+/g, '-')}">${fmt(r.severity)}</span>
+          <span class="type-tag">SHOP NCR</span>
+        </div>
+        <div class="identity-meta">
+          Aircraft S/N: <strong>${fmt(r.aircraftSN)}</strong>
+          &nbsp;·&nbsp; Task: <strong>${fmt(r.taskNumber)}</strong>
+          &nbsp;·&nbsp; WO: <strong>${fmt(r.workOrder)}</strong>
+        </div>
+        <div class="identity-meta">
+          Initiated By: <strong>${fmt(r.initiatedBy)}</strong>
+          &nbsp;·&nbsp; Type: <strong>${fmt(r.ncType)}</strong>
+        </div>
       </div>
-      <div class="doc-meta-block">
-        <div class="doc-status ${statusClass}">${r.ncrStatus}</div>
-        <div class="doc-date">Initiated: ${fmt(r.createdAt)}</div>
+      <div class="identity-right">
+        <div class="status-badge status-${statusLabel.toLowerCase().replace(/_/g, '-')}">${statusLabel}</div>
+        <div class="step-indicator">${stepLabel}</div>
+        <div class="print-time">Printed: ${printedAt}</div>
       </div>
     </div>
 
-    <section class="form-section">
-      <div class="section-title">Section 1 — Identification</div>
-      <table class="field-table">
-        ${fieldRow('Aircraft S/N', r.aircraftSN)}
-        ${fieldRow('Task Number', r.taskNumber)}
-        ${fieldRow('Work Order', r.workOrder)}
-        ${fieldRow('NC Type', r.ncType)}
-        ${fieldRow('Severity', r.severity)}
-        ${fieldRow('Initiated By', r.initiatedBy)}
-        ${fieldRow('NC Description', r.ncDescription, true)}
-      </table>
-    </section>
+    <!-- Step 1 -->
+    ${stepCard(1, 'NC Identification', 'Inspector / QA',
+      twoCol('NCR NUMBER', r.ncrNumber, 'NC TYPE', r.ncType) +
+      twoCol('SEVERITY', r.severity, 'AIRCRAFT S/N', r.aircraftSN) +
+      twoCol('TASK NUMBER', r.taskNumber, 'WORK ORDER', r.workOrder) +
+      oneCol('NON-CONFORMANCE DESCRIPTION', r.ncDescription),
+      r.step1SignedBy, r.step1SignedAt
+    )}
 
-    <section class="form-section">
-      <div class="section-title">Section 2 — Detailed Description</div>
-      <table class="field-table">
-        ${fieldRow('Detailed Description', r.ncDetailedDesc, true)}
-      </table>
-    </section>
+    <!-- Step 2 -->
+    ${stepCard(2, 'Detailed Investigation', 'Inspector / QA',
+      oneCol('DETAILED DESCRIPTION', r.ncDetailedDesc),
+      r.step2SignedBy, r.step2SignedAt
+    )}
 
-    <section class="form-section">
-      <div class="section-title">Section 3 — Disposition</div>
-      <table class="field-table">
-        ${fieldRow('Disposition', r.disposition)}
-        ${fieldRow('Disposition Notes', r.dispositionNotes, true)}
-        ${fieldRow('Root Cause Category', r.rootCauseCategory)}
-        ${fieldRow('Root Cause Description', r.rootCauseDescription, true)}
-      </table>
-    </section>
+    <!-- Step 3 -->
+    ${stepCard(3, 'Root Cause & Disposition', 'Engineering / QA',
+      twoCol('ROOT CAUSE CATEGORY', r.rootCauseCategory, 'DISPOSITION', r.disposition) +
+      oneCol('ROOT CAUSE DESCRIPTION', r.rootCauseDescription) +
+      oneCol('DISPOSITION NOTES', r.dispositionNotes),
+      r.step3SignedBy, r.step3SignedAt
+    )}
 
-    <section class="form-section">
-      <div class="section-title">Section 4 — Corrective Action</div>
-      <table class="field-table">
-        ${fieldRow('Corrective Action', r.correctiveAction, true)}
-        ${fieldRow('Responsible Party', r.responsibleParty)}
-        ${fieldRow('Due Date', r.dueDate)}
-      </table>
-    </section>
+    <!-- Step 4 -->
+    ${stepCard(4, 'Corrective Action / Mfg Plan', 'Manufacturing Engineer',
+      twoCol('RESPONSIBLE PARTY', r.responsibleParty, 'DUE DATE', r.dueDate) +
+      oneCol('CORRECTIVE ACTION', r.correctiveAction),
+      r.step4SignedBy, r.step4SignedAt
+    )}
 
-    <section class="form-section">
-      <div class="section-title">Workflow Sign-Off Summary</div>
-      <table class="step-table">
-        <thead>
-          <tr>
-            <th>Step</th>
-            <th>Description</th>
-            <th>Status</th>
-            <th>Signed By</th>
-            <th>Stamp</th>
-            <th>Date / Time</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${stepRow(1, 'Inspector — Initial Write-Up', r.step1SignedBy, r.step1SignedAt)}
-          ${stepRow(2, 'MRB Engineer — Detailed Description', r.step2SignedBy, r.step2SignedAt)}
-          ${stepRow(3, 'MRB Engineer — Disposition & Root Cause', r.step3SignedBy, r.step3SignedAt)}
-          ${stepRow(4, 'Manufacturing Engineer — Corrective Action', r.step4SignedBy, r.step4SignedAt)}
-          ${stepRow(5, 'Technician — Implementation Verification', r.step5SignedBy, r.step5SignedAt, r.techStamp)}
-          ${stepRow(6, 'QA — Final Sign-Off & Closure', r.step6SignedBy, r.step6SignedAt, r.qaApprovalStamp)}
-        </tbody>
-      </table>
-    </section>`;
+    <!-- Step 5 -->
+    ${stepCard(5, 'Tech Execution', 'Technician',
+      twoCol('TECH STAMP #', r.techStamp, '', ''),
+      r.step5SignedBy, r.step5SignedAt, r.techStamp
+    )}
+
+    <!-- Step 6 -->
+    ${stepCard(6, 'QA Final Approval', 'QA Inspector',
+      twoCol('QA APPROVAL STAMP #', r.qaApprovalStamp, '', ''),
+      r.step6SignedBy, r.step6SignedAt, r.qaApprovalStamp
+    )}
+
+    <div class="doc-footer">
+      <span>ShopTrack 360 Pro &nbsp;·&nbsp; ${r.ncrNumber} &nbsp;·&nbsp; SHOP Non-Conformance Report</span>
+      <span>ITAR Controlled &nbsp;·&nbsp; AS9100 Compliant &nbsp;·&nbsp; Printed: ${printedAt}</span>
+    </div>`;
 }
 
-function buildRecHtml(r: typeof recNcrForms.$inferSelect): string {
-  const statusClass =
-    r.ncrStatus === 'CLOSED' ? 'status-closed'
-    : r.ncrStatus === 'STEP4_SIGNED' ? 'status-step4'
-    : r.supersededBy ? 'status-superseded'
-    : 'status-open';
+// ── Rec NCR ──────────────────────────────────────────────────────────────────
+function buildRecHtml(r: typeof recNcrForms.$inferSelect, printedAt: string): string {
+  const statusLabel = r.ncrStatus ?? 'OPEN';
+  const stepLabel = `Step ${r.currentStep} of 6`;
 
   const supersededBanner = r.supersededBy
-    ? `<div class="supersede-banner">⚠ This RNCR has been superseded by <strong>${r.supersededBy}</strong></div>`
+    ? `<div class="alert-banner alert-warn">⚠ This RNCR has been superseded by <strong>${r.supersededBy}</strong></div>`
     : '';
   const supersedesBanner = r.supersedes
-    ? `<div class="supersedes-banner">↩ This RNCR supersedes <strong>${r.supersedes}</strong></div>`
+    ? `<div class="alert-banner alert-info">↩ This RNCR supersedes <strong>${r.supersedes}</strong></div>`
     : '';
 
   return `
+    <div class="itar-bar">ITAR CONTROLLED — AUTHORIZED PERSONNEL ONLY — EXPORT CONTROLLED DOCUMENT</div>
+
     ${supersededBanner}${supersedesBanner}
-    <div class="doc-header">
-      <div class="doc-title-block">
-        <div class="doc-type">RECEIVING NON-CONFORMANCE REPORT</div>
-        <div class="doc-number">${r.recNcrNumber}</div>
+
+    <!-- Identity block -->
+    <div class="identity-block">
+      <div class="identity-left">
+        <div class="ncr-number-row">
+          <span class="ncr-number">${r.recNcrNumber}</span>
+          <span class="severity-badge severity-${(r.severity ?? '').toLowerCase().replace(/\s+/g, '-')}">${fmt(r.severity)}</span>
+          <span class="type-tag">RECEIVING NCR</span>
+        </div>
+        <div class="identity-meta">
+          PO #: <strong>${fmt(r.poNumber)}</strong>
+          &nbsp;·&nbsp; Kit #: <strong>${fmt(r.kitNumber)}</strong>
+          &nbsp;·&nbsp; Part #: <strong>${fmt(r.partNumber)}</strong>
+        </div>
+        <div class="identity-meta">
+          Initiated By: <strong>${fmt(r.initiatedBy)}</strong>
+          &nbsp;·&nbsp; Type: <strong>${fmt(r.ncType)}</strong>
+          &nbsp;·&nbsp; Qty: <strong>${fmt(r.quantity)}</strong>
+        </div>
       </div>
-      <div class="doc-meta-block">
-        <div class="doc-status ${statusClass}">${r.ncrStatus}</div>
-        <div class="doc-date">Initiated: ${fmt(r.createdAt)}</div>
+      <div class="identity-right">
+        <div class="status-badge status-${statusLabel.toLowerCase().replace(/_/g, '-')}">${statusLabel}</div>
+        <div class="step-indicator">${stepLabel}</div>
+        <div class="print-time">Printed: ${printedAt}</div>
       </div>
     </div>
 
-    <section class="form-section">
-      <div class="section-title">Section 1 — Receiving Identification</div>
-      <table class="field-table">
-        ${fieldRow('PO Number', r.poNumber)}
-        ${fieldRow('Kit Number', r.kitNumber)}
-        ${fieldRow('Part Number', r.partNumber)}
-        ${fieldRow('Part Description', r.partDescription)}
-        ${fieldRow('Lot Number', r.lotNumber)}
-        ${fieldRow('Serial Number', r.serialNumber)}
-        ${fieldRow('Quantity', r.quantity)}
-        ${fieldRow('NC Type', r.ncType)}
-        ${fieldRow('Severity', r.severity)}
-        ${fieldRow('Initiated By', r.initiatedBy)}
-        ${fieldRow('NC Description', r.ncDescription, true)}
-      </table>
-    </section>
+    <!-- Step 1 -->
+    ${stepCard(1, 'Receiving Identification', 'Inspector / QA',
+      twoCol('RNCR NUMBER', r.recNcrNumber, 'NC TYPE', r.ncType) +
+      twoCol('SEVERITY', r.severity, 'QUANTITY', r.quantity) +
+      twoCol('PO NUMBER', r.poNumber, 'KIT NUMBER', r.kitNumber) +
+      twoCol('PART NUMBER', r.partNumber, 'PART DESCRIPTION', r.partDescription) +
+      twoCol('LOT NUMBER', r.lotNumber, 'SERIAL NUMBER', r.serialNumber) +
+      oneCol('NON-CONFORMANCE DESCRIPTION', r.ncDescription),
+      r.step1SignedBy, r.step1SignedAt
+    )}
 
-    <section class="form-section">
-      <div class="section-title">Section 2 — Detailed Description</div>
-      <table class="field-table">
-        ${fieldRow('Detailed Description', r.ncDetailedDesc, true)}
-      </table>
-    </section>
+    <!-- Step 2 -->
+    ${stepCard(2, 'Detailed Investigation', 'Inspector / QA',
+      oneCol('DETAILED DESCRIPTION', r.ncDetailedDesc),
+      r.step2SignedBy, r.step2SignedAt
+    )}
 
-    <section class="form-section">
-      <div class="section-title">Section 3 — Disposition</div>
-      <table class="field-table">
-        ${fieldRow('Disposition', r.disposition)}
-        ${fieldRow('Disposition Notes', r.dispositionNotes, true)}
-        ${fieldRow('Root Cause Category', r.rootCauseCategory)}
-        ${fieldRow('Root Cause Description', r.rootCauseDescription, true)}
-      </table>
-    </section>
+    <!-- Step 3 -->
+    ${stepCard(3, 'Root Cause & Disposition', 'Engineering / QA',
+      twoCol('ROOT CAUSE CATEGORY', r.rootCauseCategory, 'DISPOSITION', r.disposition) +
+      oneCol('ROOT CAUSE DESCRIPTION', r.rootCauseDescription) +
+      oneCol('DISPOSITION NOTES', r.dispositionNotes),
+      r.step3SignedBy, r.step3SignedAt
+    )}
 
-    <section class="form-section">
-      <div class="section-title">Section 4 — Corrective Action</div>
-      <table class="field-table">
-        ${fieldRow('Corrective Action', r.correctiveAction, true)}
-        ${fieldRow('Responsible Party', r.responsibleParty)}
-        ${fieldRow('Due Date', r.dueDate)}
-      </table>
-    </section>
+    <!-- Step 4 -->
+    ${stepCard(4, 'Corrective Action / Mfg Plan', 'Manufacturing Engineer',
+      twoCol('RESPONSIBLE PARTY', r.responsibleParty, 'DUE DATE', r.dueDate) +
+      oneCol('CORRECTIVE ACTION', r.correctiveAction),
+      r.step4SignedBy, r.step4SignedAt
+    )}
 
-    <section class="form-section">
-      <div class="section-title">Workflow Sign-Off Summary</div>
-      <table class="step-table">
-        <thead>
-          <tr>
-            <th>Step</th>
-            <th>Description</th>
-            <th>Status</th>
-            <th>Signed By</th>
-            <th>Stamp</th>
-            <th>Date / Time</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${stepRow(1, 'Inspector — Initial Write-Up', r.step1SignedBy, r.step1SignedAt)}
-          ${stepRow(2, 'MRB Engineer — Detailed Description', r.step2SignedBy, r.step2SignedAt)}
-          ${stepRow(3, 'MRB Engineer — Disposition & Root Cause', r.step3SignedBy, r.step3SignedAt)}
-          ${stepRow(4, 'Manufacturing Engineer — Corrective Action', r.step4SignedBy, r.step4SignedAt)}
-          ${stepRow(5, 'Technician — Implementation Verification', r.step5SignedBy, r.step5SignedAt, r.techStamp)}
-          ${stepRow(6, 'QA — Final Sign-Off & Closure', r.step6SignedBy, r.step6SignedAt, r.qaApprovalStamp)}
-        </tbody>
-      </table>
-    </section>`;
+    <!-- Step 5 -->
+    ${stepCard(5, 'Tech Execution', 'Technician',
+      twoCol('TECH STAMP #', r.techStamp, '', ''),
+      r.step5SignedBy, r.step5SignedAt, r.techStamp
+    )}
+
+    <!-- Step 6 -->
+    ${stepCard(6, 'QA Final Approval', 'QA Inspector',
+      twoCol('QA APPROVAL STAMP #', r.qaApprovalStamp, '', ''),
+      r.step6SignedBy, r.step6SignedAt, r.qaApprovalStamp
+    )}
+
+    <div class="doc-footer">
+      <span>ShopTrack 360 Pro &nbsp;·&nbsp; ${r.recNcrNumber} &nbsp;·&nbsp; RECEIVING Non-Conformance Report</span>
+      <span>ITAR Controlled &nbsp;·&nbsp; AS9100 Compliant &nbsp;·&nbsp; Printed: ${printedAt}</span>
+    </div>`;
 }
 
+// ── CSS ───────────────────────────────────────────────────────────────────────
 const CSS = `
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -256,224 +294,254 @@ const CSS = `
     font-family: 'Segoe UI', Arial, sans-serif;
     font-size: 11px;
     color: #111;
-    background: #fff;
-    padding: 24px 32px;
-    max-width: 900px;
+    background: #f0f0f0;
+    padding: 0;
+  }
+
+  .page-wrap {
+    max-width: 960px;
     margin: 0 auto;
+    background: #fff;
+    padding: 0 0 32px 0;
   }
 
-  /* ── Page header ── */
-  .page-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    border-bottom: 2px solid #111;
-    padding-bottom: 10px;
-    margin-bottom: 16px;
-  }
-  .company-name {
-    font-size: 15px;
+  /* ── ITAR bar ── */
+  .itar-bar {
+    background: #1a1a2e;
+    color: #e0e0e0;
+    text-align: center;
+    font-size: 9px;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    color: #111;
-  }
-  .company-sub {
-    font-size: 10px;
-    color: #555;
-    margin-top: 2px;
-  }
-  .print-meta {
-    font-size: 10px;
-    color: #666;
-    text-align: right;
-  }
-
-  /* ── Document header ── */
-  .doc-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    background: #f4f4f4;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    padding: 12px 16px;
-    margin-bottom: 14px;
-  }
-  .doc-type {
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    color: #555;
+    letter-spacing: 0.12em;
+    padding: 5px 12px;
     text-transform: uppercase;
-    margin-bottom: 4px;
   }
-  .doc-number {
-    font-size: 20px;
-    font-weight: 700;
-    color: #111;
-    letter-spacing: 0.02em;
-  }
-  .doc-meta-block { text-align: right; }
-  .doc-date { font-size: 10px; color: #666; margin-top: 6px; }
 
-  /* ── Status badge ── */
-  .doc-status {
-    display: inline-block;
-    padding: 3px 10px;
-    border-radius: 3px;
+  /* ── Alert banners ── */
+  .alert-banner {
+    padding: 6px 16px;
     font-size: 11px;
+    font-weight: 600;
+  }
+  .alert-warn { background: #fff3cd; color: #856404; border-bottom: 1px solid #ffc107; }
+  .alert-info { background: #e8f4fd; color: #0c5460; border-bottom: 1px solid #bee5eb; }
+
+  /* ── Identity block ── */
+  .identity-block {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 14px 20px 12px;
+    border-bottom: 2px solid #222;
+    background: #fff;
+  }
+  .identity-left { flex: 1; }
+  .identity-right { text-align: right; flex-shrink: 0; margin-left: 16px; }
+
+  .ncr-number-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+  .ncr-number {
+    font-size: 22px;
+    font-weight: 800;
+    color: #111;
+    letter-spacing: 0.01em;
+  }
+  .severity-badge {
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
   }
-  .status-open    { background: #e8f4fd; color: #1565c0; border: 1px solid #90caf9; }
-  .status-step4   { background: #e3f2fd; color: #0277bd; border: 1px solid #4fc3f7; }
-  .status-closed  { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
-  .status-superseded { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+  .severity-critical  { background: #c0392b; color: #fff; }
+  .severity-major     { background: #e67e22; color: #fff; }
+  .severity-minor     { background: #f1c40f; color: #333; }
+  .severity-          { background: #ccc;    color: #555; }
 
-  /* ── Supersede banners ── */
-  .supersede-banner {
-    background: #fff3e0;
-    border: 1px solid #ffcc80;
+  .type-tag {
+    padding: 2px 8px;
     border-radius: 3px;
-    padding: 6px 12px;
-    font-size: 11px;
-    color: #bf360c;
-    margin-bottom: 10px;
-  }
-  .supersedes-banner {
-    background: #f3e5f5;
-    border: 1px solid #ce93d8;
-    border-radius: 3px;
-    padding: 6px 12px;
-    font-size: 11px;
-    color: #6a1b9a;
-    margin-bottom: 10px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: #2c3e50;
+    color: #fff;
   }
 
-  /* ── Form sections ── */
-  .form-section {
-    margin-bottom: 14px;
+  .identity-meta {
+    font-size: 11px;
+    color: #444;
+    margin-bottom: 3px;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .status-open         { background: #d6eaf8; color: #1a5276; }
+  .status-step4-signed { background: #d4e6f1; color: #1f618d; }
+  .status-closed       { background: #d5f5e3; color: #1e8449; }
+  .status-rejected     { background: #fadbd8; color: #922b21; }
+
+  .step-indicator {
+    font-size: 10px;
+    color: #777;
+    margin-bottom: 2px;
+  }
+  .print-time {
+    font-size: 9px;
+    color: #999;
+  }
+
+  /* ── Step cards ── */
+  .step-card {
+    margin: 10px 16px 0;
     border: 1px solid #ddd;
     border-radius: 3px;
     overflow: hidden;
     page-break-inside: avoid;
   }
-  .section-title {
-    background: #222;
-    color: #fff;
-    font-size: 10px;
-    font-weight: 600;
+
+  .step-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+  }
+  .step-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .step-role {
+    font-size: 9px;
+    opacity: 0.85;
     letter-spacing: 0.06em;
-    text-transform: uppercase;
-    padding: 5px 10px;
   }
 
-  /* ── Field table ── */
-  .field-table {
-    width: 100%;
-    border-collapse: collapse;
+  .step-body {
+    padding: 10px 12px 0;
+    background: #fff;
   }
-  .field-table tr:nth-child(even) { background: #fafafa; }
+
+  /* ── Field layout ── */
+  .two-col {
+    display: flex;
+    gap: 0;
+    margin-bottom: 8px;
+  }
+  .field-block {
+    flex: 1;
+    padding-right: 16px;
+  }
+  .field-block.full-width {
+    flex: none;
+    width: 100%;
+    padding-right: 0;
+    margin-bottom: 8px;
+  }
   .field-label {
-    width: 180px;
-    padding: 5px 10px;
-    font-weight: 600;
-    color: #444;
-    font-size: 10px;
-    border-right: 1px solid #e0e0e0;
-    vertical-align: top;
-    white-space: nowrap;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 2px;
   }
   .field-value {
-    padding: 5px 10px;
-    color: #111;
     font-size: 11px;
-    vertical-align: top;
+    color: #111;
+    font-weight: 500;
   }
-  .field-wide {
+  .field-multiline {
     white-space: pre-wrap;
     word-break: break-word;
-  }
-
-  /* ── Step table ── */
-  .step-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 10px;
-  }
-  .step-table thead tr {
-    background: #444;
-    color: #fff;
-  }
-  .step-table th {
-    padding: 5px 8px;
-    text-align: left;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    font-size: 9px;
-    text-transform: uppercase;
-  }
-  .step-table td { padding: 5px 8px; border-bottom: 1px solid #e8e8e8; }
-  .step-num   { font-weight: 700; white-space: nowrap; width: 48px; }
-  .step-label { color: #333; }
-  .step-signer { font-weight: 600; }
-  .step-stamp  { color: #555; }
-  .step-date  { white-space: nowrap; color: #555; }
-  .step-signed  { background: #f1f8f1; }
-  .step-pending { background: #fff; color: #888; }
-
-  /* ── Badges ── */
-  .badge {
-    display: inline-block;
-    padding: 2px 6px;
+    line-height: 1.5;
+    background: #fafafa;
+    border: 1px solid #eee;
     border-radius: 2px;
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    padding: 5px 8px;
+    font-size: 11px;
   }
-  .badge-signed  { background: #c8e6c9; color: #1b5e20; }
-  .badge-pending { background: #f5f5f5; color: #9e9e9e; border: 1px solid #e0e0e0; }
+
+  /* ── Signed / pending rows ── */
+  .signed-row {
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: #eafaf1;
+    border-top: 1px solid #a9dfbf;
+    font-size: 10px;
+    color: #1e8449;
+  }
+  .pending-row {
+    margin-top: 8px;
+    padding: 6px 10px;
+    background: #f9f9f9;
+    border-top: 1px solid #e0e0e0;
+    font-size: 10px;
+    color: #aaa;
+    font-style: italic;
+  }
 
   /* ── Footer ── */
-  .page-footer {
-    margin-top: 20px;
-    border-top: 1px solid #ccc;
+  .doc-footer {
+    margin: 16px 16px 0;
     padding-top: 8px;
+    border-top: 1px solid #ccc;
     display: flex;
     justify-content: space-between;
     font-size: 9px;
     color: #999;
   }
 
-  /* ── Print overrides ── */
-  @media print {
-    body { padding: 12px 16px; }
-    .no-print { display: none !important; }
-    .form-section { page-break-inside: avoid; }
-    @page { margin: 0.6in 0.5in; size: letter portrait; }
-  }
-
   /* ── Screen-only print button ── */
+  .print-btn-bar {
+    padding: 12px 16px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
   .print-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #111;
+    background: #1a1a2e;
     color: #fff;
     border: none;
     border-radius: 4px;
-    padding: 8px 18px;
+    padding: 7px 16px;
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
-    margin-bottom: 16px;
+    letter-spacing: 0.02em;
   }
-  .print-btn:hover { background: #333; }
-  @media print { .print-btn { display: none; } }
+  .print-btn:hover { background: #2c3e50; }
+
+  /* ── Print overrides ── */
+  @media print {
+    body { background: #fff; }
+    .page-wrap { max-width: 100%; padding-bottom: 0; }
+    .print-btn-bar { display: none !important; }
+    .step-card { page-break-inside: avoid; margin: 6px 8px 0; }
+    .identity-block { padding: 10px 12px; }
+    @page { margin: 0.5in 0.4in; size: letter portrait; }
+  }
 `;
 
+// ── Handler ───────────────────────────────────────────────────────────────────
 export default async function handler(req: Request, res: Response) {
   try {
     const ncrNumber = (req.query.ncrNumber as string | undefined)?.trim();
@@ -482,6 +550,11 @@ export default async function handler(req: Request, res: Response) {
     if (!ncrNumber) {
       return res.status(400).send('<p>Missing required query param: ncrNumber</p>');
     }
+
+    const printedAt = new Date().toLocaleString('en-US', {
+      year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: '2-digit', minute: '2-digit',
+    });
 
     let bodyHtml = '';
     let docTitle = ncrNumber;
@@ -492,61 +565,34 @@ export default async function handler(req: Request, res: Response) {
         .from(recNcrForms)
         .where(eq(recNcrForms.recNcrNumber, ncrNumber))
         .limit(1);
-
-      if (!rows.length) {
-        return res.status(404).send(`<p>Rec-NCR not found: ${ncrNumber}</p>`);
-      }
-      bodyHtml = buildRecHtml(rows[0]);
-      docTitle = rows[0].recNcrNumber;
+      if (!rows.length) return res.status(404).send(`<p>Rec-NCR not found: ${ncrNumber}</p>`);
+      bodyHtml = buildRecHtml(rows[0], printedAt);
+      docTitle  = rows[0].recNcrNumber;
     } else {
       const rows = await db
         .select()
         .from(ncrWorkflow)
         .where(eq(ncrWorkflow.ncrNumber, ncrNumber))
         .limit(1);
-
-      if (!rows.length) {
-        return res.status(404).send(`<p>NCR not found: ${ncrNumber}</p>`);
-      }
-      bodyHtml = buildShopHtml(rows[0]);
-      docTitle = rows[0].ncrNumber;
+      if (!rows.length) return res.status(404).send(`<p>NCR not found: ${ncrNumber}</p>`);
+      bodyHtml = buildShopHtml(rows[0], printedAt);
+      docTitle  = rows[0].ncrNumber;
     }
-
-    const printedAt = new Date().toLocaleString('en-US', {
-      year: 'numeric', month: 'short', day: 'numeric',
-      hour: '2-digit', minute: '2-digit',
-    });
 
     const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NCR Print — ${docTitle}</title>
+  <title>NCR — ${docTitle}</title>
   <style>${CSS}</style>
 </head>
 <body>
-  <div class="page-header">
-    <div>
-      <div class="company-name">ShopTrack 360</div>
-      <div class="company-sub">Quality Management System</div>
+  <div class="page-wrap">
+    <div class="print-btn-bar">
+      <button class="print-btn" onclick="window.print()">&#128438; Print / Save as PDF</button>
     </div>
-    <div class="print-meta">
-      <div>Printed: ${printedAt}</div>
-      <div style="margin-top:2px;font-size:9px;">CONTROLLED COPY — VERIFY CURRENCY BEFORE USE</div>
-    </div>
-  </div>
-
-  <button class="print-btn no-print" onclick="window.print()">
-    &#128438; Print / Save as PDF
-  </button>
-
-  ${bodyHtml}
-
-  <div class="page-footer">
-    <span>ShopTrack 360 — Non-Conformance Report</span>
-    <span>${docTitle}</span>
-    <span>Printed: ${printedAt}</span>
+    ${bodyHtml}
   </div>
 </body>
 </html>`;

@@ -5701,6 +5701,22 @@
       "classifiedAt": 1791693720144,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791693593678_file_olvOw8uo4h.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "An NCR (Non-Conformance Report) form template showing a multi-step process workflow (NC Identification, Detailed Investigation, Root Cause & Disposition, Corrective Action, Tech Execution, QA Final Approval). Provided as a reference for creating improved process-specific and inspection variants.",
+      "fileName": "screenshot-2026-10-11T21-33-54.jpg",
+      "classifiedAt": 1791754503422,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791754434910_file_Hq4RBmR4f9.jpg"
     }
   ]
 }
