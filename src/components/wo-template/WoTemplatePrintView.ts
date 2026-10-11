@@ -2,7 +2,8 @@
  * WoTemplatePrintView — opens a new browser tab with a print-optimised layout
  * for the Work Order Template.
  *
- * Three print modes:
+ * Four print modes:
+ *   'step3'  — after Parts & Materials sign-off  (Sections 1–3 filled, 4–7 blank wet-sig for shop floor)
  *   'step5'  — after QA Inspection #1 sign-off  (Sections 1–5, wet-sig for 6 & 7)
  *   'step6'  — after QA Final Sign-Off           (Sections 1–6, wet-sig for 7)
  *   'step7'  — after Supervisor Close-Out        (Full document, all 7 sections)
@@ -189,7 +190,7 @@ function sigBlock(
 // ─────────────────────────────────────────────────────────────────────────────
 // Build HTML
 // ─────────────────────────────────────────────────────────────────────────────
-function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
+function buildHtml(w: WoTemplate, mode: 'step3' | 'step5' | 'step6' | 'step7'): string {
   const today = new Date().toLocaleDateString('en-US');
   const isMfg = w.woType === 'mfg';
   const docSubtitle = isMfg ? 'Manufacturing / Production' : 'MRO / Maintenance';
@@ -296,6 +297,23 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
     </table>` : '';
 
   // Wet-sig blocks for pending steps
+
+  // step3 — planning complete, shop floor sections blank
+  const wetSig3 = mode === 'step3' ? `
+    <div class="wet-sig-section">
+      <div class="wet-sig-title">To be completed on the shop floor — Tech Execution, QA Inspection &amp; Close-Out (Sections 4\u2013${isMfg ? '6' : '7'}):</div>
+      <div class="wet-sig-grid">
+        <div class="wet-sig-col"><div class="line"></div><div class="label">Technician Sign-Off</div><div class="sub">Tech Stamp # / Date</div></div>
+        <div class="wet-sig-col"><div class="line"></div><div class="label">QA Inspection #1</div><div class="sub">QA Stamp # / Date</div></div>
+        <div class="wet-sig-col"><div class="line"></div><div class="label">QA Final Sign-Off</div><div class="sub">QA Stamp # / Date</div></div>
+      </div>
+      ${!isMfg ? `<div class="wet-sig-grid" style="margin-top:16px;">
+        <div class="wet-sig-col"><div class="line"></div><div class="label">Supervisor Close-Out</div><div class="sub">Supervisor Stamp # / Date</div></div>
+        <div class="wet-sig-col"></div>
+        <div class="wet-sig-col"></div>
+      </div>` : ''}
+    </div>` : '';
+
   const wetSig5 = mode === 'step5' ? `
     <div class="wet-sig-section">
       <div class="wet-sig-title">To be completed — QA Final Sign-Off &amp; Supervisor Close-Out (Steps 6 &amp; 7):</div>
@@ -322,12 +340,10 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
       <span>${w.woNumber} &nbsp;·&nbsp; ${w.woStatus} &nbsp;·&nbsp; ${today}</span>
     </div>`;
 
-  const body = `
-    ${header}
-    ${sec1}${sec2}${sec3}${sec4}${sec5}${sec6}${sec7}
-    ${wetSig5}${wetSig6}
-    ${footer}
-  `;
+  // step3 mode: only print sections 1–3, skip 4–7 data tables
+  const body = mode === 'step3'
+    ? `${header}${sec1}${sec2}${sec3}${wetSig3}${footer}`
+    : `${header}${sec1}${sec2}${sec3}${sec4}${sec5}${sec6}${sec7}${wetSig5}${wetSig6}${footer}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -351,7 +367,7 @@ function buildHtml(w: WoTemplate, mode: 'step5' | 'step6' | 'step7'): string {
 // ─────────────────────────────────────────────────────────────────────────────
 // Public entry point
 // ─────────────────────────────────────────────────────────────────────────────
-export function openWoPrintView(wo: WoTemplate, mode: 'step5' | 'step6' | 'step7'): void {
+export function openWoPrintView(wo: WoTemplate, mode: 'step3' | 'step5' | 'step6' | 'step7'): void {
   const html = buildHtml(wo, mode);
   // Use a Blob URL instead of document.write to avoid unsafe DOM injection
   const blob = new Blob([html], { type: 'text/html' });

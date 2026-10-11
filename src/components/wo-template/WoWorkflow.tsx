@@ -1330,6 +1330,15 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
           </FieldRow>
         </div>
         <SignButton step={3} canSign={canSign(3)} {...signProps} />
+        {stepSigned(3) && (
+          <button
+            onClick={() => openWoPrintView(wo, 'step3')}
+            className="mt-3 text-xs px-4 py-1.5 rounded font-semibold flex items-center gap-1.5"
+            style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))' }}
+          >
+            🖨 Print Planning Package (Sections 1–3)
+          </button>
+        )}
       </WoSection>
 
       {/* ── Section 4 — Tech Execution (shared) ───────────────────────────── */}
