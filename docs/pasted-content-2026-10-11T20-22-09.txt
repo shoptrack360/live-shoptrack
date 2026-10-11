@@ -1,0 +1,190 @@
+M4 WO Planning — Complete Implementation Guide
+This documents everything built for the WO Planning module. Apply these in order.
+
+Step 1 — Database Schema: work_orders table additions
+In src/server/db/neon-schema.ts, ensure the work_orders table includes these columns beyond the basic fields. The status lifecycle is draft → open → in-progress → on-hold → released → approved / rejected / complete / cancelled:
+
+export const workOrders = pgTable('work_orders', {
+  id:             varchar('id', { length: 36 }).primaryKey(),
+  woNumber:       varchar('wo_number', { length: 32 }).notNull().unique(),
+  title:          varchar('title', { length: 255 }).notNull(),
+  description:    text('description'),
+  partNumber:     varchar('part_number', { length: 64 }),
+  quantity:       integer('quantity'),
+  status:         varchar('status', { length: 32 }).default('draft').notNull(),
+  priority:       varchar('priority', { length: 16 }).default('normal'),
+  assignedTo:     varchar('assigned_to', { length: 36 }).references(() => user.id),
+  dueDate:        timestamp('due_date'),
+  completedAt:    timestamp('completed_at'),
+  qaStatus:       varchar('qa_status', { length: 32 }),
+  qaInspectedBy:  varchar('qa_inspected_by', { length: 64 }),
+  qaInspectedAt:  timestamp('qa_inspected_at'),
+  qaStamp:        varchar('qa_stamp', { length: 32 }),
+  qaNotes:        text('qa_notes'),
+  tenantId:       varchar('tenant_id', { length: 36 }),
+  createdAt:      timestamp('created_at').defaultNow(),
+  updatedAt:      timestamp('updated_at').defaultNow(),
+});
+Step 2 — Database Schema: wo_steps table
+Add this new table to src/server/db/neon-schema.ts:
+
+export const woSteps = pgTable('wo_steps', {
+  id:             varchar('id', { length: 36 }).primaryKey(),
+  woId:           varchar('wo_id', { length: 36 }).notNull(),
+  stepNumber:     integer('step_number').notNull().default(1),
+  title:          varchar('title', { length: 255 }).notNull(),
+  description:    text('description'),
+  team:           varchar('team', { length: 64 }),
+  estimatedHours: integer('estimated_hours'),
+  status:         varchar('status', { length: 32 }).default('planned').notNull(),
+  assignedTo:     varchar('assigned_to', { length: 128 }),
+  notes:          text('notes'),
+  tenantId:       varchar('tenant_id', { length: 36 }),
+  createdAt:      timestamp('created_at').defaultNow().notNull(),
+  updatedAt:      timestamp('updated_at').defaultNow().notNull(),
+});
+Step 3 — Migration endpoint: wo_steps table
+Create src/server/api/admin/migrate/wo-steps/POST.ts. This is an idempotent CREATE TABLE IF NOT EXISTS endpoint:
+
+Creates the wo_steps table with all columns from Step 2
+Creates two indexes: idx_wo_steps_wo_id on (wo_id) and idx_wo_steps_tenant on (tenant_id, wo_id)
+Returns { ok: true, message: 'wo_steps table ready' } on success
+Register in src/server/entry.ts:
+
+app.post('/api/admin/migrate/wo-steps', admin__migrate__wo_steps__post);
+Step 4 — API: WO Steps GET
+Create src/server/api/modules/wo-steps/GET.ts:
+
+Requires session; returns 401 if not authenticated
+Reads woId from query string; returns 400 if missing
+Queries woSteps table filtered by woId AND tenantId (when present), ordered by stepNumber ascending using and(...conditions) pattern
+Returns { records: rows }
+Returns 500 on DB error (the frontend uses this 500 to detect that the migration hasn't run yet and shows a "Run Migration" button)
+Register:
+
+app.get('/api/modules/wo-steps', modules__wo_steps__get);
+Step 5 — API: WO Steps POST
+Create src/server/api/modules/wo-steps/POST.ts:
+
+Requires session; auditors get 403
+Accepts body: { woId, title, description?, team?, estimatedHours?, assignedTo?, notes? }
+Returns 400 if woId or title missing
+Auto-assigns stepNumber by querying MAX(step_number) for that woId/tenantId and adding 1
+Inserts new step with status: 'planned'
+Returns { record: row } with status 201
+Register:
+
+app.post('/api/modules/wo-steps', modules__wo_steps__post);
+Step 6 — API: WO Steps PATCH
+Create src/server/api/modules/wo-steps/PATCH.ts:
+
+Requires session; auditors get 403
+Reads step id from req.params.id (cast via String())
+Accepts any subset of: title, description, team, estimatedHours, status, assignedTo, notes, stepNumber
+Builds a partial update object, always sets updatedAt: new Date()
+Writes audit log entry with action WO_STEP_UPDATE
+Returns { ok: true }
+Register:
+
+app.patch('/api/modules/wo-steps', modules__wo_steps__patch);
+Note: the route is registered without /:id — the id is passed in req.params via the Express route param, but the registration path is flat. Verify how your entry.ts handles parameterized patches for this module and match the pattern used by other PATCH routes in the project.
+
+Step 7 — API: WO PATCH (status updates + QA buyout auto-task)
+Update src/server/api/modules/work-orders/PATCH.ts with this full logic:
+
+Role enforcement (owner bypasses all):
+
+Auditors: always 403
+Workers: cannot set status to complete or cancelled
+Non-QA, non-admin users: cannot set status to approved or rejected (QA-only statuses)
+On status → released: After updating the WO, auto-insert a WO_BUYOUT QA task into the qa_tasks table:
+
+taskNumber: QA-BUY-<woNumber>-<timestamp> (truncated to 32 chars)
+title: Final Buyout — <woNumber>: <title>
+description: auto-generated text referencing the part number
+workOrder: the WO's woNumber
+partNumber: from the WO
+status: 'pending'
+priority: from the WO
+submittedBy: sessionUser.id
+tenantId: from session
+linkedWoId: the WO's id
+taskType: 'WO_BUYOUT'
+This insert is non-fatal — wrap in try/catch, log the error, but always return success for the WO update itself.
+
+On status → complete: Set completedAt: new Date() and qaStatus: 'PENDING_QA' on the WO.
+
+Write an audit log entry with action WO_UPDATE after every successful update.
+
+Step 8 — Page: src/pages/modules/wo-planning/index.tsx
+Replace the existing 3-tab WO Planning page with a 6-tab layout. The tabs in order are:
+
+#	Key	Label	Icon	Behaviour
+1	woList	WO List	ClipboardList	Full CRUD list with search + status filter chips
+2	stepBuilder	Step Builder	Layers	Add/edit/reorder steps for selected WO
+3	release	Release	Rocket	WO summary + confirm-to-release action
+4	techTracking	Tech Tracking	Wrench	Read-only, tinted, lock icon on tab
+5	qaTracking	QA Tracking	ShieldCheck	Read-only, tinted, lock icon on tab
+6	buyout	Final Buyout	CheckCircle2	QA/admin approve or reject with confirmation
+Tab type definition:
+
+type Tab = 'woList' | 'stepBuilder' | 'release' | 'techTracking' | 'qaTracking' | 'buyout';
+Tabs 4 & 5 (read-only) render a TrackerReadOnlyTab component that:
+
+Shows a tinted overlay (accent tint for tech, green tint for QA) with pointerEvents: 'none'
+Shows a lock icon + info banner explaining the tab is handled by tracker modules
+Shows the selected WO's number, title, and status in a card
+Renders a dimmed tab button with a Lock icon suffix and opacity: 0.75
+Tab 6 (Final Buyout) BuyoutTab component:
+
+Shows a warning banner if WO is not yet released
+Shows WO summary card (same layout as Release tab)
+If status is approved or rejected: shows a final status badge (green/red) + Print button
+If status is released and user is QA or admin: shows Approve (green) and Reject (red) buttons + Print button
+If status is released and user is not QA/admin: shows a locked message "Final buyout requires QA role"
+Approve/Reject each trigger a two-step confirmation panel before calling PATCH /api/modules/work-orders with { id, status: 'approved' | 'rejected' }
+isQaOrAdmin = userRole === 'qa' || isAdmin
+Tab 3 (Release) ReleaseTab component:
+
+Shows WO summary card + step sequence list
+If already released/complete: shows a green "Released" badge + Print button (window.print())
+If not yet released: shows a green "Release WO" button → confirm panel → calls PATCH /api/modules/work-orders with { id, status: 'released' }
+Confirmation panel uses danger-tinted background with Cancel + confirm buttons
+Tab 2 (Step Builder) StepBuilderTab component:
+
+Shows a subbar with WO number, title, step count, estimated hours total, Refresh, and Add Step buttons
+Inline StepForm appears above the table when adding; inline row expansion when editing
+Each step row has: step number, title + description, team, est hours, assigned to, status dropdown (planned/in-progress/complete/hold), up/down reorder buttons, edit button
+Reorder swaps stepNumber values between two steps via two parallel PATCH calls
+Status dropdown calls PATCH /api/modules/wo-steps immediately on change
+Tab 1 (WO List) WoListTab component:
+
+Search input + status filter chips (all/draft/open/released/approved/rejected/complete)
+Table columns: WO#, Title, Part#, Priority, Status, Due Date, Steps (placeholder —), Actions
+Action buttons per row: STEPS (switches to stepBuilder tab) and RELEASE (switches to release tab, hidden if already released/complete)
+New WO button opens NewWoModal
+NewWoModal: Fields: WO Number (required), Title (required), Part Number, Quantity, Priority (select: low/normal/high/critical), Due Date. Posts to POST /api/modules/work-orders.
+
+CSS style object naming rules (critical — these names are enforced by the linter):
+
+Modal backdrop: backdropCss (NOT overlay)
+Modal panel: panelCss (NOT modal)
+Step form card: stepFormCss (NOT card)
+Migration banner: If GET /api/modules/wo-steps returns 500, set migrated = false and show a "Run Migration" button in the header that calls POST /api/admin/migrate/wo-steps. On success, re-fetch steps and set migrated = true.
+
+Stamp gate: Standard useStampAuth('wo-planning') pattern with StampAuthModal and onBack={() => void navigate('/dashboard')}.
+
+isAdmin derivation:
+
+const isAdmin = !!(sessionUser?.isAdmin) || userRole === 'admin';
+Pre-computed lookup maps (must be outside any render or .map() callback — module-level):
+
+const PRIORITY_LABELS = buildPriorityLabels();   // from wo_planning.priority content
+const STATUS_CHIP_LABELS = buildStatusChipLabels(); // from wo_planning.woList.statusChips content
+Step 9 — Content: src/content/pages/wo-planning.json
+The page uses import { wo_planning } from 'virtual:content' for all user-visible strings. Ensure the content file has these top-level keys: meta, itar, breadcrumb, heading, subtitle, tabs, priority, woList, newWoModal, stepBuilder, release, techTracking, qaTracking, buyout, toasts, migrate.
+
+Step 10 — Route registration
+Ensure /modules/wo-planning is registered in src/routes.tsx pointing to the WoPlanningPage component.
+
+That is the complete WO Planning implementation as it exists in the current codebase — every component, API handler, schema table, migration endpoint, and behavioral rule, in the order they need to be built.
