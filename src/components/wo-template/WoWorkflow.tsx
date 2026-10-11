@@ -122,7 +122,7 @@ function ReadonlyField({ value }: { value: string | null | undefined }) {
 
 function SignButton({
   step, canSign, confirmStep, signing, signError,
-  onRequestConfirm, onConfirm, onCancel, username,
+  onRequestConfirm, onConfirm, onCancel, username, isMfg,
 }: {
   step: number; canSign: boolean; confirmStep: number | null;
   signing: boolean; signError: string;
@@ -130,7 +130,9 @@ function SignButton({
   onConfirm: (s: number) => void;
   onCancel: () => void;
   username: string;
+  isMfg?: boolean;
 }) {
+  const isClosureStep = step === 7 || (isMfg && step === 6);
   if (!canSign) return null;
   if (confirmStep === step) {
     return (
@@ -141,7 +143,7 @@ function SignButton({
         <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
           Sign Section {step} as <span style={{ color: 'hsl(var(--primary))' }}>{username}</span>?
           {' '}This action is permanent and cannot be undone.
-          {step === 7 && (
+          {isClosureStep && (
             <span className="block mt-1 text-xs font-normal" style={{ color: 'hsl(var(--muted-foreground))' }}>
               A compliance email will be sent automatically on close-out.
             </span>
@@ -1037,6 +1039,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
     confirmStep,
     signing,
     signError,
+    isMfg,
     onRequestConfirm: (s: number) => { setConfirmStep(s); setSignError(''); },
     onConfirm: (s: number) => void handleSign(s),
     onCancel: () => setConfirmStep(null),

@@ -95,6 +95,7 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
       (r.woNumber ?? '').toLowerCase().includes(q) ||
       (r.workOrderNumber ?? '').toLowerCase().includes(q) ||
       (r.aircraftSN ?? '').toLowerCase().includes(q) ||
+      (r.assemblyNumber ?? '').toLowerCase().includes(q) ||
       (r.taskNumber ?? '').toLowerCase().includes(q) ||
       (r.initiatedBy ?? '').toLowerCase().includes(q);
       return matchStatus && matchSearch;
@@ -109,9 +110,8 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
       <div className="flex items-center justify-between gap-3 flex-wrap">
         <h2
           className="text-base font-bold"
-          style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}>Work Orders Log
-
-
+          style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}>
+          Work Order Planning
         </h2>
 
         <div className="flex items-center gap-2">
@@ -165,7 +165,7 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
       {/* ── Search ── */}
       <input
         type="text"
-        placeholder="Search WO #, Aircraft S/N, Task #, initiated by…"
+        placeholder="Search WO #, Aircraft S/N, Assembly #, Task #, initiated by…"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className="rounded px-3 py-2 text-sm outline-none w-full max-w-md"
@@ -232,24 +232,55 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
                 {/* Left: WO number + meta */}
                 <div className="flex flex-col gap-0.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-bold font-mono text-sm" style={{ color: 'hsl(var(--primary))' }}>
+                    <span
+                      className="font-bold font-mono text-sm"
+                      style={{ color: wo.woType === 'mfg' ? 'hsl(var(--secondary))' : 'hsl(var(--primary))' }}
+                    >
                       {wo.woNumber}
                     </span>
-                    <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      WO #{wo.workOrderNumber}
+                    <span
+                      className="text-[10px] font-bold px-1.5 py-0.5 rounded"
+                      style={{
+                        background: wo.woType === 'mfg' ? 'hsl(var(--secondary) / 0.15)' : 'hsl(var(--primary) / 0.15)',
+                        color: wo.woType === 'mfg' ? 'hsl(var(--secondary))' : 'hsl(var(--primary))',
+                      }}
+                    >
+                      {wo.woType === 'mfg' ? 'MFG' : 'MRO'}
                     </span>
-                    <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      · {wo.aircraftSN}
-                    </span>
-                    <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      · Task {wo.taskNumber}
-                    </span>
+                    {wo.woType === 'mfg' ? (
+                      <>
+                        {wo.aircraftSN && (
+                          <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            S/N {wo.aircraftSN}
+                          </span>
+                        )}
+                        {wo.assemblyNumber && (
+                          <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            · Asm {wo.assemblyNumber}
+                          </span>
+                        )}
+                        {wo.assemblyRevLevel && (
+                          <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            · Rev {wo.assemblyRevLevel}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                          · {wo.aircraftSN}
+                        </span>
+                        <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                          · Task {wo.taskNumber}
+                        </span>
+                      </>
+                    )}
                   </div>
-                  {wo.woDescription &&
-              <p className="text-xs truncate max-w-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  {wo.woDescription && (
+                    <p className="text-xs truncate max-w-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
                       {wo.woDescription}
                     </p>
-              }
+                  )}
                   <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     Initiated by {wo.initiatedBy} · {formatDT(wo.createdAt)}
                   </p>

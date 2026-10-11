@@ -174,10 +174,10 @@ export function formatDateMMDDYYYY(v: string | null | undefined): string {
 
 // ── Role gates per step ───────────────────────────────────────────────────────
 export const WO_STEP_ROLE_GATES: Record<number, string[]> = {
-  1: ['inspector', 'admin'],
+  1: ['inspector', 'manufacturing_engineer', 'admin'],
   2: ['manufacturing_engineer', 'admin'],
   3: ['manufacturing_engineer', 'admin'],
-  4: ['tech', 'admin'],
+  4: ['tech', 'manufacturing_engineer', 'admin'],
   5: ['qa', 'admin'],
   6: ['qa', 'admin'],
   7: ['admin'],
@@ -194,10 +194,10 @@ export const WO_STEP_LABELS: Record<number, string> = {
 };
 
 export const WO_STEP_ROLE_LABELS: Record<number, string> = {
-  1: 'Inspector / Admin',
+  1: 'Inspector / Mfg Engineer / Admin',
   2: 'Manufacturing Engineer',
   3: 'Manufacturing Engineer',
-  4: 'Technician',
+  4: 'Technician / Mfg Engineer',
   5: 'QA Inspector',
   6: 'QA Inspector',
   7: 'Supervisor / Admin',
