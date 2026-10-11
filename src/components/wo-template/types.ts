@@ -124,7 +124,7 @@ export function woStatusLabel(status: string): string {
   const map: Record<string, string> = {
     OPEN:             'Open',
     STEP4_SIGNED:     'Tech Signed',
-    QA1_PASSED:       'QA1 Passed',
+    QA1_PASSED:       'QA1 Approved',
     QA1_FAILED:       'QA1 Failed',
     FINAL_APPROVED:   'Final Approved',
     FINAL_REJECTED:   'Final Rejected',

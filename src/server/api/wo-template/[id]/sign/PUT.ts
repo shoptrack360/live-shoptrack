@@ -7,7 +7,7 @@
  *
  * Status transitions:
  *   Step 4 sign → STEP4_SIGNED
- *   Step 5 sign → QA1_PASSED | QA1_FAILED  (based on fields.qa1Result)
+ *   Step 5 sign → QA1_PASSED | QA1_FAILED  (based on fields.qa1Result: APPROVED | REJECTED)
  *   Step 6 sign → FINAL_APPROVED | FINAL_REJECTED  (based on fields.qaFinalResult)
  *   Step 7 sign → CLOSED  + compliance email fires
  *
@@ -145,8 +145,8 @@ export default async function handler(req: Request, res: Response) {
         update.step5SignedBy = signedBy;
         update.step5SignedAt = now;
         if (stampNumber) update.qa1Stamp = stampNumber;
-        const qa1 = (fields?.qa1Result as string | undefined) ?? 'PASS';
-        update.woStatus = qa1 === 'FAIL' ? 'QA1_FAILED' : 'QA1_PASSED';
+        const qa1 = (fields?.qa1Result as string | undefined) ?? 'APPROVED';
+        update.woStatus = qa1 === 'REJECTED' ? 'QA1_FAILED' : 'QA1_PASSED';
         break;
       }
       case 6: {

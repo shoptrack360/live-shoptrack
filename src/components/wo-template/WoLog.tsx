@@ -25,7 +25,7 @@ const STATUS_CHIPS = [
   { key: 'ALL',            label: 'All' },
   { key: 'OPEN',           label: 'Open' },
   { key: 'STEP4_SIGNED',   label: 'Tech Signed' },
-  { key: 'QA1_PASSED',     label: 'QA1 Passed' },
+  { key: 'QA1_PASSED',     label: 'QA1 Approved' },
   { key: 'QA1_FAILED',     label: 'QA1 Failed' },
   { key: 'FINAL_APPROVED', label: 'Final Approved' },
   { key: 'FINAL_REJECTED', label: 'Final Rejected' },

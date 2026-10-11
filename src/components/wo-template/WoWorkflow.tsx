@@ -10,7 +10,7 @@
  *           + optional free-text notes. Fully optional — no required fields.
  * Step 4 — Tech Execution: Per-step rows from Step 2 planned steps. Each row has
  *           tech notes, tech stamp (from tracker or session), QA stamp (from qa_inspections).
- * Step 5 — QA Inspection #1: Per-step results table + overall PASS/FAIL + notes + stamp.
+ * Step 5 — QA Inspection #1: Per-step results table + overall APPROVED/REJECTED + notes + stamp.
  * Step 6 — QA Final Sign-Off: APPROVED/REJECTED + notes + stamp.
  * Step 7 — Supervisor Close-Out: Notes + stamp → CLOSED + compliance email.
  */
@@ -1382,13 +1382,13 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
               <ReadonlyField value={wo.qa1Result} />
             ) : (
               <select
-                value={d('qa1Result', wo.qa1Result) || 'PASS'}
+                value={d('qa1Result', wo.qa1Result) || 'APPROVED'}
                 onChange={e => set('qa1Result', e.target.value)}
                 disabled={!canSign(5)}
                 style={{ ...inputStyle(!canSign(5)), cursor: !canSign(5) ? 'default' : 'pointer' }}
               >
-                <option value="PASS">PASS</option>
-                <option value="FAIL">FAIL</option>
+                <option value="APPROVED">APPROVED</option>
+                <option value="REJECTED">REJECTED</option>
               </select>
             )}
           </FieldRow>
