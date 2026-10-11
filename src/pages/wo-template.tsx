@@ -35,9 +35,9 @@ export default function WoTemplatePage() {
       const raw = sessionStorage.getItem(SESSION_KEY);
       if (raw) setSession(JSON.parse(raw) as WoSession);
     } catch {
+
       // ignore
-    }
-    setSessionLoaded(true);
+    }setSessionLoaded(true);
   }, []);
 
   function handleLogin(s: WoSession) {
@@ -76,10 +76,10 @@ export default function WoTemplatePage() {
     }
     try {
       const res = await fetch(`/api/wo-template?id=${id}`);
-      if (!res.ok) { backToLog(); return; }
-      const data = await res.json() as WoTemplate;
+      if (!res.ok) {backToLog();return;}
+      const data = (await res.json()) as WoTemplate;
       // Guard: ensure we got a single object, not an array (id=0 fallthrough defence)
-      if (!data || Array.isArray(data) || !data.id) { backToLog(); return; }
+      if (!data || Array.isArray(data) || !data.id) {backToLog();return;}
       setActiveWo(data);
       setView('workflow');
     } catch {
@@ -103,8 +103,8 @@ export default function WoTemplatePage() {
           <meta name="robots" content="noindex,nofollow" />
         </Helmet>
         <WoLogin onLogin={handleLogin} />
-      </>
-    );
+      </>);
+
   }
 
   const activeWoNumber = activeWo?.woNumber ?? null;
@@ -119,8 +119,8 @@ export default function WoTemplatePage() {
 
       <div
         className="min-h-screen flex flex-col"
-        style={{ background: 'hsl(var(--background))' }}
-      >
+        style={{ background: 'hsl(var(--background))' }}>
+        
         <h1 className="sr-only">{wo_template.srHeading}</h1>
 
         {/* Header */}
@@ -128,24 +128,24 @@ export default function WoTemplatePage() {
           session={session}
           activeWoNumber={activeWoNumber}
           onLock={handleLock}
-          onBack={backToLog}
-        />
+          onBack={backToLog} />
+        
 
         {/* Page title block */}
         <div
           className="px-5 pt-5 pb-0"
-          style={{ background: 'hsl(var(--background))' }}
-        >
+          style={{ background: 'hsl(var(--background))' }}>
+          
           <h2
             className="text-2xl font-bold leading-tight"
-            style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
-          >
+            style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}>
+            
             Work Order Planning
           </h2>
           <p
             className="text-sm mt-0.5 mb-3"
-            style={{ color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-sans)' }}
-          >
+            style={{ color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-sans)' }}>
+            
             Initiate, track, and sign off MRO and Manufacturing work orders.
           </p>
         </div>
@@ -153,8 +153,8 @@ export default function WoTemplatePage() {
         {/* Tab bar + portal return */}
         <div
           className="flex items-center justify-between gap-0 px-5"
-          style={{ borderBottom: '1px solid hsl(var(--border) / 0.2)' }}
-        >
+          style={{ borderBottom: '1px solid hsl(var(--border) / 0.2)' }}>
+          
           <div className="flex items-center gap-0">
             <button
               onClick={backToLog}
@@ -162,74 +162,74 @@ export default function WoTemplatePage() {
               style={{
                 borderBottom: view === 'log' ? '2px solid hsl(var(--primary))' : '2px solid transparent',
                 color: view === 'log' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-                background: 'transparent',
-              }}
-            >
-              WO Log
+                background: 'transparent'
+              }}>WoorkO Log
+
+
             </button>
-            {activeWo && (
-              <button
-                onClick={() => setView('workflow')}
-                className="px-0 mr-6 py-2 text-sm font-semibold transition-colors"
-                style={{
-                  borderBottom: view === 'workflow' ? '2px solid hsl(var(--primary))' : '2px solid transparent',
-                  color: view === 'workflow' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-                  background: 'transparent',
-                }}
-              >
+            {activeWo &&
+            <button
+              onClick={() => setView('workflow')}
+              className="px-0 mr-6 py-2 text-sm font-semibold transition-colors"
+              style={{
+                borderBottom: view === 'workflow' ? '2px solid hsl(var(--primary))' : '2px solid transparent',
+                color: view === 'workflow' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                background: 'transparent'
+              }}>
+              
                 {activeWo.woNumber}
               </button>
-            )}
+            }
           </div>
           <a
             href="/"
             className="flex items-center gap-1 px-3 py-1.5 mb-1 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
             style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-            onMouseEnter={e => {
+            onMouseEnter={(e) => {
               (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted))';
               (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--primary) / 0.4)';
             }}
-            onMouseLeave={e => {
+            onMouseLeave={(e) => {
               (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted) / 0.5)';
               (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--border))';
-            }}
-          >
+            }}>
+            
             ← Workspace
           </a>
         </div>
 
         {/* Content area */}
         <div className="flex-1 overflow-y-auto">
-          {view === 'log' && (
-            <WoLog
-              session={session}
-              onOpen={openWo}
-              onNew={openNew}
-            />
-          )}
+          {view === 'log' &&
+          <WoLog
+            session={session}
+            onOpen={openWo}
+            onNew={openNew} />
 
-          {view === 'new' && (
-            <WoNewForm
-              session={session}
-              onCreated={(id: number | null) => void afterCreate(id)}
-              onCancel={backToLog}
-            />
-          )}
+          }
 
-          {view === 'workflow' && activeWo && (
-            <WoWorkflow
-              wo={activeWo}
-              session={session}
-              onRefresh={handleRefresh}
-            />
-          )}
+          {view === 'new' &&
+          <WoNewForm
+            session={session}
+            onCreated={(id: number | null) => void afterCreate(id)}
+            onCancel={backToLog} />
+
+          }
+
+          {view === 'workflow' && activeWo &&
+          <WoWorkflow
+            wo={activeWo}
+            session={session}
+            onRefresh={handleRefresh} />
+
+          }
         </div>
 
         {/* Footer — matches all other pages */}
         <footer
           className="shrink-0 mt-auto"
-          style={{ borderTop: '1px solid hsl(var(--border) / 0.5)', background: 'hsl(var(--background))' }}
-        >
+          style={{ borderTop: '1px solid hsl(var(--border) / 0.5)', background: 'hsl(var(--background))' }}>
+          
           <div className="max-w-5xl mx-auto px-8 py-1 flex items-center justify-between gap-4">
             <span className="text-[10px] font-mono tracking-[0.18em] uppercase shrink-0" style={{ color: 'hsl(var(--primary))' }}>
               {wo_template.footer.brand}
@@ -243,6 +243,6 @@ export default function WoTemplatePage() {
           </div>
         </footer>
       </div>
-    </>
-  );
+    </>);
+
 }
