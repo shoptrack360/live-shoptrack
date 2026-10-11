@@ -188,7 +188,7 @@ function buildShopHtml(r: typeof ncrWorkflow.$inferSelect, printedAt: string): s
     )}
 
     <div class="doc-footer">
-      <span>ShopTrack 360 Pro &nbsp;·&nbsp; ${r.ncrNumber} &nbsp;·&nbsp; SHOP Non-Conformance Report</span>
+      <span>ShopTrack 360 &nbsp;·&nbsp; ${r.ncrNumber} &nbsp;·&nbsp; SHOP Non-Conformance Report</span>
       <span>ITAR Controlled &nbsp;·&nbsp; AS9100 Compliant &nbsp;·&nbsp; Printed: ${printedAt}</span>
     </div>`;
 }
@@ -281,7 +281,7 @@ function buildRecHtml(r: typeof recNcrForms.$inferSelect, printedAt: string): st
     )}
 
     <div class="doc-footer">
-      <span>ShopTrack 360 Pro &nbsp;·&nbsp; ${r.recNcrNumber} &nbsp;·&nbsp; RECEIVING Non-Conformance Report</span>
+      <span>ShopTrack 360 &nbsp;·&nbsp; ${r.recNcrNumber} &nbsp;·&nbsp; RECEIVING Non-Conformance Report</span>
       <span>ITAR Controlled &nbsp;·&nbsp; AS9100 Compliant &nbsp;·&nbsp; Printed: ${printedAt}</span>
     </div>`;
 }
