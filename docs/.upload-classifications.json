@@ -5679,6 +5679,28 @@
       "classifiedAt": 1791691056498,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791691008715_file_qKuHloVjVZ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00D4FF",
+        "#FFFFFF",
+        "#1A1A2E",
+        "#FF6B6B",
+        "#00FF88"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an existing Non-Conformance Reports dashboard showing status categories (Open, Review, Disposition, MRB, Closed, Void) and search functionality. User is asking whether design handoff information aligns with this live interface.",
+      "fileName": "screenshot-2026-10-11T04-39-53.jpg",
+      "classifiedAt": 1791693720144,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791693593678_file_olvOw8uo4h.jpg"
     }
   ]
 }
