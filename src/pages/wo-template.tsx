@@ -37,9 +37,9 @@ export default function WoTemplatePage() {
     } catch {
 
 
+
       // ignore
     }setSessionLoaded(true);}, []);
-
   function handleLogin(s: WoSession) {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify(s));
     setSession(s);
@@ -163,7 +163,7 @@ export default function WoTemplatePage() {
                 borderBottom: view === 'log' ? '2px solid hsl(var(--primary))' : '2px solid transparent',
                 color: view === 'log' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
                 background: 'transparent'
-              }}>WoorkO Lo
+              }}>WorkOrderLog
 
 
             </button>
