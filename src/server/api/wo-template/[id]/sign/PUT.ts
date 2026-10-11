@@ -19,15 +19,19 @@ import { woTemplates } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { sendEmail } from '../../../../email.js';
 import { getComplianceRecipients } from '../../../../lib/compliance-recipients.js';
+import { getSecret } from '#airo/secrets';
 
 async function sendWoClosureEmail(
   id: number,
   signedBy: string,
   stampNumber: string | undefined,
   closedAt: Date,
+  isMfg = false,
 ) {
   try {
-    const recipients = getComplianceRecipients();
+    const base = getComplianceRecipients();
+    const plannerEmail = getSecret('PLANNING_REPORT_EMAIL');
+    const recipients = [...new Set([...base, ...(plannerEmail ? [plannerEmail] : [])])];
     const rows = await db.select().from(woTemplates).where(eq(woTemplates.id, id)).limit(1);
     if (!rows.length) return;
     const w = rows[0];
@@ -38,8 +42,9 @@ async function sendWoClosureEmail(
 
     const summaryLines = [
       `WO Template #:   ${w.woNumber}`,
+      `WO Type:         ${isMfg ? 'Manufacturing (MFG)' : 'MRO / Maintenance'}`,
       `Work Order #:    ${w.workOrderNumber}`,
-      `Aircraft N#:     ${w.aircraftSN ?? '—'}`,
+      `Aircraft S/N:    ${w.aircraftSN ?? '—'}`,
       `Task #:          ${w.taskNumber}`,
       `Rev Level:       ${w.revLevel ?? '—'}`,
       `Initiated By:    ${w.initiatedBy}`,
@@ -52,6 +57,11 @@ async function sendWoClosureEmail(
       `Closed By:       ${signedBy}${stampNumber ? ` (Stamp: ${stampNumber})` : ''}`,
       `Closed At:       ${closedAt.toISOString()}`,
     ];
+
+    const closureStep = isMfg
+      ? 'Step 6 (QA Final Sign-Off)'
+      : 'Step 7 (Supervisor Close-Out)';
+    const woTypeLabel = isMfg ? 'Manufacturing WO' : 'Work Order Template';
 
     const summaryHtml = summaryLines
       .map(l => {
@@ -67,34 +77,34 @@ async function sendWoClosureEmail(
 
     await sendEmail({
       to: recipients,
-      subject: `[ShopTrack 360] WO Template CLOSED — ${w.woNumber} — ${dateStr}`,
+      subject: `[ShopTrack 360] ${woTypeLabel} CLOSED — ${w.woNumber} — ${dateStr}`,
       fromName: 'ShopTrack 360 Compliance',
       sameDomainFallback: true,
       html: `
         <div style="font-family:monospace;font-size:13px;color:#111;max-width:560px;">
           <p style="margin:0 0 12px;">
-            <strong>ShopTrack 360 — Work Order Template Closed</strong>
+            <strong>ShopTrack 360 — ${woTypeLabel} Closed</strong>
           </p>
           <p style="margin:0 0 16px;font-size:12px;color:#444;">
-            The following Work Order Template has completed all workflow steps and has been
-            <strong>CLOSED</strong> by Supervisor sign-off.
+            The following ${woTypeLabel} has completed all workflow steps and has been
+            <strong>CLOSED</strong> by ${closureStep} sign-off.
           </p>
           <table style="border-collapse:collapse;width:100%;margin-bottom:16px;">
             ${summaryHtml}
           </table>
           <hr style="border:none;border-top:1px solid #ddd;margin:16px 0;" />
           <p style="font-size:11px;color:#888;">
-            This notification was sent automatically when Step 7 (Supervisor Close-Out) was
+            This notification was sent automatically when ${closureStep} was
             completed in the ShopTrack 360 portal.
           </p>
         </div>
       `,
       text: [
-        `ShopTrack 360 — Work Order Template CLOSED`,
+        `ShopTrack 360 — ${woTypeLabel} CLOSED`,
         ``,
         ...summaryLines,
         ``,
-        `This notification was sent automatically when Step 7 (Supervisor Close-Out) was completed.`,
+        `This notification was sent automatically when ${closureStep} was completed.`,
       ].join('\n'),
     });
   } catch (emailErr) {
@@ -163,7 +173,13 @@ export default async function handler(req: Request, res: Response) {
         } else {
           update.woStatus = qaFinal === 'REJECTED' ? 'FINAL_REJECTED' : 'FINAL_APPROVED';
         }
-        break;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await (db.update(woTemplates) as any).set(update).where(eq(woTemplates.id, id));
+        // MFG closes at step 6 — fire closure email now (non-blocking)
+        if (isMfg && update.woStatus === 'CLOSED') {
+          void sendWoClosureEmail(id, signedBy, stampNumber, now, true);
+        }
+        return res.json({ ok: true });
       }
       case 7:
         update.step7SignedBy = signedBy;
@@ -178,9 +194,9 @@ export default async function handler(req: Request, res: Response) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (db.update(woTemplates) as any).set(update).where(eq(woTemplates.id, id));
 
-    // Step 7 → fire closure email (non-blocking)
+    // MRO step 7 → fire closure email (non-blocking); MFG fires early-return in case 6
     if (step === 7) {
-      void sendWoClosureEmail(id, signedBy, stampNumber, now);
+      void sendWoClosureEmail(id, signedBy, stampNumber, now, false);
     }
 
     res.json({ ok: true });

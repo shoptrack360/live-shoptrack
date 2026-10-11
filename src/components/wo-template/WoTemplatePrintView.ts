@@ -314,17 +314,19 @@ function buildHtml(w: WoTemplate, mode: 'step3' | 'step5' | 'step6' | 'step7'): 
       </div>` : ''}
     </div>` : '';
 
+  // step5 wet-sig: MFG has no Step 7 — only Step 6 (QA Final) is pending
   const wetSig5 = mode === 'step5' ? `
     <div class="wet-sig-section">
-      <div class="wet-sig-title">To be completed — QA Final Sign-Off &amp; Supervisor Close-Out (Steps 6 &amp; 7):</div>
+      <div class="wet-sig-title">To be completed — QA Final Sign-Off${isMfg ? ' (Step 6 only)' : ' &amp; Supervisor Close-Out (Steps 6 &amp; 7)'}:</div>
       <div class="wet-sig-grid">
         <div class="wet-sig-col"><div class="line"></div><div class="label">QA Final Approval</div><div class="sub">QA Stamp #</div></div>
-        <div class="wet-sig-col"><div class="line"></div><div class="label">Supervisor Sign-Off</div><div class="sub">Supervisor Stamp #</div></div>
-        <div class="wet-sig-col"><div class="line"></div><div class="label">Date Closed</div><div class="sub">MM / DD / YYYY</div></div>
+        <div class="wet-sig-col"><div class="line"></div><div class="label">${isMfg ? 'Date Closed' : 'Supervisor Sign-Off'}</div><div class="sub">${isMfg ? 'MM / DD / YYYY' : 'Supervisor Stamp #'}</div></div>
+        <div class="wet-sig-col"><div class="line"></div><div class="label">${isMfg ? 'Remarks' : 'Date Closed'}</div><div class="sub">${isMfg ? 'Optional' : 'MM / DD / YYYY'}</div></div>
       </div>
     </div>` : '';
 
-  const wetSig6 = mode === 'step6' ? `
+  // step6 wet-sig: MFG — step 6 IS closure, nothing pending; suppress entirely
+  const wetSig6 = (mode === 'step6' && !isMfg) ? `
     <div class="wet-sig-section">
       <div class="wet-sig-title">To be completed — Supervisor Close-Out (Section 7):</div>
       <div class="wet-sig-grid">
