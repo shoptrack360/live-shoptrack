@@ -73,6 +73,20 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
             }}>
             ← NCR Log
           </button>
+          {activeNcrNumber && (
+            <a
+              href={`/api/ncr/print?ncrNumber=${encodeURIComponent(activeNcrNumber)}&source=${ncrType}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs px-2.5 py-1 rounded font-semibold"
+              style={{
+                color: 'hsl(var(--foreground))',
+                border: '1px solid hsl(var(--border) / 0.4)',
+                background: 'hsl(var(--muted) / 0.5)',
+              }}>
+              &#128438; Print
+            </a>
+          )}
           <button
             onClick={onLock}
             className="text-xs px-2.5 py-1 rounded font-semibold"
