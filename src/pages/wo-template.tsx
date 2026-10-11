@@ -146,7 +146,7 @@ export default function WoTemplatePage() {
                 background: 'transparent',
               }}
             >
-              WO Log
+              Work Order Planning
             </button>
             {activeWo && (
               <button

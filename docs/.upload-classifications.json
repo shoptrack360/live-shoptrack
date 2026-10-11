@@ -5602,6 +5602,25 @@
       "storedUploadFilename": "e8miftci25_1791681113346_file_9hzapXPLPs.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/issue-view-4"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "logo",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00A0E9",
+        "#000000"
+      ],
+      "extractedPages": null,
+      "summary": "A logo/header text reading 'WO Log' in cyan blue on a dark background. The user is providing feedback that this text should be changed to 'Work Order Planning' — this is a reference for text correction, not a request to place or generate a new asset.",
+      "fileName": "screenshot-2026-10-11T01-29-40.jpg",
+      "classifiedAt": 1791682420709,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791682180400_file_NQR_f03ubK.jpg"
     }
   ]
 }

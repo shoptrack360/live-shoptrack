@@ -111,7 +111,7 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
           className="text-base font-bold"
           style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
         >
-          WO Planning Log
+          Work Order Planning
         </h2>
 
         <div className="flex items-center gap-2">
