@@ -5524,6 +5524,22 @@
       "classifiedAt": 1791676040462,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791675960416_file_ve3A_lpBab.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a form section showing Tech Stamp # and QA Stamp # fields with a text area above. The user is asking clarification questions about data population and workflow behavior, not requesting any site changes.",
+      "fileName": "screenshot-2026-10-11T00-01-17.jpg",
+      "classifiedAt": 1791677060990,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791676877117_file_4UZZVL9ZkB.jpg"
     }
   ]
 }
