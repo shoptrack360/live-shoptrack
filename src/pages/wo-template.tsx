@@ -131,27 +131,46 @@ export default function WoTemplatePage() {
           onBack={backToLog}
         />
 
+        {/* Page title block */}
+        <div
+          className="px-5 pt-5 pb-0"
+          style={{ background: 'hsl(var(--background))' }}
+        >
+          <h2
+            className="text-2xl font-bold leading-tight"
+            style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}
+          >
+            Work Order Planning
+          </h2>
+          <p
+            className="text-sm mt-0.5 mb-3"
+            style={{ color: 'hsl(var(--muted-foreground))', fontFamily: 'var(--font-sans)' }}
+          >
+            Initiate, track, and sign off MRO and Manufacturing work orders.
+          </p>
+        </div>
+
         {/* Tab bar + portal return */}
         <div
-          className="flex items-center justify-between gap-0 px-4 pt-3"
+          className="flex items-center justify-between gap-0 px-5"
           style={{ borderBottom: '1px solid hsl(var(--border) / 0.2)' }}
         >
           <div className="flex items-center gap-0">
             <button
               onClick={backToLog}
-              className="px-5 py-2 text-sm font-semibold transition-colors"
+              className="px-0 mr-6 py-2 text-sm font-semibold transition-colors"
               style={{
                 borderBottom: view === 'log' ? '2px solid hsl(var(--primary))' : '2px solid transparent',
                 color: view === 'log' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
                 background: 'transparent',
               }}
             >
-              Work Order Planning
+              WO Log
             </button>
             {activeWo && (
               <button
                 onClick={() => setView('workflow')}
-                className="px-5 py-2 text-sm font-semibold transition-colors"
+                className="px-0 mr-6 py-2 text-sm font-semibold transition-colors"
                 style={{
                   borderBottom: view === 'workflow' ? '2px solid hsl(var(--primary))' : '2px solid transparent',
                   color: view === 'workflow' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',

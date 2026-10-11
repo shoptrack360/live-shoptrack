@@ -108,12 +108,6 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
 
       {/* ── Toolbar ── */}
       <div className="flex items-center justify-between gap-3 flex-wrap">
-        <h2
-          className="text-base font-bold"
-          style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}>
-          Work Order Planning
-        </h2>
-
         <div className="flex items-center gap-2">
           {/* Refresh */}
           <button

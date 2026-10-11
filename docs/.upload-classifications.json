@@ -5621,6 +5621,29 @@
       "classifiedAt": 1791682420709,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791682180400_file_NQR_f03ubK.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#ffffff",
+        "#000000",
+        "#0099ff"
+      ],
+      "extractedPages": [
+        "WO Log",
+        "WO Planning Log"
+      ],
+      "summary": "Screenshot of a work order planning interface showing a dark-themed layout with a header, navigation tabs, and monospace typography. User wants their site to adopt a similar visual style and structure.",
+      "fileName": "screenshot-2026-10-11T03-50-02.jpg",
+      "classifiedAt": 1791690609007,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791690603147_file_nHncoOATb-.jpg"
     }
   ]
 }
