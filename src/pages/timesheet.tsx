@@ -429,7 +429,7 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
             In Progress
           </motion.button>
           {/* Completed — two-step confirm: first click → "Confirm?", second click → clock out */}
-          <button
+          <motion.button
             type="button"
             onClick={() => {
               if (confirmComplete) {
@@ -443,23 +443,18 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
             disabled={clockingOut || isReadOnly}
             className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
             style={{
-              background: 'transparent',
-              color: confirmComplete ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))',
-              outline: confirmComplete
-                ? '2px solid hsl(var(--primary) / 0.7)'
-                : '1px solid hsl(var(--primary) / 0.25)',
-              outlineOffset: confirmComplete ? '-3px' : '-2px',
-              boxShadow: confirmComplete
-                ? 'inset 0 0 0 1px hsl(var(--primary) / 0.25)'
-                : 'none',
+              background: confirmComplete ? 'hsl(var(--primary) / 0.18)' : 'transparent',
+              color: confirmComplete ? 'hsl(var(--primary))' : (clockingOut ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))'),
             }}
+            whileHover={{ background: 'hsl(var(--primary) / 0.18)', color: 'hsl(var(--primary))' }}
+            whileTap={{ scale: 0.97 }}
           >
             {clockingOut
               ? <span>{timesheet.activeSessions.clockingOutLabel}</span>
               : confirmComplete
                 ? 'Confirm?'
                 : 'Completed'}
-          </button>
+          </motion.button>
         </div>
       </div>
     </motion.div>
