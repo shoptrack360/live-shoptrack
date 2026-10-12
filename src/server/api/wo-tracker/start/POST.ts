@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { woTracker, qaInspections, toolingCertifications } from '../../../db/schema.js';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, desc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalToken } from '../../../lib/portal-sessions.js';
 
@@ -64,22 +64,49 @@ export default async function handler(req: Request, res: Response) {
       }
     }
 
-    // Auto-rework: check for an open QA REJECTED record for this WO# + Step
-    const qaRejection = await db
-      .select({ id: qaInspections.id })
-      .from(qaInspections)
+    // ── Resume detection ──────────────────────────────────────────────────────
+    // If there is a paused (IN PROGRESS + dateTimeOut set) row for the same
+    // stamp + WO + step, this clock-in is a resume. Inherit the rework flag
+    // from the paused row so the auto-rework check cannot flip it.
+    const pausedRow = await db
+      .select({ rework: woTracker.rework })
+      .from(woTracker)
       .where(
         and(
-          eq(qaInspections.tenantId, tenant.id),
-          eq(qaInspections.inspectionType, 'WO_STEP'),
-          eq(qaInspections.workOrderNumber, String(workOrderNumber).trim()),
-          eq(qaInspections.stepNumber, String(stepNumber).trim()),
-          eq(qaInspections.result, 'REJECTED'),
+          eq(woTracker.tenantId, tenant.id),
+          eq(woTracker.stampNumber, String(stampNumber).trim()),
+          eq(woTracker.workOrderNumber, String(workOrderNumber).trim()),
+          eq(woTracker.stepNumber, String(stepNumber).trim()),
+          eq(woTracker.status, 'IN PROGRESS'),
         )
       )
       .limit(1);
 
-    const isRework = Boolean(rework) || qaRejection.length > 0;
+    const isResume = pausedRow.length > 0;
+
+    // Auto-rework: check only the MOST RECENT QA inspection for this WO# + Step.
+    // A historical rejection that was later followed by an APPROVED result must
+    // not force rework on new clock-ins — same logic as task timesheet.
+    let isRework: boolean;
+    if (isResume) {
+      isRework = Boolean(pausedRow[0].rework);
+    } else {
+      const latestInspection = await db
+        .select({ result: qaInspections.result })
+        .from(qaInspections)
+        .where(
+          and(
+            eq(qaInspections.tenantId, tenant.id),
+            eq(qaInspections.inspectionType, 'WO_STEP'),
+            eq(qaInspections.workOrderNumber, String(workOrderNumber).trim()),
+            eq(qaInspections.stepNumber, String(stepNumber).trim()),
+          )
+        )
+        .orderBy(desc(qaInspections.id))
+        .limit(1);
+      const latestIsRejected = latestInspection.length > 0 && latestInspection[0].result === 'REJECTED';
+      isRework = Boolean(rework) || latestIsRejected;
+    }
 
     const logId = generateLogId();
     const dateTimeIn = new Date();

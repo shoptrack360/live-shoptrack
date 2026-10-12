@@ -44,6 +44,11 @@ export const taskTimesheets = mysqlTable('task_timesheets', {
   workOrder:   varchar('work_order', { length: 64 }),
   taskRevLevel: varchar('task_rev_level', { length: 32 }),
   rework:      boolean('rework').notNull().default(false),
+  // NCR hours tracking — null for regular task clock-ins
+  ncrNumber:   varchar('ncr_number', { length: 32 }),
+  poNumber:    varchar('po_number', { length: 64 }),
+  kitNumber:   varchar('kit_number', { length: 64 }),
+  partNumber:  varchar('part_number', { length: 64 }),
   dateTimeIn:  timestamp('date_time_in').notNull(),
   dateTimeOut: timestamp('date_time_out'),
   totalHours:  decimal('total_hours', { precision: 6, scale: 2 }),
@@ -501,6 +506,8 @@ export const woTracker = mysqlTable('wo_tracker', {
   aircraftSN:     varchar('aircraft_sn', { length: 64 }),
   stepNumber:     varchar('step_number', { length: 64 }).notNull(),
   rework:         boolean('rework').notNull().default(false),
+  // NCR linkage — reserved for future WO-level NCR hours tracking
+  ncrNumber:      varchar('ncr_number', { length: 32 }),
   dateTimeIn:     timestamp('date_time_in').notNull(),
   dateTimeOut:    timestamp('date_time_out'),
   totalHours:     decimal('total_hours', { precision: 10, scale: 6 }),

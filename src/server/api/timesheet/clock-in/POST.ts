@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications } from '../../../db/schema.js';
-import { eq, and, desc } from 'drizzle-orm';
+import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications, ncrWorkflow, recNcrForms } from '../../../db/schema.js';
+import { eq, and, desc, isNull, or } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalToken } from '../../../lib/portal-sessions.js';
 
@@ -33,6 +33,107 @@ export default async function handler(req: Request, res: Response) {
       return res.status(403).json({ error: 'Read-only access. Clock-in is not permitted for visitor or demo accounts.', code: 'READ_ONLY' });
     }
 
+    // mode: 'task' (default) | 'shop-ncr' | 'rec-ncr'
+    const mode: string = String(req.body.mode ?? 'task').trim();
+
+    // ── SHOP NCR clock-in ─────────────────────────────────────────────────────
+    if (mode === 'shop-ncr') {
+      const { name, stampNumber, ncrNumber } = req.body;
+      if (!name || !stampNumber || !ncrNumber) {
+        return res.status(400).json({ error: 'Missing required fields: name, stampNumber, ncrNumber' });
+      }
+
+      // Verify NCR exists and is active
+      const [ncr] = await db
+        .select({ ncrNumber: ncrWorkflow.ncrNumber, aircraftSN: ncrWorkflow.aircraftSN, taskNumber: ncrWorkflow.taskNumber })
+        .from(ncrWorkflow)
+        .where(
+          and(
+            eq(ncrWorkflow.tenantId, tenant.id),
+            eq(ncrWorkflow.ncrNumber, String(ncrNumber).trim()),
+            or(eq(ncrWorkflow.ncrStatus, 'OPEN'), eq(ncrWorkflow.ncrStatus, 'STEP4_SIGNED')),
+            isNull(ncrWorkflow.supersededBy),
+          )
+        )
+        .limit(1);
+
+      if (!ncr) {
+        return res.status(404).json({ error: `NCR ${ncrNumber} not found or is not active.` });
+      }
+
+      const logId = generateLogId();
+      const result = await db.insert(taskTimesheets).values({
+        tenantId:      tenant.id,
+        logId,
+        name:          String(name).trim(),
+        stampNumber:   String(stampNumber).trim(),
+        aircraftNumber: ncr.aircraftSN,
+        taskNumber:    ncr.taskNumber,
+        ncrNumber:     ncr.ncrNumber,
+        rework:        true,   // ALL NCR hours are rework — hardcoded, no toggle
+        dateTimeIn:    new Date(),
+        status:        'IN PROGRESS',
+      });
+
+      const insertId = Number(result[0].insertId);
+      const [row] = await db.select().from(taskTimesheets).where(eq(taskTimesheets.id, insertId)).limit(1);
+      return res.status(201).json(row);
+    }
+
+    // ── REC NCR clock-in ──────────────────────────────────────────────────────
+    if (mode === 'rec-ncr') {
+      const { name, stampNumber, recNcrNumber } = req.body;
+      if (!name || !stampNumber || !recNcrNumber) {
+        return res.status(400).json({ error: 'Missing required fields: name, stampNumber, recNcrNumber' });
+      }
+
+      // Verify Rec NCR exists and is active — auto-populate PO/Kit/Part
+      const [rncr] = await db
+        .select({
+          recNcrNumber: recNcrForms.recNcrNumber,
+          poNumber:     recNcrForms.poNumber,
+          kitNumber:    recNcrForms.kitNumber,
+          partNumber:   recNcrForms.partNumber,
+        })
+        .from(recNcrForms)
+        .where(
+          and(
+            eq(recNcrForms.tenantId, tenant.id),
+            eq(recNcrForms.recNcrNumber, String(recNcrNumber).trim()),
+            or(eq(recNcrForms.ncrStatus, 'OPEN'), eq(recNcrForms.ncrStatus, 'STEP4_SIGNED')),
+            isNull(recNcrForms.supersededBy),
+          )
+        )
+        .limit(1);
+
+      if (!rncr) {
+        return res.status(404).json({ error: `Rec NCR ${recNcrNumber} not found or is not active.` });
+      }
+
+      const logId = generateLogId();
+      const result = await db.insert(taskTimesheets).values({
+        tenantId:      tenant.id,
+        logId,
+        name:          String(name).trim(),
+        stampNumber:   String(stampNumber).trim(),
+        // No aircraftSN for Rec NCRs — use a sentinel so the row is identifiable
+        aircraftNumber: `REC-NCR`,
+        taskNumber:    rncr.recNcrNumber,
+        ncrNumber:     rncr.recNcrNumber,
+        poNumber:      rncr.poNumber,
+        kitNumber:     rncr.kitNumber,
+        partNumber:    rncr.partNumber ?? null,
+        rework:        true,   // ALL Rec NCR rework hours are rework — hardcoded
+        dateTimeIn:    new Date(),
+        status:        'IN PROGRESS',
+      });
+
+      const insertId = Number(result[0].insertId);
+      const [row] = await db.select().from(taskTimesheets).where(eq(taskTimesheets.id, insertId)).limit(1);
+      return res.status(201).json(row);
+    }
+
+    // ── TASK clock-in (default) ───────────────────────────────────────────────
     const { name, stampNumber, aircraftNumber, taskNumber, taskRevLevel, rework } = req.body;
 
     if (!name || !stampNumber || !aircraftNumber || !taskNumber) {
@@ -40,8 +141,6 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── Qualification check ───────────────────────────────────────────────────
-    // Test accounts bypass the training requirement so all tracker modules
-    // can be exercised without seeding training records first.
     const TEST_ACCOUNTS = ['admin', 'system'];
     const isTestAccount = TEST_ACCOUNTS.includes(String(name).trim().toLowerCase());
 
@@ -86,11 +185,6 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── Resume detection ──────────────────────────────────────────────────────
-    // If there is a paused (IN PROGRESS + dateTimeOut set) row for the same
-    // stamp + aircraft + task, this clock-in is a resume, not a fresh start.
-    // Inherit the rework flag from the paused row so the auto-rework QA check
-    // cannot flip a non-rework task to rework just because a prior job was
-    // rejected on the same aircraft/task combination.
     const pausedRow = await db
       .select({ rework: taskTimesheets.rework })
       .from(taskTimesheets)
@@ -107,15 +201,11 @@ export default async function handler(req: Request, res: Response) {
 
     const isResume = pausedRow.length > 0;
 
-    // Auto-rework: check for an open QA REJECTED record for this Aircraft + Task.
-    // Skipped on resumes — the paused row already has the correct rework flag.
+    // Auto-rework: most-recent QA inspection only — not any historical rejection
     let isRework: boolean;
     if (isResume) {
       isRework = Boolean(pausedRow[0].rework);
     } else {
-      // Auto-rework: only trigger if the MOST RECENT QA inspection for this
-      // aircraft + task is REJECTED. A historical rejection that was later
-      // followed by an APPROVED result must not force rework on new clock-ins.
       const latestInspection = await db
         .select({ result: qaInspections.result })
         .from(qaInspections)

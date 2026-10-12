@@ -1,12 +1,15 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate, useLocation } from 'react-router';
+import { useNavigate, useLocation, useSearchParams } from 'react-router';
 import { timesheet } from 'virtual:content';
 import ModuleLoginGate from '../components/ModuleLoginGate';
 import IndirectHoursPanel from '../components/IndirectHoursPanel';
+import NcrClockInForm from '../components/NcrClockInForm';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
+
+type ClockMode = 'task' | 'shop-ncr' | 'rec-ncr' | 'indirect';
 
 interface TimesheetRow {
   id: number;
@@ -15,6 +18,10 @@ interface TimesheetRow {
   stampNumber: string;
   aircraftNumber: string;
   taskNumber: string;
+  ncrNumber?: string | null;
+  poNumber?: string | null;
+  kitNumber?: string | null;
+  partNumber?: string | null;
   rework: boolean;
   dateTimeIn: string;
   dateTimeOut: string | null;
@@ -450,9 +457,19 @@ export default function TimesheetPage() {
   );
   
   const location = useLocation();
-  const [mode, setMode] = useState<'task' | 'indirect'>(
-    (location.state as { tab?: string } | null)?.tab === 'indirect' ? 'indirect' : 'task'
-  );
+  const [searchParams] = useSearchParams();
+
+  // Resolve initial mode from deep-link (?mode=shop-ncr&ncr=NCR-26-0001)
+  // or from navigate state (tab: 'indirect')
+  const deepLinkMode = searchParams.get('mode') as ClockMode | null;
+  const [mode, setMode] = useState<ClockMode>(() => {
+    if (deepLinkMode === 'shop-ncr' || deepLinkMode === 'rec-ncr') return deepLinkMode;
+    if ((location.state as { tab?: string } | null)?.tab === 'indirect') return 'indirect';
+    return 'task';
+  });
+
+  // Pre-fill NCR number from deep-link
+  const prefillNcr = searchParams.get('ncr') ?? undefined;
   const [activeSessions, setActiveSessions] = useState<TimesheetRow[]>([]);
   const [allRows, setAllRows] = useState<TimesheetRow[]>([]);
   const [clockingOut, setClockingOut] = useState<number | null>(null);
@@ -631,7 +648,7 @@ export default function TimesheetPage() {
 
             {/* Mode toggle */}
             <div
-              className="inline-flex rounded-sm overflow-hidden self-start"
+              className="inline-flex rounded-sm overflow-hidden self-start flex-wrap"
               style={{ border: '1px solid hsl(var(--primary) / 0.3)' }}
             >
               <button
@@ -644,7 +661,31 @@ export default function TimesheetPage() {
                   borderRight: '1px solid hsl(var(--primary) / 0.3)',
                 }}
               >
-                Task Timesheet
+                Task Work
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('shop-ncr')}
+                className="px-4 py-2 text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-all duration-150"
+                style={{
+                  background: mode === 'shop-ncr' ? 'hsl(var(--portal-status-amber))' : 'transparent',
+                  color: mode === 'shop-ncr' ? 'hsl(var(--background))' : 'hsl(var(--muted-foreground))',
+                  borderRight: '1px solid hsl(var(--primary) / 0.3)',
+                }}
+              >
+                Shop NCR
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('rec-ncr')}
+                className="px-4 py-2 text-[10px] font-mono font-semibold tracking-[0.12em] uppercase transition-all duration-150"
+                style={{
+                  background: mode === 'rec-ncr' ? 'hsl(var(--portal-status-amber))' : 'transparent',
+                  color: mode === 'rec-ncr' ? 'hsl(var(--background))' : 'hsl(var(--muted-foreground))',
+                  borderRight: '1px solid hsl(var(--primary) / 0.3)',
+                }}
+              >
+                Rec NCR
               </button>
               <button
                 type="button"
@@ -671,6 +712,139 @@ export default function TimesheetPage() {
                 transition={{ duration: 0.2 }}
               >
                 <IndirectHoursPanel isReadOnly={isReadOnly} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Shop NCR Panel */}
+          <AnimatePresence mode="wait">
+            {mode === 'shop-ncr' && (
+              <motion.div
+                key="shop-ncr"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.2 }}
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Left — Shop NCR Clock-In Form */}
+                  <div
+                    className="relative rounded-sm p-6 flex flex-col gap-5"
+                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--portal-status-amber) / 0.35)' }}
+                  >
+                    <div className="absolute top-0 left-0 right-0 h-px" style={{ background: 'hsl(var(--portal-status-amber))' }} />
+                    <div className="flex flex-col gap-1">
+                      <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                        Shop NCR Clock-In
+                      </p>
+                      <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Select an active NCR — S/N and Task auto-populate
+                      </p>
+                    </div>
+                    <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
+                    <NcrClockInForm
+                      ncrMode="shop-ncr"
+                      onSuccess={handleClockInSuccess}
+                      isReadOnly={isReadOnly}
+                      prefillNcr={prefillNcr}
+                    />
+                  </div>
+
+                  {/* Right — Active Sessions */}
+                  <div className="flex flex-col gap-4">
+                    <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      Active Sessions
+                    </p>
+                    {activeSessions.length === 0 ? (
+                      <div
+                        className="rounded-sm p-6 flex items-center justify-center"
+                        style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--portal-status-amber) / 0.2)' }}
+                      >
+                        <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                          No active sessions
+                        </span>
+                      </div>
+                    ) : (
+                      <AnimatePresence>
+                        {activeSessions.map(row => (
+                          <ActiveCard
+                            key={row.id}
+                            row={row}
+                            onClockOut={handleClockOut}
+                            clockingOut={clockingOut === row.id}
+                            isReadOnly={isReadOnly}
+                          />
+                        ))}
+                      </AnimatePresence>
+                    )}
+                  </div>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Rec NCR Panel */}
+          <AnimatePresence mode="wait">
+            {mode === 'rec-ncr' && (
+              <motion.div
+                key="rec-ncr"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.2 }}
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  {/* Left — Rec NCR Clock-In Form */}
+                  <div
+                    className="relative rounded-sm p-6 flex flex-col gap-5"
+                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--portal-status-amber) / 0.35)' }}
+                  >
+                    <div className="absolute top-0 left-0 right-0 h-px" style={{ background: 'hsl(var(--portal-status-amber))' }} />
+                    <div className="flex flex-col gap-1">
+                      <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                        Receiving NCR Clock-In
+                      </p>
+                      <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Select an active RNCR — PO, Kit, and Part auto-populate
+                      </p>
+                    </div>
+                    <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
+                    <NcrClockInForm
+                      ncrMode="rec-ncr"
+                      onSuccess={handleClockInSuccess}
+                      isReadOnly={isReadOnly}
+                    />
+                  </div>
+
+                  {/* Right — Active Sessions */}
+                  <div className="flex flex-col gap-4">
+                    <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      Active Sessions
+                    </p>
+                    {activeSessions.length === 0 ? (
+                      <div
+                        className="rounded-sm p-6 flex items-center justify-center"
+                        style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--portal-status-amber) / 0.2)' }}
+                      >
+                        <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                          No active sessions
+                        </span>
+                      </div>
+                    ) : (
+                      <AnimatePresence>
+                        {activeSessions.map(row => (
+                          <ActiveCard
+                            key={row.id}
+                            row={row}
+                            onClockOut={handleClockOut}
+                            clockingOut={clockingOut === row.id}
+                            isReadOnly={isReadOnly}
+                          />
+                        ))}
+                      </AnimatePresence>
+                    )}
+                  </div>
+                </div>
               </motion.div>
             )}
           </AnimatePresence>
