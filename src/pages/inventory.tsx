@@ -103,6 +103,7 @@ interface InspectionPanelProps {
 }
 
 function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
+  const isReadOnly = ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '');
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
@@ -341,9 +342,6 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 function InventoryContent() {
-  const [isReadOnly, setIsReadOnly] = useState(() =>
-    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
-  );
   const navigate = useNavigate();
   const [rows, setRows] = useState<InvRow[]>([]);
   const [loading, setLoading] = useState(true);

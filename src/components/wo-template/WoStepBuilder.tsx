@@ -58,9 +58,9 @@ export default function WoStepBuilder({ wo, session }: Props) {
   const [editAssigned, setEditAssigned] = useState('');
   const [editNotes, setEditNotes] = useState('');
 
-  const token = session.token ?? sessionStorage.getItem('wo_template_session')
-    ? JSON.parse(sessionStorage.getItem('wo_template_session') ?? '{}').token
-    : '';
+  const token = sessionStorage.getItem('wo_template_session')
+    ? JSON.parse(sessionStorage.getItem('wo_template_session') ?? '{}').token as string | undefined
+    : undefined;
 
   const authHeaders: Record<string, string> = {
     'Content-Type': 'application/json',

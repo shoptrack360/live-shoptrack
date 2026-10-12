@@ -32,7 +32,6 @@ import { migrateTaskPlanningRevLevel } from "./db/migrate-task-planning-rev-leve
 import { migrateNcrSequences } from "./db/migrate-ncr-sequences.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
-import { requirePortalAuth } from "./middleware/portal-auth.js";
 
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";

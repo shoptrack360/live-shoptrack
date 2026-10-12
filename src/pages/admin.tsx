@@ -3793,9 +3793,6 @@ export default function AdminPage() {
   const [adminRole, setAdminRole] = useState<string>(
     () => sessionStorage.getItem(ADMIN_ROLE_SESSION_KEY) ?? ''
   );
-  const [adminToken, setAdminToken] = useState<string>(
-    () => sessionStorage.getItem(ADMIN_TOKEN_KEY) ?? ''
-  );
   const [tab, setTab] = useState<AdminTab>(
     () => sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab ?? 'records'
   );
@@ -3806,7 +3803,6 @@ export default function AdminPage() {
     sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
     setPlanner(username);
     setAdminRole(role);
-    setAdminToken(token);
   }
 
   function handleTabChange(t: AdminTab) {

@@ -10,7 +10,13 @@ export default async function handler(_req: Request, res: Response) {
     const active = await db
       .select()
       .from(taskTimesheets)
-      .where(and(eq(taskTimesheets.tenantId, tenant.id), isNull(taskTimesheets.dateTimeOut)))
+      .where(
+        and(
+          eq(taskTimesheets.tenantId, tenant.id),
+          eq(taskTimesheets.status, 'IN PROGRESS'),
+          isNull(taskTimesheets.dateTimeOut),
+        )
+      )
       .orderBy(taskTimesheets.dateTimeIn);
 
     res.json(active);

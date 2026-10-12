@@ -81,6 +81,7 @@ interface MovementPanelProps {
 }
 
 function MovementPanel({ row, onClose, onSubmit }: MovementPanelProps) {
+  const isReadOnly = ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '');
   const [action, setAction] = useState<string>('confirm-shelf');
   const [quantity, setQuantity] = useState<string>('1');
   const [movedBy, setMovedBy] = useState('');
@@ -321,9 +322,6 @@ function MovementPanel({ row, onClose, onSubmit }: MovementPanelProps) {
 // ── Main page ─────────────────────────────────────────────────────────────────
 
 function StockroomContent() {
-  const [isReadOnly] = useState(() =>
-    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
-  );
   const navigate = useNavigate();
   const [rows, setRows] = useState<InvRow[]>([]);
   const [loading, setLoading] = useState(true);

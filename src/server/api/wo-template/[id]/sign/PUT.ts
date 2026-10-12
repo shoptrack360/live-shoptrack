@@ -30,7 +30,7 @@ async function sendWoClosureEmail(
 ) {
   try {
     const base = getComplianceRecipients();
-    const plannerEmail = getSecret('PLANNING_REPORT_EMAIL');
+    const plannerEmail = getSecret('PLANNING_REPORT_EMAIL') as string | undefined;
     const recipients = [...new Set([...base, ...(plannerEmail ? [plannerEmail] : [])])];
     const rows = await db.select().from(woTemplates).where(eq(woTemplates.id, id)).limit(1);
     if (!rows.length) return;

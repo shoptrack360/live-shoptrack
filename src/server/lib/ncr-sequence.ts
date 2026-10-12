@@ -37,7 +37,7 @@ export async function nextNcrNumber(
     WHERE tenant_id = ${tid} AND year = ${year} AND prefix = ${prefix}
   `);
 
-  const seq = Number(((rows[0] as unknown[]) as Array<{ last_seq: number }>)[0]?.last_seq ?? 1);
+  const seq = Number(((rows[0] as unknown as unknown[]) as Array<{ last_seq: number }>)[0]?.last_seq ?? 1);
   return `${prefix}-${yy}-${String(seq).padStart(4, '0')}`;
 }
 
@@ -64,6 +64,6 @@ export async function nextRiNumber(
     WHERE tenant_id = ${tid} AND year = ${year} AND prefix = ${prefix}
   `);
 
-  const seq = Number(((rows[0] as unknown[]) as Array<{ last_seq: number }>)[0]?.last_seq ?? 1);
+  const seq = Number(((rows[0] as unknown as unknown[]) as Array<{ last_seq: number }>)[0]?.last_seq ?? 1);
   return `${prefix}-${yy}-${String(seq).padStart(4, '0')}`;
 }
