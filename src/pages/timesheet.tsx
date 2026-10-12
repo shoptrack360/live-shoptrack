@@ -348,6 +348,7 @@ interface ActiveCardProps {
 
 function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: ActiveCardProps) {
   const [elapsed, setElapsed] = useState('');
+  const [confirmComplete, setConfirmComplete] = useState(false);
 
   useEffect(() => {
     function tick() {
@@ -411,10 +412,10 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
       <div className="flex flex-col gap-1.5">
         <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Clock Out</span>
         <div className="grid grid-cols-2 gap-0" style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}>
-          {/* In Progress — pause, clock out but keep status as IN PROGRESS */}
+          {/* In Progress — pause; also cancels any pending Complete confirm */}
           <motion.button
             type="button"
-            onClick={() => onClockOut(row.id, 'IN PROGRESS')}
+            onClick={() => { setConfirmComplete(false); onClockOut(row.id, 'IN PROGRESS'); }}
             disabled={clockingOut || isReadOnly}
             className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
             style={{
@@ -427,20 +428,38 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
           >
             In Progress
           </motion.button>
-          {/* Completed — clock out and mark COMPLETE */}
+          {/* Completed — two-step confirm: first click → "Confirm?", second click → clock out */}
           <motion.button
             type="button"
-            onClick={() => onClockOut(row.id, 'COMPLETE')}
+            onClick={() => {
+              if (confirmComplete) {
+                setConfirmComplete(false);
+                onClockOut(row.id, 'COMPLETE');
+              } else {
+                setConfirmComplete(true);
+              }
+            }}
+            onBlur={() => setConfirmComplete(false)}
             disabled={clockingOut || isReadOnly}
             className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
             style={{
-              background: 'transparent',
-              color: clockingOut ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
+              background: confirmComplete
+                ? (row.rework ? 'hsl(var(--portal-status-amber) / 0.18)' : 'hsl(var(--primary) / 0.18)')
+                : 'transparent',
+              color: clockingOut
+                ? 'hsl(var(--muted-foreground))'
+                : confirmComplete
+                  ? (row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))')
+                  : 'hsl(var(--foreground))',
             }}
-            whileHover={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.15)' : 'hsl(var(--primary) / 0.18)', color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}
+            whileHover={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.22)' : 'hsl(var(--primary) / 0.22)', color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}
             whileTap={{ scale: 0.97 }}
           >
-            {clockingOut ? <span>{timesheet.activeSessions.clockingOutLabel}</span> : 'Completed'}
+            {clockingOut
+              ? <span>{timesheet.activeSessions.clockingOutLabel}</span>
+              : confirmComplete
+                ? 'Confirm?'
+                : 'Completed'}
           </motion.button>
         </div>
       </div>
