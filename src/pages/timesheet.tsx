@@ -711,11 +711,18 @@ export default function TimesheetPage() {
     fetchAll();
   }, [fetchActive, fetchAll]);
 
-  // Paused rows for the currently logged-in user (IN PROGRESS + clocked out)
+  // Paused rows and active rows for the currently logged-in user.
+  // If a real stamp is present, filter to that stamp only.
+  // Admin/owner have no stamp — show all rows (supervisor view).
   const myStamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
-  const pausedRows = allRows.filter(
-    r => r.status === 'IN PROGRESS' && r.dateTimeOut !== null && r.stampNumber === myStamp
+  const hasStamp = myStamp.trim() !== '';
+  const pausedRows = allRows.filter(r =>
+    r.status === 'IN PROGRESS' && r.dateTimeOut !== null &&
+    (!hasStamp || r.stampNumber === myStamp)
   );
+  const myActiveSessions = hasStamp
+    ? activeSessions.filter(r => r.stampNumber === myStamp)
+    : activeSessions;
 
   function showToast(msg: string) {
     setToast(msg);
@@ -1140,7 +1147,7 @@ export default function TimesheetPage() {
                     My Activity
                   </p>
 
-                  {activeSessions.length === 0 ? (
+                  {myActiveSessions.length === 0 ? (
                     <div
                       className="rounded-sm p-6 flex items-center justify-center"
                       style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--primary) / 0.2)' }}
@@ -1151,7 +1158,7 @@ export default function TimesheetPage() {
                     </div>
                   ) : (
                     <AnimatePresence>
-                      {activeSessions.map(row => (
+                      {myActiveSessions.map(row => (
                         <ActiveCard
                           key={row.id}
                           row={row}
