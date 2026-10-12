@@ -174,6 +174,9 @@ export default function HomePage() {
       sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
       if (data.stampNumber != null) {
         sessionStorage.setItem('lst_portal_stamp', data.stampNumber);
+      } else {
+        // Privileged roles (admin/system/owner) never carry a stamp — clear any stale value.
+        sessionStorage.removeItem('lst_portal_stamp');
       }
       if (data.token) {
         sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
@@ -214,6 +217,8 @@ export default function HomePage() {
       sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
       if (data.stampNumber != null) {
         sessionStorage.setItem('lst_portal_stamp', data.stampNumber);
+      } else {
+        sessionStorage.removeItem('lst_portal_stamp');
       }
       if (data.token) {
         sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
@@ -278,6 +283,8 @@ export default function HomePage() {
       sessionStorage.setItem(SESSION_ROLE_KEY, result.role ?? '');
       if (result.stampNumber != null) {
         sessionStorage.setItem('lst_portal_stamp', result.stampNumber as string);
+      } else {
+        sessionStorage.removeItem('lst_portal_stamp');
       }
       if (result.token) {
         sessionStorage.setItem(SESSION_TOKEN_KEY, result.token);
