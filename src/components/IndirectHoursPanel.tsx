@@ -138,13 +138,9 @@ function IndirectClockInForm({ onSuccess, isReadOnly = false }: { onSuccess: (ro
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
-  const [stampNumber] = useState(() => {
+  const [stampNumber, setStampNumber] = useState(() => {
     if (typeof window === 'undefined') return '';
-    const stamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
-    // Admin / master-key accounts have no stamp — fall back to username so the
-    // required-field check doesn't block clock-in.
-    if (stamp) return stamp;
-    return sessionStorage.getItem('lst_portal_user') ?? '';
+    return sessionStorage.getItem('lst_portal_stamp') ?? '';
   });
   const [category, setCategory] = useState('');
   const [categories, setCategories] = useState<string[]>([]);
@@ -206,15 +202,17 @@ function IndirectClockInForm({ onSuccess, isReadOnly = false }: { onSuccess: (ro
           />
         </div>
 
-        {/* Stamp — pre-filled, read-only display */}
+        {/* Stamp — pre-filled from session, editable if blank */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--portal-status-amber))' }}>Stamp #</label>
-          <div
-            className={`${fieldClass} flex items-center`}
-            style={{ background: 'hsl(var(--muted) / 0.4)', border: '1px solid hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}
-          >
-            {stampNumber || <span style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Auto from session</span>}
-          </div>
+          <input
+            type="text"
+            value={stampNumber}
+            onChange={e => setStampNumber(e.target.value)}
+            placeholder="Stamp number"
+            className={fieldClass}
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+          />
         </div>
 
         {/* Category dropdown */}
