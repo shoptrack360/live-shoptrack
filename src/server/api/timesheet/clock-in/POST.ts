@@ -85,22 +85,49 @@ export default async function handler(req: Request, res: Response) {
       }
     }
 
-    // Auto-rework: check for an open QA REJECTED record for this Aircraft + Task
-    const qaRejection = await db
-      .select({ id: qaInspections.id })
-      .from(qaInspections)
+    // ── Resume detection ──────────────────────────────────────────────────────
+    // If there is a paused (IN PROGRESS + dateTimeOut set) row for the same
+    // stamp + aircraft + task, this clock-in is a resume, not a fresh start.
+    // Inherit the rework flag from the paused row so the auto-rework QA check
+    // cannot flip a non-rework task to rework just because a prior job was
+    // rejected on the same aircraft/task combination.
+    const pausedRow = await db
+      .select({ rework: taskTimesheets.rework })
+      .from(taskTimesheets)
       .where(
         and(
-          eq(qaInspections.tenantId, tenant.id),
-          eq(qaInspections.inspectionType, 'TASK'),
-          eq(qaInspections.aircraftSN, String(aircraftNumber).trim()),
-          eq(qaInspections.taskNumber, String(taskNumber).trim()),
-          eq(qaInspections.result, 'REJECTED'),
+          eq(taskTimesheets.tenantId, tenant.id),
+          eq(taskTimesheets.stampNumber, String(stampNumber).trim()),
+          eq(taskTimesheets.aircraftNumber, String(aircraftNumber).trim()),
+          eq(taskTimesheets.taskNumber, String(taskNumber).trim()),
+          eq(taskTimesheets.status, 'IN PROGRESS'),
         )
       )
       .limit(1);
 
-    const isRework = Boolean(rework) || qaRejection.length > 0;
+    const isResume = pausedRow.length > 0;
+
+    // Auto-rework: check for an open QA REJECTED record for this Aircraft + Task.
+    // Skipped on resumes — the paused row already has the correct rework flag.
+    let isRework: boolean;
+    if (isResume) {
+      isRework = Boolean(pausedRow[0].rework);
+    } else {
+      const qaRejection = await db
+        .select({ id: qaInspections.id })
+        .from(qaInspections)
+        .where(
+          and(
+            eq(qaInspections.tenantId, tenant.id),
+            eq(qaInspections.inspectionType, 'TASK'),
+            eq(qaInspections.aircraftSN, String(aircraftNumber).trim()),
+            eq(qaInspections.taskNumber, String(taskNumber).trim()),
+            eq(qaInspections.result, 'REJECTED'),
+          )
+        )
+        .limit(1);
+      isRework = Boolean(rework) || qaRejection.length > 0;
+    }
 
     const logId = generateLogId();
     const dateTimeIn = new Date();
