@@ -4,6 +4,7 @@ import { woTracker, qaInspections, toolingCertifications } from '../../../db/sch
 import { eq, and, desc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { checkActiveSessions } from '../../../lib/active-session-guard.js';
 
 function isExpired(dateStr: string | null): boolean {
   if (!dateStr) return false;
@@ -41,6 +42,16 @@ export default async function handler(req: Request, res: Response) {
     // from the per-aircraft dashboard rollup by design.
     if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, stepNumber' });
+    }
+
+    // ── One active session rule ───────────────────────────────────────────────
+    const conflict = await checkActiveSessions(tenant.id, String(stampNumber).trim());
+    if (conflict) {
+      return res.status(409).json({
+        error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,
+        code: 'ALREADY_CLOCKED_IN',
+        conflict,
+      });
     }
 
     // ── Red-tag check (skipped for test accounts) ─────────────────────────────

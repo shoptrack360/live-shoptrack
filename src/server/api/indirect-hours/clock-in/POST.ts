@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
+import { checkActiveSessions } from '../../../lib/active-session-guard.js';
 
 export const INDIRECT_CATEGORIES = [
   'Cleaning',
@@ -42,6 +43,16 @@ export default async function handler(req: Request, res: Response) {
     }
     if (!INDIRECT_CATEGORIES.includes(category)) {
       return res.status(400).json({ error: 'Invalid category.' });
+    }
+
+    // ── One active session rule ───────────────────────────────────────────────
+    const conflict = await checkActiveSessions(tenantId, stampNumber.trim());
+    if (conflict) {
+      return res.status(409).json({
+        error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,
+        code: 'ALREADY_CLOCKED_IN',
+        conflict,
+      });
     }
 
     const logId = generateLogId();
