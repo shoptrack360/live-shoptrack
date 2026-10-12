@@ -337,6 +337,94 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   );
 }
 
+// ── Paused Task Card ───────────────────────────────────────────────────────────
+
+interface PausedCardProps {
+  row: TimesheetRow;
+  onResume: (row: TimesheetRow) => void;
+  isReadOnly?: boolean;
+}
+
+function PausedCard({ row, onResume, isReadOnly = false }: PausedCardProps) {
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  async function handleResume() {
+    setError('');
+    setLoading(true);
+    const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+    try {
+      const res = await fetch('/api/timesheet/clock-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(portalToken ? { 'X-Portal-Token': portalToken } : {}) },
+        body: JSON.stringify({
+          name: row.name,
+          stampNumber: row.stampNumber,
+          aircraftNumber: row.aircraftNumber,
+          taskNumber: row.taskNumber,
+          rework: row.rework,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error(data.error || 'Resume failed');
+      }
+      const newRow: TimesheetRow = await res.json();
+      onResume(newRow);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Resume failed');
+      setLoading(false);
+    }
+  }
+
+  return (
+    <motion.div
+      className="relative rounded-sm p-4 flex flex-col gap-3"
+      style={{
+        background: 'hsl(var(--card))',
+        border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
+      }}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.2 }}
+    >
+      {/* top accent line */}
+      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.5)' : 'hsl(var(--primary) / 0.4)' }} />
+
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-0.5 min-w-0">
+          <span className="text-xs font-bold font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber} — {row.taskNumber}</span>
+          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Paused · {row.rework ? <span style={{ color: 'hsl(var(--portal-status-amber))' }}>Rework</span> : 'Standard'} · {row.totalHours ?? '0'}h logged
+          </span>
+        </div>
+        <span className="shrink-0 text-[9px] font-mono font-bold tracking-[0.15em] px-2 py-0.5 rounded-sm" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+          PAUSED
+        </span>
+      </div>
+
+      {error && (
+        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</span>
+      )}
+
+      {!isReadOnly && (
+        <button
+          type="button"
+          onClick={handleResume}
+          disabled={loading}
+          className="w-full py-2 rounded-sm text-[11px] font-mono font-bold tracking-[0.1em] uppercase transition-all duration-150 disabled:opacity-50"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+          onMouseEnter={e => { if (!loading) e.currentTarget.style.opacity = '0.85'; }}
+          onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
+        >
+          {loading ? 'Resuming…' : '▶ Resume'}
+        </button>
+      )}
+    </motion.div>
+  );
+}
+
 // ── Active Session Card ────────────────────────────────────────────────────────
 
 interface ActiveCardProps {
@@ -515,6 +603,12 @@ export default function TimesheetPage() {
     fetchAll();
   }, [fetchActive, fetchAll]);
 
+  // Paused rows for the currently logged-in user (IN PROGRESS + clocked out)
+  const myStamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
+  const pausedRows = allRows.filter(
+    r => r.status === 'IN PROGRESS' && r.dateTimeOut !== null && r.stampNumber === myStamp
+  );
+
   function showToast(msg: string) {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
@@ -524,6 +618,12 @@ export default function TimesheetPage() {
     setActiveSessions(prev => [row, ...prev]);
     setAllRows(prev => [row, ...prev]);
     showToast(`✓ ${row.name} clocked in — ${row.logId}`);
+  }
+
+  function handleResumeSuccess(row: TimesheetRow) {
+    setActiveSessions(prev => [row, ...prev]);
+    setAllRows(prev => [row, ...prev]);
+    showToast(`▶ ${row.name} resumed — ${row.logId}`);
   }
 
   async function handleClockOut(id: number, status: 'IN PROGRESS' | 'COMPLETE') {
@@ -902,6 +1002,32 @@ export default function TimesheetPage() {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.3, delay: 0.1, ease: 'easeOut' as const }}
                 >
+                  {/* My Paused Tasks */}
+                  <AnimatePresence>
+                    {pausedRows.length > 0 && (
+                      <motion.div
+                        className="flex flex-col gap-2"
+                        initial={{ opacity: 0, y: -6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.2 }}
+                      >
+                        <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                          My Paused Tasks
+                        </p>
+                        {pausedRows.map(row => (
+                          <PausedCard
+                            key={row.id}
+                            row={row}
+                            onResume={handleResumeSuccess}
+                            isReadOnly={isReadOnly}
+                          />
+                        ))}
+                        <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.12)' }} />
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+
                   <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     <span>{timesheet.activeSessions.sectionLabel}</span>
                   </p>
