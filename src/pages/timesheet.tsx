@@ -337,6 +337,78 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   );
 }
 
+// ── Stamp Verify Mini-Gate ─────────────────────────────────────────────────────
+
+interface StampGateProps {
+  label: string;
+  onConfirm: (stamp: string) => void;
+  onCancel: () => void;
+  error: string;
+  loading: boolean;
+}
+
+function StampGate({ label, onConfirm, onCancel, error, loading }: StampGateProps) {
+  const [stamp, setStamp] = useState('');
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (stamp.trim()) onConfirm(stamp.trim());
+  }
+
+  return (
+    <motion.form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-2 pt-1"
+      initial={{ opacity: 0, y: -4 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -4 }}
+      transition={{ duration: 0.15 }}
+    >
+      <span className="text-[10px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        {label}
+      </span>
+      <div className="flex gap-2">
+        <input
+          type="password"
+          value={stamp}
+          onChange={e => setStamp(e.target.value)}
+          placeholder="Stamp #"
+          autoFocus
+          className="flex-1 rounded-sm px-3 py-2 text-sm font-mono outline-none transition-all duration-150"
+          style={{
+            background: 'hsl(var(--background))',
+            border: '1px solid hsl(var(--primary) / 0.5)',
+            color: 'hsl(var(--foreground))',
+          }}
+          onFocus={e => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
+          onBlur={e => { e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.5)'; e.currentTarget.style.boxShadow = 'none'; }}
+          disabled={loading}
+        />
+        <button
+          type="submit"
+          disabled={loading || !stamp.trim()}
+          className="px-3 py-2 rounded-sm text-[11px] font-mono font-bold tracking-[0.08em] uppercase transition-all duration-150 disabled:opacity-50"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+        >
+          {loading ? '…' : 'OK'}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={loading}
+          className="px-3 py-2 rounded-sm text-[11px] font-mono tracking-[0.08em] uppercase transition-all duration-150"
+          style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+        >
+          ✕
+        </button>
+      </div>
+      {error && (
+        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</span>
+      )}
+    </motion.form>
+  );
+}
+
 // ── Paused Task Card ───────────────────────────────────────────────────────────
 
 interface PausedCardProps {
@@ -348,8 +420,13 @@ interface PausedCardProps {
 function PausedCard({ row, onResume, isReadOnly = false }: PausedCardProps) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
 
-  async function handleResume() {
+  async function handleResume(stamp: string) {
+    if (stamp !== row.stampNumber) {
+      setError('Stamp number does not match. Try again.');
+      return;
+    }
     setError('');
     setLoading(true);
     const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
@@ -370,6 +447,7 @@ function PausedCard({ row, onResume, isReadOnly = false }: PausedCardProps) {
         throw new Error(data.error || 'Resume failed');
       }
       const newRow: TimesheetRow = await res.json();
+      setGateOpen(false);
       onResume(newRow);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Resume failed');
@@ -394,7 +472,9 @@ function PausedCard({ row, onResume, isReadOnly = false }: PausedCardProps) {
 
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-xs font-bold font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber} — {row.taskNumber}</span>
+          <span className="text-xs font-bold font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>
+            {row.aircraftNumber} — {row.taskNumber}
+          </span>
           <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
             Paused · {row.rework ? <span style={{ color: 'hsl(var(--portal-status-amber))' }}>Rework</span> : 'Standard'} · {row.totalHours ?? '0'}h logged
           </span>
@@ -404,22 +484,32 @@ function PausedCard({ row, onResume, isReadOnly = false }: PausedCardProps) {
         </span>
       </div>
 
-      {error && (
-        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</span>
-      )}
-
       {!isReadOnly && (
-        <button
-          type="button"
-          onClick={handleResume}
-          disabled={loading}
-          className="w-full py-2 rounded-sm text-[11px] font-mono font-bold tracking-[0.1em] uppercase transition-all duration-150 disabled:opacity-50"
-          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
-          onMouseEnter={e => { if (!loading) e.currentTarget.style.opacity = '0.85'; }}
-          onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
-        >
-          {loading ? 'Resuming…' : '▶ Resume'}
-        </button>
+        <>
+          {!gateOpen ? (
+            <button
+              type="button"
+              onClick={() => { setError(''); setGateOpen(true); }}
+              className="w-full py-2 rounded-sm text-[11px] font-mono font-bold tracking-[0.1em] uppercase transition-all duration-150"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+              onMouseEnter={e => { e.currentTarget.style.opacity = '0.85'; }}
+              onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
+            >
+              ▶ Resume
+            </button>
+          ) : (
+            <AnimatePresence>
+              <StampGate
+                key="resume-gate"
+                label="Enter your stamp number to resume"
+                onConfirm={handleResume}
+                onCancel={() => { setGateOpen(false); setError(''); }}
+                error={error}
+                loading={loading}
+              />
+            </AnimatePresence>
+          )}
+        </>
       )}
     </motion.div>
   );
@@ -436,7 +526,9 @@ interface ActiveCardProps {
 
 function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: ActiveCardProps) {
   const [elapsed, setElapsed] = useState('');
-  const [confirmComplete, setConfirmComplete] = useState(false);
+  // gate state: null = no gate, 'pause' | 'complete' = which action is pending
+  const [gateAction, setGateAction] = useState<'pause' | 'complete' | null>(null);
+  const [gateError, setGateError] = useState('');
 
   useEffect(() => {
     function tick() {
@@ -450,6 +542,18 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, [row.dateTimeIn]);
+
+  function handleGateConfirm(stamp: string) {
+    if (stamp !== row.stampNumber) {
+      setGateError('Stamp number does not match. Try again.');
+      return;
+    }
+    const action = gateAction;
+    setGateAction(null);
+    setGateError('');
+    if (action === 'pause') onClockOut(row.id, 'IN PROGRESS');
+    if (action === 'complete') onClockOut(row.id, 'COMPLETE');
+  }
 
   return (
     <motion.div
@@ -471,7 +575,9 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{row.name}</span>
-          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #{row.stampNumber}</span>
+          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {row.rework ? 'Rework task' : 'Standard task'}
+          </span>
         </div>
         <div className="text-right">
           <div className="text-xl font-bold font-mono tabular-nums" style={{ color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}>{elapsed}</div>
@@ -496,62 +602,64 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
         <span style={{ color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</span>
       </div>
 
-      {/* Clock Out buttons */}
-      <div className="flex flex-col gap-1.5">
-        <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Clock Out</span>
-        <div className="grid grid-cols-2 gap-0" style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}>
-          {/* In Progress — pause; also cancels any pending Complete confirm */}
-          <motion.button
-            type="button"
-            onClick={() => { setConfirmComplete(false); onClockOut(row.id, 'IN PROGRESS'); }}
-            disabled={clockingOut || isReadOnly}
-            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
-            style={{
-              background: 'transparent',
-              color: 'hsl(var(--muted-foreground))',
-              borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
-            }}
-            whileHover={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' }}
-            whileTap={{ scale: 0.97 }}
-          >
-            In Progress
-          </motion.button>
-          {/* Completed — two-step confirm: first click → "Confirm?", second click → clock out */}
-          <motion.button
-            type="button"
-            onClick={() => {
-              if (confirmComplete) {
-                setConfirmComplete(false);
-                onClockOut(row.id, 'COMPLETE');
-              } else {
-                setConfirmComplete(true);
-              }
-            }}
-            onBlur={() => setConfirmComplete(false)}
-            disabled={clockingOut || isReadOnly}
-            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] disabled:opacity-50"
-            animate={confirmComplete ? {
-              background: ['hsl(var(--primary))', 'hsl(var(--primary) / 0.82)', 'hsl(var(--primary))'],
-              transition: { duration: 1.1, repeat: Infinity, ease: 'easeInOut' as const },
-            } : {
-              background: 'transparent',
-              transition: { duration: 0.15 },
-            }}
-            style={{
-              color: confirmComplete ? 'hsl(var(--primary-foreground))' : (clockingOut ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))'),
-              letterSpacing: confirmComplete ? '0.12em' : '0.08em',
-            }}
-            whileHover={!confirmComplete ? { background: 'hsl(var(--primary) / 0.18)', color: 'hsl(var(--primary))' } : {}}
-            whileTap={{ scale: 0.97 }}
-          >
-            {clockingOut
-              ? <span>{timesheet.activeSessions.clockingOutLabel}</span>
-              : confirmComplete
-                ? 'CONFIRM?'
-                : 'Completed'}
-          </motion.button>
+      {/* Clock Out buttons — gated by stamp verification */}
+      {!isReadOnly && (
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Clock Out</span>
+
+          <AnimatePresence mode="wait">
+            {gateAction ? (
+              <StampGate
+                key="clockout-gate"
+                label={gateAction === 'pause' ? 'Enter stamp to pause task' : 'Enter stamp to complete task'}
+                onConfirm={handleGateConfirm}
+                onCancel={() => { setGateAction(null); setGateError(''); }}
+                error={gateError}
+                loading={clockingOut}
+              />
+            ) : (
+              <motion.div
+                key="clockout-buttons"
+                className="grid grid-cols-2 gap-0"
+                style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.1 }}
+              >
+                <motion.button
+                  type="button"
+                  onClick={() => { setGateError(''); setGateAction('pause'); }}
+                  disabled={clockingOut}
+                  className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
+                  style={{
+                    background: 'transparent',
+                    color: 'hsl(var(--muted-foreground))',
+                    borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
+                  }}
+                  whileHover={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' }}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  In Progress
+                </motion.button>
+                <motion.button
+                  type="button"
+                  onClick={() => { setGateError(''); setGateAction('complete'); }}
+                  disabled={clockingOut}
+                  className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] disabled:opacity-50"
+                  style={{ background: 'transparent', color: 'hsl(var(--foreground))' }}
+                  whileHover={{ background: 'hsl(var(--primary) / 0.18)', color: 'hsl(var(--primary))' }}
+                  whileTap={{ scale: 0.97 }}
+                >
+                  {clockingOut
+                    ? <span>{timesheet.activeSessions.clockingOutLabel}</span>
+                    : 'Completed'}
+                </motion.button>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </div>
+      )}
     </motion.div>
   );
 }
@@ -1029,7 +1137,7 @@ export default function TimesheetPage() {
                   </AnimatePresence>
 
                   <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    <span>{timesheet.activeSessions.sectionLabel}</span>
+                    My Activity
                   </p>
 
                   {activeSessions.length === 0 ? (
