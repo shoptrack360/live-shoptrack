@@ -444,15 +444,13 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
             className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
             style={{
               background: confirmComplete
-                ? (row.rework ? 'hsl(var(--portal-status-amber) / 0.18)' : 'hsl(var(--primary) / 0.18)')
-                : 'transparent',
+                ? 'hsl(var(--portal-status-green) / 0.22)'
+                : 'hsl(var(--portal-status-green) / 0.12)',
               color: clockingOut
                 ? 'hsl(var(--muted-foreground))'
-                : confirmComplete
-                  ? (row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))')
-                  : 'hsl(var(--foreground))',
+                : 'hsl(var(--portal-status-green))',
             }}
-            whileHover={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.22)' : 'hsl(var(--primary) / 0.22)', color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}
+            whileHover={{ background: 'hsl(var(--portal-status-green) / 0.28)', color: 'hsl(var(--portal-status-green))' }}
             whileTap={{ scale: 0.97 }}
           >
             {clockingOut
