@@ -1,37 +1,50 @@
 {
-  "title": "Task Timesheet",
-  "subtitle": "Clock in and out of task work",
+  "meta": {
+    "pageTitle": "Task Timesheet",
+    "brandLabel": "ShopTrack 360"
+  },
+  "topbar": {
+    "backLabel": "Workspace",
+    "moduleLabel": "Task Timesheet"
+  },
+  "heading": {
+    "title": "Task Timesheet",
+    "subtitle": "Clock in and out of tasks. All sessions are audit-logged."
+  },
   "form": {
-    "title": "Clock In",
-    "namePlaceholder": "Full name",
-    "stampPlaceholder": "Stamp number",
-    "aircraftPlaceholder": "Aircraft S/N",
-    "taskPlaceholder": "Task number",
-    "revPlaceholder": "Rev level (optional)",
-    "reworkOn": "Rework",
-    "reworkOff": "Standard",
+    "sectionLabel": "Clock In",
     "submitLabel": "Clock In",
-    "submittingLabel": "Clocking In…"
+    "submittingLabel": "Clocking In…",
+    "reworkOn": "Rework: ON",
+    "reworkOff": "Rework: OFF",
+    "fields": {
+      "nameLabel": "Tech Name",
+      "namePlaceholder": "Your name",
+      "stampLabel": "Stamp #",
+      "stampPlaceholder": "Employee stamp number",
+      "aircraftLabel": "Aircraft S/N",
+      "aircraftPlaceholder": "Select aircraft",
+      "taskLabel": "Task",
+      "taskPlaceholder": "Select task"
+    }
   },
   "activeSessions": {
-    "title": "Active Sessions",
-    "empty": "No active sessions",
+    "sectionLabel": "Active Sessions",
+    "emptyLabel": "No active sessions",
     "elapsedLabel": "Elapsed",
+    "clockingOutLabel": "Clocking Out…",
     "fields": {
       "aircraft": "Aircraft",
       "task": "Task",
       "rework": "Rework",
       "reworkYes": "Yes",
-      "reworkNo": "No"
-    },
-    "inProgressLabel": "In Progress",
-    "completeLabel": "Complete",
-    "confirmLabel": "Confirm?",
-    "clockOutLabel": "Clock Out"
+      "reworkNo": "No",
+      "timeIn": "Time In"
+    }
   },
   "log": {
-    "title": "Timesheet Log",
-    "emptyLabel": "No records found",
+    "sectionLabel": "Timesheet Log",
+    "emptyLabel": "No records yet. Clock in to create the first entry.",
     "columns": [
       "#",
       "Log ID",

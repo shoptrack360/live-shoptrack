@@ -90,38 +90,51 @@ export const schemas = {
       })
     }),
     timesheet: z.object({
-      "title": z.string(),
-      "subtitle": z.string(),
-      "form": z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string()
+      }),
+      "topbar": z.object({
+        "backLabel": z.string(),
+        "moduleLabel": z.string()
+      }),
+      "heading": z.object({
         "title": z.string(),
-        "namePlaceholder": z.string(),
-        "stampPlaceholder": z.string(),
-        "aircraftPlaceholder": z.string(),
-        "taskPlaceholder": z.string(),
-        "revPlaceholder": z.string(),
+        "subtitle": z.string()
+      }),
+      "form": z.object({
+        "sectionLabel": z.string(),
+        "submitLabel": z.string(),
+        "submittingLabel": z.string(),
         "reworkOn": z.string(),
         "reworkOff": z.string(),
-        "submitLabel": z.string(),
-        "submittingLabel": z.string()
+        "fields": z.object({
+          "nameLabel": z.string(),
+          "namePlaceholder": z.string(),
+          "stampLabel": z.string(),
+          "stampPlaceholder": z.string(),
+          "aircraftLabel": z.string(),
+          "aircraftPlaceholder": z.string(),
+          "taskLabel": z.string(),
+          "taskPlaceholder": z.string()
+        })
       }),
       "activeSessions": z.object({
-        "title": z.string(),
-        "empty": z.string(),
+        "sectionLabel": z.string(),
+        "emptyLabel": z.string(),
         "elapsedLabel": z.string(),
+        "clockingOutLabel": z.string(),
         "fields": z.object({
           "aircraft": z.string(),
           "task": z.string(),
           "rework": z.string(),
           "reworkYes": z.string(),
-          "reworkNo": z.string()
-        }),
-        "inProgressLabel": z.string(),
-        "completeLabel": z.string(),
-        "confirmLabel": z.string(),
-        "clockOutLabel": z.string()
+          "reworkNo": z.string(),
+          "timeIn": z.string()
+        })
       }),
       "log": z.object({
-        "title": z.string(),
+        "sectionLabel": z.string(),
         "emptyLabel": z.string(),
         "columns": z.array(z.string())
       }),
