@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications } from '../../../db/schema.js';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, desc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalToken } from '../../../lib/portal-sessions.js';
 
@@ -113,8 +113,11 @@ export default async function handler(req: Request, res: Response) {
     if (isResume) {
       isRework = Boolean(pausedRow[0].rework);
     } else {
-      const qaRejection = await db
-        .select({ id: qaInspections.id })
+      // Auto-rework: only trigger if the MOST RECENT QA inspection for this
+      // aircraft + task is REJECTED. A historical rejection that was later
+      // followed by an APPROVED result must not force rework on new clock-ins.
+      const latestInspection = await db
+        .select({ result: qaInspections.result })
         .from(qaInspections)
         .where(
           and(
@@ -122,11 +125,12 @@ export default async function handler(req: Request, res: Response) {
             eq(qaInspections.inspectionType, 'TASK'),
             eq(qaInspections.aircraftSN, String(aircraftNumber).trim()),
             eq(qaInspections.taskNumber, String(taskNumber).trim()),
-            eq(qaInspections.result, 'REJECTED'),
           )
         )
+        .orderBy(desc(qaInspections.id))
         .limit(1);
-      isRework = Boolean(rework) || qaRejection.length > 0;
+      const latestIsRejected = latestInspection.length > 0 && latestInspection[0].result === 'REJECTED';
+      isRework = Boolean(rework) || latestIsRejected;
     }
 
     const logId = generateLogId();

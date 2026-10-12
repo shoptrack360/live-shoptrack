@@ -5733,6 +5733,22 @@
       "classifiedAt": 1791766924183,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791766898600_file_TRVN3_HaGq.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a UI showing dropdown menus and a toggle button, provided as a bug report reference to illustrate a functionality issue with the rework column population.",
+      "fileName": "screenshot-2026-10-12T01-18-30.jpg",
+      "classifiedAt": 1791767925967,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791767911200_file_qIxgVy3oBV.jpg"
     }
   ]
 }
