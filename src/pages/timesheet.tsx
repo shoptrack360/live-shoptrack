@@ -441,18 +441,25 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
             }}
             onBlur={() => setConfirmComplete(false)}
             disabled={clockingOut || isReadOnly}
-            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
-            style={{
-              background: confirmComplete ? 'hsl(var(--primary) / 0.18)' : 'transparent',
-              color: confirmComplete ? 'hsl(var(--primary))' : (clockingOut ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))'),
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] disabled:opacity-50"
+            animate={confirmComplete ? {
+              background: ['hsl(var(--primary))', 'hsl(var(--primary) / 0.82)', 'hsl(var(--primary))'],
+              transition: { duration: 1.1, repeat: Infinity, ease: 'easeInOut' as const },
+            } : {
+              background: 'transparent',
+              transition: { duration: 0.15 },
             }}
-            whileHover={{ background: 'hsl(var(--primary) / 0.18)', color: 'hsl(var(--primary))' }}
+            style={{
+              color: confirmComplete ? 'hsl(var(--primary-foreground))' : (clockingOut ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))'),
+              letterSpacing: confirmComplete ? '0.12em' : '0.08em',
+            }}
+            whileHover={!confirmComplete ? { background: 'hsl(var(--primary) / 0.18)', color: 'hsl(var(--primary))' } : {}}
             whileTap={{ scale: 0.97 }}
           >
             {clockingOut
               ? <span>{timesheet.activeSessions.clockingOutLabel}</span>
               : confirmComplete
-                ? 'Confirm?'
+                ? 'CONFIRM?'
                 : 'Completed'}
           </motion.button>
         </div>
