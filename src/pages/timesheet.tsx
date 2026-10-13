@@ -618,10 +618,16 @@ export default function TimesheetPage() {
     try {
       const res = await fetch('/api/timesheet/clock-out', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-portal-token': localStorage.getItem('lst_portal_token') ?? '',
+        },
         body: JSON.stringify({ id, status }),
       });
-      if (!res.ok) throw new Error('Clock-out failed');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as { error?: string }).error ?? 'Clock-out failed');
+      }
       const updated: TimesheetRow = await res.json();
       setActiveSessions(prev => prev.filter(r => r.id !== id));
       setAllRows(prev => prev.map(r => r.id === id ? updated : r));
@@ -629,8 +635,8 @@ export default function TimesheetPage() {
         ? `✓ ${updated.name} completed — ${updated.totalHours}h`
         : `⏸ ${updated.name} paused — ${updated.totalHours}h`;
       showToast(label);
-    } catch {
-      showToast('Clock-out failed. Try again.');
+    } catch (err) {
+      showToast((err as Error).message || 'Clock-out failed. Try again.');
     } finally {
       setClockingOut(null);
     }
