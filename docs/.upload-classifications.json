@@ -5860,6 +5860,27 @@
       "classifiedAt": 1791858781379,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791858774683_file__RxC0MfWyQ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0099CC",
+        "#1A1A1A",
+        "#FFFFFF",
+        "#00CCFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance/task management interface with a dark theme, showing admin controls, aircraft selection, task assignment, and paused task logs with clock-in functionality.",
+      "fileName": "screenshot-2026-10-13T03-01-40.jpg",
+      "classifiedAt": 1791860508431,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791860500962_file_39pjvBOaAO.jpg"
     }
   ]
 }
