@@ -419,7 +419,7 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
       if (isReadOnlyPortal && ALLOWED_ROLES[mod].includes(portalRole)) {
         sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: portal.toLowerCase(), role: portalRole }));
         setModuleAuthed(true);
-        onAuth(portal, portalRole, stamp);
+        onAuth(portal.toLowerCase(), portalRole, stamp);
         setReady(true);
         return;
       }
@@ -442,7 +442,7 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
             const allowed = ALLOWED_ROLES[mod];
             if (allowed.includes(role)) {
               setModuleAuthed(true);
-              const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
+              const currentPortalUser = (sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username).toLowerCase();
               onAuth(currentPortalUser, role, stamp);
             }
           } else if (!isCachedReadOnly) {
@@ -451,14 +451,14 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
             const allowed = ALLOWED_ROLES[mod];
             if (allowed.includes(role)) {
               setModuleAuthed(true);
-              const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
+              const currentPortalUser = (sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username).toLowerCase();
               onAuth(currentPortalUser, role, stamp);
             } else {
               // Role not in hardcoded list — verify matrix access before restoring session
               checkMatrixAccess(mod).then((matrixApproved) => {
                 if (matrixApproved) {
                   setModuleAuthed(true);
-                  const currentPortalUser = sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username;
+                  const currentPortalUser = (sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username).toLowerCase();
                   onAuth(currentPortalUser, role, stamp);
                 }
                 setReady(true);
