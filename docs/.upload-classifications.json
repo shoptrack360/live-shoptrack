@@ -6029,6 +6029,27 @@
       "classifiedAt": 1791867014519,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791867005854_file_ow8XYRRAIg.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#FFA500",
+        "#1a1a1a",
+        "#FFFFFF",
+        "#FF4444"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet application interface showing a form for clocking in/out of indirect hours with tabs, input fields, and an orange call-to-action button. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-13T15-48-46.jpg",
+      "classifiedAt": 1791906534028,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791906526328_file_FrYDpjqYGO.jpg"
     }
   ]
 }
