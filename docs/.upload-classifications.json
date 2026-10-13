@@ -5929,6 +5929,27 @@
       "classifiedAt": 1791862920320,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791862894449_file_sRi5E2sRyy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0D1B2A",
+        "#00A8E8",
+        "#FFFFFF",
+        "#FF4444"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an admin work order form showing a technical interface with form fields (Tech Name, Stamp #, Work Order #, Aircraft S/N, WO Step) and a validation error message. Provided as a reference to illustrate an existing issue with the Admin stamp functionality.",
+      "fileName": "screenshot-2026-10-13T04-21-12.jpg",
+      "classifiedAt": 1791865306172,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791865272995_file_gh3bydFfHE.jpg"
     }
   ]
 }

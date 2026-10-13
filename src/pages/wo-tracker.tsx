@@ -165,7 +165,9 @@ function StartForm({ onSuccess, isReadOnly = false }: StartFormProps) {
       }
       const row: WoRow = await res.json();
       onSuccess(row);
-      setName(''); setStampNumber(''); setWorkOrderNumber(''); setAircraftSN(''); setStepNumber(''); setRework(false);
+      setName(sessionStorage.getItem('lst_portal_user') ?? '');
+      setStampNumber(sessionStorage.getItem('lst_portal_stamp') ?? '');
+      setWorkOrderNumber(''); setAircraftSN(''); setStepNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Start failed');
     } finally {
