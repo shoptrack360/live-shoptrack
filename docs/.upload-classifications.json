@@ -6008,6 +6008,27 @@
       "classifiedAt": 1791866457650,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791866448078_file_OqFGE3A_pS.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00A8E8",
+        "#1A1A1A",
+        "#FFFFFF",
+        "#FFA500"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance admin dashboard showing clock-in/clock-out interface, task selection, and active session tracking with a dark theme and cyan/orange accent colors.",
+      "fileName": "screenshot-2026-10-13T04-50-04.jpg",
+      "classifiedAt": 1791867014519,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791867005854_file_ow8XYRRAIg.jpg"
     }
   ]
 }
