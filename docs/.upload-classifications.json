@@ -5897,6 +5897,22 @@
       "classifiedAt": 1791860886644,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791860879693_file_2swmm5D0at.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet application interface showing a clock-in form and paused task cards. The user is providing this as evidence of a current state they want changed, not as a file to display on the site.",
+      "fileName": "screenshot-2026-10-13T03-36-17.jpg",
+      "classifiedAt": 1791862729300,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791862578054_file_PHK6YYhcMx.jpg"
     }
   ]
 }
