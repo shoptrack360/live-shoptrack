@@ -36,16 +36,21 @@ export default async function handler(req: Request, res: Response) {
 
     const { name, stampNumber, workOrderNumber, aircraftSN, stepNumber, rework } = req.body;
 
+    const isAdminRole = session && ['admin', 'system', 'owner'].includes(session.role);
+
     // Aircraft S/N is optional — some WOs are facility-level or task-level jobs
     // not tied to a specific aircraft (tooling, training, general shop tasks).
     // Hours without an S/N still save and appear in the log but are excluded
     // from the per-aircraft dashboard rollup by design.
-    if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
+    if (!name || (!stampNumber && !isAdminRole) || !workOrderNumber || !stepNumber) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, stepNumber' });
     }
 
     // ── One active session rule ───────────────────────────────────────────────
-    const conflict = await checkActiveSessions(tenant.id, String(stampNumber).trim());
+    // Admin/system/owner have no stamp — guard by name instead
+    const conflict = isAdminRole
+      ? null
+      : await checkActiveSessions(tenant.id, String(stampNumber).trim());
     if (conflict) {
       return res.status(409).json({
         error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,
