@@ -5801,6 +5801,28 @@
       "classifiedAt": 1791857113369,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791857105112_file_lYdvXRddqe.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#000000",
+        "#1a1a1a",
+        "#00a8cc",
+        "#ff3333",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dark-themed admin interface showing form fields for tech name, aircraft serial number, task selection, and stamp information with validation error messaging.",
+      "fileName": "screenshot-2026-10-13T02-09-52.jpg",
+      "classifiedAt": 1791857399667,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791857392769_file_dSEcVam9TD.jpg"
     }
   ]
 }

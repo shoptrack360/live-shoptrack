@@ -28,11 +28,17 @@ export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
 
-    // ── Role guard: visitor and demo are read-only ────────────────────────────
-    const session = validatePortalToken(req.headers['x-portal-token']);
+    // ── Resolve session once — used for role guard + admin bypass ────────────
+    const rawHeader = req.headers['x-portal-token'];
+    const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
+    const session = validatePortalToken(portalToken);
+
     if (session && ['visitor', 'demo'].includes(session.role)) {
       return res.status(403).json({ error: 'Read-only access. Clock-in is not permitted for visitor or demo accounts.', code: 'READ_ONLY' });
     }
+
+    // Admin/system/owner roles are never required to supply a stamp number
+    const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role) : false;
 
     // mode: 'task' (default) | 'shop-ncr' | 'rec-ncr'
     const mode: string = String(req.body.mode ?? 'task').trim();
@@ -50,10 +56,6 @@ export default async function handler(req: Request, res: Response) {
         });
       }
     }
-
-    // ── Resolve whether this is an admin/system/owner role (stamp not required) ─
-    const tokenSession = validatePortalToken(req.headers['x-portal-token']);
-    const isAdminRole = tokenSession ? ['admin', 'system', 'owner'].includes(tokenSession.role) : false;
 
     // ── SHOP NCR clock-in ─────────────────────────────────────────────────────
     if (mode === 'shop-ncr') {
