@@ -336,7 +336,7 @@ function ResetPasscodeModal({ user, onClose, onDone }: {user: UserRow;onClose: (
       <div className="rounded-lg border p-6 w-full max-w-sm mx-4" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.35)' }}>
         <h3 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--primary))' }}>🔑 Reset Passcode</h3>
         <p className="text-xs mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Set a new passcode for <span className="font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{user.username}</span>.
+          Set a new passcode for <span className="font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{user.username.toLowerCase()}</span>.
           The old passcode will be replaced immediately.
         </p>
         {done ?
@@ -725,7 +725,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
                       </> :
 
                 <>
-                        <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.username.toLowerCase()}</td>
                         <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
                           {r.badgeNumber || <span style={{ opacity: 0.35 }}>—</span>}
                         </td>
@@ -797,7 +797,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
                     {accessData.users.map((u, i) =>
                 <tr key={u.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                         <td className="px-3 py-2 border-r border-b font-semibold sticky left-0" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))', background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--primary) / 0.03)' }}>
-                          <div>{u.username}</div>
+                          <div>{u.username.toLowerCase()}</div>
                           {u.stampNumber && <div className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>#{u.stampNumber}</div>}
                         </td>
                         <td className="px-3 py-2 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(u.role) }}>{ROLE_LABELS[u.role] ?? u.role.toUpperCase()}</td>
@@ -3151,14 +3151,14 @@ function ImportTab() {
         fetchUrl="/api/admin/registry/users"
         deleteUrl={(id) => `/api/admin/registry/users/${id}`}
         cols={[
-        { label: 'Username', render: (r) => <span className="font-mono font-semibold">{r.username}</span> },
+        { label: 'Username', render: (r) => <span className="font-mono font-semibold">{r.username.toLowerCase()}</span> },
         { label: 'Badge #', render: (r) => r.badgeNumber },
         { label: 'Stamp #', render: (r) => r.stampNumber || '—' },
         { label: 'Role', render: (r) => r.role },
         { label: 'Status', render: (r) => <span style={{ color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>{r.active ? 'Active' : 'Inactive'}</span> }]
         }
         searchFn={(r, q) => r.username.toLowerCase().includes(q) || r.badgeNumber.toLowerCase().includes(q) || r.role.toLowerCase().includes(q)}
-        confirmLabel={(r) => r.username} />
+        confirmLabel={(r) => r.username.toLowerCase()} />
       
 
       {/* Inventory Registry */}
@@ -3548,7 +3548,7 @@ All client data is stored in an isolated tenant partition. ShopTrack 360 does no
                   <option value="">— choose user —</option>
                   {users.map((u) =>
                 <option key={u.id} value={String(u.id)}>
-                      {u.username} ({ROLE_LABELS[u.role] ?? u.role})
+                      {u.username.toLowerCase()} ({ROLE_LABELS[u.role] ?? u.role})
                     </option>
                 )}
                 </select>
@@ -3798,10 +3798,10 @@ export default function AdminPage() {
   );
 
   function handleUnlock(username: string, role: string, token: string) {
-    sessionStorage.setItem(ADMIN_SESSION_KEY, username);
+    sessionStorage.setItem(ADMIN_SESSION_KEY, username.toLowerCase());
     sessionStorage.setItem(ADMIN_ROLE_SESSION_KEY, role);
     sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
-    setPlanner(username);
+    setPlanner(username.toLowerCase());
     setAdminRole(role);
   }
 
