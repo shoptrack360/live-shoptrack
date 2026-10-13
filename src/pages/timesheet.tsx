@@ -612,8 +612,7 @@ export default function TimesheetPage() {
   // Paused rows for the currently logged-in user (IN PROGRESS + clocked out)
   const myStamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
   const pausedRows = allRows.filter(
-    r => r.status === 'IN PROGRESS' && r.dateTimeOut !== null &&
-    (isAdminRole || r.stampNumber === myStamp)
+    r => r.status === 'IN PROGRESS' && r.dateTimeOut !== null && r.stampNumber === myStamp
   );
 
   function showToast(msg: string) {
@@ -628,18 +627,8 @@ export default function TimesheetPage() {
   }
 
   function handleResumeSuccess(row: TimesheetRow) {
-    // Remove the old paused row (same name + task + aircraft, paused state) and add the new active row
     setActiveSessions(prev => [row, ...prev]);
-    setAllRows(prev => {
-      const filtered = prev.filter(r => !(
-        r.name === row.name &&
-        r.taskNumber === row.taskNumber &&
-        r.aircraftNumber === row.aircraftNumber &&
-        r.status === 'IN PROGRESS' &&
-        r.dateTimeOut !== null
-      ));
-      return [row, ...filtered];
-    });
+    setAllRows(prev => [row, ...prev]);
     showToast(`▶ ${row.name} resumed — ${row.logId}`);
   }
 
