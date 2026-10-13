@@ -5813,6 +5813,22 @@
       "classifiedAt": 1791853889060,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791853881599_file_xHyY4zKc8y.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a dark-themed application or dashboard interface showing a list view with blue accent elements and a data table at the bottom. The user is providing this as evidence or feedback regarding a previous action.",
+      "fileName": "screenshot-2026-10-13T01-26-41.jpg",
+      "classifiedAt": 1791854882042,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791854801876_file_jt_1TzvVvC.jpg"
     }
   ]
 }
