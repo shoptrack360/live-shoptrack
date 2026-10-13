@@ -170,8 +170,8 @@ export default function HomePage() {
         setAuthError(data.error ?? 'Authorization failed');
         return;
       }
-      sessionStorage.setItem(SESSION_KEY, data.username);
-      sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
+      sessionStorage.setItem(SESSION_KEY, (data.username ?? '').toLowerCase());
+      sessionStorage.setItem(SESSION_ROLE_KEY, (data.role ?? '').toLowerCase());
       if (data.stampNumber != null) {
         sessionStorage.setItem('lst_portal_stamp', data.stampNumber);
       }
@@ -210,8 +210,8 @@ export default function HomePage() {
         setVisitorLoading(false);
         return;
       }
-      sessionStorage.setItem(SESSION_KEY, data.username);
-      sessionStorage.setItem(SESSION_ROLE_KEY, data.role ?? '');
+      sessionStorage.setItem(SESSION_KEY, (data.username ?? '').toLowerCase());
+      sessionStorage.setItem(SESSION_ROLE_KEY, (data.role ?? '').toLowerCase());
       if (data.stampNumber != null) {
         sessionStorage.setItem('lst_portal_stamp', data.stampNumber);
       }
@@ -274,8 +274,8 @@ export default function HomePage() {
         setAuthError(result.error ?? 'Biometric login failed.');
         return;
       }
-      sessionStorage.setItem(SESSION_KEY, result.username!);
-      sessionStorage.setItem(SESSION_ROLE_KEY, result.role ?? '');
+      sessionStorage.setItem(SESSION_KEY, (result.username ?? '').toLowerCase());
+      sessionStorage.setItem(SESSION_ROLE_KEY, (result.role ?? '').toLowerCase());
       if (result.stampNumber != null) {
         sessionStorage.setItem('lst_portal_stamp', result.stampNumber as string);
       }

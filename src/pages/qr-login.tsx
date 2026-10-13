@@ -46,8 +46,8 @@ export default function QrLoginPage() {
           setMessage(data.message ?? 'QR code expired or already used. Please scan a fresh code.');
           return;
         }
-        sessionStorage.setItem(SESSION_KEY,       data.username);
-        sessionStorage.setItem(SESSION_ROLE_KEY,  data.role ?? '');
+        sessionStorage.setItem(SESSION_KEY,       (data.username ?? '').toLowerCase());
+        sessionStorage.setItem(SESSION_ROLE_KEY,  (data.role ?? '').toLowerCase());
         sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
         setStatus('success');

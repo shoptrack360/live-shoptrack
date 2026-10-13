@@ -270,8 +270,8 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFo
       const stamp = data.stampNumber ?? portalStamp;
 
       // Store module session
-      sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: data.username, role: effectiveRole }));
-      onAuth(data.username ?? portalUser, effectiveRole, stamp);
+      sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: (data.username ?? '').toLowerCase(), role: effectiveRole }));
+      onAuth((data.username ?? portalUser).toLowerCase(), effectiveRole, stamp);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
