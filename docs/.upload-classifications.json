@@ -5844,6 +5844,22 @@
       "classifiedAt": 1791857557014,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791857549573_file_IndOL33NSB.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin interface showing aircraft maintenance task tracking with time elapsed and status tabs. User is providing this as a reference to point out a UI element (pause button) that is missing or needs to be added.",
+      "fileName": "screenshot-2026-10-13T02-32-54.jpg",
+      "classifiedAt": 1791858781379,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791858774683_file__RxC0MfWyQ.jpg"
     }
   ]
 }
