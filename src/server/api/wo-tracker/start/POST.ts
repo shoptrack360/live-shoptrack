@@ -130,7 +130,7 @@ export default async function handler(req: Request, res: Response) {
     const result = await db.insert(woTracker).values({
       tenantId: tenant.id,
       logId,
-      name: String(name).trim(),
+      name: String(name).trim().toLowerCase(),
       stampNumber: String(stampNumber).trim(),
       workOrderNumber: String(workOrderNumber).trim(),
       aircraftSN: aircraftSN ? String(aircraftSN).trim() : null,

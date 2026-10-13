@@ -30,7 +30,7 @@ export default async function handler(req: Request, res: Response) {
 
     const [row] = await db.insert(employeeTraining).values({
       trainingId:     trainingId.trim(),
-      employeeName:   employeeName.trim(),
+      employeeName:   employeeName.trim().toLowerCase(),
       badgeNumber:    badgeNumber.trim(),
       email:          email?.trim() || null,
       trainingType:   trainingType.trim(),

@@ -38,7 +38,7 @@ export default async function handler(req: Request, res: Response) {
 
     await db.update(employeeTraining).set({
       ...(trainingId    !== undefined && { trainingId:     trainingId.trim() }),
-      ...(employeeName  !== undefined && { employeeName:   employeeName.trim() }),
+      ...(employeeName  !== undefined && { employeeName:   employeeName.trim().toLowerCase() }),
       ...(badgeNumber   !== undefined && { badgeNumber:    badgeNumber.trim() }),
       ...(email         !== undefined && { email:          email.trim() || null }),
       ...(trainingType  !== undefined && { trainingType:   trainingType.trim() }),

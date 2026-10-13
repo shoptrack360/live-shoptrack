@@ -237,7 +237,7 @@ Shop NCR and Rec NCR clock-ins hardcode `rework = true`. There is no toggle for 
 
 ### Qualification check (Task Work only)
 
-Before inserting, the backend checks `employee_training` for a row matching `employeeName` + `taskNumber` + `active = true`. If none exists, returns HTTP 403 with `code: 'NOT_QUALIFIED'`. Skipped for accounts named `admin` or `system`.
+Before inserting, the backend checks `employee_training` for a row matching `employeeName` + `taskNumber` + `active = true`. The comparison is **case-insensitive** — `LOWER(employee_name) = LOWER(?)` — so `john smith` matches a record stored as `John Smith` or `JOHN SMITH`. Returns HTTP 403 with `code: 'NOT_QUALIFIED'` if no match. Skipped for accounts named `admin` or `system`.
 
 ### Red-tag check (Task Work only)
 
@@ -621,7 +621,54 @@ These roles never have a stamp number. The backend enforces this:
 
 ---
 
-## 10. Username Normalization — Complete Audit
+## 10. Name & Username Normalization — Complete Audit
+
+All user-visible names and usernames are normalized to **lowercase** throughout the system. This eliminates mobile autocapitalize failures, badge-entry casing mismatches, and qualification lookup failures caused by case differences between what was entered at user creation and what was typed at clock-in.
+
+### Why lowercase everywhere
+
+Shop floor techs type on tablets and phones. Mobile keyboards autocapitalize the first letter of every field by default. Enforcing case-sensitive matching would cause `NOT_QUALIFIED` errors for fully trained techs whose name was stored as `John Smith` but typed as `john smith` (or vice versa). Normalizing to lowercase at every write point and comparing case-insensitively at every lookup point eliminates this entire class of failure.
+
+### `name` field — written to `task_timesheets`, `indirect_hours`, `wo_tracker`
+
+Every insert of a `name` value calls `.trim().toLowerCase()` before writing:
+
+- `clock-in/POST.ts` — all three modes (Task Work, Shop NCR, Rec NCR): `String(name).trim().toLowerCase()`
+- `indirect-hours/clock-in/POST.ts` — `name.trim().toLowerCase()`
+- `wo-tracker/start/POST.ts` — `String(name).trim().toLowerCase()`
+
+### `employeeName` field — written to `employee_training`
+
+- `admin/employee-training/POST.ts` — `employeeName.trim().toLowerCase()` on insert
+- `admin/employee-training/[id]/PUT.ts` — `employeeName.trim().toLowerCase()` on update
+
+### Qualification lookup — `clock-in/POST.ts`
+
+The qualification check uses `LOWER()` on both sides so it matches regardless of how the name was originally stored:
+
+```ts
+sql`LOWER(${employeeTraining.employeeName}) = LOWER(${String(name).trim()})`
+```
+
+### `GET /api/training/qualified`
+
+Same `LOWER()` pattern on both sides:
+
+```ts
+sql`LOWER(${employeeTraining.employeeName}) = LOWER(${name})`
+```
+
+### Name-based active session guard — `active-session-guard.ts`
+
+`checkActiveSessionsByName` lowercases the input name before building the SQL query, and uses `LOWER(name)` in the `WHERE` clause:
+
+```sql
+AND LOWER(name) = '${safeName}'   -- safeName is already .toLowerCase()
+```
+
+Applied in all three table checks: `task_timesheets`, `indirect_hours`, `wo_tracker`.
+
+### `lst_portal_user` — sessionStorage reads and writes
 
 Every read and write of `lst_portal_user` in the Timesheet module applies `.toLowerCase()`. The following locations were audited and confirmed normalized:
 
@@ -635,6 +682,21 @@ Every read and write of `lst_portal_user` in the Timesheet module applies `.toLo
 - `timesheet.tsx` — `ClockInForm` initial state: `(sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase()`
 - `NcrClockInForm.tsx` line 105 — same pattern
 - `IndirectHoursPanel.tsx` — same pattern
+
+### Summary table
+
+| Location | Field | Normalization |
+|---|---|---|
+| `clock-in/POST.ts` (all 3 modes) | `name` written to DB | `.trim().toLowerCase()` on insert |
+| `indirect-hours/clock-in/POST.ts` | `name` written to DB | `.trim().toLowerCase()` on insert |
+| `wo-tracker/start/POST.ts` | `name` written to DB | `.trim().toLowerCase()` on insert |
+| `employee-training/POST.ts` | `employeeName` written to DB | `.trim().toLowerCase()` on insert |
+| `employee-training/[id]/PUT.ts` | `employeeName` written to DB | `.trim().toLowerCase()` on update |
+| `clock-in/POST.ts` qualification check | `employeeName` lookup | `LOWER()` on both sides |
+| `training/qualified/GET.ts` | `employeeName` lookup | `LOWER()` on both sides |
+| `active-session-guard.ts` (all 3 tables) | `name` lookup | `LOWER(name)` in SQL + input lowercased |
+| `ModuleLoginGate.tsx` | `lst_portal_user` writes | `.toLowerCase()` on every write |
+| All clock-in form components | `lst_portal_user` reads | `.toLowerCase()` on every read |
 
 ---
 
@@ -680,6 +742,7 @@ Field references in JSX use direct member access: `{timesheet.form.fields.nameLa
 | Indirect hours have no pause mode | Indirect hours (meetings, training, etc.) are not expected to be paused and resumed. Clock-out always sets COMPLETE. |
 | `validatePortalToken` is synchronous | It reads an in-memory cache loaded from DB on startup. No `await` needed or allowed. |
 | Cross-table active session guard | A tech cannot be clocked in to Timesheet, Indirect, and WO Tracker simultaneously. The guard checks all three tables on every clock-in. |
+| All `name` and `employeeName` values are stored lowercase | Mobile keyboards autocapitalize by default. Normalizing to lowercase on every write and comparing case-insensitively on every lookup prevents `NOT_QUALIFIED` failures caused by casing mismatches between user creation and clock-in. |
 
 ---
 

@@ -132,14 +132,14 @@ export async function checkActiveSessionsByName(
   tenantId: number,
   name: string,
 ): Promise<ConflictInfo | null> {
-  const safeName = name.trim().replace(/'/g, "''");
+  const safeName = name.trim().toLowerCase().replace(/'/g, "''");
 
   // ── 1. task_timesheets ────────────────────────────────────────────────────
   const tsResult = await db.execute(sql.raw(
     `SELECT log_id, aircraft_number, task_number, ncr_number, status
      FROM task_timesheets
      WHERE tenant_id = ${tenantId}
-       AND name = '${safeName}'
+       AND LOWER(name) = '${safeName}'
        AND status = 'IN PROGRESS'
        AND date_time_out IS NULL
      ORDER BY id DESC
@@ -161,7 +161,7 @@ export async function checkActiveSessionsByName(
     `SELECT log_id, category, status
      FROM indirect_hours
      WHERE tenant_id = ${tenantId}
-       AND name = '${safeName}'
+       AND LOWER(name) = '${safeName}'
        AND status = 'IN PROGRESS'
        AND date_time_out IS NULL
      ORDER BY id DESC
@@ -179,7 +179,7 @@ export async function checkActiveSessionsByName(
     `SELECT log_id, work_order_number, step_number, status
      FROM wo_tracker
      WHERE tenant_id = ${tenantId}
-       AND name = '${safeName}'
+       AND LOWER(name) = '${safeName}'
        AND status = 'IN PROGRESS'
        AND date_time_out IS NULL
      ORDER BY id DESC

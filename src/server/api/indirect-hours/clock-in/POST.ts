@@ -78,7 +78,7 @@ export default async function handler(req: Request, res: Response) {
     const now = new Date();
     const nowStr = now.toISOString().slice(0, 19).replace('T', ' ');
 
-    const safeName = name.trim().replace(/'/g, "''");
+    const safeName = name.trim().toLowerCase().replace(/'/g, "''");
     const safeStamp = (stampNumber ?? '').trim().replace(/'/g, "''");
     const safeCat = category.replace(/'/g, "''");
     const safeLogId = logId.replace(/'/g, "''");

@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications, ncrWorkflow, recNcrForms } from '../../../db/schema.js';
-import { eq, and, desc, isNull, or } from 'drizzle-orm';
+import { eq, and, desc, isNull, or, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalToken } from '../../../lib/portal-sessions.js';
 import { checkActiveSessions, checkActiveSessionsByName } from '../../../lib/active-session-guard.js';
@@ -103,7 +103,7 @@ export default async function handler(req: Request, res: Response) {
       const result = await db.insert(taskTimesheets).values({
         tenantId:      tenant.id,
         logId,
-        name:          String(name).trim(),
+        name:          String(name).trim().toLowerCase(),
         stampNumber:   String(stampNumber).trim(),
         aircraftNumber: ncr.aircraftSN,
         taskNumber:    ncr.taskNumber,
@@ -152,7 +152,7 @@ export default async function handler(req: Request, res: Response) {
       const result = await db.insert(taskTimesheets).values({
         tenantId:      tenant.id,
         logId,
-        name:          String(name).trim(),
+        name:          String(name).trim().toLowerCase(),
         stampNumber:   String(stampNumber).trim(),
         // No aircraftSN for Rec NCRs — use a sentinel so the row is identifiable
         aircraftNumber: `REC-NCR`,
@@ -189,7 +189,7 @@ export default async function handler(req: Request, res: Response) {
         .where(
           and(
             eq(employeeTraining.tenantId, tenant.id),
-            eq(employeeTraining.employeeName, String(name).trim()),
+            sql`LOWER(${employeeTraining.employeeName}) = LOWER(${String(name).trim()})`,
             eq(employeeTraining.taskNumber, String(taskNumber).trim()),
             eq(employeeTraining.active, true),
           )
@@ -267,7 +267,7 @@ export default async function handler(req: Request, res: Response) {
     const result = await db.insert(taskTimesheets).values({
       tenantId: tenant.id,
       logId,
-      name: String(name).trim(),
+      name: String(name).trim().toLowerCase(),
       stampNumber: String(stampNumber).trim(),
       aircraftNumber: String(aircraftNumber).trim(),
       taskNumber: String(taskNumber).trim(),
