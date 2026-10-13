@@ -227,7 +227,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
           </label>
           <input
             type="text"
-            value={isAdminRole ? 'No stamp' : (stampNumber ? '••••' : '')}
+            value={isAdminRole ? 'no stamp' : (stampNumber ? '••••' : '')}
             readOnly
             placeholder={timesheet.form.fields.stampPlaceholder}
             className={fieldClass}

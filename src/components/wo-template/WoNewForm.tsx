@@ -272,7 +272,7 @@ export default function WoNewForm({ session, onCreated, onCancel }: Props) {
             <span className="text-xs font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>WO #</span>
             <span className="text-lg font-bold font-mono" style={{ color: typeColor }}>{nextNum}</span>
             <span className="text-xs ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              Initiated by: <strong>{session.username}</strong>
+              Initiated by: <strong>{session.username.toLowerCase()}</strong>
             </span>
           </div>
 

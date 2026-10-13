@@ -198,7 +198,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, children, li
     if (canAdmin) {
       navigate('/admin');
     } else {
-      showDenied('Admin', 'admin');
+      showDenied('admin', 'admin');
     }
   }
 
@@ -354,7 +354,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, children, li
               <div className="hidden md:contents">
                 <ModuleButton
                 icon={<Settings2 size={13} strokeWidth={1.8} />}
-                label="Admin"
+                label="admin"
                 accentVar="--primary"
                 onClick={handleAdmin}
                 locked={!canAdmin}

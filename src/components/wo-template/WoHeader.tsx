@@ -16,7 +16,7 @@ const ROLE_LABELS: Record<string, string> = {
   manufacturing_engineer: 'Mfg Engineer',
   tech: 'Technician',
   qa: 'QA',
-  admin: 'Admin',
+  admin: 'admin',
 };
 
 export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Props) {
@@ -100,7 +100,7 @@ export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Pr
             {ROLE_LABELS[session.role] ?? session.role}
           </span>
           <span className="text-xs font-medium" style={{ color: 'hsl(var(--foreground))' }}>
-            {session.username}
+            {session.username.toLowerCase()}
           </span>
           {session.stampNumber && (
             <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>

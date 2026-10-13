@@ -17,7 +17,7 @@ const ROLE_LABELS: Record<string, string> = {
   manufacturing_engineer: 'Mfg Engineer',
   mrb_engineer: 'MRB Engineer',
   qa: 'QA',
-  admin: 'Admin'
+  admin: 'admin'
 };
 
 export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, onBack }: Props) {

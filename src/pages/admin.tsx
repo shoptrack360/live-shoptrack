@@ -26,7 +26,7 @@ const ROLE_LABELS: Record<string, string> = {
   manufacturing_engineer: 'Manufacturing Engineer',
   mrb_engineer: 'MRB Engineer',
   leadership: 'Leadership',
-  admin: 'Admin',
+  admin: 'admin',
   helpdesk: 'Help Desk',
   portal: 'Portal',
   system: 'System',
@@ -842,7 +842,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
 
 // ── System Status Tab ──────────────────────────────────────────────────────────
 const SYS_STATUS_SESSION_KEY = 'lst_admin_sys_status';
-const SYS_STATUS_USER = 'Admin';
+const SYS_STATUS_USER = 'admin';
 const SYS_STATUS_PASS = 'eF2@irplane';
 
 function SystemStatusGate({ onUnlock }: {onUnlock: () => void;}) {
