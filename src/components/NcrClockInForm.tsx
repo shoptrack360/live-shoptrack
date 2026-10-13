@@ -52,6 +52,8 @@ interface NcrClockInFormProps {
   isReadOnly?: boolean;
   /** Pre-fill from deep-link: ?mode=shop-ncr&ncr=NCR-26-0001 */
   prefillNcr?: string;
+  /** Reactive role from parent — admin/system/owner skip stamp requirement */
+  sessionRole?: string;
 }
 
 // ── Style helpers ─────────────────────────────────────────────────────────────
@@ -97,7 +99,8 @@ function inputStyle(): React.CSSProperties {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false, prefillNcr }: NcrClockInFormProps) {
+export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false, prefillNcr, sessionRole = '' }: NcrClockInFormProps) {
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
@@ -152,7 +155,7 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
     e.preventDefault();
     setError('');
 
-    if (!name || !stampNumber) {
+    if (!name || (!stampNumber && !isAdminRole)) {
       setError('Name and stamp number are required.');
       return;
     }
@@ -242,14 +245,18 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
           <label className={labelClass} style={{ color: accentColor }}>Stamp #</label>
           <input
             type="text"
-            value={stampNumber}
-            onChange={e => setStampNumber(e.target.value)}
-            placeholder="Stamp number"
+            value={isAdminRole ? '' : stampNumber}
+            onChange={e => { if (!isAdminRole) setStampNumber(e.target.value); }}
+            placeholder={isAdminRole ? 'N/A — admin role' : 'Stamp number'}
             className={fieldClass}
-            style={inputStyle()}
+            style={{
+              ...inputStyle(),
+              color: isAdminRole ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
+              fontStyle: isAdminRole ? 'italic' : 'normal',
+            }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
-            disabled={isReadOnly}
+            disabled={isReadOnly || isAdminRole}
           />
         </div>
 

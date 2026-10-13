@@ -561,7 +561,7 @@ export default function TimesheetPage() {
   const [clockingOut, setClockingOut] = useState<number | null>(null);
   const [submittingQA, setSubmittingQA] = useState<number | null>(null);
   const [toast, setToast] = useState('');
-  const sessionRole = sessionStorage.getItem('lst_portal_role') ?? '';
+  const [sessionRole, setSessionRole] = useState(() => sessionStorage.getItem('lst_portal_role') ?? '');
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
 
   const fetchActive = useCallback(async () => {
@@ -672,6 +672,7 @@ export default function TimesheetPage() {
         sessionStorage.removeItem('lst_portal_stamp');
       }
       sessionStorage.setItem('lst_portal_role', role);
+      setSessionRole(role);
       setIsReadOnly(['visitor', 'demo'].includes(role));
     }}>
     <>
@@ -864,6 +865,7 @@ export default function TimesheetPage() {
                       ncrMode="shop-ncr"
                       onSuccess={handleClockInSuccess}
                       isReadOnly={isReadOnly}
+                      sessionRole={sessionRole}
                       prefillNcr={prefillNcr}
                     />
                   </div>
@@ -932,6 +934,7 @@ export default function TimesheetPage() {
                       ncrMode="rec-ncr"
                       onSuccess={handleClockInSuccess}
                       isReadOnly={isReadOnly}
+                      sessionRole={sessionRole}
                     />
                   </div>
 

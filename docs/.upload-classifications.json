@@ -5987,6 +5987,27 @@
       "classifiedAt": 1791865791347,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791865785087_file_duAOR1gmZX.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#FFA500",
+        "#1a1a1a",
+        "#cccccc",
+        "#FF0000"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an internal admin/shop management interface showing a clock-in form with fields for tech name, stamp number, and shop NCR details. Displays a dark theme with orange accent button and red error messaging.",
+      "fileName": "screenshot-2026-10-13T04-40-47.jpg",
+      "classifiedAt": 1791866457650,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791866448078_file_OqFGE3A_pS.jpg"
     }
   ]
 }
