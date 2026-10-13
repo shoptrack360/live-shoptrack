@@ -5829,6 +5829,27 @@
       "classifiedAt": 1791854882042,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791854801876_file_jt_1TzvVvC.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#000000",
+        "#00BFFF",
+        "#FFFFFF",
+        "#1a1a1a"
+      ],
+      "extractedPages": null,
+      "summary": "A detailed design specification or dashboard mockup showing a dark-themed interface with cyan/blue accent colors, multiple list/table sections, and a data grid at the bottom. Provides comprehensive visual direction and layout structure for a complex application or admin panel.",
+      "fileName": "screenshot-2026-10-13T01-38-26.jpg",
+      "classifiedAt": 1791855515246,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791855506908_file_LJPIcY5lEb.jpg"
     }
   ]
 }
