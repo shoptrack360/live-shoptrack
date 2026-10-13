@@ -6066,6 +6066,26 @@
       "classifiedAt": 1791906731680,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791906672956_file_WNlGhpOdIa.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#FFA500",
+        "#1a1a1a",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a time-tracking interface showing a 'Clock In – Indirect Hours' form with fields for name, stamp number, and activity category. Demonstrates UI design with dark theme, orange accent button, and form validation messaging.",
+      "fileName": "screenshot-2026-10-13T15-57-49.jpg",
+      "classifiedAt": 1791907077105,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791907069720_file_F8F3uXI9As.jpg"
     }
   ]
 }
