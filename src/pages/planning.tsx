@@ -1216,7 +1216,7 @@ export default function PlanningPage() {
   );
 
   function handleUnlock(username: string) {
-    sessionStorage.setItem(SESSION_KEY, username);
+    sessionStorage.setItem(SESSION_KEY, username.toLowerCase());
     setPlanner(username);
   }
   function handleLock() {

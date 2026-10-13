@@ -417,7 +417,7 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
       // Visitor/demo: bypass the module passcode gate entirely — no cached session needed.
       // Write a module session so subsequent navigations also skip the gate.
       if (isReadOnlyPortal && ALLOWED_ROLES[mod].includes(portalRole)) {
-        sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: portal, role: portalRole }));
+        sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: portal.toLowerCase(), role: portalRole }));
         setModuleAuthed(true);
         onAuth(portal, portalRole, stamp);
         setReady(true);
