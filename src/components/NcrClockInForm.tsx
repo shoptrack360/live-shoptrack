@@ -102,7 +102,7 @@ function inputStyle(): React.CSSProperties {
 export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false, prefillNcr, sessionRole = '' }: NcrClockInFormProps) {
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
   const [name, setName] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
   const [stampNumber, setStampNumber] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''

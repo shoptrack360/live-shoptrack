@@ -62,7 +62,7 @@ function WoPlannerIcon() {
 export default function WoLogin({ onLogin }: Props) {
   // Pre-fill username from portal session (same as all 5 tracker modules)
   const [username, setUsername] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');

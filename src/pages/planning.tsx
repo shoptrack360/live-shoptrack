@@ -1035,7 +1035,7 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
   // Pre-fill username from portal session — same pattern as all 5 trackers and NCR login.
   // Passcode stays blank; the planner must type it every time.
   const [username, setUsername] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
   const [pin, setPin]           = useState('');
   const [err, setErr]           = useState('');

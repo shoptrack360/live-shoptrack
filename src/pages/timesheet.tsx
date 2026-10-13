@@ -106,7 +106,7 @@ interface ClockInFormProps {
 
 function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [name, setName] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
   const sessionStamp = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : '';
   const sessionRole  = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
@@ -187,7 +187,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       }
       const row: TimesheetRow = await res.json();
       onSuccess(row);
-      setName(sessionStorage.getItem('lst_portal_user') ?? ''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
+      setName((sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase()); setAircraftNumber(''); setTaskNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Clock-in failed');
     } finally {

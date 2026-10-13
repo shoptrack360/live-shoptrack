@@ -99,7 +99,7 @@ interface StartFormProps {
 function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFormProps) {
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
   const [name, setName] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
   const [stampNumber, setStampNumber] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
@@ -167,7 +167,7 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
       }
       const row: WoRow = await res.json();
       onSuccess(row);
-      setName(sessionStorage.getItem('lst_portal_user') ?? '');
+      setName((sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase());
       setStampNumber(sessionStorage.getItem('lst_portal_stamp') ?? '');
       setWorkOrderNumber(''); setAircraftSN(''); setStepNumber(''); setRework(false);
     } catch (err) {

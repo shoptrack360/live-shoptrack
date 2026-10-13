@@ -938,7 +938,7 @@ export default function QaTrackerPage() {
 
   return (
     <ModuleLoginGate module="qa" onAuth={(_username, role, _stamp) => {
-      const portalUser = sessionStorage.getItem('lst_portal_user') ?? _username;
+      const portalUser = (sessionStorage.getItem('lst_portal_user') ?? _username).toLowerCase();
       setInspectorName(portalUser);
       sessionStorage.setItem('lst_portal_role', role);
       setIsReadOnly(['visitor', 'demo'].includes(role));
