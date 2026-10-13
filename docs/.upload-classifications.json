@@ -5913,6 +5913,22 @@
       "classifiedAt": 1791862729300,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791862578054_file_PHK6YYhcMx.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance/time-tracking application interface showing a clock-in system and multiple admin task records with pause/resume/completed controls. User is providing this as a reference or feedback artifact, not for placement on a website.",
+      "fileName": "screenshot-2026-10-13T03-41-34.jpg",
+      "classifiedAt": 1791862920320,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791862894449_file_sRi5E2sRyy.jpg"
     }
   ]
 }
