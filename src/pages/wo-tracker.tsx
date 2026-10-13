@@ -96,6 +96,8 @@ interface StartFormProps {
 }
 
 function StartForm({ onSuccess, isReadOnly = false }: StartFormProps) {
+  const sessionRole   = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
+  const isAdminRole   = ['admin', 'system', 'owner'].includes(sessionRole);
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
@@ -147,7 +149,7 @@ function StartForm({ onSuccess, isReadOnly = false }: StartFormProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
+    if (!name || (!stampNumber && !isAdminRole) || !workOrderNumber || !stepNumber) {
       setError('Name, Stamp #, Work Order #, and Step are required.');
       return;
     }
@@ -200,21 +202,26 @@ function StartForm({ onSuccess, isReadOnly = false }: StartFormProps) {
           />
         </div>
 
-        {/* Stamp # */}
+        {/* Stamp # — read-only for admin/system/owner; they have no stamp */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{wo_tracker.form.fields.stampLabel}</span>
           </label>
           <input
             type="text"
-            value={stampNumber}
-            onChange={e => setStampNumber(e.target.value)}
-            placeholder={wo_tracker.form.fields.stampPlaceholder}
+            value={isAdminRole ? '' : stampNumber}
+            onChange={e => { if (!isAdminRole) setStampNumber(e.target.value); }}
+            placeholder={isAdminRole ? 'N/A — admin role' : wo_tracker.form.fields.stampPlaceholder}
             className={fieldClass}
-            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            style={{
+              background: 'hsl(var(--background))',
+              border: '1px solid hsl(var(--primary) / 0.3)',
+              color: isAdminRole ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
+              fontStyle: isAdminRole ? 'italic' : 'normal',
+            }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
-            disabled={isReadOnly}
+            disabled={isReadOnly || isAdminRole}
           />
         </div>
 

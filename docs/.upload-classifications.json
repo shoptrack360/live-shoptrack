@@ -5950,6 +5950,22 @@
       "classifiedAt": 1791865306172,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791865272995_file_gh3bydFfHE.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order/admin form interface showing fields for tech name, stamp number, work order, and aircraft serial number. User is referencing this to report a recurring issue.",
+      "fileName": "screenshot-2026-10-13T04-26-52.jpg",
+      "classifiedAt": 1791865657729,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791865612744_file_6rvQB-eXAv.jpg"
     }
   ]
 }
