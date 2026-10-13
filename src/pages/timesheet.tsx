@@ -112,6 +112,8 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [stampNumber] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
   );
+  const sessionRole = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
   const [aircraftNumber, setAircraftNumber] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
   const [rework, setRework] = useState(false);
@@ -152,7 +154,8 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!name || !stampNumber || !aircraftNumber || !taskNumber) {
+    // Admin/system/owner have no stamp — only require stamp for regular tech accounts
+    if (!name || (!stampNumber && !isAdminRole) || !aircraftNumber || !taskNumber) {
       setError('All fields are required.');
       return;
     }
@@ -411,15 +414,18 @@ interface PausedCardProps {
   row: TimesheetRow;
   onResume: (row: TimesheetRow) => void;
   isReadOnly?: boolean;
+  sessionRole?: string;
 }
 
-function PausedCard({ row, onResume, isReadOnly = false }: PausedCardProps) {
+function PausedCard({ row, onResume, isReadOnly = false, sessionRole = '' }: PausedCardProps) {
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
 
   async function handleResume(stamp: string) {
-    if (stamp !== row.stampNumber) {
+    // Admin/system/owner bypass stamp match — they have no stamp
+    if (!isAdminRole && stamp !== row.stampNumber) {
       setError('Stamp number does not match. Try again.');
       return;
     }
@@ -518,9 +524,11 @@ interface ActiveCardProps {
   onClockOut: (id: number, status: 'IN PROGRESS' | 'COMPLETE') => void;
   clockingOut: boolean;
   isReadOnly?: boolean;
+  sessionRole?: string;
 }
 
-function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: ActiveCardProps) {
+function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false, sessionRole = '' }: ActiveCardProps) {
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
   const [elapsed, setElapsed] = useState('');
   // gate state: null = no gate, 'pause' | 'complete' = which action is pending
   const [gateAction, setGateAction] = useState<'pause' | 'complete' | null>(null);
@@ -540,7 +548,8 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
   }, [row.dateTimeIn]);
 
   function handleGateConfirm(stamp: string) {
-    if (stamp !== row.stampNumber) {
+    // Admin/system/owner bypass stamp match — they have no stamp
+    if (!isAdminRole && stamp !== row.stampNumber) {
       setGateError('Stamp number does not match. Try again.');
       return;
     }
@@ -712,6 +721,7 @@ export default function TimesheetPage() {
   // Admin/owner have no stamp — show all rows (supervisor view).
   const myStamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
   const hasStamp = myStamp.trim() !== '';
+  const portalRole = sessionStorage.getItem('lst_portal_role') ?? '';
   const pausedRows = allRows.filter(r =>
     r.status === 'IN PROGRESS' && r.dateTimeOut !== null &&
     (!hasStamp || r.stampNumber === myStamp)
@@ -1004,6 +1014,7 @@ export default function TimesheetPage() {
                             onClockOut={handleClockOut}
                             clockingOut={clockingOut === row.id}
                             isReadOnly={isReadOnly}
+                            sessionRole={portalRole}
                           />
                         ))}
                       </AnimatePresence>
@@ -1070,6 +1081,7 @@ export default function TimesheetPage() {
                             onClockOut={handleClockOut}
                             clockingOut={clockingOut === row.id}
                             isReadOnly={isReadOnly}
+                            sessionRole={portalRole}
                           />
                         ))}
                       </AnimatePresence>
@@ -1132,6 +1144,7 @@ export default function TimesheetPage() {
                             row={row}
                             onResume={handleResumeSuccess}
                             isReadOnly={isReadOnly}
+                            sessionRole={portalRole}
                           />
                         ))}
                         <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.12)' }} />
@@ -1161,6 +1174,7 @@ export default function TimesheetPage() {
                           onClockOut={handleClockOut}
                           clockingOut={clockingOut === row.id}
                           isReadOnly={isReadOnly}
+                          sessionRole={portalRole}
                         />
                       ))}
                     </AnimatePresence>
