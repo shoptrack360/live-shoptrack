@@ -830,7 +830,7 @@ export default function TimesheetPage() {
                 exit={{ opacity: 0, y: 8 }}
                 transition={{ duration: 0.2 }}
               >
-                <IndirectHoursPanel isReadOnly={isReadOnly} />
+                <IndirectHoursPanel isReadOnly={isReadOnly} sessionRole={sessionRole} />
               </motion.div>
             )}
           </AnimatePresence>

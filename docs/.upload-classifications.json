@@ -6050,6 +6050,22 @@
       "classifiedAt": 1791906534028,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791906526328_file_FrYDpjqYGO.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a time-tracking application interface showing a clock-in form for indirect hours with fields for name, stamp number, and activity category. User is referencing this to report a bug or issue with the stamp number field.",
+      "fileName": "screenshot-2026-10-13T15-51-12.jpg",
+      "classifiedAt": 1791906731680,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791906672956_file_WNlGhpOdIa.jpg"
     }
   ]
 }

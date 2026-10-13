@@ -134,7 +134,8 @@ function ActiveIndirectCard({
 
 // ── Clock-In Form ─────────────────────────────────────────────────────────────
 
-function IndirectClockInForm({ onSuccess, isReadOnly = false }: { onSuccess: (row: IndirectRow) => void; isReadOnly?: boolean }) {
+function IndirectClockInForm({ onSuccess, isReadOnly = false, sessionRole = '' }: { onSuccess: (row: IndirectRow) => void; isReadOnly?: boolean; sessionRole?: string }) {
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
@@ -160,15 +161,16 @@ function IndirectClockInForm({ onSuccess, isReadOnly = false }: { onSuccess: (ro
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!name || !stampNumber || !category) {
+    if (!name || (!stampNumber && !isAdminRole) || !category) {
       setError('Name, stamp, and category are required.');
       return;
     }
     setLoading(true);
     try {
+      const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
       const res = await fetch('/api/indirect-hours/clock-in', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(portalToken ? { 'x-portal-token': portalToken } : {}) },
         body: JSON.stringify({ name, stampNumber, category }),
       });
       if (!res.ok) {
@@ -202,16 +204,23 @@ function IndirectClockInForm({ onSuccess, isReadOnly = false }: { onSuccess: (ro
           />
         </div>
 
-        {/* Stamp — pre-filled from session, editable if blank */}
+        {/* Stamp — pre-filled from session; bypassed for admin roles */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--portal-status-amber))' }}>Stamp #</label>
           <input
             type="text"
-            value={stampNumber}
-            onChange={e => setStampNumber(e.target.value)}
+            value={isAdminRole ? 'N/A — admin role' : stampNumber}
+            onChange={isAdminRole ? undefined : e => setStampNumber(e.target.value)}
+            readOnly={isAdminRole}
             placeholder="Stamp number"
             className={fieldClass}
-            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            style={{
+              background: isAdminRole ? 'hsl(var(--muted) / 0.4)' : 'hsl(var(--background))',
+              border: '1px solid hsl(var(--primary) / 0.3)',
+              color: isAdminRole ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
+              fontStyle: isAdminRole ? 'italic' : 'normal',
+              cursor: isAdminRole ? 'default' : 'text',
+            }}
           />
         </div>
 
@@ -256,7 +265,7 @@ function IndirectClockInForm({ onSuccess, isReadOnly = false }: { onSuccess: (ro
 
 // ── Main Panel ────────────────────────────────────────────────────────────────
 
-export default function IndirectHoursPanel({ isReadOnly = false }: { isReadOnly?: boolean }) {
+export default function IndirectHoursPanel({ isReadOnly = false, sessionRole = '' }: { isReadOnly?: boolean; sessionRole?: string }) {
   const [activeSessions, setActiveSessions] = useState<IndirectRow[]>([]);
   const [allRows, setAllRows] = useState<IndirectRow[]>([]);
   const [clockingOut, setClockingOut] = useState<number | null>(null);
@@ -350,7 +359,7 @@ export default function IndirectHoursPanel({ isReadOnly = false }: { isReadOnly?
             Clock In — Indirect Hours
           </p>
           <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
-          <IndirectClockInForm onSuccess={handleClockInSuccess} isReadOnly={isReadOnly} />
+          <IndirectClockInForm onSuccess={handleClockInSuccess} isReadOnly={isReadOnly} sessionRole={sessionRole} />
         </motion.div>
 
         {/* Right — Active Sessions */}

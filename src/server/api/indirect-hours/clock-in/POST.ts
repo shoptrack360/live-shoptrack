@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
-import { checkActiveSessions } from '../../../lib/active-session-guard.js';
+import { checkActiveSessions, checkActiveSessionsByName } from '../../../lib/active-session-guard.js';
+import { validatePortalToken } from '../../../lib/portal-sessions.js';
 
 export const INDIRECT_CATEGORIES = [
   'Cleaning',
@@ -38,7 +39,14 @@ export default async function handler(req: Request, res: Response) {
       category?: string;
     };
 
-    if (!name || !stampNumber || !category) {
+    // Resolve session role for admin bypass
+    const rawToken = req.headers['x-portal-token'];
+    const token = Array.isArray(rawToken) ? rawToken[0] : (rawToken ?? '');
+    const session = token ? validatePortalToken(token) : null;
+    const sessionRole = session?.role ?? '';
+    const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
+
+    if (!name || (!stampNumber && !isAdminRole) || !category) {
       return res.status(400).json({ error: 'name, stampNumber, and category are required.' });
     }
     if (!INDIRECT_CATEGORIES.includes(category)) {
@@ -46,13 +54,24 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── One active session rule ───────────────────────────────────────────────
-    const conflict = await checkActiveSessions(tenantId, stampNumber.trim());
-    if (conflict) {
-      return res.status(409).json({
-        error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,
-        code: 'ALREADY_CLOCKED_IN',
-        conflict,
-      });
+    if (isAdminRole) {
+      const conflict = await checkActiveSessionsByName(tenantId, name.trim());
+      if (conflict) {
+        return res.status(409).json({
+          error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,
+          code: 'ALREADY_CLOCKED_IN',
+          conflict,
+        });
+      }
+    } else {
+      const conflict = await checkActiveSessions(tenantId, (stampNumber ?? '').trim());
+      if (conflict) {
+        return res.status(409).json({
+          error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,
+          code: 'ALREADY_CLOCKED_IN',
+          conflict,
+        });
+      }
     }
 
     const logId = generateLogId();
@@ -60,7 +79,7 @@ export default async function handler(req: Request, res: Response) {
     const nowStr = now.toISOString().slice(0, 19).replace('T', ' ');
 
     const safeName = name.trim().replace(/'/g, "''");
-    const safeStamp = stampNumber.trim().replace(/'/g, "''");
+    const safeStamp = (stampNumber ?? '').trim().replace(/'/g, "''");
     const safeCat = category.replace(/'/g, "''");
     const safeLogId = logId.replace(/'/g, "''");
 
