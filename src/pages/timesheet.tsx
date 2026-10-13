@@ -585,9 +585,12 @@ export default function TimesheetPage() {
 
   // Paused rows: admin/system/owner see ALL; techs see only their own stamp
   const myStamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
-  const pausedRows = allRows.filter(
-    r => r.status === 'IN PROGRESS' && r.dateTimeOut !== null && (isAdminRole || r.stampNumber === myStamp)
-  );
+  const myName = (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase();
+  const pausedRows = allRows.filter(r => {
+    if (r.status !== 'IN PROGRESS' || r.dateTimeOut === null) return false;
+    if (isAdminRole) return r.name.toLowerCase() === myName;
+    return r.stampNumber === myStamp;
+  });
 
   function showToast(msg: string) {
     setToast(msg);
