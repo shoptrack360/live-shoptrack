@@ -187,7 +187,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       }
       const row: TimesheetRow = await res.json();
       onSuccess(row);
-      setName(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
+      setName(sessionStorage.getItem('lst_portal_user') ?? ''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Clock-in failed');
     } finally {
