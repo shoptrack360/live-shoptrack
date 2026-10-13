@@ -518,7 +518,7 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
             whileHover={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' }}
             whileTap={{ scale: 0.97 }}
           >
-            In Progress
+            Pause
           </motion.button>
           {/* Completed — two-step confirm: first click → "Confirm?", second click → clock out */}
           <motion.button
