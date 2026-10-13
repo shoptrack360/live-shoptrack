@@ -93,11 +93,11 @@ function selectStyle(): React.CSSProperties {
 interface StartFormProps {
   onSuccess: (row: WoRow) => void;
   isReadOnly?: boolean;
+  sessionRole?: string;
 }
 
-function StartForm({ onSuccess, isReadOnly = false }: StartFormProps) {
-  const sessionRole   = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
-  const isAdminRole   = ['admin', 'system', 'owner'].includes(sessionRole);
+function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFormProps) {
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
@@ -480,6 +480,9 @@ export default function WoTrackerPage() {
   const [isReadOnly, setIsReadOnly] = useState(() =>
     ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
+  const [sessionRole, setSessionRole] = useState(() =>
+    sessionStorage.getItem('lst_portal_role') ?? ''
+  );
   
   const [activeSessions, setActiveSessions] = useState<WoRow[]>([]);
   const [allRows, setAllRows] = useState<WoRow[]>([]);
@@ -570,6 +573,7 @@ export default function WoTrackerPage() {
     <ModuleLoginGate module="wo-tracker" onAuth={(_username, role, stamp) => {
       if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp);
       sessionStorage.setItem('lst_portal_role', role);
+      setSessionRole(role);
       setIsReadOnly(['visitor', 'demo'].includes(role));
     }}>
     <>
@@ -681,7 +685,7 @@ export default function WoTrackerPage() {
                 <span>{wo_tracker.form.sectionLabel}</span>
               </p>
               <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
-              <StartForm onSuccess={handleStartSuccess} isReadOnly={isReadOnly} />
+              <StartForm onSuccess={handleStartSuccess} isReadOnly={isReadOnly} sessionRole={sessionRole} />
             </motion.div>
 
             {/* Right — Active Sessions */}

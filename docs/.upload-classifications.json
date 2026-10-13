@@ -5966,6 +5966,27 @@
       "classifiedAt": 1791865657729,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791865612744_file_6rvQB-eXAv.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0078D4",
+        "#FF0000",
+        "#FFFFFF",
+        "#1A1A1A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dark-themed application interface showing a form with required fields (Name, Stamp #, Work Order #, Step) and a prominent blue START button. Provides visual reference for UI styling and layout patterns.",
+      "fileName": "screenshot-2026-10-13T04-29-44.jpg",
+      "classifiedAt": 1791865791347,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791865785087_file_duAOR1gmZX.jpg"
     }
   ]
 }
