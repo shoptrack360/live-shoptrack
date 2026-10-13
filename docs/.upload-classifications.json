@@ -6160,6 +6160,22 @@
       "classifiedAt": 1791907915677,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791907855907_file_YEeshMgHF-.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance/task management system showing admin user entries, clock-in/out records, and active sessions. User is providing this as a reference to illustrate a system issue, not for display on a website.",
+      "fileName": "screenshot-2026-10-13T16-15-12.jpg",
+      "classifiedAt": 1791908134412,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791907855907_file_YEeshMgHF-.jpg"
     }
   ]
 }

@@ -753,6 +753,18 @@ export const superAdmins = mysqlTable('super_admins', {
 // ── Audit Log ─────────────────────────────────────────────────────────────────
 // Immutable append-only record of every significant write in the system.
 // old_value / new_value are JSON strings (VARCHAR 4096 — enough for any row diff).
+// ── Portal Sessions (DB-backed — survives server restarts) ───────────────────
+export const portalSessions = mysqlTable('portal_sessions', {
+  token:      varchar('token', { length: 64 }).primaryKey(),
+  tenantId:   int('tenant_id').notNull(),
+  username:   varchar('username', { length: 128 }).notNull(),
+  role:       varchar('role', { length: 32 }).notNull(),
+  expiresAt:  timestamp('expires_at').notNull(),
+  createdAt:  timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('idx_portal_sessions_expires').on(t.expiresAt),
+]);
+
 export const auditLog = mysqlTable('audit_log', {
   id:         int('id').primaryKey().autoincrement(),
   tenantId:   int('tenant_id').notNull().default(1),

@@ -40,7 +40,7 @@ export default async function handler(req: Request, res: Response) {
     if (ownerUsername && ownerPasscode && u === ownerUsername && p === ownerPasscode) {
       // Returns role 'owner' — only this role sees the System Status tab
       const tenant = getTenant(res);
-      const token = issuePortalToken(tenant.id, u, 'owner');
+      const token = await issuePortalToken(tenant.id, u, 'owner');
       return res.json({ ok: true, username: u, role: 'owner', token });
     }
 
@@ -81,7 +81,7 @@ export default async function handler(req: Request, res: Response) {
     }
 
     await clearLockout(tenant.id, u);
-    const token = issuePortalToken(tenant.id, user.username, user.role);
+    const token = await issuePortalToken(tenant.id, user.username, user.role);
     res.json({ ok: true, username: user.username, role: user.role, token });
   } catch (err) {
     res.status(500).json({ error: 'AUTH_ERROR', message: String(err) });

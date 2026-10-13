@@ -44,7 +44,7 @@ export default async function handler(req: Request, res: Response) {
     const ownerPasscode = (getSecret('OWNER_PASSCODE') as string | undefined)?.trim();
 
     if (ownerUsername && ownerPasscode && u === ownerUsername && p === ownerPasscode) {
-      const token = issuePortalToken(1, u, 'owner');
+      const token = await issuePortalToken(1, u, 'owner');
       return res.json({ ok: true, username: u, role: 'owner', stampNumber: null, token });
     }
     // ─────────────────────────────────────────────────────────────────────────
@@ -87,7 +87,7 @@ export default async function handler(req: Request, res: Response) {
     await clearLockout(tenant.id, u);
     logAudit(req, res, { action: 'LOGIN_SUCCESS', entityType: 'portal', entityId: String(user.id), usernameOverride: u });
 
-    const token = issuePortalToken(tenant.id, user.username, user.role);
+    const token = await issuePortalToken(tenant.id, user.username, user.role);
     // Admin and system roles never carry a stamp — force null regardless of DB value
     const normalizedRole = user.role.toLowerCase();
     const stampOut = ['admin', 'system'].includes(normalizedRole) ? null : (user.stampNumber ?? null);

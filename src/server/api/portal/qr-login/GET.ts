@@ -28,7 +28,7 @@ export default async function handler(req: Request, res: Response) {
       });
     }
 
-    const portalToken = issuePortalToken(entry.tenantId, entry.username, entry.role);
+    const portalToken = await issuePortalToken(entry.tenantId, entry.username, entry.role);
 
     logAudit(req, res, {
       action: 'QR_LOGIN_SUCCESS',
