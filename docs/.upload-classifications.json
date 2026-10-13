@@ -5797,6 +5797,22 @@
       "classifiedAt": 1791839814586,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791839762954_file_iR2Z5rIL-l.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet application showing a clock-in interface and multiple paused tasks. User is reporting an error and seeking troubleshooting help.",
+      "fileName": "screenshot-2026-10-13T01-11-21.jpg",
+      "classifiedAt": 1791853889060,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791853881599_file_xHyY4zKc8y.jpg"
     }
   ]
 }
