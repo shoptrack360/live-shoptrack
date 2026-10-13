@@ -13,7 +13,7 @@ export default async function handler(req: Request, res: Response) {
     const rawHeader = req.headers['x-portal-token'];
     const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
     const session = validatePortalToken(portalToken);
-    if (!session || !['admin', 'system', 'owner'].includes(session.role)) {
+    if (!session || !['admin', 'system', 'owner'].includes(session.role.toLowerCase())) {
       return res.status(403).json({ error: 'Admin access required' });
     }
 

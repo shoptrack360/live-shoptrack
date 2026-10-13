@@ -586,11 +586,16 @@ export default function TimesheetPage() {
   // Paused rows: admin/system/owner see ALL; techs see only their own stamp
   const myStamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
   const myName = (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase();
-  const pausedRows = allRows.filter(r => {
-    if (r.status !== 'IN PROGRESS' || r.dateTimeOut === null) return false;
-    if (isAdminRole) return r.name.toLowerCase() === myName;
-    return r.stampNumber === myStamp;
-  });
+  const pausedRows = (() => {
+    const rows = allRows.filter(r => {
+      if (r.status !== 'IN PROGRESS' || r.dateTimeOut === null) return false;
+      if (isAdminRole) return r.name.toLowerCase() === myName;
+      return r.stampNumber === myStamp;
+    });
+    // Only show the single most-recent paused row — ghost rows from before the
+    // one-paused guard was in place should not stack up in the UI.
+    return rows.slice(0, 1);
+  })();
 
   function showToast(msg: string) {
     setToast(msg);

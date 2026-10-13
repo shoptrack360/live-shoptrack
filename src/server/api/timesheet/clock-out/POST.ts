@@ -36,7 +36,7 @@ export default async function handler(req: Request, res: Response) {
       const rawHeader = req.headers['x-portal-token'];
       const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
       const session = validatePortalToken(portalToken);
-      const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role) : false;
+      const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role.toLowerCase()) : false;
 
       // Determine the identifier to check by — stamp for techs, name for admins
       const checkByStamp = existing.stampNumber && !isAdminRole;

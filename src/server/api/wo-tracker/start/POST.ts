@@ -30,13 +30,13 @@ export default async function handler(req: Request, res: Response) {
 
     // ── Role guard: visitor and demo are read-only ────────────────────────────
     const session = validatePortalToken(req.headers['x-portal-token']);
-    if (session && ['visitor', 'demo'].includes(session.role)) {
+    if (session && ['visitor', 'demo'].includes(session.role.toLowerCase())) {
       return res.status(403).json({ error: 'Read-only access. Starting a WO is not permitted for visitor or demo accounts.', code: 'READ_ONLY' });
     }
 
     const { name, stampNumber, workOrderNumber, aircraftSN, stepNumber, rework } = req.body;
 
-    const isAdminRole = session && ['admin', 'system', 'owner'].includes(session.role);
+    const isAdminRole = session && ['admin', 'system', 'owner'].includes(session.role.toLowerCase());
 
     // Aircraft S/N is optional — some WOs are facility-level or task-level jobs
     // not tied to a specific aircraft (tooling, training, general shop tasks).

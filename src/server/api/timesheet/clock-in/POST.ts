@@ -33,12 +33,13 @@ export default async function handler(req: Request, res: Response) {
     const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
     const session = validatePortalToken(portalToken);
 
-    if (session && ['visitor', 'demo'].includes(session.role)) {
+    if (session && ['visitor', 'demo'].includes(session.role.toLowerCase())) {
       return res.status(403).json({ error: 'Read-only access. Clock-in is not permitted for visitor or demo accounts.', code: 'READ_ONLY' });
     }
 
     // Admin/system/owner roles are never required to supply a stamp number
-    const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role) : false;
+    // Normalize role to lowercase — tokens issued before the auth fix may carry 'Admin'
+    const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role.toLowerCase()) : false;
 
     // mode: 'task' (default) | 'shop-ncr' | 'rec-ncr'
     const mode: string = String(req.body.mode ?? 'task').trim();

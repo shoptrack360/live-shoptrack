@@ -44,7 +44,7 @@ export default async function handler(req: Request, res: Response) {
     const token = Array.isArray(rawToken) ? rawToken[0] : (rawToken ?? '');
     const session = token ? validatePortalToken(token) : null;
     const sessionRole = session?.role ?? '';
-    const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
+    const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
 
     if (!name || (!stampNumber && !isAdminRole) || !category) {
       return res.status(400).json({ error: 'name, stampNumber, and category are required.' });
