@@ -4,7 +4,7 @@ import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications,
 import { eq, and, desc, isNull, or } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalToken } from '../../../lib/portal-sessions.js';
-import { checkActiveSessions } from '../../../lib/active-session-guard.js';
+import { checkActiveSessions, checkActiveSessionsByName } from '../../../lib/active-session-guard.js';
 
 function isExpired(dateStr: string | null): boolean {
   if (!dateStr) return false;
@@ -46,7 +46,9 @@ export default async function handler(req: Request, res: Response) {
     // ── One active session rule ───────────────────────────────────────────────
     // Resolve stampNumber early — it's present in all three mode bodies
     const rawStamp = String(req.body.stampNumber ?? '').trim();
+
     if (rawStamp) {
+      // Normal tech: guard by stamp number
       const conflict = await checkActiveSessions(tenant.id, rawStamp);
       if (conflict) {
         return res.status(409).json({
@@ -54,6 +56,20 @@ export default async function handler(req: Request, res: Response) {
           code: 'ALREADY_CLOCKED_IN',
           conflict,
         });
+      }
+    } else if (isAdminRole && session) {
+      // Admin/system/owner have no stamp — guard by name instead so they can't
+      // accumulate unlimited simultaneous active sessions
+      const adminName = String(req.body.name ?? session.username ?? '').trim();
+      if (adminName) {
+        const conflict = await checkActiveSessionsByName(tenant.id, adminName);
+        if (conflict) {
+          return res.status(409).json({
+            error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,
+            code: 'ALREADY_CLOCKED_IN',
+            conflict,
+          });
+        }
       }
     }
 

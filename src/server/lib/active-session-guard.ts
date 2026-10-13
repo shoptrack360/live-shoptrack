@@ -122,3 +122,75 @@ export async function checkActiveSessions(
 
   return null;
 }
+
+/**
+ * Name-based active session guard — used for admin/system/owner roles that
+ * have no stampNumber. Checks task_timesheets, indirect_hours, and wo_tracker
+ * for any active (IN PROGRESS + dateTimeOut IS NULL) row belonging to this name.
+ */
+export async function checkActiveSessionsByName(
+  tenantId: number,
+  name: string,
+): Promise<ConflictInfo | null> {
+  const safeName = name.trim().replace(/'/g, "''");
+
+  // ── 1. task_timesheets ────────────────────────────────────────────────────
+  const tsResult = await db.execute(sql.raw(
+    `SELECT log_id, aircraft_number, task_number, ncr_number, status
+     FROM task_timesheets
+     WHERE tenant_id = ${tenantId}
+       AND name = '${safeName}'
+       AND status = 'IN PROGRESS'
+       AND date_time_out IS NULL
+     ORDER BY id DESC
+     LIMIT 1`
+  )) as unknown;
+
+  const tsRows = extractRows(tsResult);
+  if (tsRows.length > 0) {
+    const r = tsRows[0];
+    const ncrNum = r['ncr_number'] as string | null;
+    const task   = r['task_number'] as string | null;
+    const acft   = r['aircraft_number'] as string | null;
+    const label  = ncrNum ? `NCR ${ncrNum}` : (acft && task ? `Task ${task} on S/N ${acft}` : `Task ${task ?? '—'}`);
+    return { module: 'timesheet', label, logId: r['log_id'] as string, status: r['status'] as string };
+  }
+
+  // ── 2. indirect_hours ─────────────────────────────────────────────────────
+  const indResult = await db.execute(sql.raw(
+    `SELECT log_id, category, status
+     FROM indirect_hours
+     WHERE tenant_id = ${tenantId}
+       AND name = '${safeName}'
+       AND status = 'IN PROGRESS'
+       AND date_time_out IS NULL
+     ORDER BY id DESC
+     LIMIT 1`
+  )) as unknown;
+
+  const indRows = extractRows(indResult);
+  if (indRows.length > 0) {
+    const r = indRows[0];
+    return { module: 'indirect', label: `Indirect — ${r['category'] as string}`, logId: r['log_id'] as string, status: r['status'] as string };
+  }
+
+  // ── 3. wo_tracker ─────────────────────────────────────────────────────────
+  const woResult = await db.execute(sql.raw(
+    `SELECT log_id, work_order_number, step_number, status
+     FROM wo_tracker
+     WHERE tenant_id = ${tenantId}
+       AND name = '${safeName}'
+       AND status = 'IN PROGRESS'
+       AND date_time_out IS NULL
+     ORDER BY id DESC
+     LIMIT 1`
+  )) as unknown;
+
+  const woRows = extractRows(woResult);
+  if (woRows.length > 0) {
+    const r = woRows[0];
+    return { module: 'wo-tracker', label: `WO ${r['work_order_number'] as string} Step ${r['step_number'] as string}`, logId: r['log_id'] as string, status: r['status'] as string };
+  }
+
+  return null;
+}
