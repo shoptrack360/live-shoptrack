@@ -343,19 +343,28 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
 
 // ── Paused Task Card ───────────────────────────────────────────────────────────
 
-interface PausedCardProps {
+
+// ── Active Session Card ────────────────────────────────────────────────────────
+
+interface ActiveCardProps {
   row: TimesheetRow;
+  onClockOut: (id: number, status: 'IN PROGRESS' | 'COMPLETE') => void;
   onResume: (row: TimesheetRow) => void;
+  clockingOut: boolean;
   isReadOnly?: boolean;
 }
 
-function PausedCard({ row, onResume, isReadOnly = false }: PausedCardProps) {
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false }: ActiveCardProps) {
+  const [elapsed, setElapsed] = useState('');
+  const [confirmComplete, setConfirmComplete] = useState(false);
+  const [resuming, setResuming] = useState(false);
+  const [resumeError, setResumeError] = useState('');
+
+  const isPaused = row.dateTimeOut !== null;
 
   async function handleResume() {
-    setError('');
-    setLoading(true);
+    setResumeError('');
+    setResuming(true);
     const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
     try {
       const res = await fetch('/api/timesheet/clock-in', {
@@ -376,73 +385,21 @@ function PausedCard({ row, onResume, isReadOnly = false }: PausedCardProps) {
       const newRow: TimesheetRow = await res.json();
       onResume(newRow);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Resume failed');
-      setLoading(false);
+      setResumeError(err instanceof Error ? err.message : 'Resume failed');
+      setResuming(false);
     }
   }
 
-  return (
-    <motion.div
-      className="relative rounded-sm p-4 flex flex-col gap-3"
-      style={{
-        background: 'hsl(var(--card))',
-        border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
-      }}
-      initial={{ opacity: 0, y: 6 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.97 }}
-      transition={{ duration: 0.2 }}
-    >
-      {/* top accent line */}
-      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.5)' : 'hsl(var(--primary) / 0.4)' }} />
-
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-xs font-bold font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber} — {row.taskNumber}</span>
-          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Paused · {row.rework ? <span style={{ color: 'hsl(var(--portal-status-amber))' }}>Rework</span> : 'Standard'} · {row.totalHours ?? '0'}h logged
-          </span>
-        </div>
-        <span className="shrink-0 text-[9px] font-mono font-bold tracking-[0.15em] px-2 py-0.5 rounded-sm" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
-          PAUSED
-        </span>
-      </div>
-
-      {error && (
-        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</span>
-      )}
-
-      {!isReadOnly && (
-        <button
-          type="button"
-          onClick={handleResume}
-          disabled={loading}
-          className="w-full py-2 rounded-sm text-[11px] font-mono font-bold tracking-[0.1em] uppercase transition-all duration-150 disabled:opacity-50"
-          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
-          onMouseEnter={e => { if (!loading) e.currentTarget.style.opacity = '0.85'; }}
-          onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
-        >
-          {loading ? 'Resuming…' : '▶ Resume'}
-        </button>
-      )}
-    </motion.div>
-  );
-}
-
-// ── Active Session Card ────────────────────────────────────────────────────────
-
-interface ActiveCardProps {
-  row: TimesheetRow;
-  onClockOut: (id: number, status: 'IN PROGRESS' | 'COMPLETE') => void;
-  clockingOut: boolean;
-  isReadOnly?: boolean;
-}
-
-function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: ActiveCardProps) {
-  const [elapsed, setElapsed] = useState('');
-  const [confirmComplete, setConfirmComplete] = useState(false);
-
   useEffect(() => {
+    if (isPaused) {
+      // Show frozen elapsed time up to when it was paused
+      const diff = new Date(row.dateTimeOut!).getTime() - new Date(row.dateTimeIn).getTime();
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      setElapsed(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
+      return;
+    }
     function tick() {
       const diff = Date.now() - new Date(row.dateTimeIn).getTime();
       const h = Math.floor(diff / 3600000);
@@ -453,18 +410,18 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [row.dateTimeIn]);
+  }, [row.dateTimeIn, row.dateTimeOut, isPaused]);
 
   return (
     <motion.div
       className="relative rounded-sm p-5 flex flex-col gap-3"
-      style={{ background: 'hsl(var(--card))', border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.6)' : 'hsl(var(--primary) / 0.5)'}` }}
+      style={{ background: 'hsl(var(--card))', border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.6)' : isPaused ? 'hsl(var(--muted-foreground) / 0.4)' : 'hsl(var(--primary) / 0.5)'}` }}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.97 }}
       transition={{ duration: 0.25 }}
     >
-      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }} />
+      <div className="absolute top-0 left-0 right-0 h-px" style={{ background: row.rework ? 'hsl(var(--portal-status-amber))' : isPaused ? 'hsl(var(--muted-foreground) / 0.6)' : 'hsl(var(--primary))' }} />
 
       {row.rework && (
         <div className="absolute top-2 right-2 text-[9px] font-mono font-bold tracking-[0.15em] px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>
@@ -478,9 +435,9 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
           <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #{row.stampNumber}</span>
         </div>
         <div className="text-right">
-          <div className="text-xl font-bold font-mono tabular-nums" style={{ color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}>{elapsed}</div>
+          <div className="text-xl font-bold font-mono tabular-nums" style={{ color: row.rework ? 'hsl(var(--portal-status-amber))' : isPaused ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary))' }}>{elapsed}</div>
           <div className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            <span>{timesheet.activeSessions.elapsedLabel}</span>
+            <span>{isPaused ? 'PAUSED' : timesheet.activeSessions.elapsedLabel}</span>
           </div>
         </div>
       </div>
@@ -503,22 +460,38 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
       {/* Clock Out buttons */}
       <div className="flex flex-col gap-1.5">
         <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Clock Out</span>
-        <div className="grid grid-cols-2 gap-0" style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}>
-          {/* In Progress — pause; also cancels any pending Complete confirm */}
+        <div className="grid grid-cols-3 gap-0" style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}>
+          {/* Pause — stops the clock; disabled when already paused */}
           <motion.button
             type="button"
             onClick={() => { setConfirmComplete(false); onClockOut(row.id, 'IN PROGRESS'); }}
-            disabled={clockingOut || isReadOnly}
-            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
+            disabled={clockingOut || isReadOnly || isPaused}
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-40"
             style={{
               background: 'transparent',
               color: 'hsl(var(--muted-foreground))',
               borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
             }}
-            whileHover={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' }}
-            whileTap={{ scale: 0.97 }}
+            whileHover={!isPaused ? { background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' } : {}}
+            whileTap={!isPaused ? { scale: 0.97 } : {}}
           >
             Pause
+          </motion.button>
+          {/* Resume — restarts the clock; only active when paused */}
+          <motion.button
+            type="button"
+            onClick={handleResume}
+            disabled={clockingOut || isReadOnly || !isPaused || resuming}
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-40"
+            style={{
+              background: isPaused ? 'hsl(var(--primary) / 0.12)' : 'transparent',
+              color: isPaused ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+              borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
+            }}
+            whileHover={isPaused ? { background: 'hsl(var(--primary) / 0.22)', color: 'hsl(var(--primary))' } : {}}
+            whileTap={isPaused ? { scale: 0.97 } : {}}
+          >
+            {resuming ? '...' : 'Resume'}
           </motion.button>
           {/* Completed — two-step confirm: first click → "Confirm?", second click → clock out */}
           <motion.button
@@ -555,6 +528,7 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: Active
                 : 'Completed'}
           </motion.button>
         </div>
+        {resumeError && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--destructive))' }}>{resumeError}</span>}
       </div>
     </motion.div>
   );
@@ -626,10 +600,17 @@ export default function TimesheetPage() {
     showToast(`✓ ${row.name} clocked in — ${row.logId}`);
   }
 
-  function handleResumeSuccess(row: TimesheetRow) {
-    setActiveSessions(prev => [row, ...prev]);
-    setAllRows(prev => [row, ...prev]);
-    showToast(`▶ ${row.name} resumed — ${row.logId}`);
+  function handleResumeSuccess(newRow: TimesheetRow) {
+    // Remove the paused row (same stamp+name) from activeSessions/allRows, add the new active row
+    setActiveSessions(prev => {
+      const filtered = prev.filter(r => !(r.stampNumber === newRow.stampNumber && r.name === newRow.name && r.dateTimeOut !== null));
+      return [newRow, ...filtered];
+    });
+    setAllRows(prev => {
+      const filtered = prev.filter(r => !(r.stampNumber === newRow.stampNumber && r.name === newRow.name && r.dateTimeOut !== null));
+      return [newRow, ...filtered];
+    });
+    showToast(`▶ ${newRow.name} resumed — ${newRow.logId}`);
   }
 
   async function handleClockOut(id: number, status: 'IN PROGRESS' | 'COMPLETE') {
@@ -902,6 +883,7 @@ export default function TimesheetPage() {
                             key={row.id}
                             row={row}
                             onClockOut={handleClockOut}
+                            onResume={handleResumeSuccess}
                             clockingOut={clockingOut === row.id}
                             isReadOnly={isReadOnly}
                           />
@@ -968,6 +950,7 @@ export default function TimesheetPage() {
                             key={row.id}
                             row={row}
                             onClockOut={handleClockOut}
+                            onResume={handleResumeSuccess}
                             clockingOut={clockingOut === row.id}
                             isReadOnly={isReadOnly}
                           />
@@ -1027,10 +1010,12 @@ export default function TimesheetPage() {
                           My Paused Tasks
                         </p>
                         {pausedRows.map(row => (
-                          <PausedCard
+                          <ActiveCard
                             key={row.id}
                             row={row}
+                            onClockOut={handleClockOut}
                             onResume={handleResumeSuccess}
+                            clockingOut={clockingOut === row.id}
                             isReadOnly={isReadOnly}
                           />
                         ))}
@@ -1059,6 +1044,7 @@ export default function TimesheetPage() {
                           key={row.id}
                           row={row}
                           onClockOut={handleClockOut}
+                          onResume={handleResumeSuccess}
                           clockingOut={clockingOut === row.id}
                           isReadOnly={isReadOnly}
                         />
