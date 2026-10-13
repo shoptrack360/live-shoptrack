@@ -480,9 +480,7 @@ export default function WoTrackerPage() {
   const [isReadOnly, setIsReadOnly] = useState(() =>
     ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
-  const [sessionRole, setSessionRole] = useState(() =>
-    sessionStorage.getItem('lst_portal_role') ?? ''
-  );
+  const [sessionRole, setSessionRole] = useState('');
   
   const [activeSessions, setActiveSessions] = useState<WoRow[]>([]);
   const [allRows, setAllRows] = useState<WoRow[]>([]);
