@@ -583,10 +583,10 @@ export default function TimesheetPage() {
     fetchAll();
   }, [fetchActive, fetchAll]);
 
-  // Paused rows for the currently logged-in user (IN PROGRESS + clocked out)
+  // Paused rows: admin/system/owner see ALL; techs see only their own stamp
   const myStamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
   const pausedRows = allRows.filter(
-    r => r.status === 'IN PROGRESS' && r.dateTimeOut !== null && r.stampNumber === myStamp
+    r => r.status === 'IN PROGRESS' && r.dateTimeOut !== null && (isAdminRole || r.stampNumber === myStamp)
   );
 
   function showToast(msg: string) {
