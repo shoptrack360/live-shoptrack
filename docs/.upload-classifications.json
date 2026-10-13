@@ -5823,6 +5823,27 @@
       "classifiedAt": 1791857399667,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791857392769_file_dSEcVam9TD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00A8E8",
+        "#FF0000",
+        "#FFFFFF",
+        "#1A1A1A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dark-themed admin/technical interface showing form fields (Tech Name, Aircraft S/N, Task, Stamp #) with a blue CLOCK IN button. No user instruction provided to determine placement or generation intent.",
+      "fileName": "screenshot-2026-10-13T02-12-29.jpg",
+      "classifiedAt": 1791857557014,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1791857549573_file_IndOL33NSB.jpg"
     }
   ]
 }
