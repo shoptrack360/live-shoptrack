@@ -1,10 +1,12 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { woTracker } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { and, eq, isNotNull, ne } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { id, status } = req.body;
 
     if (!id) {
@@ -26,6 +28,30 @@ export default async function handler(req: Request, res: Response) {
 
     if (existing.dateTimeOut) {
       return res.status(400).json({ error: 'Already stopped' });
+    }
+
+    // ── Pause guard: only one paused WO step allowed per stamp at a time ─────
+    if (finalStatus === 'IN PROGRESS') {
+      const alreadyPaused = await db
+        .select({ id: woTracker.id })
+        .from(woTracker)
+        .where(
+          and(
+            eq(woTracker.tenantId, tenant.id),
+            eq(woTracker.stampNumber, existing.stampNumber),
+            eq(woTracker.status, 'IN PROGRESS'),
+            isNotNull(woTracker.dateTimeOut),   // already paused
+            ne(woTracker.id, Number(id)),        // not this row
+          )
+        )
+        .limit(1);
+
+      if (alreadyPaused.length > 0) {
+        return res.status(409).json({
+          error: 'You already have a paused WO step. Resume or complete it before pausing another.',
+          code: 'ALREADY_PAUSED',
+        });
+      }
     }
 
     const dateTimeOut = new Date();

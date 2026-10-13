@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets } from '../../../db/schema.js';
-import { isNotNull, and, gte, or, eq, SQL } from 'drizzle-orm';
+import { isNotNull, isNull, and, gte, or, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -28,6 +28,13 @@ export default async function handler(req: Request, res: Response) {
     const conditions: SQL[] = [
       isNotNull(taskTimesheets.totalHours) as SQL,
       eq(taskTimesheets.tenantId, tenant.id) as SQL,
+      // Exclude paused rows (IN PROGRESS + dateTimeOut set) — their partial hours
+      // would be double-counted once the task resumes and completes as a new row.
+      // Only count: actively running (dateTimeOut IS NULL) or fully COMPLETE.
+      or(
+        isNull(taskTimesheets.dateTimeOut),
+        eq(taskTimesheets.status, 'COMPLETE'),
+      ) as SQL,
     ];
     if (range) {
       if (period === 'daily') {

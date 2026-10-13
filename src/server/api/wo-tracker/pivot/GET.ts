@@ -7,7 +7,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { woTracker } from '../../../db/schema.js';
-import { isNotNull, and, gte, eq } from 'drizzle-orm';
+import { isNotNull, isNull, and, gte, eq, or } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import type { SQL } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -60,6 +60,12 @@ export default async function handler(req: Request, res: Response) {
       isNotNull(woTracker.totalHours) as SQL,
       isNotNull(woTracker.workOrderNumber) as SQL,
       eq(woTracker.tenantId, tenant.id) as SQL,
+      // Exclude paused rows (IN PROGRESS + dateTimeOut set) — partial hours would
+      // be double-counted once the step resumes and completes as a new row.
+      or(
+        isNull(woTracker.dateTimeOut),
+        eq(woTracker.status, 'COMPLETE'),
+      ) as SQL,
     ];
     if (range) {
       conditions.push(gte(woTracker.dateTimeOut, range.from) as SQL);

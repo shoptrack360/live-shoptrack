@@ -513,18 +513,24 @@ export default function WoTrackerPage() {
     try {
       const res = await fetch('/api/wo-tracker/stop', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-portal-token': localStorage.getItem('lst_portal_token') ?? '',
+        },
         body: JSON.stringify({ id, status }),
       });
-      if (!res.ok) throw new Error('Stop failed');
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error((err as { error?: string }).error ?? 'Stop failed');
+      }
       const updated: WoRow = await res.json();
       // Remove from active sessions regardless — worker must clock back in for a new session
       setActiveSessions(prev => prev.filter(r => r.id !== id));
       setAllRows(prev => prev.map(r => r.id === id ? updated : r));
       const label = status === 'COMPLETE' ? `✓ ${updated.name} completed — ${updated.totalHours}h` : `⏸ ${updated.name} paused — ${updated.totalHours}h`;
       showToast(label);
-    } catch {
-      showToast('Stop failed. Try again.');
+    } catch (err) {
+      showToast((err as Error).message || 'Stop failed. Try again.');
     } finally {
       setStopping(null);
     }
