@@ -135,7 +135,7 @@ function ActiveIndirectCard({
 // ── Clock-In Form ─────────────────────────────────────────────────────────────
 
 function IndirectClockInForm({ onSuccess, isReadOnly = false, sessionRole = '' }: { onSuccess: (row: IndirectRow) => void; isReadOnly?: boolean; sessionRole?: string }) {
-  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );

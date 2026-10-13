@@ -110,7 +110,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   );
   const sessionStamp = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : '';
   const sessionRole  = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
-  const isAdminRole  = ['admin', 'system', 'owner'].includes(sessionRole);
+  const isAdminRole  = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
   // Admin/system/owner never have a stamp — send empty string (backend allows it for those roles)
   const [stampNumber] = useState(() => sessionStamp);
   const [aircraftNumber, setAircraftNumber] = useState('');
@@ -562,7 +562,7 @@ export default function TimesheetPage() {
   const [submittingQA, setSubmittingQA] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const [sessionRole, setSessionRole] = useState(() => sessionStorage.getItem('lst_portal_role') ?? '');
-  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
 
   const fetchActive = useCallback(async () => {
     try {
