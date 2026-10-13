@@ -88,10 +88,7 @@ export default async function handler(req: Request, res: Response) {
     logAudit(req, res, { action: 'LOGIN_SUCCESS', entityType: 'portal', entityId: String(user.id), usernameOverride: u });
 
     const token = issuePortalToken(tenant.id, user.username, user.role);
-    // Admin/system/owner roles never carry a stamp number — they supervise all rows.
-    const PRIVILEGED_ROLES = ['admin', 'system', 'owner'];
-    const stampNumber = PRIVILEGED_ROLES.includes(user.role) ? null : (user.stampNumber ?? null);
-    res.json({ ok: true, username: user.username, role: user.role, stampNumber, token });
+    res.json({ ok: true, username: user.username, role: user.role, stampNumber: user.stampNumber ?? null, token });
   } catch (err) {
     res.status(500).json({ error: 'AUTH_ERROR', message: String(err) });
   }

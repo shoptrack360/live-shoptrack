@@ -101,10 +101,9 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
-  // Stamp is always sourced from session — never user-editable in the form.
-  // Admin/owner have no stamp (empty string); techs have their real stamp.
-  const sessionStamp = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : '';
-  const [stampNumber] = useState(() => sessionStamp);
+  const [stampNumber, setStampNumber] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
+  );
 
   // Shop NCR state
   const [shopNcrs, setShopNcrs] = useState<ShopNcrOption[]>([]);
@@ -238,15 +237,20 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
           />
         </div>
 
-        {/* Stamp # — read-only, sourced from session */}
+        {/* Stamp # */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: accentColor }}>Stamp #</label>
-          <div
-            className={`${fieldClass} flex items-center`}
-            style={{ ...inputStyle(), opacity: 0.6, cursor: 'default', userSelect: 'none' }}
-          >
-            {stampNumber ? '••••' : <span style={{ color: 'hsl(var(--muted-foreground))' }}>No stamp</span>}
-          </div>
+          <input
+            type="text"
+            value={stampNumber}
+            onChange={e => setStampNumber(e.target.value)}
+            placeholder="Stamp number"
+            className={fieldClass}
+            style={inputStyle()}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+            disabled={isReadOnly}
+          />
         </div>
 
         {/* NCR # dropdown */}
@@ -303,7 +307,7 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
       )}
 
       {!isShop && selectedRncrData && (
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 px-3 py-3 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.06)', border: '1px solid hsl(var(--portal-status-amber) / 0.2)' }}>
+        <div className="grid grid-cols-3 gap-3 px-3 py-3 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.06)', border: '1px solid hsl(var(--portal-status-amber) / 0.2)' }}>
           <div className="flex flex-col gap-0.5">
             <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>PO #</span>
             <span className="text-xs font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{selectedRncrData.poNumber}</span>

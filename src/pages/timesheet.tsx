@@ -108,12 +108,9 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
-  // Stamp is always sourced from session — never user-editable.
-  const [stampNumber] = useState(() =>
+  const [stampNumber, setStampNumber] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
   );
-  const sessionRole = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
-  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
   const [aircraftNumber, setAircraftNumber] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
   const [rework, setRework] = useState(false);
@@ -154,8 +151,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    // Admin/system/owner have no stamp — only require stamp for regular tech accounts
-    if (!name || (!stampNumber && !isAdminRole) || !aircraftNumber || !taskNumber) {
+    if (!name || !stampNumber || !aircraftNumber || !taskNumber) {
       setError('All fields are required.');
       return;
     }
@@ -189,7 +185,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       }
       const row: TimesheetRow = await res.json();
       onSuccess(row);
-      setName(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
+      setName(''); setStampNumber(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Clock-in failed');
     } finally {
@@ -222,17 +218,22 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
           />
         </div>
 
-        {/* Stamp # — read-only, sourced from session */}
+        {/* Stamp # */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.stampLabel}</span>
           </label>
-          <div
-            className={`${fieldClass} flex items-center`}
-            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))', opacity: 0.6, cursor: 'default', userSelect: 'none' }}
-          >
-            {stampNumber ? '••••' : <span style={{ color: 'hsl(var(--muted-foreground))' }}>No stamp</span>}
-          </div>
+          <input
+            type="text"
+            value={stampNumber}
+            onChange={e => setStampNumber(e.target.value)}
+            placeholder={timesheet.form.fields.stampPlaceholder}
+            className={fieldClass}
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+            disabled={isReadOnly}
+          />
         </div>
 
         {/* Aircraft S/N — dropdown */}
@@ -336,99 +337,19 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   );
 }
 
-// ── Stamp Verify Mini-Gate ─────────────────────────────────────────────────────
-
-interface StampGateProps {
-  label: string;
-  onConfirm: (stamp: string) => void;
-  onCancel: () => void;
-  error: string;
-  loading: boolean;
-}
-
-function StampGate({ label, onConfirm, onCancel, error, loading }: StampGateProps) {
-  const [stamp, setStamp] = useState('');
-
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (stamp.trim()) onConfirm(stamp.trim());
-  }
-
-  return (
-    <motion.form
-      onSubmit={handleSubmit}
-      className="flex flex-col gap-2 pt-1"
-      initial={{ opacity: 0, y: -4 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -4 }}
-      transition={{ duration: 0.15 }}
-    >
-      <span className="text-[10px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>
-        {label}
-      </span>
-      <div className="flex gap-2">
-        <input
-          type="password"
-          value={stamp}
-          onChange={e => setStamp(e.target.value)}
-          placeholder="Stamp #"
-          autoFocus
-          className="flex-1 rounded-sm px-3 py-2 text-sm font-mono outline-none transition-all duration-150"
-          style={{
-            background: 'hsl(var(--background))',
-            border: '1px solid hsl(var(--primary) / 0.5)',
-            color: 'hsl(var(--foreground))',
-          }}
-          onFocus={e => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
-          onBlur={e => { e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.5)'; e.currentTarget.style.boxShadow = 'none'; }}
-          disabled={loading}
-        />
-        <button
-          type="submit"
-          disabled={loading || !stamp.trim()}
-          className="px-3 py-2 rounded-sm text-[11px] font-mono font-bold tracking-[0.08em] uppercase transition-all duration-150 disabled:opacity-50"
-          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
-        >
-          {loading ? '…' : 'OK'}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={loading}
-          className="px-3 py-2 rounded-sm text-[11px] font-mono tracking-[0.08em] uppercase transition-all duration-150"
-          style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
-        >
-          ✕
-        </button>
-      </div>
-      {error && (
-        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</span>
-      )}
-    </motion.form>
-  );
-}
-
 // ── Paused Task Card ───────────────────────────────────────────────────────────
 
 interface PausedCardProps {
   row: TimesheetRow;
   onResume: (row: TimesheetRow) => void;
   isReadOnly?: boolean;
-  sessionRole?: string;
 }
 
-function PausedCard({ row, onResume, isReadOnly = false, sessionRole = '' }: PausedCardProps) {
-  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
+function PausedCard({ row, onResume, isReadOnly = false }: PausedCardProps) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [gateOpen, setGateOpen] = useState(false);
 
-  async function handleResume(stamp: string) {
-    // Admin/system/owner bypass stamp match — they have no stamp
-    if (!isAdminRole && stamp !== row.stampNumber) {
-      setError('Stamp number does not match. Try again.');
-      return;
-    }
+  async function handleResume() {
     setError('');
     setLoading(true);
     const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
@@ -449,7 +370,6 @@ function PausedCard({ row, onResume, isReadOnly = false, sessionRole = '' }: Pau
         throw new Error(data.error || 'Resume failed');
       }
       const newRow: TimesheetRow = await res.json();
-      setGateOpen(false);
       onResume(newRow);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Resume failed');
@@ -474,9 +394,7 @@ function PausedCard({ row, onResume, isReadOnly = false, sessionRole = '' }: Pau
 
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5 min-w-0">
-          <span className="text-xs font-bold font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>
-            {row.aircraftNumber} — {row.taskNumber}
-          </span>
+          <span className="text-xs font-bold font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber} — {row.taskNumber}</span>
           <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
             Paused · {row.rework ? <span style={{ color: 'hsl(var(--portal-status-amber))' }}>Rework</span> : 'Standard'} · {row.totalHours ?? '0'}h logged
           </span>
@@ -486,32 +404,22 @@ function PausedCard({ row, onResume, isReadOnly = false, sessionRole = '' }: Pau
         </span>
       </div>
 
+      {error && (
+        <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</span>
+      )}
+
       {!isReadOnly && (
-        <>
-          {!gateOpen ? (
-            <button
-              type="button"
-              onClick={() => { setError(''); setGateOpen(true); }}
-              className="w-full py-2 rounded-sm text-[11px] font-mono font-bold tracking-[0.1em] uppercase transition-all duration-150"
-              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
-              onMouseEnter={e => { e.currentTarget.style.opacity = '0.85'; }}
-              onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
-            >
-              ▶ Resume
-            </button>
-          ) : (
-            <AnimatePresence>
-              <StampGate
-                key="resume-gate"
-                label="Enter your stamp number to resume"
-                onConfirm={handleResume}
-                onCancel={() => { setGateOpen(false); setError(''); }}
-                error={error}
-                loading={loading}
-              />
-            </AnimatePresence>
-          )}
-        </>
+        <button
+          type="button"
+          onClick={handleResume}
+          disabled={loading}
+          className="w-full py-2 rounded-sm text-[11px] font-mono font-bold tracking-[0.1em] uppercase transition-all duration-150 disabled:opacity-50"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+          onMouseEnter={e => { if (!loading) e.currentTarget.style.opacity = '0.85'; }}
+          onMouseLeave={e => { e.currentTarget.style.opacity = '1'; }}
+        >
+          {loading ? 'Resuming…' : '▶ Resume'}
+        </button>
       )}
     </motion.div>
   );
@@ -524,15 +432,11 @@ interface ActiveCardProps {
   onClockOut: (id: number, status: 'IN PROGRESS' | 'COMPLETE') => void;
   clockingOut: boolean;
   isReadOnly?: boolean;
-  sessionRole?: string;
 }
 
-function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false, sessionRole = '' }: ActiveCardProps) {
-  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
+function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false }: ActiveCardProps) {
   const [elapsed, setElapsed] = useState('');
-  // gate state: null = no gate, 'pause' | 'complete' = which action is pending
-  const [gateAction, setGateAction] = useState<'pause' | 'complete' | null>(null);
-  const [gateError, setGateError] = useState('');
+  const [confirmComplete, setConfirmComplete] = useState(false);
 
   useEffect(() => {
     function tick() {
@@ -546,19 +450,6 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false, sessionR
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
   }, [row.dateTimeIn]);
-
-  function handleGateConfirm(stamp: string) {
-    // Admin/system/owner bypass stamp match — they have no stamp
-    if (!isAdminRole && stamp !== row.stampNumber) {
-      setGateError('Stamp number does not match. Try again.');
-      return;
-    }
-    const action = gateAction;
-    setGateAction(null);
-    setGateError('');
-    if (action === 'pause') onClockOut(row.id, 'IN PROGRESS');
-    if (action === 'complete') onClockOut(row.id, 'COMPLETE');
-  }
 
   return (
     <motion.div
@@ -580,9 +471,7 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false, sessionR
       <div className="flex items-start justify-between gap-4">
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{row.name}</span>
-          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {row.rework ? 'Rework task' : 'Standard task'}
-          </span>
+          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #{row.stampNumber}</span>
         </div>
         <div className="text-right">
           <div className="text-xl font-bold font-mono tabular-nums" style={{ color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))' }}>{elapsed}</div>
@@ -607,64 +496,62 @@ function ActiveCard({ row, onClockOut, clockingOut, isReadOnly = false, sessionR
         <span style={{ color: 'hsl(var(--foreground))' }}>{formatDateTime(row.dateTimeIn)}</span>
       </div>
 
-      {/* Clock Out buttons — gated by stamp verification */}
-      {!isReadOnly && (
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Clock Out</span>
-
-          <AnimatePresence mode="wait">
-            {gateAction ? (
-              <StampGate
-                key="clockout-gate"
-                label={gateAction === 'pause' ? 'Enter stamp to pause task' : 'Enter stamp to complete task'}
-                onConfirm={handleGateConfirm}
-                onCancel={() => { setGateAction(null); setGateError(''); }}
-                error={gateError}
-                loading={clockingOut}
-              />
-            ) : (
-              <motion.div
-                key="clockout-buttons"
-                className="grid grid-cols-2 gap-0"
-                style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.1 }}
-              >
-                <motion.button
-                  type="button"
-                  onClick={() => { setGateError(''); setGateAction('pause'); }}
-                  disabled={clockingOut}
-                  className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
-                  style={{
-                    background: 'transparent',
-                    color: 'hsl(var(--muted-foreground))',
-                    borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
-                  }}
-                  whileHover={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' }}
-                  whileTap={{ scale: 0.97 }}
-                >
-                  In Progress
-                </motion.button>
-                <motion.button
-                  type="button"
-                  onClick={() => { setGateError(''); setGateAction('complete'); }}
-                  disabled={clockingOut}
-                  className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] disabled:opacity-50"
-                  style={{ background: 'transparent', color: 'hsl(var(--foreground))' }}
-                  whileHover={{ background: 'hsl(var(--primary) / 0.18)', color: 'hsl(var(--primary))' }}
-                  whileTap={{ scale: 0.97 }}
-                >
-                  {clockingOut
-                    ? <span>{timesheet.activeSessions.clockingOutLabel}</span>
-                    : 'Completed'}
-                </motion.button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+      {/* Clock Out buttons */}
+      <div className="flex flex-col gap-1.5">
+        <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Clock Out</span>
+        <div className="grid grid-cols-2 gap-0" style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}>
+          {/* In Progress — pause; also cancels any pending Complete confirm */}
+          <motion.button
+            type="button"
+            onClick={() => { setConfirmComplete(false); onClockOut(row.id, 'IN PROGRESS'); }}
+            disabled={clockingOut || isReadOnly}
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-50"
+            style={{
+              background: 'transparent',
+              color: 'hsl(var(--muted-foreground))',
+              borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
+            }}
+            whileHover={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' }}
+            whileTap={{ scale: 0.97 }}
+          >
+            In Progress
+          </motion.button>
+          {/* Completed — two-step confirm: first click → "Confirm?", second click → clock out */}
+          <motion.button
+            type="button"
+            onClick={() => {
+              if (confirmComplete) {
+                setConfirmComplete(false);
+                onClockOut(row.id, 'COMPLETE');
+              } else {
+                setConfirmComplete(true);
+              }
+            }}
+            onBlur={() => setConfirmComplete(false)}
+            disabled={clockingOut || isReadOnly}
+            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] disabled:opacity-50"
+            animate={confirmComplete ? {
+              background: ['hsl(var(--primary))', 'hsl(var(--primary) / 0.82)', 'hsl(var(--primary))'],
+              transition: { duration: 1.1, repeat: Infinity, ease: 'easeInOut' as const },
+            } : {
+              background: 'transparent',
+              transition: { duration: 0.15 },
+            }}
+            style={{
+              color: confirmComplete ? 'hsl(var(--primary-foreground))' : (clockingOut ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))'),
+              letterSpacing: confirmComplete ? '0.12em' : '0.08em',
+            }}
+            whileHover={!confirmComplete ? { background: 'hsl(var(--primary) / 0.18)', color: 'hsl(var(--primary))' } : {}}
+            whileTap={{ scale: 0.97 }}
+          >
+            {clockingOut
+              ? <span>{timesheet.activeSessions.clockingOutLabel}</span>
+              : confirmComplete
+                ? 'CONFIRM?'
+                : 'Completed'}
+          </motion.button>
         </div>
-      )}
+      </div>
     </motion.div>
   );
 }
@@ -716,19 +603,11 @@ export default function TimesheetPage() {
     fetchAll();
   }, [fetchActive, fetchAll]);
 
-  // Paused rows and active rows for the currently logged-in user.
-  // If a real stamp is present, filter to that stamp only.
-  // Admin/owner have no stamp — show all rows (supervisor view).
+  // Paused rows for the currently logged-in user (IN PROGRESS + clocked out)
   const myStamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
-  const hasStamp = myStamp.trim() !== '';
-  const portalRole = sessionStorage.getItem('lst_portal_role') ?? '';
-  const pausedRows = allRows.filter(r =>
-    r.status === 'IN PROGRESS' && r.dateTimeOut !== null &&
-    (!hasStamp || r.stampNumber === myStamp)
+  const pausedRows = allRows.filter(
+    r => r.status === 'IN PROGRESS' && r.dateTimeOut !== null && r.stampNumber === myStamp
   );
-  const myActiveSessions = hasStamp
-    ? activeSessions.filter(r => r.stampNumber === myStamp)
-    : activeSessions;
 
   function showToast(msg: string) {
     setToast(msg);
@@ -1014,7 +893,6 @@ export default function TimesheetPage() {
                             onClockOut={handleClockOut}
                             clockingOut={clockingOut === row.id}
                             isReadOnly={isReadOnly}
-                            sessionRole={portalRole}
                           />
                         ))}
                       </AnimatePresence>
@@ -1081,7 +959,6 @@ export default function TimesheetPage() {
                             onClockOut={handleClockOut}
                             clockingOut={clockingOut === row.id}
                             isReadOnly={isReadOnly}
-                            sessionRole={portalRole}
                           />
                         ))}
                       </AnimatePresence>
@@ -1144,7 +1021,6 @@ export default function TimesheetPage() {
                             row={row}
                             onResume={handleResumeSuccess}
                             isReadOnly={isReadOnly}
-                            sessionRole={portalRole}
                           />
                         ))}
                         <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.12)' }} />
@@ -1153,10 +1029,10 @@ export default function TimesheetPage() {
                   </AnimatePresence>
 
                   <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    My Activity
+                    <span>{timesheet.activeSessions.sectionLabel}</span>
                   </p>
 
-                  {myActiveSessions.length === 0 ? (
+                  {activeSessions.length === 0 ? (
                     <div
                       className="rounded-sm p-6 flex items-center justify-center"
                       style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--primary) / 0.2)' }}
@@ -1167,14 +1043,13 @@ export default function TimesheetPage() {
                     </div>
                   ) : (
                     <AnimatePresence>
-                      {myActiveSessions.map(row => (
+                      {activeSessions.map(row => (
                         <ActiveCard
                           key={row.id}
                           row={row}
                           onClockOut={handleClockOut}
                           clockingOut={clockingOut === row.id}
                           isReadOnly={isReadOnly}
-                          sessionRole={portalRole}
                         />
                       ))}
                     </AnimatePresence>
