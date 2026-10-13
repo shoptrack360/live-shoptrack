@@ -88,7 +88,9 @@ export default async function handler(req: Request, res: Response) {
     logAudit(req, res, { action: 'LOGIN_SUCCESS', entityType: 'portal', entityId: String(user.id), usernameOverride: u });
 
     const token = issuePortalToken(tenant.id, user.username, user.role);
-    res.json({ ok: true, username: user.username, role: user.role, stampNumber: user.stampNumber ?? null, token });
+    // Admin and system roles never carry a stamp — force null regardless of DB value
+    const stampOut = ['admin', 'system'].includes(user.role) ? null : (user.stampNumber ?? null);
+    res.json({ ok: true, username: user.username, role: user.role, stampNumber: stampOut, token });
   } catch (err) {
     res.status(500).json({ error: 'AUTH_ERROR', message: String(err) });
   }

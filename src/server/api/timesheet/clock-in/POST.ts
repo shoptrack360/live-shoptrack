@@ -51,10 +51,14 @@ export default async function handler(req: Request, res: Response) {
       }
     }
 
+    // ── Resolve whether this is an admin/system/owner role (stamp not required) ─
+    const tokenSession = validatePortalToken(req.headers['x-portal-token']);
+    const isAdminRole = tokenSession ? ['admin', 'system', 'owner'].includes(tokenSession.role) : false;
+
     // ── SHOP NCR clock-in ─────────────────────────────────────────────────────
     if (mode === 'shop-ncr') {
       const { name, stampNumber, ncrNumber } = req.body;
-      if (!name || !stampNumber || !ncrNumber) {
+      if (!name || (!stampNumber && !isAdminRole) || !ncrNumber) {
         return res.status(400).json({ error: 'Missing required fields: name, stampNumber, ncrNumber' });
       }
 
@@ -98,7 +102,7 @@ export default async function handler(req: Request, res: Response) {
     // ── REC NCR clock-in ──────────────────────────────────────────────────────
     if (mode === 'rec-ncr') {
       const { name, stampNumber, recNcrNumber } = req.body;
-      if (!name || !stampNumber || !recNcrNumber) {
+      if (!name || (!stampNumber && !isAdminRole) || !recNcrNumber) {
         return res.status(400).json({ error: 'Missing required fields: name, stampNumber, recNcrNumber' });
       }
 
@@ -151,7 +155,7 @@ export default async function handler(req: Request, res: Response) {
     // ── TASK clock-in (default) ───────────────────────────────────────────────
     const { name, stampNumber, aircraftNumber, taskNumber, taskRevLevel, rework } = req.body;
 
-    if (!name || !stampNumber || !aircraftNumber || !taskNumber) {
+    if (!name || (!stampNumber && !isAdminRole) || !aircraftNumber || !taskNumber) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, aircraftNumber, taskNumber' });
     }
 
