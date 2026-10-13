@@ -108,7 +108,8 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
-  const [stampNumber, setStampNumber] = useState(() =>
+  // Stamp is always sourced from session — never user-editable.
+  const [stampNumber] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
   );
   const [aircraftNumber, setAircraftNumber] = useState('');
@@ -185,7 +186,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       }
       const row: TimesheetRow = await res.json();
       onSuccess(row);
-      setName(''); setStampNumber(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
+      setName(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Clock-in failed');
     } finally {
@@ -218,22 +219,17 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
           />
         </div>
 
-        {/* Stamp # */}
+        {/* Stamp # — read-only, sourced from session */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.stampLabel}</span>
           </label>
-          <input
-            type="text"
-            value={stampNumber}
-            onChange={e => setStampNumber(e.target.value)}
-            placeholder={timesheet.form.fields.stampPlaceholder}
-            className={fieldClass}
-            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
-            onFocus={onInputFocus}
-            onBlur={onInputBlur}
-            disabled={isReadOnly}
-          />
+          <div
+            className={`${fieldClass} flex items-center`}
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))', opacity: 0.6, cursor: 'default', userSelect: 'none' }}
+          >
+            {stampNumber ? '••••' : <span style={{ color: 'hsl(var(--muted-foreground))' }}>No stamp</span>}
+          </div>
         </div>
 
         {/* Aircraft S/N — dropdown */}
