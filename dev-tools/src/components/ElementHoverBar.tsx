@@ -23,9 +23,12 @@ import {
   clipBoundsToParent,
   computeHoverBarStyle,
   computeLinkFollowBarStyle,
+  EDGE_MARGIN,
+  ESTIMATED_NON_TEXT_BAR_WIDTH,
   getHoverBarViewport,
   HOVER_BAR_VIEWPORT_CHANGE_EVENT,
   OUTLINE_PAD,
+  type PlacedBarStyle,
   type VerticalPlacement,
 } from "../utils/hover-bar-placement";
 import { trackEventBus } from "../utils/eventBus";
@@ -80,6 +83,15 @@ export function computePopoverPlacement(
 }
 
 const DIRECT_FOREGROUND_IMAGE_TAGS = new Set(["img", "picture", "svg"]);
+
+const NON_TEXT_BAR_GROUP_STYLES: React.CSSProperties = {
+  display: "flex",
+  gap: "2px",
+  alignItems: "flex-start",
+  zIndex: 10000,
+  pointerEvents: "auto",
+  maxWidth: `min(${ESTIMATED_NON_TEXT_BAR_WIDTH}px, calc(100vw - ${EDGE_MARGIN * 2}px))`,
+};
 
 // AIROBUILD-1556: object-cover <img> with overlaid siblings = hero backdrop.
 function isBackdropImage(el: HTMLElement): boolean {
@@ -137,6 +149,7 @@ interface ElementHoverBarProps {
   onSelectParent?: (container: HTMLElement) => void;
   onDismiss?: () => void;
   saveStatus: SaveStatus;
+  nonTextBarEnabled?: boolean;
 }
 
 export default function ElementHoverBar({
@@ -150,6 +163,7 @@ export default function ElementHoverBar({
   onSelectParent,
   onDismiss,
   saveStatus,
+  nonTextBarEnabled = false,
 }: ElementHoverBarProps) {
   const { element } = hoveredElement;
   const isImage = hoveredElement.type === "image";
@@ -369,6 +383,16 @@ export default function ElementHoverBar({
     // element-change effect above for the explanation.
   }, [toolbarMode, quickEditMode, clickActionMode, repositionMode, element, fix.reset]);
 
+  const isLoopRendered: boolean = isLoopRenderedElement(element);
+  const boundFormatElement: HTMLElement | null = !isImage ? findFormatOverrideElement(element) : null;
+  const isBoundTextFormatEligible: boolean = !isCommerceMutationBlocked && !!boundFormatElement && !!boundFormatElement.textContent?.trim();
+  const elementIsText: boolean = !isCommerceMutationBlocked && !isImage && !isBoundTextFormatEligible && isTextElement(element) && !!element.textContent?.trim();
+  const targetEl: HTMLElement = toolbarElementRef.current || element;
+  const fixEligible: boolean = elementIsText && (targetEl.textContent || "").trim().length > 2 && isTextFixSaveable(targetEl);
+  const showListControl: boolean = !isCommerceMutationBlocked && !isLoopRendered && isListElement(element);
+  const hasEditingControls: boolean = elementIsText || isBoundTextFormatEligible || showImageActions || showListControl;
+  const isNonTextBarMode: boolean = nonTextBarEnabled && !hasEditingControls;
+
   // Track toolbar/popover position, updating on scroll/resize so it follows
   // the element. Both surfaces share the same computed style so the popover
   // replaces the toolbar at the exact same anchor — clicking Fix and seeing
@@ -395,8 +419,28 @@ export default function ElementHoverBar({
       const bounds = clipBoundsToParent(element);
       const rect = element.getBoundingClientRect();
       const viewport = getHoverBarViewport();
-      const toolbar = computeHoverBarStyle(bounds, viewport);
-      const linkBar = computeLinkFollowBarStyle(bounds, toolbar.placement, viewport);
+      // Clamp on each bar's measured width, not its estimate. The image toolbar with
+      // container selection renders ~460px against a 350px estimate and the link bar's
+      // own maxWidth allows 360px against 280px, so clamping on the estimate left their
+      // outermost controls outside the viewport at either edge. The non-text group keeps
+      // its estimate, which NON_TEXT_BAR_GROUP_STYLES already enforces as a maxWidth.
+      const measuredToolbarWidth: number = isNonTextBarMode
+        ? 0
+        : (document.querySelector(".edit-mode-hover-bar")?.getBoundingClientRect().width ?? 0);
+      const measuredLinkBarWidth: number =
+        document.querySelector(".edit-mode-link-follow-bar")?.getBoundingClientRect().width ?? 0;
+      const estimatedBarWidth: number | undefined = measuredToolbarWidth > 0
+        ? measuredToolbarWidth
+        : isNonTextBarMode
+          ? ESTIMATED_NON_TEXT_BAR_WIDTH
+          : undefined;
+      const toolbar: PlacedBarStyle = computeHoverBarStyle(bounds, viewport, estimatedBarWidth);
+      const linkBar: PlacedBarStyle = computeLinkFollowBarStyle(
+        bounds,
+        toolbar.placement,
+        viewport,
+        measuredLinkBarWidth > 0 ? measuredLinkBarWidth : undefined,
+      );
       setBarStyle(toolbar.style);
       setLinkBarStyle(linkBar.style);
       setLinkBarPlacement(linkBar.placement);
@@ -417,12 +461,25 @@ export default function ElementHoverBar({
       const spaceAbove = barTopY;
       setColorPickerPlacement(computePopoverPlacement(spaceBelow, spaceAbove, COLOR_PICKER_HEIGHT));
       setFontPickerPlacement(computePopoverPlacement(spaceBelow, spaceAbove, FONT_PICKER_HEIGHT));
+
+      observeBar(".edit-mode-hover-bar");
+      observeBar(".edit-mode-link-follow-bar");
+    };
+    // The first update runs before either bar exists, so it can only use the estimate.
+    // Observing each bar once it mounts re-runs placement with its real width. Width does
+    // not depend on the position we then set, so this settles after one extra pass.
+    const elementResizeObserver = new ResizeObserver(update);
+    const observedBars: Set<Element> = new Set();
+    const observeBar = (selector: string): void => {
+      const node: Element | null = document.querySelector(selector);
+      if (!node || observedBars.has(node)) return;
+      observedBars.add(node);
+      elementResizeObserver.observe(node);
     };
     update();
     window.addEventListener("scroll", update, true);
     window.addEventListener("resize", update);
     window.addEventListener(HOVER_BAR_VIEWPORT_CHANGE_EVENT, update);
-    const elementResizeObserver = new ResizeObserver(update);
     elementResizeObserver.observe(element);
     return () => {
       window.removeEventListener("scroll", update, true);
@@ -430,7 +487,7 @@ export default function ElementHoverBar({
       window.removeEventListener(HOVER_BAR_VIEWPORT_CHANGE_EVENT, update);
       elementResizeObserver.disconnect();
     };
-  }, [element]);
+  }, [element, isNonTextBarMode]);
 
   const handleReplace = useCallback(() => {
     const el = toolbarElementRef.current;
@@ -836,21 +893,21 @@ export default function ElementHoverBar({
     };
   }, [repositionMode, applyRepositionNudge, handleRepositionSave, handleRepositionCancel, flashRepoButton]);
 
-  // On submit: send context first so the store is set before QUICK_EDIT_SEND reads it
   const handleQuickEditSubmit = useCallback((prompt: string) => {
     trackEventBus.click("devtools.toolbar.quick_edit_submit");
-    if (pendingContextRef.current) {
-      send({ type: "EDIT_WITH_AI", data: pendingContextRef.current });
-      pendingContextRef.current = null;
-    }
+    const contextData: BusAiEditContextPayload | null = pendingContextRef.current ?? buildContextData();
+    if (contextData) send({ type: "EDIT_WITH_AI", data: contextData });
+    pendingContextRef.current = null;
     send({ type: "QUICK_EDIT_SEND", data: { prompt } });
     setQuickEditMode(false);
-  }, []);
+    if (isNonTextBarMode) setToolbarMode(false);
+  }, [buildContextData, setToolbarMode, isNonTextBarMode]);
 
   const handleQuickEditDismiss = useCallback(() => {
     trackEventBus.click("devtools.toolbar.quick_edit_dismiss");
     setQuickEditMode(false);
-  }, []);
+    if (isNonTextBarMode) setToolbarMode(false);
+  }, [setToolbarMode, isNonTextBarMode]);
 
   const handleClickActionSubmit = useCallback(
     (prompt: string, source?: string, action?: BusManualEditActionPayload) => {
@@ -911,16 +968,6 @@ export default function ElementHoverBar({
     fix.reject();
   }, [fix.reject]);
 
-  // Bold/Italic: show for any text-bearing element (less strict than isTextEditable
-  // which also rejects data-dev-dynamic — we only need class toggle, not text editing).
-  // Loop-rendered text (e.g. list items from one .map source) formats all
-  // instances uniformly — the shared source node is edited and HMR re-renders
-  // every sibling — so allow it rather than hiding the toolbar (AIROBUILD-4419).
-  const isLoopRendered = isLoopRenderedElement(element);
-  const boundFormatElement = !isImage ? findFormatOverrideElement(element) : null;
-  const isBoundTextFormatEligible = !isCommerceMutationBlocked && !!boundFormatElement && !!boundFormatElement.textContent?.trim();
-  const elementIsText = !isCommerceMutationBlocked && !isImage && !isBoundTextFormatEligible && isTextElement(element) && !!element.textContent?.trim();
-  const targetEl = toolbarElementRef.current || element;
   const anchorIsItselfASelectableContainer: boolean =
     hoveredElement.type !== "container" && isSelectableContainer(element);
   const parentContainer: HTMLElement | null = useMemo((): HTMLElement | null => {
@@ -938,12 +985,6 @@ export default function ElementHoverBar({
     trackEventBus.click("devtools.toolbar.dismiss_selection");
     onDismiss();
   }, [onDismiss]);
-  // Fix is available on any text element with non-trivial text content. The
-  // agent prompt handles HTML preservation, and the commit always goes
-  // through the `newHtml` path, so nested inline elements (`<br>`, `<span>`,
-  // `<strong>`, `<a>`, etc.) round-trip without a special-case gate here.
-  const fixEligible = elementIsText && (targetEl.textContent || "").trim().length > 2 && isTextFixSaveable(targetEl);
-
 
   if (quickEditMode) {
     return (
@@ -1009,18 +1050,63 @@ export default function ElementHoverBar({
   const canZoomIn: boolean = repoUi.zoom < MAX_ZOOM - 0.001;
   const canZoomOut: boolean = repoUi.zoom > MIN_ZOOM + 0.001;
 
-  return (
-    <>
-      {followTarget && (
-        <LinkFollowBar
-          style={linkBarStyle}
-          placement={linkBarPlacement}
-          target={followTarget}
-          onFollow={handleFollow}
+  const deleteButton: React.ReactNode = showDeleteAction ? (
+    <HoverBarButton
+      onClick={handleDelete}
+      title={t("devtools_delete_media_title", "Delete")}
+      icon={<Trash2 width={15} height={15} />}
+      testId="element-delete-button"
+    />
+  ) : null;
+
+  const referenceButton: React.ReactNode = (
+    <HoverBarButton
+      onClick={handleReference}
+      title={t("devtools_reference_title", "Add as reference")}
+      icon={<Bookmark width={15} height={15} />}
+    />
+  );
+
+  const linkFollowBar: React.ReactNode = followTarget ? (
+    <LinkFollowBar
+      style={linkBarStyle}
+      placement={linkBarPlacement}
+      target={followTarget}
+      onFollow={handleFollow}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    />
+  ) : null;
+
+  if (isNonTextBarMode && !repositionMode) {
+    return (
+      <>
+        {linkFollowBar}
+        <div
+          data-airo-dev-tools
+          style={{ ...barStyle, ...NON_TEXT_BAR_GROUP_STYLES }}
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
-        />
-      )}
+        >
+          <HoverBar style={{ flexShrink: 0 }}>
+            {deleteButton}
+            {referenceButton}
+          </HoverBar>
+          <QuickEditBar
+            style={{ minWidth: 0 }}
+            onSubmit={handleQuickEditSubmit}
+            onDismiss={handleQuickEditDismiss}
+            speech={speech}
+            showDismiss={false}
+          />
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {linkFollowBar}
       <HoverBar style={barStyle} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
         {repositionMode ? (
           <>
@@ -1133,14 +1219,7 @@ export default function ElementHoverBar({
                 />
               </>
             )}
-            {showDeleteAction && (
-              <HoverBarButton
-                onClick={handleDelete}
-                title={t("devtools_delete_media_title", "Delete")}
-                icon={<Trash2 width={15} height={15} />}
-                testId="element-delete-button"
-              />
-            )}
+            {deleteButton}
             {isBoundTextFormatEligible && (
               <FormatOverrideControls selectedElement={boundFormatElement} colorMenu={menuController("color")} popoverPlacement={colorPickerPlacement} />
             )}
@@ -1157,12 +1236,8 @@ export default function ElementHoverBar({
                 {fixEligible && <TextFixButton state={fix.state} onFix={handleFix} />}
               </>
             )}
-            {!isCommerceMutationBlocked && !isLoopRendered && isListElement(element) && <ListTypeButton selectedElement={targetEl} {...menuController("list")} />}
-            <HoverBarButton
-              onClick={handleReference}
-              title={t("devtools_reference_title", "Add as reference")}
-              icon={<Bookmark width={15} height={15} />}
-            />
+            {showListControl && <ListTypeButton selectedElement={targetEl} {...menuController("list")} />}
+            {referenceButton}
             {!isCommerceMutationBlocked && (
               <HoverBarButton
                 onClick={handleEditWithAI}

@@ -45,6 +45,7 @@ export default function DevelopmentMode() {
   const [isMultiSelectActive, setIsMultiSelectActive] = useState(false); // off by default, parent enables via MULTI_SELECT_ENABLED message
   const [isContainerSelectActive, setIsContainerSelectActive] = useState(false); // off by default, parent sets via EDIT_MODE_ENABLED message payload
   const [isPreviewDoubleClickEditEnabled, setIsPreviewDoubleClickEditEnabled] = useState<boolean>(false);
+  const [isNonTextBarEnabled, setIsNonTextBarEnabled] = useState<boolean>(false); // off by default, parent enables via NON_TEXT_BAR_ENABLED message
   const [isAnnotationModeActive, setIsAnnotationModeActive] = useState(false); // off by default, parent enables via ANNOTATION_MODE_ENABLED message
   const [pausedCarouselCount, setPausedCarouselCount] = useState(0); // count of paused carousel-shaped timers — drives the edit-mode "Next slide" overlay
   const [, setTranslationsLoaded] = useState(0); // counter that always changes to force re-render
@@ -1512,6 +1513,14 @@ export default function DevelopmentMode() {
           setIsPreviewDoubleClickEditEnabled(false);
           return;
         }
+        if (event.data && event.data.type === 'NON_TEXT_BAR_ENABLED') {
+          setIsNonTextBarEnabled(true);
+          return;
+        }
+        if (event.data && event.data.type === 'NON_TEXT_BAR_DISABLED') {
+          setIsNonTextBarEnabled(false);
+          return;
+        }
         // Must match SET_SCROLL_GUTTER_MESSAGE_TYPE and coerceScrollGutterPaddingBottom in
         // app/src/app/[market]/commander/components/commanderMobileScroll.ts
         // (dev-tools cannot import from the builder app).
@@ -1793,6 +1802,7 @@ export default function DevelopmentMode() {
           onSelectParent={isContainerSelectActive ? handleSelectParent : undefined}
           onDismiss={isContainerSelectActive ? clearToolbarAnchor : undefined}
           saveStatus={saveStatus}
+          nonTextBarEnabled={isNonTextBarEnabled}
         />
       )}
       {isContainerSelectActive && isEditModeActive && !isManagedDoc && !toolbarMode && effectiveElement && pointerPosition && !(isMultiSelectActive && effectiveElement.element.hasAttribute("data-ai-selected-num")) ? (

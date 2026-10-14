@@ -74,6 +74,7 @@ interface QuickEditBarProps {
   /** Optional speech-to-text controller. When omitted or `isSupported` is
    *  false, the mic button is not rendered. */
   speech?: SpeechController;
+  showDismiss?: boolean;
 }
 
 export function QuickEditBar({
@@ -83,6 +84,7 @@ export function QuickEditBar({
   onMouseEnter,
   onMouseLeave,
   speech,
+  showDismiss = true,
 }: QuickEditBarProps) {
   const [value, setValue] = useState<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -143,17 +145,19 @@ export function QuickEditBar({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <button
-        type="button"
-        data-airo-dev-tools=""
-        title={t("devtools_quick_edit_dismiss", "Dismiss")}
-        style={DISMISS_BTN_STYLES}
-        onMouseEnter={(e) => { e.currentTarget.style.color = "#374151"; }}
-        onMouseLeave={(e) => { e.currentTarget.style.color = "#9ca3af"; }}
-        onClick={(e) => { e.stopPropagation(); handleDismiss(); }}
-      >
-        <X width={14} height={14} />
-      </button>
+      {showDismiss && (
+        <button
+          type="button"
+          data-airo-dev-tools=""
+          title={t("devtools_quick_edit_dismiss", "Dismiss")}
+          style={DISMISS_BTN_STYLES}
+          onMouseEnter={(e) => { e.currentTarget.style.color = "#374151"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = "#9ca3af"; }}
+          onClick={(e) => { e.stopPropagation(); handleDismiss(); }}
+        >
+          <X width={14} height={14} />
+        </button>
+      )}
       <input
         ref={inputRef}
         data-airo-dev-tools=""

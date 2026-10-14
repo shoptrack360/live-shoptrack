@@ -6,6 +6,7 @@ import { afterEach, describe, it, expect } from 'vitest';
 import {
   computeHoverBarStyle,
   computeLinkFollowBarStyle,
+  ESTIMATED_NON_TEXT_BAR_WIDTH,
   getHoverBarViewport,
   type Bounds,
   type PlacedBarStyle,
@@ -42,14 +43,14 @@ function bounds(overrides: Partial<Bounds> & Pick<Bounds, 'top' | 'bottom'>): Bo
 describe('hover-bar-placement', function packageTests() {
   describe('#computeHoverBarStyle', function hoverBarStyleTests() {
     it('places toolbar above when there is clearance', function aboveClearance() {
-      const result = computeHoverBarStyle(bounds({ top: 250, bottom: 274 }), viewport);
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 250, bottom: 274 }), viewport);
       expect(result.placement).toBe('above');
       expect(result.style.top).toBe('234px');
       expect(String(result.style.transform)).toMatch(/-100%/);
     });
 
     it('places toolbar below when there is not enough clearance above', function belowClearance() {
-      const result = computeHoverBarStyle(bounds({ top: 50, bottom: 74 }), viewport);
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 50, bottom: 74 }), viewport);
       expect(result.placement).toBe('below');
       expect(result.style.top).toBe('90px');
     });
@@ -61,20 +62,20 @@ describe('hover-bar-placement', function packageTests() {
     });
 
     it('places toolbar above when bottom space cannot fit the toolbar', function flipFromClippedBottom() {
-      const result = computeHoverBarStyle(bounds({ top: 100, bottom: 760 }), viewport);
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 100, bottom: 760 }), viewport);
       expect(result.placement).toBe('above');
       expect(result.style.top).toBe('84px');
       expect(String(result.style.transform)).toMatch(/-100%/);
     });
 
     it('places toolbar inside the element when neither edge can fit it', function insideTopWhenNoEdgeFits() {
-      const result = computeHoverBarStyle(bounds({ top: 20, bottom: 760 }), viewport);
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 20, bottom: 760 }), viewport);
       expect(result.placement).toBe('above');
       expect(result.style.top).toBe('36px');
     });
 
     it('places toolbar at the top inside the element when it is taller than the viewport', function fullPageHero() {
-      const result = computeHoverBarStyle(bounds({ top: 0, bottom: 1200 }), viewport);
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 0, bottom: 1200 }), viewport);
       expect(result.placement).toBe('above');
       expect(result.style.top).toBe('16px'); // 0 + GAP(8) + OUTLINE_PAD(8)
     });
@@ -93,6 +94,104 @@ describe('hover-bar-placement', function packageTests() {
         height: window.innerHeight - 96,
       });
     });
+
+    it('keeps the non-text bar inside viewport margins at every anchor position in a 375px preview', function nonTextBarFitsNarrowViewport() {
+      const narrowViewport: Viewport = { width: 375, height: 700 };
+      // The group's own maxWidth caps it here once the estimate exceeds the viewport.
+      const cappedGroupWidth: number = Math.min(ESTIMATED_NON_TEXT_BAR_WIDTH, narrowViewport.width - EDGE_MARGIN * 2);
+
+      for (let left: number = 0; left <= narrowViewport.width - 4; left += 1) {
+        const result: PlacedBarStyle = computeHoverBarStyle(
+          bounds({ top: 300, bottom: 320, left, width: 4 }),
+          narrowViewport,
+          ESTIMATED_NON_TEXT_BAR_WIDTH,
+        );
+        const renderedCenter: number = Number.parseFloat(String(result.style.left));
+
+        // The bar renders with translateX(-50%), so its edges sit half a width either side.
+        expect(String(result.style.transform)).toMatch(/-50%/);
+        expect(renderedCenter - cappedGroupWidth / 2).toBeGreaterThanOrEqual(EDGE_MARGIN);
+        expect(renderedCenter + cappedGroupWidth / 2).toBeLessThanOrEqual(narrowViewport.width - EDGE_MARGIN);
+      }
+    });
+
+    it('centers the bar on the element when the viewport has room on both sides', function centersWhenRoomy() {
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 300, bottom: 320, left: 540, width: 120 }), viewport, 280);
+      expect(result.style.left).toBe('600px'); // centerX
+      expect(String(result.style.transform)).toMatch(/-50%/);
+    });
+
+    it('centers the default toolbar on the element rather than on its 350px estimate', function defaultEstimateStaysCentered() {
+      // Flag-off path: ElementHoverBar passes no estimate, and the real text toolbar is
+      // far narrower than 350px. Left-edge math would shift it off the element.
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 300, bottom: 320, left: 540, width: 120 }), viewport);
+      expect(result.style.left).toBe('600px');
+      expect(String(result.style.transform)).toMatch(/-50%/);
+    });
+
+    it('keeps a right-edge element toolbar inside the viewport', function rightEdgeStaysInside() {
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 300, bottom: 320, left: 1150, width: 40 }), viewport);
+      const renderedCenter: number = Number.parseFloat(String(result.style.left));
+      expect(renderedCenter + 350 / 2).toBeLessThanOrEqual(viewport.width - EDGE_MARGIN);
+    });
+
+    it('keeps a toolbar wider than its estimate inside both viewport edges', function realWidthWiderThanEstimate() {
+      // Chromium measured the image toolbar with container selection at 459.625px against
+      // the 350px estimate. Clamping on the estimate put Select parent at x=-34.8 on the
+      // left and Dismiss at x=1234.8 on the right.
+      const realWidth: number = 459.625;
+
+      const atLeft: PlacedBarStyle = computeHoverBarStyle(
+        bounds({ top: 300, bottom: 320, left: 4, width: 27 }),
+        viewport,
+        realWidth,
+      );
+      expect(Number.parseFloat(String(atLeft.style.left)) - realWidth / 2).toBeGreaterThanOrEqual(EDGE_MARGIN);
+
+      const atRight: PlacedBarStyle = computeHoverBarStyle(
+        bounds({ top: 300, bottom: 320, left: 1169, width: 27 }),
+        viewport,
+        realWidth,
+      );
+      expect(Number.parseFloat(String(atRight.style.left)) + realWidth / 2)
+        .toBeLessThanOrEqual(viewport.width - EDGE_MARGIN);
+    });
+
+    it('keeps a link bar at its real maxWidth inside a 375px viewport', function linkBarRealWidthFits() {
+      // LinkFollowBar's own maxWidth allows min(360px, 100vw - 32px) = 343px at 375px,
+      // against a 280px estimate. Clamping on the estimate spanned x=47.5..390.5.
+      const narrowViewport: Viewport = { width: 375, height: 700 };
+      const realWidth: number = 343;
+      const link: PlacedBarStyle = computeLinkFollowBarStyle(
+        bounds({ top: 300, bottom: 320, left: 360, width: 15 }),
+        'above',
+        narrowViewport,
+        realWidth,
+      );
+      const renderedCenter: number = Number.parseFloat(String(link.style.left));
+
+      expect(renderedCenter - realWidth / 2).toBeGreaterThanOrEqual(EDGE_MARGIN);
+      expect(renderedCenter + realWidth / 2).toBeLessThanOrEqual(narrowViewport.width - EDGE_MARGIN);
+    });
+
+    it('keeps the link-follow bar inside viewport margins when the element sits at the right edge', function linkBarClampsAtRightEdge() {
+      const narrowViewport: Viewport = { width: 375, height: 700 };
+      const result = computeLinkFollowBarStyle(
+        bounds({ top: 300, bottom: 320, left: 360, width: 15 }),
+        'above',
+        narrowViewport,
+      );
+      const renderedCenter: number = Number.parseFloat(String(result.style.left));
+
+      expect(renderedCenter - 280 / 2).toBeGreaterThanOrEqual(EDGE_MARGIN);
+      expect(renderedCenter + 280 / 2).toBeLessThanOrEqual(narrowViewport.width - EDGE_MARGIN);
+    });
+
+    it('centers the link-follow bar on the element so its caret points at it', function linkBarStaysCentered() {
+      const link: PlacedBarStyle = computeLinkFollowBarStyle(bounds({ top: 300, bottom: 320, left: 540, width: 120 }), 'above', viewport);
+      expect(link.style.left).toBe('600px');
+      expect(String(link.style.transform)).toMatch(/-50%/);
+    });
   });
 
   describe('#computeLinkFollowBarStyle', function linkFollowStyleTests() {
@@ -105,7 +204,7 @@ describe('hover-bar-placement', function packageTests() {
     it('places link bar above the element when toolbar is below', function aboveElement() {
       const elementBounds = bounds({ top: 150, bottom: 174 });
       const toolbar = computeHoverBarStyle(elementBounds, viewport);
-      const link = computeLinkFollowBarStyle(elementBounds, toolbar.placement, viewport);
+      const link: PlacedBarStyle = computeLinkFollowBarStyle(elementBounds, toolbar.placement, viewport);
       const aboveElementAnchor = elementBounds.top - GAP - OUTLINE_PAD;
       const toolbarTop = elementBounds.bottom + GAP + OUTLINE_PAD;
       const linkTop = Number.parseFloat(String(link.style.top));
@@ -120,7 +219,7 @@ describe('hover-bar-placement', function packageTests() {
     it('stacks link bar below toolbar when toolbar is below and no room above', function stackBelowToolbar() {
       const elementBounds = bounds({ top: 20, bottom: 44 });
       const toolbar = computeHoverBarStyle(elementBounds, viewport);
-      const link = computeLinkFollowBarStyle(elementBounds, toolbar.placement, viewport);
+      const link: PlacedBarStyle = computeLinkFollowBarStyle(elementBounds, toolbar.placement, viewport);
       const toolbarTop = elementBounds.bottom + GAP + OUTLINE_PAD;
       const linkTop = Number.parseFloat(String(link.style.top));
 
@@ -133,7 +232,7 @@ describe('hover-bar-placement', function packageTests() {
     it('clamps link bar to the top edge, not the toolbar, when a tall element leaves no non-overlapping room below', function clampAwayFromToolbarWhenStackedOverflows() {
       const elementBounds = bounds({ top: 20, bottom: 720 });
       const toolbar = computeHoverBarStyle(elementBounds, viewport);
-      const link = computeLinkFollowBarStyle(elementBounds, toolbar.placement, viewport);
+      const link: PlacedBarStyle = computeLinkFollowBarStyle(elementBounds, toolbar.placement, viewport);
       const toolbarTop = Number.parseFloat(String(toolbar.style.top));
       const toolbarBottom = toolbarTop + ESTIMATED_TOOLBAR_HEIGHT;
       const linkTop = Number.parseFloat(String(link.style.top));
@@ -151,7 +250,7 @@ describe('hover-bar-placement', function packageTests() {
     it('flips link bar above toolbar when toolbar is above and no room below', function flipAboveFooter() {
       const elementBounds = bounds({ top: 760, bottom: 784 });
       const toolbar = computeHoverBarStyle(elementBounds, viewport);
-      const link = computeLinkFollowBarStyle(elementBounds, toolbar.placement, viewport);
+      const link: PlacedBarStyle = computeLinkFollowBarStyle(elementBounds, toolbar.placement, viewport);
 
       expect(toolbar.placement).toBe('above');
       expect(link.placement).toBe('above');

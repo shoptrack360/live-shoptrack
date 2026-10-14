@@ -6,7 +6,14 @@ import { render, screen, cleanup, fireEvent, waitFor } from '@testing-library/re
 import { createElement } from 'react';
 import type { HoveredElement } from '../../hooks/useImageHoverDetection';
 import { isOriginAllowed, safePostMessage } from '../../utils/postMessage';
-import { HOVER_BAR_VIEWPORT_CHANGE_EVENT } from '../../utils/hover-bar-placement';
+import {
+  isClickable,
+  isListElement,
+  isTextBlockElement,
+  isTextElement,
+  isTextFixSaveable,
+} from '../../utils/element-detection';
+import { ESTIMATED_NON_TEXT_BAR_WIDTH, HOVER_BAR_VIEWPORT_CHANGE_EVENT } from '../../utils/hover-bar-placement';
 import { trackEventBus } from '../../utils/eventBus';
 import { MIN_ZOOM, ZOOM_STEP } from '../../hooks/useMediaReposition';
 import { computePopoverPlacement } from '../ElementHoverBar';
@@ -21,6 +28,10 @@ const textFixMock = vi.hoisted(() => ({
 }));
 
 const formatOverrideControlsMock = vi.hoisted(() => ({
+  render: vi.fn(),
+}));
+
+const quickEditBarMock = vi.hoisted(() => ({
   render: vi.fn(),
 }));
 
@@ -77,7 +88,12 @@ vi.mock('../../hooks/useTextFix', () => ({
 
 vi.mock('../TextFixPopover', () => ({ default: () => null, TextFixPopover: () => null }));
 vi.mock('../TextFixButton', () => ({ default: () => <button title="mock-textfix" /> }));
-vi.mock('../QuickEditBar', () => ({ QuickEditBar: () => null }));
+vi.mock('../QuickEditBar', () => ({
+  QuickEditBar: (props: Record<string, unknown>) => {
+    quickEditBarMock.render(props);
+    return <button title="mock-quickeditbar" />;
+  },
+}));
 // Text-formatting buttons are stubbed as titled buttons (not null) so their
 // presence/absence is assertable — this is how the loop-rendered gating tests
 // observe whether the formatting group renders.
@@ -130,16 +146,21 @@ function makeImageHover(
 
 // toolbarMode is owned by useImageHoverDetection in production, but for unit
 // tests we render with toolbarMode=true directly to exercise the open-bar UI.
-function renderHoverBar(hoveredElement: HoveredElement) {
+function renderHoverBar(
+  hoveredElement: HoveredElement,
+  nonTextBarEnabled: boolean = false,
+  setToolbarMode: (open: boolean) => void = vi.fn(),
+) {
   return render(
     createElement(ElementHoverBar, {
       hoveredElement,
       isMultiSelectActive: false,
       toolbarMode: true,
-      setToolbarMode: vi.fn(),
+      setToolbarMode,
       onMouseEnter: vi.fn(),
       onMouseLeave: vi.fn(),
       saveStatus: 'idle',
+      nonTextBarEnabled,
     })
   );
 }
@@ -151,6 +172,11 @@ function openToolbar(element: HTMLElement): void {
 beforeEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.mocked(isClickable).mockReturnValue(false);
+  vi.mocked(isTextElement).mockReturnValue(false);
+  vi.mocked(isTextBlockElement).mockReturnValue(false);
+  vi.mocked(isListElement).mockReturnValue(false);
+  vi.mocked(isTextFixSaveable).mockReturnValue(true);
   document.body.innerHTML = '';
   document.body.style.paddingBottom = '';
   vi.unstubAllEnvs();
@@ -1130,6 +1156,176 @@ describe('computePopoverPlacement', () => {
 
   it('returns "above" when space below is 1px short', () => {
     expect(computePopoverPlacement(359, 400, 360)).toBe('above');
+  });
+});
+
+describe('ElementHoverBar - non-text element bar', () => {
+  function makeCommerceCard(): HTMLElement {
+    const root: HTMLElement = document.createElement('article');
+    root.setAttribute('data-dev-source-origin', 'commerce');
+    root.setAttribute('data-dev-commerce-product-id', 'sku-group-1');
+    const card: HTMLElement = document.createElement('div');
+    card.textContent = 'Studio custom deck';
+    card.getBoundingClientRect = vi.fn(() => ({
+      top: 100, left: 100, width: 240, height: 320, right: 340, bottom: 420, x: 100, y: 100, toJSON: () => {},
+    } as DOMRect));
+    root.appendChild(card);
+    document.body.appendChild(root);
+    return card;
+  }
+
+  it('opens the ask-Airo bar alongside Reference instead of a lone Reference button', () => {
+    const card: HTMLElement = makeCommerceCard();
+    renderHoverBar({ type: 'content', element: card }, true);
+    openToolbar(card);
+
+    expect(screen.getByRole('button', { name: 'Add as reference' })).not.toBeNull();
+    expect(screen.getByTitle('mock-quickeditbar')).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit with Airo' })).toBeNull();
+    expect(screen.queryByTitle('mock-bold')).toBeNull();
+  });
+
+  it('hides the dismiss control in this state, because the bar is the toolbar', () => {
+    const card: HTMLElement = makeCommerceCard();
+    renderHoverBar({ type: 'content', element: card }, true);
+    openToolbar(card);
+
+    expect(quickEditBarMock.render).toHaveBeenCalledWith(
+      expect.objectContaining({ showDismiss: false }),
+    );
+  });
+
+  it('sends the element context before the prompt when submitted from the bar', () => {
+    const card: HTMLElement = makeCommerceCard();
+    renderHoverBar({ type: 'content', element: card }, true);
+    openToolbar(card);
+
+    const props = quickEditBarMock.render.mock.calls.at(-1)![0] as { onSubmit: (prompt: string) => void };
+    props.onSubmit('make the card taller');
+
+    const editTypes: (string | undefined)[] = vi.mocked(safePostMessage).mock.calls
+      .map(([, msg]) => (msg as { type?: string })?.type)
+      .filter((type) => type === 'EDIT_WITH_AI' || type === 'QUICK_EDIT_SEND');
+    expect(editTypes).toEqual(['EDIT_WITH_AI', 'QUICK_EDIT_SEND']);
+    expect(findPostMessageByType('QUICK_EDIT_SEND')![1]).toMatchObject({
+      data: { prompt: 'make the card taller' },
+    });
+  });
+
+  it('closes the toolbar after submitting from the ask-Airo bar on a no-edit-controls element', () => {
+    const card: HTMLElement = makeCommerceCard();
+    const setToolbarMode: (open: boolean) => void = vi.fn();
+    renderHoverBar({ type: 'content', element: card }, true, setToolbarMode);
+    openToolbar(card);
+
+    const props = quickEditBarMock.render.mock.calls.at(-1)![0] as { onSubmit: (prompt: string) => void };
+    props.onSubmit('make the card taller');
+
+    expect(setToolbarMode).toHaveBeenCalledWith(false);
+  });
+
+  it('closes the toolbar after dismissing the ask-Airo bar on a no-edit-controls element', () => {
+    const card: HTMLElement = makeCommerceCard();
+    const setToolbarMode: (open: boolean) => void = vi.fn();
+    renderHoverBar({ type: 'content', element: card }, true, setToolbarMode);
+    openToolbar(card);
+
+    const props = quickEditBarMock.render.mock.calls.at(-1)![0] as { onDismiss: () => void };
+    props.onDismiss();
+
+    expect(setToolbarMode).toHaveBeenCalledWith(false);
+  });
+
+  it('still fires reference tracking when Reference is clicked from this bar', () => {
+    const card: HTMLElement = makeCommerceCard();
+    renderHoverBar({ type: 'content', element: card }, true);
+    openToolbar(card);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add as reference' }));
+    expect(findTrackCall('devtools.toolbar.multi_select_add')).toBeTruthy();
+  });
+
+  it('renders and dispatches Delete for a deletable, non-commerce element', () => {
+    const p: HTMLElement = document.createElement('p');
+    p.textContent = 'Static leaf text';
+    p.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    p.getBoundingClientRect = vi.fn(() => ({
+      top: 100, left: 100, width: 200, height: 30, right: 300, bottom: 130, x: 100, y: 100, toJSON: () => {},
+    } as DOMRect));
+    document.body.appendChild(p);
+
+    renderHoverBar({ type: 'content', element: p }, true);
+    openToolbar(p);
+
+    const deleteButton: HTMLElement = screen.getByTestId('element-delete-button');
+    expect(deleteButton).not.toBeNull();
+    expect(screen.getByTitle('mock-quickeditbar')).not.toBeNull();
+    fireEvent.click(deleteButton);
+
+    expect(findDeleteMediaCall()).toBeTruthy();
+  });
+
+  it('caps the grouped bar at the width placement reserves for it, so Send stays on screen', () => {
+    const card: HTMLElement = makeCommerceCard();
+    renderHoverBar({ type: 'content', element: card }, true);
+    openToolbar(card);
+
+    const group = document.querySelector('div[data-airo-dev-tools]') as HTMLElement;
+    expect(group.style.maxWidth).toBe(`min(${ESTIMATED_NON_TEXT_BAR_WIDTH}px, calc(100vw - 32px))`);
+  });
+
+  it('keeps the legacy lone-Reference toolbar when the flag is off', () => {
+    const card: HTMLElement = makeCommerceCard();
+    renderHoverBar({ type: 'content', element: card }, false);
+    openToolbar(card);
+
+    expect(screen.getByRole('button', { name: 'Add as reference' })).not.toBeNull();
+    expect(screen.queryByTitle('mock-quickeditbar')).toBeNull();
+  });
+
+  it('keeps the format toolbar for a text element rather than the ask-Airo bar', async () => {
+    const detection = await import('../../utils/element-detection');
+    vi.mocked(detection.isTextElement).mockReturnValue(true);
+    const hovered = makeTextHover();
+
+    renderHoverBar(hovered, true);
+    openToolbar(hovered.element);
+
+    expect(screen.getByTitle('mock-bold')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Edit with Airo' })).not.toBeNull();
+    expect(screen.queryByTitle('mock-quickeditbar')).toBeNull();
+  });
+
+  it('does not close the toolbar when dismissing the legacy Sparkles Quick Edit on a text element', async () => {
+    const detection = await import('../../utils/element-detection');
+    vi.mocked(detection.isTextElement).mockReturnValue(true);
+    const hovered = makeTextHover();
+    const setToolbarMode = vi.fn();
+
+    renderHoverBar(hovered, true, setToolbarMode);
+    openToolbar(hovered.element);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit with Airo' }));
+    setToolbarMode.mockClear();
+
+    const dismissProps = quickEditBarMock.render.mock.calls.at(-1)![0] as { onDismiss: () => void };
+    dismissProps.onDismiss();
+    expect(setToolbarMode).not.toHaveBeenCalled();
+  });
+
+  it('does not close the toolbar when submitting the legacy Sparkles Quick Edit on a text element', async () => {
+    const detection = await import('../../utils/element-detection');
+    vi.mocked(detection.isTextElement).mockReturnValue(true);
+    const hovered = makeTextHover();
+    const setToolbarMode = vi.fn();
+
+    renderHoverBar(hovered, true, setToolbarMode);
+    openToolbar(hovered.element);
+    fireEvent.click(screen.getByRole('button', { name: 'Edit with Airo' }));
+    setToolbarMode.mockClear();
+
+    const submitProps = quickEditBarMock.render.mock.calls.at(-1)![0] as { onSubmit: (prompt: string) => void };
+    submitProps.onSubmit('make it bolder');
+    expect(setToolbarMode).not.toHaveBeenCalled();
   });
 });
 

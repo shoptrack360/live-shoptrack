@@ -3,11 +3,17 @@ import type { CSSProperties } from "react";
 export const OUTLINE_PAD = 8;
 
 const GAP = 8;
-const EDGE_MARGIN = 16;
+export const EDGE_MARGIN = 16;
 const MIN_CLEARANCE_ABOVE = 200;
 const BAR_STACK_GAP = 6;
 const ESTIMATED_TOOLBAR_WIDTH = 350;
 const ESTIMATED_LINK_BAR_WIDTH = 280;
+/**
+ * Widest the grouped non-text bar can render: the ~66px Delete/Reference pill
+ * plus the QuickEditBar at its natural 320px. The group's own `maxWidth` must
+ * stay in step with this, or placement reserves less space than it occupies.
+ */
+export const ESTIMATED_NON_TEXT_BAR_WIDTH = 388;
 const ESTIMATED_TOOLBAR_HEIGHT = 40;
 const ESTIMATED_LINK_BAR_HEIGHT = 32;
 
@@ -70,37 +76,27 @@ interface BarAnchor {
   top: number;
 }
 
-function horizontalPosition(
-  bounds: Bounds,
-  estimatedBarWidth: number,
-  viewportWidth: number,
-): { left: string; horizontalTransform: string } {
-  const centerX = bounds.left + bounds.width / 2;
-  const halfBarWidth = estimatedBarWidth / 2;
-  let leftPos = centerX;
-  let horizontalTransform = "translateX(-50%)";
-
-  if (centerX - halfBarWidth < EDGE_MARGIN) {
-    leftPos = bounds.left;
-    horizontalTransform = "translateX(0)";
-  } else if (centerX + halfBarWidth > viewportWidth - EDGE_MARGIN) {
-    leftPos = bounds.right;
-    horizontalTransform = "translateX(-100%)";
-  }
-
-  return {
-    left: `${leftPos}px`,
-    horizontalTransform,
-  };
+/**
+ * Center point for a bar centered on the element, pushed inward so a bar up to
+ * `estimatedBarWidth` wide stays inside the viewport margins. The bar still
+ * renders with `translateX(-50%)`, so it stays centered on this point at its
+ * real width. Anchoring to the element's own left/right edge instead would push
+ * a bar wider than the element off-screen at narrow preview widths, taking its
+ * primary controls with it. Callers pass the bar's measured width once it has
+ * rendered; the estimate only covers the first paint, because a bar wider than
+ * the value passed here still overflows by the difference.
+ */
+function horizontalCenter(bounds: Bounds, estimatedBarWidth: number, viewportWidth: number): number {
+  const centerX: number = bounds.left + bounds.width / 2;
+  // Bars cap their own width at the viewport minus both margins, so reserving more
+  // than that would push the clamp past the edge it is meant to respect.
+  const half: number = Math.min(estimatedBarWidth, Math.max(0, viewportWidth - EDGE_MARGIN * 2)) / 2;
+  const minCenter: number = EDGE_MARGIN + half;
+  return Math.min(Math.max(centerX, minCenter), Math.max(minCenter, viewportWidth - EDGE_MARGIN - half));
 }
 
-function combineTransform(horizontalTransform: string, flipAbove: boolean): string {
-  if (!flipAbove) return horizontalTransform;
-
-  if (horizontalTransform === "translateX(-50%)") return "translate(-50%, -100%)";
-  if (horizontalTransform === "translateX(0)") return "translate(0, -100%)";
-  return "translate(-100%, -100%)";
-}
+const CENTER_TRANSFORM: string = "translateX(-50%)";
+const FLIP_ABOVE_TRANSFORM: string = "translate(-50%, -100%)";
 
 function fitsBelow(top: number, viewportHeight: number): boolean {
   return top + ESTIMATED_LINK_BAR_HEIGHT <= viewportHeight - EDGE_MARGIN;
@@ -125,9 +121,10 @@ export function getHoverBarViewport(): Viewport {
 export function computeHoverBarStyle(
   bounds: Bounds,
   viewport: Viewport = getHoverBarViewport(),
+  estimatedBarWidth: number = ESTIMATED_TOOLBAR_WIDTH,
 ): PlacedBarStyle {
   const hasSpaceAbove = bounds.top > MIN_CLEARANCE_ABOVE;
-  const horizontal = horizontalPosition(bounds, ESTIMATED_TOOLBAR_WIDTH, viewport.width);
+  const center: number = horizontalCenter(bounds, estimatedBarWidth, viewport.width);
   const belowTop: number = bounds.bottom + GAP + OUTLINE_PAD;
   const fitsBelowToolbar: boolean = belowTop + ESTIMATED_TOOLBAR_HEIGHT <= viewport.height - EDGE_MARGIN;
   const aboveAnchor: number = bounds.top - GAP - OUTLINE_PAD;
@@ -135,19 +132,13 @@ export function computeHoverBarStyle(
 
   const style: CSSProperties = {
     position: "fixed",
-    left: horizontal.left,
-    transform: horizontal.horizontalTransform,
+    left: `${center}px`,
+    transform: CENTER_TRANSFORM,
   };
 
-  if (hasSpaceAbove) {
+  if (hasSpaceAbove || (!fitsBelowToolbar && fitsAboveToolbar)) {
     style.top = `${aboveAnchor}px`;
-    style.transform = combineTransform(horizontal.horizontalTransform, true);
-    return { style, placement: "above" };
-  }
-
-  if (!fitsBelowToolbar && fitsAboveToolbar) {
-    style.top = `${aboveAnchor}px`;
-    style.transform = combineTransform(horizontal.horizontalTransform, true);
+    style.transform = FLIP_ABOVE_TRANSFORM;
     return { style, placement: "above" };
   }
 
@@ -171,8 +162,9 @@ export function computeLinkFollowBarStyle(
   bounds: Bounds,
   toolbarPlacement: VerticalPlacement,
   viewport: Viewport = getHoverBarViewport(),
+  estimatedBarWidth: number = ESTIMATED_LINK_BAR_WIDTH,
 ): PlacedBarStyle {
-  const horizontal = horizontalPosition(bounds, ESTIMATED_LINK_BAR_WIDTH, viewport.width);
+  const center: number = horizontalCenter(bounds, estimatedBarWidth, viewport.width);
   const belowElementTop = bounds.bottom + GAP + OUTLINE_PAD;
   const stackedBelowTop = bounds.bottom + GAP + OUTLINE_PAD + ESTIMATED_TOOLBAR_HEIGHT + BAR_STACK_GAP;
   const aboveElementAnchor = bounds.top - GAP - OUTLINE_PAD;
@@ -205,9 +197,9 @@ export function computeLinkFollowBarStyle(
 
   const style: CSSProperties = {
     position: "fixed",
-    left: horizontal.left,
+    left: `${center}px`,
     top: `${top}px`,
-    transform: combineTransform(horizontal.horizontalTransform, placement === "above"),
+    transform: placement === "above" ? FLIP_ABOVE_TRANSFORM : CENTER_TRANSFORM,
   };
 
   return { style, placement };
