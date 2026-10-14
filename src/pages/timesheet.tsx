@@ -583,7 +583,9 @@ export default function TimesheetPage() {
     fetchAll();
   }, [fetchActive, fetchAll]);
 
-  // Paused rows: admin/system/owner see ALL; techs see only their own stamp
+  // Paused rows: always scoped to the current user only.
+  // Techs match by stampNumber; admin/system/owner match by name (their login
+  // username is what gets written to the `name` column at clock-in time).
   const myStamp = sessionStorage.getItem('lst_portal_stamp') ?? '';
   const myName = (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase();
   const pausedRows = (() => {
@@ -596,6 +598,15 @@ export default function TimesheetPage() {
     // one-paused guard was in place should not stack up in the UI.
     return rows.slice(0, 1);
   })();
+
+  // Active sessions shown in the task panel: scoped to the current user only.
+  // The raw activeSessions state holds ALL active rows (used for the badge count
+  // and the NCR/Rec panels). The task panel uses this filtered view so an admin
+  // does not see every tech's active card alongside their own.
+  const myActiveSessions = activeSessions.filter(r => {
+    if (isAdminRole) return r.name.toLowerCase() === myName;
+    return r.stampNumber === myStamp;
+  });
 
   function showToast(msg: string) {
     setToast(msg);
@@ -1045,7 +1056,7 @@ export default function TimesheetPage() {
                     <span>{timesheet.activeSessions.sectionLabel}</span>
                   </p>
 
-                  {activeSessions.length === 0 ? (
+                  {myActiveSessions.length === 0 ? (
                     <div
                       className="rounded-sm p-6 flex items-center justify-center"
                       style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--primary) / 0.2)' }}
@@ -1056,7 +1067,7 @@ export default function TimesheetPage() {
                     </div>
                   ) : (
                     <AnimatePresence>
-                      {activeSessions.map(row => (
+                      {myActiveSessions.map(row => (
                         <ActiveCard
                           key={row.id}
                           row={row}
