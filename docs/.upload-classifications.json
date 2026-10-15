@@ -6574,6 +6574,22 @@
       "classifiedAt": 1792100396818,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792100383721_file_Zd_ozDFCDo.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A data table showing aircraft task assignments with team, planned hours, target productivity, and revision level. The user is referencing the team column as context for a build discussion.",
+      "fileName": "screenshot-2026-10-15T21-42-29.jpg",
+      "classifiedAt": 1792100559004,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792100549982_file_xSLqSxOq73.jpg"
     }
   ]
 }
