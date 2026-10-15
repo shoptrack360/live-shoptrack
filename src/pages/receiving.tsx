@@ -261,9 +261,12 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if ((!isAdminRole && !inspectorStamp) || !poNumber || !partNumber || !result) {
+    if ((!isAdminRole && !inspectorStamp) || !poNumber || (!partNumber && !kitNumber) || !result) {
       const stampMsg = !isAdminRole && !inspectorStamp ? 'Inspector stamp, ' : '';
-      setError(`${stampMsg}PO #, Part #, and result are required.`);
+      const partMsg = !partNumber && !kitNumber ? 'Part # or Kit # (at least one required), ' : '';
+      const poMsg = !poNumber ? 'PO #, ' : '';
+      const resultMsg = !result ? 'Inspection result' : '';
+      setError(`Required: ${stampMsg}${poMsg}${partMsg}${resultMsg}`.replace(/,\s*$/, '.'));
       return;
     }
     setLoading(true);
@@ -326,7 +329,9 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
           </div>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Kit #</label>
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+                Kit # <span className="opacity-50 normal-case tracking-normal" style={{ fontSize: '9px' }}>(or Part #)</span>
+              </label>
               <button type="button" onClick={() => setKitNumber('N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: kitNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: kitNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
             </div>
             <input type="text" value={kitNumber} onChange={e => setKitNumber(e.target.value)} placeholder="Kit number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} list="po-kits-datalist" />
@@ -341,7 +346,9 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
         {/* Part # + Description */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part # <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span></label>
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+              Part # <span className="opacity-50 normal-case tracking-normal" style={{ fontSize: '9px' }}>(or Kit #)</span>
+            </label>
             <input type="text" value={partNumber} onChange={e => setPartNumber(e.target.value)} placeholder="Part number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} list="po-parts-datalist" />
             {poSuggestions.parts.length > 0 && (
               <datalist id="po-parts-datalist">

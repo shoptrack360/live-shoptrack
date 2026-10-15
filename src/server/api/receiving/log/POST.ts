@@ -2,8 +2,8 @@
  * POST /api/receiving/log
  *
  * Create a new receiving inspection record.
- * PO # and Part # are required — nothing is received without a PO.
- * Kit # is optional.
+ * PO # is required. Part # OR Kit # is required (at least one must be present).
+ * All other fields are optional.
  *
  * Sequential numbering:
  *   - Every record gets an RI-YY-NNNN number (atomic, per-tenant-year)
@@ -49,7 +49,7 @@ export default async function handler(req: Request, res: Response) {
       sessionRole?: string;
       poNumber: string;
       kitNumber?: string;
-      partNumber: string;
+      partNumber: string | undefined;
       partDescription?: string;
       quantity?: number;
       lotNumber?: string;
@@ -60,10 +60,14 @@ export default async function handler(req: Request, res: Response) {
 
     const isAdminRole = ['admin', 'system', 'owner'].includes((sessionRole ?? '').toLowerCase());
 
-    if (!inspectorName || (!isAdminRole && !inspectorStamp) || !poNumber || !partNumber || !result) {
-      return res.status(400).json({
-        error: 'Missing required fields: inspectorName, ' + (!isAdminRole ? 'inspectorStamp, ' : '') + 'poNumber, partNumber, result',
-      });
+    if (!inspectorName || (!isAdminRole && !inspectorStamp) || !poNumber || (!partNumber && !kitNumber) || !result) {
+      const missing: string[] = [];
+      if (!inspectorName) missing.push('inspectorName');
+      if (!isAdminRole && !inspectorStamp) missing.push('inspectorStamp');
+      if (!poNumber) missing.push('poNumber');
+      if (!partNumber && !kitNumber) missing.push('partNumber or kitNumber (at least one required)');
+      if (!result) missing.push('result');
+      return res.status(400).json({ error: `Missing required fields: ${missing.join(', ')}` });
     }
     if (!['APPROVED', 'REJECTED', 'QUARANTINE'].includes(result)) {
       return res.status(400).json({ error: 'result must be APPROVED, REJECTED, or QUARANTINE' });
