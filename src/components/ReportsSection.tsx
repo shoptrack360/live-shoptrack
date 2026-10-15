@@ -145,15 +145,15 @@ interface NcrLogRow {
   qaApproved: string | null;
 }
 
-interface InventoryRow {
+interface StockroomInventoryRow {
   id: number;
-  aircraftNumber: string;
-  itemName: string;
-  poNumber: string | null;
-  itemDescription: string | null;
-  status: string;
-  stock: number;
-  kitState: string | null;
+  partNumber: string | null;
+  kitNumber: string | null;
+  partDescription: string | null;
+  quantityOnHand: number;
+  reorderThreshold: number;
+  location: string | null;
+  updatedAt: string | null;
 }
 
 interface RecNcrRow {
@@ -220,14 +220,14 @@ export const REPORTS: ReadonlyArray<{
 { id: 'qa-ncr', label: 'QA NCR Report by S/N', Icon: ClipboardList, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-wo', label: 'QA WO Report', Icon: ShieldCheck, filters: ['wo'] },
 { id: 'ncr-log', label: 'NCR Log by S/N', Icon: FileWarning, filters: ['sn', 'task', 'wo'] },
-{ id: 'inventory', label: 'Inventory Tracker', Icon: Package, filters: ['sn', 'po'] },
+{ id: 'inventory', label: 'Inventory Report', Icon: Package, filters: [] },
 { id: 'rec-ncr', label: 'Rec NCR Log by PO', Icon: Truck, filters: ['po'] },
 { id: 'actual-hours', label: 'Actual Hours', Icon: Clock, filters: ['sn', 'task', 'wo'] },
 { id: 'wo-tracker-hours', label: 'WO Timesheet', Icon: Timer, filters: ['wo'] },
 { id: 'qa-approvals', label: 'QA Approvals', Icon: CheckSquare, filters: ['sn', 'task', 'wo'] },
 { id: 'qa-activities', label: 'QA Live Data', Icon: CheckSquare, filters: ['date', 'sn', 'task', 'wo'] },
 { id: 'rec-inspection', label: 'Rec Inspection', Icon: Truck, filters: ['sn', 'po'] },
-{ id: 'stockroom-movement', label: 'Inventory Report', Icon: Warehouse, filters: [] },
+{ id: 'stockroom-movement', label: 'Stockroom Movement', Icon: Warehouse, filters: [] },
 { id: 'ncr-form', label: 'NCR Form', Icon: FilePen, filters: [] },
 { id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },
 { id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] }];
@@ -243,23 +243,6 @@ function statusColor(v: string): string {
   if (u === 'IN PROGRESS') return 'hsl(var(--primary))';
   if (u === 'SCRAP' || u === 'CRITICAL' || u.startsWith('REJECTED')) return 'hsl(var(--portal-status-red))';
   if (u === 'REVIEW' || u === 'OPEN' || u === 'MAJOR' || u === 'IN PROGRESS') return 'hsl(var(--portal-status-amber))';
-  return 'hsl(var(--foreground))';
-}
-
-function inventoryStatusColor(v: string): string {
-  const u = v.toLowerCase();
-  if (u === 'in stock') return 'hsl(var(--portal-status-green))';
-  if (u.includes('unavailable') || u.includes('quarantine')) return 'hsl(var(--portal-status-red))';
-  if (u.includes('re-purchase') || u.includes('repurchase')) return 'hsl(220 80% 65%)';
-  return 'hsl(var(--foreground))';
-}
-
-function kitStateColor(v: string | null): string {
-  if (!v) return 'hsl(var(--muted-foreground) / 0.4)';
-  const u = v.toLowerCase();
-  if (u.includes('stock room')) return 'hsl(var(--portal-status-green))';
-  if (u.includes('quarantine')) return 'hsl(var(--portal-status-red))';
-  if (u.includes('shop')) return 'hsl(var(--primary))';
   return 'hsl(var(--foreground))';
 }
 
@@ -1057,32 +1040,33 @@ export function NcrLogReport({ filters, period }: {filters: FilterState;period: 
 
 export function InventoryReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
-  if (filters.sn.length) params.set('sn', filters.sn.join(','));
-  if (filters.po.length) params.set('po', filters.po.join(','));
-  const { data, loading } = useReportData<InventoryRow[]>(`/api/reports/inventory?${params}`, [period, filters.sn.join(','), filters.po.join(',')]);
-  const rows = data ?? [];
+  const { data, loading } = useReportData<{ inventory: StockroomInventoryRow[] }>(`/api/reports/inventory?${params}`, [period]);
+  const rows = (data?.inventory ?? []);
 
   if (loading) return <LoadingRow />;
 
   return (
     <ReportTable
-      columns={['Aircraft S/N #', 'Item Name', 'PO Number', 'Item Description', 'Status', 'Stock', 'Kit State']}
+      columns={['Type', 'Identifier', 'Description', 'Qty on Hand', 'Reorder At', 'Location', 'Updated']}
       empty={rows.length === 0}>
-      
-      {rows.map((row, ri) =>
-      <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-          <RowNum n={ri} />
-          <TCell>{row.aircraftNumber}</TCell>
-          <TCell bold>{row.itemName}</TCell>
-          <TCell color="hsl(var(--muted-foreground))">{row.poNumber ?? '—'}</TCell>
-          <TCell>{row.itemDescription ?? '—'}</TCell>
-          <TCell color={inventoryStatusColor(row.status)} bold>{row.status}</TCell>
-          <TCell>{row.stock}</TCell>
-          <TCell color={kitStateColor(row.kitState)}>{row.kitState ?? '—'}</TCell>
-        </tr>
-      )}
+      {rows.map((row, ri) => {
+        const isKit = !!row.kitNumber;
+        const identifier = row.kitNumber ?? row.partNumber ?? '—';
+        const isLow = row.quantityOnHand < row.reorderThreshold;
+        return (
+          <tr key={row.id} style={{ background: isLow ? 'hsl(var(--portal-status-amber) / 0.07)' : ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+            <RowNum n={ri} />
+            <TCell color={isKit ? 'hsl(var(--primary))' : 'hsl(var(--portal-status-green))'}>{isKit ? 'Kit' : 'Part'}</TCell>
+            <TCell bold>{identifier}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.partDescription ?? '—'}</TCell>
+            <TCell color={isLow ? 'hsl(var(--portal-status-amber))' : undefined} bold={isLow}>{row.quantityOnHand}{isLow ? ' ⚠' : ''}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.reorderThreshold}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.location ?? '—'}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.updatedAt ? fmtDate(row.updatedAt) : '—'}</TCell>
+          </tr>
+        );
+      })}
     </ReportTable>);
-
 }
 
 export function RecNcrReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
