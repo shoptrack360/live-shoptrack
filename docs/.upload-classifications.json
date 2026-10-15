@@ -6308,6 +6308,26 @@
       "classifiedAt": 1792039041136,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792039034774_file_UDU72WIdWH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#8B6914",
+        "#00B894",
+        "#00A8E8"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a navigation menu with three labeled sections (Visitor Guide, Platform Guide, Admin). The prompt provides no actionable instruction, leaving intent unclear.",
+      "fileName": "screenshot-2026-10-15T04-40-43.jpg",
+      "classifiedAt": 1792039255872,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792039244229_file_tl9k_3q5Ci.jpg"
     }
   ]
 }
