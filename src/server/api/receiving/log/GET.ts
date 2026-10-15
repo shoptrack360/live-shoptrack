@@ -1,7 +1,7 @@
 /**
  * GET /api/receiving/log
  * List receiving inspection records with optional filters.
- * Query params: po, kit, part, result (PASS|FAIL|HOLD), from (ISO date), to (ISO date), limit (default 200)
+ * Query params: po, kit, part, result (APPROVED|REJECTED|QUARANTINE), from (ISO date), to (ISO date), limit (default 200)
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
@@ -18,7 +18,7 @@ export default async function handler(req: Request, res: Response) {
     if (po) conditions.push(like(receivingLog.poNumber, `%${po.trim()}%`));
     if (kit) conditions.push(like(receivingLog.kitNumber, `%${kit.trim()}%`));
     if (part) conditions.push(like(receivingLog.partNumber, `%${part.trim()}%`));
-    if (result && ['PASS', 'FAIL', 'HOLD'].includes(result)) {
+    if (result && ['APPROVED', 'REJECTED', 'QUARANTINE', 'PASS', 'FAIL', 'HOLD'].includes(result)) {
       conditions.push(eq(receivingLog.result, result));
     }
     if (from) conditions.push(gte(receivingLog.createdAt, new Date(from)) as SQL);

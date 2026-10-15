@@ -21,7 +21,7 @@ interface ReceivingRow {
   lotNumber: string | null;
   serialNumber: string | null;
   conditionNotes: string | null;
-  result: 'PASS' | 'FAIL' | 'HOLD';
+  result: 'APPROVED' | 'REJECTED' | 'QUARANTINE';
   rncrNumber: string | null;
   createdAt: string;
 }
@@ -73,21 +73,30 @@ const labelClass = 'text-[10px] tracking-[0.25em] uppercase font-mono';
 const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
 
 function resultColor(result: string): { bg: string; text: string; border: string } {
-  if (result === 'PASS') return {
+  if (result === 'APPROVED' || result === 'PASS') return {
     bg: 'hsl(var(--portal-status-green) / 0.12)',
     text: 'hsl(var(--portal-status-green))',
     border: 'hsl(var(--portal-status-green) / 0.3)',
   };
-  if (result === 'FAIL') return {
+  if (result === 'REJECTED' || result === 'FAIL') return {
     bg: 'hsl(var(--portal-status-red) / 0.12)',
     text: 'hsl(var(--portal-status-red))',
     border: 'hsl(var(--portal-status-red) / 0.3)',
   };
+  // QUARANTINE / HOLD
   return {
     bg: 'hsl(var(--portal-status-amber) / 0.12)',
     text: 'hsl(var(--portal-status-amber))',
     border: 'hsl(var(--portal-status-amber) / 0.3)',
   };
+}
+
+// Normalize legacy DB values to new display labels
+function normalizeResult(result: string): string {
+  if (result === 'PASS') return 'APPROVED';
+  if (result === 'FAIL') return 'REJECTED';
+  if (result === 'HOLD') return 'QUARANTINE';
+  return result;
 }
 
 function formatDate(iso: string): string {
@@ -154,7 +163,7 @@ function RncrPanel({ row, inspectorName, onDone, onSkip, isReadOnly = false }: R
           </p>
         </div>
         <span className="text-[10px] font-mono px-2 py-1 rounded-sm" style={{ background: rc.bg, color: rc.text, border: `1px solid ${rc.border}` }}>
-          {row.result}
+          {normalizeResult(row.result)}
         </span>
       </div>
 
@@ -222,7 +231,7 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
   const [lotNumber, setLotNumber] = useState('');
   const [serialNumber, setSerialNumber] = useState('');
   const [conditionNotes, setConditionNotes] = useState('');
-  const [result, setResult] = useState<'PASS' | 'FAIL' | 'HOLD' | ''>('');
+  const [result, setResult] = useState<'APPROVED' | 'REJECTED' | 'QUARANTINE' | ''>('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [submittedRow, setSubmittedRow] = useState<ReceivingRow | null>(null);
@@ -270,9 +279,9 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
       const row: ReceivingRow = data.record ?? data;
       setSubmittedRow(row);
       setAutoRncrNumber(data.autoNcr?.ncrNumber ?? null);
-      // Auto-RNCR was created for FAIL — show banner, not manual panel
-      // Manual RNCR panel still shown for HOLD
-      setShowRncr(result === 'HOLD');
+      // Auto-RNCR was created for REJECTED — show banner, not manual panel
+      // Manual RNCR panel still shown for QUARANTINE
+      setShowRncr(result === 'QUARANTINE');
       setRncrOpened(null);
       // Reset form
       setInspectorStamp(''); setPoNumber(''); setKitNumber(''); setPartNumber('');
@@ -369,7 +378,7 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Inspection Result <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span></label>
           <div className="grid grid-cols-3 gap-3">
-            {(['PASS', 'FAIL', 'HOLD'] as const).map((r) => {
+            {(['APPROVED', 'REJECTED', 'QUARANTINE'] as const).map((r) => {
               const rc = resultColor(r);
               const active = result === r;
               return (
@@ -417,7 +426,7 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
                 </p>
               </div>
               <span className="text-[10px] font-mono px-2 py-1 rounded-sm" style={{ background: resultColor(submittedRow.result).bg, color: resultColor(submittedRow.result).text, border: `1px solid ${resultColor(submittedRow.result).border}` }}>
-                {submittedRow.result}
+                {normalizeResult(submittedRow.result)}
               </span>
             </div>
 
@@ -427,7 +436,7 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
                 style={{ background: 'hsl(var(--portal-status-red) / 0.07)', border: '1px solid hsl(var(--portal-status-red) / 0.25)' }}>
                 <span style={{ color: 'hsl(var(--portal-status-red))' }}>⚠</span>
                 <p className="text-xs font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>
-                  <span className="font-semibold">{autoRncrNumber}</span> auto-created — receiving rejection NCR is now open.
+                  <span className="font-semibold">{autoRncrNumber}</span> auto-created — part moved to quarantine, receiving rejection NCR is now open.
                 </p>
               </div>
             )}
@@ -495,9 +504,9 @@ function InspectionLog() {
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Result</label>
           <select value={filterResult} onChange={e => setFilterResult(e.target.value)} className={fieldClass} style={selectStyle()} onFocus={onSelectFocus} onBlur={onSelectBlur}>
             <option value="">All</option>
-            <option value="PASS">PASS</option>
-            <option value="FAIL">FAIL</option>
-            <option value="HOLD">HOLD</option>
+            <option value="APPROVED">APPROVED</option>
+            <option value="REJECTED">REJECTED</option>
+            <option value="QUARANTINE">QUARANTINE</option>
           </select>
         </div>
       </div>
@@ -537,7 +546,7 @@ function InspectionLog() {
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.serialNumber ?? '—'}</td>
                     <td className="px-3 py-2.5">
                       <span className="px-2 py-0.5 rounded-sm text-[9px] tracking-wider uppercase" style={{ background: rc.bg, color: rc.text, border: `1px solid ${rc.border}` }}>
-                        {row.result}
+                        {normalizeResult(row.result)}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">

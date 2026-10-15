@@ -7,7 +7,7 @@
  *
  * Sequential numbering:
  *   - Every record gets an RI-YY-NNNN number (atomic, per-tenant-year)
- *   - result=FAIL auto-creates an RNCR in ncr_workflow with source='receiving'
+ *   - result=REJECTED auto-creates an RNCR in ncr_workflow with source='receiving'
  *     and linkedRiId pointing back to this record
  *
  * Response:
@@ -55,7 +55,7 @@ export default async function handler(req: Request, res: Response) {
       lotNumber?: string;
       serialNumber?: string;
       conditionNotes?: string;
-      result: 'PASS' | 'FAIL' | 'HOLD';
+      result: 'APPROVED' | 'REJECTED' | 'QUARANTINE';
     };
 
     const isAdminRole = ['admin', 'system', 'owner'].includes((sessionRole ?? '').toLowerCase());
@@ -65,8 +65,8 @@ export default async function handler(req: Request, res: Response) {
         error: 'Missing required fields: inspectorName, ' + (!isAdminRole ? 'inspectorStamp, ' : '') + 'poNumber, partNumber, result',
       });
     }
-    if (!['PASS', 'FAIL', 'HOLD'].includes(result)) {
-      return res.status(400).json({ error: 'result must be PASS, FAIL, or HOLD' });
+    if (!['APPROVED', 'REJECTED', 'QUARANTINE'].includes(result)) {
+      return res.status(400).json({ error: 'result must be APPROVED, REJECTED, or QUARANTINE' });
     }
 
     const year = new Date().getFullYear();
@@ -109,9 +109,9 @@ export default async function handler(req: Request, res: Response) {
       });
     } catch { /* non-fatal */ }
 
-    // Auto-RNCR on FAIL
+    // Auto-RNCR on REJECTED
     let autoNcr: { id: number; ncrNumber: string } | undefined;
-    if (result === 'FAIL') {
+    if (result === 'REJECTED') {
       const rncrNumber = await nextNcrNumber(tenantKey, 'RNCR', year);
 
       const kitPart = [
