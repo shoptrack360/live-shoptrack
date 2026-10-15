@@ -2,18 +2,21 @@
  * POST /api/stockroom/receive
  *
  * Confirms an APPROVED receiving record has been physically moved to the stockroom.
+ * Identity rule: exactly ONE of partNumber or kitNumber must be provided — never both.
+ *
  * - Upserts stockroom_inventory (adds quantity to existing row or creates new)
  * - Writes a RECEIVE movement row
  * - Stamps stocked_at on the receiving_log record
  *
- * Body: { riId, partNumber, kitNumber?, partDescription?, quantity, poNumber, performedBy }
+ * Body: { riId?, partNumber?, kitNumber?, partDescription?, quantity, poNumber?, performedBy }
  * Response: { inventory, movement }
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { stockroomInventory, stockroomMovements, receivingLog } from '../../../db/schema.js';
 import { getTenant } from '../../../middleware/tenant.js';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, isNull } from 'drizzle-orm';
+import { lookupInventory } from '../_lookup.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -28,7 +31,7 @@ export default async function handler(req: Request, res: Response) {
       performedBy,
     } = req.body as {
       riId?: number;
-      partNumber: string;
+      partNumber?: string;
       kitNumber?: string;
       partDescription?: string;
       quantity: number;
@@ -36,8 +39,17 @@ export default async function handler(req: Request, res: Response) {
       performedBy: string;
     };
 
-    if (!partNumber || !quantity || !performedBy) {
-      return res.status(400).json({ error: 'partNumber, quantity, and performedBy are required' });
+    const pn = partNumber?.trim() || null;
+    const kn = kitNumber?.trim() || null;
+
+    if (!pn && !kn) {
+      return res.status(400).json({ error: 'partNumber or kitNumber is required (not both)' });
+    }
+    if (pn && kn) {
+      return res.status(400).json({ error: 'Provide partNumber OR kitNumber — not both' });
+    }
+    if (!quantity || !performedBy) {
+      return res.status(400).json({ error: 'quantity and performedBy are required' });
     }
 
     const qty = Number(quantity);
@@ -45,15 +57,7 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'quantity must be a positive integer' });
     }
 
-    // Upsert inventory row
-    const [existing] = await db
-      .select()
-      .from(stockroomInventory)
-      .where(and(
-        eq(stockroomInventory.tenantId, tenant.id),
-        eq(stockroomInventory.partNumber, partNumber.trim()),
-      ))
-      .limit(1);
+    const existing = await lookupInventory(tenant.id, pn, kn);
 
     let newQty: number;
     let inventoryRow: typeof existing;
@@ -64,7 +68,6 @@ export default async function handler(req: Request, res: Response) {
         .update(stockroomInventory)
         .set({
           quantityOnHand: newQty,
-          kitNumber: kitNumber ? kitNumber.trim() : existing.kitNumber,
           partDescription: partDescription ? partDescription.trim() : existing.partDescription,
           updatedAt: new Date(),
         })
@@ -75,8 +78,8 @@ export default async function handler(req: Request, res: Response) {
       newQty = qty;
       const [ins] = await db.insert(stockroomInventory).values({
         tenantId: tenant.id,
-        partNumber: partNumber.trim(),
-        kitNumber: kitNumber ? kitNumber.trim() : null,
+        partNumber: pn,
+        kitNumber: kn,
         partDescription: partDescription ? partDescription.trim() : null,
         quantityOnHand: newQty,
         reorderThreshold: 3,
@@ -90,8 +93,8 @@ export default async function handler(req: Request, res: Response) {
     // Write RECEIVE movement
     const [movIns] = await db.insert(stockroomMovements).values({
       tenantId: tenant.id,
-      partNumber: partNumber.trim(),
-      kitNumber: kitNumber ? kitNumber.trim() : null,
+      partNumber: pn,
+      kitNumber: kn,
       movementType: 'RECEIVE',
       quantity: qty,
       quantityAfter: newQty,

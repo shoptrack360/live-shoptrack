@@ -2,7 +2,8 @@
  * GET /api/stockroom/movements
  *
  * Returns movement history for the tenant.
- * Optional query filters: partNumber, type, dateFrom, dateTo, limit (default 200)
+ * Optional query filters: partNumber, kitNumber, type, dateFrom, dateTo, limit (default 200)
+ * partNumber and kitNumber are mutually exclusive filters.
  *
  * Response: { movements: MovementRow[] }
  */
@@ -16,11 +17,13 @@ import type { SQL } from 'drizzle-orm';
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { partNumber, type, dateFrom, dateTo, limit } = req.query as Record<string, string | undefined>;
+    const { partNumber, kitNumber, type, dateFrom, dateTo, limit } = req.query as Record<string, string | undefined>;
 
     const conditions: SQL[] = [eq(stockroomMovements.tenantId, tenant.id)];
 
-    if (partNumber) {
+    if (kitNumber) {
+      conditions.push(eq(stockroomMovements.kitNumber, kitNumber.trim()));
+    } else if (partNumber) {
       conditions.push(eq(stockroomMovements.partNumber, partNumber.trim()));
     }
     if (type) {

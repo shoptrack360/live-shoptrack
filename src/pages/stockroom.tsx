@@ -147,7 +147,8 @@ function InventoryTab({ performedBy, isReadOnly }: InventoryTabProps) {
   useEffect(() => { void load(); }, [load]);
 
   const filtered = rows.filter(r =>
-    !filterPart || r.partNumber.toLowerCase().includes(filterPart.toLowerCase()) ||
+    !filterPart ||
+    (r.partNumber ?? '').toLowerCase().includes(filterPart.toLowerCase()) ||
     (r.kitNumber ?? '').toLowerCase().includes(filterPart.toLowerCase())
   );
 
@@ -175,18 +176,27 @@ function InventoryTab({ performedBy, isReadOnly }: InventoryTabProps) {
       let body: Record<string, unknown> = {};
       if (actionType === 'issue') {
         url = '/api/stockroom/issue';
-        body = { partNumber: actionRow.partNumber, quantity: qty, performedBy, referenceWo: actionWo || undefined, referenceTask: actionTask || undefined, referenceAcSn: actionAcSn || undefined, notes: actionNotes || undefined };
+        body = {
+          ...(actionRow.kitNumber ? { kitNumber: actionRow.kitNumber } : { partNumber: actionRow.partNumber }),
+          quantity: qty, performedBy, referenceWo: actionWo || undefined, referenceTask: actionTask || undefined, referenceAcSn: actionAcSn || undefined, notes: actionNotes || undefined,
+        };
       } else if (actionType === 'count') {
         url = '/api/stockroom/count';
-        body = { partNumber: actionRow.partNumber, actualCount: qty, performedBy, notes: actionNotes || undefined };
+        body = {
+          ...(actionRow.kitNumber ? { kitNumber: actionRow.kitNumber } : { partNumber: actionRow.partNumber }),
+          actualCount: qty, performedBy, notes: actionNotes || undefined,
+        };
       } else {
         url = '/api/stockroom/adjust';
-        body = { partNumber: actionRow.partNumber, adjustment: qty, performedBy, notes: actionNotes || undefined };
+        body = {
+          ...(actionRow.kitNumber ? { kitNumber: actionRow.kitNumber } : { partNumber: actionRow.partNumber }),
+          adjustment: qty, performedBy, notes: actionNotes || undefined,
+        };
       }
       const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token }, body: JSON.stringify(body) });
       const data = await res.json() as { inventory?: InvRow; error?: string };
       if (!res.ok) throw new Error(data.error || 'Action failed');
-      setActionDone(`Done — ${actionRow.partNumber} on-hand: ${data.inventory?.quantityOnHand ?? '?'}`);
+      setActionDone(`Done — ${actionRow.kitNumber ? `Kit ${actionRow.kitNumber}` : actionRow.partNumber} on-hand: ${data.inventory?.quantityOnHand ?? '?'}`);
       void load();
     } catch (err) {
       setActionError(err instanceof Error ? err.message : 'Failed');
@@ -212,19 +222,25 @@ function InventoryTab({ performedBy, isReadOnly }: InventoryTabProps) {
         <table className="w-full text-xs font-mono">
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.07)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-              {['Part #', 'Kit #', 'Description', 'On Hand', 'Threshold', 'Location', 'Updated', 'Actions'].map(h => (
+              {['Type', 'Identifier', 'Description', 'On Hand', 'Threshold', 'Location', 'Updated', 'Actions'].map(h => (
                 <th key={h} className="px-3 py-2.5 text-left text-[10px] tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {filtered.length === 0 && (
-              <tr><td colSpan={8} className="px-3 py-6 text-center text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : 'No inventory records.'}</td></tr>
+              <tr><td colSpan={9} className="px-3 py-6 text-center text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : 'No inventory records.'}</td></tr>
             )}
             {filtered.map(row => (
               <tr key={row.id} style={{ borderBottom: '1px solid hsl(var(--primary) / 0.08)', background: row.reorderFlag ? 'hsl(var(--portal-status-amber) / 0.04)' : undefined }}>
-                <td className="px-3 py-2.5 font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.partNumber}</td>
-                <td className="px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.kitNumber ?? '—'}</td>
+                <td className="px-3 py-2.5 whitespace-nowrap">
+                  <span className="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded-sm font-semibold" style={{ background: row.kitNumber ? 'hsl(var(--secondary) / 0.12)' : 'hsl(var(--primary) / 0.1)', color: row.kitNumber ? 'hsl(var(--secondary))' : 'hsl(var(--primary))' }}>
+                    {row.kitNumber ? 'Kit' : 'Part'}
+                  </span>
+                </td>
+                <td className="px-3 py-2.5 font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+                  {row.kitNumber ?? row.partNumber}
+                </td>
                 <td className="px-3 py-2.5 max-w-[160px] truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.partDescription ?? '—'}</td>
                 <td className="px-3 py-2.5 font-bold text-center">
                   <span style={{ color: row.reorderFlag ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-green))' }}>
@@ -258,7 +274,7 @@ function InventoryTab({ performedBy, isReadOnly }: InventoryTabProps) {
             <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
             <div className="flex items-center justify-between">
               <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>
-                {actionType === 'issue' ? 'Issue to Shop' : actionType === 'count' ? 'Cycle Count' : 'Manual Adjustment'} — {actionRow.partNumber}
+                {actionType === 'issue' ? 'Issue to Shop' : actionType === 'count' ? 'Cycle Count' : 'Manual Adjustment'} — {actionRow.kitNumber ? `Kit ${actionRow.kitNumber}` : actionRow.partNumber}
               </p>
               <button onClick={() => { setActionRow(null); setActionType(null); }} className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>✕ Close</button>
             </div>
@@ -319,7 +335,8 @@ interface IssueTabProps {
 }
 
 function IssueTab({ performedBy, isReadOnly }: IssueTabProps) {
-  const [partNumber, setPartNumber] = useState('');
+  const [idType, setIdType] = useState<'part' | 'kit'>('part');
+  const [identifier, setIdentifier] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [referenceWo, setReferenceWo] = useState('');
   const [referenceTask, setReferenceTask] = useState('');
@@ -332,21 +349,24 @@ function IssueTab({ performedBy, isReadOnly }: IssueTabProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(''); setDone('');
-    if (!partNumber.trim() || !quantity) { setError('Part # and quantity are required.'); return; }
+    if (!identifier.trim() || !quantity) { setError(`${idType === 'kit' ? 'Kit #' : 'Part #'} and quantity are required.`); return; }
     const qty = Number(quantity);
     if (!Number.isInteger(qty) || qty < 1) { setError('Quantity must be a positive whole number.'); return; }
     setLoading(true);
     try {
       const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+      const body = idType === 'kit'
+        ? { kitNumber: identifier.trim(), quantity: qty, performedBy, referenceWo: referenceWo || undefined, referenceTask: referenceTask || undefined, referenceAcSn: referenceAcSn || undefined, notes: notes || undefined }
+        : { partNumber: identifier.trim(), quantity: qty, performedBy, referenceWo: referenceWo || undefined, referenceTask: referenceTask || undefined, referenceAcSn: referenceAcSn || undefined, notes: notes || undefined };
       const res = await fetch('/api/stockroom/issue', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token },
-        body: JSON.stringify({ partNumber: partNumber.trim(), quantity: qty, performedBy, referenceWo: referenceWo || undefined, referenceTask: referenceTask || undefined, referenceAcSn: referenceAcSn || undefined, notes: notes || undefined }),
+        body: JSON.stringify(body),
       });
       const data = await res.json() as { inventory?: { quantityOnHand: number }; error?: string };
       if (!res.ok) throw new Error(data.error || 'Issue failed');
-      setDone(`Issued ${qty} × ${partNumber.trim()} — on-hand now ${data.inventory?.quantityOnHand ?? '?'}`);
-      setPartNumber(''); setQuantity('1'); setReferenceWo(''); setReferenceTask(''); setReferenceAcSn(''); setNotes('');
+      setDone(`Issued ${qty} × ${idType === 'kit' ? 'Kit' : 'Part'} ${identifier.trim()} — on-hand now ${data.inventory?.quantityOnHand ?? '?'}`);
+      setIdentifier(''); setQuantity('1'); setReferenceWo(''); setReferenceTask(''); setReferenceAcSn(''); setNotes('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed');
     } finally { setLoading(false); }
@@ -355,12 +375,35 @@ function IssueTab({ performedBy, isReadOnly }: IssueTabProps) {
   return (
     <div className="relative rounded-sm p-5" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
       <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
-      <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold mb-5" style={{ color: 'hsl(var(--primary))' }}>Issue Part to Shop</p>
+      <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold mb-5" style={{ color: 'hsl(var(--primary))' }}>Issue to Shop</p>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Kit / Part toggle + identifier */}
           <div className="flex flex-col gap-1.5">
-            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part # <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span></label>
-            <input type="text" value={partNumber} onChange={e => setPartNumber(e.target.value)} placeholder="Part number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+            <div className="flex items-center gap-2 mb-0.5">
+              {(['part', 'kit'] as const).map(t => (
+                <button key={t} type="button" onClick={() => { setIdType(t); setIdentifier(''); }}
+                  className="px-3 py-1 rounded-sm text-[9px] tracking-widest uppercase font-semibold transition-all duration-100"
+                  style={{
+                    background: idType === t ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)',
+                    color: idType === t ? 'hsl(var(--primary-foreground))' : 'hsl(var(--primary))',
+                    border: `1px solid hsl(var(--primary) / ${idType === t ? '1' : '0.2'})`,
+                  }}>
+                  {t === 'part' ? 'Part #' : 'Kit #'}
+                </button>
+              ))}
+              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
+            </div>
+            <input
+              type="text"
+              value={identifier}
+              onChange={e => setIdentifier(e.target.value)}
+              placeholder={idType === 'kit' ? 'Kit number' : 'Part number'}
+              className={fieldClass}
+              style={inputStyle()}
+              onFocus={onInputFocus}
+              onBlur={onInputBlur}
+            />
           </div>
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Quantity <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span></label>
@@ -404,6 +447,7 @@ function MovementsTab() {
   const [filterType, setFilterType] = useState('');
   const [filterFrom, setFilterFrom] = useState('');
   const [filterTo, setFilterTo] = useState('');
+  const [filterIdType, setFilterIdType] = useState<'part' | 'kit'>('part');
   const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(async () => {
@@ -411,7 +455,10 @@ function MovementsTab() {
     try {
       const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
       const params = new URLSearchParams();
-      if (filterPart) params.set('partNumber', filterPart);
+      if (filterPart) {
+        if (filterIdType === 'kit') params.set('kitNumber', filterPart);
+        else params.set('partNumber', filterPart);
+      }
       if (filterType) params.set('type', filterType);
       if (filterFrom) params.set('dateFrom', filterFrom);
       if (filterTo) params.set('dateTo', filterTo);
@@ -421,7 +468,7 @@ function MovementsTab() {
         setRows(data.movements);
       }
     } finally { setLoading(false); }
-  }, [filterPart, filterType, filterFrom, filterTo]);
+  }, [filterPart, filterType, filterFrom, filterTo, filterIdType]);
 
   useEffect(() => {
     if (debounce.current) clearTimeout(debounce.current);
@@ -434,8 +481,17 @@ function MovementsTab() {
       {/* Filters */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="flex flex-col gap-1">
-          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part #</label>
-          <input type="text" value={filterPart} onChange={e => setFilterPart(e.target.value)} placeholder="Filter part" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Identifier</label>
+          <div className="flex gap-1 mb-0.5">
+            {(['part', 'kit'] as const).map(t => (
+              <button key={t} type="button" onClick={() => { setFilterIdType(t); setFilterPart(''); }}
+                className="px-2 py-0.5 rounded-sm text-[9px] tracking-widest uppercase font-semibold transition-all duration-100"
+                style={{ background: filterIdType === t ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', color: filterIdType === t ? 'hsl(var(--primary-foreground))' : 'hsl(var(--primary))', border: `1px solid hsl(var(--primary) / ${filterIdType === t ? '1' : '0.2'})` }}>
+                {t === 'part' ? 'Part' : 'Kit'}
+              </button>
+            ))}
+          </div>
+          <input type="text" value={filterPart} onChange={e => setFilterPart(e.target.value)} placeholder={filterIdType === 'kit' ? 'Filter kit #' : 'Filter part #'} className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
         </div>
         <div className="flex flex-col gap-1">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Type</label>
@@ -463,14 +519,14 @@ function MovementsTab() {
         <table className="w-full text-xs font-mono">
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.07)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-              {['Date/Time', 'Type', 'Part #', 'Kit #', 'Qty', 'After', 'WO #', 'Task #', 'A/C S/N', 'PO #', 'By', 'Notes'].map(h => (
+              {['Date/Time', 'Type', 'Identifier', 'Qty', 'After', 'WO #', 'Task #', 'A/C S/N', 'PO #', 'By', 'Notes'].map(h => (
                 <th key={h} className="px-3 py-2.5 text-left text-[10px] tracking-[0.2em] uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={12} className="px-3 py-6 text-center text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : 'No movements found.'}</td></tr>
+              <tr><td colSpan={11} className="px-3 py-6 text-center text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : 'No movements found.'}</td></tr>
             )}
             {rows.map(row => {
               const c = movTypeColor(row.movementType);
@@ -480,8 +536,11 @@ function MovementsTab() {
                   <td className="px-3 py-2.5">
                     <span className="px-2 py-0.5 rounded-sm text-[9px] tracking-widest uppercase" style={{ background: c.bg, color: c.text, border: `1px solid ${c.border}` }}>{row.movementType}</span>
                   </td>
-                  <td className="px-3 py-2.5 font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.partNumber}</td>
-                  <td className="px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.kitNumber ?? '—'}</td>
+                  <td className="px-3 py-2.5 font-semibold whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>
+                    {row.kitNumber
+                      ? <><span className="text-[9px] mr-1 opacity-60">Kit</span>{row.kitNumber}</>
+                      : row.partNumber ?? '—'}
+                  </td>
                   <td className="px-3 py-2.5 text-center font-bold" style={{ color: row.quantity < 0 ? 'hsl(var(--portal-status-red))' : 'hsl(var(--portal-status-green))' }}>
                     {row.quantity > 0 ? `+${row.quantity}` : row.quantity}
                   </td>

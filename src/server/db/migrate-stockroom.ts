@@ -61,6 +61,43 @@ export async function migrateStockroom(): Promise<void> {
   `);
   console.log('✅ stockroom_movements table ready.');
 
+  // ── Either/or identity model: part_number nullable, kit_number gets its own index ──
+  // Make part_number nullable on stockroom_inventory (kit rows won't have one)
+  const [invPartNullable] = await conn.execute<mysql.RowDataPacket[]>(`
+    SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME   = 'stockroom_inventory'
+      AND COLUMN_NAME  = 'part_number'
+  `);
+  if ((invPartNullable as mysql.RowDataPacket[])[0]?.IS_NULLABLE === 'NO') {
+    // Drop old unique index first, then alter column
+    await conn.execute(`ALTER TABLE stockroom_inventory DROP INDEX uq_stockroom_inventory_part`).catch(() => {/* already gone */});
+    await conn.execute(`ALTER TABLE stockroom_inventory MODIFY COLUMN part_number VARCHAR(64) NULL`);
+    console.log('✅ stockroom_inventory.part_number made nullable.');
+  }
+  // Add kit_number index if missing
+  const [kitIdx] = await conn.execute<mysql.RowDataPacket[]>(`
+    SELECT INDEX_NAME FROM INFORMATION_SCHEMA.STATISTICS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME   = 'stockroom_inventory'
+      AND INDEX_NAME   = 'idx_stockroom_inventory_kit'
+  `);
+  if ((kitIdx as mysql.RowDataPacket[]).length === 0) {
+    await conn.execute(`CREATE INDEX idx_stockroom_inventory_kit ON stockroom_inventory (tenant_id, kit_number)`);
+    console.log('✅ stockroom_inventory kit index added.');
+  }
+  // Make part_number nullable on stockroom_movements
+  const [movPartNullable] = await conn.execute<mysql.RowDataPacket[]>(`
+    SELECT IS_NULLABLE FROM INFORMATION_SCHEMA.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE()
+      AND TABLE_NAME   = 'stockroom_movements'
+      AND COLUMN_NAME  = 'part_number'
+  `);
+  if ((movPartNullable as mysql.RowDataPacket[])[0]?.IS_NULLABLE === 'NO') {
+    await conn.execute(`ALTER TABLE stockroom_movements MODIFY COLUMN part_number VARCHAR(64) NULL`);
+    console.log('✅ stockroom_movements.part_number made nullable.');
+  }
+
   // ── stocked_at on receiving_log ────────────────────────────────────────────
   // MySQL doesn't support IF NOT EXISTS on ADD COLUMN, so we check first.
   const [cols] = await conn.execute<mysql.RowDataPacket[]>(`

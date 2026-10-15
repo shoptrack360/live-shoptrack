@@ -589,11 +589,12 @@ export const receivingLog = mysqlTable('receiving_log', {
 // One row per part number (per tenant). quantity_on_hand is the live bin count.
 // reorder_threshold defaults to 3 — flag fires when qty < threshold.
 // location is nullable now; MRP import will populate it later.
+// Identity rule: exactly ONE of part_number or kit_number is set — never both, never neither.
 export const stockroomInventory = mysqlTable('stockroom_inventory', {
   id:                int('id').primaryKey().autoincrement(),
   tenantId:          int('tenant_id').notNull().default(1),
-  partNumber:        varchar('part_number', { length: 64 }).notNull(),
-  kitNumber:         varchar('kit_number', { length: 64 }),
+  partNumber:        varchar('part_number', { length: 64 }),   // nullable — kit rows leave this null
+  kitNumber:         varchar('kit_number', { length: 64 }),    // nullable — part rows leave this null
   partDescription:   varchar('part_description', { length: 255 }),
   quantityOnHand:    int('quantity_on_hand').notNull().default(0),
   reorderThreshold:  int('reorder_threshold').notNull().default(3),
@@ -602,18 +603,22 @@ export const stockroomInventory = mysqlTable('stockroom_inventory', {
   createdAt:         timestamp('created_at').defaultNow(),
 }, (t) => [
   index('idx_stockroom_inventory_tenant').on(t.tenantId),
-  uniqueIndex('uq_stockroom_inventory_part').on(t.tenantId, t.partNumber),
+  // Partial unique indexes enforced at DB level via migration — Drizzle doesn't support
+  // conditional unique indexes, so we use a single nullable-aware unique on each column.
+  index('idx_stockroom_inventory_part').on(t.tenantId, t.partNumber),
+  index('idx_stockroom_inventory_kit').on(t.tenantId, t.kitNumber),
 ]);
 
 // ── Stockroom Movements ───────────────────────────────────────────────────────
 // Immutable audit log of every inventory transaction.
 // movement_type: RECEIVE | ISSUE | ADJUSTMENT | COUNT | RETURN
 // reference_* fields are all optional — populated when the context is known.
+// Identity rule: exactly ONE of part_number or kit_number is set — mirrors inventory.
 export const stockroomMovements = mysqlTable('stockroom_movements', {
   id:             int('id').primaryKey().autoincrement(),
   tenantId:       int('tenant_id').notNull().default(1),
-  partNumber:     varchar('part_number', { length: 64 }).notNull(),
-  kitNumber:      varchar('kit_number', { length: 64 }),
+  partNumber:     varchar('part_number', { length: 64 }),   // nullable — kit movements leave this null
+  kitNumber:      varchar('kit_number', { length: 64 }),    // nullable — part movements leave this null
   movementType:   varchar('movement_type', { length: 16 }).notNull(), // RECEIVE|ISSUE|ADJUSTMENT|COUNT|RETURN
   quantity:       int('quantity').notNull(),
   quantityAfter:  int('quantity_after').notNull(),

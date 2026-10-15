@@ -1,24 +1,27 @@
 /**
  * POST /api/stockroom/issue
  *
- * Pull a part from the stockroom to the shop.
+ * Pull a part or kit from the stockroom to the shop.
+ * Identity rule: exactly ONE of partNumber or kitNumber must be provided.
  * Decrements quantity_on_hand; writes an ISSUE movement.
  * WO#, Task#, and A/C S/N are optional — recorded when provided.
  *
- * Body: { partNumber, quantity, performedBy, referenceWo?, referenceTask?, referenceAcSn?, notes? }
+ * Body: { partNumber?, kitNumber?, quantity, performedBy, referenceWo?, referenceTask?, referenceAcSn?, notes? }
  * Response: { inventory, movement }
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { stockroomInventory, stockroomMovements } from '../../../db/schema.js';
 import { getTenant } from '../../../middleware/tenant.js';
-import { eq, and } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
+import { lookupInventory, itemLabel } from '../_lookup.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
     const {
       partNumber,
+      kitNumber,
       quantity,
       performedBy,
       referenceWo,
@@ -26,7 +29,8 @@ export default async function handler(req: Request, res: Response) {
       referenceAcSn,
       notes,
     } = req.body as {
-      partNumber: string;
+      partNumber?: string;
+      kitNumber?: string;
       quantity: number;
       performedBy: string;
       referenceWo?: string;
@@ -35,8 +39,17 @@ export default async function handler(req: Request, res: Response) {
       notes?: string;
     };
 
-    if (!partNumber || !quantity || !performedBy) {
-      return res.status(400).json({ error: 'partNumber, quantity, and performedBy are required' });
+    const pn = partNumber?.trim() || null;
+    const kn = kitNumber?.trim() || null;
+
+    if (!pn && !kn) {
+      return res.status(400).json({ error: 'partNumber or kitNumber is required (not both)' });
+    }
+    if (pn && kn) {
+      return res.status(400).json({ error: 'Provide partNumber OR kitNumber — not both' });
+    }
+    if (!quantity || !performedBy) {
+      return res.status(400).json({ error: 'quantity and performedBy are required' });
     }
 
     const qty = Number(quantity);
@@ -44,17 +57,10 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'quantity must be a positive integer' });
     }
 
-    const [existing] = await db
-      .select()
-      .from(stockroomInventory)
-      .where(and(
-        eq(stockroomInventory.tenantId, tenant.id),
-        eq(stockroomInventory.partNumber, partNumber.trim()),
-      ))
-      .limit(1);
+    const existing = await lookupInventory(tenant.id, pn, kn);
 
     if (!existing) {
-      return res.status(404).json({ error: `Part "${partNumber}" not found in stockroom` });
+      return res.status(404).json({ error: `${itemLabel(pn, kn)} not found in stockroom` });
     }
     if (existing.quantityOnHand < qty) {
       return res.status(409).json({
@@ -73,8 +79,8 @@ export default async function handler(req: Request, res: Response) {
 
     const [movIns] = await db.insert(stockroomMovements).values({
       tenantId: tenant.id,
-      partNumber: partNumber.trim(),
-      kitNumber: existing.kitNumber ?? null,
+      partNumber: pn,
+      kitNumber: kn,
       movementType: 'ISSUE',
       quantity: qty,
       quantityAfter: newQty,
