@@ -6622,6 +6622,25 @@
       "classifiedAt": 1792101844414,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792101839615_file_-2nWMp_sw4.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0052FF",
+        "#FF0000"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a data request form interface showing client input fields, legacy number seeds, and a send button with a JSON syntax error displayed.",
+      "fileName": "screenshot-2026-10-15T22-05-53.jpg",
+      "classifiedAt": 1792101959251,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792101954142_file_B1E6vZ5yZ1.jpg"
     }
   ]
 }
