@@ -320,6 +320,65 @@ export default function SystemStatusPage() {
             </motion.div>
           </motion.section>
 
+          {/* ── Scalability & Performance ── */}
+          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
+            <motion.div variants={fadeUp}>
+              <SectionLabel>Scalability &amp; Performance</SectionLabel>
+              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+                Built to grow with your operation
+              </h2>
+              <p className="text-sm mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                The database layer is engineered to maintain consistent query performance as data volume
+                grows across multiple tenants and locations. Compound indexes on the highest-volume tables
+                ensure reports and dashboards stay fast whether you have one site or ten.
+              </p>
+            </motion.div>
+            <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                {
+                  icon: '⚡',
+                  title: 'Compound Query Indexes',
+                  body: 'The four highest-volume tables — task timesheets, audit log, and receiving log — carry compound (tenantId + date/stamp) indexes. Report queries that filter by location and date range hit an index instead of scanning the full table, keeping response times consistent as row counts grow.',
+                },
+                {
+                  icon: '🏗️',
+                  title: 'Idempotent Schema Migrations',
+                  body: 'All database changes — including index additions — run automatically at server startup and check for existence before executing. Adding a new location or upgrading the schema never requires manual intervention or a maintenance window.',
+                },
+                {
+                  icon: '🔌',
+                  title: 'Configurable Connection Pool',
+                  body: 'The MySQL connection pool size is controlled by a single secret (DB_POOL_SIZE) with no code deploy required. For a single-location deployment the default of 25 connections is sufficient. Multi-location deployments can scale to 50–75 connections to handle concurrent users across all sites simultaneously.',
+                },
+                {
+                  icon: '📡',
+                  title: 'G-Dash Jitter Design',
+                  body: 'The overhead dashboard poll interval is randomized ±10 seconds around a 50–70 second base. When multiple locations run G-Dash simultaneously, their queries are naturally staggered — preventing synchronized database spikes and keeping overhead screen latency smooth across all sites.',
+                },
+                {
+                  icon: '🗂️',
+                  title: 'Delta-Only BigQuery Sync',
+                  body: 'The MySQL → BigQuery pipeline transfers only new or changed records on each 60-second cycle — never a full table reload. As data volume grows across tenants, sync overhead stays proportional to activity, not total row count.',
+                },
+                {
+                  icon: '📦',
+                  title: 'Tenant-Scoped Everything',
+                  body: 'Every query in the system is scoped to a tenantId at the ORM layer before it reaches the database. Adding a new location adds rows to existing tables — no new tables, no schema changes, no redeployment. The platform scales horizontally to new tenants with zero infrastructure changes.',
+                },
+              ].map(item => (
+                <motion.div key={item.title} variants={fadeUp}
+                  className="flex gap-3 px-4 py-4 rounded-lg"
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+                  <span className="text-xl shrink-0 mt-0.5">{item.icon}</span>
+                  <div>
+                    <div className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>{item.title}</div>
+                    <div className="text-[12px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{item.body}</div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.section>
+
           {/* ── Audit & Compliance ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <motion.div variants={fadeUp}>
