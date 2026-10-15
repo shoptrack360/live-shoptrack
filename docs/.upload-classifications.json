@@ -6208,6 +6208,22 @@
       "classifiedAt": 1791908760924,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1791908691303_file_SjpjZfijxW.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a receipt entry form showing a validation error message listing missing required fields. User is asking a question about the form, not requesting any site build or asset generation.",
+      "fileName": "screenshot-2026-10-15T02-12-08.jpg",
+      "classifiedAt": 1792030368329,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792030329206_file_rbu6FmiZno.jpg"
     }
   ]
 }
