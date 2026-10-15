@@ -95,7 +95,7 @@ export default function NcrHeader({ session, activeNcrNumber, ncrType, onLock, o
               color: 'hsl(var(--destructive))',
               border: '1px solid hsl(var(--destructive) / 0.3)'
             }}>
-            Lock
+            Logout
           </button>
           <a
             href="/"

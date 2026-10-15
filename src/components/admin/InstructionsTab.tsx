@@ -474,7 +474,7 @@ export default function InstructionsTab({ adminRole }: InstructionsTabProps) {
   return (
     <div className="space-y-3 max-w-3xl">
       <p className="text-sm pb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-        All operational guides for ShopTrack 360 admin workflows. Tap any section to expand.
+        All operational guides for <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> admin workflows. Tap any section to expand.
       </p>
       {visibleSections.map((s) => (
         <InstructionSection key={s.id} section={s} />

@@ -987,7 +987,7 @@ export default function HomePage() {
                 <p
                 className="text-[10px] tracking-[0.12em] uppercase font-mono text-center whitespace-nowrap"
                 style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v3.1.0 &nbsp;·&nbsp; Engineered by{' '}
+                  All actions are audit-logged &nbsp;·&nbsp; <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> v3.1.0 &nbsp;·&nbsp; Engineered by{' '}
                   <a
                     href="https://shoptracksoft.com"
                     target="_blank"

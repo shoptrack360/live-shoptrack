@@ -574,7 +574,7 @@ export default function EmployeeTrainingPage() {
             <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
               className="flex items-center justify-between mb-8">
               <div>
-                <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>ShopTrack 360</p>
+                <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1"><span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span></p>
                 <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>Learning and Development</h1>
               </div>
               <button onClick={() => navigate('/')}

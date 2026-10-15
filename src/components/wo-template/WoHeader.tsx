@@ -78,7 +78,7 @@ export default function WoHeader({ session, activeWoNumber, onLock, onBack }: Pr
               border: '1px solid hsl(var(--destructive) / 0.3)',
             }}
           >
-            Lock
+            Logout
           </button>
           <a
             href="/"

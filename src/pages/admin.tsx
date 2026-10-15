@@ -1542,7 +1542,7 @@ function SystemStatusTab() {
               📋 Daily Build Report
             </p>
             <h2 className="text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>
-              ShopTrack 360 — Current Build Status
+              <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> — Current Build Status
             </h2>
           </div>
           <span className="text-[10px] font-mono px-2 py-1 rounded"
@@ -4175,9 +4175,7 @@ export default function AdminPage() {
               👤 <span className="font-semibold" style={{ color: 'hsl(var(--primary))' }}>{planner}</span>
             </span>
             <span style={{ color: 'hsl(var(--primary) / 0.2)' }}>|</span>
-            <span className="text-xs font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--foreground))' }}>
-              ShopTrack 360
-            </span>
+            <span className="text-xs font-bold tracking-widest uppercase font-mono"><span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span></span>
           </div>
         </div>
 

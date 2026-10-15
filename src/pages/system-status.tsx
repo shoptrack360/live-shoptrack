@@ -89,7 +89,7 @@ export default function SystemStatusPage() {
               <motion.div variants={fadeUp}>
                 <div className="text-[11px] font-bold tracking-widest uppercase mb-3"
                   style={{ color: 'hsl(var(--primary))' }}>
-                  ShopTrack 360 · Technical Overview
+                  <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> · Technical Overview
                 </div>
                 <h1 className="text-3xl md:text-4xl font-bold mb-4 leading-tight"
                   style={{ color: 'hsl(var(--foreground))' }}>
@@ -97,7 +97,7 @@ export default function SystemStatusPage() {
                   <span style={{ color: 'hsl(var(--primary))' }}>Engineered for the cloud.</span>
                 </h1>
                 <p className="text-base max-w-2xl" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  ShopTrack 360 is a custom-built, cloud-native operations portal designed specifically
+                  <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> is a custom-built, cloud-native operations portal designed specifically
                   for aviation MRO and manufacturing environments. This document outlines the technical
                   architecture, integrations, and security design of the platform.
                 </p>
@@ -394,7 +394,7 @@ export default function SystemStatusPage() {
                 Built by ShopTrack Soft
               </h2>
               <p className="text-sm max-w-xl mx-auto mb-5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                ShopTrack 360 is a custom-developed platform by ShopTrack Soft, designed from the ground up
+                <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> is a custom-developed platform by ShopTrack Soft, designed from the ground up
                 for aviation MRO and precision manufacturing operations. Every feature was built to solve
                 real problems on the shop floor — not adapted from a generic template.
               </p>
@@ -415,7 +415,7 @@ export default function SystemStatusPage() {
         {/* Page footer */}
         <div className="border-t py-1 text-center text-[10px] shrink-0 whitespace-nowrap overflow-hidden text-ellipsis"
           style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
-          All actions are audit-logged &nbsp;·&nbsp; ShopTrack 360 v3.1.1 &nbsp;·&nbsp; Oct 8, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
+          All actions are audit-logged &nbsp;·&nbsp; <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> v3.1.1 &nbsp;·&nbsp; Oct 8, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
         </div>
       </main>
     </>

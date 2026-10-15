@@ -97,7 +97,7 @@ export default function PlatformGuidePage() {
               <motion.div variants={fadeUp}>
                 <div className="text-[11px] font-bold tracking-widest uppercase mb-3"
                   style={{ color: 'hsl(var(--primary))' }}>
-                  ShopTrack 360 · Platform Guide
+                  <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> · Platform Guide
                 </div>
                 <h1 className="text-3xl md:text-4xl font-bold mb-4 leading-tight"
                   style={{ color: 'hsl(var(--foreground))' }}>
@@ -105,7 +105,7 @@ export default function PlatformGuidePage() {
                   <span style={{ color: 'hsl(var(--primary))' }}>Who uses what. Why it matters.</span>
                 </h1>
                 <p className="text-base max-w-2xl" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  A plain-language walkthrough of every module, tracker, and report in the ShopTrack 360 portal.
+                  A plain-language walkthrough of every module, tracker, and report in the <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> portal.
                   No technical jargon — just what each part does, who it is for, and how it connects to the bigger picture.
                 </p>
               </motion.div>
@@ -305,7 +305,7 @@ export default function PlatformGuidePage() {
                 One system, not nine separate tools
               </h2>
               <p className="text-sm mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Every tracker, report, and module in ShopTrack 360 feeds the same underlying database.
+                Every tracker, report, and module in <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> feeds the same underlying database.
                 That means a timesheet entry logged by a technician at 8 AM shows up in the management
                 dashboard by 8:01 AM — no exports, no emails, no manual updates.
               </p>

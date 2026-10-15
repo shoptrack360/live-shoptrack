@@ -414,9 +414,7 @@ export default function SupportKbPage() {
               👤 <span className="font-semibold" style={{ color: 'hsl(var(--primary))' }}>{username}</span>
             </span>
             <span style={{ color: 'hsl(var(--primary) / 0.2)' }}>|</span>
-            <span className="text-xs font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--foreground))' }}>
-              ShopTrack 360
-            </span>
+            <span className="text-xs font-bold tracking-widest uppercase font-mono"><span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span></span>
           </div>
         </div>
 
