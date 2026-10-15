@@ -33,6 +33,7 @@ export default async function handler(req: Request, res: Response) {
     const {
       inspectorName,
       inspectorStamp,
+      sessionRole,
       poNumber,
       kitNumber,
       partNumber,
@@ -45,6 +46,7 @@ export default async function handler(req: Request, res: Response) {
     } = req.body as {
       inspectorName: string;
       inspectorStamp: string;
+      sessionRole?: string;
       poNumber: string;
       kitNumber?: string;
       partNumber: string;
@@ -56,9 +58,11 @@ export default async function handler(req: Request, res: Response) {
       result: 'PASS' | 'FAIL' | 'HOLD';
     };
 
-    if (!inspectorName || !inspectorStamp || !poNumber || !partNumber || !result) {
+    const isAdminRole = ['admin', 'system', 'owner'].includes((sessionRole ?? '').toLowerCase());
+
+    if (!inspectorName || (!isAdminRole && !inspectorStamp) || !poNumber || !partNumber || !result) {
       return res.status(400).json({
-        error: 'Missing required fields: inspectorName, inspectorStamp, poNumber, partNumber, result',
+        error: 'Missing required fields: inspectorName, ' + (!isAdminRole ? 'inspectorStamp, ' : '') + 'poNumber, partNumber, result',
       });
     }
     if (!['PASS', 'FAIL', 'HOLD'].includes(result)) {

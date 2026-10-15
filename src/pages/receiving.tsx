@@ -262,7 +262,7 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
       const res = await fetch('/api/receiving/log', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ inspectorName, inspectorStamp, poNumber, kitNumber: kitNumber || undefined, partNumber, partDescription: partDescription || undefined, quantity: Number(quantity) || 1, lotNumber: lotNumber || undefined, serialNumber: serialNumber || undefined, conditionNotes: conditionNotes || undefined, result }),
+        body: JSON.stringify({ inspectorName, inspectorStamp, sessionRole, poNumber, kitNumber: kitNumber || undefined, partNumber, partDescription: partDescription || undefined, quantity: Number(quantity) || 1, lotNumber: lotNumber || undefined, serialNumber: serialNumber || undefined, conditionNotes: conditionNotes || undefined, result }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Submit failed');
