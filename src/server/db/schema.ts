@@ -581,8 +581,55 @@ export const receivingLog = mysqlTable('receiving_log', {
   conditionNotes:  text('condition_notes'),
   result:          varchar('result', { length: 8 }).notNull(),
   rncrNumber:      varchar('rncr_number', { length: 32 }),
+  stockedAt:       timestamp('stocked_at'),   // set when inspector confirms Move to Stockroom
   createdAt:       timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_receiving_log_tenant').on(t.tenantId)]);
+
+// ── Stockroom Inventory ───────────────────────────────────────────────────────
+// One row per part number (per tenant). quantity_on_hand is the live bin count.
+// reorder_threshold defaults to 3 — flag fires when qty < threshold.
+// location is nullable now; MRP import will populate it later.
+export const stockroomInventory = mysqlTable('stockroom_inventory', {
+  id:                int('id').primaryKey().autoincrement(),
+  tenantId:          int('tenant_id').notNull().default(1),
+  partNumber:        varchar('part_number', { length: 64 }).notNull(),
+  kitNumber:         varchar('kit_number', { length: 64 }),
+  partDescription:   varchar('part_description', { length: 255 }),
+  quantityOnHand:    int('quantity_on_hand').notNull().default(0),
+  reorderThreshold:  int('reorder_threshold').notNull().default(3),
+  location:          varchar('location', { length: 128 }),   // MRP-ready; nullable
+  updatedAt:         timestamp('updated_at').defaultNow(),
+  createdAt:         timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('idx_stockroom_inventory_tenant').on(t.tenantId),
+  uniqueIndex('uq_stockroom_inventory_part').on(t.tenantId, t.partNumber),
+]);
+
+// ── Stockroom Movements ───────────────────────────────────────────────────────
+// Immutable audit log of every inventory transaction.
+// movement_type: RECEIVE | ISSUE | ADJUSTMENT | COUNT | RETURN
+// reference_* fields are all optional — populated when the context is known.
+export const stockroomMovements = mysqlTable('stockroom_movements', {
+  id:             int('id').primaryKey().autoincrement(),
+  tenantId:       int('tenant_id').notNull().default(1),
+  partNumber:     varchar('part_number', { length: 64 }).notNull(),
+  kitNumber:      varchar('kit_number', { length: 64 }),
+  movementType:   varchar('movement_type', { length: 16 }).notNull(), // RECEIVE|ISSUE|ADJUSTMENT|COUNT|RETURN
+  quantity:       int('quantity').notNull(),
+  quantityAfter:  int('quantity_after').notNull(),
+  referencePo:    varchar('reference_po', { length: 64 }),
+  referenceRiId:  varchar('reference_ri_id', { length: 64 }),
+  referenceWo:    varchar('reference_wo', { length: 64 }),
+  referenceTask:  varchar('reference_task', { length: 64 }),
+  referenceAcSn:  varchar('reference_ac_sn', { length: 64 }),
+  performedBy:    varchar('performed_by', { length: 128 }).notNull(),
+  notes:          varchar('notes', { length: 512 }),
+  createdAt:      timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('idx_stockroom_movements_tenant').on(t.tenantId),
+  index('idx_stockroom_movements_part').on(t.tenantId, t.partNumber),
+  index('idx_stockroom_movements_created').on(t.createdAt),
+]);
 
 // ── NCR Forms ─────────────────────────────────────────────────────────────────
 export const ncrForms = mysqlTable('ncr_forms', {
