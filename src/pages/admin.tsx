@@ -295,7 +295,7 @@ function ReworkCorrectionPanel() {
   }, [reason]);
 
   const fieldCls = 'rounded-sm px-2 py-1.5 text-xs font-mono outline-none w-full';
-  const reworkFieldStyle: React.CSSProperties = { background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' };
+  const inputCss: React.CSSProperties = { background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' };
 
   return (
     <div className="flex flex-col gap-4 rounded-sm p-4" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
@@ -319,30 +319,30 @@ function ReworkCorrectionPanel() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Tech Name</label>
-          <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="Partial name…" className={fieldCls} style={reworkFieldStyle}
+          <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="Partial name…" className={fieldCls} style={inputCss}
             onKeyDown={e => e.key === 'Enter' && search()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Task #</label>
-          <input value={filterTask} onChange={e => setFilterTask(e.target.value)} placeholder="Partial task…" className={fieldCls} style={reworkFieldStyle}
+          <input value={filterTask} onChange={e => setFilterTask(e.target.value)} placeholder="Partial task…" className={fieldCls} style={inputCss}
             onKeyDown={e => e.key === 'Enter' && search()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Aircraft S/N</label>
-          <input value={filterSN} onChange={e => setFilterSN(e.target.value)} placeholder="Partial S/N…" className={fieldCls} style={reworkFieldStyle}
+          <input value={filterSN} onChange={e => setFilterSN(e.target.value)} placeholder="Partial S/N…" className={fieldCls} style={inputCss}
             onKeyDown={e => e.key === 'Enter' && search()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Date From</label>
-          <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className={fieldCls} style={reworkFieldStyle} />
+          <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className={fieldCls} style={inputCss} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Date To</label>
-          <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className={fieldCls} style={reworkFieldStyle} />
+          <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className={fieldCls} style={inputCss} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Rework Flag</label>
-          <select value={filterRework} onChange={e => setFilterRework(e.target.value as 'all' | 'true' | 'false')} className={fieldCls} style={reworkFieldStyle}>
+          <select value={filterRework} onChange={e => setFilterRework(e.target.value as 'all' | 'true' | 'false')} className={fieldCls} style={inputCss}>
             <option value="all">All rows</option>
             <option value="true">Rework = YES</option>
             <option value="false">Rework = NO</option>
@@ -3103,6 +3103,61 @@ function ImportTab() {
   const [clearing, setClearing]           = useState(false);
   const [clearResult, setClearResult]     = useState<{ ok: boolean; message: string; counts?: Record<string, number> } | null>(null);
 
+  // ── Baseline Snapshot state ──
+  interface SnapshotHeader {
+    id: number; label: string; createdBy: string; snapshotAt: string;
+    aircraftCount: number; tasksCount: number; workOrdersCount: number;
+    taskPlanningCount: number; teamHoursCount: number;
+  }
+  const [snapLabel, setSnapLabel]           = useState('');
+  const [snapping, setSnapping]             = useState(false);
+  const [snapResult, setSnapResult]         = useState<{ ok: boolean; message: string } | null>(null);
+  const [snapHistory, setSnapHistory]       = useState<SnapshotHeader[]>([]);
+  const [snapHistoryOpen, setSnapHistoryOpen] = useState(false);
+  const [snapHistoryLoading, setSnapHistoryLoading] = useState(false);
+  const [viewSnap, setViewSnap]             = useState<{ header: SnapshotHeader; payload: unknown } | null>(null);
+  const [viewLoading, setViewLoading]       = useState(false);
+
+  async function loadSnapHistory() {
+    setSnapHistoryLoading(true);
+    try {
+      const r = await adminFetch('/api/admin/baseline-snapshot');
+      if (r.ok) setSnapHistory(await r.json());
+    } finally { setSnapHistoryLoading(false); }
+  }
+
+  async function handleSaveSnapshot() {
+    setSnapping(true); setSnapResult(null);
+    try {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+      const label = snapLabel.trim() || `Baseline — ${dateStr}`;
+      const r = await adminFetch('/api/admin/baseline-snapshot', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ label }),
+      });
+      const data = await r.json();
+      if (r.ok) {
+        setSnapResult({ ok: true, message: `Snapshot saved: "${data.label}" — ${data.counts.aircraft} aircraft, ${data.counts.tasks} tasks, ${data.counts.taskPlanning} task-planning rows.` });
+        setSnapLabel('');
+        if (snapHistoryOpen) loadSnapHistory();
+      } else {
+        setSnapResult({ ok: false, message: data.error || 'Snapshot failed' });
+      }
+    } catch (err) { setSnapResult({ ok: false, message: String(err) }); }
+    setSnapping(false);
+  }
+
+  async function handleViewSnap(header: SnapshotHeader) {
+    if (viewSnap?.header.id === header.id) { setViewSnap(null); return; }
+    setViewLoading(true);
+    try {
+      const r = await adminFetch(`/api/admin/baseline-snapshot/${header.id}`);
+      if (r.ok) { const d = await r.json(); setViewSnap({ header, payload: d.payload }); }
+    } finally { setViewLoading(false); }
+  }
+
   async function handleClearAll() {
     setClearing(true);
     setClearResult(null);
@@ -3280,6 +3335,113 @@ function ImportTab() {
 
       {/* Send Data Request panel — always visible at top */}
       <SendDataRequestPanel />
+
+      {/* ── Baseline Snapshot Panel ─────────────────────────────────────── */}
+      <div className="rounded border p-4 mb-2" style={{ borderColor: 'hsl(var(--primary) / 0.3)', background: 'hsl(var(--primary) / 0.04)' }}>
+        <div className="flex items-center gap-2 mb-2">
+          <span className="text-base">🗂</span>
+          <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>Save Baseline Snapshot</p>
+          <span className="text-xs ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>Write-once · permanent history</span>
+        </div>
+        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Captures the current state of Aircraft, Tasks, Work Orders, Task Planning, and Team Hours as a permanent read-only record.
+          Save this immediately after the initial client data import — and again any time a major planning revision is locked in.
+        </p>
+        <div className="flex flex-wrap gap-2 items-center mb-2">
+          <input
+            value={snapLabel}
+            onChange={e => setSnapLabel(e.target.value)}
+            placeholder={`Baseline — ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}`}
+            className="flex-1 min-w-[220px] px-3 py-1.5 rounded text-xs border"
+            style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+          />
+          <button
+            onClick={handleSaveSnapshot}
+            disabled={snapping}
+            className="px-4 py-1.5 rounded text-xs font-bold transition-all"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: snapping ? 0.6 : 1 }}
+          >
+            {snapping ? 'Saving…' : '💾 Save Baseline Snapshot'}
+          </button>
+          <button
+            onClick={() => { setSnapHistoryOpen(o => !o); if (!snapHistoryOpen) loadSnapHistory(); }}
+            className="px-3 py-1.5 rounded text-xs font-semibold transition-all"
+            style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: snapHistoryOpen ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}
+          >
+            {snapHistoryOpen ? '▲ Hide History' : '▼ Snapshot History'}
+          </button>
+        </div>
+
+        {snapResult && (
+          <div className="flex items-start gap-2 rounded px-3 py-2 text-xs mb-2"
+            style={{ background: snapResult.ok ? 'hsl(var(--portal-status-green) / 0.12)' : 'hsl(var(--destructive) / 0.1)', color: snapResult.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+            <span>{snapResult.ok ? '✓' : '✗'}</span>
+            <span className="flex-1">{snapResult.message}</span>
+            <button onClick={() => setSnapResult(null)} className="ml-2 opacity-60 hover:opacity-100">✕</button>
+          </div>
+        )}
+
+        {snapHistoryOpen && (
+          <div className="mt-2">
+            {snapHistoryLoading ? (
+              <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+            ) : snapHistory.length === 0 ? (
+              <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No snapshots saved yet.</p>
+            ) : (
+              <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)', maxHeight: '320px' }}>
+                <table className="text-xs w-full border-collapse" style={{ minWidth: '640px' }}>
+                  <thead>
+                    <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                      {['Label', 'Saved At', 'Aircraft', 'Tasks', 'WOs', 'Task Plan', 'Team Hrs', ''].map(h => (
+                        <th key={h} className="px-3 py-1.5 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {snapHistory.map((s, i) => (
+                      <React.Fragment key={s.id}>
+                        <tr style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
+                          <td className="px-3 py-1.5 border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{s.label}</td>
+                          <td className="px-3 py-1.5 border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>
+                            {new Date(s.snapshotAt).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                          </td>
+                          <td className="px-3 py-1.5 border-b text-center font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{s.aircraftCount}</td>
+                          <td className="px-3 py-1.5 border-b text-center font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{s.tasksCount}</td>
+                          <td className="px-3 py-1.5 border-b text-center font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{s.workOrdersCount}</td>
+                          <td className="px-3 py-1.5 border-b text-center font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{s.taskPlanningCount}</td>
+                          <td className="px-3 py-1.5 border-b text-center font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{s.teamHoursCount}</td>
+                          <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                            <button
+                              onClick={() => handleViewSnap(s)}
+                              disabled={viewLoading}
+                              className="px-2 py-0.5 rounded text-xs font-semibold"
+                              style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: viewSnap?.header.id === s.id ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}
+                            >
+                              {viewSnap?.header.id === s.id ? 'Hide' : 'View'}
+                            </button>
+                          </td>
+                        </tr>
+                        {viewSnap?.header.id === s.id && (
+                          <tr>
+                            <td colSpan={8} className="px-3 py-3 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', background: 'hsl(var(--background))' }}>
+                              <p className="text-xs font-bold mb-2" style={{ color: 'hsl(var(--primary))' }}>Snapshot Payload — Read Only</p>
+                              <pre className="text-xs overflow-auto rounded p-3 max-h-64"
+                                style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', whiteSpace: 'pre-wrap', wordBreak: 'break-all' }}>
+                                {JSON.stringify(viewSnap.payload, null, 2)}
+                              </pre>
+                            </td>
+                          </tr>
+                        )}
+                      </React.Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      {/* ── End Baseline Snapshot Panel ──────────────────────────────────── */}
 
       <div className="border-t pt-5" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>Manual Import — Upload a CSV File</p>

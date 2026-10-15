@@ -818,6 +818,26 @@ export const portalSessions = mysqlTable('portal_sessions', {
   index('idx_portal_sessions_expires').on(t.expiresAt),
 ]);
 
+// ── Baseline Snapshots ────────────────────────────────────────────────────────
+// Write-once. Captures the full state of aircraft, tasks, work_orders,
+// task_planning, and team_hours at the moment the admin clicks "Save Baseline".
+// Never updated or deleted — permanent historical reference.
+export const baselineSnapshots = mysqlTable('baseline_snapshots', {
+  id:          int('id').primaryKey().autoincrement(),
+  tenantId:    int('tenant_id').notNull().default(1),
+  label:       varchar('label', { length: 128 }).notNull(),
+  createdBy:   varchar('created_by', { length: 64 }).notNull().default('admin'),
+  snapshotAt:  timestamp('snapshot_at').defaultNow(),
+  // Row counts — stored flat for fast list queries
+  aircraftCount:    int('aircraft_count').notNull().default(0),
+  tasksCount:       int('tasks_count').notNull().default(0),
+  workOrdersCount:  int('work_orders_count').notNull().default(0),
+  taskPlanningCount: int('task_planning_count').notNull().default(0),
+  teamHoursCount:   int('team_hours_count').notNull().default(0),
+  // Full JSON payload — TEXT (up to 65 KB); use MEDIUMTEXT for large datasets
+  payload: text('payload').notNull(),
+}, (t) => [index('idx_baseline_snapshots_tenant').on(t.tenantId)]);
+
 export const auditLog = mysqlTable('audit_log', {
   id:         int('id').primaryKey().autoincrement(),
   tenantId:   int('tenant_id').notNull().default(1),
