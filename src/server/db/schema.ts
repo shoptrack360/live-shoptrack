@@ -114,6 +114,7 @@ export const workOrders = mysqlTable('work_orders', {
   orderNumber:  varchar('order_number', { length: 64 }).notNull(),
   customerName: varchar('customer_name', { length: 128 }),
   description:  varchar('description', { length: 255 }),
+  revLevel:     varchar('rev_level', { length: 32 }),
   active:       boolean('active').notNull().default(true),
   createdAt:    timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_work_orders_tenant').on(t.tenantId)]);

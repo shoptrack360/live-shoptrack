@@ -31,6 +31,7 @@ import { migrateInventorySummaryCols } from "./db/migrate-inventory-summary-cols
 import { migratePasskeys } from "./db/migrate-passkeys.js";
 import { migrateTaskPlanningRevLevel } from "./db/migrate-task-planning-rev-level.js";
 import { migrateNcrSequences } from "./db/migrate-ncr-sequences.js";
+import { migrateWorkOrdersRevLevel } from "./db/migrate-work-orders-rev-level.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -64,6 +65,7 @@ import admin__purge_today__post from "./api/admin/purge-today/POST";
 import admin__records_archive__get from "./api/admin/records-archive/GET";
 import admin__report__post from "./api/admin/report/POST";
 import admin__tasks__get from "./api/admin/tasks/GET";
+import admin__task_teams__get from "./api/admin/task-teams/GET";
 import admin__tasks__post from "./api/admin/tasks/POST";
 import admin__tasks__rev_history__get from "./api/admin/tasks/rev-history/GET";
 import admin__tasks__rev_history__post from "./api/admin/tasks/rev-history/POST";
@@ -341,6 +343,7 @@ app.post("/api/admin/purge-today", admin__purge_today__post);
 app.get("/api/admin/records-archive", admin__records_archive__get);
 app.post("/api/admin/report", admin__report__post);
 app.get("/api/admin/tasks", admin__tasks__get);
+app.get("/api/admin/task-teams", admin__task_teams__get);
 app.post("/api/admin/tasks", admin__tasks__post);
 app.get("/api/admin/tasks/rev-history", admin__tasks__rev_history__get);
 app.post("/api/admin/tasks/rev-history", admin__tasks__rev_history__post);
@@ -518,6 +521,7 @@ void migrateQaPhoto();
 void migratePasskeys();
 void migrateTaskPlanningRevLevel();
 void migrateNcrSequences();
+void migrateWorkOrdersRevLevel();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

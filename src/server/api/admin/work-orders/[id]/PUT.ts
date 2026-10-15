@@ -11,10 +11,11 @@ export default async function handler(req: Request, res: Response) {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    const { orderNumber, customerName, description, active, changedBy } = req.body as {
+    const { orderNumber, customerName, description, revLevel, active, changedBy } = req.body as {
       orderNumber?: string;
       customerName?: string;
       description?: string;
+      revLevel?: string;
       active?: boolean;
       changedBy?: string;
     };
@@ -28,6 +29,7 @@ export default async function handler(req: Request, res: Response) {
     if (orderNumber  !== undefined) updates.orderNumber  = orderNumber.trim();
     if (customerName !== undefined) updates.customerName = customerName.trim() || null;
     if (description  !== undefined) updates.description  = description.trim()  || null;
+    if (revLevel     !== undefined) updates.revLevel     = revLevel.trim()     || null;
     if (active       !== undefined) updates.active       = active;
 
     await db.update(workOrders).set(updates)
@@ -38,7 +40,7 @@ export default async function handler(req: Request, res: Response) {
       'workorder', id, after.orderNumber,
       before as Record<string, unknown>,
       after  as Record<string, unknown>,
-      ['orderNumber', 'customerName', 'description', 'active'],
+      ['orderNumber', 'customerName', 'description', 'revLevel', 'active'],
       changedBy ?? null,
     );
 

@@ -5,10 +5,11 @@ import { recordHistory } from '../planning-history.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { orderNumber, customerName, description, changedBy } = req.body as {
+    const { orderNumber, customerName, description, revLevel, changedBy } = req.body as {
       orderNumber: string;
       customerName?: string;
       description?: string;
+      revLevel?: string;
       changedBy?: string;
     };
     if (!orderNumber?.trim()) {
@@ -18,6 +19,7 @@ export default async function handler(req: Request, res: Response) {
       orderNumber:  orderNumber.trim(),
       customerName: customerName?.trim() || null,
       description:  description?.trim() || null,
+      revLevel:     revLevel?.trim() || null,
       active:       true,
     }).$returningId();
 

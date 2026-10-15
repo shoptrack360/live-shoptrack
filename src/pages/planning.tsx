@@ -12,8 +12,8 @@ const SESSION_KEY = 'lst_planning_planner';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface AircraftRow   { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; }
-interface TaskRow       { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; }
-interface WorkOrderRow  { id: number; orderNumber: string; customerName: string | null; description: string | null; active: boolean; }
+interface TaskRow       { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; teams?: string; }
+interface WorkOrderRow  { id: number; orderNumber: string; customerName: string | null; description: string | null; revLevel: string | null; active: boolean; }
 interface HistoryRow    {
   id: number; entityType: string; entityId: number; entityRef: string;
   action: string; field: string | null; oldValue: string | null; newValue: string | null;
@@ -356,7 +356,12 @@ function TasksTab({ planner }: { planner: string }) {
 
   const load = useCallback(() => {
     setLoading(true);
-    fetch('/api/admin/tasks').then(r => r.json()).then(setRows).finally(() => setLoading(false));
+    Promise.all([
+      fetch('/api/admin/tasks').then(r => r.json()),
+      fetch('/api/admin/task-teams').then(r => r.json()).catch(() => ({})),
+    ]).then(([taskRows, teamMap]: [TaskRow[], Record<string, string>]) => {
+      setRows(taskRows.map(t => ({ ...t, teams: teamMap[t.taskNumber] ?? '—' })));
+    }).finally(() => setLoading(false));
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -405,23 +410,24 @@ function TasksTab({ planner }: { planner: string }) {
         <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
       </div>
       <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '520px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '620px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '720px' }}>
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Task #','Current Rev','Description','Active','Actions'].map(h => (
+              {['Task #','Current Rev','Team','Description','Active','Actions'].map(h => (
                 <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && !loading ? (
-              <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks yet — add one above</td></tr>
+              <tr><td colSpan={6} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks yet — add one above</td></tr>
             ) : rows.map((r, i) => (
               <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                 {editId === r.id ? (
                   <>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editTask} onChange={e => setEditTask(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-2 py-1 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.teams ?? '—'}</td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
@@ -445,6 +451,7 @@ function TasksTab({ planner }: { planner: string }) {
                       )}
                     </td>
                     <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.teams ?? '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description || '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
@@ -483,6 +490,7 @@ function WorkOrdersTab({ planner }: { planner: string }) {
   const [editOrder, setEditOrder]     = useState('');
   const [editCustomer, setEditCustomer] = useState('');
   const [editDesc, setEditDesc]       = useState('');
+  const [editRev, setEditRev]         = useState('');
   const [showReport, setShowReport]   = useState(false);
 
   const load = useCallback(() => {
@@ -506,7 +514,7 @@ function WorkOrdersTab({ planner }: { planner: string }) {
   async function handleSaveEdit(id: number) {
     await fetch(`/api/admin/work-orders/${id}`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ orderNumber: editOrder, customerName: editCustomer, description: editDesc, changedBy: planner }),
+      body: JSON.stringify({ orderNumber: editOrder, customerName: editCustomer, description: editDesc, revLevel: editRev, changedBy: planner }),
     });
     setEditId(null); load();
   }
@@ -537,22 +545,23 @@ function WorkOrdersTab({ planner }: { planner: string }) {
         <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
       </div>
       <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '620px' }}>
+        <table className="text-xs w-full border-collapse" style={{ minWidth: '720px' }}>
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Order #','Customer','Description','Active','Actions'].map(h => (
+              {['Order #','Rev','Customer','Description','Active','Actions'].map(h => (
                 <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && !loading ? (
-              <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No work orders yet — add one above</td></tr>
+              <tr><td colSpan={6} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No work orders yet — add one above</td></tr>
             ) : rows.map((r, i) => (
               <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                 {editId === r.id ? (
                   <>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editOrder} onChange={e => setEditOrder(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editRev} onChange={e => setEditRev(e.target.value)} placeholder="e.g. Rev A" className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editCustomer} onChange={e => setEditCustomer(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editDesc} onChange={e => setEditDesc(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
@@ -563,12 +572,13 @@ function WorkOrdersTab({ planner }: { planner: string }) {
                 ) : (
                   <>
                     <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.orderNumber}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.revLevel || '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.customerName || '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.description || '—'}</td>
                     <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                       <div className="flex gap-1.5">
-                        <GhostBtn onClick={() => { setEditId(r.id); setEditOrder(r.orderNumber); setEditCustomer(r.customerName || ''); setEditDesc(r.description || ''); }}>Edit</GhostBtn>
+                        <GhostBtn onClick={() => { setEditId(r.id); setEditOrder(r.orderNumber); setEditCustomer(r.customerName || ''); setEditDesc(r.description || ''); setEditRev(r.revLevel || ''); }}>Edit</GhostBtn>
                         <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
                       </div>
                     </td>
