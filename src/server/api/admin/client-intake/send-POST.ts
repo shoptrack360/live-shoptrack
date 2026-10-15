@@ -184,8 +184,8 @@ export default async function handler(req: Request, res: Response) {
   <li><strong>2-tasks.csv</strong> — Your task numbers and current revision levels <em>(do this second)</em></li>
   <li><strong>3-users.csv</strong> — Employee accounts, badge numbers, and roles</li>
   <li><strong>4-inventory.csv</strong> — Kit and PO baseline inventory per aircraft</li>
-  <li><strong>5-task-planning.csv</strong> — Planned hours and targets per task per aircraft</li>
-  <li><strong>6-team-hours.csv</strong> — Planned hours per team per aircraft</li>
+  <li><strong>5-task-planning.csv</strong> — Planned hours and targets per task (template rows — no aircraft number)</li>
+  <li><strong>6-wo-rev.csv</strong> — WO numbers, revision levels, planned hours, and team assignments</li>
   <li><strong>7-tooling-certs.csv</strong> — Tool IDs, names, and certification dates</li>
   <li><strong>8-employee-training.csv</strong> — Employee training and certification records</li>
 </ol>
@@ -206,7 +206,7 @@ export default async function handler(req: Request, res: Response) {
 <ul>
   <li>Do <strong>not</strong> change the column headers or the order of columns.</li>
   <li>Do <strong>not</strong> save as <code>.xlsx</code> — the system only accepts <code>.csv</code> format.</li>
-  <li>Aircraft numbers in files 3–8 must match exactly what you entered in <strong>1-aircraft.csv</strong>.</li>
+  <li>Aircraft numbers in files 3, 4 must match exactly what you entered in <strong>1-aircraft.csv</strong>. File 6 (<code>6-wo-rev.csv</code>) uses aircraft numbers too — leave blank if not applicable.</li>
   <li>Task numbers in files 5 and 8 must match exactly what you entered in <strong>2-tasks.csv</strong>.</li>
 </ul>
 
@@ -237,8 +237,8 @@ ${seedBlock}
       '  2. 2-tasks.csv             — Task numbers and revision levels (DO THIS SECOND)',
       '  3. 3-users.csv             — Employee accounts, badge numbers, roles',
       '  4. 4-inventory.csv         — Kit/PO baseline inventory per aircraft',
-      '  5. 5-task-planning.csv     — Planned hours and targets per task per aircraft',
-      '  6. 6-team-hours.csv        — Planned hours per team per aircraft',
+      '  5. 5-task-planning.csv     — Planned hours and targets per task (template rows — no aircraft number)',
+      '  6. 6-wo-rev.csv            — WO numbers, revision levels, planned hours, and team assignments',
       '  7. 7-tooling-certs.csv     — Tool IDs, names, certification dates',
       '  8. 8-employee-training.csv — Employee training and certification records',
       '',
@@ -253,7 +253,8 @@ ${seedBlock}
       'IMPORTANT NOTES:',
       '  - Do not change column headers or column order.',
       '  - Do not save as .xlsx — only .csv is accepted.',
-      '  - Aircraft numbers in files 3–8 must match 1-aircraft.csv exactly.',
+      '  - Aircraft numbers in files 3, 4 must match 1-aircraft.csv exactly.',
+      '  - File 6 (6-wo-rev.csv) also uses aircraft numbers — leave blank if not applicable.',
       '  - Task numbers in files 5 and 8 must match 2-tasks.csv exactly.',
       ...(seedInfo.length > 0 ? ['', 'Legacy number seeds to carry forward:', ...seedInfo.map(s => `  ${s}`)] : []),
       '',
