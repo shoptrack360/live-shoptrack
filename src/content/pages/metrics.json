@@ -1,12 +1,12 @@
 {
   "header": {
     "title": "Pulse-Dash",
-    "backLabel": "← Portal",
+    "backLabel": "← Workspace",
     "footer": "ShopTrack 360 · Pulse-Dash"
   },
   "authGate": {
     "message": "Access restricted. Please authenticate.",
-    "backButton": "← Back to Portal"
+    "backButton": "← Workspace"
   },
   "errorBanner": "Failed to load metrics data.",
   "emptyState": "No aircraft data available.",
