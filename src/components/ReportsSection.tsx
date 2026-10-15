@@ -169,13 +169,18 @@ interface RecNcrRow {
 interface RecInspectionRow {
   id: number;
   logId: string;
-  name: string;
-  stampNumber: string;
+  riNumber: string | null;
+  inspectorName: string;
+  inspectorStamp: string;
   poNumber: string;
   kitNumber: string | null;
-  recNcrNumber: string | null;
-  status: string;
-  dateTime: string;
+  partNumber: string;
+  partDescription: string | null;
+  quantity: number;
+  result: string;
+  rncrNumber: string | null;
+  stockedAt: string | null;
+  createdAt: string | null;
 }
 
 interface QaActivitiesRow {
@@ -1099,33 +1104,35 @@ export function RecNcrReport({ filters, period }: {filters: FilterState;period: 
 
 export function RecInspectionReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
-  if (filters.sn.length) params.set('sn', filters.sn.join(','));
   if (filters.po.length) params.set('po', filters.po.join(','));
-  const { data, loading } = useReportData<RecInspectionRow[]>(`/api/reports/receiving-inspection?${params}`, [period, filters.sn.join(','), filters.po.join(',')]);
+  const { data, loading } = useReportData<RecInspectionRow[]>(`/api/reports/rec-inspection?${params}`, [period, filters.po.join(',')]);
   const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
 
   return (
     <ReportTable
-      columns={['Log ID', 'Name', 'Stamp #', 'P.O #', 'Kit #', 'Rec NCR #', 'Status', 'Date/Time']}
+      columns={['RI #', 'Inspector', 'Stamp', 'P.O #', 'Identifier', 'Qty', 'Result', 'RNCR #', 'Date']}
       empty={rows.length === 0}>
-      
-      {rows.map((row, ri) =>
-      <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-          <RowNum n={ri} />
-          <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
-          <TCell>{row.name}</TCell>
-          <TCell>{row.stampNumber}</TCell>
-          <TCell>{row.poNumber}</TCell>
-          <TCell>{row.kitNumber ?? '—'}</TCell>
-          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.recNcrNumber ?? '—'}</TCell>
-          <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
-          <TCell>{fmtDt(row.dateTime)}</TCell>
-        </tr>
-      )}
+      {rows.map((row, ri) => {
+        const resultColor = row.result === 'APPROVED' ? 'hsl(var(--portal-status-green))' : row.result === 'REJECTED' ? 'hsl(var(--portal-status-red))' : 'hsl(var(--portal-status-amber))';
+        const identifier = row.kitNumber ? `Kit ${row.kitNumber}` : row.partNumber;
+        return (
+          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+            <RowNum n={ri} />
+            <TCell color="hsl(var(--muted-foreground))">{row.riNumber ?? row.logId}</TCell>
+            <TCell>{row.inspectorName}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.inspectorStamp}</TCell>
+            <TCell>{row.poNumber}</TCell>
+            <TCell bold>{identifier}</TCell>
+            <TCell>{row.quantity}</TCell>
+            <TCell color={resultColor} bold>{row.result}</TCell>
+            <TCell color="hsl(var(--muted-foreground) / 0.7)">{row.rncrNumber ?? '—'}</TCell>
+            <TCell>{fmtDate(row.createdAt)}</TCell>
+          </tr>
+        );
+      })}
     </ReportTable>);
-
 }
 
 export function QaActivitiesReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {

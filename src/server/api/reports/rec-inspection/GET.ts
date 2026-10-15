@@ -2,15 +2,14 @@
  * GET /api/reports/rec-inspection
  *
  * All-Time Receiving Inspection log — tenant-scoped, period-filterable.
- * Returns rows from receiving_inspection ordered by date_time DESC.
+ * Reads from receiving_log (the live Receiving module table).
  *
  * Query params:
- *   period — daily | weekly | monthly | yearly (optional)
- *   sn     — filter by aircraft number (optional, matched via inventory join)
+ *   period — daily | weekly | cum-monthly | cum-yearly (optional; omit = all time)
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { receivingInspection } from '../../../db/schema.js';
+import { receivingLog } from '../../../db/schema.js';
 import { desc, eq, gte, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { getPeriodRange } from '../../../lib/periodRange.js';
@@ -22,16 +21,16 @@ export default async function handler(req: Request, res: Response) {
     const { period } = req.query as Record<string, string | undefined>;
 
     const range = getPeriodRange(period);
-    const conditions: SQL[] = [eq(receivingInspection.tenantId, tenant.id) as SQL];
+    const conditions: SQL[] = [eq(receivingLog.tenantId, tenant.id) as SQL];
     if (range) {
-      conditions.push(gte(receivingInspection.dateTime, range.from) as SQL);
+      conditions.push(gte(receivingLog.createdAt, range.from) as SQL);
     }
 
     const rows = await db
       .select()
-      .from(receivingInspection)
+      .from(receivingLog)
       .where(and(...conditions))
-      .orderBy(desc(receivingInspection.dateTime))
+      .orderBy(desc(receivingLog.createdAt))
       .limit(1000);
 
     res.json(rows);
