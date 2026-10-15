@@ -6705,6 +6705,22 @@
       "classifiedAt": 1792107575837,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792107569996_file_bcuRSYWOcV.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A CSV spreadsheet containing team hours baseline data with planned and actual hours tracked for two teams. The user's prompt suggests dissatisfaction with the content but provides no clear directive for how to use or integrate this file into the website build.",
+      "fileName": "screenshot-2026-10-15T23-46-34.jpg",
+      "classifiedAt": 1792108001737,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792107995375_file_6AD_KQEDNk.jpg"
     }
   ]
 }
