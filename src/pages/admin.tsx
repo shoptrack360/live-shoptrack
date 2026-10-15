@@ -295,7 +295,7 @@ function ReworkCorrectionPanel() {
   }, [reason]);
 
   const fieldCls = 'rounded-sm px-2 py-1.5 text-xs font-mono outline-none w-full';
-  const inputCss: React.CSSProperties = { background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' };
+  const inputStyle: React.CSSProperties = { background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' };
 
   return (
     <div className="flex flex-col gap-4 rounded-sm p-4" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
@@ -319,30 +319,30 @@ function ReworkCorrectionPanel() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Tech Name</label>
-          <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="Partial name…" className={fieldCls} style={inputCss}
+          <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="Partial name…" className={fieldCls} style={inputStyle}
             onKeyDown={e => e.key === 'Enter' && search()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Task #</label>
-          <input value={filterTask} onChange={e => setFilterTask(e.target.value)} placeholder="Partial task…" className={fieldCls} style={inputCss}
+          <input value={filterTask} onChange={e => setFilterTask(e.target.value)} placeholder="Partial task…" className={fieldCls} style={inputStyle}
             onKeyDown={e => e.key === 'Enter' && search()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Aircraft S/N</label>
-          <input value={filterSN} onChange={e => setFilterSN(e.target.value)} placeholder="Partial S/N…" className={fieldCls} style={inputCss}
+          <input value={filterSN} onChange={e => setFilterSN(e.target.value)} placeholder="Partial S/N…" className={fieldCls} style={inputStyle}
             onKeyDown={e => e.key === 'Enter' && search()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Date From</label>
-          <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className={fieldCls} style={inputCss} />
+          <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className={fieldCls} style={inputStyle} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Date To</label>
-          <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className={fieldCls} style={inputCss} />
+          <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className={fieldCls} style={inputStyle} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Rework Flag</label>
-          <select value={filterRework} onChange={e => setFilterRework(e.target.value as 'all' | 'true' | 'false')} className={fieldCls} style={inputCss}>
+          <select value={filterRework} onChange={e => setFilterRework(e.target.value as 'all' | 'true' | 'false')} className={fieldCls} style={inputStyle}>
             <option value="all">All rows</option>
             <option value="true">Rework = YES</option>
             <option value="false">Rework = NO</option>
@@ -3476,11 +3476,22 @@ function ImportTab() {
           <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
             Columns: <span className="font-mono" style={{ color: 'hsl(var(--primary))' }}>{headers.join(', ')}</span>
           </p>
-          <button onClick={() => downloadCsv(MODE_SAMPLE[mode], `${mode}-template.csv`)}
-          className="px-3 py-1 rounded text-xs font-semibold transition-all"
-          style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
-            ⬇ Download CSV Template
-          </button>
+          {mode === 'task-planning' ? (
+            <a
+              href="/api/admin/import/task-planning-template"
+              download="task-planning-template.xlsx"
+              className="px-3 py-1 rounded text-xs font-semibold transition-all"
+              style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', textDecoration: 'none' }}
+            >
+              ⬇ Download Protected Excel Template
+            </a>
+          ) : (
+            <button onClick={() => downloadCsv(MODE_SAMPLE[mode], `${mode}-template.csv`)}
+            className="px-3 py-1 rounded text-xs font-semibold transition-all"
+            style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+              ⬇ Download CSV Template
+            </button>
+          )}
         </div>
       </div>
 
