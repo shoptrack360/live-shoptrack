@@ -6494,6 +6494,22 @@
       "classifiedAt": 1792084413530,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792084366572_file_Tilha1ldbi.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an application error from Shoptrack360, showing a JavaScript TypeError. The user references a 'planning page' and 'workorder tab,' suggesting this may be a reference to an existing system interface or a problem to avoid.",
+      "fileName": "screenshot-2026-10-15T19-36-43.jpg",
+      "classifiedAt": 1792093095807,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792093003473_file_iI6bLD9Lyu.jpg"
     }
   ]
 }

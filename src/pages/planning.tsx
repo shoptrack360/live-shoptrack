@@ -495,7 +495,7 @@ function WorkOrdersTab({ planner }: { planner: string }) {
 
   const load = useCallback(() => {
     setLoading(true);
-    fetch('/api/admin/work-orders').then(r => r.json()).then(setRows).finally(() => setLoading(false));
+    fetch('/api/admin/work-orders').then(r => r.json()).then(d => setRows(Array.isArray(d) ? d : [])).finally(() => setLoading(false));
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -875,7 +875,7 @@ function RecordsTab() {
       fetch('/api/admin/tasks').then(r => r.json()),
       fetch('/api/admin/work-orders').then(r => r.json()),
     ]).then(([h, a, t, w]) => {
-      setHistory(h); setAircraft(a); setTasks(t); setWorkOrders(w);
+      setHistory(Array.isArray(h) ? h : []); setAircraft(Array.isArray(a) ? a : []); setTasks(Array.isArray(t) ? t : []); setWorkOrders(Array.isArray(w) ? w : []);
     }).finally(() => setLoading(false));
   }, []);
   useEffect(() => { load(); }, [load]);
