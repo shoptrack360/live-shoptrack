@@ -168,8 +168,8 @@ export default function SystemStatusPage() {
               </div>
               <div className="mt-3 px-4 py-2.5 rounded-lg text-xs"
                 style={{ background: 'hsl(var(--primary) / 0.06)', border: '1px solid hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>
-                <strong style={{ color: 'hsl(var(--primary))' }}>G-Dash & Pulse Dash</strong> query the database directly — no external hop.
-                Designed for 10+ simultaneous overhead screens with no performance degradation.
+                <strong style={{ color: 'hsl(var(--primary))' }}>G-Dash & Pulse Dash</strong> query MySQL directly — no BigQuery hop.
+                G-Dash polls every 50–70 seconds with per-monitor random jitter, designed for 10+ simultaneous overhead screens.
                 Pulse Dash is fully mobile and portrait-responsive.
               </div>
             </motion.div>
@@ -197,8 +197,9 @@ export default function SystemStatusPage() {
               </div>
               <div className="mt-3 px-4 py-2.5 rounded-lg text-xs"
                 style={{ background: 'hsl(var(--accent) / 0.06)', border: '1px solid hsl(var(--accent) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>
-                <strong style={{ color: 'hsl(var(--accent))' }}>Client reporting</strong> flows through GCP BigQuery to Looker Studio on an automated sync cadence.
-                Dashboards stay current without any manual exports or scheduled jobs.
+                <strong style={{ color: 'hsl(var(--accent))' }}>Sync cadence:</strong> MySQL → BigQuery delta sync runs every 60 seconds automatically.
+                Only new or updated records are transferred — no full table reloads. Looker Studio dashboards
+                reflect data that is at most 60–90 seconds old at any given time.
               </div>
             </motion.div>
           </motion.section>
@@ -351,13 +352,13 @@ export default function SystemStatusPage() {
                 },
                 {
                   icon: '📡',
-                  title: 'Always-On Dashboard Feeds',
-                  body: 'Overhead dashboards are engineered to support 10+ simultaneous screens across multiple locations with no performance degradation. Each screen operates independently — one slow network connection never affects the others.',
+                  title: 'G-Dash Jitter Design',
+                  body: 'The overhead dashboard poll interval is randomized ±10 seconds around a 50–70 second base. When multiple locations run G-Dash simultaneously, their queries are naturally staggered — preventing synchronized database spikes and keeping overhead screen latency smooth across all sites.',
                 },
                 {
                   icon: '🗂️',
-                  title: 'Efficient Cloud Sync',
-                  body: 'The analytics pipeline to BigQuery is designed to stay lightweight as data volume grows across tenants. Sync overhead scales with activity, not total data size — keeping cloud costs predictable as the platform expands.',
+                  title: 'Delta-Only BigQuery Sync',
+                  body: 'The MySQL → BigQuery pipeline transfers only new or changed records on each 60-second cycle — never a full table reload. As data volume grows across tenants, sync overhead stays proportional to activity, not total row count.',
                 },
                 {
                   icon: '📦',
