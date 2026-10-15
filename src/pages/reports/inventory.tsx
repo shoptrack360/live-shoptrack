@@ -47,7 +47,7 @@ export default function InventoryReportPage() {
       const token = sessionStorage.getItem('lst_portal_token');
       const headers: Record<string, string> = {};
       if (token) headers['x-portal-token'] = token;
-      const res = await fetch('/api/stockroom/inventory', { headers });
+      const res = await fetch('/api/reports/inventory', { headers });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json() as { inventory: InventoryRow[] } | { rows: InventoryRow[] } | InventoryRow[];
       if (Array.isArray(json)) setRows(json);

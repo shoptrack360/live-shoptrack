@@ -267,6 +267,11 @@ export default function WoLog({ session, onOpen, onNew }: Props) {
                         <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
                           · Task {wo.taskNumber}
                         </span>
+                        {wo.revLevel && (
+                          <span className="text-xs font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                            {wo.revLevel}
+                          </span>
+                        )}
                       </>
                     )}
                   </div>
