@@ -6689,6 +6689,22 @@
       "classifiedAt": 1792103948691,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792103844836_file_ESvN2jDek4.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A Gmail attachment list showing 8 CSV data files (aircraft, tasks, users, inventory, team hours, task planning, tooling certs, employee training) from ShopTrack 360 Team—legacy templates or data exports for reference.",
+      "fileName": "screenshot-2026-10-15T23-39-29.jpg",
+      "classifiedAt": 1792107575837,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792107569996_file_bcuRSYWOcV.jpg"
     }
   ]
 }
