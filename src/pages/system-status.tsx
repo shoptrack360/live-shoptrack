@@ -286,7 +286,7 @@ export default function SystemStatusPage() {
                 from every other account on the platform.
               </p>
             </motion.div>
-            <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
                 {
                   icon: '🔒',
@@ -294,9 +294,14 @@ export default function SystemStatusPage() {
                   body: 'Every database record is scoped to a tenant ID. A query from one tenant can never return data belonging to another — enforced at the query layer, not just the UI.',
                 },
                 {
+                  icon: '🏭',
+                  title: 'Multi-Location Support',
+                  body: 'A single client organization can run ShopTrack 360 across multiple manufacturing or MRO locations — each as its own fully isolated tenant. Users, timesheets, WOs, NCRs, and reports are completely separate per site. Owner-level accounts retain cross-tenant visibility for corporate oversight.',
+                },
+                {
                   icon: '🌐',
                   title: 'Custom Domains',
-                  body: 'Each tenant can operate on their own subdomain (client.shoptrack360.com) or a fully custom domain (portal.client.com). DNS routing is handled automatically.',
+                  body: 'Each tenant can operate on their own subdomain (client.shoptrack360.com) or a fully custom domain (portal.client.com). DNS routing is handled automatically — no configuration required from the client.',
                 },
                 {
                   icon: '📦',

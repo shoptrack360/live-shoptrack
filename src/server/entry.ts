@@ -33,6 +33,7 @@ import { migrateTaskPlanningRevLevel } from "./db/migrate-task-planning-rev-leve
 import { migrateNcrSequences } from "./db/migrate-ncr-sequences.js";
 import { migrateWorkOrdersRevLevel } from "./db/migrate-work-orders-rev-level.js";
 import { migrateBaselineSnapshots } from "./db/migrate-baseline-snapshots.js";
+import { migratePerformanceIndexes } from "./db/migrate-performance-indexes.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -530,6 +531,7 @@ void migrateTaskPlanningRevLevel();
 void migrateNcrSequences();
 void migrateWorkOrdersRevLevel();
 void migrateBaselineSnapshots();
+void migratePerformanceIndexes();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
