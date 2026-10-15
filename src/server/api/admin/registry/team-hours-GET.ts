@@ -8,9 +8,13 @@ export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
     if (!tenant) return res.status(401).json({ error: 'Unauthorized' });
-    const rows = await db.select().from(teamHours).where(eq(teamHours.tenantId, tenant.id)).orderBy(asc(teamHours.team), asc(teamHours.aircraftNumber));
+    const rows = await db
+      .select()
+      .from(teamHours)
+      .where(eq(teamHours.tenantId, tenant.id))
+      .orderBy(asc(teamHours.woNumber), asc(teamHours.team), asc(teamHours.aircraftNumber));
     res.json(rows);
   } catch (err) {
-    res.status(500).json({ error: 'Failed to fetch team hours', message: String(err) });
+    res.status(500).json({ error: 'Failed to fetch WO & Rev rows', message: String(err) });
   }
 }

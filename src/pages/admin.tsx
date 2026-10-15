@@ -295,7 +295,11 @@ function ReworkCorrectionPanel() {
   }, [reason]);
 
   const fieldCls = 'rounded-sm px-2 py-1.5 text-xs font-mono outline-none w-full';
-  const inputStyle: React.CSSProperties = { background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' };
+  const mkFieldStyle = (): React.CSSProperties => ({
+    background: 'hsl(var(--background))',
+    border: '1px solid hsl(var(--primary) / 0.3)',
+    color: 'hsl(var(--foreground))',
+  });
 
   return (
     <div className="flex flex-col gap-4 rounded-sm p-4" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
@@ -319,30 +323,30 @@ function ReworkCorrectionPanel() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Tech Name</label>
-          <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="Partial name…" className={fieldCls} style={inputStyle}
+          <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="Partial name…" className={fieldCls} style={mkFieldStyle()}
             onKeyDown={e => e.key === 'Enter' && search()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Task #</label>
-          <input value={filterTask} onChange={e => setFilterTask(e.target.value)} placeholder="Partial task…" className={fieldCls} style={inputStyle}
+          <input value={filterTask} onChange={e => setFilterTask(e.target.value)} placeholder="Partial task…" className={fieldCls} style={mkFieldStyle()}
             onKeyDown={e => e.key === 'Enter' && search()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Aircraft S/N</label>
-          <input value={filterSN} onChange={e => setFilterSN(e.target.value)} placeholder="Partial S/N…" className={fieldCls} style={inputStyle}
+          <input value={filterSN} onChange={e => setFilterSN(e.target.value)} placeholder="Partial S/N…" className={fieldCls} style={mkFieldStyle()}
             onKeyDown={e => e.key === 'Enter' && search()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Date From</label>
-          <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className={fieldCls} style={inputStyle} />
+          <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className={fieldCls} style={mkFieldStyle()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Date To</label>
-          <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className={fieldCls} style={inputStyle} />
+          <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className={fieldCls} style={mkFieldStyle()} />
         </div>
         <div className="flex flex-col gap-1">
           <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Rework Flag</label>
-          <select value={filterRework} onChange={e => setFilterRework(e.target.value as 'all' | 'true' | 'false')} className={fieldCls} style={inputStyle}>
+          <select value={filterRework} onChange={e => setFilterRework(e.target.value as 'all' | 'true' | 'false')} className={fieldCls} style={mkFieldStyle()}>
             <option value="all">All rows</option>
             <option value="true">Rework = YES</option>
             <option value="false">Rework = NO</option>
@@ -1884,7 +1888,7 @@ const CURRENT_SESSION_VER = '4'; // bumped: now stores portal token
 
 type ImportMode =
 'aircraft' | 'tasks' | 'users' |
-'inventory' | 'task-planning' | 'team-hours' |
+'inventory' | 'task-planning' | 'wo-rev' |
 'tooling-certs' | 'employee-training' | 'delivery-dates';
 
 interface RowResult {
@@ -1901,14 +1905,14 @@ const MODE_ENDPOINT: Record<ImportMode, string> = {
   'users': '/api/admin/import/users',
   'inventory': '/api/admin/import/inventory',
   'task-planning': '/api/admin/import/task-planning',
-  'team-hours': '/api/admin/import/team-hours',
+  'wo-rev': '/api/admin/import/wo-rev',
   'tooling-certs': '/api/admin/import/tooling-certs',
   'employee-training': '/api/admin/import/employee-training',
   'delivery-dates': '/api/admin/import/delivery-dates',
 };
 const MODE_MAX_ROWS: Record<ImportMode, number> = {
   'aircraft': 1000, 'tasks': 1000, 'users': 500,
-  'inventory': 2000, 'task-planning': 2000, 'team-hours': 2000,
+  'inventory': 2000, 'task-planning': 2000, 'wo-rev': 2000,
   'tooling-certs': 1000, 'employee-training': 1000, 'delivery-dates': 1000,
 };
 const MODE_HEADERS: Record<ImportMode, string[]> = {
@@ -1916,8 +1920,8 @@ const MODE_HEADERS: Record<ImportMode, string[]> = {
   'tasks': ['taskNumber', 'revLevel'],
   'users': ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'],
   'inventory': ['kitNumber', 'poNumber', 'itemName', 'partNumber'],
-  'task-planning': ['aircraftNumber', 'taskNumber', 'revLevel', 'plannedHours', 'target', 'team', 'plannedProductivity'],
-  'team-hours': ['team', 'aircraftNumber', 'plannedHours'],
+  'task-planning': ['taskNumber', 'revLevel', 'plannedHours', 'target', 'team', 'plannedProductivity'],
+  'wo-rev': ['woNumber', 'revLevel', 'plannedHours', 'target', 'team', 'aircraftNumber', 'plannedProductivity'],
   'tooling-certs': ['toolId', 'toolName', 'certificationDate', 'expiryDate', 'certifiedBy'],
   'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email'],
   'delivery-dates': ['serialNumber', 'promiseDeliveryDate'],
@@ -1929,7 +1933,7 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
   'users': ['username', 'badgeNumber', 'passcode', 'role'],
   'inventory': ['kitNumber', 'poNumber'],
   'task-planning': ['taskNumber', 'plannedHours', 'target'],
-  'team-hours': ['team', 'aircraftNumber', 'plannedHours'],
+  'wo-rev': ['woNumber', 'revLevel'],
   'tooling-certs': ['toolId', 'toolName'],
   'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType'],
   'delivery-dates': ['serialNumber', 'promiseDeliveryDate'],
@@ -1939,8 +1943,8 @@ const MODE_SAMPLE: Record<ImportMode, string> = {
   'tasks': 'taskNumber,revLevel\n',
   'users': 'username,badgeNumber,stampNumber,passcode,role\n',
   'inventory': 'kitNumber,poNumber,itemName,partNumber\n',
-  'task-planning': 'aircraftNumber,taskNumber,revLevel,plannedHours,target,team,plannedProductivity\n',
-  'team-hours': 'team,aircraftNumber,plannedHours\n',
+  'task-planning': 'taskNumber,revLevel,plannedHours,target,team,plannedProductivity\n',
+  'wo-rev': 'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity\nMFG-0001,Rev A,12,85.00%,5,,85.00%\n',
   'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\n',
   'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\n',
   'delivery-dates': 'serialNumber,promiseDeliveryDate\n1050,05-10-2026\n1051,06-15-2026\n',
@@ -3227,7 +3231,7 @@ function ImportTab() {
   // Mode button groups — 3 rows for visual grouping
   const modeRows: ImportMode[][] = [
   ['aircraft', 'tasks', 'users'],
-  ['inventory', 'task-planning', 'team-hours'],
+  ['inventory', 'task-planning', 'wo-rev'],
   ['tooling-certs', 'employee-training', 'delivery-dates']];
 
 
@@ -3238,7 +3242,7 @@ function ImportTab() {
     if (m === 'users') return '👤 Users';
     if (m === 'inventory') return '📦 Inventory';
     if (m === 'task-planning') return '📊 Task Planning';
-    if (m === 'team-hours') return '⏱ Team Hours';
+    if (m === 'wo-rev') return '🔩 WO & Rev';
     if (m === 'tooling-certs') return '🔧 Tooling Certs';
     if (m === 'delivery-dates') return '📅 Delivery Dates';
     return '🎓 Employee Training';
@@ -3249,8 +3253,8 @@ function ImportTab() {
     if (m === 'tasks') return 'Required: taskNumber, revLevel. Existing tasks are updated; new tasks get a rev history seed row.';
     if (m === 'users') return 'Required: username, badgeNumber, passcode, role. stampNumber required for tech/inspector. Existing usernames are skipped.';
     if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber. No S/N needed — assigned at runtime in the Inventory Tracker. Status/stock/kitState are managed by the Inventory Tracker.';
-    if (m === 'task-planning') return 'Required: taskNumber. Optional: aircraftNumber (omit for template rows), plannedHours, target, revLevel (e.g. "Rev B"), team, plannedProductivity. To update a single aircraft rev: include aircraftNumber + taskNumber + revLevel only.';
-    if (m === 'team-hours') return 'Required: team, aircraftNumber. Optional: plannedHours (actual hours are tracked by the system). team and plannedHours are optional for clients without a team structure.';
+    if (m === 'task-planning') return 'Required: taskNumber. Optional: plannedHours, target, revLevel (e.g. "Rev B"), team, plannedProductivity. Template rows have no S/N — use Assign Product Structure to stamp them to an aircraft. Task # and Rev Level must match Template #2 (Tasks).';
+    if (m === 'wo-rev') return 'Required: woNumber (format: MFG-0001), revLevel (e.g. "Rev A"). Optional: plannedHours, target, team, aircraftNumber, plannedProductivity. One row per WO number.';
     if (m === 'tooling-certs') return 'Required: toolId, toolName. Optional: certificationDate, expiryDate, certifiedBy. Dates: MM-DD-YYYY.';
     if (m === 'delivery-dates') return 'Required: serialNumber, promiseDeliveryDate. Updates the contracted delivery date on existing aircraft. Aircraft must already be registered. Date format: MM-DD-YYYY.';
     return 'Required: trainingId, employeeName, badgeNumber, trainingType. Optional: taskNumber, department, courseName, completionDate, expiryDate, instructor, email.';
@@ -3485,6 +3489,15 @@ function ImportTab() {
             >
               ⬇ Download Protected Excel Template
             </a>
+          ) : mode === 'wo-rev' ? (
+            <a
+              href="/api/admin/import/wo-rev-template"
+              download="wo-rev-template.xlsx"
+              className="px-3 py-1 rounded text-xs font-semibold transition-all"
+              style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', textDecoration: 'none' }}
+            >
+              ⬇ Download Protected Excel Template
+            </a>
           ) : (
             <button onClick={() => downloadCsv(MODE_SAMPLE[mode], `${mode}-template.csv`)}
             className="px-3 py-1 rounded text-xs font-semibold transition-all"
@@ -3585,6 +3598,9 @@ function ImportTab() {
               <thead>
                 <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
                   <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Key</th>
+                  {(mode === 'task-planning' || mode === 'wo-rev') && (
+                    <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Team</th>
+                  )}
                   <th className="px-3 py-2 text-left font-semibold border-b border-r" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Status</th>
                   <th className="px-3 py-2 text-left font-semibold border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Note</th>
                 </tr>
@@ -3593,6 +3609,11 @@ function ImportTab() {
                 {summary.results.map((r, i) =>
               <tr key={i} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
                     <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{modeResultKey(mode, r) ?? '—'}</td>
+                    {(mode === 'task-planning' || mode === 'wo-rev') && (
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: (r as Record<string, string>).team ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>
+                        {(r as Record<string, string>).team || <span style={{ fontStyle: 'italic' }}>—</span>}
+                      </td>
+                    )}
                     <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: statusColor(r.status) }}>{r.status}</td>
                     <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.message || '—'}</td>
                   </tr>
@@ -3666,21 +3687,22 @@ function ImportTab() {
       <TaskPlanningRegistry />
       
 
-      {/* Team Hours Registry — team and plannedHours are optional columns;
-           clients without a team structure can leave them blank.
-           Re-populate via Bulk Import → Team Hours when needed. */}
-      <RegistryPanel<{id: number;team: string;aircraftNumber: string;actualHours: string;plannedHours: string;}>
-        icon="⏱" title="Team Hours Registry"
+      {/* WO & Rev Registry — woNumber and revLevel are the primary key;
+           team and aircraftNumber are optional. Re-populate via Bulk Import → WO & Rev. */}
+      <RegistryPanel<{id: number;woNumber: string | null;revLevel: string | null;team: string | null;aircraftNumber: string | null;actualHours: string;plannedHours: string;}>
+        icon="🔩" title="WO & Rev Registry"
         fetchUrl="/api/admin/registry/team-hours"
         deleteUrl={(id) => `/api/admin/registry/team-hours/${id}`}
         cols={[
-        { label: 'Team', render: (r) => <span className="font-semibold">{r.team || <span className="text-muted-foreground italic">—</span>}</span> },
-        { label: 'S/N', render: (r) => <span className="font-mono">{r.aircraftNumber}</span> },
+        { label: 'WO #', render: (r) => <span className="font-mono font-semibold">{r.woNumber || <span style={{ fontStyle: 'italic', color: 'hsl(var(--muted-foreground))' }}>—</span>}</span> },
+        { label: 'Rev', render: (r) => r.revLevel || '—' },
+        { label: 'Team', render: (r) => r.team || <span style={{ fontStyle: 'italic', color: 'hsl(var(--muted-foreground))' }}>—</span> },
+        { label: 'S/N', render: (r) => <span className="font-mono">{r.aircraftNumber || '—'}</span> },
         { label: 'Actual Hrs', render: (r) => r.actualHours },
-        { label: 'Planned Hrs', render: (r) => r.plannedHours || <span className="text-muted-foreground italic">—</span> }]
+        { label: 'Planned Hrs', render: (r) => r.plannedHours || '—' }]
         }
-        searchFn={(r, q) => (r.team || '').toLowerCase().includes(q) || r.aircraftNumber.toLowerCase().includes(q)}
-        confirmLabel={(r) => `${r.team || 'No team'} / S/N ${r.aircraftNumber}`} />
+        searchFn={(r, q) => (r.woNumber || '').toLowerCase().includes(q) || (r.team || '').toLowerCase().includes(q) || (r.aircraftNumber || '').toLowerCase().includes(q)}
+        confirmLabel={(r) => `${r.woNumber || 'No WO'} ${r.revLevel || ''}`} />
       
 
       {/* Tooling Certs Registry */}

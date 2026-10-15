@@ -9,8 +9,9 @@
 import type { Request, Response } from 'express';
 import * as XLSX from 'xlsx';
 
+// aircraftNumber removed — template rows always have blank S/N; the column
+// was confusing clients. S/N is stamped later via Assign Product Structure.
 const HEADERS = [
-  'aircraftNumber',
   'taskNumber',
   'revLevel',
   'plannedHours',
@@ -20,9 +21,9 @@ const HEADERS = [
 ];
 
 const SAMPLE_ROWS = [
-  ['', '01-0300', 'Rev A', '12', '85.00%', '5', '85.00%'],
-  ['', '01-0400', 'Rev A', '5',  '85.00%', '5', '85.00%'],
-  ['', '',        '',      '',   '',        '',  ''       ],
+  ['01-0300', 'Rev A', '12', '85.00%', '5', '85.00%'],
+  ['01-0400', 'Rev A', '5',  '85.00%', '5', '85.00%'],
+  ['',        '',      '',   '',        '',  ''       ],
 ];
 
 export default function handler(_req: Request, res: Response) {

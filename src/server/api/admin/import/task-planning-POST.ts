@@ -32,6 +32,7 @@ interface PlanningRow {
 
 interface RowResult {
   key:      string;
+  team?:    string | null;
   status:   'inserted' | 'updated' | 'skipped' | 'error';
   message?: string;
 }
@@ -100,7 +101,7 @@ export default async function handler(req: Request, res: Response) {
               plannedProductivity: sql`VALUES(planned_productivity)`,
             },
           });
-          results.push({ key, status: 'inserted' });
+          results.push({ key, team, status: 'inserted' });
           inserted++;
         } else {
           await db.update(taskPlanning)
@@ -116,7 +117,7 @@ export default async function handler(req: Request, res: Response) {
               eq(taskPlanning.aircraftNumber, aircraftNumber),
               eq(taskPlanning.taskNumber,     taskNumber),
             ));
-          results.push({ key, status: 'updated' });
+          results.push({ key, team, status: 'updated' });
           updated++;
         }
       } catch (rowErr) {

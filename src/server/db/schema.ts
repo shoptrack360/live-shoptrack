@@ -718,21 +718,27 @@ export const taskPlanning = mysqlTable('task_planning', {
   uniqueIndex('uq_task_planning_key').on(t.tenantId, t.aircraftNumber, t.taskNumber),
 ]);
 
-// ── Team Hours (Puls-Dash source) ─────────────────────────────────────────────
-// Columns: Team | Aircraft S/N # | Actual Hours | Planned Hours
-// One row per Team × Aircraft combination; "Don't change the data below" note
-// in source — this is a reference/planning baseline, not a live-computed view.
+// ── Team Hours / WO & Rev (Template #6) ──────────────────────────────────────
+// Dual-purpose table:
+//   Legacy rows: keyed on (tenantId, team, aircraftNumber) — old team-hours import
+//   WO & Rev rows: keyed on (tenantId, woNumber) — new WO & Rev import (Template #6)
+// woNumber format: MFG-XXXX
+// team and aircraftNumber are optional on WO & Rev rows.
 export const teamHours = mysqlTable('team_hours', {
-  id:             int('id').primaryKey().autoincrement(),
-  tenantId:       int('tenant_id').notNull().default(1),
-  team:           varchar('team', { length: 64 }).notNull(),
-  aircraftNumber: varchar('aircraft_number', { length: 64 }).notNull(),
-  actualHours:    varchar('actual_hours', { length: 16 }).notNull().default('0:00:00'),
-  plannedHours:   varchar('planned_hours', { length: 16 }).notNull().default('0:00:00'),
-  createdAt:      timestamp('created_at').defaultNow(),
+  id:                  int('id').primaryKey().autoincrement(),
+  tenantId:            int('tenant_id').notNull().default(1),
+  woNumber:            varchar('wo_number', { length: 32 }),
+  revLevel:            varchar('rev_level', { length: 32 }),
+  team:                varchar('team', { length: 64 }),
+  aircraftNumber:      varchar('aircraft_number', { length: 64 }),
+  actualHours:         varchar('actual_hours', { length: 16 }).notNull().default('0:00:00'),
+  plannedHours:        varchar('planned_hours', { length: 16 }).notNull().default('0:00:00'),
+  target:              varchar('target', { length: 16 }),
+  plannedProductivity: varchar('planned_productivity', { length: 16 }),
+  createdAt:           timestamp('created_at').defaultNow(),
 }, (t) => [
   index('idx_team_hours_tenant').on(t.tenantId),
-  uniqueIndex('uq_team_hours_key').on(t.tenantId, t.team, t.aircraftNumber),
+  index('idx_team_hours_wo_number').on(t.tenantId, t.woNumber),
 ]);
 
 // ── Aircraft Summary (KPI dashboard source) ───────────────────────────────────

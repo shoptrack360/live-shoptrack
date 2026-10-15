@@ -34,6 +34,7 @@ import { migrateNcrSequences } from "./db/migrate-ncr-sequences.js";
 import { migrateWorkOrdersRevLevel } from "./db/migrate-work-orders-rev-level.js";
 import { migrateBaselineSnapshots } from "./db/migrate-baseline-snapshots.js";
 import { migratePerformanceIndexes } from "./db/migrate-performance-indexes.js";
+import { migrateWoRevToTeamHours } from "./db/migrations/add-wo-rev-to-team-hours.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
 
@@ -532,6 +533,7 @@ void migrateNcrSequences();
 void migrateWorkOrdersRevLevel();
 void migrateBaselineSnapshots();
 void migratePerformanceIndexes();
+void migrateWoRevToTeamHours();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
@@ -553,6 +555,8 @@ import admin__import__task_planning__post from "./api/admin/import/task-planning
 import admin__import__task_planning_template__get from "./api/admin/import/task-planning-template-GET.js";
 import admin__client_intake__send__post from "./api/admin/client-intake/send-POST.js";
 import admin__import__team_hours__post from "./api/admin/import/team-hours-POST.js";
+import admin__import__wo_rev__post from "./api/admin/import/wo-rev-POST.js";
+import admin__import__wo_rev_template__get from "./api/admin/import/wo-rev-template-GET.js";
 import admin__import__tooling_certs__post from "./api/admin/import/tooling-certs-POST.js";
 import admin__import__employee_training__post from "./api/admin/import/employee-training-POST.js";
 import admin__import__delivery_dates__post from "./api/admin/import/delivery-dates-POST.js";
@@ -584,6 +588,8 @@ app.post("/api/admin/import/task-planning",                admin__import__task_p
 app.get("/api/admin/import/task-planning-template",       admin__import__task_planning_template__get);
 app.post("/api/admin/client-intake/send",                 admin__client_intake__send__post);
 app.post("/api/admin/import/team-hours",        admin__import__team_hours__post);
+app.post("/api/admin/import/wo-rev",             admin__import__wo_rev__post);
+app.get("/api/admin/import/wo-rev-template",     admin__import__wo_rev_template__get);
 app.post("/api/admin/import/tooling-certs",     admin__import__tooling_certs__post);
 app.post("/api/admin/import/employee-training", admin__import__employee_training__post);
 app.post("/api/admin/import/delivery-dates",    admin__import__delivery_dates__post);
