@@ -102,8 +102,22 @@ export interface GDashData {
 
 // ── Hook ─────────────────────────────────────────────────────────────────────
 
-const POLL_MS   = 60_000;   // poll every 60 s; state only updates when data changes
+/**
+ * Base poll interval: 60 s.
+ * Each cycle adds a random ±10 s jitter so that up to 10 overhead monitors
+ * spread their requests across a 20-second window instead of all hitting the
+ * API at the same moment.  Net effect: worst-case simultaneous load drops from
+ * 10 concurrent requests to ~1 per second on average.
+ */
+const POLL_BASE_MS  = 60_000;
+const POLL_JITTER_MS = 10_000; // ± this value
 const TOKEN_KEY = 'lst_portal_token';
+
+/** Returns a poll delay of 60 s ± up to 10 s (never less than 50 s). */
+function nextPollMs(): number {
+  const jitter = (Math.random() * 2 - 1) * POLL_JITTER_MS; // –10 000 … +10 000
+  return Math.round(POLL_BASE_MS + jitter);                 // 50 000 … 70 000
+}
 
 function getHeaders(): Record<string, string> {
   const token = typeof window !== 'undefined'
@@ -126,7 +140,7 @@ export function useGDash(enabled: boolean) {
   const [lastPolled,  setLastPolled]  = useState<Date | null>(null); // every 60 s
   const [dataChanged, setDataChanged] = useState(false);             // true for 2 s on new data
   const prevRef       = useRef<string>('');
-  const timerRef      = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timerRef      = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flashTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const fetchAll = useCallback(async () => {
@@ -202,11 +216,23 @@ export function useGDash(enabled: boolean) {
 
   useEffect(() => {
     if (!enabled) return;
+
+    let cancelled = false;
+
+    /** Fetch once, then schedule the next fetch with fresh jitter. */
+    async function tick() {
+      await fetchAll();
+      if (!cancelled) {
+        timerRef.current = setTimeout(tick, nextPollMs());
+      }
+    }
+
     setLoading(true);
-    fetchAll();
-    timerRef.current = setInterval(fetchAll, POLL_MS);
+    tick();
+
     return () => {
-      if (timerRef.current)      clearInterval(timerRef.current);
+      cancelled = true;
+      if (timerRef.current)      clearTimeout(timerRef.current);
       if (flashTimerRef.current) clearTimeout(flashTimerRef.current);
     };
   }, [enabled, fetchAll]);
