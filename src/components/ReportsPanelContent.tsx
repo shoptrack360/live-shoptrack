@@ -109,7 +109,7 @@ export default function ReportsPanelContent({
     }
     return 'task-timesheet';
   });
-  const [activePeriod, setActivePeriod] = useState<PeriodId>('all-time');
+  const [activePeriod, setActivePeriod] = useState<PeriodId>('weekly');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
@@ -186,7 +186,6 @@ export default function ReportsPanelContent({
   }
 
   const PERIODS: { id: PeriodId; label: string }[] = [
-    { id: 'all-time', label: 'All Time' },
     { id: 'daily', label: 'Daily' },
     { id: 'weekly', label: 'Weekly' },
     { id: 'cum-monthly', label: 'Cum Monthly' },
