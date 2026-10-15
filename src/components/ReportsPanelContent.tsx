@@ -6,6 +6,7 @@
  * Used by src/pages/reports.tsx.
  */
 import { useState, useCallback } from 'react';
+import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X, ExternalLink, Mail, ArrowLeft,
@@ -103,6 +104,7 @@ export default function ReportsPanelContent({
   onClose?: () => void;
   woTemplateEnabled?: boolean;
 }) {
+  const navigate = useNavigate();
   const [activeReport, setActiveReport] = useState<ReportId>(() => {
     if (initialReport && REPORTS.some((r) => r.id === initialReport)) {
       return initialReport as ReportId;
@@ -202,13 +204,13 @@ export default function ReportsPanelContent({
   ] as { group: string; ids: string[] }[];
 
   const DASH_LINKS = [
-    { label: 'Looker G-Dash', href: 'https://datastudio.google.com/embed/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9/page/dQAuF?rm=minimal', color: 'hsl(var(--primary))' },
-    { label: 'Pulse Dash', href: '/metrics', color: 'hsl(var(--portal-status-amber))' },
-    { label: 'G-Dash Monitor', href: '/gdash', color: 'hsl(var(--portal-status-green))' },
-    { label: 'KPIs-Dash', href: '/kpis-dash', color: 'hsl(var(--portal-status-blue))' },
-    { label: 'Looker Metrics', href: 'https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977', color: 'hsl(var(--portal-status-amber))' },
-    { label: 'MRO Report', href: '/mro-demo', color: 'hsl(var(--portal-status-green))' },
-  ] as { label: string; href: string; color: string }[];
+    { label: 'Looker G-Dash', href: 'https://datastudio.google.com/embed/reporting/bac9b50d-7638-4113-abdc-05bec4d9d9a9/page/dQAuF?rm=minimal', color: 'hsl(var(--primary))', external: true },
+    { label: 'Pulse Dash', href: '/metrics', color: 'hsl(var(--portal-status-amber))', external: false },
+    { label: 'G-Dash Monitor', href: '/gdash', color: 'hsl(var(--portal-status-green))', external: false },
+    { label: 'KPIs-Dash', href: '/kpis-dash', color: 'hsl(var(--portal-status-blue))', external: false },
+    { label: 'Looker Metrics', href: 'https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977', color: 'hsl(var(--portal-status-amber))', external: true },
+    { label: 'MRO Report', href: '/mro-demo', color: 'hsl(var(--portal-status-green))', external: false },
+  ] as { label: string; href: string; color: string; external: boolean }[];
 
   return (
     <div
@@ -261,12 +263,20 @@ export default function ReportsPanelContent({
           borderBottom: '1px solid hsl(var(--primary) / 0.12)',
         }}
       >
-        {DASH_LINKS.map(({ label, href, color }) => (
-          <a key={label} href={href} target="_blank" rel="noopener noreferrer"
-            className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
-            style={{ color }}>
-            <ExternalLink size={9} />{label}
-          </a>
+        {DASH_LINKS.map(({ label, href, color, external }) => (
+          external ? (
+            <a key={label} href={href} target="_blank" rel="noopener noreferrer"
+              className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
+              style={{ color }}>
+              <ExternalLink size={9} />{label}
+            </a>
+          ) : (
+            <button key={label} type="button" onClick={() => navigate(href)}
+              className="flex items-center gap-1 text-[9px] font-mono font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-opacity hover:opacity-100 opacity-70"
+              style={{ color }}>
+              <ExternalLink size={9} />{label}
+            </button>
+          )
         ))}
       </div>
 
