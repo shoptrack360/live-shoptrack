@@ -6510,6 +6510,22 @@
       "classifiedAt": 1792093095807,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792093003473_file_iI6bLD9Lyu.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Planning Registry interface showing task assignments, team allocations, and status tracking. User is seeking feedback on baseline establishment and process logic, not requesting any visual or structural changes to a website.",
+      "fileName": "screenshot-2026-10-15T21-03-11.jpg",
+      "classifiedAt": 1792098379257,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792098191824_file_3Tcc3k-_wT.jpg"
     }
   ]
 }
