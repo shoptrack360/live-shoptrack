@@ -1,6 +1,7 @@
 
 import { useNavigate, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
+import { ClipboardList, Warehouse } from 'lucide-react';
 import ReportsPanelContent from '@/components/ReportsPanelContent';
 
 export default function ReportsPage() {
@@ -17,6 +18,33 @@ export default function ReportsPage() {
       </Helmet>
       {/* Visually hidden h1 for SEO/accessibility — the page header renders its own label */}
       <h1 className="sr-only">Reports — ShopTrack 360</h1>
+
+      {/* ── Standalone report links — only shown when no specific report is active ── */}
+      {!initialReport && (
+        <div className="px-4 pt-4 pb-0 flex gap-2 flex-wrap">
+          {([
+            { Icon: ClipboardList, label: 'Receiving Inspection Report', path: '/reports/rec-inspection', desc: 'All-time receiving log — standalone view' },
+            { Icon: Warehouse,     label: 'Stockroom Movement Report',   path: '/reports/stockroom-movement', desc: 'Inventory movement log — standalone view' },
+          ] as { Icon: React.ElementType; label: string; path: string; desc: string }[]).map(({ Icon, label, path, desc }) => (
+            <button
+              key={path}
+              type="button"
+              onClick={() => navigate(path)}
+              className="flex items-center gap-2.5 px-3 py-2 rounded-sm text-left transition-all duration-150"
+              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--primary))' }}
+              onMouseEnter={e => { (e.currentTarget as HTMLButtonElement).style.background = 'hsl(var(--primary) / 0.08)'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'hsl(var(--primary))'; }}
+              onMouseLeave={e => { (e.currentTarget as HTMLButtonElement).style.background = 'hsl(var(--card))'; (e.currentTarget as HTMLButtonElement).style.borderColor = 'hsl(var(--primary) / 0.25)'; }}
+            >
+              <Icon size={14} strokeWidth={1.8} className="shrink-0" />
+              <div>
+                <p className="text-[10px] font-semibold tracking-wide" style={{ color: 'hsl(var(--foreground))' }}>{label}</p>
+                <p className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{desc}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      )}
+
       <ReportsPanelContent
         initialReport={initialReport}
         onClose={() => navigate('/')}

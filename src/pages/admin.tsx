@@ -201,6 +201,314 @@ function adminFetch(url: string, init?: RequestInit): Promise<Response> {
   return fetch(url, { ...init, headers });
 }
 
+// ── Rework Correction Panel ───────────────────────────────────────────────────
+
+interface ReworkRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  aircraftNumber: string;
+  taskNumber: string;
+  workOrder: string | null;
+  rework: boolean;
+  dateTimeIn: string;
+  dateTimeOut: string | null;
+  totalHours: string | null;
+  status: string;
+}
+
+function ReworkCorrectionPanel() {
+  // ── Search filters ──
+  const [filterName,       setFilterName]       = useState('');
+  const [filterTask,       setFilterTask]        = useState('');
+  const [filterSN,         setFilterSN]          = useState('');
+  const [filterDateFrom,   setFilterDateFrom]    = useState('');
+  const [filterDateTo,     setFilterDateTo]      = useState('');
+  const [filterRework,     setFilterRework]      = useState<'all' | 'true' | 'false'>('all');
+
+  // ── Results ──
+  const [rows,       setRows]       = useState<ReworkRow[]>([]);
+  const [searching,  setSearching]  = useState(false);
+  const [searched,   setSearched]   = useState(false);
+  const [searchErr,  setSearchErr]  = useState('');
+
+  // ── Correction state ──
+  const [correcting,   setCorrecting]   = useState<number | null>(null);  // row id being corrected
+  const [reason,       setReason]       = useState('');
+  const [pendingValue, setPendingValue] = useState<boolean | null>(null);
+  const [saving,       setSaving]       = useState(false);
+  const [saveMsg,      setSaveMsg]      = useState<{ id: number; msg: string; ok: boolean } | null>(null);
+
+  const search = useCallback(async () => {
+    setSearching(true);
+    setSearchErr('');
+    setSearched(false);
+    try {
+      const params = new URLSearchParams();
+      if (filterName.trim())     params.set('name',       filterName.trim());
+      if (filterTask.trim())     params.set('taskNumber', filterTask.trim());
+      if (filterSN.trim())       params.set('aircraftSN', filterSN.trim());
+      if (filterDateFrom)        params.set('dateFrom',   filterDateFrom);
+      if (filterDateTo)          params.set('dateTo',     filterDateTo);
+      if (filterRework !== 'all') params.set('rework',    filterRework);
+
+      const res = await adminFetch(`/api/admin/timesheet-rework-search?${params.toString()}`);
+      const data = await res.json() as { rows?: ReworkRow[]; error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Search failed');
+      setRows(data.rows ?? []);
+      setSearched(true);
+    } catch (err) {
+      setSearchErr(err instanceof Error ? err.message : 'Search failed');
+    } finally {
+      setSearching(false);
+    }
+  }, [filterName, filterTask, filterSN, filterDateFrom, filterDateTo, filterRework]);
+
+  const applyCorrection = useCallback(async (rowId: number, newRework: boolean) => {
+    if (!reason.trim()) return;
+    setSaving(true);
+    setSaveMsg(null);
+    try {
+      const res = await adminFetch('/api/admin/timesheet-rework-correct', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: rowId, rework: newRework, reason: reason.trim() }),
+      });
+      const data = await res.json() as { ok?: boolean; changed?: boolean; message?: string; error?: string };
+      if (!res.ok) throw new Error(data.error ?? 'Correction failed');
+      if (data.changed === false) {
+        setSaveMsg({ id: rowId, msg: 'No change — value already matches.', ok: true });
+      } else {
+        setSaveMsg({ id: rowId, msg: `✓ Corrected — rework flag set to ${newRework ? 'YES' : 'NO'}. Audit log written.`, ok: true });
+        // Update local row so the table reflects the change immediately
+        setRows(prev => prev.map(r => r.id === rowId ? { ...r, rework: newRework } : r));
+      }
+      setCorrecting(null);
+      setReason('');
+      setPendingValue(null);
+    } catch (err) {
+      setSaveMsg({ id: rowId, msg: err instanceof Error ? err.message : 'Correction failed', ok: false });
+    } finally {
+      setSaving(false);
+    }
+  }, [reason]);
+
+  const fieldCls = 'rounded-sm px-2 py-1.5 text-xs font-mono outline-none w-full';
+  const fieldStyle = { background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' };
+
+  return (
+    <div className="flex flex-col gap-4 rounded-sm p-4" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+      {/* Header */}
+      <div>
+        <div className="flex items-center gap-2 mb-0.5 flex-wrap">
+          <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+            Timesheet Rework Correction
+          </p>
+          <span className="px-2 py-0.5 rounded text-[9px] font-bold tracking-widest uppercase font-mono"
+            style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+            Admin / System / Owner only
+          </span>
+        </div>
+        <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Search completed timesheet rows and correct a miscoded rework flag. Every change is written to the audit log with your username and reason.
+        </p>
+      </div>
+
+      {/* Search filters */}
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Tech Name</label>
+          <input value={filterName} onChange={e => setFilterName(e.target.value)} placeholder="Partial name…" className={fieldCls} style={fieldStyle}
+            onKeyDown={e => e.key === 'Enter' && search()} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Task #</label>
+          <input value={filterTask} onChange={e => setFilterTask(e.target.value)} placeholder="Partial task…" className={fieldCls} style={fieldStyle}
+            onKeyDown={e => e.key === 'Enter' && search()} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Aircraft S/N</label>
+          <input value={filterSN} onChange={e => setFilterSN(e.target.value)} placeholder="Partial S/N…" className={fieldCls} style={fieldStyle}
+            onKeyDown={e => e.key === 'Enter' && search()} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Date From</label>
+          <input type="date" value={filterDateFrom} onChange={e => setFilterDateFrom(e.target.value)} className={fieldCls} style={fieldStyle} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Date To</label>
+          <input type="date" value={filterDateTo} onChange={e => setFilterDateTo(e.target.value)} className={fieldCls} style={fieldStyle} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Rework Flag</label>
+          <select value={filterRework} onChange={e => setFilterRework(e.target.value as 'all' | 'true' | 'false')} className={fieldCls} style={fieldStyle}>
+            <option value="all">All rows</option>
+            <option value="true">Rework = YES</option>
+            <option value="false">Rework = NO</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button type="button" onClick={search} disabled={searching}
+          className="px-4 py-1.5 rounded-sm text-xs font-semibold font-mono tracking-wide transition-all duration-150"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: searching ? 0.6 : 1 }}>
+          {searching ? 'Searching…' : 'Search'}
+        </button>
+        {searched && !searching && (
+          <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {rows.length === 0 ? 'No rows found.' : `${rows.length} row${rows.length !== 1 ? 's' : ''} found — up to 200 shown.`}
+          </p>
+        )}
+        {searchErr && <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--destructive))' }}>{searchErr}</p>}
+      </div>
+
+      {/* Results table */}
+      {rows.length > 0 && (
+        <div className="overflow-x-auto rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)', maxHeight: '420px' }}>
+          <table className="text-xs font-mono w-full border-collapse" style={{ minWidth: '860px' }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
+                {['Log ID', 'Date In', 'Name', 'Stamp', 'S/N', 'Task #', 'W/O', 'Hours', 'Status', 'Rework', 'Action'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left text-[9px] tracking-widest uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => {
+                const isEditing = correcting === row.id;
+                return (
+                  <>
+                    <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)', borderBottom: isEditing ? 'none' : '1px solid hsl(var(--primary) / 0.08)' }}>
+                      <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
+                      <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        {new Date(row.dateTimeIn).toLocaleDateString()} {new Date(row.dateTimeIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.name}</td>
+                      <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.stampNumber}</td>
+                      <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
+                      <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
+                      <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.workOrder ?? '—'}</td>
+                      <td className="px-3 py-2 text-right whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{row.totalHours ?? '—'}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <span className="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded-sm font-semibold"
+                          style={{ background: row.status === 'COMPLETE' ? 'hsl(var(--portal-status-green) / 0.12)' : 'hsl(var(--portal-status-amber) / 0.12)', color: row.status === 'COMPLETE' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-amber))' }}>
+                          {row.status}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        <span className="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded-sm font-semibold"
+                          style={{ background: row.rework ? 'hsl(var(--portal-status-amber) / 0.15)' : 'hsl(var(--primary) / 0.08)', color: row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>
+                          {row.rework ? 'YES' : 'NO'}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 whitespace-nowrap">
+                        {isEditing ? (
+                          <button type="button" onClick={() => { setCorrecting(null); setReason(''); setPendingValue(null); setSaveMsg(null); }}
+                            className="text-[9px] font-mono px-2 py-1 rounded-sm transition-all duration-100"
+                            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                            Cancel
+                          </button>
+                        ) : (
+                          <button type="button"
+                            onClick={() => { setCorrecting(row.id); setPendingValue(!row.rework); setReason(''); setSaveMsg(null); }}
+                            className="text-[9px] font-mono px-2 py-1 rounded-sm transition-all duration-100"
+                            style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', background: 'hsl(var(--primary) / 0.06)' }}>
+                            Correct
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+
+                    {/* Inline correction form */}
+                    {isEditing && (
+                      <tr key={`${row.id}-edit`} style={{ background: 'hsl(var(--primary) / 0.04)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
+                        <td colSpan={11} className="px-4 py-3">
+                          <div className="flex flex-col gap-3">
+                            <p className="text-[10px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+                              Correcting: <span style={{ color: 'hsl(var(--primary))' }}>{row.logId}</span> — {row.name} · {row.taskNumber} · {new Date(row.dateTimeIn).toLocaleDateString()}
+                            </p>
+
+                            {/* Toggle: set rework to YES or NO */}
+                            <div className="flex items-center gap-3">
+                              <p className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Set rework flag to:</p>
+                              {([true, false] as const).map(val => (
+                                <button key={String(val)} type="button"
+                                  onClick={() => setPendingValue(val)}
+                                  className="px-3 py-1 rounded-sm text-[10px] font-semibold font-mono tracking-wide transition-all duration-100"
+                                  style={{
+                                    background: pendingValue === val ? (val ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))') : 'transparent',
+                                    color: pendingValue === val ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                                    border: `1px solid ${pendingValue === val ? 'transparent' : 'hsl(var(--primary) / 0.25)'}`,
+                                  }}>
+                                  {val ? 'YES — Rework' : 'NO — Standard'}
+                                </button>
+                              ))}
+                              {pendingValue === row.rework && (
+                                <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                                  ⚠ Same as current value — no change will be made
+                                </span>
+                              )}
+                            </div>
+
+                            {/* Reason */}
+                            <div className="flex flex-col gap-1">
+                              <label className="text-[9px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                Reason for correction <span style={{ color: 'hsl(var(--destructive))' }}>*</span>
+              </label>
+                              <input
+                                value={reason}
+                                onChange={e => setReason(e.target.value)}
+                                placeholder="e.g. Tech forgot to check rework box — confirmed with supervisor"
+                                className="rounded-sm px-2 py-1.5 text-xs font-mono outline-none"
+                                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))', width: '100%', maxWidth: '520px' }}
+                              />
+                            </div>
+
+                            {/* Save / cancel */}
+                            <div className="flex items-center gap-3">
+                              <button type="button"
+                                disabled={saving || !reason.trim() || pendingValue === null}
+                                onClick={() => pendingValue !== null && applyCorrection(row.id, pendingValue)}
+                                className="px-4 py-1.5 rounded-sm text-xs font-semibold font-mono tracking-wide transition-all duration-150"
+                                style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: (saving || !reason.trim() || pendingValue === null) ? 0.5 : 1 }}>
+                                {saving ? 'Saving…' : 'Save Correction'}
+                              </button>
+                              <button type="button" onClick={() => { setCorrecting(null); setReason(''); setPendingValue(null); setSaveMsg(null); }}
+                                className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-100"
+                                style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                                Cancel
+                              </button>
+                            </div>
+
+                            {saveMsg?.id === row.id && (
+                              <p className="text-[10px] font-mono" style={{ color: saveMsg.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+                                {saveMsg.msg}
+                              </p>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Post-save message when no row is in edit mode */}
+      {saveMsg && correcting === null && (
+        <p className="text-[10px] font-mono" style={{ color: saveMsg.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+          {saveMsg.msg}
+        </p>
+      )}
+    </div>
+  );
+}
+
 // ── Tab: Records (Admin audit log — user & access changes only) ────────────────
 function RecordsTab() {
   const [history, setHistory] = useState<HistoryRow[]>([]);
@@ -251,6 +559,9 @@ function RecordsTab() {
           <ArchiveDownloader />
         </div>
       </div>
+
+      {/* ── Rework Correction Tool ── */}
+      <ReworkCorrectionPanel />
 
       {/* ── History log ── */}
       <div>

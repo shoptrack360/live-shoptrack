@@ -519,7 +519,7 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
               <div className="flex items-center gap-3 p-3 rounded-sm mt-2" style={{ background: 'hsl(var(--primary) / 0.07)', border: '1px solid hsl(var(--primary) / 0.25)' }}>
                 <span style={{ color: 'hsl(var(--primary))' }}>✓</span>
                 <p className="text-xs font-mono" style={{ color: 'hsl(var(--primary))' }}>
-                  Moved to stockroom — <span className="font-semibold">{submittedRow.partNumber}</span> · on-hand now <span className="font-semibold">{stockroomDone.qtyOnHand}</span>
+                  Moved to stockroom — <span className="font-semibold">{submittedRow.kitNumber ? `Kit ${submittedRow.kitNumber}` : submittedRow.partNumber}</span> · on-hand now <span className="font-semibold">{stockroomDone.qtyOnHand}</span>
                 </p>
               </div>
             )}
@@ -620,7 +620,7 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
           <table className="w-full text-xs font-mono">
             <thead>
               <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-                {['RI #', 'Log ID', 'Date', 'Inspector', 'PO #', 'Kit #', 'Part #', 'Qty', 'Lot #', 'Serial #', 'Result', 'RNCR', 'Stockroom'].map(h => (
+                {['RI #', 'Log ID', 'Date', 'Inspector', 'PO #', 'Identifier', 'Qty', 'Lot #', 'Serial #', 'Result', 'RNCR', 'Stockroom'].map(h => (
                   <th key={h} className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
                 ))}
               </tr>
@@ -634,9 +634,13 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{formatDate(row.createdAt)}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{row.inspectorName} · {row.inspectorStamp}</td>
-                    <td className="px-3 py-2.5 whitespace-nowrap font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.poNumber}</td>
-                    <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.kitNumber ?? '—'}</td>
-                    <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{row.partNumber}</td>
+                    <td className="px-3 py-2.5 font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.poNumber}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <span className="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded-sm font-semibold mr-1.5" style={{ background: row.kitNumber ? 'hsl(var(--secondary) / 0.12)' : 'hsl(var(--primary) / 0.1)', color: row.kitNumber ? 'hsl(var(--secondary))' : 'hsl(var(--primary))' }}>
+                        {row.kitNumber ? 'Kit' : 'Part'}
+                      </span>
+                      <span style={{ color: 'hsl(var(--foreground))' }}>{row.kitNumber ?? row.partNumber}</span>
+                    </td>
                     <td className="px-3 py-2.5 text-center" style={{ color: 'hsl(var(--foreground))' }}>{row.quantity}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.lotNumber ?? '—'}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.serialNumber ?? '—'}</td>
