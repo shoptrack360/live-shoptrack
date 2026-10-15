@@ -3481,23 +3481,35 @@ function ImportTab() {
             Columns: <span className="font-mono" style={{ color: 'hsl(var(--primary))' }}>{headers.join(', ')}</span>
           </p>
           {mode === 'task-planning' ? (
-            <a
-              href="/api/admin/import/task-planning-template"
-              download="task-planning-template.xlsx"
+            <button
+              onClick={() => {
+                const a = document.createElement('a');
+                a.href = `/api/admin/import/task-planning-template?v=${Date.now()}`;
+                a.download = 'task-planning-template.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+              }}
               className="px-3 py-1 rounded text-xs font-semibold transition-all"
-              style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', textDecoration: 'none' }}
+              style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}
             >
               ⬇ Download Protected Excel Template
-            </a>
+            </button>
           ) : mode === 'wo-rev' ? (
-            <a
-              href="/api/admin/import/wo-rev-template"
-              download="wo-rev-template.xlsx"
+            <button
+              onClick={() => {
+                const a = document.createElement('a');
+                a.href = `/api/admin/import/wo-rev-template?v=${Date.now()}`;
+                a.download = 'wo-rev-template.xlsx';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+              }}
               className="px-3 py-1 rounded text-xs font-semibold transition-all"
-              style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', textDecoration: 'none' }}
+              style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}
             >
               ⬇ Download Protected Excel Template
-            </a>
+            </button>
           ) : (
             <button onClick={() => downloadCsv(MODE_SAMPLE[mode], `${mode}-template.csv`)}
             className="px-3 py-1 rounded text-xs font-semibold transition-all"

@@ -81,6 +81,8 @@ export default function handler(_req: Request, res: Response) {
 
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', 'attachment; filename="task-planning-template.xlsx"');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
     res.send(buf);
   } catch (err) {
     res.status(500).json({ error: 'Failed to generate template', message: String(err) });
