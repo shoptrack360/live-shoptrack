@@ -23,6 +23,7 @@ interface ReceivingRow {
   conditionNotes: string | null;
   result: 'APPROVED' | 'REJECTED' | 'QUARANTINE';
   rncrNumber: string | null;
+  stockedAt: string | null;
   createdAt: string;
 }
 
@@ -552,13 +553,15 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
 
 // ── Inspection Log Tab ────────────────────────────────────────────────────────
 
-function InspectionLog() {
+function InspectionLog({ inspectorName }: { inspectorName: string }) {
   const [rows, setRows] = useState<ReceivingRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [filterPo, setFilterPo] = useState('');
   const [filterKit, setFilterKit] = useState('');
   const [filterPart, setFilterPart] = useState('');
   const [filterResult, setFilterResult] = useState('');
+  const [stockingId, setStockingId] = useState<number | null>(null);
+  const [stockingError, setStockingError] = useState<Record<number, string>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -617,7 +620,7 @@ function InspectionLog() {
           <table className="w-full text-xs font-mono">
             <thead>
               <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-                {['RI #', 'Log ID', 'Date', 'Inspector', 'PO #', 'Kit #', 'Part #', 'Qty', 'Lot #', 'Serial #', 'Result', 'RNCR'].map(h => (
+                {['RI #', 'Log ID', 'Date', 'Inspector', 'PO #', 'Kit #', 'Part #', 'Qty', 'Lot #', 'Serial #', 'Result', 'RNCR', 'Stockroom'].map(h => (
                   <th key={h} className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
                 ))}
               </tr>
@@ -646,6 +649,55 @@ function InspectionLog() {
                       {row.rncrNumber
                         ? <span className="text-[10px]" style={{ color: 'hsl(var(--portal-status-red))' }}>{row.rncrNumber}</span>
                         : <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>}
+                    </td>
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      {normalizeResult(row.result) === 'APPROVED' && !row.stockedAt && (
+                        <button
+                          type="button"
+                          disabled={stockingId === row.id}
+                          onClick={async () => {
+                            setStockingId(row.id);
+                            setStockingError(prev => ({ ...prev, [row.id]: '' }));
+                            try {
+                              const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+                              const res = await fetch('/api/stockroom/receive', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token },
+                                body: JSON.stringify({
+                                  riId: row.id,
+                                  partNumber: row.partNumber,
+                                  kitNumber: row.kitNumber ?? undefined,
+                                  partDescription: row.partDescription ?? undefined,
+                                  quantity: row.quantity,
+                                  poNumber: row.poNumber,
+                                  performedBy: inspectorName,
+                                }),
+                              });
+                              const data = await res.json() as { inventory?: { quantityOnHand: number }; error?: string };
+                              if (!res.ok) throw new Error(data.error || 'Failed');
+                              // Mark row as stocked locally so button disappears
+                              setRows(prev => prev.map(r => r.id === row.id ? { ...r, stockedAt: new Date().toISOString() } : r));
+                            } catch (err) {
+                              setStockingError(prev => ({ ...prev, [row.id]: err instanceof Error ? err.message : 'Failed' }));
+                            } finally {
+                              setStockingId(null);
+                            }
+                          }}
+                          className="px-2 py-1 rounded-sm text-[9px] tracking-widest uppercase font-semibold transition-all duration-100"
+                          style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)', opacity: stockingId === row.id ? 0.5 : 1 }}
+                        >
+                          {stockingId === row.id ? '…' : '→ Stock'}
+                        </button>
+                      )}
+                      {normalizeResult(row.result) === 'APPROVED' && row.stockedAt && (
+                        <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Stocked</span>
+                      )}
+                      {normalizeResult(row.result) !== 'APPROVED' && (
+                        <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
+                      )}
+                      {stockingError[row.id] && (
+                        <p className="text-[9px] font-mono mt-0.5" style={{ color: 'hsl(var(--portal-status-red))' }}>{stockingError[row.id]}</p>
+                      )}
                     </td>
                   </tr>
                 );
@@ -739,7 +791,7 @@ export default function ReceivingPage() {
                 className="relative rounded-sm p-6" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
                 <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
                 <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-5" style={{ color: 'hsl(var(--primary))' }}>Inspection Log</p>
-                <InspectionLog />
+                <InspectionLog inspectorName={inspectorName} />
               </motion.div>
             )}
           </AnimatePresence>
