@@ -563,8 +563,12 @@ export default function ReceivingPage() {
   const [isReadOnly, setIsReadOnly] = useState(() =>
     ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
-  const [inspectorName, setInspectorName] = useState('');
-  const [sessionRole, setSessionRole] = useState('');
+  const [inspectorName, setInspectorName] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+  );
+  const [sessionRole, setSessionRole] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : ''
+  );
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
 
   return (
