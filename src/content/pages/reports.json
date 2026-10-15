@@ -1,0 +1,6 @@
+{
+  "authGate": {
+    "message": "Portal session required to view Reports.",
+    "signInButton": "← Sign In"
+  }
+}

@@ -62,6 +62,8 @@ function getPortalToken(): string | null {
 
 export default function StockroomMovementReportPage() {
   const navigate = useNavigate();
+  const [hydrated, setHydrated] = useState(false);
+  const [authed, setAuthed] = useState(false);
   const [rows, setRows] = useState<MovementRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -95,7 +97,30 @@ export default function StockroomMovementReportPage() {
     }
   }, [period, typeFilter, search]);
 
+  useEffect(() => {
+    setHydrated(true);
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token');
+    if (token) setAuthed(true);
+  }, []);
+
   useEffect(() => { void fetchRows(); }, [fetchRows]);
+
+  if (!hydrated) return null;
+  if (!authed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--background))' }}>
+        <div className="rounded-xl p-8 text-center max-w-sm w-full mx-4"
+          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+          <p className="text-sm font-mono mb-4" style={{ color: 'hsl(var(--foreground))' }}>Portal session required.</p>
+          <button onClick={() => navigate('/?returnTo=/reports/stockroom-movement')}
+            className="w-full py-2 rounded-md text-sm font-mono transition-colors"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+            ← Sign In
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   // Sorted display
   const displayed = [...rows].sort((a, b) => {

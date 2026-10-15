@@ -695,6 +695,12 @@ export const schemas = {
         "loadingLabel": z.string(),
         "emptyLabel": z.string()
       })
+    }),
+    reports: z.object({
+      "authGate": z.object({
+        "message": z.string(),
+        "signInButton": z.string()
+      })
     })
   }
 };

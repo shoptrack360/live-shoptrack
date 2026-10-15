@@ -4,7 +4,7 @@ import { mro_demo } from 'virtual:content';
  * Standalone dark dashboard powered by hardcoded CSV data (no ShopTrack 360 DB).
  * 4 tabs: Overview · Timesheet · QA · Work Orders
  */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 
@@ -484,9 +484,40 @@ function WorkOrdersTab() {
 
 type Tab = 'overview' | 'timesheet' | 'qa' | 'workorders';
 
+const SESSION_TOKEN_KEY = 'lst_portal_token';
+
 export default function MroDemoPage() {
   const navigate = useNavigate();
   const [tab, setTab] = useState<Tab>('overview');
+  const [hydrated, setHydrated] = useState(false);
+  const [authed, setAuthed] = useState(false);
+
+  useEffect(() => {
+    setHydrated(true);
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
+    if (token) setAuthed(true);
+  }, []);
+
+  if (!hydrated) return null;
+
+  if (!authed) {
+    return (
+      <div className="min-h-screen flex items-center justify-center" style={{ background: 'hsl(var(--mro-bg))' }}>
+        <div className="rounded-xl p-8 text-center max-w-sm w-full mx-4"
+          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+          <p className="text-sm font-mono mb-4" style={{ color: 'hsl(var(--foreground))' }}>
+            Portal session required to view MRO Report.
+          </p>
+          <button
+            onClick={() => { if (window.opener) { window.close(); } else { navigate('/?returnTo=/mro-demo'); } }}
+            className="w-full py-2 rounded-md text-sm font-mono transition-colors"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+            ← Sign In
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <>
