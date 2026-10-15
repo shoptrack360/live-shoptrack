@@ -6590,6 +6590,22 @@
       "classifiedAt": 1792100559004,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792100549982_file_xSLqSxOq73.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A task planning import interface showing a CSV upload form with column specifications (aircraftNumber, taskNumber, revLevel, plannedHours, target, team, plannedProductivity) and a results table displaying 40 updated template records. The user is asking a clarification question about missing team data in the current view.",
+      "fileName": "screenshot-2026-10-15T21-47-46.jpg",
+      "classifiedAt": 1792100876102,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792100866400_file__Y7RCtSgUm.jpg"
     }
   ]
 }
