@@ -14,7 +14,7 @@
  *   6. Inventory Status — stacked bar
  *   7. S/N Delivery Overview — KPI cards
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import {
@@ -28,6 +28,17 @@ import { useRedTaggedTools } from '@/hooks/useRedTaggedTools';
 import { metrics } from 'virtual:content';
 
 const SESSION_TOKEN_KEY = 'lst_portal_token';
+
+/** Returns current inner width, updated on resize. */
+function useViewportWidth() {
+  const [width, setWidth] = useState(() => (typeof window !== 'undefined' ? window.innerWidth : 1024));
+  const onResize = useCallback(() => setWidth(window.innerWidth), []);
+  useEffect(() => {
+    window.addEventListener('resize', onResize, { passive: true });
+    return () => window.removeEventListener('resize', onResize);
+  }, [onResize]);
+  return width;
+}
 
 // ── Colour tokens — resolved from CSS vars at runtime ─────────────────────────
 // recharts needs concrete string colours; all map to variables in globals.css.
@@ -305,6 +316,9 @@ export default function MetricsPage() {
   const [authed, setAuthed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [snFilter, setSnFilter] = useState('');
+  const vw = useViewportWidth();
+  /** true when the viewport is phone/portrait-tablet width */
+  const isMobile = vw < 768;
 
   useEffect(() => {
     setHydrated(true);
@@ -436,9 +450,14 @@ export default function MetricsPage() {
     pct:     a.plannedHours > 0 ? parseFloat(((a.actualHours / a.plannedHours) * 100).toFixed(1)) : 0,
   }));
 
-  const CHART_H = 220;
-  const tickStyle = { fontSize: 9, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
-  const tickStyleDim = { fontSize: 9, fill: 'hsl(var(--metrics-text-dim))', fontFamily: 'monospace' } as const;
+  // Taller charts on mobile so bars aren't squashed; angled labels when many S/Ns on narrow screen
+  const CHART_H = isMobile ? 200 : 220;
+  const manyBars = aircraft.length > 8;
+  const xAxisProps = isMobile && manyBars
+    ? { angle: -45, textAnchor: 'end' as const, interval: 0, height: 48 }
+    : { angle: 0,   textAnchor: 'middle' as const, interval: 'preserveStartEnd' as const, height: 20 };
+  const tickStyle = { fontSize: isMobile ? 8 : 9, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
+  const tickStyleDim = { fontSize: isMobile ? 8 : 9, fill: 'hsl(var(--metrics-text-dim))', fontFamily: 'monospace' } as const;
   const gridColor = 'hsl(var(--metrics-border))';
 
 
@@ -559,7 +578,7 @@ export default function MetricsPage() {
       </AnimatePresence>
 
       {/* ── Content ── */}
-      <div className="px-3 py-4 max-w-5xl mx-auto flex flex-col gap-4">
+      <div className="px-3 py-3 sm:py-4 max-w-5xl mx-auto flex flex-col gap-3 sm:gap-4">
 
         {/* Error banner */}
         {error && (
@@ -596,7 +615,7 @@ export default function MetricsPage() {
             </div>
 
             {/* ── Row 1: Productivity + Task Donut ── */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
               <ChartCard titleNode={<span>{metrics.charts.productivity}</span>}>
                 <div className="flex flex-col items-center justify-center py-2 gap-1">
@@ -638,9 +657,9 @@ export default function MetricsPage() {
             {/* ── Row 2: Task status per S/N ── */}
             <ChartCard titleNode={<span>{metrics.charts.taskPerSn}</span>}>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                  <XAxis dataKey="sn" tick={tickStyle} />
+                  <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
@@ -671,9 +690,9 @@ export default function MetricsPage() {
                 ))}
               </div>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                  <XAxis dataKey="sn" tick={tickStyle} />
+                  <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} />
                   <Tooltip content={(props) => <NcrTooltip active={props.active} payload={props.payload ? [...props.payload] : undefined} label={String(props.label ?? '')} />} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
                   <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={32} />
@@ -690,9 +709,9 @@ export default function MetricsPage() {
             {/* ── Row 4: Total Hours (Non-rework + Rework vs Planned) ── */}
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                  <XAxis dataKey="sn" tick={tickStyle} />
+                  <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
@@ -731,9 +750,9 @@ export default function MetricsPage() {
                 })}
               </div>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                  <XAxis dataKey="sn" tick={tickStyle} />
+                  <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} allowDecimals={false} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
@@ -750,7 +769,7 @@ export default function MetricsPage() {
             </ChartCard>
 
             {/* ── Row 6: QA Status + Team Hours ── */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <ChartCard titleNode={<span>{metrics.charts.qaStatus}</span>}>
                 {qaStatusChartData.length === 0 ? (
                   <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
@@ -776,9 +795,9 @@ export default function MetricsPage() {
                   </div>
                 ) : (
                   <ResponsiveContainer width="100%" height={CHART_H}>
-                    <BarChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                    <BarChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                      <XAxis dataKey="sn" tick={tickStyle} />
+                      <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                       <YAxis tick={tickStyleDim} unit=" hrs" />
                       <Tooltip
                         contentStyle={makeTooltipStyle()}
@@ -800,7 +819,7 @@ export default function MetricsPage() {
 
             {/* ── Row 7: Delivery cards ── */}
             <ChartCard titleNode={<span>{metrics.charts.delivery}</span>}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {aircraft.map((a) => (
                   <DeliveryCard key={a.sn} metric={a} />
                 ))}
