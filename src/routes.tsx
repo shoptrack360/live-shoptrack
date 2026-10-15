@@ -29,6 +29,8 @@ import InventoryPage from './pages/inventory';
 import StockroomPage from './pages/stockroom';
 import StockroomMovementReportPage from './pages/reports/stockroom-movement';
 import RecInspectionReportPage from './pages/reports/rec-inspection';
+import RecNcrReportPage from './pages/reports/rec-ncr';
+import InventoryReportPage from './pages/reports/inventory';
 import SupportKbPage from './pages/support-kb';
 import PlatformGuidePage from './pages/platform-guide';
 import ReportsPage from './pages/reports';
@@ -130,6 +132,14 @@ export const routes: RouteObject[] = [
   {
     path: '/reports/stockroom-movement',
     element: <StockroomMovementReportPage />,
+  },
+  {
+    path: '/reports/rec-ncr',
+    element: <RecNcrReportPage />,
+  },
+  {
+    path: '/reports/inventory',
+    element: <InventoryReportPage />,
   },
   {
     path: '/support-kb',

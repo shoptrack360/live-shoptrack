@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "pageTitle": "Inventory Report",
+    "brandLabel": "ShopTrack 360"
+  },
+  "header": {
+    "backButton": "← Reports"
+  },
+  "filters": {
+    "searchPlaceholder": "Search identifier, description, location…",
+    "lowStockButton": "Low Stock Only"
+  },
+  "table": {
+    "loadingLabel": "Loading…",
+    "emptyLabel": "No inventory records found."
+  }
+}

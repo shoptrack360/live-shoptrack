@@ -662,6 +662,39 @@ export const schemas = {
         "id": z.string(),
         "label": z.string()
       }))
+    }),
+    rec_ncr_report: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string()
+      }),
+      "header": z.object({
+        "backButton": z.string()
+      }),
+      "filters": z.object({
+        "searchPlaceholder": z.string()
+      }),
+      "table": z.object({
+        "loadingLabel": z.string(),
+        "emptyLabel": z.string()
+      })
+    }),
+    inventory_report: z.object({
+      "meta": z.object({
+        "pageTitle": z.string(),
+        "brandLabel": z.string()
+      }),
+      "header": z.object({
+        "backButton": z.string()
+      }),
+      "filters": z.object({
+        "searchPlaceholder": z.string(),
+        "lowStockButton": z.string()
+      }),
+      "table": z.object({
+        "loadingLabel": z.string(),
+        "emptyLabel": z.string()
+      })
     })
   }
 };

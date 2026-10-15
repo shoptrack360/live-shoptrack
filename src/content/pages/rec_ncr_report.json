@@ -1,0 +1,16 @@
+{
+  "meta": {
+    "pageTitle": "Rec NCR Log",
+    "brandLabel": "ShopTrack 360"
+  },
+  "header": {
+    "backButton": "← Reports"
+  },
+  "filters": {
+    "searchPlaceholder": "Search NCR #, PO #, kit, discrepancy…"
+  },
+  "table": {
+    "loadingLabel": "Loading…",
+    "emptyLabel": "No records found."
+  }
+}

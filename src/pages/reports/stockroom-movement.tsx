@@ -2,7 +2,8 @@
  * /reports/stockroom-movement — Stockroom Movement Report
  *
  * Gated: portal session (admin / receiving / helpdesk).
- * Columns: Log ID | Item Name | Aircraft S/N | PO # | Action | Qty | Moved By | Date/Time
+ * Reads from stockroom_movements (the table the Stockroom module writes to).
+ * Columns: ID | Identifier | Description | Type | Qty | Qty After | Ref WO | Ref Task | Ref PO | Ref S/N | Performed By | Date/Time
  * Period filters: Daily | Weekly | Cum Monthly | Cum Yearly | All Time
  */
 import { useState, useEffect, useCallback } from 'react';
@@ -16,34 +17,42 @@ import { stockroom_report } from 'virtual:content';
 
 interface MovementRow {
   id: number;
-  inventoryId: number;
-  itemName: string;
-  aircraftNumber: string;
-  poNumber: string;
-  action: string;
+  identifier: string;
+  partNumber: string | null;
+  kitNumber: string | null;
+  description: string;
+  movementType: string;
   quantity: number;
-  movedBy: string;
-  dateTime: string;
+  quantityAfter: number;
+  referencePo: string | null;
+  referenceRiId: string | null;
+  referenceWo: string | null;
+  referenceTask: string | null;
+  referenceAcSn: string | null;
+  performedBy: string;
+  notes: string | null;
   createdAt: string;
 }
 
-// ── Action color / label ──────────────────────────────────────────────────────
+// ── Movement type color / label ───────────────────────────────────────────────
 
-const ACTION_META: Record<string, { color: string; label: string }> = {
-  'confirm-shelf':  { color: 'hsl(var(--portal-status-green))', label: 'Confirm on Shelf' },
-  'move-to-shop':   { color: 'hsl(var(--portal-status-blue))',  label: 'Move to Shop'     },
-  'move-to-staging':{ color: 'hsl(var(--primary))',             label: 'Move to Staging'  },
+const TYPE_META: Record<string, { color: string; label: string }> = {
+  'RECEIVE':    { color: 'hsl(var(--portal-status-green))', label: 'Receive'    },
+  'ISSUE':      { color: 'hsl(var(--primary))',             label: 'Issue'      },
+  'ADJUSTMENT': { color: 'hsl(var(--portal-status-amber))', label: 'Adjustment' },
+  'COUNT':      { color: 'hsl(var(--muted-foreground))',    label: 'Count'      },
+  'RETURN':     { color: 'hsl(var(--portal-status-blue))',  label: 'Return'     },
 };
 
-function actionMeta(action: string) {
-  return ACTION_META[action] ?? { color: 'hsl(var(--muted-foreground))', label: action };
+function typeMeta(t: string) {
+  return TYPE_META[t.toUpperCase()] ?? { color: 'hsl(var(--muted-foreground))', label: t };
 }
 
-function StatusDot({ color }: { color: string }) {
+function TypeDot({ color }: { color: string }) {
   return <span className="inline-block w-2 h-2 rounded-full flex-shrink-0" style={{ background: color }} />;
 }
 
-// ── Portal session check ──────────────────────────────────────────────────────
+// ── Portal session ────────────────────────────────────────────────────────────
 
 function getPortalToken(): string | null {
   return sessionStorage.getItem('lst_portal_token');
@@ -59,9 +68,9 @@ export default function StockroomMovementReportPage() {
   const [lastFetched, setLastFetched] = useState<Date | null>(null);
 
   const [period, setPeriod] = useState('all');
-  const [snFilter, setSnFilter] = useState('');
+  const [typeFilter, setTypeFilter] = useState('');
   const [search, setSearch] = useState('');
-  const [sortCol, setSortCol] = useState<keyof MovementRow>('dateTime');
+  const [sortCol, setSortCol] = useState<keyof MovementRow>('createdAt');
   const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const fetchRows = useCallback(async () => {
@@ -72,8 +81,8 @@ export default function StockroomMovementReportPage() {
       const headers: Record<string, string> = {};
       if (token) headers['x-portal-token'] = token;
       const params = new URLSearchParams({ period });
-      if (snFilter) params.set('sn', snFilter);
-      if (search)   params.set('q', search);
+      if (typeFilter) params.set('type', typeFilter);
+      if (search)     params.set('q', search);
       const res = await fetch(`/api/reports/stockroom-movement?${params.toString()}`, { headers });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const json = await res.json() as { rows: MovementRow[] };
@@ -84,12 +93,9 @@ export default function StockroomMovementReportPage() {
     } finally {
       setLoading(false);
     }
-  }, [period, snFilter, search]);
+  }, [period, typeFilter, search]);
 
   useEffect(() => { void fetchRows(); }, [fetchRows]);
-
-  // S/N options from loaded rows
-  const snOptions = Array.from(new Set(rows.map((r) => r.aircraftNumber))).sort();
 
   // Sorted display
   const displayed = [...rows].sort((a, b) => {
@@ -106,22 +112,27 @@ export default function StockroomMovementReportPage() {
 
   // CSV export
   function exportCsv() {
-    const header = ['Log ID', 'Item Name', 'Aircraft S/N', 'PO #', 'Action', 'Qty', 'Moved By', 'Date/Time'];
+    const header = ['ID', 'Identifier', 'Description', 'Type', 'Qty', 'Qty After', 'Ref WO', 'Ref Task', 'Ref PO', 'Ref S/N', 'Performed By', 'Notes', 'Date/Time'];
     const csvRows = displayed.map((r) => [
       r.id,
-      `"${r.itemName}"`,
-      r.aircraftNumber,
-      r.poNumber,
-      actionMeta(r.action).label,
+      `"${r.identifier}"`,
+      `"${r.description}"`,
+      typeMeta(r.movementType).label,
       r.quantity,
-      `"${r.movedBy}"`,
-      r.dateTime ? new Date(r.dateTime).toLocaleString() : '—',
+      r.quantityAfter,
+      r.referenceWo ?? '',
+      r.referenceTask ?? '',
+      r.referencePo ?? '',
+      r.referenceAcSn ?? '',
+      `"${r.performedBy}"`,
+      `"${r.notes ?? ''}"`,
+      r.createdAt ? new Date(r.createdAt).toLocaleString() : '—',
     ].join(','));
     const blob = new Blob([[header.join(','), ...csvRows].join('\n')], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `stockroom-movement-${period}-${Date.now()}.csv`;
+    a.download = `stockroom-movements-${period}-${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -142,11 +153,20 @@ export default function StockroomMovementReportPage() {
     { value: 'all',         label: 'All Time'     },
   ];
 
+  const TYPE_OPTIONS = [
+    { value: '',           label: 'All Types'  },
+    { value: 'RECEIVE',    label: 'Receive'    },
+    { value: 'ISSUE',      label: 'Issue'      },
+    { value: 'ADJUSTMENT', label: 'Adjustment' },
+    { value: 'COUNT',      label: 'Count'      },
+    { value: 'RETURN',     label: 'Return'     },
+  ];
+
   return (
     <div className="min-h-screen" style={{ background: 'hsl(var(--metrics-bg))', color: 'hsl(var(--foreground))' }}>
       <Helmet>
         <title>{stockroom_report.meta.pageTitle} — {stockroom_report.meta.brandLabel}</title>
-        <meta name="description" content="Stockroom movement audit log — all kit and part movements from shelf to shop or staging." />
+        <meta name="description" content="Stockroom movement audit log — all RECEIVE, ISSUE, ADJUSTMENT, COUNT, and RETURN transactions." />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
       <h1 className="sr-only">{stockroom_report.meta.pageTitle}</h1>
@@ -237,16 +257,15 @@ export default function StockroomMovementReportPage() {
             ))}
           </div>
 
-          {/* S/N filter */}
+          {/* Type filter */}
           <div className="relative">
             <select
-              value={snFilter}
-              onChange={(e) => setSnFilter(e.target.value)}
+              value={typeFilter}
+              onChange={(e) => setTypeFilter(e.target.value)}
               className="text-[11px] font-mono rounded-sm px-2.5 py-1.5 pr-7 outline-none cursor-pointer appearance-none"
               style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
             >
-              <option value="">{stockroom_report.filters.allSns}</option>
-              {snOptions.map((sn) => <option key={sn} value={sn}>{sn}</option>)}
+              {TYPE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <ChevronDown size={10} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }} />
           </div>
@@ -276,50 +295,59 @@ export default function StockroomMovementReportPage() {
 
         {/* ── Table ── */}
         <div className="rounded-sm overflow-x-auto" style={{ border: '1px solid hsl(var(--metrics-border))' }}>
-          <table className="w-full border-collapse" style={{ minWidth: 720 }}>
+          <table className="w-full border-collapse" style={{ minWidth: 900 }}>
             <thead>
               <tr style={{ background: 'hsl(var(--metrics-header-bg))', borderBottom: '1px solid hsl(var(--metrics-border))' }}>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('id')}>
-                  <span>{stockroom_report.table.columns.logId}</span> <SortIcon col="id" />
+                  ID <SortIcon col="id" />
                 </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('itemName')}>
-                  <span>{stockroom_report.table.columns.itemName}</span> <SortIcon col="itemName" />
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('identifier')}>
+                  Identifier <SortIcon col="identifier" />
                 </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('aircraftNumber')}>
-                  <span>{stockroom_report.table.columns.aircraftSn}</span> <SortIcon col="aircraftNumber" />
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('description')}>
+                  Description <SortIcon col="description" />
                 </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('poNumber')}>
-                  <span>{stockroom_report.table.columns.poNumber}</span> <SortIcon col="poNumber" />
-                </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('action')}>
-                  <span>{stockroom_report.table.columns.action}</span> <SortIcon col="action" />
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('movementType')}>
+                  Type <SortIcon col="movementType" />
                 </th>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('quantity')}>
-                  <span>{stockroom_report.table.columns.quantity}</span> <SortIcon col="quantity" />
+                  Qty <SortIcon col="quantity" />
                 </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('movedBy')}>
-                  <span>{stockroom_report.table.columns.movedBy}</span> <SortIcon col="movedBy" />
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('quantityAfter')}>
+                  Qty After <SortIcon col="quantityAfter" />
                 </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('dateTime')}>
-                  <span>{stockroom_report.table.columns.dateTime}</span> <SortIcon col="dateTime" />
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('referenceAcSn')}>
+                  Ref S/N <SortIcon col="referenceAcSn" />
+                </th>
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('referenceWo')}>
+                  Ref WO <SortIcon col="referenceWo" />
+                </th>
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('referencePo')}>
+                  Ref PO <SortIcon col="referencePo" />
+                </th>
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('performedBy')}>
+                  Performed By <SortIcon col="performedBy" />
+                </th>
+                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('createdAt')}>
+                  Date/Time <SortIcon col="createdAt" />
                 </th>
               </tr>
             </thead>
             <tbody>
               {loading && rows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  <td colSpan={11} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     <span>{stockroom_report.table.loadingLabel}</span>
                   </td>
                 </tr>
               ) : displayed.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  <td colSpan={11} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     <span>{stockroom_report.table.emptyLabel}</span>
                   </td>
                 </tr>
               ) : displayed.map((row, i) => {
-                const meta = actionMeta(row.action);
+                const meta = typeMeta(row.movementType);
                 return (
                   <tr
                     key={row.id}
@@ -329,21 +357,26 @@ export default function StockroomMovementReportPage() {
                     }}
                   >
                     <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))' }}>#{row.id}</td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.itemName}</td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))' }}>{row.poNumber || '—'}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--foreground))', fontWeight: 500 }}>{row.identifier}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))' }}>{row.description}</td>
                     <td className={tdClass}>
                       <div className="flex items-center gap-1.5">
-                        <StatusDot color={meta.color} />
+                        <TypeDot color={meta.color} />
                         <span style={{ color: meta.color }}>{meta.label}</span>
                       </div>
                     </td>
                     <td className={tdClass} style={{ color: 'hsl(var(--foreground))', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                      {row.action === 'confirm-shelf' ? '—' : row.quantity}
+                      {row.quantity > 0 ? `+${row.quantity}` : row.quantity}
                     </td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.movedBy}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                      {row.quantityAfter}
+                    </td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))' }}>{row.referenceAcSn ?? '—'}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))' }}>{row.referenceWo ?? '—'}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))' }}>{row.referencePo ?? '—'}</td>
+                    <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.performedBy}</td>
                     <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))', whiteSpace: 'nowrap' }}>
-                      {row.dateTime ? new Date(row.dateTime).toLocaleString() : '—'}
+                      {row.createdAt ? new Date(row.createdAt).toLocaleString() : '—'}
                     </td>
                   </tr>
                 );

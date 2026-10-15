@@ -1,7 +1,7 @@
 
 import { useNavigate, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { ClipboardList, Warehouse } from 'lucide-react';
+import { ClipboardList, Warehouse, FileWarning, Package } from 'lucide-react';
 import ReportsPanelContent from '@/components/ReportsPanelContent';
 
 export default function ReportsPage() {
@@ -23,8 +23,10 @@ export default function ReportsPage() {
       {!initialReport && (
         <div className="px-4 pt-4 pb-0 flex gap-2 flex-wrap">
           {([
-            { Icon: ClipboardList, label: 'Receiving Inspection Report', path: '/reports/rec-inspection', desc: 'All-time receiving log — standalone view' },
-            { Icon: Warehouse,     label: 'Stockroom Movement Report',   path: '/reports/stockroom-movement', desc: 'Inventory movement log — standalone view' },
+            { Icon: ClipboardList, label: 'Receiving Inspection Report', path: '/reports/rec-inspection',     desc: 'All-time receiving inspection log'              },
+            { Icon: FileWarning,   label: 'Rec NCR Log',                 path: '/reports/rec-ncr',            desc: 'Receiving non-conformance records'              },
+            { Icon: Warehouse,     label: 'Stockroom Movement Report',   path: '/reports/stockroom-movement', desc: 'All stockroom transactions — RECEIVE/ISSUE/etc' },
+            { Icon: Package,       label: 'Inventory Report',            path: '/reports/inventory',          desc: 'Current inventory snapshot'                    },
           ] as { Icon: React.ElementType; label: string; path: string; desc: string }[]).map(({ Icon, label, path, desc }) => (
             <button
               key={path}
