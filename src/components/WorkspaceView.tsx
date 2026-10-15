@@ -336,7 +336,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, children, li
               <ModuleButton
               icon={<BookOpen size={13} strokeWidth={1.8} />}
               label="Visitor Guide"
-              accentVar="--portal-status-amber"
+              accentVar="--visitor-guide-btn"
               onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
               borderRight />
 
