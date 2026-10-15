@@ -6657,6 +6657,38 @@
       "classifiedAt": 1792102788175,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792102715402_file_XhZI9_Df2L.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A database or admin panel screenshot showing insertion and update status for template and ID records, used as a reference to troubleshoot data sync issues.",
+      "fileName": "screenshot-2026-10-15T22-37-24.jpg",
+      "classifiedAt": 1792103948533,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792103844836_file_ESvN2jDek4.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A database or admin panel screenshot showing insertion and update status for template and ID records, used as a reference to troubleshoot data sync issues.",
+      "fileName": "screenshot-2026-10-15T22-38-26.jpg",
+      "classifiedAt": 1792103948691,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792103844836_file_ESvN2jDek4.jpg"
     }
   ]
 }
