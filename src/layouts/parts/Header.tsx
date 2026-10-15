@@ -87,7 +87,7 @@ export default function Header() {
         {/* ── Right side ── */}
         <div className="flex items-center gap-2 shrink-0">
 
-          {/* Visitor Guide — green, matching Platform Guide, home + logged-in only */}
+          {/* Visitor Guide — green (portal-status-green), matching Platform Guide, home + logged-in only */}
           {isLoggedIn && isHome && (
             <button
               type="button"
