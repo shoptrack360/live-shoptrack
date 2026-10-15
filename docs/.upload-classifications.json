@@ -6462,6 +6462,22 @@
       "classifiedAt": 1792082449089,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792082323610_file_86N2RYYExy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A system log screenshot showing admin user update records with before/after JSON comparison, used as a reference to document a configuration change made to the admin badge identifier.",
+      "fileName": "screenshot-2026-10-15T17-09-04.jpg",
+      "classifiedAt": 1792084287030,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792084144393_file_JiLEPlAz3h.jpg"
     }
   ]
 }
