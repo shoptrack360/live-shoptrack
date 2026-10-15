@@ -6606,6 +6606,22 @@
       "classifiedAt": 1792100876102,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792100866400_file__Y7RCtSgUm.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Shoptrack Soft admin interface showing legacy number seeds configuration and a data request form with a syntax error message.",
+      "fileName": "screenshot-2026-10-15T22-03-59.jpg",
+      "classifiedAt": 1792101844414,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792101839615_file_-2nWMp_sw4.jpg"
     }
   ]
 }
