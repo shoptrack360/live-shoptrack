@@ -1,15 +1,18 @@
 /**
- * /stockroom — Stock Room Tracker
+ * /stockroom — Stock Room Module
  *
- * Gated: stockroom role.
- * Stage 2 of the inventory flow — stockroom personnel log movements
- * for kits/parts that have passed Rec Inspection and are on the shelf.
+ * Three tabs:
+ *   Inventory   — current stock table; reorder flags; issue / count / adjust per row
+ *   Issue       — pull a part to the shop (optional WO#, Task#, A/C S/N)
+ *   Movements   — full movement history filterable by part, type, date range
+ *
+ * Auth: ModuleLoginGate module="stockroom"
+ * Roles: receiving, qa, admin, helpdesk, visitor (read-only), demo (read-only)
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
-import { Warehouse, RefreshCw, Search, X, ChevronDown, ChevronRight, CheckCircle2, AlertTriangle, ArrowRight } from 'lucide-react';
 import ModuleLoginGate, { clearModuleSession } from '@/components/ModuleLoginGate';
 import { stockroom } from 'virtual:content';
 
@@ -17,677 +20,577 @@ import { stockroom } from 'virtual:content';
 
 interface InvRow {
   id: number;
-  partNumber: string | null;
-  aircraftNumber: string;
-  itemName: string;
-  poNumber: string | null;
-  itemDescription: string | null;
-  status: string;
-  kitState: string | null;
-  qtyStockRoom: number;
-  qtyShop: number;
-  qtyStaging: number;
-  qtyQuarantine: number;
+  partNumber: string;
+  kitNumber: string | null;
+  partDescription: string | null;
+  quantityOnHand: number;
+  reorderThreshold: number;
+  reorderFlag: boolean;
+  location: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 
-// ── Kit state dot config ──────────────────────────────────────────────────────
+interface MovRow {
+  id: number;
+  partNumber: string;
+  kitNumber: string | null;
+  movementType: string;
+  quantity: number;
+  quantityAfter: number;
+  referencePo: string | null;
+  referenceRiId: string | null;
+  referenceWo: string | null;
+  referenceTask: string | null;
+  referenceAcSn: string | null;
+  performedBy: string;
+  notes: string | null;
+  createdAt: string;
+}
 
-const KIT_STATE_DOT: Record<string, string> = {
-  'Stock Room':    'hsl(var(--portal-status-green))',
-  'Quarantine':    'hsl(var(--portal-status-red))',
-  'Moved to Shop': 'hsl(var(--portal-status-blue))',
-  'Staging':       'hsl(var(--primary))',
-};
+// ── Style helpers ─────────────────────────────────────────────────────────────
 
-function StatusDot({ color }: { color: string }) {
-  return (
-    <span
-      className="inline-block w-2.5 h-2.5 rounded-full flex-shrink-0"
-      style={{ background: color }}
-    />
+function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
+  const pos: Record<string, string> = {
+    tl: 'top-0 left-0 border-t border-l',
+    tr: 'top-0 right-0 border-t border-r',
+    bl: 'bottom-0 left-0 border-b border-l',
+    br: 'bottom-0 right-0 border-b border-r',
+  };
+  return <span className={`absolute w-4 h-4 ${pos[corner]}`} style={{ borderColor: 'hsl(var(--primary))' }} />;
+}
+
+function onInputFocus(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary))';
+  e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
+}
+function onInputBlur(e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
+  e.currentTarget.style.boxShadow = 'none';
+}
+function onSelectFocus(e: React.FocusEvent<HTMLSelectElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary))';
+  e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)';
+}
+function onSelectBlur(e: React.FocusEvent<HTMLSelectElement>) {
+  e.currentTarget.style.border = '1px solid hsl(var(--primary) / 0.3)';
+  e.currentTarget.style.boxShadow = 'none';
+}
+
+const inputStyle = (): React.CSSProperties => ({
+  background: 'hsl(var(--background))',
+  border: '1px solid hsl(var(--primary) / 0.3)',
+  color: 'hsl(var(--foreground))',
+});
+const selectStyle = (): React.CSSProperties => ({
+  background: 'hsl(var(--background))',
+  border: '1px solid hsl(var(--primary) / 0.3)',
+  color: 'hsl(var(--foreground))',
+  appearance: 'none', WebkitAppearance: 'none',
+  backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%230ea5e9' d='M6 8L1 3h10z'/%3E%3C/svg%3E")`,
+  backgroundRepeat: 'no-repeat', backgroundPosition: 'right 10px center', paddingRight: '28px',
+});
+
+const labelClass = 'text-[10px] tracking-[0.25em] uppercase font-mono';
+const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
+
+function movTypeColor(t: string): { bg: string; text: string; border: string } {
+  switch (t) {
+    case 'RECEIVE':    return { bg: 'hsl(var(--portal-status-green) / 0.1)', text: 'hsl(var(--portal-status-green))', border: 'hsl(var(--portal-status-green) / 0.3)' };
+    case 'ISSUE':      return { bg: 'hsl(var(--primary) / 0.1)', text: 'hsl(var(--primary))', border: 'hsl(var(--primary) / 0.3)' };
+    case 'COUNT':      return { bg: 'hsl(var(--portal-status-amber) / 0.1)', text: 'hsl(var(--portal-status-amber))', border: 'hsl(var(--portal-status-amber) / 0.3)' };
+    case 'ADJUSTMENT': return { bg: 'hsl(var(--secondary) / 0.1)', text: 'hsl(var(--secondary))', border: 'hsl(var(--secondary) / 0.3)' };
+    case 'RETURN':     return { bg: 'hsl(var(--portal-status-green) / 0.07)', text: 'hsl(var(--portal-status-green))', border: 'hsl(var(--portal-status-green) / 0.2)' };
+    default:           return { bg: 'hsl(var(--muted))', text: 'hsl(var(--muted-foreground))', border: 'hsl(var(--border))' };
+  }
+}
+
+function fmtDt(iso: string | null): string {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true });
+}
+
+// ── Inventory Tab ─────────────────────────────────────────────────────────────
+
+interface InventoryTabProps {
+  performedBy: string;
+  isReadOnly: boolean;
+}
+
+function InventoryTab({ performedBy, isReadOnly }: InventoryTabProps) {
+  const [rows, setRows] = useState<InvRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [filterPart, setFilterPart] = useState('');
+  const [actionRow, setActionRow] = useState<InvRow | null>(null);
+  const [actionType, setActionType] = useState<'issue' | 'count' | 'adjust' | null>(null);
+  const [actionQty, setActionQty] = useState('');
+  const [actionNotes, setActionNotes] = useState('');
+  const [actionWo, setActionWo] = useState('');
+  const [actionTask, setActionTask] = useState('');
+  const [actionAcSn, setActionAcSn] = useState('');
+  const [actionLoading, setActionLoading] = useState(false);
+  const [actionError, setActionError] = useState('');
+  const [actionDone, setActionDone] = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+      const res = await fetch('/api/stockroom/inventory', { headers: { 'X-Portal-Token': token } });
+      if (res.ok) {
+        const data = await res.json() as { inventory: InvRow[] };
+        setRows(data.inventory);
+      }
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  const filtered = rows.filter(r =>
+    !filterPart || r.partNumber.toLowerCase().includes(filterPart.toLowerCase()) ||
+    (r.kitNumber ?? '').toLowerCase().includes(filterPart.toLowerCase())
   );
-}
 
-// ── Summary counter ───────────────────────────────────────────────────────────
+  function openAction(row: InvRow, type: 'issue' | 'count' | 'adjust') {
+    setActionRow(row);
+    setActionType(type);
+    setActionQty('');
+    setActionNotes('');
+    setActionWo('');
+    setActionTask('');
+    setActionAcSn('');
+    setActionError('');
+    setActionDone('');
+  }
 
-interface CounterProps {
-  label: string;
-  value: number;
-  color: string;
-}
+  async function submitAction() {
+    if (!actionRow || !actionType) return;
+    setActionError('');
+    const qty = Number(actionQty);
+    if (!actionQty || isNaN(qty)) { setActionError('Enter a valid quantity.'); return; }
+    setActionLoading(true);
+    try {
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+      let url = '';
+      let body: Record<string, unknown> = {};
+      if (actionType === 'issue') {
+        url = '/api/stockroom/issue';
+        body = { partNumber: actionRow.partNumber, quantity: qty, performedBy, referenceWo: actionWo || undefined, referenceTask: actionTask || undefined, referenceAcSn: actionAcSn || undefined, notes: actionNotes || undefined };
+      } else if (actionType === 'count') {
+        url = '/api/stockroom/count';
+        body = { partNumber: actionRow.partNumber, actualCount: qty, performedBy, notes: actionNotes || undefined };
+      } else {
+        url = '/api/stockroom/adjust';
+        body = { partNumber: actionRow.partNumber, adjustment: qty, performedBy, notes: actionNotes || undefined };
+      }
+      const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token }, body: JSON.stringify(body) });
+      const data = await res.json() as { inventory?: InvRow; error?: string };
+      if (!res.ok) throw new Error(data.error || 'Action failed');
+      setActionDone(`Done — ${actionRow.partNumber} on-hand: ${data.inventory?.quantityOnHand ?? '?'}`);
+      void load();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : 'Failed');
+    } finally { setActionLoading(false); }
+  }
 
-function Counter({ label, value, color }: CounterProps) {
   return (
-    <div
-      className="flex flex-col items-center gap-0.5 px-3 py-2 rounded-sm"
-      style={{
-        background: `${color.replace(')', ' / 0.08)')}`,
-        border: `1px solid ${color.replace(')', ' / 0.25)')}`,
-        minWidth: 72,
-      }}
-    >
-      <span className="text-[18px] font-mono font-bold leading-none" style={{ color }}>{value}</span>
-      <span className="text-[9px] font-mono uppercase tracking-widest text-center leading-tight" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+    <div className="flex flex-col gap-4">
+      {/* Filter + refresh */}
+      <div className="flex items-center gap-3">
+        <div className="flex-1 flex flex-col gap-1">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part / Kit filter</label>
+          <input type="text" value={filterPart} onChange={e => setFilterPart(e.target.value)} placeholder="Search part or kit #" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+        </div>
+        <button onClick={() => void load()} disabled={loading} className="mt-5 px-3 py-2.5 rounded-sm text-xs font-mono transition-all duration-150 flex items-center gap-1.5" style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+          <svg className={loading ? 'animate-spin' : ''} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M23 4v6h-6" /><path d="M1 20v-6h6" /><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" /></svg>
+          Refresh
+        </button>
+      </div>
+
+      {/* Table */}
+      <div className="overflow-x-auto rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
+        <table className="w-full text-xs font-mono">
+          <thead>
+            <tr style={{ background: 'hsl(var(--primary) / 0.07)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
+              {['Part #', 'Kit #', 'Description', 'On Hand', 'Threshold', 'Location', 'Updated', 'Actions'].map(h => (
+                <th key={h} className="px-3 py-2.5 text-left text-[10px] tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {filtered.length === 0 && (
+              <tr><td colSpan={8} className="px-3 py-6 text-center text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : 'No inventory records.'}</td></tr>
+            )}
+            {filtered.map(row => (
+              <tr key={row.id} style={{ borderBottom: '1px solid hsl(var(--primary) / 0.08)', background: row.reorderFlag ? 'hsl(var(--portal-status-amber) / 0.04)' : undefined }}>
+                <td className="px-3 py-2.5 font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.partNumber}</td>
+                <td className="px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.kitNumber ?? '—'}</td>
+                <td className="px-3 py-2.5 max-w-[160px] truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.partDescription ?? '—'}</td>
+                <td className="px-3 py-2.5 font-bold text-center">
+                  <span style={{ color: row.reorderFlag ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-green))' }}>
+                    {row.quantityOnHand}
+                    {row.reorderFlag && <span className="ml-1 text-[9px]">⚠</span>}
+                  </span>
+                </td>
+                <td className="px-3 py-2.5 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.reorderThreshold}</td>
+                <td className="px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.location ?? <span className="opacity-40">—</span>}</td>
+                <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{fmtDt(row.updatedAt)}</td>
+                <td className="px-3 py-2.5">
+                  {!isReadOnly && (
+                    <div className="flex items-center gap-1.5">
+                      <button onClick={() => openAction(row, 'issue')} className="px-2 py-1 rounded-sm text-[9px] tracking-widest uppercase transition-all duration-100" style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.2)' }}>Issue</button>
+                      <button onClick={() => openAction(row, 'count')} className="px-2 py-1 rounded-sm text-[9px] tracking-widest uppercase transition-all duration-100" style={{ background: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.2)' }}>Count</button>
+                      <button onClick={() => openAction(row, 'adjust')} className="px-2 py-1 rounded-sm text-[9px] tracking-widest uppercase transition-all duration-100" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>Adjust</button>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Inline action panel */}
+      <AnimatePresence>
+        {actionRow && actionType && (
+          <motion.div key={`${actionRow.id}-${actionType}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
+            className="relative rounded-sm p-5 flex flex-col gap-4" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+            <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+            <div className="flex items-center justify-between">
+              <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>
+                {actionType === 'issue' ? 'Issue to Shop' : actionType === 'count' ? 'Cycle Count' : 'Manual Adjustment'} — {actionRow.partNumber}
+              </p>
+              <button onClick={() => { setActionRow(null); setActionType(null); }} className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>✕ Close</button>
+            </div>
+
+            {actionDone ? (
+              <p className="text-xs font-mono py-2 px-3 rounded-sm" style={{ color: 'hsl(var(--portal-status-green))', background: 'hsl(var(--portal-status-green) / 0.08)', border: '1px solid hsl(var(--portal-status-green) / 0.2)' }}>{actionDone}</p>
+            ) : (
+              <div className="flex flex-col gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex flex-col gap-1.5">
+                    <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+                      {actionType === 'issue' ? 'Quantity to Issue' : actionType === 'count' ? 'Actual Count on Shelf' : 'Adjustment (+/−)'}
+                    </label>
+                    <input type="number" value={actionQty} onChange={e => setActionQty(e.target.value)} placeholder={actionType === 'adjust' ? 'e.g. -2 or +3' : '1'} className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+                  </div>
+                  {actionType === 'issue' && (
+                    <>
+                      <div className="flex flex-col gap-1.5">
+                        <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>WO # <span className="opacity-40 normal-case tracking-normal" style={{ fontSize: '9px' }}>(optional)</span></label>
+                        <input type="text" value={actionWo} onChange={e => setActionWo(e.target.value)} placeholder="Work order number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Task # <span className="opacity-40 normal-case tracking-normal" style={{ fontSize: '9px' }}>(optional)</span></label>
+                        <input type="text" value={actionTask} onChange={e => setActionTask(e.target.value)} placeholder="Task number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+                      </div>
+                      <div className="flex flex-col gap-1.5">
+                        <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>A/C S/N <span className="opacity-40 normal-case tracking-normal" style={{ fontSize: '9px' }}>(optional)</span></label>
+                        <input type="text" value={actionAcSn} onChange={e => setActionAcSn(e.target.value)} placeholder="Aircraft serial number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+                      </div>
+                    </>
+                  )}
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Notes <span className="opacity-40 normal-case tracking-normal" style={{ fontSize: '9px' }}>(optional)</span></label>
+                  <input type="text" value={actionNotes} onChange={e => setActionNotes(e.target.value)} placeholder="Reason or reference" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+                </div>
+                {actionError && <p className="text-xs font-mono py-2 px-3 rounded-sm" style={{ color: 'hsl(var(--portal-status-red))', background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.2)' }}>{actionError}</p>}
+                <div className="flex gap-2">
+                  <button onClick={() => void submitAction()} disabled={actionLoading} className="px-4 py-2 rounded-sm text-xs font-mono font-semibold tracking-widest uppercase transition-all duration-150" style={{ background: actionLoading ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+                    {actionLoading ? 'Saving…' : 'Confirm'}
+                  </button>
+                  <button onClick={() => { setActionRow(null); setActionType(null); }} className="px-4 py-2 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>Cancel</button>
+                </div>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
-// ── Movement panel (slide-in) ─────────────────────────────────────────────────
+// ── Issue Tab ─────────────────────────────────────────────────────────────────
 
-interface MovementPanelProps {
-  row: InvRow;
-  onClose: () => void;
-  onSubmit: (data: { action: string; quantity: number; movedBy: string }) => Promise<void>;
+interface IssueTabProps {
+  performedBy: string;
+  isReadOnly: boolean;
 }
 
-function MovementPanel({ row, onClose, onSubmit }: MovementPanelProps) {
-  const isReadOnly = ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '');
-  const [action, setAction] = useState<string>('confirm-shelf');
-  const [quantity, setQuantity] = useState<string>('1');
-  const [movedBy, setMovedBy] = useState('');
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const needsQty = action !== 'confirm-shelf';
+function IssueTab({ performedBy, isReadOnly }: IssueTabProps) {
+  const [partNumber, setPartNumber] = useState('');
+  const [quantity, setQuantity] = useState('1');
+  const [referenceWo, setReferenceWo] = useState('');
+  const [referenceTask, setReferenceTask] = useState('');
+  const [referenceAcSn, setReferenceAcSn] = useState('');
+  const [notes, setNotes] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState('');
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!movedBy.trim()) {
-      setError('Your name is required.');
-      return;
-    }
-    const qty = needsQty ? parseInt(quantity, 10) : 0;
-    if (needsQty && (isNaN(qty) || qty < 1)) {
-      setError('Quantity must be at least 1.');
-      return;
-    }
-    if (needsQty && qty > row.qtyStockRoom) {
-      setError(`Cannot move ${qty} units — only ${row.qtyStockRoom} on shelf.`);
-      return;
-    }
-    setSaving(true);
-    setError(null);
+    setError(''); setDone('');
+    if (!partNumber.trim() || !quantity) { setError('Part # and quantity are required.'); return; }
+    const qty = Number(quantity);
+    if (!Number.isInteger(qty) || qty < 1) { setError('Quantity must be a positive whole number.'); return; }
+    setLoading(true);
     try {
-      await onSubmit({ action, quantity: qty, movedBy: movedBy.trim() });
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+      const res = await fetch('/api/stockroom/issue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token },
+        body: JSON.stringify({ partNumber: partNumber.trim(), quantity: qty, performedBy, referenceWo: referenceWo || undefined, referenceTask: referenceTask || undefined, referenceAcSn: referenceAcSn || undefined, notes: notes || undefined }),
+      });
+      const data = await res.json() as { inventory?: { quantityOnHand: number }; error?: string };
+      if (!res.ok) throw new Error(data.error || 'Issue failed');
+      setDone(`Issued ${qty} × ${partNumber.trim()} — on-hand now ${data.inventory?.quantityOnHand ?? '?'}`);
+      setPartNumber(''); setQuantity('1'); setReferenceWo(''); setReferenceTask(''); setReferenceAcSn(''); setNotes('');
     } catch (err) {
-      setError(String(err));
-      setSaving(false);
-    }
+      setError(err instanceof Error ? err.message : 'Failed');
+    } finally { setLoading(false); }
   }
 
-  const inputClass = 'w-full rounded-sm px-2.5 py-1.5 text-[11px] font-mono outline-none transition-colors duration-150';
-
   return (
-    <motion.div
-      initial={{ opacity: 0, x: 32 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: 32 }}
-      transition={{ duration: 0.2 }}
-      className="fixed inset-y-0 right-0 z-50 w-full max-w-sm flex flex-col shadow-2xl"
-      style={{ background: 'hsl(var(--metrics-bg))', borderLeft: '1px solid hsl(var(--metrics-border))' }}
-    >
-      {/* Header */}
-      <div
-        className="flex items-center justify-between px-4 py-3 shrink-0"
-        style={{ borderBottom: '1px solid hsl(var(--metrics-border))' }}
-      >
-        <div>
-          <p className="text-[11px] font-mono font-bold uppercase tracking-widest" style={{ color: 'hsl(var(--primary))' }}>
-            <span>{stockroom.panel.title}</span>
-          </p>
-          <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {row.aircraftNumber} — {row.itemName}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onClose}
-          className="p-1.5 rounded-sm transition-colors duration-150"
-          style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
-        >
-          <X size={13} />
-        </button>
-      </div>
-
-      {/* Kit info strip */}
-      <div
-        className="px-4 py-2.5 shrink-0 grid grid-cols-2 gap-x-4 gap-y-1"
-        style={{ background: 'hsl(var(--metrics-surface))', borderBottom: '1px solid hsl(var(--metrics-border))' }}
-      >
-        {[
-          ['PO #',      row.poNumber ?? '—'],
-          ['Kit #',     row.itemName],
-          ['On Shelf',  String(row.qtyStockRoom)],
-          ['In Shop',   String(row.qtyShop)],
-          ['Staging',   String(row.qtyStaging)],
-          ['Quarantine',String(row.qtyQuarantine)],
-        ].map(([label, val]) => (
-          <div key={label}>
-            <p className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</p>
-            <p className="text-[11px] font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>{val}</p>
+    <div className="relative rounded-sm p-5" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+      <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+      <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold mb-5" style={{ color: 'hsl(var(--primary))' }}>Issue Part to Shop</p>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part # <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span></label>
+            <input type="text" value={partNumber} onChange={e => setPartNumber(e.target.value)} placeholder="Part number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
-        ))}
-      </div>
-
-      {/* Form */}
-      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3 px-4 py-4 flex-1 overflow-y-auto">
-
-        {/* Name */}
-        <div className="flex flex-col gap-1">
-          <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            <span>{stockroom.panel.nameLabel}</span> <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
-          </label>
-          <input
-            type="text"
-            value={movedBy}
-            onChange={(e) => setMovedBy(e.target.value)}
-            placeholder={stockroom.panel.namePlaceholder}
-            className={inputClass}
-            style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
-            disabled={saving}
-          />
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Quantity <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span></label>
+            <input type="number" min="1" value={quantity} onChange={e => setQuantity(e.target.value)} className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>WO # <span className="opacity-40 normal-case tracking-normal" style={{ fontSize: '9px' }}>(optional)</span></label>
+            <input type="text" value={referenceWo} onChange={e => setReferenceWo(e.target.value)} placeholder="Work order number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Task # <span className="opacity-40 normal-case tracking-normal" style={{ fontSize: '9px' }}>(optional)</span></label>
+            <input type="text" value={referenceTask} onChange={e => setReferenceTask(e.target.value)} placeholder="Task number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>A/C S/N <span className="opacity-40 normal-case tracking-normal" style={{ fontSize: '9px' }}>(optional)</span></label>
+            <input type="text" value={referenceAcSn} onChange={e => setReferenceAcSn(e.target.value)} placeholder="Aircraft serial number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Notes <span className="opacity-40 normal-case tracking-normal" style={{ fontSize: '9px' }}>(optional)</span></label>
+            <input type="text" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Reason or reference" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+          </div>
         </div>
 
-        {/* Action selection */}
-        <div className="flex flex-col gap-1.5">
-          <p className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>Movement Action</p>
+        {error && <p className="text-xs font-mono py-2 px-3 rounded-sm" style={{ color: 'hsl(var(--portal-status-red))', background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.2)' }}>{error}</p>}
+        {done && <p className="text-xs font-mono py-2 px-3 rounded-sm" style={{ color: 'hsl(var(--portal-status-green))', background: 'hsl(var(--portal-status-green) / 0.08)', border: '1px solid hsl(var(--portal-status-green) / 0.2)' }}>✓ {done}</p>}
 
-          {/* Confirm on Shelf */}
-          <button
-            type="button"
-            onClick={() => setAction('confirm-shelf')}
-            className="w-full text-left px-3 py-2.5 rounded-sm transition-all duration-150 flex items-start gap-2.5"
-            style={{
-              background: action === 'confirm-shelf' ? 'hsl(var(--portal-status-green) / 0.12)' : 'hsl(var(--metrics-surface))',
-              border: `1px solid ${action === 'confirm-shelf' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--metrics-border))'}`,
-            }}
-          >
-            <CheckCircle2 size={13} className="mt-0.5 shrink-0" style={{ color: 'hsl(var(--portal-status-green))' }} />
-            <div>
-              <p className="text-[11px] font-mono font-bold" style={{ color: action === 'confirm-shelf' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--foreground))' }}>
-                <span>{stockroom.panel.actions.confirmShelf}</span>
-              </p>
-              <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                <span>{stockroom.panel.actions.confirmShelfDesc}</span>
-              </p>
-            </div>
-          </button>
-
-          {/* Move to Shop */}
-          <button
-            type="button"
-            onClick={() => setAction('move-to-shop')}
-            className="w-full text-left px-3 py-2.5 rounded-sm transition-all duration-150 flex items-start gap-2.5"
-            style={{
-              background: action === 'move-to-shop' ? 'hsl(var(--portal-status-blue) / 0.12)' : 'hsl(var(--metrics-surface))',
-              border: `1px solid ${action === 'move-to-shop' ? 'hsl(var(--portal-status-blue))' : 'hsl(var(--metrics-border))'}`,
-            }}
-          >
-            <ArrowRight size={13} className="mt-0.5 shrink-0" style={{ color: 'hsl(var(--portal-status-blue))' }} />
-            <div>
-              <p className="text-[11px] font-mono font-bold" style={{ color: action === 'move-to-shop' ? 'hsl(var(--portal-status-blue))' : 'hsl(var(--foreground))' }}>
-                <span>{stockroom.panel.actions.moveToShop}</span>
-              </p>
-              <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                <span>{stockroom.panel.actions.moveToShopDesc}</span>
-              </p>
-            </div>
-          </button>
-
-          {/* Move to Staging */}
-          <button
-            type="button"
-            onClick={() => setAction('move-to-staging')}
-            className="w-full text-left px-3 py-2.5 rounded-sm transition-all duration-150 flex items-start gap-2.5"
-            style={{
-              background: action === 'move-to-staging' ? 'hsl(var(--primary) / 0.12)' : 'hsl(var(--metrics-surface))',
-              border: `1px solid ${action === 'move-to-staging' ? 'hsl(var(--primary))' : 'hsl(var(--metrics-border))'}`,
-            }}
-          >
-            <ArrowRight size={13} className="mt-0.5 shrink-0" style={{ color: 'hsl(var(--primary))' }} />
-            <div>
-              <p className="text-[11px] font-mono font-bold" style={{ color: action === 'move-to-staging' ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>
-                <span>{stockroom.panel.actions.moveToStaging}</span>
-              </p>
-              <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                <span>{stockroom.panel.actions.moveToStagingDesc}</span>
-              </p>
-            </div>
-          </button>
-        </div>
-
-        {/* Quantity — only shown for movement actions */}
-        <AnimatePresence>
-          {needsQty && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="flex flex-col gap-1 overflow-hidden"
-            >
-              <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                <span>{stockroom.panel.qtyLabel}</span> <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
-                <span className="ml-1 normal-case" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  (max {row.qtyStockRoom})
-                </span>
-              </label>
-              <input
-                type="number"
-                min="1"
-                max={row.qtyStockRoom}
-                value={quantity}
-                onChange={(e) => setQuantity(e.target.value)}
-                className={inputClass}
-                style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
-                disabled={saving}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Error */}
-        <AnimatePresence>
-          {error && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="flex items-center gap-2 px-3 py-2 rounded-sm text-[10px] font-mono"
-              style={{ background: 'hsl(var(--portal-status-red) / 0.10)', border: '1px solid hsl(var(--portal-status-red) / 0.3)', color: 'hsl(var(--portal-status-red))' }}
-            >
-              <AlertTriangle size={11} />
-              {error}
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Submit */}
-        <button
-          type="submit"
-          disabled={saving || isReadOnly}
-          className="mt-auto w-full py-2.5 rounded-sm text-[11px] font-mono font-bold uppercase tracking-widest transition-all duration-150"
-          style={{
-            background: saving || isReadOnly ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
-            color: saving || isReadOnly ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary-foreground))',
-            cursor: saving || isReadOnly ? 'not-allowed' : 'pointer',
-          }}
-        >
-          {isReadOnly ? 'View Only' : saving ? stockroom.panel.submittingButton : stockroom.panel.submitButton}
+        <button type="submit" disabled={loading || isReadOnly} className="self-start px-5 py-2.5 rounded-sm text-sm font-mono font-semibold tracking-widest uppercase transition-all duration-150" style={{ background: loading ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: isReadOnly ? 0.4 : 1, cursor: isReadOnly ? 'not-allowed' : 'pointer' }}>
+          {loading ? 'Issuing…' : 'Issue to Shop'}
         </button>
       </form>
-    </motion.div>
-  );
-}
-
-// ── Main page ─────────────────────────────────────────────────────────────────
-
-function StockroomContent() {
-  const navigate = useNavigate();
-  const [rows, setRows] = useState<InvRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [lastFetched, setLastFetched] = useState<Date | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
-  const [snFilter, setSnFilter] = useState('');
-  const [search, setSearch] = useState('');
-  const [sortCol, setSortCol] = useState<keyof InvRow>('aircraftNumber');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
-  const [selectedRow, setSelectedRow] = useState<InvRow | null>(null);
-
-  const fetchRows = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const token = sessionStorage.getItem('lst_portal_token');
-      const headers: Record<string, string> = {};
-      if (token) headers['x-portal-token'] = token;
-      const res = await fetch('/api/inventory', { headers });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json() as { rows: InvRow[] };
-      // Only show rows that have stock on the shelf
-      setRows(json.rows.filter((r) => (r.qtyStockRoom ?? 0) > 0));
-      setLastFetched(new Date());
-    } catch (e) {
-      setError(String(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [snFilter]);
-
-  useEffect(() => { void fetchRows(); }, [fetchRows]);
-
-  async function submitMovement(data: { action: string; quantity: number; movedBy: string }) {
-    if (!selectedRow) return;
-    const token = sessionStorage.getItem('lst_portal_token');
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-    if (token) headers['x-portal-token'] = token;
-
-    const res = await fetch('/api/stockroom/move', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        inventoryId: selectedRow.id,
-        action:      data.action,
-        quantity:    data.quantity,
-        movedBy:     data.movedBy,
-      }),
-    });
-
-    if (!res.ok) {
-      const json = await res.json() as { error?: string };
-      throw new Error(json.error ?? `HTTP ${res.status}`);
-    }
-
-    const result = await res.json() as { status: string; kitState: string; qtyStockRoom: number; qtyShop: number; qtyStaging: number; qtyQuarantine: number };
-
-    // Update row in state; remove from list if shelf qty hits 0
-    setRows((prev) => prev
-      .map((r) => r.id === selectedRow.id
-        ? { ...r, ...result }
-        : r
-      )
-      .filter((r) => (r.qtyStockRoom ?? 0) > 0)
-    );
-
-    setSelectedRow(null);
-    setSuccessMsg(`Movement logged for ${selectedRow.itemName}`);
-    setTimeout(() => setSuccessMsg(null), 3500);
-  }
-
-  const snOptions = Array.from(new Set(rows.map((r) => r.aircraftNumber))).sort();
-
-  // Totals
-  const totalOnShelf   = rows.reduce((s, r) => s + (r.qtyStockRoom  ?? 0), 0);
-  const totalInShop    = rows.reduce((s, r) => s + (r.qtyShop       ?? 0), 0);
-  const totalInStaging = rows.reduce((s, r) => s + (r.qtyStaging    ?? 0), 0);
-  const totalQuarantine= rows.reduce((s, r) => s + (r.qtyQuarantine ?? 0), 0);
-
-  const displayed = rows
-    .filter((r) => {
-      if (snFilter && r.aircraftNumber !== snFilter) return false;
-      if (!search) return true;
-      const q = search.toLowerCase();
-      return (
-        r.aircraftNumber.toLowerCase().includes(q) ||
-        r.itemName.toLowerCase().includes(q) ||
-        (r.poNumber ?? '').toLowerCase().includes(q) ||
-        (r.partNumber ?? '').toLowerCase().includes(q)
-      );
-    })
-    .sort((a, b) => {
-      const av = String(a[sortCol] ?? '');
-      const bv = String(b[sortCol] ?? '');
-      const cmp = av.localeCompare(bv, undefined, { numeric: true });
-      return sortDir === 'asc' ? cmp : -cmp;
-    });
-
-  function toggleSort(col: keyof InvRow) {
-    if (sortCol === col) setSortDir((d) => d === 'asc' ? 'desc' : 'asc');
-    else { setSortCol(col); setSortDir('asc'); }
-  }
-
-  const thClass = 'text-left text-[9px] font-mono uppercase tracking-widest px-3 py-2 cursor-pointer select-none whitespace-nowrap';
-  const tdClass = 'px-3 py-2.5 text-[11px] font-mono align-middle';
-
-  function SortIcon({ col }: { col: keyof InvRow }) {
-    if (sortCol !== col) return <ChevronDown size={9} className="inline ml-0.5 opacity-25" />;
-    return <ChevronDown size={9} className={`inline ml-0.5 transition-transform ${sortDir === 'desc' ? 'rotate-180' : ''}`} />;
-  }
-
-  return (
-    <div className="min-h-screen" style={{ background: 'hsl(var(--metrics-bg))', color: 'hsl(var(--foreground))' }}>
-      <Helmet>
-        <title>{stockroom.meta.pageTitle} — {stockroom.meta.brandLabel}</title>
-        <meta name="description" content="Stock room movement tracker for kits and parts." />
-        <meta name="robots" content="noindex, nofollow" />
-      </Helmet>
-      <h1 className="sr-only">{stockroom.meta.pageTitle}</h1>
-
-      {/* ── Header ── */}
-      <div
-        className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 gap-3 flex-wrap"
-        style={{ background: 'hsl(var(--metrics-bg))', borderBottom: '1px solid hsl(var(--metrics-border))' }}
-      >
-        <div className="flex items-center gap-2">
-          <Warehouse size={15} style={{ color: 'hsl(var(--primary))' }} />
-          <span className="text-[11px] font-mono font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-            <span>{stockroom.meta.pageTitle}</span>
-          </span>
-          {lastFetched && (
-            <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {lastFetched.toLocaleTimeString()}
-            </span>
-          )}
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void fetchRows()}
-            disabled={loading}
-            className="p-1.5 rounded-sm transition-colors duration-150"
-            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
-          >
-            <RefreshCw size={12} className={loading ? 'animate-spin' : ''} />
-          </button>
-          <button
-            type="button"
-            onClick={() => { clearModuleSession('stockroom'); navigate('/'); }}
-            className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
-            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
-          >
-            <span>{stockroom.header.backButton}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── Success toast ── */}
-      <AnimatePresence>
-        {successMsg && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            className="px-4 py-2 flex items-center gap-2"
-            style={{ background: 'hsl(var(--portal-status-green) / 0.10)', borderBottom: '1px solid hsl(var(--portal-status-green) / 0.35)' }}
-          >
-            <CheckCircle2 size={13} style={{ color: 'hsl(var(--portal-status-green))' }} />
-            <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>{successMsg}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* ── Error banner ── */}
-      <AnimatePresence>
-        {error && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="px-4 py-2 flex items-center gap-2"
-            style={{ background: 'hsl(var(--portal-status-red) / 0.10)', borderBottom: '1px solid hsl(var(--portal-status-red) / 0.35)' }}
-          >
-            <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="px-4 py-4 flex flex-col gap-4">
-
-        {/* ── Summary counters ── */}
-        <div className="flex flex-wrap gap-2">
-          <Counter label="On Shelf"   value={totalOnShelf}    color="hsl(var(--portal-status-green))" />
-          <Counter label="In Shop"    value={totalInShop}     color="hsl(var(--portal-status-blue))" />
-          <Counter label="Staging"    value={totalInStaging}  color="hsl(var(--primary))" />
-          <Counter label="Quarantine" value={totalQuarantine} color="hsl(var(--portal-status-red))" />
-        </div>
-
-        {/* ── Filter bar ── */}
-        <div className="flex flex-wrap gap-2 items-center">
-          <div className="relative">
-            <select
-              value={snFilter}
-              onChange={(e) => setSnFilter(e.target.value)}
-              className="text-[11px] font-mono rounded-sm px-2.5 py-1.5 pr-7 outline-none cursor-pointer appearance-none"
-              style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
-            >
-              <option value="">{stockroom.filters.allSns}</option>
-              {snOptions.map((sn) => <option key={sn} value={sn}>{sn}</option>)}
-            </select>
-            <ChevronDown size={10} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }} />
-          </div>
-
-          <div className="relative flex items-center">
-            <Search size={11} className="absolute left-2.5 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }} />
-            <input
-              type="text"
-              placeholder={stockroom.filters.searchPlaceholder}
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="text-[11px] font-mono rounded-sm pl-7 pr-7 py-1.5 outline-none"
-              style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))', width: 220 }}
-            />
-            {search && (
-              <button type="button" onClick={() => setSearch('')} className="absolute right-2">
-                <X size={10} style={{ color: 'hsl(var(--muted-foreground))' }} />
-              </button>
-            )}
-          </div>
-
-          <span className="text-[9px] font-mono ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {displayed.length} row{displayed.length !== 1 ? 's' : ''}
-          </span>
-        </div>
-
-        {/* ── Table ── */}
-        <div className="rounded-sm overflow-x-auto" style={{ border: '1px solid hsl(var(--metrics-border))' }}>
-          <table className="w-full border-collapse" style={{ minWidth: 640 }}>
-            <thead>
-              <tr style={{ background: 'hsl(var(--metrics-header-bg))', borderBottom: '1px solid hsl(var(--metrics-border))' }}>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('aircraftNumber')}>
-                  Aircraft S/N # <SortIcon col="aircraftNumber" />
-                </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('itemName')}>
-                  Item Name <SortIcon col="itemName" />
-                </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('poNumber')}>
-                  PO Number <SortIcon col="poNumber" />
-                </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('qtyStockRoom')}>
-                  On Shelf <SortIcon col="qtyStockRoom" />
-                </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('qtyShop')}>
-                  In Shop <SortIcon col="qtyShop" />
-                </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('qtyStaging')}>
-                  Staging <SortIcon col="qtyStaging" />
-                </th>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('kitState')}>
-                  Kit State <SortIcon col="kitState" />
-                </th>
-                <th className="px-3 py-2 w-8" />
-              </tr>
-            </thead>
-            <tbody>
-              {loading && rows.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    <span>{stockroom.table.loadingLabel}</span>
-                  </td>
-                </tr>
-              ) : displayed.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    <span>{stockroom.table.emptyLabel}</span>
-                  </td>
-                </tr>
-              ) : displayed.map((row, i) => {
-                const kitStateColor = row.kitState ? (KIT_STATE_DOT[row.kitState] ?? 'hsl(var(--muted-foreground))') : null;
-                const isSelected = selectedRow?.id === row.id;
-
-                return (
-                  <tr
-                    key={row.id}
-                    onClick={() => setSelectedRow(isSelected ? null : row)}
-                    className="cursor-pointer transition-colors duration-100"
-                    style={{
-                      background: isSelected
-                        ? 'hsl(var(--primary) / 0.08)'
-                        : i % 2 === 0 ? 'transparent' : 'hsl(var(--metrics-row-alt))',
-                      borderBottom: '1px solid hsl(var(--metrics-border) / 0.5)',
-                      outline: isSelected ? '1px solid hsl(var(--primary) / 0.3)' : 'none',
-                    }}
-                  >
-                    <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.aircraftNumber}</td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.itemName}</td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))' }}>{row.poNumber ?? '—'}</td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--portal-status-green))', textAlign: 'right', fontWeight: 700 }}>{row.qtyStockRoom ?? 0}</td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--portal-status-blue))', textAlign: 'right' }}>{row.qtyShop ?? 0}</td>
-                    <td className={tdClass} style={{ color: 'hsl(var(--primary))', textAlign: 'right' }}>{row.qtyStaging ?? 0}</td>
-                    <td className={tdClass}>
-                      {kitStateColor ? (
-                        <div className="flex items-center gap-1.5">
-                          <StatusDot color={kitStateColor} />
-                          <span style={{ color: kitStateColor }}>{row.kitState}</span>
-                        </div>
-                      ) : (
-                        <span style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>—</span>
-                      )}
-                    </td>
-                    <td className={`${tdClass} text-right`}>
-                      <ChevronRight
-                        size={14}
-                        className="transition-transform duration-150"
-                        style={{
-                          color: isSelected ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-                          transform: isSelected ? 'rotate(90deg)' : 'none',
-                        }}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-
-        <p className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
-          <span>{stockroom.table.hint}</span>
-        </p>
-      </div>
-
-      {/* ── Movement panel overlay ── */}
-      <AnimatePresence>
-        {selectedRow && (
-          <>
-            <motion.div
-              key="backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 z-40"
-              style={{ background: 'hsl(var(--background) / 0.5)' }}
-              onClick={() => setSelectedRow(null)}
-            />
-            <MovementPanel
-              key="panel"
-              row={selectedRow}
-              onClose={() => setSelectedRow(null)}
-              onSubmit={submitMovement}
-            />
-          </>
-        )}
-      </AnimatePresence>
     </div>
   );
 }
 
-export default function StockroomPage() {
+// ── Movements Tab ─────────────────────────────────────────────────────────────
+
+function MovementsTab() {
+  const [rows, setRows] = useState<MovRow[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [filterPart, setFilterPart] = useState('');
+  const [filterType, setFilterType] = useState('');
+  const [filterFrom, setFilterFrom] = useState('');
+  const [filterTo, setFilterTo] = useState('');
+  const debounce = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+      const params = new URLSearchParams();
+      if (filterPart) params.set('partNumber', filterPart);
+      if (filterType) params.set('type', filterType);
+      if (filterFrom) params.set('dateFrom', filterFrom);
+      if (filterTo) params.set('dateTo', filterTo);
+      const res = await fetch(`/api/stockroom/movements?${params}`, { headers: { 'X-Portal-Token': token } });
+      if (res.ok) {
+        const data = await res.json() as { movements: MovRow[] };
+        setRows(data.movements);
+      }
+    } finally { setLoading(false); }
+  }, [filterPart, filterType, filterFrom, filterTo]);
+
+  useEffect(() => {
+    if (debounce.current) clearTimeout(debounce.current);
+    debounce.current = setTimeout(() => void load(), 350);
+    return () => { if (debounce.current) clearTimeout(debounce.current); };
+  }, [load]);
+
   return (
-    <ModuleLoginGate module="stockroom" onAuth={(_username, role) => {
-      sessionStorage.setItem('lst_portal_role', role);
-    }}>
-      <StockroomContent />
-    </ModuleLoginGate>
+    <div className="flex flex-col gap-4">
+      {/* Filters */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="flex flex-col gap-1">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part #</label>
+          <input type="text" value={filterPart} onChange={e => setFilterPart(e.target.value)} placeholder="Filter part" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Type</label>
+          <select value={filterType} onChange={e => setFilterType(e.target.value)} className={fieldClass} style={selectStyle()} onFocus={onSelectFocus} onBlur={onSelectBlur}>
+            <option value="">All types</option>
+            <option value="RECEIVE">Receive</option>
+            <option value="ISSUE">Issue</option>
+            <option value="COUNT">Count</option>
+            <option value="ADJUSTMENT">Adjustment</option>
+            <option value="RETURN">Return</option>
+          </select>
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>From</label>
+          <input type="date" value={filterFrom} onChange={e => setFilterFrom(e.target.value)} className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+        </div>
+        <div className="flex flex-col gap-1">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>To</label>
+          <input type="date" value={filterTo} onChange={e => setFilterTo(e.target.value)} className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+        </div>
+      </div>
+
+      {/* Table */}
+      <div className="overflow-x-auto rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
+        <table className="w-full text-xs font-mono">
+          <thead>
+            <tr style={{ background: 'hsl(var(--primary) / 0.07)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
+              {['Date/Time', 'Type', 'Part #', 'Kit #', 'Qty', 'After', 'WO #', 'Task #', 'A/C S/N', 'PO #', 'By', 'Notes'].map(h => (
+                <th key={h} className="px-3 py-2.5 text-left text-[10px] tracking-[0.2em] uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 && (
+              <tr><td colSpan={12} className="px-3 py-6 text-center text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : 'No movements found.'}</td></tr>
+            )}
+            {rows.map(row => {
+              const c = movTypeColor(row.movementType);
+              return (
+                <tr key={row.id} style={{ borderBottom: '1px solid hsl(var(--primary) / 0.08)' }}>
+                  <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{fmtDt(row.createdAt)}</td>
+                  <td className="px-3 py-2.5">
+                    <span className="px-2 py-0.5 rounded-sm text-[9px] tracking-widest uppercase" style={{ background: c.bg, color: c.text, border: `1px solid ${c.border}` }}>{row.movementType}</span>
+                  </td>
+                  <td className="px-3 py-2.5 font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.partNumber}</td>
+                  <td className="px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.kitNumber ?? '—'}</td>
+                  <td className="px-3 py-2.5 text-center font-bold" style={{ color: row.quantity < 0 ? 'hsl(var(--portal-status-red))' : 'hsl(var(--portal-status-green))' }}>
+                    {row.quantity > 0 ? `+${row.quantity}` : row.quantity}
+                  </td>
+                  <td className="px-3 py-2.5 text-center" style={{ color: 'hsl(var(--foreground))' }}>{row.quantityAfter}</td>
+                  <td className="px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.referenceWo ?? '—'}</td>
+                  <td className="px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.referenceTask ?? '—'}</td>
+                  <td className="px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.referenceAcSn ?? '—'}</td>
+                  <td className="px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.referencePo ?? '—'}</td>
+                  <td className="px-3 py-2.5" style={{ color: 'hsl(var(--foreground))' }}>{row.performedBy}</td>
+                  <td className="px-3 py-2.5 max-w-[160px] truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.notes ?? '—'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Showing up to 200 most recent movements. Use filters to narrow results.</p>
+    </div>
+  );
+}
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+
+const TABS = ['Inventory', 'Issue to Shop', 'Movement Log'] as const;
+type Tab = typeof TABS[number];
+
+export default function StockroomPage() {
+  const navigate = useNavigate();
+  const [tab, setTab] = useState<Tab>('Inventory');
+  const [inspectorName, setInspectorName] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
+  );
+  const [sessionRole, setSessionRole] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : ''
+  );
+  const isReadOnly = ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '');
+
+  return (
+    <>
+      <Helmet>
+        <title>{`${stockroom.meta.pageTitle} — ${stockroom.meta.brandLabel}`}</title>
+        <meta name="description" content="Stock Room module — manage inventory, issue parts to shop, and track all movements." />
+        <meta name="robots" content="noindex" />
+      </Helmet>
+      <ModuleLoginGate module="stockroom" onAuth={(username, role) => {
+        const portalUser = (sessionStorage.getItem('lst_portal_user') ?? username).toLowerCase();
+        setInspectorName(portalUser);
+        setSessionRole(role);
+        sessionStorage.setItem('lst_portal_role', role);
+      }}>
+        <div className="min-h-screen" style={{ background: 'hsl(var(--background))' }}>
+          {/* Header */}
+          <div className="sticky top-0 z-10" style={{ background: 'hsl(var(--background))', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <button onClick={() => navigate('/')} className="flex items-center gap-1.5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))' }}
+                  onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+                  onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+                  Workspace
+                </button>
+                <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
+                <div className="flex items-center gap-2">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
+                    <path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z" />
+                  </svg>
+                  <h1 className="text-sm font-semibold tracking-wide" style={{ color: 'hsl(var(--foreground))' }}><span>{stockroom.meta.pageTitle}</span></h1>
+                  {isReadOnly && <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.12)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>VIEW ONLY</span>}
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <span className="text-[10px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>{inspectorName} · {sessionRole}</span>
+                <button onClick={() => { clearModuleSession('stockroom'); navigate('/'); }} className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+                  onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+                  onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
+                  Lock
+                </button>
+              </div>
+            </div>
+
+            {/* Tabs */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex gap-0">
+              {TABS.map(t => (
+                <button key={t} onClick={() => setTab(t)}
+                  className="px-4 py-2.5 text-[10px] tracking-[0.2em] uppercase font-mono transition-all duration-150 border-b-2"
+                  style={{
+                    color: tab === t ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                    borderBottomColor: tab === t ? 'hsl(var(--primary))' : 'transparent',
+                    background: 'none',
+                  }}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Content */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+            <AnimatePresence mode="wait">
+              <motion.div key={tab} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+                {tab === 'Inventory' && <InventoryTab performedBy={inspectorName} isReadOnly={isReadOnly} />}
+                {tab === 'Issue to Shop' && <IssueTab performedBy={inspectorName} isReadOnly={isReadOnly} />}
+                {tab === 'Movement Log' && <MovementsTab />}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </ModuleLoginGate>
+    </>
   );
 }

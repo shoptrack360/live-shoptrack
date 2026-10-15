@@ -238,6 +238,9 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
   const [rncrOpened, setRncrOpened] = useState<string | null>(null);
   const [showRncr, setShowRncr] = useState(false);
   const [autoRncrNumber, setAutoRncrNumber] = useState<string | null>(null);
+  const [stockroomLoading, setStockroomLoading] = useState(false);
+  const [stockroomDone, setStockroomDone] = useState<{ qtyOnHand: number } | null>(null);
+  const [stockroomError, setStockroomError] = useState('');
 
   // PO autocomplete
   const [poSuggestions, setPoSuggestions] = useState<{ kits: string[]; parts: Array<{ partNumber: string; partDescription: string | null }> }>({ kits: [], parts: [] });
@@ -282,6 +285,8 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
       const row: ReceivingRow = data.record ?? data;
       setSubmittedRow(row);
       setAutoRncrNumber(data.autoNcr?.ncrNumber ?? null);
+      setStockroomDone(null);
+      setStockroomError('');
       // Auto-RNCR was created for REJECTED — show banner, not manual panel
       // Manual RNCR panel still shown for QUARANTINE
       setShowRncr(result === 'QUARANTINE');
@@ -451,6 +456,72 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
                 {normalizeResult(submittedRow.result)}
               </span>
             </div>
+
+            {/* Move to Stockroom — only for APPROVED, not yet stocked */}
+            {normalizeResult(submittedRow.result) === 'APPROVED' && !stockroomDone && (
+              <div className="mt-2 flex flex-col gap-2">
+                <button
+                  type="button"
+                  disabled={stockroomLoading || isReadOnly}
+                  onClick={async () => {
+                    setStockroomLoading(true);
+                    setStockroomError('');
+                    try {
+                      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+                      const res = await fetch('/api/stockroom/receive', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token },
+                        body: JSON.stringify({
+                          riId: submittedRow.id,
+                          partNumber: submittedRow.partNumber,
+                          kitNumber: submittedRow.kitNumber ?? undefined,
+                          partDescription: submittedRow.partDescription ?? undefined,
+                          quantity: submittedRow.quantity,
+                          poNumber: submittedRow.poNumber,
+                          performedBy: inspectorName,
+                        }),
+                      });
+                      const data = await res.json() as { inventory?: { quantityOnHand: number }; error?: string };
+                      if (!res.ok) throw new Error(data.error || 'Failed to move to stockroom');
+                      setStockroomDone({ qtyOnHand: data.inventory?.quantityOnHand ?? submittedRow.quantity });
+                    } catch (err) {
+                      setStockroomError(err instanceof Error ? err.message : 'Failed');
+                    } finally {
+                      setStockroomLoading(false);
+                    }
+                  }}
+                  className="self-start flex items-center gap-2 px-3 py-2 rounded-sm text-xs font-mono font-semibold transition-all duration-150"
+                  style={{
+                    background: stockroomLoading ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))',
+                    color: 'hsl(var(--primary-foreground))',
+                    opacity: isReadOnly ? 0.4 : 1,
+                    cursor: isReadOnly ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  {stockroomLoading ? (
+                    <>
+                      <svg className="animate-spin" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="12" cy="12" r="10" strokeOpacity="0.25" /><path d="M12 2a10 10 0 0 1 10 10" /></svg>
+                      Moving…
+                    </>
+                  ) : (
+                    <>Move to Stockroom →</>
+                  )}
+                </button>
+                {stockroomError && (
+                  <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{stockroomError}</p>
+                )}
+              </div>
+            )}
+
+            {/* Stockroom confirm */}
+            {stockroomDone && (
+              <div className="flex items-center gap-3 p-3 rounded-sm mt-2" style={{ background: 'hsl(var(--primary) / 0.07)', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+                <span style={{ color: 'hsl(var(--primary))' }}>✓</span>
+                <p className="text-xs font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                  Moved to stockroom — <span className="font-semibold">{submittedRow.partNumber}</span> · on-hand now <span className="font-semibold">{stockroomDone.qtyOnHand}</span>
+                </p>
+              </div>
+            )}
 
             {/* Auto-RNCR banner — shown when a FAIL auto-created an RNCR */}
             {autoRncrNumber && (

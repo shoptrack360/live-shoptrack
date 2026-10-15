@@ -572,34 +572,6 @@ export const schemas = {
       "meta": z.object({
         "pageTitle": z.string(),
         "brandLabel": z.string()
-      }),
-      "header": z.object({
-        "backButton": z.string()
-      }),
-      "filters": z.object({
-        "allSns": z.string(),
-        "searchPlaceholder": z.string()
-      }),
-      "table": z.object({
-        "loadingLabel": z.string(),
-        "emptyLabel": z.string(),
-        "hint": z.string()
-      }),
-      "panel": z.object({
-        "title": z.string(),
-        "nameLabel": z.string(),
-        "namePlaceholder": z.string(),
-        "qtyLabel": z.string(),
-        "actions": z.object({
-          "confirmShelf": z.string(),
-          "confirmShelfDesc": z.string(),
-          "moveToShop": z.string(),
-          "moveToShopDesc": z.string(),
-          "moveToStaging": z.string(),
-          "moveToStagingDesc": z.string()
-        }),
-        "submitButton": z.string(),
-        "submittingButton": z.string()
       })
     }),
     stockroom_report: z.object({

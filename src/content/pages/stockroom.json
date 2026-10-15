@@ -2,33 +2,5 @@
   "meta": {
     "pageTitle": "Stock Room",
     "brandLabel": "ShopTrack 360"
-  },
-  "header": {
-    "backButton": "← Workspace"
-  },
-  "filters": {
-    "allSns": "All S/Ns",
-    "searchPlaceholder": "Search item, PO #, part…"
-  },
-  "table": {
-    "loadingLabel": "Loading…",
-    "emptyLabel": "No items currently on shelf.",
-    "hint": "Click any row to log a stockroom movement."
-  },
-  "panel": {
-    "title": "Log Movement",
-    "nameLabel": "Your Name",
-    "namePlaceholder": "Full name",
-    "qtyLabel": "Quantity",
-    "actions": {
-      "confirmShelf": "Confirm on Shelf",
-      "confirmShelfDesc": "Confirms physical receipt — no quantity change",
-      "moveToShop": "Move to Shop",
-      "moveToShopDesc": "Move units from shelf to shop floor",
-      "moveToStaging": "Move to Staging",
-      "moveToStagingDesc": "Move units to staging area (sub-state of shop)"
-    },
-    "submitButton": "Submit Movement",
-    "submittingButton": "Submitting…"
   }
 }
