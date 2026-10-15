@@ -6283,6 +6283,31 @@
       "classifiedAt": 1792037753915,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792037584217_file_E8Secm6qNp.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#8B7355",
+        "#00D9A3",
+        "#0099FF",
+        "#1A1A1A"
+      ],
+      "extractedPages": [
+        "Visitor Guide",
+        "Platform Guide",
+        "Admin"
+      ],
+      "summary": "Screenshot of a navigation header with three labeled sections (Visitor Guide, Platform Guide, Admin) in a dark theme with teal and blue accents. Provides partial visual direction and content structure hints.",
+      "fileName": "screenshot-2026-10-15T04-37-14.jpg",
+      "classifiedAt": 1792039041136,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792039034774_file_UDU72WIdWH.jpg"
     }
   ]
 }
