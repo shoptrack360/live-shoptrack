@@ -73,31 +73,32 @@ function inventoryCsv(): string {
 
 function taskPlanningCsv(): string {
   return [
-    '# Task Planning Baseline',
-    '# Required: aircraftNumber, taskNumber, team, plannedHours, target',
-    '# Optional: plannedProductivity',
-    '# aircraftNumber + taskNumber is the composite key — the same task can appear on multiple aircraft.',
-    '# Example: T-5001 on 1050 AND T-5001 on 1055 are two separate rows.',
+    '# Task Planning Baseline (Template #5)',
+    '# Required: taskNumber',
+    '# Optional: revLevel (e.g. Rev A), plannedHours, target, team, plannedProductivity',
+    '# These are TEMPLATE rows — no aircraftNumber. Use "Assign Product Structure" in the Admin panel',
+    '# to stamp them to a specific aircraft after import.',
+    '# taskNumber and revLevel must match Template #2 (Tasks).',
     '# plannedHours = HH:MM:SS or whole number (e.g. 120 or 120:00:00)',
     '# target = percentage (e.g. 90.00% or 90)',
-    '# Actual hours, status, and productivity are tracked by the system — do not include them here.',
-    'aircraftNumber,taskNumber,team,plannedHours,target,plannedProductivity',
-    '1050,T-5001,Team A,120:00:00,90.00%,85.00%',
-    '1050,T-5002,Team B,80:00:00,92.00%,88.00%',
-    '1055,T-5001,Team A,120:00:00,90.00%,85.00%',
-    '1055,T-5002,Team B,80:00:00,92.00%,88.00%',
+    'taskNumber,revLevel,plannedHours,target,team,plannedProductivity',
+    'T-5001,Rev A,120:00:00,90.00%,5,85.00%',
+    'T-5002,Rev A,80:00:00,92.00%,3,88.00%',
   ].join('\n') + '\n';
 }
 
-function teamHoursCsv(): string {
+function woRevCsv(): string {
   return [
-    '# Team Hours Baseline',
-    '# Required: team, aircraftNumber, plannedHours',
-    '# plannedHours = total planned hours for this team on this aircraft (HH:MM:SS or whole number)',
-    '# Actual hours are tracked by the system — do not include them here.',
-    'team,aircraftNumber,plannedHours',
-    'Team A,1050,480:00:00',
-    'Team B,1050,320:00:00',
+    '# WO & Rev Planning Baseline (Template #6)',
+    '# Required: woNumber (format: MFG-0001), revLevel (e.g. Rev A)',
+    '# Optional: plannedHours, target, team, aircraftNumber, plannedProductivity',
+    '# woNumber is the composite key — one row per WO number.',
+    '# team and aircraftNumber are optional for clients without a team/aircraft structure.',
+    '# plannedHours = HH:MM:SS or whole number (e.g. 120 or 120:00:00)',
+    '# target = percentage (e.g. 90.00% or 90)',
+    'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity',
+    'MFG-0001,Rev A,120:00:00,90.00%,5,1050,85.00%',
+    'MFG-0002,Rev A,80:00:00,92.00%,3,,88.00%',
   ].join('\n') + '\n';
 }
 
@@ -153,7 +154,7 @@ export default async function handler(req: Request, res: Response) {
       { name: '3-users.csv',             data: usersCsv() },
       { name: '4-inventory.csv',         data: inventoryCsv() },
       { name: '5-task-planning.csv',     data: taskPlanningCsv() },
-      { name: '6-team-hours.csv',        data: teamHoursCsv() },
+      { name: '6-wo-rev.csv',            data: woRevCsv() },
       { name: '7-tooling-certs.csv',     data: toolingCertsCsv() },
       { name: '8-employee-training.csv', data: employeeTrainingCsv() },
     ];
