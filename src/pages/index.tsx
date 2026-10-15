@@ -886,23 +886,23 @@ export default function HomePage() {
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.22, ease: 'easeInOut' as const }}
                             className="overflow-hidden"
-                            style={{ borderBottom: '1px solid hsl(var(--portal-status-amber) / 0.25)' }}>
+                            style={{ borderBottom: '1px solid hsl(var(--visitor-guide-btn) / 0.25)' }}>
                             <div className="px-5 pt-4 pb-4 flex flex-col gap-3" style={{ background: 'hsl(var(--portal-guide-card))' }}>
                               <div className="flex items-center justify-between">
-                                <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                                <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--visitor-guide-btn))' }}>
                                   {workspace.guideTitle}
                                 </p>
                                 <button
                                   type="button"
                                   onClick={() => setGuideOpen(false)}
-                                  className="text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm transition-all duration-150"
-                                  style={{ color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.35)', background: 'transparent' }}
-                                  onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.12)'; }}
+                                  className="text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm"
+                                  style={{ color: 'hsl(var(--visitor-guide-btn))', border: '1px solid hsl(var(--visitor-guide-btn) / 0.35)', background: 'transparent', transition: 'background 150ms ease' }}
+                                  onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--visitor-guide-btn) / 0.12)'; }}
                                   onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
                                   ✕ Retract
                                 </button>
                               </div>
-                              <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
+                              <div className="h-px w-full" style={{ background: 'hsl(var(--visitor-guide-btn) / 0.2)' }} />
                               <ol className="flex flex-col gap-2.5">
                                 {workspace.guideInstructions.map((item) => (
                                   <li key={item.id} className="text-xs font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
