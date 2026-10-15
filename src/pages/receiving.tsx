@@ -325,7 +325,10 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
             <input type="text" value={poNumber} onChange={e => handlePoChange(e.target.value)} placeholder="Purchase Order number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} list="po-kits-datalist" />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Kit # <span className="opacity-50">(optional)</span></label>
+            <div className="flex items-center justify-between">
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Kit #</label>
+              <button type="button" onClick={() => setKitNumber('N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: kitNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: kitNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
+            </div>
             <input type="text" value={kitNumber} onChange={e => setKitNumber(e.target.value)} placeholder="Kit number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} list="po-kits-datalist" />
             {poSuggestions.kits.length > 0 && (
               <datalist id="po-kits-datalist">
@@ -347,7 +350,10 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
             )}
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part Description</label>
+            <div className="flex items-center justify-between">
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part Description</label>
+              <button type="button" onClick={() => setPartDescription('N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: partDescription === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: partDescription === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
+            </div>
             <input type="text" value={partDescription} onChange={e => setPartDescription(e.target.value)} placeholder="Description" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
         </div>
@@ -359,18 +365,27 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
             <input type="number" min="1" value={quantity} onChange={e => setQuantity(e.target.value)} className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Lot #</label>
+            <div className="flex items-center justify-between">
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Lot #</label>
+              <button type="button" onClick={() => setLotNumber('N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: lotNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: lotNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
+            </div>
             <input type="text" value={lotNumber} onChange={e => setLotNumber(e.target.value)} placeholder="Lot number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Serial #</label>
+            <div className="flex items-center justify-between">
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Serial #</label>
+              <button type="button" onClick={() => setSerialNumber('N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: serialNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: serialNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
+            </div>
             <input type="text" value={serialNumber} onChange={e => setSerialNumber(e.target.value)} placeholder="Serial number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
         </div>
 
         {/* Condition Notes */}
         <div className="flex flex-col gap-1.5">
-          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Condition Notes</label>
+          <div className="flex items-center justify-between">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Condition Notes</label>
+            <button type="button" onClick={() => setConditionNotes('N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: conditionNotes === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: conditionNotes === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
+          </div>
           <textarea value={conditionNotes} onChange={e => setConditionNotes(e.target.value)} rows={2} placeholder="Visual inspection notes, damage, discrepancies…" className={`${fieldClass} resize-none`} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
         </div>
 
