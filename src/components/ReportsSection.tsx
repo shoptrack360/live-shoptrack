@@ -202,7 +202,7 @@ interface FilterState {
   date: string; // YYYY-MM-DD, empty = no filter
 }
 
-type PeriodId = 'daily' | 'weekly' | 'cum-monthly' | 'cum-yearly';
+type PeriodId = 'all-time' | 'daily' | 'weekly' | 'cum-monthly' | 'cum-yearly';
 
 // ─── Report definitions ───────────────────────────────────────────────────────
 
