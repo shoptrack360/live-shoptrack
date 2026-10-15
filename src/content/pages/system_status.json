@@ -31,27 +31,29 @@
     {
       "icon": "☁️",
       "title": "Google Cloud Platform",
-      "subtitle": "Real-time analytics pipeline",
+      "subtitle": "Client-facing analytics pipeline",
       "accentVar": "--accent",
       "points": [
-        "BigQuery — Google's enterprise data warehouse for analytics at scale",
+        "BigQuery — Google's enterprise data warehouse for company-wide client reporting",
         "Automated sync every 60 seconds — operational data flows to BigQuery continuously",
         "Delta sync (watermark-based) — only new records are transferred; no full reloads",
         "18 tables mirrored to BigQuery — full operational coverage in the analytics warehouse",
-        "Service account authentication — secure, credential-based GCP access"
+        "Service account authentication — secure, credential-based GCP access",
+        "Looker Studio dashboards — client-facing management reports built on BigQuery"
       ],
       "id": "95zKtOdL6KxW9TONeYrg5"
     },
     {
       "icon": "📊",
-      "title": "Reporting & Dashboards",
-      "subtitle": "Looker Studio connected to live data",
+      "title": "Native Dashboards",
+      "subtitle": "Real-time shop floor visibility — no Looker dependency",
       "accentVar": "--primary",
       "points": [
-        "Looker Studio (Google Data Studio) — professional, shareable dashboards",
-        "Dashboards pull directly from BigQuery — always reflecting the latest sync",
-        "G-Dash — operations overview dashboard (productivity, WO status, QA metrics)",
-        "Pulse-Dash — real-time metrics dashboard for management visibility",
+        "G-Dash (/gdash) — full-width overhead monitor dashboard; 1080p/4K optimized for shop floor displays",
+        "G-Dash polls MySQL directly every 50–70s with per-monitor jitter — designed for 10+ simultaneous screens",
+        "Pulse Dash (/metrics) — management metrics dashboard; mobile and portrait-responsive",
+        "KPIs Dash (/kpis-dash) — key performance indicators for leadership review",
+        "All native dashboards query MySQL directly — zero latency from BigQuery sync lag",
         "25+ on-demand report and data export types available within the portal"
       ],
       "id": "bPEn8lGKxgnV-dRsXkq2h"
@@ -256,7 +258,8 @@
       "tasks": [
         "Delete or archive any test records created during the dry-run",
         "Share the System Architecture page (shoptrack360.com/system-status) with the client's IT contact",
-        "Confirm the BigQuery sync is running — check the Looker Studio dashboards show live data",
+        "Confirm the BigQuery sync is running — check the Looker Studio dashboards show live client data",
+        "Confirm G-Dash and Pulse Dash are displaying live shop floor data from MySQL",
         "Provide the client with the Admin panel URL and confirm they can manage their own users",
         "Schedule a 30-day check-in to review usage, address questions, and confirm all modules are in active use"
       ]

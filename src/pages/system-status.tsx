@@ -15,12 +15,18 @@ interface FlowStep {
   sub: string;
 }
 
-const FLOW_STEPS: FlowStep[] = [
-  { icon: '👷', label: 'Shop Floor',       sub: 'Technicians, QA, Receiving' },
-  { icon: '🖥️', label: 'Portal',           sub: 'ShopTrack 360 web app' },
+// Two separate data flow chains — internal ops vs. client reporting
+const FLOW_STEPS_OPS: FlowStep[] = [
+  { icon: '👷', label: 'Shop Floor',        sub: 'Technicians, QA, Receiving' },
+  { icon: '🖥️', label: 'Portal',            sub: 'ShopTrack 360 web app' },
+  { icon: '🗄️', label: 'MySQL Database',    sub: 'Source of truth' },
+  { icon: '📊', label: 'Native Dashboards', sub: 'G-Dash · Pulse Dash · KPIs' },
+];
+
+const FLOW_STEPS_CLIENT: FlowStep[] = [
   { icon: '🗄️', label: 'MySQL Database',   sub: 'Source of truth' },
   { icon: '☁️', label: 'BigQuery',         sub: 'GCP analytics warehouse' },
-  { icon: '📊', label: 'Looker Studio',    sub: 'Management dashboards' },
+  { icon: '📈', label: 'Looker Studio',    sub: 'Client reporting' },
 ];
 
 // ── Animation variants ────────────────────────────────────────────────────────
@@ -108,7 +114,7 @@ export default function SystemStatusPage() {
                 className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
                 {[
                   { value: '33',    label: 'Database Tables' },
-                  { value: '60s',   label: 'BigQuery Sync Interval' },
+                  { value: '50–70s', label: 'G-Dash Poll Interval' },
                   { value: '25+',   label: 'Reports & Exports' },
                   { value: '185+',  label: 'API Endpoints' },
                 ].map(s => (
@@ -130,35 +136,71 @@ export default function SystemStatusPage() {
             <motion.div variants={fadeUp}>
               <SectionLabel>Data Flow</SectionLabel>
               <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                From shop floor to executive dashboard
+                Two pipelines, one platform
               </h2>
               <p className="text-sm mb-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Every action taken in the portal flows through a secure, automated pipeline — from the
-                technician's timesheet entry all the way to a live management dashboard in Google Looker Studio.
+                Internal shop floor operations flow directly from MySQL to native dashboards — no sync lag,
+                no external dependency. Company-wide client reporting flows through BigQuery to Looker Studio
+                on a separate 60-second sync cadence.
               </p>
             </motion.div>
-            <motion.div variants={fadeUp}
-              className="flex flex-wrap items-center justify-center gap-0">
-              {FLOW_STEPS.map((step, i) => (
-                <div key={step.label} className="flex items-center">
-                  <div className="flex flex-col items-center text-center px-3 py-4 rounded-xl"
-                    style={{ minWidth: 100, background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-                    <span className="text-2xl mb-1">{step.icon}</span>
-                    <div className="text-xs font-bold" style={{ color: 'hsl(var(--foreground))' }}>{step.label}</div>
-                    <div className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{step.sub}</div>
+
+            {/* Lane 1 — Internal ops */}
+            <motion.div variants={fadeUp} className="mb-6">
+              <div className="text-[10px] font-bold tracking-widest uppercase mb-3 font-mono"
+                style={{ color: 'hsl(var(--primary))' }}>
+                Internal Operations — Real-Time
+              </div>
+              <div className="flex flex-wrap items-center gap-0">
+                {FLOW_STEPS_OPS.map((step, i) => (
+                  <div key={step.label} className="flex items-center">
+                    <div className="flex flex-col items-center text-center px-3 py-4 rounded-xl"
+                      style={{ minWidth: 100, background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                      <span className="text-2xl mb-1">{step.icon}</span>
+                      <div className="text-xs font-bold" style={{ color: 'hsl(var(--foreground))' }}>{step.label}</div>
+                      <div className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{step.sub}</div>
+                    </div>
+                    {i < FLOW_STEPS_OPS.length - 1 && (
+                      <div className="px-1 text-lg font-bold" style={{ color: 'hsl(var(--primary) / 0.4)' }}>→</div>
+                    )}
                   </div>
-                  {i < FLOW_STEPS.length - 1 && (
-                    <div className="px-1 text-lg font-bold" style={{ color: 'hsl(var(--primary) / 0.4)' }}>→</div>
-                  )}
-                </div>
-              ))}
+                ))}
+              </div>
+              <div className="mt-3 px-4 py-2.5 rounded-lg text-xs"
+                style={{ background: 'hsl(var(--primary) / 0.06)', border: '1px solid hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>
+                <strong style={{ color: 'hsl(var(--primary))' }}>G-Dash & Pulse Dash</strong> query MySQL directly — no BigQuery hop.
+                G-Dash polls every 50–70 seconds with per-monitor random jitter, designed for 10+ simultaneous overhead screens.
+                Pulse Dash is fully mobile and portrait-responsive.
+              </div>
             </motion.div>
-            <motion.div variants={fadeUp}
-              className="mt-4 px-4 py-3 rounded-lg text-xs"
-              style={{ background: 'hsl(var(--primary) / 0.06)', border: '1px solid hsl(var(--primary) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>
-              <strong style={{ color: 'hsl(var(--primary))' }}>Sync cadence:</strong> MySQL → BigQuery delta sync runs every 60 seconds automatically.
-              Only new or updated records are transferred — no full table reloads. Dashboards in Looker Studio
-              reflect data that is at most 60–90 seconds old at any given time.
+
+            {/* Lane 2 — Client reporting */}
+            <motion.div variants={fadeUp}>
+              <div className="text-[10px] font-bold tracking-widest uppercase mb-3 font-mono"
+                style={{ color: 'hsl(var(--accent))' }}>
+                Client Reporting — Looker Studio
+              </div>
+              <div className="flex flex-wrap items-center gap-0">
+                {FLOW_STEPS_CLIENT.map((step, i) => (
+                  <div key={step.label} className="flex items-center">
+                    <div className="flex flex-col items-center text-center px-3 py-4 rounded-xl"
+                      style={{ minWidth: 100, background: 'hsl(var(--card))', border: '1px solid hsl(var(--accent) / 0.2)' }}>
+                      <span className="text-2xl mb-1">{step.icon}</span>
+                      <div className="text-xs font-bold" style={{ color: 'hsl(var(--foreground))' }}>{step.label}</div>
+                      <div className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{step.sub}</div>
+                    </div>
+                    {i < FLOW_STEPS_CLIENT.length - 1 && (
+                      <div className="px-1 text-lg font-bold" style={{ color: 'hsl(var(--accent) / 0.4)' }}>→</div>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 px-4 py-2.5 rounded-lg text-xs"
+                style={{ background: 'hsl(var(--accent) / 0.06)', border: '1px solid hsl(var(--accent) / 0.15)', color: 'hsl(var(--muted-foreground))' }}>
+                <strong style={{ color: 'hsl(var(--accent))' }}>Sync cadence:</strong> MySQL → BigQuery delta sync runs every 60 seconds automatically.
+                Only new or updated records are transferred — no full table reloads. Looker Studio dashboards
+                reflect data that is at most 60–90 seconds old at any given time.
+              </div>
             </motion.div>
           </motion.section>
 
@@ -415,7 +457,7 @@ export default function SystemStatusPage() {
         {/* Page footer */}
         <div className="border-t py-1 text-center text-[10px] shrink-0 whitespace-nowrap overflow-hidden text-ellipsis"
           style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
-          All actions are audit-logged &nbsp;·&nbsp; <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> v3.1.1 &nbsp;·&nbsp; Oct 8, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
+          All actions are audit-logged &nbsp;·&nbsp; <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> v3.1.2 &nbsp;·&nbsp; Oct 15, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
         </div>
       </main>
     </>
