@@ -119,12 +119,14 @@ const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transi
 interface InspectionModalProps {
   item: QueueItem;
   inspectorName: string;
+  sessionRole: string;
   onClose: () => void;
   onDone: (result: InspectResult) => void;
   isReadOnly?: boolean;
 }
 
-function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = false }: InspectionModalProps) {
+function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, isReadOnly = false }: InspectionModalProps) {
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
   const [stamp, setStamp] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
   );
@@ -174,7 +176,7 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!stamp) { setError('Inspector stamp number is required.'); return; }
+    if (!isAdminRole && !stamp) { setError('Inspector stamp number is required.'); return; }
     if (!result) { setError('Select Approved or Rejected.'); return; }
     if (result === 'REJECTED' && ncrRequired && !ncrType) {
       setError('Select NCR type (Shop or Receiving).'); return;
@@ -325,11 +327,17 @@ function InspectionModal({ item, inspectorName, onClose, onDone, isReadOnly = fa
           {/* Inspector stamp confirmation */}
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-              Inspector Stamp # <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
+              Inspector Stamp #{!isAdminRole && <span style={{ color: 'hsl(var(--portal-status-red))' }}> *</span>}
             </label>
-            <input type="text" value={stamp} onChange={e => setStamp(e.target.value)}
-              placeholder="Confirm your stamp number" className={fieldClass} style={inputStyle()}
-              onFocus={onInputFocus} onBlur={onInputBlur} />
+            {isAdminRole ? (
+              <p className="text-sm font-mono italic px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                N/A — admin role
+              </p>
+            ) : (
+              <input type="text" value={stamp} onChange={e => setStamp(e.target.value)}
+                placeholder="Confirm your stamp number" className={fieldClass} style={inputStyle()}
+                onFocus={onInputFocus} onBlur={onInputBlur} />
+            )}
             <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
               Logged in as: <span style={{ color: 'hsl(var(--primary))' }}>{inspectorName}</span>
             </p>
@@ -904,6 +912,7 @@ export default function QaTrackerPage() {
     ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   const [inspectorName, setInspectorName] = useState('');
+  const [sessionRole, setSessionRole] = useState('');
   const [activeTab, setActiveTab] = useState<'queue' | 'search'>('queue');
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [searchResults, setSearchResults] = useState<QueueItem[]>([]);
@@ -940,6 +949,7 @@ export default function QaTrackerPage() {
     <ModuleLoginGate module="qa" onAuth={(_username, role, _stamp) => {
       const portalUser = (sessionStorage.getItem('lst_portal_user') ?? _username).toLowerCase();
       setInspectorName(portalUser);
+      setSessionRole(role);
       sessionStorage.setItem('lst_portal_role', role);
       setIsReadOnly(['visitor', 'demo'].includes(role));
     }}>
@@ -959,6 +969,7 @@ export default function QaTrackerPage() {
           <InspectionModal
             item={selectedItem}
             inspectorName={inspectorName}
+            sessionRole={sessionRole}
             onClose={() => setSelectedItem(null)}
             onDone={handleInspectionDone}
             isReadOnly={isReadOnly}

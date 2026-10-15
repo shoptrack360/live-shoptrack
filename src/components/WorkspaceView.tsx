@@ -251,7 +251,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, children, li
                   <button
                     type="button"
                     onClick={onLock}
-                    title="Lock Session"
+                    title="Logout"
                     className="flex items-center justify-center w-8 h-8 rounded-sm transition-all duration-150"
                     style={{ border: '1px solid hsl(var(--destructive) / 0.35)', color: 'hsl(var(--destructive))', background: 'transparent' }}
                     onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)'; }}
@@ -307,7 +307,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, children, li
                   onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.12)'; e.currentTarget.style.borderColor = 'hsl(var(--destructive) / 0.6)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.borderColor = 'transparent'; }}>
                   <LogOut size={14} strokeWidth={2} />
-                  Lock Session
+                  Logout
                 </button>
               </div>
             </div>
