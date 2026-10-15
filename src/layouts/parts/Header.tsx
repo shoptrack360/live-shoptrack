@@ -92,20 +92,20 @@ export default function Header() {
             <button
               type="button"
               onClick={fireGuideToggle}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase visitor-guide-btn"
               style={{
-                background:  'hsl(var(--portal-status-green-solid) / 0.12)',
-                border:      '1px solid hsl(var(--portal-status-green-solid) / 0.45)',
-                color:       'hsl(var(--portal-status-green-solid))',
+                background:  'hsl(var(--visitor-guide-btn) / 0.12)',
+                border:      '1px solid hsl(var(--visitor-guide-btn) / 0.45)',
+                color:       'hsl(var(--visitor-guide-btn-text))',
                 transition:  'background 150ms ease, border-color 150ms ease',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background  = 'hsl(var(--portal-status-green-solid) / 0.22)';
-                e.currentTarget.style.borderColor = 'hsl(var(--portal-status-green-solid) / 0.7)';
+                e.currentTarget.style.background  = 'hsl(var(--visitor-guide-btn) / 0.22)';
+                e.currentTarget.style.borderColor = 'hsl(var(--visitor-guide-btn) / 0.7)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background  = 'hsl(var(--portal-status-green-solid) / 0.12)';
-                e.currentTarget.style.borderColor = 'hsl(var(--portal-status-green-solid) / 0.45)';
+                e.currentTarget.style.background  = 'hsl(var(--visitor-guide-btn) / 0.12)';
+                e.currentTarget.style.borderColor = 'hsl(var(--visitor-guide-btn) / 0.45)';
               }}
             >
               <BookOpen size={11} strokeWidth={2} className="shrink-0" />

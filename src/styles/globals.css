@@ -65,6 +65,8 @@
     --portal-btn-text: 240 10% 4%;
     --portal-status-green: 160 84% 39%;
     --portal-status-green-solid: 160 84% 39%;
+    --visitor-guide-btn: 161 69% 35%;
+    --visitor-guide-btn-text: 161 69% 35%;
     --panel-edge: 0 0% 0%;
     --portal-guide-card: 240 6% 10%;
     --portal-status-red: 0 72% 51%;
@@ -169,6 +171,17 @@
    page titles and rich markdown content; anchored to the site heading range so
    blog posts match the rest of the customer's site. */
 @layer components {
+  /* Visitor Guide button — forced green, immune to palette bleed */
+  .visitor-guide-btn {
+    background-color: hsl(var(--visitor-guide-btn) / 0.12) !important;
+    border-color: hsl(var(--visitor-guide-btn) / 0.45) !important;
+    color: hsl(var(--visitor-guide-btn-text)) !important;
+  }
+  .visitor-guide-btn:hover {
+    background-color: hsl(var(--visitor-guide-btn) / 0.22) !important;
+    border-color: hsl(var(--visitor-guide-btn) / 0.7) !important;
+  }
+
   .page-title {
     font-size: clamp(1.875rem, 2vw + 1rem, 2.25rem);
     font-weight: 700;
