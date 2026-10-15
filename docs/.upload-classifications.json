@@ -6641,6 +6641,22 @@
       "classifiedAt": 1792101959251,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792101954142_file_B1E6vZ5yZ1.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "content_doc",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A collection of 8 CSV data files (aircraft, tasks, users, inventory, task planning, team hours, tooling certificates, employee training) used for client data import into a registry system. This is a reference document showing the data structure and files involved in the import process.",
+      "fileName": "screenshot-2026-10-15T22-18-35.jpg",
+      "classifiedAt": 1792102788175,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792102715402_file_XhZI9_Df2L.jpg"
     }
   ]
 }
