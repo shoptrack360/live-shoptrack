@@ -205,10 +205,12 @@ function RncrPanel({ row, inspectorName, onDone, onSkip, isReadOnly = false }: R
 
 interface LogFormProps {
   inspectorName: string;
+  sessionRole: string;
   isReadOnly?: boolean;
 }
 
-function LogForm({ inspectorName, isReadOnly = false }: LogFormProps) {
+function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProps) {
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
   const [inspectorStamp, setInspectorStamp] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
   );
@@ -250,8 +252,9 @@ function LogForm({ inspectorName, isReadOnly = false }: LogFormProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!inspectorStamp || !poNumber || !partNumber || !result) {
-      setError('Inspector stamp, PO #, Part #, and result are required.');
+    if ((!isAdminRole && !inspectorStamp) || !poNumber || !partNumber || !result) {
+      const stampMsg = !isAdminRole && !inspectorStamp ? 'Inspector stamp, ' : '';
+      setError(`${stampMsg}PO #, Part #, and result are required.`);
       return;
     }
     setLoading(true);
@@ -293,8 +296,16 @@ function LogForm({ inspectorName, isReadOnly = false }: LogFormProps) {
             <input type="text" value={inspectorName} readOnly className={fieldClass} style={{ ...inputStyle(), opacity: 0.6, cursor: 'not-allowed' }} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Inspector Stamp # <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span></label>
-            <input type="text" value={inspectorStamp} onChange={e => setInspectorStamp(e.target.value)} placeholder="Stamp number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+              Inspector Stamp #{!isAdminRole && <span style={{ color: 'hsl(var(--portal-status-red))' }}> *</span>}
+            </label>
+            {isAdminRole ? (
+              <p className="text-sm font-mono italic px-3 py-2.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                N/A — admin role
+              </p>
+            ) : (
+              <input type="text" value={inspectorStamp} onChange={e => setInspectorStamp(e.target.value)} placeholder="Stamp number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
+            )}
           </div>
         </div>
 
@@ -553,12 +564,14 @@ export default function ReceivingPage() {
     ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   const [inspectorName, setInspectorName] = useState('');
+  const [sessionRole, setSessionRole] = useState('');
   const [activeTab, setActiveTab] = useState<'log' | 'history'>('log');
 
   return (
     <ModuleLoginGate module="receiving" onAuth={(_username, role, _stamp) => {
       const portalUser = (sessionStorage.getItem('lst_portal_user') ?? _username).toLowerCase();
       setInspectorName(portalUser);
+      setSessionRole(role);
       sessionStorage.setItem('lst_portal_role', role);
       setIsReadOnly(['visitor', 'demo'].includes(role));
     }}>
@@ -613,7 +626,7 @@ export default function ReceivingPage() {
                 className="relative rounded-sm p-6" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
                 <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
                 <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-5" style={{ color: 'hsl(var(--primary))' }}>New Receipt Entry</p>
-                <LogForm inspectorName={inspectorName} isReadOnly={isReadOnly} />
+                <LogForm inspectorName={inspectorName} sessionRole={sessionRole} isReadOnly={isReadOnly} />
               </motion.div>
             ) : (
               <motion.div key="history" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
