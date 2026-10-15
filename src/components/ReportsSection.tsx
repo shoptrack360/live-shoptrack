@@ -161,9 +161,12 @@ interface RecNcrRow {
   recNcrNumber: string;
   poNumber: string;
   kitNumber: string | null;
-  discrepancy: string | null;
-  qaClosingSign: string | null;
-  dateClosed: string | null;
+  partNumber: string;
+  ncDescription: string | null;
+  ncrStatus: string;
+  currentStep: number;
+  initiatedBy: string;
+  createdAt: string | null;
 }
 
 interface RecInspectionRow {
@@ -1084,22 +1087,26 @@ export function RecNcrReport({ filters, period }: {filters: FilterState;period: 
 
   return (
     <ReportTable
-      columns={['Rec NCR #', 'P.O #', 'Kit #', 'Discrepancy', 'QA Closing Sign', 'Date Closed']}
+      columns={['RNCR #', 'P.O #', 'Identifier', 'Description', 'Status', 'Step', 'Initiated By', 'Date']}
       empty={rows.length === 0}>
-      
-      {rows.map((row, ri) =>
-      <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-          <RowNum n={ri} />
-          <TCell color="hsl(var(--muted-foreground))">{row.recNcrNumber}</TCell>
-          <TCell>{row.poNumber}</TCell>
-          <TCell>{row.kitNumber ?? '—'}</TCell>
-          <TCell>{row.discrepancy ?? '—'}</TCell>
-          <TCell color="hsl(var(--muted-foreground) / 0.6)">{row.qaClosingSign ?? '—'}</TCell>
-          <TCell>{row.dateClosed ? fmtDate(row.dateClosed) : '—'}</TCell>
-        </tr>
-      )}
+      {rows.map((row, ri) => {
+        const statusColor = row.ncrStatus === 'CLOSED' ? 'hsl(var(--portal-status-green))' : row.ncrStatus === 'OPEN' ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))';
+        const identifier = row.kitNumber ? `Kit ${row.kitNumber}` : row.partNumber;
+        return (
+          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+            <RowNum n={ri} />
+            <TCell color="hsl(var(--muted-foreground))">{row.recNcrNumber}</TCell>
+            <TCell>{row.poNumber}</TCell>
+            <TCell bold>{identifier}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.ncDescription ? row.ncDescription.slice(0, 60) + (row.ncDescription.length > 60 ? '…' : '') : '—'}</TCell>
+            <TCell color={statusColor} bold>{row.ncrStatus}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{row.currentStep}</TCell>
+            <TCell>{row.initiatedBy}</TCell>
+            <TCell color="hsl(var(--muted-foreground))">{fmtDate(row.createdAt)}</TCell>
+          </tr>
+        );
+      })}
     </ReportTable>);
-
 }
 
 export function RecInspectionReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
@@ -1589,23 +1596,31 @@ export function NcrFormReport() {
 
 interface StockroomMovementRow {
   id: number;
-  itemName: string;
-  aircraftNumber: string;
-  poNumber: string;
-  action: string;
+  identifier: string;
+  partNumber: string | null;
+  kitNumber: string | null;
+  description: string;
+  movementType: string;
   quantity: number;
-  movedBy: string;
-  dateTime: string;
+  quantityAfter: number;
+  referencePo: string | null;
+  referenceWo: string | null;
+  referenceTask: string | null;
+  referenceAcSn: string | null;
+  performedBy: string;
+  notes: string | null;
+  createdAt: string | null;
 }
 
-const STOCKROOM_ACTION_META: Record<string, { color: string; label: string }> = {
-  'confirm-shelf':   { color: 'hsl(var(--portal-status-green))', label: 'Confirm on Shelf' },
-  'move-to-shop':    { color: 'hsl(var(--portal-status-blue))',  label: 'Move to Shop'     },
-  'move-to-staging': { color: 'hsl(var(--primary))',             label: 'Move to Staging'  },
-};
-
-function stockroomActionMeta(action: string) {
-  return STOCKROOM_ACTION_META[action] ?? { color: 'hsl(var(--muted-foreground))', label: action };
+function movementTypeColor(t: string): string {
+  switch (t.toUpperCase()) {
+    case 'RECEIVE':    return 'hsl(var(--portal-status-green))';
+    case 'ISSUE':      return 'hsl(var(--portal-status-blue))';
+    case 'ADJUSTMENT': return 'hsl(var(--portal-status-amber))';
+    case 'COUNT':      return 'hsl(var(--primary))';
+    case 'RETURN':     return 'hsl(var(--portal-status-red))';
+    default:           return 'hsl(var(--muted-foreground))';
+  }
 }
 
 export function StockroomMovementReport({ filters, period }: { filters: FilterState; period: PeriodId }) {
@@ -1621,26 +1636,22 @@ export function StockroomMovementReport({ filters, period }: { filters: FilterSt
 
   return (
     <ReportTable
-      columns={['Log ID', 'Item Name', 'Aircraft S/N', 'PO #', 'Action', 'Qty', 'Moved By', 'Date/Time']}
+      columns={['Type', 'Identifier', 'Description', 'Qty', 'Qty After', 'Ref PO', 'Ref WO', 'Performed By', 'Date']}
       empty={rows.length === 0}>
-      {rows.map((row, ri) => {
-        const meta = stockroomActionMeta(row.action);
-        return (
-          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-            <RowNum n={ri} />
-            <TCell color="hsl(var(--muted-foreground))">#{row.id}</TCell>
-            <TCell bold>{row.itemName}</TCell>
-            <TCell>{row.aircraftNumber}</TCell>
-            <TCell color="hsl(var(--muted-foreground))">{row.poNumber || '—'}</TCell>
-            <TCell color={meta.color} bold>{meta.label}</TCell>
-            <TCell>{row.action === 'confirm-shelf' ? '—' : String(row.quantity)}</TCell>
-            <TCell>{row.movedBy}</TCell>
-            <TCell color="hsl(var(--muted-foreground))">
-              {row.dateTime ? new Date(row.dateTime).toLocaleString() : '—'}
-            </TCell>
-          </tr>
-        );
-      })}
+      {rows.map((row, ri) => (
+        <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+          <RowNum n={ri} />
+          <TCell color={movementTypeColor(row.movementType)} bold>{row.movementType}</TCell>
+          <TCell bold>{row.identifier}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.description}</TCell>
+          <TCell>{row.quantity}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.quantityAfter}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.referencePo ?? '—'}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{row.referenceWo ?? '—'}</TCell>
+          <TCell>{row.performedBy}</TCell>
+          <TCell color="hsl(var(--muted-foreground))">{fmtDate(row.createdAt)}</TCell>
+        </tr>
+      ))}
     </ReportTable>
   );
 }
@@ -1656,7 +1667,7 @@ export type { FilterState, ReportId, PeriodId };
 export default function ReportsSection({ woTemplateEnabled = true }: {woTemplateEnabled?: boolean;}) {
   const [open, setOpen] = useState(false);
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
-  const [activePeriod, setActivePeriod] = useState<PeriodId>('daily');
+  const [activePeriod, setActivePeriod] = useState<PeriodId>('all-time');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
