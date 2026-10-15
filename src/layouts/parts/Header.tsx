@@ -87,24 +87,24 @@ export default function Header() {
         {/* ── Right side ── */}
         <div className="flex items-center gap-2 shrink-0">
 
-          {/* Visitor Guide — amber, home + logged-in only */}
+          {/* Visitor Guide — primary blue, home + logged-in only */}
           {isLoggedIn && isHome && (
             <button
               type="button"
               onClick={fireGuideToggle}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150"
               style={{
-                background: 'hsl(var(--portal-status-amber) / 0.12)',
-                border:     '1px solid hsl(var(--portal-status-amber) / 0.45)',
-                color:      'hsl(var(--portal-status-amber))',
+                background: 'hsl(var(--primary) / 0.1)',
+                border:     '1px solid hsl(var(--primary) / 0.35)',
+                color:      'hsl(var(--primary))',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.background  = 'hsl(var(--portal-status-amber) / 0.22)';
-                e.currentTarget.style.borderColor = 'hsl(var(--portal-status-amber) / 0.7)';
+                e.currentTarget.style.background  = 'hsl(var(--primary) / 0.2)';
+                e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.6)';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.background  = 'hsl(var(--portal-status-amber) / 0.12)';
-                e.currentTarget.style.borderColor = 'hsl(var(--portal-status-amber) / 0.45)';
+                e.currentTarget.style.background  = 'hsl(var(--primary) / 0.1)';
+                e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.35)';
               }}
             >
               <BookOpen size={11} strokeWidth={2} className="shrink-0" />
