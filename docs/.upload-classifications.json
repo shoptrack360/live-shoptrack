@@ -6542,6 +6542,38 @@
       "classifiedAt": 1792099917087,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792099906893_file_lT3xFmio3F.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data import interface showing a task planning baseline table with 40 rows ready to import. The user is referencing this to compare column headers and note that the team row contains no data.",
+      "fileName": "screenshot-2026-10-15T21-36-16.jpg",
+      "classifiedAt": 1792100393835,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792100176636_file_-AMS5gwWle.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot showing a column header design pattern used as a reference for matching the template's header styling. The user is seeking design consistency advice, not requesting the image be placed on the site.",
+      "fileName": "screenshot-2026-10-15T21-39-43.jpg",
+      "classifiedAt": 1792100396818,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792100383721_file_Zd_ozDFCDo.jpg"
     }
   ]
 }
