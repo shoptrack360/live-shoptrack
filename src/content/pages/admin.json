@@ -1,52 +1,47 @@
 {
   "pageTitle": "Admin Control Panel",
   "pageSubtitle": "ShopTrack 360",
-  "footerNote": "All actions are audit-logged · ShopTrack 360 v2.4.1 · Engineered by ShopTrack Soft · Confidential",
+  "footerNote": "All actions are audit-logged \u00b7 ShopTrack 360 v2.4.1 \u00b7 Engineered by ShopTrack Soft \u00b7 Confidential",
   "tabs": [
     {
       "id": "records",
       "label": "Records",
-      "icon": "📋"
+      "icon": "\ud83d\udccb"
     },
     {
       "id": "users",
       "label": "User Access",
-      "icon": "👥"
+      "icon": "\ud83d\udc65"
     },
     {
       "id": "audit",
       "label": "Audit Log",
-      "icon": "🔍"
+      "icon": "\ud83d\udd0d"
     },
     {
       "id": "system-status",
       "label": "System Status",
-      "icon": "🌐"
+      "icon": "\ud83c\udf10"
     },
     {
       "id": "import",
       "label": "Bulk Import",
-      "icon": "📥"
+      "icon": "\ud83d\udce5"
     },
     {
       "id": "support",
       "label": "Support",
-      "icon": "🎧"
+      "icon": "\ud83c\udfa7"
     },
     {
       "id": "instructions",
       "label": "Instructions",
-      "icon": "📖"
+      "icon": "\ud83d\udcd6"
     },
     {
       "id": "tenants",
       "label": "Tenants",
-      "icon": "🏢"
-    },
-    {
-      "id": "provisioning",
-      "label": "Provisioning",
-      "icon": "⚙️"
+      "icon": "\ud83c\udfe2"
     }
   ]
 }
