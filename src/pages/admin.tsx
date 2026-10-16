@@ -3091,6 +3091,62 @@ function AircraftRegistryPanel() {
 
 }
 
+// ── BigQuery Views Panel ───────────────────────────────────────────────────────
+function BqViewsPanel() {
+  const [running, setRunning]   = useState(false);
+  const [result, setResult]     = useState<{ ok: boolean; message: string } | null>(null);
+
+  async function handleRebuild() {
+    setRunning(true);
+    setResult(null);
+    try {
+      const r = await adminFetch('/api/admin/bq-create-views', { method: 'POST', body: JSON.stringify({}) });
+      const data = await r.json();
+      if (r.ok && data.ok) {
+        setResult({ ok: true, message: `Views rebuilt: ${(data.views as string[]).join(', ')}` });
+      } else {
+        setResult({ ok: false, message: data.error || 'Rebuild failed' });
+      }
+    } catch (e) {
+      setResult({ ok: false, message: String(e) });
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <div className="rounded border p-4 mb-2" style={{ borderColor: 'hsl(var(--primary) / 0.3)', background: 'hsl(var(--primary) / 0.04)' }}>
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-base">📊</span>
+        <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>BigQuery Views</p>
+        <span className="text-xs ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>Run after any bulk import</span>
+      </div>
+      <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        Rebuilds the <span className="font-mono">task_planning_deduped</span> and <span className="font-mono">task_planning_team_summary</span> views in BigQuery.
+        Run this after importing Task Planning or WO &amp; Rev data so Looker Studio charts reflect the latest team assignments.
+      </p>
+      <div className="flex flex-wrap gap-2 items-center">
+        <button
+          onClick={handleRebuild}
+          disabled={running}
+          className="px-4 py-1.5 rounded text-xs font-bold transition-all"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: running ? 0.6 : 1 }}
+        >
+          {running ? 'Rebuilding…' : '🔄 Rebuild BQ Views'}
+        </button>
+        {result && (
+          <div className="flex items-start gap-2 rounded px-3 py-2 text-xs flex-1"
+            style={{ background: result.ok ? 'hsl(var(--portal-status-green) / 0.12)' : 'hsl(var(--destructive) / 0.1)', color: result.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+            <span>{result.ok ? '✓' : '✗'}</span>
+            <span className="flex-1">{result.message}</span>
+            <button onClick={() => setResult(null)} className="ml-2 opacity-60 hover:opacity-100">✕</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Bulk Import Tab ────────────────────────────────────────────────────────────
 function ImportTab() {
   const [mode, setMode] = useState<ImportMode>('aircraft');
@@ -3446,6 +3502,10 @@ function ImportTab() {
         )}
       </div>
       {/* ── End Baseline Snapshot Panel ──────────────────────────────────── */}
+
+      {/* ── BigQuery Views Panel ─────────────────────────────────────────── */}
+      <BqViewsPanel />
+      {/* ── End BigQuery Views Panel ─────────────────────────────────────── */}
 
       <div className="border-t pt-5" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>Manual Import — Upload a CSV File</p>
