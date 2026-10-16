@@ -485,9 +485,8 @@ function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContent
             <h1 className="text-xs font-semibold leading-tight truncate" style={{ color: 'hsl(var(--foreground))' }}>{tooling_cert.pageTitle}</h1>
           </div>
         </div>
-        {/* Right: user + actions */}
+        {/* Right: actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[10px] font-mono hidden md:block" style={{ color: 'hsl(var(--muted-foreground))' }}>{authUser}</span>
           <button
             onClick={() => {setView('add');setEditTarget(null);setSelected(null);}}
             className="hidden sm:flex text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
@@ -497,9 +496,10 @@ function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContent
           <button
             onClick={onLock}
             className="text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
-            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
-            <span className="hidden sm:inline">{tooling_cert.lockButtonLabel}</span>
-            <span className="sm:hidden">Lock</span>
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
+            {tooling_cert.lockButtonLabel}
           </button>
         </div>
       </div>

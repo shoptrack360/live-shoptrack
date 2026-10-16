@@ -1160,16 +1160,12 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            👤 <span className="font-semibold" style={{ color: 'hsl(var(--primary))' }}>{planner}</span>
-          </span>
-          <span style={{ color: 'hsl(var(--primary) / 0.2)' }}>|</span>
           <button type="button" onClick={onLock}
-            className="text-[10px] tracking-[0.2em] uppercase font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
-            style={{ border: '1px solid hsl(var(--destructive) / 0.5)', color: 'hsl(var(--destructive))', background: 'transparent' }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}>
-            <span>{planning.lockSession}</span>
+            className="text-[10px] font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
+            ← Workspace
           </button>
         </div>
       </div>
