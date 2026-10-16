@@ -6840,6 +6840,38 @@
       "classifiedAt": 1792120702757,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792120672186_file_TSLIaBfFuc.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a JavaScript TypeError showing an application error related to undefined properties in a Shoptrack360 asset file. The user is sharing this as a reference to a technical issue, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-10-16T04-26-26.jpg",
+      "classifiedAt": 1792124956773,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792124786412_file_Lo_L_5SQ5c.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Pulse-Dash dashboard showing a data loading error. The user is sharing this as a reference to a technical issue, not requesting it be placed on the website.",
+      "fileName": "screenshot-2026-10-16T04-27-05.jpg",
+      "classifiedAt": 1792124957343,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792124826227_file_UQnN6kZOxO.jpg"
     }
   ]
 }
