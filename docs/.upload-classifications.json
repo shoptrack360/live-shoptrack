@@ -7058,6 +7058,24 @@
       "classifiedAt": 1792166994854,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792166823665_file_JpBxOPbAgy.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "Employee Training"
+      ],
+      "summary": "Screenshot of an existing Employee Training interface showing form fields and data table structure. User is providing detailed access control and validation rules for this page, using the screenshot as a reference point for confirming system behavior and permissions.",
+      "fileName": "screenshot-2026-10-16T19-04-02.jpg",
+      "classifiedAt": 1792177821978,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792177442574_file_W1Z5DpWeVg.jpg"
     }
   ]
 }
