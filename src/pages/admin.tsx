@@ -3918,11 +3918,18 @@ function ImportTab() {
               </tbody>
             </table>
           </div>
-          <button onClick={() => downloadCsv('key,status,note\n' + summary.results.map((r) => `${modeResultKey(mode, r) ?? ''},${r.status},${r.message || ''}`).join('\n'), `${mode}-import-results.csv`)}
-        className="mt-3 px-3 py-1 rounded text-xs font-semibold"
-        style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
-            ⬇ Download Results CSV
-          </button>
+          <div className="mt-3 flex gap-2">
+            <button onClick={() => downloadCsv('key,status,note\n' + summary.results.map((r) => `${modeResultKey(mode, r) ?? ''},${r.status},${r.message || ''}`).join('\n'), `${mode}-import-results.csv`)}
+              className="px-3 py-1 rounded text-xs font-semibold"
+              style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+              ⬇ Download Results CSV
+            </button>
+            <button onClick={() => setSummary(null)}
+              className="px-3 py-1 rounded text-xs font-semibold"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
+              ✕ Dismiss
+            </button>
+          </div>
         </div>
       }
 
