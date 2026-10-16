@@ -11,7 +11,8 @@ export async function migrateWorkOrdersColumns(): Promise<void> {
     { name: 'order_number',  ddl: "ADD COLUMN order_number  VARCHAR(64)  NOT NULL DEFAULT '' AFTER tenant_id" },
     { name: 'customer_name', ddl: 'ADD COLUMN customer_name VARCHAR(128) NULL AFTER order_number' },
     { name: 'description',   ddl: 'ADD COLUMN description   VARCHAR(255) NULL AFTER customer_name' },
-    { name: 'active',        ddl: 'ADD COLUMN active        TINYINT(1)   NOT NULL DEFAULT 1 AFTER description' },
+    { name: 'rev_level',     ddl: 'ADD COLUMN rev_level     VARCHAR(32)  NULL AFTER description' },
+    { name: 'active',        ddl: 'ADD COLUMN active        TINYINT(1)   NOT NULL DEFAULT 1 AFTER rev_level' },
     { name: 'created_at',    ddl: 'ADD COLUMN created_at    TIMESTAMP    NULL DEFAULT CURRENT_TIMESTAMP AFTER active' },
   ];
 

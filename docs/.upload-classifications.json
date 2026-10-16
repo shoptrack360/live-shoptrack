@@ -6930,6 +6930,22 @@
       "classifiedAt": 1792126637734,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792126567059_file_G_-K289LgG.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a database error log showing 32 failed query errors related to work_orders table operations. This is a technical debugging reference, not a design or content asset.",
+      "fileName": "screenshot-2026-10-16T05-05-43.jpg",
+      "classifiedAt": 1792127163880,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792127143692_file_JwJK7lk2o-.jpg"
     }
   ]
 }
