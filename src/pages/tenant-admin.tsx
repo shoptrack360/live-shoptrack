@@ -351,7 +351,7 @@ function TenantsTab({ superAdmin }: { superAdmin: string }) {
           <table className="w-full border-collapse" style={{ minWidth: 820 }}>
             <thead>
               <tr style={{ background: 'hsl(var(--muted) / 0.6)' }}>
-                {[...tbl.columns, 'ITAR'].map((h: string) => (
+                {tbl.columns.map((h: string) => (
                   <th key={h} style={makeTableCell({ fontWeight: 700, fontSize: 10, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))' })}>
                     <span>{h}</span>
                   </th>
