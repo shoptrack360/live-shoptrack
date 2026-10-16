@@ -48,8 +48,8 @@ const SECTIONS: Section[] = [
         detail: 'Click 📊 Task Planning, upload 5-task-planning.csv. Only planned baselines are loaded — actual hours and productivity are tracked by the system.'
       },
       {
-        label: 'Step 7 — Import Team Hours',
-        detail: 'Click ⏱ Team Hours, upload 6-team-hours.csv. Planned hours per team per aircraft are set here; actuals are tracked by the system.'
+        label: 'Step 7 — Import WO & Rev',
+        detail: 'Click 🔩 WO & Rev, upload 6-wo-rev.csv. WO numbers, revision levels, planned hours, and team assignments are set here; actuals are tracked by the system.'
       },
       {
         label: 'Step 8 — Import Tooling Certs',
@@ -373,8 +373,8 @@ const SECTIONS: Section[] = [
         detail: 'Shows: Task #, Rev, Team, Planned Hours, Status. Filter by S/N using the search box. Rev reflects the rev level assigned at baseline import for that aircraft — it does not auto-update when the master task rev changes. Use this to confirm planned baselines from 5-task-planning.csv loaded correctly. Actual hours and productivity are tracked by the system — not set here.'
       },
       {
-        label: '⏱ Team Hours Registry',
-        detail: 'Shows: Team, S/N, Actual Hours, Planned Hours. Searchable by team or S/N. Use this to confirm team hour baselines from 6-team-hours.csv. Actual hours are tracked by the system after import.'
+        label: '🔩 WO & Rev Registry',
+        detail: 'Shows: WO #, Rev, Team, S/N, Actual Hours, Planned Hours. Searchable by WO number or S/N. Use this to confirm WO & Rev baselines from 6-wo-rev.csv. Actual hours are tracked by the system after import.'
       },
       {
         label: '🔧 Tooling Certifications Registry',

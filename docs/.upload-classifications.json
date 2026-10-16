@@ -6721,6 +6721,26 @@
       "classifiedAt": 1792108001737,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792107995375_file_6AD_KQEDNk.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099FF",
+        "#1a1a1a",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a task/project management interface showing tabs (Tasks, Users), sections (Task Planning, Team Hours, Employee Training, Delivery Dates), and a CSV upload feature. Serves as a reference for UI structure and styling.",
+      "fileName": "screenshot-2026-10-16T01-18-05.jpg",
+      "classifiedAt": 1792113497366,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792113485869_file_2u2WTls40b.jpg"
     }
   ]
 }
