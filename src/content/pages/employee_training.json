@@ -1,16 +1,4 @@
 {
-  "TRAINING_TYPES": [
-    "In-house",
-    "External",
-    "OJT",
-    "Online",
-    "Certification"
-  ],
-  "DEPARTMENTS": [
-    "Manufacturing",
-    "Quality",
-    "Engineering",
-    "Receiving",
-    "Admin"
-  ]
+  "pageTitle": "Learning and Development",
+  "pageSubtitle": "Training qualification database — read only"
 }

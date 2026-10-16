@@ -253,8 +253,8 @@ export const schemas = {
       })
     }),
     employee_training: z.object({
-      "TRAINING_TYPES": z.array(z.string()),
-      "DEPARTMENTS": z.array(z.string())
+      "pageTitle": z.string(),
+      "pageSubtitle": z.string()
     }),
     tooling_cert: z.object({
       "pageTitle": z.string(),
