@@ -12,7 +12,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { teamHours } from '../../../db/schema.js';
+import { teamHours, workOrders } from '../../../db/schema.js';
 import { and, eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
@@ -80,6 +80,34 @@ export default async function handler(req: Request, res: Response) {
       }
 
       try {
+        // ── 1. Upsert into work_orders registry so WO tab shows this WO ──────
+        const existingWo = await db
+          .select({ id: workOrders.id })
+          .from(workOrders)
+          .where(and(
+            eq(workOrders.tenantId,    tenant.id),
+            eq(workOrders.orderNumber, woNumber),
+          ));
+        if (existingWo.length === 0) {
+          await db.insert(workOrders).values({
+            tenantId:    tenant.id,
+            orderNumber: woNumber,
+            revLevel:    revLevel ?? null,
+            active:      true,
+          }).onDuplicateKeyUpdate({
+            set: { revLevel: sql`VALUES(rev_level)` },
+          });
+        } else {
+          // Only update revLevel — don't overwrite customer/description set manually
+          await db.update(workOrders)
+            .set({ revLevel: revLevel ?? null })
+            .where(and(
+              eq(workOrders.tenantId,    tenant.id),
+              eq(workOrders.orderNumber, woNumber),
+            ));
+        }
+
+        // ── 2. Upsert into team_hours (planning baseline) ────────────────────
         const existing = await db
           .select({ id: teamHours.id })
           .from(teamHours)

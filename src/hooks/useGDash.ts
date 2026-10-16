@@ -184,7 +184,7 @@ export function useGDash(enabled: boolean) {
       setData((prev) => {
         const base = prev ?? {} as GDashData;
         const next: GDashData = {
-          metrics:      metricsResult.status      === 'fulfilled' ? metricsResult.value      : base.metrics,
+          metrics:      metricsResult.status      === 'fulfilled' ? metricsResult.value      : (base.metrics ?? { aircraft: [] }),
           techLog:      techLogResult.status      === 'fulfilled' ? techLogResult.value      : (base.techLog      ?? []),
           ncrLog:       ncrLogResult.status       === 'fulfilled' ? ncrLogResult.value       : (base.ncrLog       ?? []),
           qaNcr:        qaNcrResult.status        === 'fulfilled' ? qaNcrResult.value        : (base.qaNcr        ?? []),

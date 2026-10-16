@@ -3305,6 +3305,66 @@ function BqViewsPanel() {
   );
 }
 
+// ── Aircraft Summary Backfill Panel ───────────────────────────────────────────
+function AircraftSummaryBackfillPanel() {
+  const [running, setRunning]   = useState(false);
+  const [result, setResult]     = useState<{ ok: boolean; message: string } | null>(null);
+
+  async function handleBackfill() {
+    setRunning(true);
+    setResult(null);
+    try {
+      const r = await adminFetch('/api/admin/backfill-aircraft-summary', { method: 'POST', body: JSON.stringify({}) });
+      const data = await r.json();
+      if (r.ok) {
+        const seeded = data.inserted ?? 0;
+        const total  = data.totalSummaryRows ?? seeded;
+        const sns    = Array.isArray(data.sns) && data.sns.length > 0 ? ` (${(data.sns as string[]).join(', ')})` : '';
+        setResult({ ok: true, message: `Backfill complete — ${seeded} S/N(s) seeded, ${total - seeded} already existed.${sns}` });
+      } else {
+        setResult({ ok: false, message: data.error || 'Backfill failed' });
+      }
+    } catch (e) {
+      setResult({ ok: false, message: String(e) });
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <div className="rounded border p-4 mb-2" style={{ borderColor: 'hsl(var(--primary) / 0.3)', background: 'hsl(var(--primary) / 0.04)' }}>
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-base">📡</span>
+        <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>Dashboard Data Backfill</p>
+        <span className="text-xs ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>Run after first aircraft import</span>
+      </div>
+      <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        Seeds the <span className="font-mono">aircraft_summary</span> table from the aircraft registry.
+        Required for G-Dash and Pulse-Dash to display data after a fresh import.
+        Safe to run multiple times — existing S/Ns are skipped.
+      </p>
+      <div className="flex flex-wrap gap-2 items-center">
+        <button
+          onClick={handleBackfill}
+          disabled={running}
+          className="px-4 py-1.5 rounded text-xs font-bold transition-all"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: running ? 0.6 : 1 }}
+        >
+          {running ? 'Running…' : '📡 Backfill Dashboard Data'}
+        </button>
+        {result && (
+          <div className="flex items-start gap-2 rounded px-3 py-2 text-xs flex-1"
+            style={{ background: result.ok ? 'hsl(var(--portal-status-green) / 0.12)' : 'hsl(var(--destructive) / 0.1)', color: result.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+            <span>{result.ok ? '✓' : '✗'}</span>
+            <span className="flex-1">{result.message}</span>
+            <button onClick={() => setResult(null)} className="ml-2 opacity-60 hover:opacity-100">✕</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Bulk Import Tab ────────────────────────────────────────────────────────────
 function ImportTab() {
   const [mode, setMode] = useState<ImportMode>('aircraft');
@@ -3667,6 +3727,10 @@ function ImportTab() {
       {/* ── BigQuery Views Panel ─────────────────────────────────────────── */}
       <BqViewsPanel />
       {/* ── End BigQuery Views Panel ─────────────────────────────────────── */}
+
+      {/* ── Aircraft Summary Backfill Panel ──────────────────────────────── */}
+      <AircraftSummaryBackfillPanel />
+      {/* ── End Aircraft Summary Backfill Panel ──────────────────────────── */}
 
       <div className="border-t pt-5" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>Manual Import — Upload a CSV File</p>
