@@ -59,9 +59,16 @@ export default async function handler(_req: Request, res: Response) {
     }
 
     // Normalize helper — strips leading "S/N " (any case/spacing), re-adds canonical prefix
-    const normSN = (raw: string) => `S/N ${raw.replace(/^S\/N\s+/i, '').trim()}`;
+    // Guards against null/undefined aircraftNumber rows (e.g. from a bad backfill insert)
+    const normSN = (raw: string | null | undefined) => {
+      if (!raw) return '';
+      return `S/N ${raw.replace(/^S\/N\s+/i, '').trim()}`;
+    };
 
-    const snList = summaryRows.map((r) => normSN(r.aircraftNumber));
+    // Filter out any summary rows with a null/blank aircraftNumber before building snList
+    const snList = summaryRows
+      .map((r) => normSN(r.aircraftNumber))
+      .filter((sn) => sn !== '');
 
     // 2. Task status counts per S/N from task_planning
     const taskRows = await db
