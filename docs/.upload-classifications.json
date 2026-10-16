@@ -6824,6 +6824,22 @@
       "classifiedAt": 1792116475322,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792116468862_file_SOXHprf8tx.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a login/authentication form showing a workspace user field and stamp number input. The user is reporting an error and asking for clarification, not requesting any site build or asset placement.",
+      "fileName": "screenshot-2026-10-16T03-17-51.jpg",
+      "classifiedAt": 1792120702757,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792120672186_file_TSLIaBfFuc.jpg"
     }
   ]
 }
