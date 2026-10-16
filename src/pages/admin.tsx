@@ -3091,6 +3091,164 @@ function AircraftRegistryPanel() {
 
 }
 
+// ── Import Guide ──────────────────────────────────────────────────────────────
+function ImportGuide() {
+  const [open, setOpen] = useState(false);
+
+  const steps: { num: number; label: string; mode: string; cols: string; required: string; notes: string }[] = [
+    {
+      num: 1,
+      label: '✈ Aircraft',
+      mode: 'aircraft',
+      cols: 'serialNumber, model',
+      required: 'serialNumber',
+      notes: 'Register every S/N first. Existing S/Ns are skipped (safe to re-run).',
+    },
+    {
+      num: 2,
+      label: '📋 Tasks',
+      mode: 'tasks',
+      cols: 'taskNumber, revLevel',
+      required: 'taskNumber, revLevel',
+      notes: 'Master task list. Must exist before Task Planning rows reference them.',
+    },
+    {
+      num: 3,
+      label: '👤 Users',
+      mode: 'users',
+      cols: 'username, badgeNumber, stampNumber, passcode, role',
+      required: 'username, badgeNumber, passcode, role',
+      notes: 'stampNumber required for tech/inspector roles. Existing usernames are skipped.',
+    },
+    {
+      num: 4,
+      label: '📦 Inventory',
+      mode: 'inventory',
+      cols: 'kitNumber, poNumber, itemName, partNumber',
+      required: 'kitNumber, poNumber',
+      notes: 'S/N is assigned at runtime in the Inventory Tracker — not needed here.',
+    },
+    {
+      num: 5,
+      label: '📊 Task Planning',
+      mode: 'task-planning',
+      cols: 'taskNumber, revLevel, plannedHours, target, team, plannedProductivity',
+      required: 'taskNumber',
+      notes: 'Template rows (no S/N) = product structure baseline. Use "Assign Product Structure" to stamp them to each aircraft after import. plannedHours format: 120:00:00.',
+    },
+    {
+      num: 6,
+      label: '🔩 WO & Rev',
+      mode: 'wo-rev',
+      cols: 'woNumber, revLevel, plannedHours, target, team, aircraftNumber, plannedProductivity',
+      required: 'woNumber, revLevel',
+      notes: 'WO format: MFG-0001. One row per WO. plannedHours format: 120:00:00.',
+    },
+    {
+      num: 7,
+      label: '🔧 Tooling Certs',
+      mode: 'tooling-certs',
+      cols: 'toolId, toolName, certificationDate, expiryDate, certifiedBy',
+      required: 'toolId, toolName',
+      notes: 'Dates: MM-DD-YYYY. Optional columns can be left blank.',
+    },
+    {
+      num: 8,
+      label: '🎓 Employee Training',
+      mode: 'employee-training',
+      cols: 'trainingId, employeeName, badgeNumber, trainingType, taskNumber, department, courseName, completionDate, expiryDate, instructor, email',
+      required: 'trainingId, employeeName, badgeNumber, trainingType',
+      notes: 'All other columns optional. Dates: MM-DD-YYYY.',
+    },
+    {
+      num: 9,
+      label: '📅 Delivery Dates',
+      mode: 'delivery-dates',
+      cols: 'serialNumber, promiseDeliveryDate',
+      required: 'serialNumber, promiseDeliveryDate',
+      notes: 'Aircraft must already be registered (Step 1). Date format: MM-DD-YYYY.',
+    },
+  ];
+
+  const postSteps = [
+    { icon: '🗂', label: 'Save Baseline Snapshot', desc: 'Captures the current state as a permanent read-only record. Do this immediately after the initial import is complete.' },
+    { icon: '📊', label: 'Rebuild BQ Views', desc: 'Refreshes the BigQuery views so Looker Studio charts reflect the latest team assignments. Run after every Task Planning or WO & Rev import.' },
+    { icon: '🔗', label: 'Assign Product Structure', desc: 'Copies template task-planning rows (no S/N) to each selected aircraft S/N. Run after Step 5 if you imported template rows.' },
+  ];
+
+  return (
+    <div className="rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.25)', background: 'hsl(var(--primary) / 0.03)' }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center gap-2 px-4 py-3 text-left"
+      >
+        <span className="text-base">📖</span>
+        <span className="text-xs font-bold flex-1" style={{ color: 'hsl(var(--primary))' }}>Import Guide — Sequence &amp; Field Reference</span>
+        <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{open ? '▲ Hide' : '▼ Show'}</span>
+      </button>
+
+      {open && (
+        <div className="px-4 pb-4 space-y-4">
+          <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Run imports in the order below. Steps 1–3 must come before Steps 5–6. Steps 4, 7, 8, and 9 are independent and can be run any time.
+            All files must be <span className="font-semibold">comma-separated CSV</span> (not tab-separated). Download a template from any mode's Download Template button for the exact column order.
+          </p>
+
+          {/* Step table */}
+          <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+            <table className="text-xs w-full border-collapse" style={{ minWidth: '640px' }}>
+              <thead>
+                <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                  {['Step', 'Import Mode', 'Columns', 'Required', 'Notes'].map(h => (
+                    <th key={h} className="px-3 py-2 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {steps.map((s, i) => (
+                  <tr key={s.num} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
+                    <td className="px-3 py-2 border-b font-mono font-bold text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{s.num}</td>
+                    <td className="px-3 py-2 border-b font-semibold whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{s.label}</td>
+                    <td className="px-3 py-2 border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))', fontSize: '0.68rem' }}>{s.cols}</td>
+                    <td className="px-3 py-2 border-b font-mono whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))', fontSize: '0.68rem' }}>{s.required}</td>
+                    <td className="px-3 py-2 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{s.notes}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* After import steps */}
+          <div>
+            <p className="text-xs font-bold mb-2" style={{ color: 'hsl(var(--primary))' }}>After Import — Run These in Order</p>
+            <div className="space-y-2">
+              {postSteps.map((ps, i) => (
+                <div key={i} className="flex items-start gap-3 rounded px-3 py-2" style={{ background: 'hsl(var(--primary) / 0.06)', border: '1px solid hsl(var(--primary) / 0.12)' }}>
+                  <span className="text-sm mt-0.5">{ps.icon}</span>
+                  <div>
+                    <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{ps.label}</p>
+                    <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{ps.desc}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Format reminders */}
+          <div className="rounded px-3 py-2 text-xs space-y-1" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+            <p className="font-semibold" style={{ color: 'hsl(var(--foreground))' }}>Format reminders</p>
+            <p>• <span className="font-mono">plannedHours</span> — use time format <span className="font-mono">120:00:00</span>, not a plain number like <span className="font-mono">120</span></p>
+            <p>• <span className="font-mono">woNumber</span> — must match format <span className="font-mono">MFG-0001</span></p>
+            <p>• Dates — use <span className="font-mono">MM-DD-YYYY</span> (e.g. <span className="font-mono">05-10-2026</span>)</p>
+            <p>• Files must be comma-separated CSV — not tab-separated, not Excel .xlsx</p>
+            <p>• First row must be the header row — column names are case-sensitive</p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── BigQuery Views Panel ───────────────────────────────────────────────────────
 function BqViewsPanel() {
   const [running, setRunning]   = useState(false);
@@ -3318,6 +3476,9 @@ function ImportTab() {
 
   return (
     <div className="space-y-5">
+
+      {/* ── Import Guide ── */}
+      <ImportGuide />
 
       {/* ── Clear All Planning Data ── */}
       <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--portal-status-red) / 0.35)', background: 'hsl(var(--portal-status-red) / 0.04)' }}>
