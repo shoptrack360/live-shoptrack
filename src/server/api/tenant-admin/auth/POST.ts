@@ -2,15 +2,14 @@
  * POST /api/tenant-admin/auth
  *
  * Login gate for the Tenant Admin Portal.
- * Accepts ONLY super_admin accounts — completely separate from shop-floor users.
- * No role escalation possible: shop-floor admin cannot log in here.
+ * Accepts:
+ *   1. Master key (OWNER_USERNAME + OWNER_PASSCODE) — always grants access
+ *   2. super_admins table accounts
+ *   3. Regular users table accounts with role 'owner' or 'admin'
  *
  * On success, issues a server-side session token (256-bit random, 4-hour TTL)
  * returned as { ok, token, username, role }. All subsequent tenant-admin API
  * calls must include Authorization: Bearer <token>.
- *
- * MASTER KEY: OWNER_USERNAME + OWNER_PASSCODE always grant access (plain-text
- * compare, same pattern as other auth endpoints).
  */
 import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
@@ -43,27 +42,40 @@ export default async function handler(req: Request, res: Response) {
       return res.json({ ok: true, token, username: u, role: 'super_admin' });
     }
 
-    // ── DB lookup — super_admins table only ──────────────────────────────────
+    // ── DB lookup — super_admins table ───────────────────────────────────────
     const rows = extractRows(
       await db.execute(sql.raw(
         `SELECT id, username, passcode_hash, active FROM super_admins WHERE username = '${u.replace(/'/g, "''")}' LIMIT 1`
       ))
     );
 
-    if (!rows.length || !rows[0].active) {
-      logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_FAIL', entityType: 'super_admin', usernameOverride: u, newValue: { reason: 'not_found' } });
-      return res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Invalid credentials' });
+    if (rows.length && rows[0].active) {
+      const match = await bcrypt.compare(p, String(rows[0].passcode_hash));
+      if (match) {
+        const token = issueSuperAdminToken(String(rows[0].username));
+        logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_SUCCESS', entityType: 'super_admin', entityId: String(rows[0].id), usernameOverride: u });
+        return res.json({ ok: true, token, username: String(rows[0].username), role: 'super_admin' });
+      }
     }
 
-    const match = await bcrypt.compare(p, String(rows[0].passcode_hash));
-    if (!match) {
-      logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_FAIL', entityType: 'super_admin', usernameOverride: u, newValue: { reason: 'bad_passcode' } });
-      return res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Invalid credentials' });
+    // ── DB lookup — regular users table (owner or admin role only) ───────────
+    const userRows = extractRows(
+      await db.execute(sql.raw(
+        `SELECT id, username, passcode_hash, role, active FROM users WHERE username = '${u.replace(/'/g, "''")}' AND role IN ('owner','admin') LIMIT 1`
+      ))
+    );
+
+    if (userRows.length && userRows[0].active) {
+      const match = await bcrypt.compare(p, String(userRows[0].passcode_hash));
+      if (match) {
+        const token = issueSuperAdminToken(String(userRows[0].username));
+        logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_SUCCESS', entityType: 'super_admin', entityId: String(userRows[0].id), usernameOverride: u });
+        return res.json({ ok: true, token, username: String(userRows[0].username), role: String(userRows[0].role) });
+      }
     }
 
-    const token = issueSuperAdminToken(String(rows[0].username));
-    logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_SUCCESS', entityType: 'super_admin', entityId: String(rows[0].id), usernameOverride: u });
-    res.json({ ok: true, token, username: String(rows[0].username), role: 'super_admin' });
+    logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_FAIL', entityType: 'super_admin', usernameOverride: u, newValue: { reason: 'bad_credentials' } });
+    return res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Invalid credentials' });
   } catch (err) {
     res.status(500).json({ error: 'AUTH_ERROR', message: String(err) });
   }
