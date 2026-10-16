@@ -3422,7 +3422,7 @@ function ImportTab() {
     if (preview.length === 0) return;
     setSubmitting(true);setSubmitErr('');setSummary(null);
     try {
-      const res = await fetch(MODE_ENDPOINT[mode], {
+      const res = await adminFetch(MODE_ENDPOINT[mode], {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ rows: preview })
       });
@@ -3466,7 +3466,7 @@ function ImportTab() {
     if (m === 'aircraft') return 'Required: serialNumber | Optional: model. Existing serial numbers are skipped.';
     if (m === 'tasks') return 'Required: taskNumber, revLevel. Existing tasks are updated; new tasks get a rev history seed row.';
     if (m === 'users') return 'Required: username, badgeNumber, passcode, role. stampNumber required for tech/inspector. Existing usernames are skipped.';
-    if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber. No S/N needed — assigned at runtime in the Inventory Tracker. Status/stock/kitState are managed by the Inventory Tracker.';
+    if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber, aircraftNumber. Status, stock, and kitState are managed by the Inventory Tracker after import.';
     if (m === 'task-planning') return 'Required: taskNumber. Optional: plannedHours, target, revLevel (e.g. "Rev B"), team, plannedProductivity. Template rows have no S/N — use Assign Product Structure to stamp them to an aircraft. Task # and Rev Level must match Template #2 (Tasks).';
     if (m === 'wo-rev') return 'Required: woNumber (format: MFG-0001), revLevel (e.g. "Rev A"). Optional: plannedHours, target, team, aircraftNumber, plannedProductivity. One row per WO number.';
     if (m === 'tooling-certs') return 'Required: toolId, toolName. Optional: certificationDate, expiryDate, certifiedBy. Dates: MM-DD-YYYY.';

@@ -25,7 +25,7 @@ const SECTIONS: Section[] = [
     steps: [
       {
         label: 'Step 1 — Receive the completed CSV files from the client',
-        detail: 'The client will reply to the data request email with all 8 completed CSV files attached. Save them to a folder on your computer before proceeding.'
+        detail: 'The client will reply to the data request email with up to 9 completed CSV files attached. Save them to a folder on your computer before proceeding. The Delivery Dates file (Step 10) is optional — only needed if contracted delivery dates are being tracked.'
       },
       {
         label: 'Step 2 — Import Aircraft first',
@@ -60,11 +60,15 @@ const SECTIONS: Section[] = [
         detail: 'Click 🎓 Employee Training, upload 8-employee-training.csv. Existing training IDs are updated; new records are inserted.'
       },
       {
-        label: 'Step 10 — Verify using the Registry panels',
-        detail: 'After all 8 imports, go to the Bulk Import tab and scroll down to the Registry panels. Use the search and refresh controls in each panel to confirm the data loaded correctly before handing the workspace over to the client.'
+        label: 'Step 10 — Import Delivery Dates (optional)',
+        detail: 'If the client provided contracted delivery dates, click 📅 Delivery Dates, upload 9-delivery-dates.csv. Aircraft must already be registered from Step 2. Date format: MM-DD-YYYY. This step can be run any time — it is not required to complete the onboarding.'
+      },
+      {
+        label: 'Step 11 — Verify using the Registry panels',
+        detail: 'After all imports, go to the Bulk Import tab and scroll down to the Registry panels. Use the search and refresh controls in each panel to confirm the data loaded correctly before handing the workspace over to the client.'
       }
     ],
-    footer: 'Aircraft and Tasks must always be imported before any other file. If a client sends updated files later, re-import only the files that changed — existing records are skipped or updated safely.'
+    footer: 'Aircraft and Tasks must always be imported before any other file. If a client sends updated files later, re-import only the files that changed — existing records are skipped or updated safely. Delivery Dates (Step 10) is independent and can be imported or re-imported at any time.'
   },
   {
     id: 'qa-photo',
@@ -350,7 +354,7 @@ const SECTIONS: Section[] = [
     id: 'registry-panels',
     icon: '🗂',
     title: 'Registry Panels — Verify & Manage Imported Data',
-    subtitle: 'All 8 registry panels live at the bottom of the Bulk Import tab. Each panel lets you search, refresh, and delete records for its data type. Use these after every import to confirm data loaded correctly. All panels are read + delete only — new records are created exclusively via CSV import.',
+    subtitle: 'All 9 registry panels live at the bottom of the Bulk Import tab. Each panel lets you search, refresh, and delete records for its data type. Use these after every import to confirm data loaded correctly. All panels are read + delete only — new records are created exclusively via CSV import.',
     steps: [
       {
         label: '✈ Aircraft Registry',
@@ -383,9 +387,13 @@ const SECTIONS: Section[] = [
       {
         label: '🎓 Employee Training Registry',
         detail: 'Shows: Training ID, Employee Name, Badge #, Training Type, Task #, Completion Date, Expiry Date. Searchable by employee name, badge number, training type, or task number. Use this to confirm training records from 8-employee-training.csv. Existing training IDs are updated on re-import.'
+      },
+      {
+        label: '📅 Delivery Dates Registry',
+        detail: 'Shows: S/N, Promise Delivery Date. Searchable by S/N. Use this to confirm contracted delivery dates from 9-delivery-dates.csv. Aircraft must already be registered before delivery dates can be set. Re-importing updates the date on existing aircraft.'
       }
     ],
-    footer: 'All deletes are permanent and cannot be undone from the UI. Always verify all 8 registry panels after a full client onboarding import before handing the workspace over to the client.'
+    footer: 'All deletes are permanent and cannot be undone from the UI. Always verify all 9 registry panels after a full client onboarding import before handing the workspace over to the client.'
   }
 ];
 
