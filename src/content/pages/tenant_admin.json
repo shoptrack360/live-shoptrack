@@ -16,11 +16,19 @@
   "tabs": {
     "tenants": {
       "icon": "🏢",
-      "label": "Tenants"
+      "label": "Workspaces"
     },
     "create": {
       "icon": "➕",
-      "label": "New Tenant"
+      "label": "New Workspace"
+    },
+    "domains": {
+      "icon": "🌐",
+      "label": "Custom Domains"
+    },
+    "provisioning": {
+      "icon": "⚙️",
+      "label": "Provisioning"
     }
   },
   "tenantsTable": {
@@ -32,6 +40,7 @@
       "Users",
       "Status",
       "Created",
+      "ITAR",
       "Actions"
     ],
     "activeLabel": "Active",
@@ -44,33 +53,39 @@
     "cancelButton": "Cancel"
   },
   "impersonateBanner": "Impersonating tenant:",
-  "impersonateBannerSuffix": "— all portal actions will run as this tenant",
+  "impersonateBannerSuffix": "— all admin actions target this workspace.",
   "clearImpersonateLabel": "Clear",
-  "auditDrawer": {
-    "heading": "Audit Log",
-    "closeButton": "Close ✕",
-    "noEvents": "No events yet.",
-    "beforeLabel": "BEFORE",
-    "afterLabel": "AFTER",
-    "prevButton": "← Prev",
-    "nextButton": "Next →"
-  },
   "createForm": {
-    "tenantSectionHeading": "Tenant Info",
-    "ownerSectionHeading": "Owner Account (Admin Role)",
-    "nameLabel": "Company Name *",
-    "namePlaceholder": "Acme Aviation",
-    "slugLabel": "Slug *",
-    "slugLabelNote": "(URL-safe, auto-generated)",
-    "slugPlaceholder": "acme-aviation",
+    "tenantSectionHeading": "Workspace Info",
+    "nameLabel": "Workspace Name",
+    "namePlaceholder": "Acme Corp",
+    "slugLabel": "Slug",
+    "slugLabelNote": "(auto-generated)",
+    "slugPlaceholder": "acme-corp",
     "planLabel": "Plan",
-    "ownerUsernameLabel": "Username *",
+    "ownerSectionHeading": "Owner Account",
+    "ownerUsernameLabel": "Username",
     "ownerUsernamePlaceholder": "admin",
-    "ownerBadgeLabel": "Badge Number *",
+    "ownerBadgeLabel": "Badge Number",
     "ownerBadgePlaceholder": "B-001",
-    "ownerPasscodeLabel": "Passcode *",
-    "ownerPasscodePlaceholder": "Minimum 6 characters",
-    "submitButton": "Create Tenant",
+    "ownerPasscodeLabel": "Passcode",
+    "ownerPasscodePlaceholder": "Min 6 characters",
+    "submitButton": "Create Workspace",
     "submitButtonLoading": "Creating…"
+  },
+  "domainsTable": {
+    "heading": "Custom Domain Mappings",
+    "columns": [
+      "Tenant",
+      "Custom Domain",
+      "Added"
+    ],
+    "emptyMessage": "No custom domains configured.",
+    "addHeading": "Add Domain Mapping",
+    "tenantLabel": "Tenant",
+    "domainLabel": "Custom Domain",
+    "domainPlaceholder": "client.example.com",
+    "addButton": "Add Mapping",
+    "addButtonLoading": "Adding…"
   }
 }

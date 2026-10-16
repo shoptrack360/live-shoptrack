@@ -295,6 +295,14 @@ export const schemas = {
         "create": z.object({
           "icon": z.string(),
           "label": z.string()
+        }),
+        "domains": z.object({
+          "icon": z.string(),
+          "label": z.string()
+        }),
+        "provisioning": z.object({
+          "icon": z.string(),
+          "label": z.string()
         })
       }),
       "tenantsTable": z.object({
@@ -311,24 +319,15 @@ export const schemas = {
       "impersonateBanner": z.string(),
       "impersonateBannerSuffix": z.string(),
       "clearImpersonateLabel": z.string(),
-      "auditDrawer": z.object({
-        "heading": z.string(),
-        "closeButton": z.string(),
-        "noEvents": z.string(),
-        "beforeLabel": z.string(),
-        "afterLabel": z.string(),
-        "prevButton": z.string(),
-        "nextButton": z.string()
-      }),
       "createForm": z.object({
         "tenantSectionHeading": z.string(),
-        "ownerSectionHeading": z.string(),
         "nameLabel": z.string(),
         "namePlaceholder": z.string(),
         "slugLabel": z.string(),
         "slugLabelNote": z.string(),
         "slugPlaceholder": z.string(),
         "planLabel": z.string(),
+        "ownerSectionHeading": z.string(),
         "ownerUsernameLabel": z.string(),
         "ownerUsernamePlaceholder": z.string(),
         "ownerBadgeLabel": z.string(),
@@ -337,6 +336,17 @@ export const schemas = {
         "ownerPasscodePlaceholder": z.string(),
         "submitButton": z.string(),
         "submitButtonLoading": z.string()
+      }),
+      "domainsTable": z.object({
+        "heading": z.string(),
+        "columns": z.array(z.string()),
+        "emptyMessage": z.string(),
+        "addHeading": z.string(),
+        "tenantLabel": z.string(),
+        "domainLabel": z.string(),
+        "domainPlaceholder": z.string(),
+        "addButton": z.string(),
+        "addButtonLoading": z.string()
       })
     }),
     onboarding: z.object({
