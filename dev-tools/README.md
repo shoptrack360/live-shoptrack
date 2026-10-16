@@ -30,6 +30,8 @@ Edit mode is controlled by the parent builder UI. When enabled:
 3. Click text elements to edit inline (auto-saves after 8 seconds or on blur)
 4. Hover over images to see the replacement bar
 
+**Policy (AIROBUILD-7781):** Edit mode is **allowed** during agent runs. Reloads that would discard an open inline edit (HMR gate clear, 5-minute safety-timer catchup, or builder preview refresh) are **deferred** until the edit commits, cancels, or its save acknowledges. If an edit must be dropped (e.g. the agent replaces the element), the customer sees a discard notice. Intentional discard (Escape, then reload) is not resurrected.
+
 ## Analytics & EID Tracking
 
 Dev-tools clicks and visible-surface impressions are tracked via FullStory/CSP. The toolbar runs inside the customer-app iframe and can't reach the builder's `_expDataLayer` directly, so events relay through the `eventBus` to the builder, which re-fires them via the existing `logClickEvent` / `logImpressionEvent` pipeline in `app/src/utils/instrumentation.ts`.

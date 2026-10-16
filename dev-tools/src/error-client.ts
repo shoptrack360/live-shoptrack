@@ -4,6 +4,10 @@ import { type BusEventType, type BusMessage, send } from './utils/eventBus';
 import { injectDevToolsStyles } from './utils/injectDevToolsStyles';
 import { isOriginAllowed } from './utils/postMessage';
 import { setTranslations, t } from './utils/translations';
+import { createHmrCatchupReload } from './utils/hmr-catchup-reload';
+import { createHmrGateRelay } from './utils/hmr-gate-relay';
+import { isInlineEditActive, onInlineEditActiveChange } from './utils/inline-edit-activity';
+import { showEditDiscardedNotice } from './utils/text-editing-helpers';
 
 /**
  * postMessage helper that short-circuits when the preview is loaded
@@ -795,12 +799,46 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
   window.addEventListener('message', hmrAuditMessageHandler);
 
   // Relay agent processing state to the Vite server so the HMR gate plugin
-  // can suppress mid-turn file updates that would break the preview.
+  // can suppress mid-turn file updates that would break the preview. The relay
+  // defers the gate's turn-end full-reload while an inline edit is open, so a
+  // reload never silently discards an in-progress edit (AIROBUILD-7781).
+  const hmrGateRelay = createHmrGateRelay({
+    send: (payload: { active: boolean }): void => import.meta.hot!.send('airo:hmr-gate', payload),
+    isEditActive: isInlineEditActive,
+  });
+  // Catchup reload: the plugin asks us to reload instead of sending a Vite
+  // full-reload we cannot cancel. The gate only emits this when it has given up
+  // holding — a vanished client, or the edit-hold cap (finding #1) — so it is a
+  // force-recovery. If an edit is still open we are at the cap and it is being
+  // discarded, so surface the notice first.
+  const hmrCatchupReload = createHmrCatchupReload({
+    reload: (): void => {
+      window.location.reload();
+    },
+    isEditActive: isInlineEditActive,
+    onDiscardWhileEditing: (): void => {
+      showEditDiscardedNotice();
+    },
+  });
   const hmrGateRelayHandler = (e: MessageEvent): void => {
-    const payload: { active: boolean } | null = hmrGateMessagePayload(e);
-    if (payload !== null) import.meta.hot!.send('airo:hmr-gate', payload);
+    hmrGateRelay.handlePayload(hmrGateMessagePayload(e));
   };
   window.addEventListener('message', hmrGateRelayHandler);
+  // Flush a held gate-clear / catchup once the edit is fully settled — closed
+  // (cancel) or committed AND its save acknowledged. useTextEditing keeps the
+  // signal active through the save-pending window, so the deferred reload lands
+  // on written files, not stale disk text mid-save. Also publish the signal to
+  // the parent so PreviewPane can defer builder refresh the same way.
+  const unsubscribeInlineEdit = onInlineEditActiveChange((active: boolean): void => {
+    hmrGateRelay.handleEditActiveChange(active);
+    postToParent({ type: 'INLINE_EDIT_ACTIVE', active });
+    // Tell the server too, so its 5-minute safety timer extends (rather than
+    // opening the gate) while a long edit is held — otherwise a later
+    // no-HMR-boundary write could full-reload beneath the edit (AIROBUILD-7781).
+    import.meta.hot!.send('airo:edit-hold', { active });
+  });
+  postToParent({ type: 'INLINE_EDIT_ACTIVE', active: isInlineEditActive() });
+  import.meta.hot.send('airo:edit-hold', { active: isInlineEditActive() });
   // Bootstrap the gate state for iframes that load while a turn is already in
   // progress. The builder responds with AGENT_PROCESSING_STATE, which the
   // handler above relays to Vite immediately.
@@ -810,6 +848,11 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
     postToParent({ type: 'HMR_GATE_TIMEOUT', suppressedCount: Number(data.suppressedCount ?? 0) });
   };
   import.meta.hot.on('airo:hmr-gate-timeout', handleHmrGateTimeout);
+
+  const handleHmrCatchupReload = (): void => {
+    hmrCatchupReload.handleCatchupRequest();
+  };
+  import.meta.hot.on('airo:hmr-catchup-reload', handleHmrCatchupReload);
 
   const handleAuditBeforeUpdate = (payload: { updates?: Array<{ path?: string; type?: string }> }): void => {
     if (!hmrAuditEnabled) return;
@@ -846,6 +889,7 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
     }
     window.removeEventListener('message', hmrAuditMessageHandler);
     window.removeEventListener('message', hmrGateRelayHandler);
+    unsubscribeInlineEdit();
     import.meta.hot!.off('vite:error', handleHmrError);
     import.meta.hot!.off('compile-error', handleHmrError);
     import.meta.hot!.off('vite:afterUpdate', handleAfterUpdate);
@@ -855,5 +899,6 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
     import.meta.hot!.off('vite:beforeFullReload', handleAuditBeforeFullReload);
     import.meta.hot!.off('vite:error', handleAuditError);
     import.meta.hot!.off('airo:hmr-gate-timeout', handleHmrGateTimeout);
+    import.meta.hot!.off('airo:hmr-catchup-reload', handleHmrCatchupReload);
   });
 }

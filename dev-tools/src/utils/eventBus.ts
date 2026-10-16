@@ -351,6 +351,11 @@ export interface BusEventMap {
    */
   PREVIEW_CONTENT_CHANGED: { kind: "update" | "full-reload"; timestamp: number };
   HMR_GATE_TIMEOUT: { suppressedCount: number };
+  /**
+   * Inline text-edit session open/saving in the preview iframe. The builder
+   * defers preview-refresh remounts while this is true (AIROBUILD-7781).
+   */
+  INLINE_EDIT_ACTIVE: { active: boolean };
 }
 
 export type BusUnsupportedFeature = "payment" | "push-notification" | "oauth-popup";

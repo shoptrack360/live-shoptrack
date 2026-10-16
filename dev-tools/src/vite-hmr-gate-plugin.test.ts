@@ -15,7 +15,7 @@ function makeServer(): { server: ViteDevServer; wsSend: ReturnType<typeof vi.fn>
   const server = {
     ws: { send: wsSend, on: wsOn },
     middlewares: { use: vi.fn() },
-    config: { logger: { warn: loggerWarn } },
+    config: { logger: { warn: loggerWarn, info: vi.fn() } },
   } as unknown as ViteDevServer
   return { server, wsSend, wsOn, loggerWarn }
 }
@@ -174,7 +174,13 @@ describe('hmrGatePlugin', () => {
 
       // Gate is now cleared - pass-through
       expect(plugin.handleHotUpdate({ modules: [{}] })).toBeUndefined()
-      expect(wsSend).toHaveBeenCalledWith({ type: 'full-reload' })
+      // Safety-timer catchup is client-deferred (airo:hmr-catchup-reload), not a
+      // Vite full-reload the iframe cannot hold.
+      expect(wsSend).not.toHaveBeenCalledWith({ type: 'full-reload' })
+      expect(wsSend).toHaveBeenCalledWith('airo:hmr-catchup-reload', {
+        reason: 'safety-timer',
+        suppressedCount: 2,
+      })
     })
 
     it('resets the safety timer on re-activation', () => {
@@ -231,6 +237,11 @@ describe('hmrGatePlugin', () => {
       vi.advanceTimersByTime(5 * 60 * 1000)
 
       expect(wsSend).toHaveBeenCalledWith('airo:hmr-gate-timeout', { suppressedCount: 2 })
+      expect(wsSend).toHaveBeenCalledWith('airo:hmr-catchup-reload', {
+        reason: 'safety-timer',
+        suppressedCount: 2,
+      })
+      expect(wsSend).not.toHaveBeenCalledWith({ type: 'full-reload' })
       expect(loggerWarn).toHaveBeenCalledWith(expect.stringContaining('2 update(s) suppressed'))
     })
 
@@ -247,6 +258,7 @@ describe('hmrGatePlugin', () => {
       vi.advanceTimersByTime(5 * 60 * 1000)
 
       expect(wsSend).not.toHaveBeenCalledWith('airo:hmr-gate-timeout', expect.anything())
+      expect(wsSend).not.toHaveBeenCalledWith('airo:hmr-catchup-reload', expect.anything())
       expect(loggerWarn).not.toHaveBeenCalled()
     })
   })
@@ -370,6 +382,107 @@ describe('hmrGatePlugin', () => {
       handler({ active: true }, client)
 
       expect(client.socket.once).toHaveBeenCalledTimes(1)
+    })
+  })
+
+  describe('edit-hold vs the safety timer (AIROBUILD-7781 #3)', () => {
+    function getEditHoldHandler(wsOn: ReturnType<typeof vi.fn>): WsHandler {
+      const call = wsOn.mock.calls.find((c: unknown[]): boolean => c[0] === 'airo:edit-hold')
+      if (!call) throw new Error('airo:edit-hold WS handler not registered')
+      return call[1] as WsHandler
+    }
+
+    it('extends the timer instead of opening the gate while an inline edit is held', () => {
+      const { server, wsSend, wsOn } = makeServer()
+      const plugin = getPlugin()
+      plugin.configureServer(server)
+      const gate = getWsHandler(wsOn)
+      const editHold = getEditHoldHandler(wsOn)
+      const { client } = makeWsClient()
+
+      gate({ active: true }, client)
+      plugin.handleHotUpdate({ modules: [] }) // one suppressed update
+      editHold({ active: true }, client) // edit opens
+
+      vi.advanceTimersByTime(5 * 60 * 1000) // safety timeout fires
+
+      // Must NOT hand off a catchup reload — the gate stays suppressed.
+      expect(wsSend).not.toHaveBeenCalledWith('airo:hmr-catchup-reload', expect.anything())
+      // A later no-HMR-boundary write is still swallowed (not a full-reload).
+      expect(plugin.handleHotUpdate({ modules: [] })).toEqual([])
+
+      // Edit settles, turn ends → normal clear → one catch-up full-reload.
+      editHold({ active: false }, client)
+      gate({ active: false }, client)
+      expect(wsSend).toHaveBeenCalledWith({ type: 'full-reload' })
+    })
+
+    it('stops extending and emits catchup once the edit holds past the 20-minute cap (finding #1)', () => {
+      const { server, wsSend, wsOn } = makeServer()
+      const plugin = getPlugin()
+      plugin.configureServer(server)
+      const gate = getWsHandler(wsOn)
+      const editHold = getEditHoldHandler(wsOn)
+      const { client } = makeWsClient()
+
+      gate({ active: true }, client)
+      plugin.handleHotUpdate({ modules: [] })
+      editHold({ active: true }, client)
+
+      // Hold through the first 15 minutes (3 × 5-min safety intervals): the edit
+      // keeps the gate extended, no catchup yet.
+      vi.advanceTimersByTime(15 * 60 * 1000)
+      expect(wsSend).not.toHaveBeenCalledWith('airo:hmr-catchup-reload', expect.anything())
+      expect(plugin.handleHotUpdate({ modules: [] })).toEqual([])
+
+      // At the 20-minute cap the gate stops extending and emits catchup even
+      // though the edit is still held — the preview force-recovers.
+      vi.advanceTimersByTime(5 * 60 * 1000)
+      expect(wsSend).toHaveBeenCalledWith(
+        'airo:hmr-catchup-reload',
+        expect.objectContaining({ reason: 'safety-timer' }),
+      )
+      // Gate is open again after the cap.
+      expect(plugin.handleHotUpdate({ modules: [] })).toBeUndefined()
+    })
+
+    it('still opens the gate at the timeout when no edit is held (vanished client)', () => {
+      const { server, wsSend, wsOn } = makeServer()
+      const plugin = getPlugin()
+      plugin.configureServer(server)
+      const gate = getWsHandler(wsOn)
+      const { client } = makeWsClient()
+
+      gate({ active: true }, client)
+      plugin.handleHotUpdate({ modules: [] })
+
+      vi.advanceTimersByTime(5 * 60 * 1000)
+
+      expect(wsSend).toHaveBeenCalledWith(
+        'airo:hmr-catchup-reload',
+        expect.objectContaining({ reason: 'safety-timer' }),
+      )
+    })
+
+    it('drops a held edit on socket close so a vanished editor cannot wedge the gate', () => {
+      const { server, wsSend, wsOn } = makeServer()
+      const plugin = getPlugin()
+      plugin.configureServer(server)
+      const gate = getWsHandler(wsOn)
+      const editHold = getEditHoldHandler(wsOn)
+      const { client, triggerClose } = makeWsClient()
+
+      gate({ active: true }, client)
+      plugin.handleHotUpdate({ modules: [] })
+      editHold({ active: true }, client)
+
+      triggerClose() // editing tab vanishes
+
+      // Close empties both sets and clears the timer — the gate catches up with a
+      // normal full-reload rather than wedging suppressed forever.
+      expect(wsSend).toHaveBeenCalledWith({ type: 'full-reload' })
+      vi.advanceTimersByTime(5 * 60 * 1000)
+      expect(wsSend).not.toHaveBeenCalledWith('airo:hmr-catchup-reload', expect.anything())
     })
   })
 })

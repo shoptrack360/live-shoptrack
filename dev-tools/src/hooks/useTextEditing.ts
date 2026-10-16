@@ -18,6 +18,7 @@ import {
   type ConformTarget,
 } from "../utils/element-detection";
 import { trySaveContentEdit } from "../utils/save-text-edit";
+import { setInlineEditActive } from "../utils/inline-edit-activity";
 import { generateUniqueId } from "../utils/crypto-utils";
 import { classifyDeleteStrategy, dispatchElementDelete } from "../utils/delete-strategy";
 import { resolveHoverableAnchorAtPoint } from "./useImageHoverDetection";
@@ -47,6 +48,8 @@ import {
   injectEditorCss,
   ensureBoldFontLoaded,
   extractEditableText,
+  shouldNotifyDroppedEdit,
+  showEditDiscardedNotice,
 } from "../utils/text-editing-helpers";
 
 const DELEGATED_REVERT_TIMEOUT_MS = 120_000;
@@ -121,6 +124,64 @@ interface TextEditingState {
   saveStatus: SaveStatus;
 }
 
+/** Deep-clone an element's children into a fragment for cancel/empty restore (no innerHTML). */
+function snapshotElementChildren(element: HTMLElement): DocumentFragment {
+  const fragment: DocumentFragment = document.createDocumentFragment();
+  for (const child of Array.from(element.childNodes)) {
+    fragment.appendChild(child.cloneNode(true));
+  }
+  return fragment;
+}
+
+/** Replace live children with a clone of a prior snapshot — avoids innerHTML (Semgrep XSS). */
+function restoreElementChildren(element: HTMLElement, snapshot: DocumentFragment): void {
+  while (element.firstChild) {
+    element.removeChild(element.firstChild);
+  }
+  element.appendChild(snapshot.cloneNode(true));
+}
+
+/**
+ * Revert `live` to `baseline` IN PLACE, reusing the live nodes rather than
+ * swapping in clones — so React keeps ownership of the nodes it rendered and
+ * later updates still reach the visible DOM (AIROBUILD-7781 #1). Works only when
+ * the structure matches (same child count, node types, tags) — the dominant
+ * case for a text edit, which mutates existing text nodes without adding or
+ * removing elements. Returns false when the structure diverged so the caller can
+ * fall back; sets text on each live text node (same node identity, Semgrep-safe
+ * — never assigns innerHTML).
+ */
+function restoreChildrenInPlace(live: Node, baseline: Node): boolean {
+  const liveKids: ChildNode[] = Array.from(live.childNodes);
+  const baseKids: ChildNode[] = Array.from(baseline.childNodes);
+  if (liveKids.length !== baseKids.length) return false;
+  for (let i = 0; i < liveKids.length; i++) {
+    const l: ChildNode = liveKids[i];
+    const b: ChildNode = baseKids[i];
+    if (l.nodeType !== b.nodeType) return false;
+    if (l.nodeType === Node.TEXT_NODE) {
+      if (l.textContent !== b.textContent) l.textContent = b.textContent;
+    } else if (l instanceof HTMLElement && b instanceof HTMLElement) {
+      if (l.tagName !== b.tagName) return false;
+      syncAttributesInPlace(l, b);
+      if (!restoreChildrenInPlace(l, b)) return false;
+    } else {
+      return false;
+    }
+  }
+  return true;
+}
+
+/** Revert `live`'s attributes to `baseline`'s, in place (same node). */
+function syncAttributesInPlace(live: HTMLElement, baseline: HTMLElement): void {
+  for (const attr of Array.from(live.attributes)) {
+    if (!baseline.hasAttribute(attr.name)) live.removeAttribute(attr.name);
+  }
+  for (const attr of Array.from(baseline.attributes)) {
+    if (live.getAttribute(attr.name) !== attr.value) live.setAttribute(attr.name, attr.value);
+  }
+}
+
 interface PendingSave {
   element: HTMLElement;
   originalText: string;
@@ -133,6 +194,14 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     originalText: null,
     saveStatus: "idle",
   });
+  // Legacy contentEditable baseline DOM (not an HTML string). Lexical leaves this
+  // null — it edits an overlay and never mutates the target's children.
+  const originalChildrenSnapshotRef = useRef<DocumentFragment | null>(null);
+  // The element's markup when editing began, so cancel can tell whether anything
+  // actually changed. An unchanged cancel must NOT swap in clones — that would
+  // detach React's own child nodes, leaving later React updates to mutate the
+  // orphaned originals while the stale clones stay on screen (AIROBUILD-7781).
+  const originalMarkupSnapshotRef = useRef<string | null>(null);
 
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -140,6 +209,18 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     stateRef.current = { ...stateRef.current, ...patch };
     setState((prev) => ({ ...prev, ...patch }));
   }, []);
+  // Mirror whether an edit is in flight to error-client, so it can defer an HMR
+  // full-reload that would otherwise discard the edit (AIROBUILD-7781). This
+  // stays true through the save-pending window ("saving"), not just while the
+  // editor is open: committing nulls `editingElement` synchronously, but the
+  // save is a parent→agents→file round trip, so flushing the held reload on
+  // commit would reload stale disk text and drop the pending ack. `saveStatus`
+  // returns to "idle"/"saved" on the ack (or the 30s timeout), releasing it.
+  useEffect(() => {
+    setInlineEditActive(state.editingElement !== null || state.saveStatus === "saving");
+  }, [state.editingElement, state.saveStatus]);
+  useEffect(() => (): void => setInlineEditActive(false), []);
+
   const pendingConformRef = useRef<PendingConform | null>(null);
   const pendingSaveRef = useRef<PendingSave | null>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -195,6 +276,8 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     (onReveal?: () => void) => {
       cleanupEditor();
       onReveal?.();
+      originalChildrenSnapshotRef.current = null;
+      originalMarkupSnapshotRef.current = null;
       updateState({ editingElement: null, originalText: null });
     },
     [cleanupEditor, updateState],
@@ -239,6 +322,8 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     (element: HTMLElement) => {
       cleanupOverlay(element);
       cleanupEditor();
+      originalChildrenSnapshotRef.current = null;
+      originalMarkupSnapshotRef.current = null;
       updateState({ editingElement: null, originalText: null });
     },
     [cleanupEditor, cleanupOverlay, updateState],
@@ -475,12 +560,37 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     (element: HTMLElement) => {
       trackInlineEdit("cancel", resolveContentKey(element));
       cleanupOverlay();
+      // Legacy contentEditable mutates the live DOM — restore cloned children so
+      // Escape/cancel shows the prior version without assigning innerHTML
+      // (Semgrep XSS). Lexical never sets the snapshot (overlay-only edits).
+      // Only rebuild children when the customer actually changed the markup.
+      // On an unchanged cancel the live nodes are still React's own — leave them
+      // untouched so React keeps ownership (restoring clones would orphan them).
+      const snapshot: DocumentFragment | null = originalChildrenSnapshotRef.current;
+      const changed: boolean =
+        originalMarkupSnapshotRef.current === null || element.innerHTML !== originalMarkupSnapshotRef.current;
+      if (snapshot !== null && element.isConnected && changed) {
+        // Revert onto React's OWN nodes (same identities) so React keeps
+        // ownership and later updates reach the visible DOM. Only swap clones
+        // when the structure diverged — never for the common text-only edit,
+        // where cloning would orphan React's nodes (#1).
+        if (!restoreChildrenInPlace(element, snapshot)) {
+          restoreElementChildren(element, snapshot);
+        }
+      }
+      originalChildrenSnapshotRef.current = null;
+      originalMarkupSnapshotRef.current = null;
       unwrapOrReveal(element);
       cleanupEditor();
       updateState({ editingElement: null, originalText: null });
     },
     [cleanupEditor, cleanupOverlay, updateState],
   );
+
+  // ── Start editing (legacy contentEditable fallback) ──
+
+  const blurHandlerRef = useRef<(() => void) | null>(null);
+  const escapeKeyHandlerRef = useRef<((e: KeyboardEvent) => void) | null>(null);
 
   // ── Stop editing (public API, used by useHoverHint via stateRef) ──
 
@@ -502,18 +612,19 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         if (blurHandlerRef.current) {
           editingElement.removeEventListener("blur", blurHandlerRef.current);
           editingElement.removeEventListener("paste", insertPlainTextOnPaste);
+          editingElement.removeEventListener("keydown", insertLineBreakOnEnter);
           blurHandlerRef.current = null;
           editingElement.contentEditable = "false";
+        }
+        if (escapeKeyHandlerRef.current) {
+          editingElement.removeEventListener("keydown", escapeKeyHandlerRef.current);
+          escapeKeyHandlerRef.current = null;
         }
         handleCancel(editingElement);
       }
     },
     [handleCancel],
   );
-
-  // ── Start editing (legacy contentEditable fallback) ──
-
-  const blurHandlerRef = useRef<(() => void) | null>(null);
 
   const startEditingLegacy = useCallback(
     (element: HTMLElement, brParent?: HTMLElement) => {
@@ -522,7 +633,12 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       }
 
       const originalText = extractEditableText(element);
-      const originalInnerHtml = element.innerHTML;
+      // Snapshot for Escape/empty restore (DOM clone — not an HTML string).
+      const baselineChildren: DocumentFragment = snapshotElementChildren(element);
+      originalChildrenSnapshotRef.current = baselineChildren;
+      // String compare only for "did markup change" — never assigned back via innerHTML.
+      const originalMarkup: string = element.innerHTML;
+      originalMarkupSnapshotRef.current = originalMarkup;
       const originalHasStructure = element.querySelector("a, span, em, strong, b, i, code, br") !== null;
       const parentOriginalText = brParent?.textContent?.trim() || "";
       element.contentEditable = "true";
@@ -540,25 +656,34 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         sel.addRange(range);
       }
 
-      const onBlur = () => {
+      const onBlur = (): void => {
         // removeAttribute (not = "false") so outerHTML below doesn't carry contenteditable="false".
         element.removeAttribute("contenteditable");
         element.style.outline = "";
         element.removeEventListener("blur", onBlur);
         element.removeEventListener("paste", insertPlainTextOnPaste);
         element.removeEventListener("keydown", insertLineBreakOnEnter);
+        if (escapeKeyHandlerRef.current) {
+          element.removeEventListener("keydown", escapeKeyHandlerRef.current);
+          escapeKeyHandlerRef.current = null;
+        }
         blurHandlerRef.current = null;
         const newText = extractEditableText(element);
         const hasStructureNow = element.querySelector("a, span, em, strong, b, i, code, br") !== null;
-        const htmlChanged = element.innerHTML !== originalInnerHtml;
+        const htmlChanged = element.innerHTML !== originalMarkup;
         const newHtml = (originalHasStructure || hasStructureNow) && htmlChanged ? element.outerHTML : null;
         if (!newText.trim()) {
           // The browser already emptied the live DOM. handleCommit's/handleSegmentCommit's
           // empty branch only opens the delete-confirmation flow — it never restores text —
           // so a cancelled or unclassifiable delete would otherwise leave the element blank.
           // Restore before routing so cancel leaves content intact; a confirmed delete still
-          // removes the element via HMR regardless of what its innerHTML currently holds.
-          element.innerHTML = originalInnerHtml;
+          // removes the element via HMR regardless of what its children currently hold.
+          // Prefer the in-place revert (keeps React's node identities) when the
+          // structure survived the clear; only clone-rebuild when it didn't — the
+          // same orphaning-avoidance as the cancel path (#1/#2).
+          if (!restoreChildrenInPlace(element, baselineChildren)) {
+            restoreElementChildren(element, baselineChildren);
+          }
         }
         if (brParent) {
           handleSegmentCommit(element, brParent, parentOriginalText, newText, newHtml);
@@ -566,12 +691,33 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
           handleCommit(element, originalText, newText, newHtml);
         }
       };
+
+      const onEscapeKeyDown = (e: KeyboardEvent): void => {
+        if (e.key !== "Escape") return;
+        e.preventDefault();
+        e.stopPropagation();
+        element.removeEventListener("blur", onBlur);
+        element.removeEventListener("paste", insertPlainTextOnPaste);
+        element.removeEventListener("keydown", insertLineBreakOnEnter);
+        element.removeEventListener("keydown", onEscapeKeyDown);
+        escapeKeyHandlerRef.current = null;
+        blurHandlerRef.current = null;
+        element.removeAttribute("contenteditable");
+        element.style.outline = "";
+        handleCancel(element);
+      };
+
       blurHandlerRef.current = onBlur;
+      escapeKeyHandlerRef.current = onEscapeKeyDown;
       element.addEventListener("blur", onBlur);
+      element.addEventListener("keydown", onEscapeKeyDown);
 
       updateState({ editingElement: element, originalText });
+      // Publish before the React effect flushes so a same-tick builder refresh
+      // can already see the session (AIROBUILD-7781 deferral race).
+      setInlineEditActive(true);
     },
-    [stopEditing, handleCommit, handleSegmentCommit, updateState],
+    [stopEditing, handleCommit, handleSegmentCommit, handleCancel, updateState],
   );
 
   // ── Start editing (Lexical) ──
@@ -637,14 +783,28 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         }),
       );
 
+      originalChildrenSnapshotRef.current = null;
+      originalMarkupSnapshotRef.current = null;
       updateState({ editingElement: element, originalText });
+      setInlineEditActive(true);
     },
     [stopEditing, startEditingLegacy, handleCommit, handleSegmentCommit, handleCancel, updateState],
   );
 
-  const dropEditSessionWithDetachedTarget = useCallback((): void => {
+  // Close an open edit WITHOUT committing it, and tell the customer if they had
+  // typed unsaved changes. Used when the edit cannot be preserved and must not
+  // write stale text — the target was replaced (detached), or the builder is
+  // about to reload the preview for a destructive action such as a Restore
+  // (AIROBUILD-7781 findings #1/#2). Tearing the blur handler down first is
+  // what prevents a late blur-commit from writing the typed text into files
+  // that the restore has already rewritten.
+  const discardEditSession = useCallback((): void => {
     const element: HTMLElement | null = stateRef.current.editingElement;
-    if (!element || element.isConnected) return;
+    if (!element) return;
+    const droppedDirty: boolean = shouldNotifyDroppedEdit(
+      extractEditableText(element),
+      stateRef.current.originalText,
+    );
     if (blurHandlerRef.current) {
       element.removeEventListener("blur", blurHandlerRef.current); // onBlur closes over `element`, not the ref — a late blur would commit and clear the replacement session
       element.removeEventListener("paste", insertPlainTextOnPaste);
@@ -652,8 +812,59 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       blurHandlerRef.current = null;
       element.contentEditable = "false";
     }
+    if (escapeKeyHandlerRef.current) {
+      element.removeEventListener("keydown", escapeKeyHandlerRef.current);
+      escapeKeyHandlerRef.current = null;
+    }
     silentCleanup(element);
+    if (droppedDirty) showEditDiscardedNotice();
   }, [silentCleanup]);
+
+  const dropEditSessionWithDetachedTarget = useCallback((): void => {
+    const element: HTMLElement | null = stateRef.current.editingElement;
+    // Only the detach case: the element was replaced out from under an open
+    // edit (e.g. the agent rewrote its content file). A still-connected target
+    // is handled by its own blur/cancel path, not here.
+    if (!element || element.isConnected) return;
+    discardEditSession();
+  }, [discardEditSession]);
+
+  // While an edit is open, detect its target being replaced out of the DOM the
+  // MOMENT it happens — an agent content rewrite does this via a surgical
+  // re-render. Without this the detach is only noticed on the next click, so
+  // `editingElement` stays non-null, the edit-active signal stays true, and
+  // every reload hold (gate relay, builder refresh, catch-up, safety timer)
+  // stays engaged — freezing the preview on the agent's changes until the user
+  // clicks. Dropping it here releases the signal and surfaces the discard
+  // notice immediately (AIROBUILD-7781).
+  useEffect(() => {
+    const element: HTMLElement | null = state.editingElement;
+    if (!element) return undefined;
+    const observer: MutationObserver = new MutationObserver((): void => {
+      if (!element.isConnected) {
+        observer.disconnect();
+        dropEditSessionWithDetachedTarget();
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return (): void => observer.disconnect();
+  }, [state.editingElement, dropEditSessionWithDetachedTarget]);
+
+  // The builder asks us to discard an open inline edit before it reloads the
+  // preview for a destructive action — chiefly a Restore, which rewrites every
+  // file. Discarding (rather than letting the edit blur-commit) stops stale
+  // text from being written into the just-restored files, and surfaces the
+  // discard notice (AIROBUILD-7781 finding #2). An older builder simply never
+  // sends this, so there is nothing to ignore on the version-skew path.
+  useEffect(() => {
+    const handleDiscardRequest = (event: MessageEvent): void => {
+      if (!isOriginAllowed(event)) return;
+      if (event.data?.type !== "DISCARD_INLINE_EDIT") return;
+      discardEditSession();
+    };
+    window.addEventListener("message", handleDiscardRequest);
+    return (): void => window.removeEventListener("message", handleDiscardRequest);
+  }, [discardEditSession]);
 
   // ── Click handler ──
 

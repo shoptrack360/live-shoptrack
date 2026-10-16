@@ -708,6 +708,49 @@ function resolveContentKeyAtOrWithin(el: HTMLElement): HTMLElement | null {
  * Degrades gracefully: when auto-open proves unreliable the user can
  * click the now-content-backed element themselves.
  */
+/**
+ * Resolve `selector` to an element — now, or as soon as it appears — and call
+ * `onFound`. If it has not appeared within `timeoutMs`, call `onTimeout` once.
+ * Unlike waitForContentBacked this matches any element, not only content-backed
+ * ones, so it can re-find a plain-JSX element after a preview reload
+ * (AIROBUILD-7781 restore). Returns a cancel function.
+ */
+export function waitForElement(
+  selector: string,
+  onFound: (el: HTMLElement) => void,
+  timeoutMs: number,
+  onTimeout?: () => void,
+): () => void {
+  const existing: HTMLElement | null = document.querySelector(selector) as HTMLElement | null;
+  if (existing) {
+    onFound(existing);
+    return (): void => {};
+  }
+  let settled = false;
+  const timer: ReturnType<typeof setTimeout> = setTimeout((): void => {
+    if (settled) return;
+    settled = true;
+    observer.disconnect();
+    onTimeout?.();
+  }, timeoutMs);
+  const observer: MutationObserver = new MutationObserver((): void => {
+    const el: HTMLElement | null = document.querySelector(selector) as HTMLElement | null;
+    if (el && !settled) {
+      settled = true;
+      observer.disconnect();
+      clearTimeout(timer);
+      onFound(el);
+    }
+  });
+  observer.observe(document.body, { childList: true, subtree: true });
+  return (): void => {
+    if (settled) return;
+    settled = true;
+    observer.disconnect();
+    clearTimeout(timer);
+  };
+}
+
 export function waitForContentBacked(
   selector: string,
   cb: (el: HTMLElement) => void,
@@ -903,6 +946,76 @@ export function showIndicator(element: HTMLElement, type: "success" | "error" | 
       setTimeout(() => indicator.remove(), 200);
     }, INDICATOR_MS);
   }
+}
+
+/**
+ * Whether a dropped edit session held unsaved changes worth warning about.
+ * Compares the text the customer had typed against the text the element held
+ * when editing began; equal (trimmed) means nothing was lost, so stay silent.
+ */
+export function shouldNotifyDroppedEdit(typedText: string | null, originalText: string | null): boolean {
+  return (typedText ?? "").trim() !== (originalText ?? "").trim();
+}
+
+/**
+ * Standalone, element-independent notice telling the customer their in-progress
+ * inline edit was discarded because the preview changed under them (the edited
+ * element was replaced and could not be preserved). Used when an edit genuinely
+ * has to be dropped (AIROBUILD-7781 AC: "if an edit has to be dropped, the
+ * customer sees a message"). Unlike showIndicator this is not anchored to the
+ * dropped element, which is already detached.
+ */
+export function showEditDiscardedNotice(message?: string): void {
+  injectEditorCss();
+  const existing: HTMLElement | null = document.getElementById("airo-edit-discarded-notice");
+  if (existing) existing.remove();
+
+  const notice: HTMLDivElement = document.createElement("div");
+  notice.id = "airo-edit-discarded-notice";
+  notice.setAttribute("data-dev-tools", "true");
+  // Live-region semantics so screen-reader users are told their unsaved edit
+  // was lost (AIROBUILD-7781 AC: the customer sees a message). role="alert" is
+  // an assertive live region announced on insertion; aria-atomic keeps the
+  // whole sentence intact rather than reading only a changed fragment. Both
+  // must be set before the node is appended, or the insertion is not announced.
+  notice.setAttribute("role", "alert");
+  notice.setAttribute("aria-atomic", "true");
+  notice.textContent =
+    message ??
+    t(
+      "devtools_edit_discarded",
+      "Your unsaved edit was discarded because the preview updated. Please re-apply it.",
+    );
+  notice.style.cssText = `
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 420px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    padding: 8px 14px;
+    border-radius: 6px;
+    z-index: 10002;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease-in;
+    font-family: system-ui, sans-serif;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  `;
+  document.body.appendChild(notice);
+
+  nativeRequestAnimationFrame(() => {
+    notice.style.opacity = "1";
+  });
+
+  setTimeout(() => {
+    notice.style.opacity = "0";
+    setTimeout(() => notice.remove(), 200);
+  }, 4000);
 }
 
 let cssInjected = false;
