@@ -7042,6 +7042,22 @@
       "classifiedAt": 1792135888372,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792135593560_file_OHgFT5hnV3.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Stock Room module header showing inconsistent styling (admin username and lock icon) that the user wants corrected to match standard module headers.",
+      "fileName": "screenshot-2026-10-16T16-07-02.jpg",
+      "classifiedAt": 1792166994854,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792166823665_file_JpBxOPbAgy.jpg"
     }
   ]
 }

@@ -576,7 +576,7 @@ export default function StockroomPage() {
   const [sessionRole, setSessionRole] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : ''
   );
-  const isReadOnly = ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '');
+  const isReadOnly = ['visitor', 'demo'].includes(sessionRole);
 
   return (
     <>
@@ -613,11 +613,10 @@ export default function StockroomPage() {
                 </div>
               </div>
               <div className="flex items-center gap-3">
-                <span className="text-[10px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>{inspectorName} · {sessionRole}</span>
                 <button onClick={() => { clearModuleSession('stockroom'); navigate('/'); }} className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
                   onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
                   onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
-                  Lock
+                  ← Workspace
                 </button>
               </div>
             </div>
