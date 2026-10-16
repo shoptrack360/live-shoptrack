@@ -1815,7 +1815,7 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
             style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
             {loading ? '…' : '↻ Refresh'}
           </button>
-          {['owner', 'system'].includes(adminRole) && (
+          {['owner', 'system', 'admin'].includes(adminRole) && (
             <button onClick={() => { setShowCreate(o => !o); setCreateErr(''); setCreateOk(''); }}
               className="px-3 py-1 rounded text-xs font-bold"
               style={{ background: showCreate ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary))', color: showCreate ? 'hsl(var(--primary))' : 'hsl(var(--primary-foreground))', border: showCreate ? '1px solid hsl(var(--primary) / 0.4)' : 'none' }}>
@@ -5161,18 +5161,18 @@ export default function AdminPage() {
 
   if (!planner || !adminRole) return <PinGate onUnlock={handleUnlock} />;
 
-  // If a non-owner/system user has a restricted tab saved, redirect to records
+  // If a non-owner/system/admin user has a restricted tab saved, redirect to records
   const ownerSystemOnly: AdminTab[] = ['system-status', 'tenants', 'provisioning'];
   const effectiveTab: AdminTab =
-    !['owner', 'system'].includes(adminRole) && ownerSystemOnly.includes(tab) ? 'records' : tab;
+    !['owner', 'system', 'admin'].includes(adminRole) && ownerSystemOnly.includes(tab) ? 'records' : tab;
 
-  // owner and system see all tabs; others see everything except owner/system-only tabs
+  // owner, system, and admin see all tabs; others see everything except restricted tabs
   const TAB_META = Object.fromEntries(
     admin.tabs.map((t) => [t.id, { icon: t.icon, label: t.label }])
   ) as Record<AdminTab, {icon: string;label: string;}>;
 
   const visibleTabs = (Object.entries(TAB_META) as [AdminTab, {icon: string;label: string;}][]).
-  filter(([id]) => !(!['owner', 'system'].includes(adminRole) && ownerSystemOnly.includes(id as AdminTab)));
+  filter(([id]) => !(!['owner', 'system', 'admin'].includes(adminRole) && ownerSystemOnly.includes(id as AdminTab)));
   // activeTab removed — use TAB_META[effectiveTab] directly
 
   return (
