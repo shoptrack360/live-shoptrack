@@ -10,10 +10,10 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import {
-  aircraft, tasks, workOrders, taskPlanning, teamHours,
+  aircraft, tasks, taskPlanning, teamHours,
   baselineSnapshots,
 } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
@@ -30,13 +30,19 @@ export default async function handler(req: Request, res: Response) {
     const author = (createdBy?.trim()) || 'admin';
 
     // Read all five tables for this tenant in parallel
-    const [aircraftRows, taskRows, woRows, tpRows, thRows] = await Promise.all([
+    // work_orders uses raw SQL to avoid schema/column mismatch on older DBs
+    const [aircraftRows, taskRows, woResult, tpRows, thRows] = await Promise.all([
       db.select().from(aircraft).where(eq(aircraft.tenantId, tenant.id)),
       db.select().from(tasks).where(eq(tasks.tenantId, tenant.id)),
-      db.select().from(workOrders).where(eq(workOrders.tenantId, tenant.id)),
+      db.execute(sql.raw(`SELECT * FROM work_orders WHERE tenant_id = ${tenant.id}`)),
       db.select().from(taskPlanning).where(eq(taskPlanning.tenantId, tenant.id)),
       db.select().from(teamHours).where(eq(teamHours.tenantId, tenant.id)),
     ]);
+
+    // mysql2 returns [rows, fields] — rows is index 0
+    const woRows: unknown[] = (Array.isArray(woResult) && Array.isArray(woResult[0]))
+      ? woResult[0] as unknown[]
+      : [];
 
     const payload = JSON.stringify({
       snapshotAt: now.toISOString(),

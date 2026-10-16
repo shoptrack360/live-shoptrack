@@ -6792,6 +6792,38 @@
       "classifiedAt": 1792115879302,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792115860974_file_o0ZweM8rWE.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a project management or planning interface showing a baseline snapshot dated Oct 15, 2026, with a failed snapshot error message and UI controls for saving and viewing snapshot history.",
+      "fileName": "screenshot-2026-10-16T02-06-58.jpg",
+      "classifiedAt": 1792116474026,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792116419292_file_7OwsTYzkbM.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a data table interface showing template records with status updates, used as a reference for troubleshooting or discussion about a technical issue.",
+      "fileName": "screenshot-2026-10-16T02-07-48.jpg",
+      "classifiedAt": 1792116475322,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792116468862_file_SOXHprf8tx.jpg"
     }
   ]
 }
