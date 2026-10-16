@@ -6760,6 +6760,22 @@
       "classifiedAt": 1792114810879,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792114806167_file_wNTnCAuk2g.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task management or data table interface showing rows with S/N, revision, team, planned hours, and status columns. The prompt suggests this is legacy/outdated data being referenced.",
+      "fileName": "screenshot-2026-10-16T01-53-43.jpg",
+      "classifiedAt": 1792115638892,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792115624209_file_6uhOb11Hdm.jpg"
     }
   ]
 }
