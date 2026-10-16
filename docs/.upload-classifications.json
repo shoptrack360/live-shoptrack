@@ -6946,6 +6946,22 @@
       "classifiedAt": 1792127163880,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792127143692_file_JwJK7lk2o-.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Work Orders management interface showing a table with order data, form fields, and action buttons. The user is referencing this existing system state to discuss missing client data.",
+      "fileName": "screenshot-2026-10-16T05-10-01.jpg",
+      "classifiedAt": 1792127505134,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792127401690_file_b6IzOPWqtj.jpg"
     }
   ]
 }
