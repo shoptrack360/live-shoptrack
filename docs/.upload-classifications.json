@@ -6892,6 +6892,28 @@
       "classifiedAt": 1792125952260,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792125867559_file_DP1i194wCL.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FF6600",
+        "#1E1E1E",
+        "#00BFFF",
+        "#00FF00",
+        "#FF4444"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an existing Work Order Planning dashboard showing status filters, work order log entries, and UI styling. User is presenting this as a reference for how their site should look and function.",
+      "fileName": "screenshot-2026-10-16T04-47-50.jpg",
+      "classifiedAt": 1792126125032,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792126070590_file_UO3t7qGOz8.jpg"
     }
   ]
 }
