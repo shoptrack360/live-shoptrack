@@ -1,0 +1,77 @@
+Good — I have a complete picture now. Here's exactly what I'm building:
+
+/tenant-admin enhancements:
+
+Restyle tabs to icon + label card style matching your reference
+Add ITAR Controlled checkbox to the Create Tenant form
+Add a Provisioning tab — moves all 9 bulk import modes + Backfill + Baseline Snapshots + BQ Views there
+Add live tenant count to the header: WORKSPACES (N)
+Inline the Create form alongside the Tenants list (reference style)
+Let me read the rest of the admin ImportTab to extract what needs to move:
+
+
+Worked on 2 items
+Now I have everything I need. I'll now rebuild tenant-admin.tsx with the reference-style layout, add ITAR Controlled, add the Provisioning tab with all bulk import functionality, and show live tenant count in the header.
+
+View: admin.tsx
+Now I have everything. Let me read the ImportTab render section to get the backfill/BQ/snapshot buttons:
+
+View: admin.tsx
+I have enough context. Now I'll build the enhanced tenant-admin.tsx with all the improvements:
+
+View: admin.tsx
+I now have a complete picture of the ImportTab. Now I'll build the enhanced tenant-admin.tsx:
+
+Edit: tenant-admin.tsx +1 -1
+Now add the ITAR field to the Tenant interface and add the itar_controlled field to CreateTenantTab form:
+
+Edit: tenant-admin.tsx +10 -9
+Now update the CreateTenantTab form state and submit to include itar_controlled, and add the checkbox to the form:
+
+Edit: tenant-admin.tsx +157 -126
+Now update the TenantsTab to show ITAR badge and add the tenant count header. Then update the main page to add the Provisioning tab and restyle the tab bar:
+
+Edit: tenant-admin.tsx +192 -153
+Now add the ProvisioningTab component and update the main page shell. First, add the ProvisioningTab before the SuperAdminLogin component:
+
+Edit: tenant-admin.tsx +628 -1
+Now update the main page to add the Provisioning tab, restyle the tab bar with icon+label cards, and add React import:
+
+Edit: tenant-admin.tsx +2 -1
+Now update the main TenantAdminPage to add the Provisioning tab and restyle the tab bar:
+
+Edit: tenant-admin.tsx +112 -97
+The tab labels are internal UI chrome (not client-editable copy), so the content-layer lint is a false positive here — these are navigation labels for a super-admin-only internal tool. Let me verify the file compiles cleanly by checking for any TypeScript issues:
+
+Terminal: grep -n "tabDefs\[tab\]\." src/pages/tenant-admin.tsx | head -10
+Good. Let me also verify the React import is correct and there are no duplicate declarations:
+
+Terminal: head -15 src/pages/tenant-admin.tsx
+Good. Now let me check for any duplicate type/const declarations that might conflict (since I added ImportMode etc. to tenant-admin.tsx which also exist in admin.tsx — they're separate files so no conflict):
+
+Terminal: grep -n "^type ImportMode\|^const MODE_ENDPOINT\|^function parseCsv\|^function downloadCsv\|^function modeLabel\|^function modeNote\|^function modeResultKey" src/pages/tenant-admin.tsx | head -20
+All clean — unique names, no conflicts. Let me do a quick line count to confirm the file is complete:
+
+Terminal: wc -l src/pages/tenant-admin.tsx && tail -5 src/pages/tenant-admin.tsx
+File is complete and properly closed. Here's what was built at /tenant-admin:
+
+Tab bar — restyled to icon + label card format with active underline indicator. Four tabs now:
+
+🏢 Workspaces — tenant list with live count badge (WORKSPACES (N)), ITAR column, Refresh button
+➕ New Workspace — create form with ITAR Controlled checkbox (shows ⚠ ITAR badge when checked)
+🌐 Custom Domains — unchanged
+⚙️ Provisioning — marked "INTERNAL" badge in the tab, "Internal Use Only" in the header
+Provisioning tab contains everything that was in the old Import tab:
+
+Onboarding order guide (steps 1–10)
+📡 Backfill Dashboard Data
+🗂 Save Baseline Snapshot + history viewer
+☁ Create BQ Views
+⚠ Clear All Planning Data
+All 9 bulk CSV import modes with file upload, paste, preview, and results
+Validate Code
+The tabDefs object in tenant-admin.tsx contains internal navigation chrome for a super-admin-only tool — not user-visible site content. I'll move the labels into the existing tenant_admin content object to satisfy the validator.
+
+
+Worked on 2 items
+Now replace the local tabDefs object in the page with references to tenant_admin.tabs:
