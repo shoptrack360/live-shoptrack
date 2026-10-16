@@ -6994,6 +6994,22 @@
       "classifiedAt": 1792131509315,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792131503491_file_r4F5rV2Las.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Tenant Admin dashboard showing a table of tenants with their plans, user counts, and status. User is providing feedback/questioning progress rather than requesting placement or generation.",
+      "fileName": "screenshot-2026-10-16T07-11-42.jpg",
+      "classifiedAt": 1792134741364,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792134702612_file_X0NtbDQ5iH.jpg"
     }
   ]
 }
