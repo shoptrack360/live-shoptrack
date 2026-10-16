@@ -17,9 +17,11 @@ function extractRows(result: unknown): Array<Record<string, unknown>> {
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { name, slug, plan, ownerUsername, ownerBadge, ownerPasscode } = req.body as {
+    const { name, slug, plan, ownerUsername, ownerBadge, ownerPasscode, itar_controlled, contact_email } = req.body as {
       name: string; slug: string; plan?: string;
       ownerUsername: string; ownerBadge: string; ownerPasscode: string;
+      itar_controlled?: boolean | number;
+      contact_email?: string;
     };
 
     if (!name?.trim() || !slug?.trim() || !ownerUsername?.trim() || !ownerBadge?.trim() || !ownerPasscode?.trim()) {
@@ -37,9 +39,12 @@ export default async function handler(req: Request, res: Response) {
       return res.status(409).json({ error: 'SLUG_TAKEN', message: `Slug "${cleanSlug}" is already in use` });
     }
 
+    const itarVal = itar_controlled ? 1 : 0;
+    const emailVal = contact_email?.trim() ? `'${contact_email.trim().replace(/'/g, "''")}'` : 'NULL';
+
     // Insert tenant
     await db.execute(sql.raw(
-      `INSERT INTO tenants (slug, name, plan, active) VALUES ('${cleanSlug}', '${name.trim().replace(/'/g, "''")}', '${resolvedPlan}', 1)`
+      `INSERT INTO tenants (slug, name, plan, active, itar_controlled, contact_email) VALUES ('${cleanSlug}', '${name.trim().replace(/'/g, "''")}', '${resolvedPlan}', 1, ${itarVal}, ${emailVal})`
     ));
     const tenantRows = extractRows(await db.execute(sql.raw(
       `SELECT id FROM tenants WHERE slug = '${cleanSlug}' LIMIT 1`

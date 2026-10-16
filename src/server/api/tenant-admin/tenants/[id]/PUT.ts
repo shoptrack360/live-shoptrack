@@ -13,7 +13,7 @@ export default async function handler(req: Request, res: Response) {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'INVALID_ID' });
 
-    const { name, plan, active } = req.body as { name?: string; plan?: string; active?: boolean };
+    const { name, plan, active, contact_email } = req.body as { name?: string; plan?: string; active?: boolean; contact_email?: string | null };
 
     // Fetch before state using parameterised query
     const before = await db
@@ -25,9 +25,10 @@ export default async function handler(req: Request, res: Response) {
     if (!before.length) return res.status(404).json({ error: 'NOT_FOUND' });
 
     const updates: Record<string, unknown> = {};
-    if (name   !== undefined) updates.name   = name.trim();
-    if (plan   !== undefined) updates.plan   = plan.trim();
-    if (active !== undefined) updates.active = active ? 1 : 0;
+    if (name          !== undefined) updates.name          = name.trim();
+    if (plan          !== undefined) updates.plan          = plan.trim();
+    if (active        !== undefined) updates.active        = active ? 1 : 0;
+    if (contact_email !== undefined) updates.contact_email = contact_email?.trim() || null;
 
     if (!Object.keys(updates).length) return res.status(400).json({ error: 'NO_FIELDS' });
 

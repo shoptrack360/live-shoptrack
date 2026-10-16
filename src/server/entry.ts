@@ -23,6 +23,7 @@ import { migrateTasksPlannedProductivity } from "./db/migrations/add-tasks-plann
 import { migrateNcrHoursColumns } from "./db/migrations/add-ncr-hours-columns.js";
 import { migrateTaskRevHistory } from "./db/migrate-task-rev-history.js";
 import { migrateDatastream } from "./db/migrate-datastream.js";
+import { migrateTenantsContact } from "./db/migrate-tenants-contact.js";
 import { migrateQaTracker } from "./db/migrate-qa-tracker.js";
 import { migrateSupportIssues } from "./db/migrate-support-issues.js";
 import { migrateInventoryStages } from "./db/migrate-inventory-stages.js";
@@ -523,6 +524,7 @@ void migrateTasksPlannedProductivity();
 void migrateNcrHoursColumns();
 void migrateTaskRevHistory();
 void migrateDatastream();
+void migrateTenantsContact();
 void migrateQaTracker();
 void migrateSupportIssues();
 void migrateInventoryStages();

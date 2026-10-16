@@ -1,33 +1,33 @@
 {
-  "pageTitle": "Tenant Admin — ShopTrack 360",
+  "pageTitle": "Tenant Admin \u2014 ShopTrack 360",
   "pageDescription": "Super-admin tenant management portal.",
   "loginHeading": "Tenant Admin Portal",
   "loginSubtitle": "Super-admin access only",
   "loginUsernamePlaceholder": "Username",
   "loginPasscodePlaceholder": "Passcode",
   "loginButtonLabel": "Sign In",
-  "loginButtonLoading": "Verifying…",
-  "loginBackLink": "← Workspace",
+  "loginButtonLoading": "Verifying\u2026",
+  "loginBackLink": "\u2190 Workspace",
   "topBarTitle": "Tenant Admin",
   "superAdminBadge": "SUPER ADMIN",
   "signOutLabel": "Sign Out",
-  "backToPortalLabel": "← Workspace",
-  "footerText": "All actions are audit-logged · ShopTrack 360 v2.4.1 · Engineered by ShopTrack Soft · Confidential",
+  "backToPortalLabel": "\u2190 Workspace",
+  "footerText": "All actions are audit-logged \u00b7 ShopTrack 360 v2.4.1 \u00b7 Engineered by ShopTrack Soft \u00b7 Confidential",
   "tabs": {
     "tenants": {
-      "icon": "🏢",
+      "icon": "\ud83c\udfe2",
       "label": "Workspaces"
     },
     "create": {
-      "icon": "➕",
+      "icon": "\u2795",
       "label": "New Workspace"
     },
     "domains": {
-      "icon": "🌐",
+      "icon": "\ud83c\udf10",
       "label": "Custom Domains"
     },
     "provisioning": {
-      "icon": "⚙️",
+      "icon": "\u2699\ufe0f",
       "label": "Provisioning"
     }
   },
@@ -40,6 +40,7 @@
       "Users",
       "Status",
       "Created",
+      "Email",
       "ITAR",
       "Actions"
     ],
@@ -53,7 +54,7 @@
     "cancelButton": "Cancel"
   },
   "impersonateBanner": "Impersonating tenant:",
-  "impersonateBannerSuffix": "— all admin actions target this workspace.",
+  "impersonateBannerSuffix": "\u2014 all admin actions target this workspace.",
   "clearImpersonateLabel": "Clear",
   "createForm": {
     "tenantSectionHeading": "Workspace Info",
@@ -71,7 +72,7 @@
     "ownerPasscodeLabel": "Passcode",
     "ownerPasscodePlaceholder": "Min 6 characters",
     "submitButton": "Create Workspace",
-    "submitButtonLoading": "Creating…"
+    "submitButtonLoading": "Creating\u2026"
   },
   "domainsTable": {
     "heading": "Custom Domain Mappings",
@@ -86,6 +87,6 @@
     "domainLabel": "Custom Domain",
     "domainPlaceholder": "client.example.com",
     "addButton": "Add Mapping",
-    "addButtonLoading": "Adding…"
+    "addButtonLoading": "Adding\u2026"
   }
 }

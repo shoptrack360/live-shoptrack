@@ -29,6 +29,7 @@ interface Tenant {
   plan:            string;
   active:          number | boolean;
   itar_controlled: number | boolean;
+  contact_email:   string | null;
   created_at:      string;
   user_count:      number;
 }
@@ -273,6 +274,8 @@ function TenantsTab({ superAdmin }: { superAdmin: string }) {
   const [loading,   setLoading]   = useState(false);
   const [auditFor,  setAuditFor]  = useState<Tenant | null>(null);
   const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [editEmailId, setEditEmailId] = useState<number | null>(null);
+  const [editEmailVal, setEditEmailVal] = useState('');
   const [impersonating, setImpersonating] = useState<string | null>(
     () => sessionStorage.getItem(SA_IMPERSONATE)
   );
@@ -294,6 +297,16 @@ function TenantsTab({ superAdmin }: { superAdmin: string }) {
       body: JSON.stringify({ active: !t.active }),
     });
     setConfirmId(null);
+    load();
+  }
+
+  async function saveEmail(t: Tenant) {
+    await fetch(`/api/tenant-admin/tenants/${t.id}`, {
+      method: 'PUT',
+      headers: saHeaders({ 'X-Portal-User': superAdmin }),
+      body: JSON.stringify({ contact_email: editEmailVal.trim() || null }),
+    });
+    setEditEmailId(null);
     load();
   }
 
@@ -361,7 +374,7 @@ function TenantsTab({ superAdmin }: { superAdmin: string }) {
             <tbody>
               {tenants.length === 0 && (
                 <tr>
-                  <td colSpan={9} style={makeTableCell({ textAlign: 'center', padding: 24, color: 'hsl(var(--muted-foreground))' })}>
+                  <td colSpan={10} style={makeTableCell({ textAlign: 'center', padding: 24, color: 'hsl(var(--muted-foreground))' })}>
                     No workspaces yet — create one using the New Workspace tab.
                   </td>
                 </tr>
@@ -393,6 +406,37 @@ function TenantsTab({ superAdmin }: { superAdmin: string }) {
                       </span>
                     </td>
                     <td style={makeTableCell({ fontSize: 11, color: 'hsl(var(--muted-foreground))' })}>{formatTs(t.created_at)}</td>
+                    {/* Email column */}
+                    <td style={makeTableCell({ fontSize: 11 })}>
+                      {editEmailId === t.id ? (
+                        <div className="flex gap-1 items-center">
+                          <input
+                            type="email"
+                            value={editEmailVal}
+                            onChange={e => setEditEmailVal(e.target.value)}
+                            className="px-2 py-0.5 rounded text-[11px] border"
+                            style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--primary) / 0.4)', width: 160 }}
+                            placeholder="email@domain.com"
+                            onKeyDown={e => { if (e.key === 'Enter') void saveEmail(t); if (e.key === 'Escape') setEditEmailId(null); }}
+                            autoFocus
+                          />
+                          <button onClick={() => void saveEmail(t)}
+                            className="px-1.5 py-0.5 rounded text-[10px] font-bold"
+                            style={{ background: 'hsl(var(--audit-success) / 0.15)', color: 'hsl(var(--audit-success))', border: '1px solid hsl(var(--audit-success) / 0.3)' }}>✓</button>
+                          <button onClick={() => setEditEmailId(null)}
+                            className="px-1.5 py-0.5 rounded text-[10px]"
+                            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>✕</button>
+                        </div>
+                      ) : (
+                        <button
+                          onClick={() => { setEditEmailId(t.id); setEditEmailVal(t.contact_email ?? ''); }}
+                          className="text-left max-w-[160px] truncate block"
+                          style={{ color: t.contact_email ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', fontSize: 11, background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+                          title={t.contact_email ?? 'Click to set email'}>
+                          {t.contact_email ?? <span style={{ fontStyle: 'italic' }}>—</span>}
+                        </button>
+                      )}
+                    </td>
                     {/* ITAR column */}
                     <td style={makeTableCell({ textAlign: 'center' })}>
                       {isItar ? (
@@ -466,6 +510,7 @@ function CreateTenantTab({ superAdmin, onCreated }: { superAdmin: string; onCrea
     name: '', slug: '', plan: 'starter',
     ownerUsername: '', ownerBadge: '', ownerPasscode: '',
     itarControlled: false,
+    contactEmail: '',
   });
   const [slugAuto, setSlugAuto] = useState(true);
   const [saving,   setSaving]   = useState(false);
@@ -495,12 +540,12 @@ function CreateTenantTab({ superAdmin, onCreated }: { superAdmin: string; onCrea
       const r = await fetch('/api/tenant-admin/tenants', {
         method: 'POST',
         headers: saHeaders({ 'X-Portal-User': superAdmin }),
-        body: JSON.stringify({ ...form, itar_controlled: form.itarControlled }),
+        body: JSON.stringify({ ...form, itar_controlled: form.itarControlled, contact_email: form.contactEmail.trim() || null }),
       });
       const d = await r.json();
       if (!r.ok) { setError(d.message ?? d.error ?? 'Failed'); return; }
       setSuccess(`Tenant "${form.name}" created (ID ${d.tenantId}, slug: ${d.slug})`);
-      setForm({ name: '', slug: '', plan: 'starter', ownerUsername: '', ownerBadge: '', ownerPasscode: '', itarControlled: false });
+      setForm({ name: '', slug: '', plan: 'starter', ownerUsername: '', ownerBadge: '', ownerPasscode: '', itarControlled: false, contactEmail: '' });
       setSlugAuto(true);
       onCreated();
     } finally { setSaving(false); }
@@ -573,9 +618,20 @@ function CreateTenantTab({ superAdmin, onCreated }: { superAdmin: string; onCrea
         {/* Owner Account */}
         <div className="p-4 rounded-lg" style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border))' }}>
           <div className="text-[10px] font-bold tracking-widest uppercase mb-3" style={{ color: 'hsl(var(--primary))' }}>
-            <span>{cf.ownerSectionHeading}</span>
+            Contact &amp; Owner
           </div>
           <div className="flex flex-col gap-3">
+            <div>
+              <label style={makeFormLabel()}><span>Contact Email</span></label>
+              <input
+                type="email"
+                value={form.contactEmail}
+                onChange={e => setForm(f => ({ ...f, contactEmail: e.target.value }))}
+                className="px-3 py-2 rounded text-sm border"
+                style={makeTextInput()}
+                placeholder="tenant@shoptrack360.com"
+              />
+            </div>
             <div>
               <label style={makeFormLabel()}><span>{cf.ownerUsernameLabel}</span></label>
               <input value={form.ownerUsername} onChange={e => setForm(f => ({ ...f, ownerUsername: e.target.value }))} required
