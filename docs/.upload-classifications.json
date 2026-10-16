@@ -7026,6 +7026,22 @@
       "classifiedAt": 1792135689814,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792135593560_file_OHgFT5hnV3.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an admin control panel showing a Bulk Imports interface with various data management options, registries, and configuration settings. The user is seeking naming advice for this screenshot.",
+      "fileName": "screenshot-2026-10-16T07-30-32.jpg",
+      "classifiedAt": 1792135888372,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792135593560_file_OHgFT5hnV3.jpg"
     }
   ]
 }
