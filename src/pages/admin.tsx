@@ -11,7 +11,7 @@ interface ModuleAccess {key: string;label: string;approved: boolean;}
 interface UserAccess {id: number;username: string;stampNumber: string;role: string;active: boolean;modules: ModuleAccess[];}
 interface UserRow {id: number;username: string;badgeNumber: string;stampNumber: string | null;hasPasscode: boolean;role: string;active: boolean;}
 
-type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions';
+type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants' | 'provisioning';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -1732,6 +1732,541 @@ function SystemStatusTab() {
 
     </div>);
 
+}
+
+// ── Tenants Admin Tab ──────────────────────────────────────────────────────────
+// Visible to owner and system roles only. Wraps tenant list + create form.
+
+interface TenantRow {
+  id: number; slug: string; name: string; plan: string;
+  active: number | boolean; itar_controlled: number | boolean;
+  created_at: string; user_count: number;
+}
+
+function TenantsAdminTab({ adminRole }: { adminRole: string }) {
+  const [tenants, setTenants]     = useState<TenantRow[]>([]);
+  const [loading, setLoading]     = useState(false);
+  const [confirmId, setConfirmId] = useState<number | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+
+  // Create form state
+  const [form, setForm] = useState({ name: '', slug: '', plan: 'starter', ownerUsername: '', ownerBadge: '', ownerPasscode: '', itarControlled: false });
+  const [slugAuto, setSlugAuto]   = useState(true);
+  const [saving, setSaving]       = useState(false);
+  const [createErr, setCreateErr] = useState('');
+  const [createOk, setCreateOk]   = useState('');
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const r = await adminFetch('/api/tenant-admin/tenants');
+      setTenants(await r.json());
+    } finally { setLoading(false); }
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function toggleActive(t: TenantRow) {
+    await adminFetch(`/api/tenant-admin/tenants/${t.id}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active: !t.active }),
+    });
+    setConfirmId(null); load();
+  }
+
+  function handleName(v: string) {
+    setForm(f => ({ ...f, name: v, slug: slugAuto ? v.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : f.slug }));
+  }
+
+  async function handleCreate(e: React.FormEvent) {
+    e.preventDefault();
+    setCreateErr(''); setCreateOk(''); setSaving(true);
+    try {
+      const r = await adminFetch('/api/tenant-admin/tenants', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...form, itar_controlled: form.itarControlled }),
+      });
+      const d = await r.json();
+      if (!r.ok) { setCreateErr(d.message ?? d.error ?? 'Failed'); return; }
+      setCreateOk(`Workspace "${form.name}" created (ID ${d.tenantId}, slug: ${d.slug})`);
+      setForm({ name: '', slug: '', plan: 'starter', ownerUsername: '', ownerBadge: '', ownerPasscode: '', itarControlled: false });
+      setSlugAuto(true); setShowCreate(false); load();
+    } finally { setSaving(false); }
+  }
+
+  const planColor = (p: string) => p === 'enterprise' ? '--audit-purple' : p === 'professional' ? '--primary' : '--muted-foreground';
+
+  return (
+    <div>
+      {/* Header */}
+      <div className="flex items-center justify-between mb-4">
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--foreground))' }}>Workspaces</span>
+          {!loading && (
+            <span className="px-2 py-0.5 rounded text-[11px] font-bold"
+              style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+              {tenants.length}
+            </span>
+          )}
+        </div>
+        <div className="flex gap-2">
+          <button onClick={load} disabled={loading}
+            className="px-3 py-1 rounded text-xs font-semibold"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
+            {loading ? '…' : '↻ Refresh'}
+          </button>
+          {['owner', 'system'].includes(adminRole) && (
+            <button onClick={() => { setShowCreate(o => !o); setCreateErr(''); setCreateOk(''); }}
+              className="px-3 py-1 rounded text-xs font-bold"
+              style={{ background: showCreate ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary))', color: showCreate ? 'hsl(var(--primary))' : 'hsl(var(--primary-foreground))', border: showCreate ? '1px solid hsl(var(--primary) / 0.4)' : 'none' }}>
+              {showCreate ? '✕ Cancel' : '+ New Workspace'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Create form */}
+      {showCreate && (
+        <form onSubmit={handleCreate} className="rounded-lg p-4 mb-5 flex flex-col gap-3"
+          style={{ background: 'hsl(var(--primary) / 0.04)', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+          <p className="text-[10px] font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>New Workspace</p>
+          <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))' }}>
+            <div>
+              <label className="block text-[10px] font-semibold mb-1 uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Name</label>
+              <input value={form.name} onChange={e => handleName(e.target.value)} required placeholder="Acme Corp"
+                className="w-full px-3 py-1.5 rounded text-xs border" style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold mb-1 uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Slug</label>
+              <input value={form.slug} onChange={e => { setSlugAuto(false); setForm(f => ({ ...f, slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })); }} required placeholder="acme-corp"
+                className="w-full px-3 py-1.5 rounded text-xs border font-mono" style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold mb-1 uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Plan</label>
+              <select value={form.plan} onChange={e => setForm(f => ({ ...f, plan: e.target.value }))}
+                className="w-full px-3 py-1.5 rounded text-xs border" style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}>
+                <option value="starter">Starter</option>
+                <option value="professional">Professional</option>
+                <option value="enterprise">Enterprise</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold mb-1 uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Owner Username</label>
+              <input value={form.ownerUsername} onChange={e => setForm(f => ({ ...f, ownerUsername: e.target.value }))} required placeholder="admin"
+                className="w-full px-3 py-1.5 rounded text-xs border" style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold mb-1 uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Owner Badge</label>
+              <input value={form.ownerBadge} onChange={e => setForm(f => ({ ...f, ownerBadge: e.target.value }))} required placeholder="B-001"
+                className="w-full px-3 py-1.5 rounded text-xs border" style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+            </div>
+            <div>
+              <label className="block text-[10px] font-semibold mb-1 uppercase tracking-wider" style={{ color: 'hsl(var(--muted-foreground))' }}>Owner Passcode</label>
+              <input type="password" value={form.ownerPasscode} onChange={e => setForm(f => ({ ...f, ownerPasscode: e.target.value }))} required placeholder="Min 6 chars" minLength={6}
+                className="w-full px-3 py-1.5 rounded text-xs border" style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+            </div>
+          </div>
+          {/* ITAR checkbox */}
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setForm(f => ({ ...f, itarControlled: !f.itarControlled }))}
+              className="flex items-center gap-2 text-xs font-semibold select-none"
+              style={{ color: form.itarControlled ? 'hsl(var(--audit-warning))' : 'hsl(var(--muted-foreground))' }}>
+              <span className="inline-flex items-center justify-center rounded" style={{ width: 16, height: 16, flexShrink: 0, background: form.itarControlled ? 'hsl(var(--audit-warning) / 0.2)' : 'hsl(var(--muted))', border: `2px solid ${form.itarControlled ? 'hsl(var(--audit-warning))' : 'hsl(var(--border))'}` }}>
+                {form.itarControlled && <span style={{ fontSize: 10, fontWeight: 900, color: 'hsl(var(--audit-warning))' }}>✓</span>}
+              </span>
+              ITAR Controlled
+            </button>
+            {form.itarControlled && (
+              <span className="px-2 py-0.5 rounded text-[10px] font-bold"
+                style={{ background: 'hsl(var(--audit-warning) / 0.15)', color: 'hsl(var(--audit-warning))', border: '1px solid hsl(var(--audit-warning) / 0.4)' }}>
+                ⚠ ITAR
+              </span>
+            )}
+          </div>
+          {createErr && <p className="text-xs font-semibold" style={{ color: 'hsl(var(--audit-danger))' }}>✕ {createErr}</p>}
+          {createOk  && <p className="text-xs font-semibold" style={{ color: 'hsl(var(--audit-success))' }}>✓ {createOk}</p>}
+          <div>
+            <button type="submit" disabled={saving}
+              className="px-5 py-2 rounded text-xs font-bold disabled:opacity-50"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+              {saving ? 'Creating…' : 'Create Workspace'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Tenant table */}
+      {loading && <p className="text-xs py-8 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>}
+      {!loading && (
+        <div className="overflow-x-auto rounded-lg" style={{ border: '1px solid hsl(var(--border))' }}>
+          <table className="w-full border-collapse" style={{ minWidth: 820 }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--muted) / 0.6)' }}>
+                {['ID', 'Name', 'Slug', 'Plan', 'Users', 'Status', 'Created', 'ITAR', 'Actions'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left border-b" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))', borderColor: 'hsl(var(--border))' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {tenants.length === 0 && (
+                <tr><td colSpan={9} className="px-4 py-6 text-center text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No workspaces yet.</td></tr>
+              )}
+              {tenants.map(t => {
+                const isActive = Boolean(t.active);
+                const isItar   = Boolean(t.itar_controlled);
+                const pv       = planColor(t.plan);
+                return (
+                  <tr key={t.id} style={{ background: isActive ? 'transparent' : 'hsl(var(--destructive) / 0.04)' }}>
+                    <td className="px-3 py-2 border-b text-xs font-mono" style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>{t.id}</td>
+                    <td className="px-3 py-2 border-b text-xs font-bold" style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))' }}>{t.name}</td>
+                    <td className="px-3 py-2 border-b text-xs font-mono" style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>{t.slug}</td>
+                    <td className="px-3 py-2 border-b" style={{ borderColor: 'hsl(var(--border))' }}>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        style={{ background: `hsl(var(${pv}) / 0.13)`, color: `hsl(var(${pv}))`, border: `1px solid hsl(var(${pv}) / 0.3)` }}>
+                        {t.plan}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 border-b text-xs font-mono text-center" style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--foreground))' }}>{Number(t.user_count)}</td>
+                    <td className="px-3 py-2 border-b" style={{ borderColor: 'hsl(var(--border))' }}>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        style={{ background: isActive ? 'hsl(var(--audit-success) / 0.13)' : 'hsl(var(--audit-danger) / 0.13)', color: isActive ? 'hsl(var(--audit-success))' : 'hsl(var(--audit-danger))', border: `1px solid hsl(var(${isActive ? '--audit-success' : '--audit-danger'}) / 0.3)` }}>
+                        {isActive ? 'Active' : 'Suspended'}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 border-b text-xs" style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
+                      {new Date(t.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+                    </td>
+                    <td className="px-3 py-2 border-b text-center" style={{ borderColor: 'hsl(var(--border))' }}>
+                      {isItar
+                        ? <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={{ background: 'hsl(var(--audit-warning) / 0.15)', color: 'hsl(var(--audit-warning))', border: '1px solid hsl(var(--audit-warning) / 0.4)' }}>⚠ ITAR</span>
+                        : <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
+                      }
+                    </td>
+                    <td className="px-3 py-2 border-b" style={{ borderColor: 'hsl(var(--border))' }}>
+                      {t.id !== 1 && (
+                        confirmId === t.id ? (
+                          <div className="flex gap-1">
+                            <button onClick={() => toggleActive(t)}
+                              className="px-2 py-1 rounded text-[10px] font-bold"
+                              style={{ background: isActive ? 'hsl(var(--audit-danger) / 0.15)' : 'hsl(var(--audit-success) / 0.15)', color: isActive ? 'hsl(var(--audit-danger))' : 'hsl(var(--audit-success))', border: `1px solid hsl(var(${isActive ? '--audit-danger' : '--audit-success'}) / 0.3)` }}>
+                              Confirm
+                            </button>
+                            <button onClick={() => setConfirmId(null)}
+                              className="px-2 py-1 rounded text-[10px]"
+                              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}>
+                              Cancel
+                            </button>
+                          </div>
+                        ) : (
+                          <button onClick={() => setConfirmId(t.id)}
+                            className="px-2 py-1 rounded text-[10px] font-bold"
+                            style={{ background: isActive ? 'hsl(var(--audit-danger) / 0.1)' : 'hsl(var(--audit-success) / 0.1)', color: isActive ? 'hsl(var(--audit-danger))' : 'hsl(var(--audit-success))', border: `1px solid hsl(var(${isActive ? '--audit-danger' : '--audit-success'}) / 0.25)` }}>
+                            {isActive ? 'Suspend' : 'Reactivate'}
+                          </button>
+                        )
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Provisioning Admin Tab ─────────────────────────────────────────────────────
+// Visible to owner and system roles only. All bulk import + backfill + snapshot tools.
+// Uses adminFetch (admin token) instead of saHeaders (super-admin token).
+
+function ProvisioningAdminTab() {
+  type IMode = 'aircraft'|'tasks'|'users'|'inventory'|'task-planning'|'wo-rev'|'tooling-certs'|'employee-training'|'delivery-dates';
+  interface IRowResult { taskNumber?: string; username?: string; serialNumber?: string; toolId?: string; trainingId?: string; key?: string; status: string; message?: string; }
+  interface ISummary { inserted: number; updated?: number; skipped: number; errors: number; results: IRowResult[]; }
+
+  const ENDPOINTS: Record<IMode, string> = {
+    'aircraft': '/api/admin/import/aircraft', 'tasks': '/api/admin/import/tasks',
+    'users': '/api/admin/import/users', 'inventory': '/api/admin/import/inventory',
+    'task-planning': '/api/admin/import/task-planning', 'wo-rev': '/api/admin/import/wo-rev',
+    'tooling-certs': '/api/admin/import/tooling-certs', 'employee-training': '/api/admin/import/employee-training',
+    'delivery-dates': '/api/admin/import/delivery-dates',
+  };
+  const HEADERS: Record<IMode, string[]> = {
+    'aircraft': ['serialNumber','model'], 'tasks': ['taskNumber','revLevel'],
+    'users': ['username','badgeNumber','stampNumber','passcode','role'],
+    'inventory': ['kitNumber','poNumber','itemName','partNumber'],
+    'task-planning': ['taskNumber','revLevel','plannedHours','target','team','plannedProductivity'],
+    'wo-rev': ['woNumber','revLevel','plannedHours','target','team','aircraftNumber','plannedProductivity'],
+    'tooling-certs': ['toolId','toolName','certificationDate','expiryDate','certifiedBy'],
+    'employee-training': ['trainingId','employeeName','badgeNumber','trainingType','taskNumber','department','courseName','completionDate','expiryDate','instructor','email'],
+    'delivery-dates': ['serialNumber','promiseDeliveryDate'],
+  };
+  const REQUIRED: Record<IMode, string[]> = {
+    'aircraft': ['serialNumber'], 'tasks': ['taskNumber','revLevel'],
+    'users': ['username','badgeNumber','passcode','role'], 'inventory': ['kitNumber','poNumber'],
+    'task-planning': ['taskNumber','plannedHours','target'], 'wo-rev': ['woNumber','revLevel'],
+    'tooling-certs': ['toolId','toolName'], 'employee-training': ['trainingId','employeeName','badgeNumber','trainingType'],
+    'delivery-dates': ['serialNumber','promiseDeliveryDate'],
+  };
+  const SAMPLE: Record<IMode, string> = {
+    'aircraft': 'serialNumber,model\n', 'tasks': 'taskNumber,revLevel\n',
+    'users': 'username,badgeNumber,stampNumber,passcode,role\n',
+    'inventory': 'kitNumber,poNumber,itemName,partNumber\n',
+    'task-planning': 'taskNumber,revLevel,plannedHours,target,team,plannedProductivity\n',
+    'wo-rev': 'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity\nMFG-0001,Rev A,12,85.00%,5,,85.00%\n',
+    'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\n',
+    'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\n',
+    'delivery-dates': 'serialNumber,promiseDeliveryDate\n1050,05-10-2026\n',
+  };
+  const MODE_ROWS: IMode[][] = [
+    ['aircraft','tasks','users'],
+    ['inventory','task-planning','wo-rev'],
+    ['tooling-certs','employee-training','delivery-dates'],
+  ];
+  function iModeLabel(m: IMode) {
+    const MAP: Record<IMode,string> = { 'aircraft':'✈ Aircraft','tasks':'📋 Tasks','users':'👤 Users','inventory':'📦 Inventory','task-planning':'📊 Task Planning','wo-rev':'🔩 WO & Rev','tooling-certs':'🔧 Tooling Certs','employee-training':'🎓 Employee Training','delivery-dates':'📅 Delivery Dates' };
+    return MAP[m];
+  }
+  function iResultKey(m: IMode, r: IRowResult) {
+    if (m==='tasks') return r.taskNumber; if (m==='users') return r.username;
+    if (m==='aircraft') return r.serialNumber; if (m==='tooling-certs') return r.toolId;
+    if (m==='employee-training') return r.trainingId; return r.key;
+  }
+  function parseCsv(text: string): Record<string,string>[] {
+    const lines = text.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(l=>l.trim()&&!l.trim().startsWith('#'));
+    if (lines.length<2) return [];
+    const sq=(s:string)=>s.trim().replace(/^["']|["']$/g,'');
+    const hdrs=lines[0].split(',').map(sq);
+    return lines.slice(1).map(line=>{ const v=line.split(',').map(sq); const o:Record<string,string>={}; hdrs.forEach((h,i)=>{o[h]=v[i]??'';}); return o; });
+  }
+  function dlCsv(content:string,filename:string){ const b=new Blob([content],{type:'text/csv'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u;a.download=filename;a.click();URL.revokeObjectURL(u); }
+
+  const [mode, setMode]         = useState<IMode>('aircraft');
+  const [csvText, setCsvText]   = useState('');
+  const [preview, setPreview]   = useState<Record<string,string>[]>([]);
+  const [parseErr, setParseErr] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitErr, setSubmitErr]   = useState('');
+  const [summary, setSummary]   = useState<ISummary|null>(null);
+  const [backfilling, setBackfilling] = useState(false);
+  const [backfillMsg, setBackfillMsg] = useState<{ok:boolean;msg:string}|null>(null);
+  const [snapLabel, setSnapLabel] = useState('');
+  const [snapping, setSnapping]   = useState(false);
+  const [snapMsg, setSnapMsg]     = useState<{ok:boolean;msg:string}|null>(null);
+  const [bqBusy, setBqBusy]       = useState(false);
+  const [bqMsg, setBqMsg]         = useState<{ok:boolean;msg:string}|null>(null);
+  const [clearConfirm, setClearConfirm] = useState(false);
+  const [clearing, setClearing]   = useState(false);
+  const [clearMsg, setClearMsg]   = useState<{ok:boolean;msg:string;counts?:Record<string,number>}|null>(null);
+
+  function handleModeChange(m: IMode) { setMode(m);setCsvText('');setPreview([]);setParseErr('');setSummary(null);setSubmitErr(''); }
+  function handleCsvChange(text: string) {
+    setCsvText(text);setSummary(null);setSubmitErr('');
+    if (!text.trim()){setPreview([]);setParseErr('');return;}
+    const rows=parseCsv(text);
+    if(rows.length===0){setParseErr('Could not parse CSV');setPreview([]);return;}
+    const miss=REQUIRED[mode].filter(h=>!(h in rows[0]));
+    if(miss.length){setParseErr(`Missing columns: ${miss.join(', ')}`);setPreview([]);return;}
+    setParseErr('');setPreview(rows);
+  }
+  function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const f=e.target.files?.[0]; if(!f)return;
+    const r=new FileReader(); r.onload=ev=>handleCsvChange(ev.target?.result as string??''); r.readAsText(f); e.target.value='';
+  }
+  async function handleSubmit() {
+    if(!preview.length)return; setSubmitting(true);setSubmitErr('');setSummary(null);
+    try {
+      const res=await adminFetch(ENDPOINTS[mode],{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({rows:preview})});
+      const d=await res.json();
+      if(!res.ok){setSubmitErr(d.error||'Import failed');}else{setSummary(d as ISummary);setCsvText('');setPreview([]);}
+    } catch(err){setSubmitErr(String(err));}
+    setSubmitting(false);
+  }
+  async function handleBackfill() {
+    setBackfilling(true);setBackfillMsg(null);
+    try { const r=await adminFetch('/api/admin/backfill-aircraft-summary',{method:'POST'}); const d=await r.json(); setBackfillMsg({ok:r.ok,msg:d.message||(r.ok?'Backfill complete.':'Failed.')}); }
+    catch(err){setBackfillMsg({ok:false,msg:String(err)});}
+    setBackfilling(false);
+  }
+  async function handleSnap() {
+    setSnapping(true);setSnapMsg(null);
+    try {
+      const label=snapLabel.trim()||`Baseline — ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}`;
+      const r=await adminFetch('/api/admin/baseline-snapshot',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({label})});
+      const d=await r.json();
+      if(r.ok){setSnapMsg({ok:true,msg:`Saved: "${d.label}" — ${d.counts.aircraft} aircraft, ${d.counts.tasks} tasks.`});setSnapLabel('');}
+      else{setSnapMsg({ok:false,msg:d.error||'Failed'});}
+    } catch(err){setSnapMsg({ok:false,msg:String(err)});}
+    setSnapping(false);
+  }
+  async function handleBq() {
+    setBqBusy(true);setBqMsg(null);
+    try { const r=await adminFetch('/api/admin/bq-create-views',{method:'POST'}); const d=await r.json(); setBqMsg({ok:r.ok,msg:d.message||(r.ok?'Views created.':'Failed.')}); }
+    catch(err){setBqMsg({ok:false,msg:String(err)});}
+    setBqBusy(false);
+  }
+  async function handleClear() {
+    setClearing(true);setClearMsg(null);
+    try { const r=await adminFetch('/api/admin/clear-planning-data',{method:'POST'}); const d=await r.json(); setClearMsg({ok:r.ok,msg:d.message||(r.ok?'Done.':'Failed.'),counts:d.counts}); }
+    catch(err){setClearMsg({ok:false,msg:String(err)});}
+    setClearing(false);setClearConfirm(false);
+  }
+
+  const statusColor=(s:string)=>s==='inserted'?'hsl(var(--audit-success))':s==='updated'?'hsl(var(--primary))':s==='skipped'?'hsl(var(--muted-foreground))':'hsl(var(--audit-danger))';
+  const panelStyle = { background:'hsl(var(--primary) / 0.04)', border:'1px solid hsl(var(--primary) / 0.2)', borderRadius:8, padding:16, marginBottom:12 };
+
+  return (
+    <div className="space-y-3">
+      {/* Onboarding order */}
+      <div style={panelStyle}>
+        <p className="text-xs font-bold mb-2" style={{color:'hsl(var(--primary))'}}>📋 Client Onboarding Order</p>
+        <div className="flex flex-wrap gap-1.5">
+          {['1. Aircraft','2. Backfill','3. Tasks','4. Task Planning','5. WO & Rev','6. Users','7. Inventory','8. Tooling Certs','9. Employee Training','10. Baseline Snapshot'].map((s,i)=>(
+            <span key={i} className="px-2 py-0.5 rounded text-[11px] font-mono" style={{background:'hsl(var(--muted)/0.5)',border:'1px solid hsl(var(--border))',color:'hsl(var(--muted-foreground))'}}>{s}</span>
+          ))}
+        </div>
+      </div>
+
+      {/* Backfill */}
+      <div style={panelStyle}>
+        <p className="text-xs font-bold mb-1" style={{color:'hsl(var(--primary))'}}>📡 Backfill Dashboard Data</p>
+        <p className="text-xs mb-2" style={{color:'hsl(var(--muted-foreground))'}}>Seeds <code style={{background:'hsl(var(--muted))',padding:'0 4px',borderRadius:3}}>aircraft_summary</code> from the aircraft registry. Run after importing aircraft.</p>
+        <button onClick={handleBackfill} disabled={backfilling} className="px-4 py-1.5 rounded text-xs font-bold" style={{background:backfilling?'hsl(var(--primary)/0.4)':'hsl(var(--primary))',color:'hsl(var(--primary-foreground))'}}>
+          {backfilling?'Running…':'📡 Backfill Dashboard Data'}
+        </button>
+        {backfillMsg&&<p className="mt-1.5 text-xs font-semibold" style={{color:backfillMsg.ok?'hsl(var(--audit-success))':'hsl(var(--audit-danger))'}}>{backfillMsg.ok?'✓':'✗'} {backfillMsg.msg}</p>}
+      </div>
+
+      {/* Baseline Snapshot */}
+      <div style={panelStyle}>
+        <p className="text-xs font-bold mb-1" style={{color:'hsl(var(--primary))'}}>🗂 Save Baseline Snapshot <span className="font-normal text-[10px]" style={{color:'hsl(var(--muted-foreground))'}}>· write-once</span></p>
+        <div className="flex flex-wrap gap-2 items-center mb-1.5">
+          <input value={snapLabel} onChange={e=>setSnapLabel(e.target.value)} placeholder={`Baseline — ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})}`}
+            className="flex-1 min-w-[180px] px-3 py-1.5 rounded text-xs border" style={{background:'hsl(var(--background))',borderColor:'hsl(var(--primary)/0.3)',color:'hsl(var(--foreground))'}} />
+          <button onClick={handleSnap} disabled={snapping} className="px-4 py-1.5 rounded text-xs font-bold" style={{background:'hsl(var(--primary))',color:'hsl(var(--primary-foreground))',opacity:snapping?0.6:1}}>
+            {snapping?'Saving…':'💾 Save Snapshot'}
+          </button>
+        </div>
+        {snapMsg&&<p className="text-xs font-semibold" style={{color:snapMsg.ok?'hsl(var(--audit-success))':'hsl(var(--audit-danger))'}}>{snapMsg.ok?'✓':'✗'} {snapMsg.msg}</p>}
+      </div>
+
+      {/* BQ Views */}
+      <div style={panelStyle}>
+        <p className="text-xs font-bold mb-1" style={{color:'hsl(var(--primary))'}}>☁ BigQuery Views</p>
+        <button onClick={handleBq} disabled={bqBusy} className="px-4 py-1.5 rounded text-xs font-bold" style={{background:bqBusy?'hsl(var(--primary)/0.4)':'hsl(var(--primary))',color:'hsl(var(--primary-foreground))'}}>
+          {bqBusy?'Creating…':'☁ Create BQ Views'}
+        </button>
+        {bqMsg&&<p className="mt-1.5 text-xs font-semibold" style={{color:bqMsg.ok?'hsl(var(--audit-success))':'hsl(var(--audit-danger))'}}>{bqMsg.ok?'✓':'✗'} {bqMsg.msg}</p>}
+      </div>
+
+      {/* Clear All */}
+      <div style={{...panelStyle,background:'hsl(var(--audit-danger)/0.04)',border:'1px solid hsl(var(--audit-danger)/0.3)'}}>
+        <p className="text-xs font-bold mb-1" style={{color:'hsl(var(--audit-danger))'}}>⚠ Clear All Planning Data</p>
+        <p className="text-xs mb-2" style={{color:'hsl(var(--muted-foreground))'}}>Wipes all import-managed tables for this tenant. Aircraft registry and user accounts are untouched.</p>
+        {!clearConfirm&&!clearMsg&&<button onClick={()=>setClearConfirm(true)} className="px-4 py-1.5 rounded text-xs font-bold" style={{background:'hsl(var(--audit-danger)/0.12)',color:'hsl(var(--audit-danger))',border:'1px solid hsl(var(--audit-danger)/0.4)'}}>Clear All Data</button>}
+        {clearConfirm&&!clearMsg&&(
+          <div className="flex items-center gap-3">
+            <span className="text-xs font-semibold" style={{color:'hsl(var(--audit-danger))'}}>Cannot be undone. Confirm?</span>
+            <button onClick={handleClear} disabled={clearing} className="px-4 py-1.5 rounded text-xs font-bold" style={{background:clearing?'hsl(var(--audit-danger)/0.4)':'hsl(var(--audit-danger))',color:'hsl(var(--primary-foreground))'}}>
+              {clearing?'Clearing…':'Yes, Clear Everything'}
+            </button>
+            {!clearing&&<button onClick={()=>setClearConfirm(false)} className="px-3 py-1.5 rounded text-xs" style={{background:'hsl(var(--muted))',color:'hsl(var(--muted-foreground))',border:'1px solid hsl(var(--border))'}}>Cancel</button>}
+          </div>
+        )}
+        {clearMsg&&(
+          <div>
+            <p className="text-xs font-semibold mb-1.5" style={{color:clearMsg.ok?'hsl(var(--audit-success))':'hsl(var(--audit-danger))'}}>{clearMsg.ok?'✓':'✗'} {clearMsg.msg}</p>
+            {clearMsg.counts&&<div className="flex flex-wrap gap-1.5 mb-2">{Object.entries(clearMsg.counts).filter(([,n])=>n>0).map(([tbl,n])=><span key={tbl} className="px-2 py-0.5 rounded text-[10px] font-mono" style={{background:'hsl(var(--muted))',color:'hsl(var(--muted-foreground))'}}>{tbl}: {n}</span>)}</div>}
+            <button onClick={()=>setClearMsg(null)} className="px-3 py-1 rounded text-xs font-semibold" style={{background:'hsl(var(--muted))',color:'hsl(var(--muted-foreground))',border:'1px solid hsl(var(--border))'}}>Dismiss</button>
+          </div>
+        )}
+      </div>
+
+      {/* Bulk CSV Import */}
+      <div className="border-t pt-4" style={{borderColor:'hsl(var(--primary)/0.15)'}}>
+        <p className="text-xs font-bold mb-3" style={{color:'hsl(var(--primary))'}}>Bulk CSV Import</p>
+        <div className="space-y-2 mb-3">
+          {MODE_ROWS.map((group,gi)=>(
+            <div key={gi} className="flex flex-wrap gap-2">
+              {group.map(m=>(
+                <button key={m} onClick={()=>handleModeChange(m)} className="px-3 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
+                  style={{background:mode===m?'hsl(var(--primary))':'transparent',color:mode===m?'hsl(var(--primary-foreground))':'hsl(var(--muted-foreground))',border:mode===m?'none':'1px solid hsl(var(--primary)/0.25)'}}>
+                  {iModeLabel(m)}
+                </button>
+              ))}
+            </div>
+          ))}
+        </div>
+        <button onClick={()=>dlCsv(SAMPLE[mode],`template-${mode}.csv`)} className="mb-3 px-3 py-1.5 rounded text-xs font-semibold" style={{background:'transparent',color:'hsl(var(--primary))',border:'1px solid hsl(var(--primary)/0.3)'}}>
+          ⬇ Download CSV Template
+        </button>
+        <div className="mb-2">
+          <label className="block text-xs font-semibold mb-1" style={{color:'hsl(var(--muted-foreground))'}}>Upload CSV</label>
+          <input type="file" accept=".csv,text/csv" onChange={handleFile} className="block text-xs" style={{color:'hsl(var(--foreground))'}} />
+        </div>
+        <div className="mb-2">
+          <label className="block text-xs font-semibold mb-1" style={{color:'hsl(var(--muted-foreground))'}}>Or Paste CSV</label>
+          <textarea value={csvText} onChange={e=>handleCsvChange(e.target.value)} rows={4} placeholder={`${HEADERS[mode].join(',')}\n...`}
+            className="w-full rounded border px-3 py-2 text-xs font-mono resize-y"
+            style={{background:'hsl(var(--background))',borderColor:'hsl(var(--primary)/0.25)',color:'hsl(var(--foreground))'}} />
+        </div>
+        {parseErr&&<p className="text-xs mb-2 font-semibold" style={{color:'hsl(var(--audit-danger))'}}>⚠ {parseErr}</p>}
+        {preview.length>0&&(
+          <div className="mb-2">
+            <p className="text-xs font-semibold mb-1" style={{color:'hsl(var(--primary))'}}>{preview.length} rows ready</p>
+            <div className="overflow-auto rounded border" style={{borderColor:'hsl(var(--primary)/0.2)',maxHeight:160}}>
+              <table className="text-xs w-full border-collapse">
+                <thead><tr style={{background:'hsl(var(--primary)/0.1)'}}>
+                  {HEADERS[mode].map(h=><th key={h} className="px-2 py-1.5 text-left font-semibold whitespace-nowrap border-b border-r" style={{borderColor:'hsl(var(--primary)/0.15)',color:'hsl(var(--primary))'}}>{h}</th>)}
+                </tr></thead>
+                <tbody>
+                  {preview.slice(0,5).map((row,i)=>(
+                    <tr key={i} style={{background:i%2===0?'transparent':'hsl(var(--primary)/0.02)'}}>
+                      {HEADERS[mode].map(h=><td key={h} className="px-2 py-1 border-b border-r font-mono" style={{borderColor:'hsl(var(--primary)/0.08)',color:'hsl(var(--foreground))'}}>{row[h]??''}</td>)}
+                    </tr>
+                  ))}
+                  {preview.length>5&&<tr><td colSpan={HEADERS[mode].length} className="px-2 py-1 text-center" style={{color:'hsl(var(--muted-foreground))'}}>…and {preview.length-5} more rows</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+        <button onClick={handleSubmit} disabled={submitting||preview.length===0} className="px-5 py-2 rounded text-xs font-bold tracking-wider disabled:opacity-40" style={{background:'hsl(var(--primary))',color:'hsl(var(--primary-foreground))'}}>
+          {submitting?'Importing…':`Import${preview.length>0?` ${preview.length} rows`:''}`}
+        </button>
+        {submitErr&&<p className="mt-2 text-xs font-semibold" style={{color:'hsl(var(--audit-danger))'}}>⚠ {submitErr}</p>}
+        {summary&&(
+          <div className="mt-4 rounded border p-4" style={{borderColor:'hsl(var(--audit-success)/0.3)',background:'hsl(var(--audit-success)/0.05)'}}>
+            <div className="flex gap-4 mb-3 text-xs font-bold">
+              <span style={{color:'hsl(var(--audit-success))'}}>✓ {summary.inserted} inserted</span>
+              {summary.updated!==undefined&&<span style={{color:'hsl(var(--primary))'}}>↻ {summary.updated} updated</span>}
+              <span style={{color:'hsl(var(--muted-foreground))'}}>— {summary.skipped} skipped</span>
+              {summary.errors>0&&<span style={{color:'hsl(var(--audit-danger))'}}>✗ {summary.errors} errors</span>}
+            </div>
+            <div className="overflow-auto rounded border" style={{borderColor:'hsl(var(--border))',maxHeight:180}}>
+              <table className="text-xs w-full border-collapse">
+                <thead><tr style={{background:'hsl(var(--muted)/0.5)'}}>
+                  {['Key','Status','Message'].map(h=><th key={h} className="px-3 py-1.5 text-left font-semibold border-b" style={{borderColor:'hsl(var(--border))'}}>{h}</th>)}
+                </tr></thead>
+                <tbody>
+                  {summary.results.map((r,i)=>(
+                    <tr key={i} style={{background:i%2===0?'transparent':'hsl(var(--muted)/0.2)'}}>
+                      <td className="px-3 py-1 border-b font-mono" style={{borderColor:'hsl(var(--border))',color:'hsl(var(--foreground))'}}>{iResultKey(mode,r)??'—'}</td>
+                      <td className="px-3 py-1 border-b font-bold" style={{borderColor:'hsl(var(--border))',color:statusColor(r.status)}}>{r.status}</td>
+                      <td className="px-3 py-1 border-b" style={{borderColor:'hsl(var(--border))',color:'hsl(var(--muted-foreground))'}}>{r.message??''}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <button onClick={()=>setSummary(null)} className="mt-3 px-3 py-1 rounded text-xs font-semibold" style={{background:'hsl(var(--muted))',color:'hsl(var(--muted-foreground))',border:'1px solid hsl(var(--border))'}}>✕ Dismiss</button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
 }
 
 // ── Planner Login Gate ─────────────────────────────────────────────────────────
@@ -4626,17 +5161,18 @@ export default function AdminPage() {
 
   if (!planner || !adminRole) return <PinGate onUnlock={handleUnlock} />;
 
-  // If a non-owner user has system-status saved from a previous owner session, redirect to records
+  // If a non-owner/system user has a restricted tab saved, redirect to records
+  const ownerSystemOnly: AdminTab[] = ['system-status', 'tenants', 'provisioning'];
   const effectiveTab: AdminTab =
-  adminRole !== 'owner' && tab === 'system-status' ? 'records' : tab;
+    !['owner', 'system'].includes(adminRole) && ownerSystemOnly.includes(tab) ? 'records' : tab;
 
-  // Only the master key login (role 'owner') sees System Status
+  // owner and system see all tabs; others see everything except owner/system-only tabs
   const TAB_META = Object.fromEntries(
     admin.tabs.map((t) => [t.id, { icon: t.icon, label: t.label }])
   ) as Record<AdminTab, {icon: string;label: string;}>;
 
   const visibleTabs = (Object.entries(TAB_META) as [AdminTab, {icon: string;label: string;}][]).
-  filter(([id]) => !(adminRole !== 'owner' && id === 'system-status'));
+  filter(([id]) => !(!['owner', 'system'].includes(adminRole) && ownerSystemOnly.includes(id as AdminTab)));
   // activeTab removed — use TAB_META[effectiveTab] directly
 
   return (
@@ -4717,6 +5253,8 @@ export default function AdminPage() {
             {effectiveTab === 'import' && <ImportTab />}
             {effectiveTab === 'support' && <SupportTab />}
             {effectiveTab === 'instructions' && <InstructionsTab adminRole={adminRole} />}
+            {effectiveTab === 'tenants' && <TenantsAdminTab adminRole={adminRole} />}
+            {effectiveTab === 'provisioning' && <ProvisioningAdminTab />}
             {effectiveTab === 'system-status' && (
             sysStatusUnlocked ?
             <SystemStatusTab /> :

@@ -37,6 +37,16 @@
       "id": "instructions",
       "label": "Instructions",
       "icon": "📖"
+    },
+    {
+      "id": "tenants",
+      "label": "Tenants",
+      "icon": "🏢"
+    },
+    {
+      "id": "provisioning",
+      "label": "Provisioning",
+      "icon": "⚙️"
     }
   ]
 }
