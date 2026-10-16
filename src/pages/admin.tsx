@@ -2009,7 +2009,7 @@ function SendDataRequestPanel() {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
       });
       const data = await res.json();
-      if (!res.ok) {setSendErr(data.error || 'Send failed');} else
+      if (!res.ok) {setSendErr(data.message || data.error || 'Send failed');} else
       {setSent(`✓ Data request sent to ${clientEmail.trim()}`);setClientName('');setClientEmail('');setNcrSeed('');setRncrSeed('');setWoSeed('');}
     } catch (err) {setSendErr(String(err));}
     setSending(false);

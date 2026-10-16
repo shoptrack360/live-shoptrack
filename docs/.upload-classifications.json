@@ -6741,6 +6741,25 @@
       "classifiedAt": 1792113497366,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792113485869_file_2u2WTls40b.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#FF4444",
+        "#0052FF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a UI component showing a failed data request error state with a blue action button. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-16T01-40-05.jpg",
+      "classifiedAt": 1792114810879,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792114806167_file_wNTnCAuk2g.jpg"
     }
   ]
 }

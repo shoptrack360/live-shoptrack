@@ -298,6 +298,8 @@ ${seedBlock}
 
     res.json({ ok: true, message: `Data request sent to ${clientEmail.trim()}` });
   } catch (err) {
-    res.status(500).json({ error: 'Failed to send data request', message: String(err) });
+    const msg = err instanceof Error ? err.message : String(err);
+    console.error('[client-intake/send] error:', msg);
+    res.status(500).json({ error: 'Failed to send data request', message: msg });
   }
 }
