@@ -5161,18 +5161,24 @@ export default function AdminPage() {
 
   if (!planner || !adminRole) return <PinGate onUnlock={handleUnlock} />;
 
-  // If a non-owner/system/admin user has a restricted tab saved, redirect to records
-  const ownerSystemOnly: AdminTab[] = ['system-status', 'tenants', 'provisioning'];
+  // Redirect away from tabs the current role cannot see
+  const ownerOnly: AdminTab[]            = ['system-status'];
+  const ownerSystemAdminOnly: AdminTab[] = ['tenants', 'provisioning'];
   const effectiveTab: AdminTab =
-    !['owner', 'system', 'admin'].includes(adminRole) && ownerSystemOnly.includes(tab) ? 'records' : tab;
+    (adminRole !== 'owner' && ownerOnly.includes(tab)) ||
+    (!['owner', 'system', 'admin'].includes(adminRole) && ownerSystemAdminOnly.includes(tab))
+      ? 'records'
+      : tab;
 
-  // owner, system, and admin see all tabs; others see everything except restricted tabs
   const TAB_META = Object.fromEntries(
     admin.tabs.map((t) => [t.id, { icon: t.icon, label: t.label }])
   ) as Record<AdminTab, {icon: string;label: string;}>;
 
-  const visibleTabs = (Object.entries(TAB_META) as [AdminTab, {icon: string;label: string;}][]).
-  filter(([id]) => !(!['owner', 'system', 'admin'].includes(adminRole) && ownerSystemOnly.includes(id as AdminTab)));
+  const visibleTabs = (Object.entries(TAB_META) as [AdminTab, {icon: string;label: string;}][]).filter(([id]) => {
+    if (id === 'system-status') return adminRole === 'owner';
+    if (ownerSystemAdminOnly.includes(id as AdminTab)) return ['owner', 'system', 'admin'].includes(adminRole);
+    return true;
+  });
   // activeTab removed — use TAB_META[effectiveTab] directly
 
   return (
