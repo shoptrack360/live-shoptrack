@@ -71,6 +71,43 @@ const SECTIONS: Section[] = [
     footer: 'Aircraft and Tasks must always be imported before any other file. If a client sends updated files later, re-import only the files that changed — existing records are skipped or updated safely. Delivery Dates (Step 10) is independent and can be imported or re-imported at any time.'
   },
   {
+    id: 'onboarding-phases',
+    icon: '🚀',
+    title: 'Client Onboarding — Phase-by-Phase Overview',
+    subtitle: 'The five-phase onboarding model covers everything from an empty tenant workspace to a live, fully-seeded production environment. Each phase has a clear entry condition and exit condition — do not advance until the current phase is complete.',
+    steps: [
+      {
+        label: 'Phase 1 — Pre-Onboarding (No client data yet)',
+        detail: 'The tenant workspace exists but is empty. There are no users, no stamp numbers, and no training records. Nothing can be pre-populated at this stage because the client\'s employee roster is not yet known. The workspace is ready to receive data but should not be handed to the client yet. Exit condition: templates have been prepared and are ready to send.'
+      },
+      {
+        label: 'Phase 2 — Template Distribution',
+        detail: 'Send the client the protected Excel/CSV import templates. The client fills in their employee roster (stamp numbers, names, roles), tooling certifications, training qualifications, task planning baselines, WO & Rev data, and any other module data. This completed set of templates is the source of truth for the initial population. Exit condition: client has returned all completed template files.'
+      },
+      {
+        label: 'Phase 3 — Bulk Import (The seeding event)',
+        detail: 'Run the imports through Admin → Import tab in the correct order (see the CSV Import Workflow section above). This populates: the users table (stamp numbers, names, roles), employee training records (which feed the training hard block on clock-in), tooling cert records (which feed the tooling-cert module), and all other module data included in the templates. Once this step completes, stamp numbers are immediately active — trained employees can clock in and untrained ones are blocked in real time. No additional activation step is needed. Exit condition: all 9 registry panels verified clean.'
+      },
+      {
+        label: 'Phase 4 — Baseline Snapshot',
+        detail: 'Once the initial data is clean and verified through the registry panels, take the baseline snapshot from the Admin Panel. This locks the planning baseline as a write-once reference point. Everything recorded after this point is a delta from baseline — actual hours, rework, NCRs, and productivity are all measured against it. Exit condition: baseline snapshot confirmed and saved. This step is irreversible — do not take the snapshot until the data is correct.'
+      },
+      {
+        label: 'Phase 5 — Ongoing User Management (Post-baseline)',
+        detail: 'All adds, edits, deactivations, and deletions to the user registry happen through Admin → Users tab — not through bulk import. The audit log captures every change with a timestamp and the identity of who made it. Training and tooling cert updates follow the same path: through the Admin panel (Planning tab for training, Import tab for bulk cert updates). Bulk import remains available for large data corrections but is not the primary tool for day-to-day changes after baseline.'
+      },
+      {
+        label: 'User management options post-baseline',
+        detail: 'Two distinct actions are available for users after baseline. Deactivate (Users tab → toggle inactive): the user cannot log in, but all their timesheet history is preserved and attributed to them. This is the correct action for terminated employees or suspended access — it is reversible. Hard delete (Records tab → User Registry → type username to confirm): permanently removes the row from the users table. Use this only for test accounts or data entry errors — never for real employees with timesheet history, as their records will lose the user reference.'
+      },
+      {
+        label: 'Stamp number activation — how it works',
+        detail: 'Stamp numbers become active the moment the users table row is created — either via bulk import or via Admin → Users tab → Add User. There is no separate activation step. The training hard block on clock-in checks the employee_training table against the stamp number in real time at every clock-in attempt. If a training record exists and is active for that stamp number and task, the employee is allowed through. If not, the clock-in returns HTTP 403 NOT_QUALIFIED. Admin, system, and owner roles bypass this check entirely.'
+      }
+    ],
+    footer: 'The five-phase model is sequential — each phase depends on the previous one being complete. Phase 3 (bulk import) is the single most critical step: it seeds all the reference data that every other module depends on. Phase 4 (baseline snapshot) is write-once and irreversible — verify the data thoroughly before taking it.'
+  },
+  {
     id: 'qa-photo',
     icon: '📸',
     title: 'QA Inspection — Approval Photo Capture, Storage & Manager Access',
