@@ -51,6 +51,10 @@ export const taskTimesheets = mysqlTable('task_timesheets', {
   partNumber:  varchar('part_number', { length: 64 }),
   dateTimeIn:  timestamp('date_time_in').notNull(),
   dateTimeOut: timestamp('date_time_out'),
+  // Accumulated seconds from all prior paused segments for this logical session.
+  // On resume, the paused row's elapsed seconds are written here so clock-out
+  // can add them to the current segment's duration.
+  priorSeconds: int('prior_seconds').notNull().default(0),
   totalHours:  decimal('total_hours', { precision: 6, scale: 2 }),
   status:      varchar('status', { length: 32 }).notNull().default('IN PROGRESS'),
   qaStatus:    varchar('qa_status', { length: 16 }).notNull().default('PENDING_QA'),

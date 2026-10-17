@@ -224,7 +224,12 @@ export default async function handler(req: Request, res: Response) {
 
     // ── Resume detection ──────────────────────────────────────────────────────
     const pausedRow = await db
-      .select({ rework: taskTimesheets.rework })
+      .select({
+        rework:       taskTimesheets.rework,
+        dateTimeIn:   taskTimesheets.dateTimeIn,
+        dateTimeOut:  taskTimesheets.dateTimeOut,
+        priorSeconds: taskTimesheets.priorSeconds,
+      })
       .from(taskTimesheets)
       .where(
         and(
@@ -238,6 +243,14 @@ export default async function handler(req: Request, res: Response) {
       .limit(1);
 
     const isResume = pausedRow.length > 0;
+
+    // Accumulate seconds from the paused segment so clock-out can sum all segments.
+    let accumulatedPriorSeconds = 0;
+    if (isResume && pausedRow[0].dateTimeOut) {
+      const segMs = new Date(pausedRow[0].dateTimeOut).getTime() - new Date(pausedRow[0].dateTimeIn).getTime();
+      const segSeconds = Math.max(0, Math.floor(segMs / 1000));
+      accumulatedPriorSeconds = (pausedRow[0].priorSeconds ?? 0) + segSeconds;
+    }
 
     // Auto-rework: most-recent QA inspection only — not any historical rejection
     let isRework: boolean;
@@ -274,6 +287,7 @@ export default async function handler(req: Request, res: Response) {
       taskRevLevel: taskRevLevel ? String(taskRevLevel).trim() : null,
       rework: isRework,
       dateTimeIn,
+      priorSeconds: accumulatedPriorSeconds,
       status: 'IN PROGRESS',
     });
 

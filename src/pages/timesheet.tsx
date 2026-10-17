@@ -25,6 +25,7 @@ interface TimesheetRow {
   rework: boolean;
   dateTimeIn: string;
   dateTimeOut: string | null;
+  priorSeconds?: number | null;
   totalHours: string | null;
   status: string;
   qaStatus: string;
@@ -352,9 +353,10 @@ interface ActiveCardProps {
   onResume: (row: TimesheetRow) => void;
   clockingOut: boolean;
   isReadOnly?: boolean;
+  hidePauseResume?: boolean;
 }
 
-function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false }: ActiveCardProps) {
+function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false, hidePauseResume = false }: ActiveCardProps) {
   const [elapsed, setElapsed] = useState('');
   const [confirmComplete, setConfirmComplete] = useState(false);
   const [resuming, setResuming] = useState(false);
@@ -391,26 +393,29 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
   }
 
   useEffect(() => {
+    const priorMs = (row.priorSeconds ?? 0) * 1000;
     if (isPaused) {
-      // Show frozen elapsed time up to when it was paused
-      const diff = new Date(row.dateTimeOut!).getTime() - new Date(row.dateTimeIn).getTime();
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
+      // Show frozen elapsed time: prior segments + current paused segment
+      const segMs = new Date(row.dateTimeOut!).getTime() - new Date(row.dateTimeIn).getTime();
+      const total = priorMs + segMs;
+      const h = Math.floor(total / 3600000);
+      const m = Math.floor((total % 3600000) / 60000);
+      const s = Math.floor((total % 60000) / 1000);
       setElapsed(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
       return;
     }
     function tick() {
-      const diff = Date.now() - new Date(row.dateTimeIn).getTime();
-      const h = Math.floor(diff / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
+      const segMs = Date.now() - new Date(row.dateTimeIn).getTime();
+      const total = priorMs + segMs;
+      const h = Math.floor(total / 3600000);
+      const m = Math.floor((total % 3600000) / 60000);
+      const s = Math.floor((total % 60000) / 1000);
       setElapsed(`${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`);
     }
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [row.dateTimeIn, row.dateTimeOut, isPaused]);
+  }, [row.dateTimeIn, row.dateTimeOut, row.priorSeconds, isPaused]);
 
   return (
     <motion.div
@@ -460,39 +465,43 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
       {/* Clock Out buttons */}
       <div className="flex flex-col gap-1.5">
         <span className="text-[10px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Clock Out</span>
-        <div className="grid grid-cols-3 gap-0" style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}>
-          {/* Pause — stops the clock; disabled when already paused */}
-          <motion.button
-            type="button"
-            onClick={() => { setConfirmComplete(false); onClockOut(row.id, 'IN PROGRESS'); }}
-            disabled={clockingOut || isReadOnly || isPaused}
-            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-40"
-            style={{
-              background: 'transparent',
-              color: 'hsl(var(--muted-foreground))',
-              borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
-            }}
-            whileHover={!isPaused ? { background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' } : {}}
-            whileTap={!isPaused ? { scale: 0.97 } : {}}
-          >
-            Pause
-          </motion.button>
-          {/* Resume — restarts the clock; only active when paused */}
-          <motion.button
-            type="button"
-            onClick={handleResume}
-            disabled={clockingOut || isReadOnly || !isPaused || resuming}
-            className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-40"
-            style={{
-              background: isPaused ? 'hsl(var(--primary) / 0.12)' : 'transparent',
-              color: isPaused ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-              borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
-            }}
-            whileHover={isPaused ? { background: 'hsl(var(--primary) / 0.22)', color: 'hsl(var(--primary))' } : {}}
-            whileTap={isPaused ? { scale: 0.97 } : {}}
-          >
-            {resuming ? '...' : 'Resume'}
-          </motion.button>
+        <div className={`grid gap-0 ${hidePauseResume ? 'grid-cols-1' : 'grid-cols-3'}`} style={{ border: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`, borderRadius: '2px', overflow: 'hidden' }}>
+          {/* Pause — stops the clock; hidden for rec-ncr mode */}
+          {!hidePauseResume && (
+            <motion.button
+              type="button"
+              onClick={() => { setConfirmComplete(false); onClockOut(row.id, 'IN PROGRESS'); }}
+              disabled={clockingOut || isReadOnly || isPaused}
+              className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-40"
+              style={{
+                background: 'transparent',
+                color: 'hsl(var(--muted-foreground))',
+                borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
+              }}
+              whileHover={!isPaused ? { background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--foreground))' } : {}}
+              whileTap={!isPaused ? { scale: 0.97 } : {}}
+            >
+              Pause
+            </motion.button>
+          )}
+          {/* Resume — restarts the clock; hidden for rec-ncr mode */}
+          {!hidePauseResume && (
+            <motion.button
+              type="button"
+              onClick={handleResume}
+              disabled={clockingOut || isReadOnly || !isPaused || resuming}
+              className="py-2.5 text-center text-xs font-mono font-semibold tracking-[0.08em] transition-all duration-150 disabled:opacity-40"
+              style={{
+                background: isPaused ? 'hsl(var(--primary) / 0.12)' : 'transparent',
+                color: isPaused ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+                borderRight: `1px solid ${row.rework ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--primary) / 0.3)'}`,
+              }}
+              whileHover={isPaused ? { background: 'hsl(var(--primary) / 0.22)', color: 'hsl(var(--primary))' } : {}}
+              whileTap={isPaused ? { scale: 0.97 } : {}}
+            >
+              {resuming ? '...' : 'Resume'}
+            </motion.button>
+          )}
           {/* Completed — two-step confirm: first click → "Confirm?", second click → clock out */}
           <motion.button
             type="button"
@@ -945,7 +954,7 @@ export default function TimesheetPage() {
                         Receiving NCR Clock-In
                       </p>
                       <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        Select an active RNCR — PO, Kit, and Part auto-populate
+                        Select an active RNCR — PO, Kit, and Part will auto-populate below
                       </p>
                     </div>
                     <div className="h-px w-full" style={{ background: 'hsl(var(--portal-status-amber) / 0.2)' }} />
@@ -981,6 +990,7 @@ export default function TimesheetPage() {
                             onResume={handleResumeSuccess}
                             clockingOut={clockingOut === row.id}
                             isReadOnly={isReadOnly}
+                            hidePauseResume
                           />
                         ))}
                       </AnimatePresence>

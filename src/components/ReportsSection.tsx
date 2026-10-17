@@ -454,8 +454,8 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
   const rows = data ?? [];
 
   const filtered = rows.filter((r) => {
-    if (filters.sn.length && !filters.sn.includes(r.aircraftNumber.toUpperCase())) return false;
-    if (filters.task.length && !filters.task.includes(r.taskNumber.toUpperCase())) return false;
+    if (filters.sn.length && !filters.sn.some(f => r.aircraftNumber.toUpperCase().includes(f.toUpperCase()))) return false;
+    if (filters.task.length && !filters.task.some(f => r.taskNumber.toUpperCase().includes(f.toUpperCase()))) return false;
     return true;
   });
 

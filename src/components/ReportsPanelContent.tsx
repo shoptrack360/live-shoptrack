@@ -5,7 +5,7 @@
  * content column — rendered as a plain full-page layout (100vw × 100vh).
  * Used by src/pages/reports.tsx.
  */
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -39,19 +39,30 @@ import type { ReportId, PeriodId, FilterState } from '@/components/ReportsSectio
 // ─── Chip input ───────────────────────────────────────────────────────────────
 
 function ChipInput({
-  label, chips, onAdd, onRemove, onClear, placeholder,
+  label, chips, onAdd, onRemove, onClear, placeholder, suggestions = [],
 }: {
   label: string; chips: string[]; onAdd: (v: string) => void;
   onRemove: (v: string) => void; onClear: () => void; placeholder?: string;
+  suggestions?: string[];
 }) {
   const [draft, setDraft] = useState('');
-  const commit = () => {
-    const v = draft.trim();
+  const [open, setOpen] = useState(false);
+
+  const filtered = draft.trim().length >= 1
+    ? suggestions.filter(s =>
+        s.toUpperCase().includes(draft.trim().toUpperCase()) && !chips.includes(s)
+      ).slice(0, 10)
+    : [];
+
+  const commit = (value?: string) => {
+    const v = (value ?? draft).trim();
     if (v && !chips.includes(v)) onAdd(v);
     setDraft('');
+    setOpen(false);
   };
+
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1 relative">
       <div className="flex items-center justify-between">
         <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>{label}</label>
         {chips.length > 0 && (
@@ -71,14 +82,38 @@ function ChipInput({
         ))}
         <input
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commit(); } }}
-          onBlur={commit}
+          onChange={(e) => { setDraft(e.target.value); setOpen(true); }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commit(); }
+            if (e.key === 'Escape') { setOpen(false); setDraft(''); }
+          }}
+          onFocus={() => { if (draft.trim()) setOpen(true); }}
+          onBlur={() => setTimeout(() => { setOpen(false); commit(); }, 150)}
           placeholder={chips.length === 0 ? placeholder : ''}
           className="bg-transparent text-[10px] font-mono outline-none flex-1 min-w-[60px]"
           style={{ color: 'hsl(var(--foreground))' }}
         />
       </div>
+      {open && filtered.length > 0 && (
+        <div
+          className="absolute left-0 right-0 z-50 rounded-sm overflow-hidden"
+          style={{ top: '100%', marginTop: '2px', background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.35)', boxShadow: '0 4px 12px hsl(var(--background) / 0.8)' }}
+        >
+          {filtered.map((s) => (
+            <button
+              key={s}
+              type="button"
+              onMouseDown={(e) => { e.preventDefault(); commit(s); }}
+              className="w-full text-left px-3 py-1.5 text-[10px] font-mono transition-colors duration-100"
+              style={{ color: 'hsl(var(--foreground))' }}
+              onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'hsl(var(--primary) / 0.12)'; }}
+              onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = 'transparent'; }}
+            >
+              {s}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -118,6 +153,26 @@ export default function ReportsPanelContent({
   const [shortcutMode, setShortcutMode] = useState(false);
   const [woRefreshKey, setWoRefreshKey] = useState(0);
   const [woRefreshing, setWoRefreshing] = useState(false);
+
+  // Autocomplete suggestions for task-timesheet filters — loaded once per session
+  const [snSuggestions, setSnSuggestions]     = useState<string[]>([]);
+  const [taskSuggestions, setTaskSuggestions] = useState<string[]>([]);
+  const [woSuggestions, setWoSuggestions]     = useState<string[]>([]);
+
+  useEffect(() => {
+    if (activeReport !== 'task-timesheet') return;
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+    fetch('/api/timesheet/tech-log?period=all-time', {
+      headers: token ? { 'X-Portal-Token': token } : {},
+    })
+      .then((r) => r.ok ? r.json() : [])
+      .then((rows: { aircraftNumber?: string; taskNumber?: string; workOrder?: string }[]) => {
+        setSnSuggestions([...new Set(rows.map((r) => r.aircraftNumber ?? '').filter(Boolean))].sort());
+        setTaskSuggestions([...new Set(rows.map((r) => r.taskNumber ?? '').filter(Boolean))].sort());
+        setWoSuggestions([...new Set(rows.map((r) => r.workOrder ?? '').filter(Boolean))].sort());
+      })
+      .catch(() => { /* suggestions are best-effort */ });
+  }, [activeReport]);
 
   const handleWoRefresh = useCallback(() => {
     setWoRefreshing(true);
@@ -360,9 +415,9 @@ export default function ReportsPanelContent({
                   </div>
                 </div>
               )}
-              {activeReportDef.filters.includes('sn') && <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" />}
-              {activeReportDef.filters.includes('task') && <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" />}
-              {activeReportDef.filters.includes('wo') && <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" />}
+              {activeReportDef.filters.includes('sn') && <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" suggestions={snSuggestions} />}
+              {activeReportDef.filters.includes('task') && <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" suggestions={taskSuggestions} />}
+              {activeReportDef.filters.includes('wo') && <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" suggestions={woSuggestions} />}
               {activeReportDef.filters.includes('po') && <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" />}
             </div>
             {hasAnyFilter && <span className="text-[9px] font-mono mt-1 block" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>}

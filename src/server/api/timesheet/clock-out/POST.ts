@@ -67,7 +67,9 @@ export default async function handler(req: Request, res: Response) {
 
     const dateTimeOut = new Date();
     const inTime = new Date(existing.dateTimeIn).getTime();
-    const totalMs = dateTimeOut.getTime() - inTime;
+    const currentSegmentMs = dateTimeOut.getTime() - inTime;
+    const priorMs = (existing.priorSeconds ?? 0) * 1000;
+    const totalMs = currentSegmentMs + priorMs;
     const totalHours = (totalMs / (1000 * 60 * 60)).toFixed(2);
 
     await db
