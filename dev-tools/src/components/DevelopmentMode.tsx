@@ -1260,6 +1260,12 @@ export default function DevelopmentMode() {
       }, 150)
     }
 
+    // Re-entrancy guard for the multi-route DOM snapshot walk. A walk takes
+    // multiple seconds; a second trigger (next commit) must NOT start a second
+    // walk fighting over history/popstate and clobbering the builder's pending
+    // request. Effect-scoped so it lives for the mounted iframe.
+    let domSnapshotWalkInProgress = false
+
     // Sync the compliance-page gate immediately on navigation (NOT inside the
     // debounce): if it lagged, navigating into /privacy or /terms while in edit
     // mode would leave a window where isManagedDoc is still false and the general
@@ -1267,6 +1273,9 @@ export default function DevelopmentMode() {
     // is updated by its own MutationObserver as the new page renders.
     const onNavigate = () => {
       setPathname(window.location.pathname)
+      if (!domSnapshotWalkInProgress) {
+        send({ type: 'URL_CHANGE', url: window.location.pathname })
+      }
       handleNavigation()
     }
 
