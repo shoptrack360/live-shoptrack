@@ -7076,6 +7076,22 @@
       "classifiedAt": 1792177821978,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792177442574_file_W1Z5DpWeVg.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A JavaScript error screenshot showing a SuperAdminLogin undefined reference error from a Shoptrack360 application. The user is sharing this as evidence of a technical issue while discussing client onboarding and admin logic architecture.",
+      "fileName": "screenshot-2026-10-17T16-59-59.jpg",
+      "classifiedAt": 1792256472318,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792256400128_file_JDjIipn3Jt.jpg"
     }
   ]
 }

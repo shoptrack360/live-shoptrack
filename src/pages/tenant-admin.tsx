@@ -883,6 +883,120 @@ function DomainsTab({ superAdmin }: { superAdmin: string }) {
   );
 }
 
+// ── Super-Admin Login Gate ────────────────────────────────────────────────────
+function SuperAdminLogin({ onUnlock }: { onUnlock: (username: string) => void }) {
+  const [username, setUsername] = useState('');
+  const [passcode, setPasscode] = useState('');
+  const [error, setError]       = useState('');
+  const [loading, setLoading]   = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      const res  = await fetch('/api/tenant-admin/auth', {
+        method:  'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body:    JSON.stringify({ username: username.trim(), passcode: passcode.trim() }),
+      });
+      const data = await res.json() as { ok?: boolean; token?: string; username?: string; error?: string; message?: string };
+      if (!res.ok || !data.ok) {
+        setError(data.message ?? 'Invalid credentials');
+      } else {
+        sessionStorage.setItem(SA_TOKEN_KEY, data.token ?? '');
+        onUnlock(data.username ?? username.trim());
+      }
+    } catch {
+      setError('Network error — please try again');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4"
+      style={{ background: 'hsl(var(--background))' }}>
+      <div className="w-full max-w-sm rounded-xl border p-8"
+        style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.25)' }}>
+
+        <div className="text-center mb-6">
+          <div className="text-3xl mb-2">🏢</div>
+          <h1 className="text-lg font-bold" style={{ color: 'hsl(var(--foreground))' }}>
+            Tenant Admin Portal
+          </h1>
+          <p className="text-xs mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Super-admin access only
+          </p>
+        </div>
+
+        <form onSubmit={(e) => { void handleSubmit(e); }} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold mb-1"
+              style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Username
+            </label>
+            <input
+              type="text"
+              autoComplete="username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="w-full rounded-md border px-3 py-2 text-sm font-mono"
+              style={{
+                background:   'hsl(var(--input))',
+                borderColor:  'hsl(var(--border))',
+                color:        'hsl(var(--foreground))',
+                outline:      'none',
+              }}
+              required
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold mb-1"
+              style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Passcode
+            </label>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={passcode}
+              onChange={(e) => setPasscode(e.target.value)}
+              className="w-full rounded-md border px-3 py-2 text-sm font-mono"
+              style={{
+                background:  'hsl(var(--input))',
+                borderColor: 'hsl(var(--border))',
+                color:       'hsl(var(--foreground))',
+                outline:     'none',
+              }}
+              required
+            />
+          </div>
+
+          {error && (
+            <p className="text-xs font-semibold rounded px-3 py-2"
+              style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}>
+              {error}
+            </p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-md py-2 text-sm font-bold"
+            style={{
+              background: loading ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
+              color:      loading ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary-foreground))',
+              cursor:     loading ? 'not-allowed' : 'pointer',
+            }}>
+            {loading ? 'Authenticating…' : 'Sign In'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function TenantAdminPage() {
   const [superAdmin, setSuperAdmin] = useState<string | null>(
