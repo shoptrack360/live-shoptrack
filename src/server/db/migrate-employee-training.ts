@@ -22,6 +22,7 @@ export async function migrateEmployeeTraining(): Promise<void> {
     { col: 'department',  ddl: 'ADD COLUMN department   VARCHAR(128) NULL AFTER training_type' },
     { col: 'task_number', ddl: 'ADD COLUMN task_number  VARCHAR(64)  NULL AFTER department' },
     { col: 'course_name', ddl: 'ADD COLUMN course_name  VARCHAR(255) NULL AFTER task_number' },
+    { col: 'mfg_wo',      ddl: 'ADD COLUMN mfg_wo       VARCHAR(64)  NULL AFTER task_number' },
   ];
 
   for (const { col, ddl } of newCols) {

@@ -18,7 +18,7 @@ export default async function handler(req: Request, res: Response) {
 
     const {
       trainingId, employeeName, badgeNumber, email, trainingType,
-      department, taskNumber, courseName, completionDate, expiryDate,
+      department, taskNumber, mfgWo, courseName, completionDate, expiryDate,
       instructor, active, changedBy,
     } = req.body as {
       trainingId?: string;
@@ -28,6 +28,7 @@ export default async function handler(req: Request, res: Response) {
       trainingType?: string;
       department?: string;
       taskNumber?: string;
+      mfgWo?: string;
       courseName?: string;
       completionDate?: string;
       expiryDate?: string;
@@ -44,6 +45,7 @@ export default async function handler(req: Request, res: Response) {
       ...(trainingType  !== undefined && { trainingType:   trainingType.trim() }),
       ...(department    !== undefined && { department:     department.trim() || null }),
       ...(taskNumber    !== undefined && { taskNumber:     taskNumber.trim() || null }),
+      ...(mfgWo         !== undefined && { mfgWo:          mfgWo.trim() || null }),
       ...(courseName    !== undefined && { courseName:     courseName.trim() || null }),
       ...(completionDate !== undefined && { completionDate: completionDate.trim() || null }),
       ...(expiryDate    !== undefined && { expiryDate:     expiryDate.trim() || null }),

@@ -344,6 +344,7 @@ export const employeeTraining = mysqlTable('employee_training', {
   trainingType:   varchar('training_type', { length: 128 }).notNull(),
   department:     varchar('department', { length: 128 }),
   taskNumber:     varchar('task_number', { length: 64 }),
+  mfgWo:          varchar('mfg_wo', { length: 64 }),
   courseName:     varchar('course_name', { length: 255 }),
   completionDate: varchar('completion_date', { length: 16 }),
   expiryDate:     varchar('expiry_date', { length: 16 }),

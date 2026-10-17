@@ -2020,7 +2020,7 @@ const MODE_HEADERS: Record<ImportMode, string[]> = {
   'task-planning': ['taskNumber', 'revLevel', 'plannedHours', 'target', 'team', 'plannedProductivity'],
   'wo-rev': ['woNumber', 'revLevel', 'plannedHours', 'target', 'team', 'aircraftNumber', 'plannedProductivity'],
   'tooling-certs': ['toolId', 'toolName', 'certificationDate', 'expiryDate', 'certifiedBy'],
-  'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email'],
+  'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'mfgWo', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email'],
   'delivery-dates': ['serialNumber', 'promiseDeliveryDate'],
 };
 // Required columns per mode (subset of headers; rest are optional)
@@ -2043,7 +2043,7 @@ const MODE_SAMPLE: Record<ImportMode, string> = {
   'task-planning': 'taskNumber,revLevel,plannedHours,target,team,plannedProductivity\n',
   'wo-rev': 'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity\nMFG-0001,Rev A,12,85.00%,5,,85.00%\n',
   'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\n',
-  'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email\n',
+  'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,mfgWo,department,courseName,completionDate,expiryDate,instructor,email\n',
   'delivery-dates': 'serialNumber,promiseDeliveryDate\n1050,05-10-2026\n1051,06-15-2026\n',
 };
 
@@ -3253,7 +3253,7 @@ function ImportGuide() {
       num: 8,
       label: '🎓 Employee Training',
       mode: 'employee-training',
-      cols: 'trainingId, employeeName, badgeNumber, trainingType, taskNumber, department, courseName, completionDate, expiryDate, instructor, email',
+      cols: 'trainingId, employeeName, badgeNumber, trainingType, taskNumber, mfgWo, department, courseName, completionDate, expiryDate, instructor, email',
       required: 'trainingId, employeeName, badgeNumber, trainingType',
       notes: 'All other columns optional. Dates: MM-DD-YYYY.',
     },

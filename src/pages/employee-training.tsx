@@ -28,6 +28,7 @@ interface TrainingRecord {
   trainingType: string;
   department: string | null;
   taskNumber: string | null;
+  mfgWo: string | null;
   courseName: string | null;
   completionDate: string | null;
   expiryDate: string | null;
@@ -87,7 +88,7 @@ function TrainingLogPanel({ records }: { records: TrainingRecord[] }) {
               <div key={r.id} className="rounded-sm px-3 py-2" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.1)' }}>
                 <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{r.employeeName}</p>
                 <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  {r.taskNumber ?? '—'} · {r.completionDate ?? '—'}
+                  {r.taskNumber ?? '—'}{r.mfgWo ? ` · WO: ${r.mfgWo}` : ''} · {r.completionDate ?? '—'}
                 </p>
                 {r.courseName && <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--primary))' }}>{r.courseName}</p>}
               </div>
@@ -244,6 +245,9 @@ function EmployeeDetail({
                   <p className="text-xs font-semibold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{r.taskNumber ?? '—'}</p>
                   <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.completionDate ?? '—'}</p>
                 </div>
+                {r.mfgWo && (
+                  <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--accent))' }}>Mfg WO: {r.mfgWo}</p>
+                )}
                 {r.courseName && <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--primary))' }}>{r.courseName}</p>}
                 <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.trainingType}</p>
                 {r.expiryDate && (
@@ -319,6 +323,9 @@ function TaskDetail({
                   <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.completionDate ?? '—'}</p>
                 </div>
                 <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.badgeNumber} · {r.trainingType}</p>
+                {r.mfgWo && (
+                  <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--accent))' }}>Mfg WO: {r.mfgWo}</p>
+                )}
                 {r.expiryDate && (
                   <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--portal-status-amber))' }}>
                     Expires: {r.expiryDate}

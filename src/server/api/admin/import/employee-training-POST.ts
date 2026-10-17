@@ -5,7 +5,7 @@
  * Upsert on trainingId (unique key). Existing rows are updated.
  *
  * Body: { rows: Array<{ trainingId, employeeName, badgeNumber, trainingType,
- *                       taskNumber?, department?, courseName?, completionDate?,
+ *                       taskNumber?, mfgWo?, department?, courseName?, completionDate?,
  *                       expiryDate?, instructor?, email? }> }
  * Returns: { inserted, updated, skipped, errors, results }
  */
@@ -24,6 +24,7 @@ interface TrainingRow {
   badgeNumber:     string;
   trainingType:    string;
   taskNumber?:     string;
+  mfgWo?:          string;
   department?:     string;
   courseName?:     string;
   completionDate?: string;
@@ -59,6 +60,7 @@ export default async function handler(req: Request, res: Response) {
       const badgeNumber    = raw.badgeNumber?.toString().trim();
       const trainingType   = raw.trainingType?.toString().trim();
       const taskNumber     = raw.taskNumber?.toString().trim()     || null;
+      const mfgWo          = raw.mfgWo?.toString().trim()          || null;
       const department     = raw.department?.toString().trim()     || null;
       const courseName     = raw.courseName?.toString().trim()     || null;
       const completionDate = raw.completionDate?.toString().trim() || null;
@@ -96,6 +98,7 @@ export default async function handler(req: Request, res: Response) {
           badgeNumber,
           trainingType,
           taskNumber:     taskNumber     ?? undefined,
+          mfgWo:          mfgWo          ?? undefined,
           department:     department     ?? undefined,
           courseName:     courseName     ?? undefined,
           completionDate: completionDate ?? undefined,
