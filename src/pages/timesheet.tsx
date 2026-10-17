@@ -42,6 +42,14 @@ function formatDateTime(iso: string | null): string {
   });
 }
 
+function ncrStatusColor(s: string): string {
+  const u = (s ?? '').toUpperCase();
+  if (u === 'CLOSED') return 'hsl(var(--portal-status-green))';
+  if (u === 'OPEN') return 'hsl(var(--portal-status-amber))';
+  if (u === 'VOID' || u === 'CANCELLED') return 'hsl(var(--muted-foreground) / 0.5)';
+  return 'hsl(var(--foreground))';
+}
+
 function statusColor(s: string): string {
   const u = s.toUpperCase();
   if (u === 'COMPLETE') return 'hsl(var(--portal-status-green))';
@@ -568,6 +576,34 @@ export default function TimesheetPage() {
   const [activeSessions, setActiveSessions] = useState<TimesheetRow[]>([]);
   const [allRows, setAllRows] = useState<TimesheetRow[]>([]);
   const [clockingOut, setClockingOut] = useState<number | null>(null);
+
+  // NCR log tables for Shop NCR and Rec NCR panels
+  interface ShopNcrRow {
+    id: number; ncrNumber: string; aircraftSN: string; taskNumber: string;
+    workOrder?: string | null; ncType?: string | null; ncrStatus: string;
+    currentStep: number; initiatedBy: string; createdAt?: string | null;
+  }
+  interface RecNcrRow {
+    id: number; recNcrNumber: string; poNumber: string; kitNumber: string;
+    partNumber?: string | null; ncDescription?: string | null; ncrStatus: string;
+    currentStep: number; initiatedBy: string; createdAt?: string | null;
+  }
+  const [shopNcrRows, setShopNcrRows] = useState<ShopNcrRow[]>([]);
+  const [recNcrRows, setRecNcrRows] = useState<RecNcrRow[]>([]);
+
+  const fetchShopNcrs = useCallback(async () => {
+    try {
+      const res = await fetch('/api/ncr/workflow?type=shop');
+      if (res.ok) setShopNcrRows(await res.json());
+    } catch { /* silent */ }
+  }, []);
+
+  const fetchRecNcrs = useCallback(async () => {
+    try {
+      const res = await fetch('/api/ncr/workflow?type=rec');
+      if (res.ok) setRecNcrRows(await res.json());
+    } catch { /* silent */ }
+  }, []);
   const [submittingQA, setSubmittingQA] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const [sessionRole, setSessionRole] = useState(() => sessionStorage.getItem('lst_portal_role') ?? '');
@@ -590,7 +626,9 @@ export default function TimesheetPage() {
   useEffect(() => {
     fetchActive();
     fetchAll();
-  }, [fetchActive, fetchAll]);
+    fetchShopNcrs();
+    fetchRecNcrs();
+  }, [fetchActive, fetchAll, fetchShopNcrs, fetchRecNcrs]);
 
   // Paused rows: always scoped to the current user only.
   // Techs match by stampNumber; admin/system/owner match by name (their login
@@ -928,6 +966,65 @@ export default function TimesheetPage() {
                     )}
                   </div>
                 </div>
+
+                {/* Shop NCR Log Table */}
+                <div
+                  className="relative rounded-sm overflow-hidden mt-6"
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--portal-status-amber) / 0.2)' }}
+                >
+                  <div
+                    className="flex items-center justify-between px-4 py-3 border-b"
+                    style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.15)' }}
+                  >
+                    <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                      Shop NCR Log
+                    </span>
+                    <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      {shopNcrRows.length} records
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto" style={{ maxHeight: '360px', overflowY: 'auto', userSelect: 'none' }}>
+                    <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                      <thead className="sticky top-0 z-10">
+                        <tr>
+                          {['#', 'NCR #', 'Aircraft S/N', 'Task #', 'WO', 'Type', 'Status', 'Step', 'Initiated By'].map((col, i) => (
+                            <th
+                              key={i}
+                              className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b"
+                              style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))', minWidth: i === 0 ? '36px' : '100px' }}
+                            >
+                              {col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {shopNcrRows.length === 0 ? (
+                          <tr>
+                            <td colSpan={9} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                              No NCR records
+                            </td>
+                          </tr>
+                        ) : (
+                          shopNcrRows.map((row, ri) => (
+                            <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                              <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--portal-status-amber))' }}>{row.ncrNumber}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.aircraftSN}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.taskNumber}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.workOrder ?? '—'}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.ncType ?? '—'}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: ncrStatusColor(row.ncrStatus) }}>{row.ncrStatus}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-center" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.currentStep}</td>
+                              <td className="px-3 py-1.5 border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.initiatedBy}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
               </motion.div>
             )}
           </AnimatePresence>
@@ -997,6 +1094,65 @@ export default function TimesheetPage() {
                     )}
                   </div>
                 </div>
+
+                {/* Rec NCR Log Table */}
+                <div
+                  className="relative rounded-sm overflow-hidden mt-6"
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--portal-status-amber) / 0.2)' }}
+                >
+                  <div
+                    className="flex items-center justify-between px-4 py-3 border-b"
+                    style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.15)' }}
+                  >
+                    <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                      Receiving NCR Log
+                    </span>
+                    <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      {recNcrRows.length} records
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto" style={{ maxHeight: '360px', overflowY: 'auto', userSelect: 'none' }}>
+                    <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                      <thead className="sticky top-0 z-10">
+                        <tr>
+                          {['#', 'RNCR #', 'PO #', 'Kit #', 'Part #', 'Description', 'Status', 'Step', 'Initiated By'].map((col, i) => (
+                            <th
+                              key={i}
+                              className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b"
+                              style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))', minWidth: i === 0 ? '36px' : '100px' }}
+                            >
+                              {col}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {recNcrRows.length === 0 ? (
+                          <tr>
+                            <td colSpan={9} className="px-4 py-8 text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                              No receiving NCR records
+                            </td>
+                          </tr>
+                        ) : (
+                          recNcrRows.map((row, ri) => (
+                            <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                              <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--portal-status-amber))' }}>{row.recNcrNumber}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.poNumber}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.kitNumber}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.partNumber ?? '—'}</td>
+                              <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground))', maxWidth: '220px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.ncDescription ?? '—'}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap font-semibold" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: ncrStatusColor(row.ncrStatus) }}>{row.ncrStatus}</td>
+                              <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-center" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.currentStep}</td>
+                              <td className="px-3 py-1.5 border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.initiatedBy}</td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
               </motion.div>
             )}
           </AnimatePresence>
