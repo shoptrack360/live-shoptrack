@@ -149,7 +149,7 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!name || (!stampNumber && !isAdminRole) || !workOrderNumber || !stepNumber) {
+    if (!name || (!stampNumber && !isAdminRole) || !workOrderNumber || (!stepNumber && !isAdminRole)) {
       setError('Name, Stamp #, Work Order #, and Step are required.');
       return;
     }
