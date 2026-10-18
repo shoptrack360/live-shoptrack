@@ -7505,6 +7505,22 @@
       "classifiedAt": 1792361925428,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792361904923_file_C98jMD7e2Z.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin inspection form showing a required field validation error. User is providing this as a reference to explain a logic issue with role-based field requirements.",
+      "fileName": "screenshot-2026-10-18T22-22-13.jpg",
+      "classifiedAt": 1792362270790,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792362133455_file_NHVQCqKshW.jpg"
     }
   ]
 }
