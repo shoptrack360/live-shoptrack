@@ -10,13 +10,26 @@
  * Auth: same portal localStorage/sessionStorage token as G-Dash.
  * Style: matches G-Dash dark aesthetic — metrics-bg/surface/border tokens, mono font.
  */
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { ArrowLeft, RefreshCw, BarChart2, LayoutDashboard, ShieldCheck, Users } from 'lucide-react';
 import { kpis_dash } from 'virtual:content';
 
+const SESSION_TOKEN_KEY_PORTAL = 'lst_portal_token';
+
+// ── Live KPI shape ─────────────────────────────────────────────────────────────
+interface LiveKpis {
+  reworkHours:       string;   // e.g. "12.5"
+  openNcrs:          number;
+  productivity:      string;   // total hours logged
+  firstPassPct:      number | null;
+  firstPassApproved: number;
+  firstPassTotal:    number;
+}
+
 const SESSION_TOKEN_KEY = 'lst_portal_token';
+const POLL_MS = 60_000; // refresh live KPIs every 60 s
 
 // ── Colour tokens (mirrors gdash.tsx) ─────────────────────────────────────────
 const CG = {
@@ -46,14 +59,7 @@ type DeptRow   = { dept: string; count: number; color: string };
 type SafetyMetric = { label: string; value: string; sub: string; note: string };
 type BenchRow  = { metric: string; facility: string; facilityColor: string; industry: string; vs: string; vsColor: string };
 
-// Tab 1 — Performance Scorecard
-const PERF_HEROES: HeroCard[] = [
-  { label: 'ON-TIME DELIVERY',       value: '94.2%',   sub: 'Target: ≥ 95%',         badge: 'Near Target',   badgeColor: CG.amber, topColor: CG.amber },
-  { label: 'FIRST-PASS YIELD',       value: '97.1%',   sub: 'Target: ≥ 95%',         badge: 'On Target',     badgeColor: CG.green, topColor: CG.green },
-  { label: 'REWORK RATE',            value: '2.9%',    sub: 'Target: ≤ 3%',          badge: 'Within Limit',  badgeColor: CG.green, topColor: CG.amber },
-  { label: 'CUSTOMER SATISFACTION',  value: '4.7 / 5', sub: 'Based on 38 reviews',   badge: 'Excellent',     badgeColor: CG.green, topColor: CG.green },
-];
-
+// Tab 1 — Performance Scorecard (static rows kept for non-live metrics)
 const PERF_ROWS: PerfRow[] = [
   { metric: 'On-Time Delivery',      category: 'Delivery',   catColor: CG.blue,   target: '≥ 95.0%',    actual: '94.2%',     actualColor: CG.amber, trend: '↑ +1.2%',     trendColor: CG.green, status: 'Near Target',  statusColor: CG.amber, progress: 94,  progressColor: CG.amber },
   { metric: 'First-Pass Yield',      category: 'Quality',    catColor: CG.green,  target: '≥ 95.0%',    actual: '97.1%',     actualColor: CG.green, trend: '↑ +0.4%',     trendColor: CG.green, status: 'On Target',    statusColor: CG.green, progress: 97,  progressColor: CG.green },
@@ -209,11 +215,83 @@ function ProgressBar({ pct, color }: { pct: number; color: string }) {
 
 // ── Tab content ───────────────────────────────────────────────────────────────
 
-function PerformanceTab() {
+function PerformanceTab({ live, loading }: { live: LiveKpis | null; loading: boolean }) {
+  // Derive display values from live data, falling back to static placeholders while loading
+  const firstPassVal  = live?.firstPassPct  != null ? `${live.firstPassPct}%`  : (loading ? '—' : '—');
+  const reworkRateVal = live && live.firstPassPct != null
+    ? `${(100 - live.firstPassPct).toFixed(1)}%`
+    : (loading ? '—' : '—');
+  const openNcrsVal   = live != null ? String(live.openNcrs) : (loading ? '—' : '—');
+  const productivityVal = live != null ? `${live.productivity} hrs` : (loading ? '—' : '—');
+
+  // Hero card colors derived from live values
+  const fpColor   = live?.firstPassPct  != null && live.firstPassPct  >= 95 ? CG.green : CG.amber;
+  const rwColor   = live?.firstPassPct  != null && (100 - live.firstPassPct) <= 3 ? CG.green : CG.amber;
+  const ncrColor  = live?.openNcrs      != null && live.openNcrs <= 5 ? CG.green : CG.amber;
+  const prodColor = CG.blue;
+
+  const fpBadge  = live?.firstPassPct  != null ? (live.firstPassPct  >= 95 ? 'On Target'    : 'Below Target') : '—';
+  const rwBadge  = live?.firstPassPct  != null ? ((100 - live.firstPassPct) <= 3 ? 'Within Limit' : 'Above Limit')  : '—';
+  const ncrBadge = live?.openNcrs      != null ? (live.openNcrs <= 5 ? 'On Target'    : 'Above Target') : '—';
+
+  const fpSub  = live ? `${live.firstPassApproved} approved / ${live.firstPassTotal} total` : 'QA + Receiving';
+  const ncrSub = live ? `Target: ≤ 5 open` : 'Target: ≤ 5';
+
+  const LIVE_PERF_HEROES: HeroCard[] = [
+    { label: 'FIRST-PASS YIELD',  value: firstPassVal,   sub: fpSub,          badge: fpBadge,  badgeColor: fpColor,   topColor: fpColor   },
+    { label: 'REWORK RATE',       value: reworkRateVal,  sub: 'Target: ≤ 3%', badge: rwBadge,  badgeColor: rwColor,   topColor: rwColor   },
+    { label: 'OPEN NCRs',         value: openNcrsVal,    sub: ncrSub,         badge: ncrBadge, badgeColor: ncrColor,  topColor: ncrColor  },
+    { label: 'TOTAL HOURS LOGGED',value: productivityVal,sub: 'All timesheets',badge: 'Live',  badgeColor: prodColor, topColor: prodColor },
+  ];
+
+  // Build live-aware rows for the metrics that have live data; keep static rows for the rest
+  const liveRows: PerfRow[] = [
+    {
+      metric: 'First-Pass Yield',
+      category: 'Quality', catColor: CG.green,
+      target: '≥ 95.0%',
+      actual: firstPassVal, actualColor: fpColor,
+      trend: '—', trendColor: CG.mid,
+      status: fpBadge, statusColor: fpColor,
+      progress: live?.firstPassPct ?? 0, progressColor: fpColor,
+    },
+    {
+      metric: 'Rework Rate',
+      category: 'Quality', catColor: CG.green,
+      target: '≤ 3.0%',
+      actual: reworkRateVal, actualColor: rwColor,
+      trend: '—', trendColor: CG.mid,
+      status: rwBadge, statusColor: rwColor,
+      progress: live?.firstPassPct != null ? Math.max(0, 100 - (100 - live.firstPassPct)) : 0,
+      progressColor: rwColor,
+    },
+    {
+      metric: 'Open NCRs',
+      category: 'Quality', catColor: CG.green,
+      target: '≤ 5',
+      actual: openNcrsVal, actualColor: ncrColor,
+      trend: '—', trendColor: CG.mid,
+      status: ncrBadge, statusColor: ncrColor,
+      progress: live?.openNcrs != null ? Math.max(0, 100 - (live.openNcrs / 10) * 100) : 0,
+      progressColor: ncrColor,
+    },
+    {
+      metric: 'Total Hours Logged',
+      category: 'Workforce', catColor: CG.blue,
+      target: '—',
+      actual: productivityVal, actualColor: CG.blue,
+      trend: '—', trendColor: CG.mid,
+      status: 'Live', statusColor: CG.blue,
+      progress: 100, progressColor: CG.blue,
+    },
+    // Static rows kept for context
+    ...PERF_ROWS.filter(r => !['First-Pass Yield','Rework Rate','Open NCRs','Labor Utilization'].includes(r.metric)),
+  ];
+
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        {PERF_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
+        {LIVE_PERF_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
       </div>
       <SummaryBanner
         titleNode={<span>{kpis_dash.perfSummaryTitle}</span>}
@@ -221,8 +299,11 @@ function PerformanceTab() {
       <SectionCard
         titleNode={<span>{kpis_dash.perfTableTitle}</span>}
         subtitleNode={<span>{kpis_dash.perfTableSubtitle}</span>}>
+        {loading && !live && (
+          <p className="text-[12px] font-mono" style={{ color: CG.muted }}>Loading live data…</p>
+        )}
         <div className="overflow-x-auto">
-          <table className="w-full text-[12px] font-mono border-collapse">
+          <table style={{ minWidth: 'max-content' }} className="text-[12px] font-mono border-collapse">
             <thead>
               <tr style={{ borderBottom: `1px solid ${CG.border}` }}>
                 {['METRIC', 'CATEGORY', 'TARGET', 'ACTUAL', 'TREND', 'STATUS', 'PROGRESS'].map((col) => (
@@ -231,7 +312,7 @@ function PerformanceTab() {
               </tr>
             </thead>
             <tbody>
-              {PERF_ROWS.map((row, i) => (
+              {liveRows.map((row, i) => (
                 <tr key={i} style={{ borderBottom: `1px solid ${CG.border}44` }}>
                   <td className="py-2.5 pr-4 font-semibold" style={{ color: CG.fg }}>{row.metric}</td>
                   <td className="py-2.5 pr-4"><CatPill label={row.category} color={row.catColor} /></td>
@@ -369,12 +450,45 @@ export default function KpisDashPage() {
   const [hydrated,  setHydrated]  = useState(false);
   const [activeTab, setActiveTab] = useState<TabId>('performance');
   const [lastRefreshed, setLastRefreshed] = useState(() => new Date());
+  const [liveKpis,  setLiveKpis]  = useState<LiveKpis | null>(null);
+  const [kpiLoading, setKpiLoading] = useState(false);
+  const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const fetchKpis = useCallback(async () => {
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY_PORTAL) ?? localStorage.getItem(SESSION_TOKEN_KEY_PORTAL);
+    if (!token) return;
+    setKpiLoading(true);
+    try {
+      const res = await fetch('/api/portal/kpis', {
+        headers: { 'X-Portal-Token': token },
+      });
+      if (res.ok) {
+        const data: LiveKpis = await res.json();
+        setLiveKpis(data);
+        setLastRefreshed(new Date());
+      }
+    } catch {
+      // keep last known data on network error
+    } finally {
+      setKpiLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     setHydrated(true);
     const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
-    if (token) setAuthed(true);
+    if (token) {
+      setAuthed(true);
+    }
   }, []);
+
+  // Start polling once authed
+  useEffect(() => {
+    if (!authed) return;
+    fetchKpis();
+    pollRef.current = setInterval(fetchKpis, POLL_MS);
+    return () => { if (pollRef.current) clearInterval(pollRef.current); };
+  }, [authed, fetchKpis]);
 
   if (!hydrated) return null;
 
@@ -433,19 +547,19 @@ export default function KpisDashPage() {
             <span className="text-[10px] font-mono px-2.5 py-1 rounded-full flex items-center gap-1.5"
               style={{ background: `${CG.green}22`, color: CG.green, border: `1px solid ${CG.green}55` }}>
               <span className="w-1.5 h-1.5 rounded-full" style={{ background: CG.green }} />
-              Demo Data
+              {liveKpis ? 'Live Data' : 'Loading…'}
             </span>
             <span className="text-[10px] font-mono px-2.5 py-1 rounded-full"
               style={{ background: `${CG.blue}22`, color: CG.blue, border: `1px solid ${CG.blue}55` }}>
               Read-Only
             </span>
             <button
-              onClick={() => setLastRefreshed(new Date())}
+              onClick={() => fetchKpis()}
               className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full transition-colors"
               style={{ background: CG.surf, border: `1px solid ${CG.border}`, color: CG.muted }}
               onMouseEnter={(e) => (e.currentTarget.style.color = CG.fg)}
               onMouseLeave={(e) => (e.currentTarget.style.color = CG.muted)}>
-              <RefreshCw size={11} />
+              <RefreshCw size={11} className={kpiLoading ? 'animate-spin' : ''} />
               Refresh
             </button>
             <LiveClock />
@@ -497,7 +611,7 @@ export default function KpisDashPage() {
           </span>
         </div>
 
-        {activeTab === 'performance' && <PerformanceTab />}
+        {activeTab === 'performance' && <PerformanceTab live={liveKpis} loading={kpiLoading} />}
         {activeTab === 'workforce'   && <WorkforceTab />}
         {activeTab === 'safety'      && <SafetyTab />}
       </div>
