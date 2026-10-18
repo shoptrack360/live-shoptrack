@@ -10,27 +10,27 @@ export default async function handler(req: Request, res: Response) {
     const woType = (req.query.type as string | undefined) ?? 'task';
 
     if (woType === 'mro') {
-      // MRO WOs come from wo_templates where woType = 'mro'
-      const [mroRows, aircraftRows] = await Promise.all([
-        db.select({ woNumber: woTemplates.woNumber, woStatus: woTemplates.woStatus })
-          .from(woTemplates)
-          .where(and(eq(woTemplates.tenantId, tenant.id), eq(woTemplates.woType, 'mro')))
-          .orderBy(asc(woTemplates.woNumber)),
-        db.select({ serialNumber: aircraft.serialNumber })
-          .from(aircraft)
-          .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, true)))
-          .orderBy(asc(aircraft.serialNumber)),
-      ]);
+      // MRO WOs and their N Numbers come from wo_templates where woType = 'mro'
+      const mroRows = await db
+        .select({ woNumber: woTemplates.woNumber, woStatus: woTemplates.woStatus, aircraftSN: woTemplates.aircraftSN })
+        .from(woTemplates)
+        .where(and(eq(woTemplates.tenantId, tenant.id), eq(woTemplates.woType, 'mro')))
+        .orderBy(asc(woTemplates.woNumber));
 
-      const bare = Array.from(
-        new Set(aircraftRows.map(r => r.serialNumber.replace(/^S\/N\s+/i, '').trim()))
+      // Deduplicate non-null N Numbers from the MRO templates only
+      const nNumbers = Array.from(
+        new Set(
+          mroRows
+            .map(r => r.aircraftSN?.trim())
+            .filter((v): v is string => !!v)
+        )
       ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
       return res.json({
         workOrders: mroRows
           .filter(r => r.woStatus !== 'CLOSED')
           .map(r => r.woNumber),
-        aircraft: bare.map(sn => `S/N ${sn}`),
+        aircraft: nNumbers,
         steps: [],
       });
     }
