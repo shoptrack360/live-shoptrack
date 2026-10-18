@@ -403,22 +403,11 @@ export default function HomePage() {
                     <p className="text-[9px] tracking-[0.25em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--gateway-panel-text-label))' }}>
                       Compliance Ready
                     </p>
-                    {([
-                      { label: 'FAA Part 21 Ready',  desc: 'Production approval support' },
-                      { label: 'FAA Part 145 Ready', desc: 'Repair station recordkeeping' },
-                      { label: 'AS9100 Ready',        desc: 'Aerospace QMS aligned' },
-                      { label: 'TLS Encrypted',       desc: 'Data secured in transit' },
-                    ] as { label: string; desc: string }[]).map((badge) => (
-                      <div
-                        key={badge.label}
-                        className="flex items-center gap-2 px-2.5 py-1 rounded-sm"
-                        style={{ background: 'hsl(var(--gateway-panel-card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+                    {(['FAA Part 21 Ready', 'FAA Part 145 Ready', 'AS9100 Ready', 'TLS Encrypted'] as string[]).map((label) => (
+                      <div key={label} className="flex items-center gap-2">
                         <div className="w-1 h-1 rounded-full shrink-0" style={{ background: 'hsl(var(--accent))' }} />
                         <span className="text-[10px] font-mono font-semibold tracking-[0.08em]" style={{ color: 'hsl(var(--foreground))' }}>
-                          {badge.label}
-                        </span>
-                        <span className="text-[9px] font-mono ml-auto" style={{ color: 'hsl(var(--gateway-panel-text-badge))' }}>
-                          {badge.desc}
+                          {label}
                         </span>
                       </div>
                     ))}
