@@ -7240,6 +7240,29 @@
       "classifiedAt": 1792356680942,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792356674734_file_55pt3qmyP7.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00BFFF",
+        "#FF4444",
+        "#00FF00",
+        "#FFD700",
+        "#9966FF",
+        "#1a1a2e"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an Operations Workspace dashboard showing a dark-themed UI with sidebar navigation, active alerts, compliance metrics, and activity logs. User is requesting a rearrangement of the layout while maintaining system integrity.",
+      "fileName": "screenshot-2026-10-18T21-02-23.jpg",
+      "classifiedAt": 1792357349528,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792357343711_file_FGlrwr8SVe.jpg"
     }
   ]
 }
