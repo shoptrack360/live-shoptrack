@@ -274,10 +274,10 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
           </select>
         </div>
 
-        {/* Aircraft S/N — optional; facility/task-level WOs may not have an S/N */}
+        {/* A/C N Number (MRO) / Aircraft S/N (Task) — optional */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-            <span>{wo_tracker.form.fields.aircraftLabel}</span>
+            <span>{woMode === 'mro' ? 'A/C N Number' : wo_tracker.form.fields.aircraftLabel}</span>
           </label>
           <select
             value={aircraftSN}
@@ -291,6 +291,11 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
             <option value="" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {dropdownsLoading ? 'Loading…' : wo_tracker.form.fields.aircraftPlaceholder}
             </option>
+            {woMode === 'mro' && (
+              <option value="N/A" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
+                N/A
+              </option>
+            )}
             {aircraftOptions.map(opt => (
               <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
                 {opt}
