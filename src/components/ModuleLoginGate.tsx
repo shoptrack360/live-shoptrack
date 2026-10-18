@@ -344,15 +344,16 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, onAuth }: ModuleLoginFo
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Module Passcode</label>
               <input
                 ref={passcodeRef}
-                type="password"
+                type="text"
+                inputMode="numeric"
                 value={passcode}
                 onChange={e => setPasscode(e.target.value)}
-                placeholder="••••••"
+                placeholder="000000"
                 className={fieldClass}
                 style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
                 onFocus={onInputFocus}
                 onBlur={onInputBlur}
-                autoComplete="current-password"
+                autoComplete="new-password"
               />
             </div>
 
