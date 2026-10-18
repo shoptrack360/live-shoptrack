@@ -35,6 +35,7 @@ import SupportKbPage from './pages/support-kb';
 import PlatformGuidePage from './pages/platform-guide';
 import ReportsPage from './pages/reports';
 import MroDemoPage from './pages/mro-demo';
+import TeamHoursReportPage from './pages/team-hours-report';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -140,6 +141,10 @@ export const routes: RouteObject[] = [
   {
     path: '/reports/inventory',
     element: <InventoryReportPage />,
+  },
+  {
+    path: '/team-hours-report',
+    element: <TeamHoursReportPage />,
   },
   {
     path: '/support-kb',

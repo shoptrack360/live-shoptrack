@@ -908,6 +908,228 @@ function InspectionToast({ result, onDismiss }: ToastProps) {
   );
 }
 
+// ── Inp Log (Inspection History) ──────────────────────────────────────────────
+
+interface InpLogRow {
+  id: number;
+  logId: string;
+  name: string;
+  stampNumber: string;
+  aircraftNumber: string;
+  taskNumber: string;
+  ncrNumber: string | null;
+  status: string;
+  dateTime: string;
+}
+
+interface InpLogResponse {
+  total: number;
+  page: number;
+  pageSize: number;
+  rows: InpLogRow[];
+}
+
+function InpLogPanel() {
+  const [rows,      setRows]      = useState<InpLogRow[]>([]);
+  const [total,     setTotal]     = useState(0);
+  const [page,      setPage]      = useState(1);
+  const [loading,   setLoading]   = useState(false);
+  const [error,     setError]     = useState('');
+  const PAGE_SIZE = 50;
+
+  // Filter state
+  const [fAircraft,  setFAircraft]  = useState('');
+  const [fTask,      setFTask]      = useState('');
+  const [fInspector, setFInspector] = useState('');
+  const [fResult,    setFResult]    = useState('');
+  const [fDateFrom,  setFDateFrom]  = useState('');
+  const [fDateTo,    setFDateTo]    = useState('');
+
+  const token = typeof window !== 'undefined'
+    ? (sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '')
+    : '';
+
+  const load = useCallback(async (pg: number) => {
+    setLoading(true);
+    setError('');
+    try {
+      const params = new URLSearchParams({ page: String(pg), pageSize: String(PAGE_SIZE) });
+      if (fAircraft)  params.set('aircraftSN', fAircraft.trim());
+      if (fTask)      params.set('taskNumber', fTask.trim());
+      if (fInspector) params.set('inspector',  fInspector.trim());
+      if (fResult)    params.set('result',     fResult.trim());
+      if (fDateFrom)  params.set('dateFrom',   fDateFrom);
+      if (fDateTo)    params.set('dateTo',     fDateTo);
+
+      const res = await fetch(`/api/qa/inp-log?${params.toString()}`, {
+        headers: { 'X-Portal-Token': token },
+      });
+      if (!res.ok) throw new Error(await res.text());
+      const data: InpLogResponse = await res.json();
+      setRows(data.rows);
+      setTotal(data.total);
+      setPage(pg);
+    } catch (e) {
+      setError(String(e));
+    } finally {
+      setLoading(false);
+    }
+  }, [fAircraft, fTask, fInspector, fResult, fDateFrom, fDateTo, token]);
+
+  useEffect(() => { load(1); }, [load]);
+
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+  function filterInputStyle(): React.CSSProperties {
+    return {
+      background: 'hsl(var(--background))',
+      border: '1px solid hsl(var(--primary) / 0.25)',
+      color: 'hsl(var(--foreground))',
+      borderRadius: '2px',
+      padding: '5px 8px',
+      fontSize: '11px',
+      fontFamily: 'monospace',
+      width: '100%',
+      outline: 'none',
+    };
+  }
+
+  function statusColor(s: string) {
+    const u = s.toUpperCase();
+    if (u.includes('APPROVED') || u.includes('PASS')) return 'hsl(var(--portal-status-green))';
+    if (u.includes('REJECT') || u.includes('FAIL'))   return 'hsl(var(--portal-status-red))';
+    return 'hsl(var(--muted-foreground))';
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Filter bar */}
+      <div className="rounded-sm p-4" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+        <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-3" style={{ color: 'hsl(var(--primary))' }}>
+          Filter Inspection Log
+        </p>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
+          <div>
+            <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Aircraft S/N</label>
+            <input style={filterInputStyle()} value={fAircraft} onChange={e => setFAircraft(e.target.value)} placeholder="Any" />
+          </div>
+          <div>
+            <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Task #</label>
+            <input style={filterInputStyle()} value={fTask} onChange={e => setFTask(e.target.value)} placeholder="Any" />
+          </div>
+          <div>
+            <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Inspector</label>
+            <input style={filterInputStyle()} value={fInspector} onChange={e => setFInspector(e.target.value)} placeholder="Any" />
+          </div>
+          <div>
+            <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Result</label>
+            <input style={filterInputStyle()} value={fResult} onChange={e => setFResult(e.target.value)} placeholder="Approved / Rejected" />
+          </div>
+          <div>
+            <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Date From</label>
+            <input type="date" style={filterInputStyle()} value={fDateFrom} onChange={e => setFDateFrom(e.target.value)} />
+          </div>
+          <div>
+            <label className="block text-[10px] font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Date To</label>
+            <input type="date" style={filterInputStyle()} value={fDateTo} onChange={e => setFDateTo(e.target.value)} />
+          </div>
+        </div>
+        <div className="flex gap-2 mt-3">
+          <button
+            onClick={() => load(1)}
+            className="px-4 py-1.5 rounded-sm text-xs font-mono transition-all"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+            Apply Filters
+          </button>
+          <button
+            onClick={() => { setFAircraft(''); setFTask(''); setFInspector(''); setFResult(''); setFDateFrom(''); setFDateTo(''); }}
+            className="px-4 py-1.5 rounded-sm text-xs font-mono transition-all"
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+            Clear
+          </button>
+        </div>
+      </div>
+
+      {/* Summary */}
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {loading ? 'Loading…' : `${total.toLocaleString()} record${total !== 1 ? 's' : ''}`}
+          {total > 0 && !loading && ` · Page ${page} of ${totalPages}`}
+        </p>
+        {error && <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</p>}
+      </div>
+
+      {/* Table */}
+      <div className="overflow-x-auto rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
+        <table style={{ minWidth: 'max-content' }} className="w-full text-[11px] font-mono border-collapse">
+          <thead>
+            <tr style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--primary) / 0.2)' }}>
+              {['Log ID', 'Date / Time', 'Inspector', 'Stamp', 'Aircraft S/N', 'Task #', 'NCR #', 'Result'].map(col => (
+                <th key={col} className="text-left px-3 py-2 font-normal tracking-[0.12em] text-[10px] whitespace-nowrap"
+                  style={{ color: 'hsl(var(--muted-foreground))' }}>{col}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {!loading && rows.length === 0 && (
+              <tr>
+                <td colSpan={8} className="px-3 py-10 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  No inspection records found
+                </td>
+              </tr>
+            )}
+            {rows.map((r, i) => (
+              <tr key={r.id}
+                style={{
+                  background: i % 2 === 0 ? 'transparent' : 'hsl(var(--card) / 0.4)',
+                  borderBottom: '1px solid hsl(var(--primary) / 0.08)',
+                }}>
+                <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.logId}</td>
+                <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>
+                  {new Date(r.dateTime).toLocaleString()}
+                </td>
+                <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{r.name}</td>
+                <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.stampNumber}</td>
+                <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{r.aircraftNumber}</td>
+                <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{r.taskNumber}</td>
+                <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--portal-status-amber, var(--muted-foreground)))' }}>
+                  {r.ncrNumber ?? '—'}
+                </td>
+                <td className="px-3 py-2 whitespace-nowrap font-semibold" style={{ color: statusColor(r.status) }}>
+                  {r.status}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center gap-2 justify-end">
+          <button
+            disabled={page <= 1}
+            onClick={() => load(page - 1)}
+            className="px-3 py-1 rounded-sm text-xs font-mono disabled:opacity-40"
+            style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))' }}>
+            ← Prev
+          </button>
+          <span className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {page} / {totalPages}
+          </span>
+          <button
+            disabled={page >= totalPages}
+            onClick={() => load(page + 1)}
+            className="px-3 py-1 rounded-sm text-xs font-mono disabled:opacity-40"
+            style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))' }}>
+            Next →
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main Page ─────────────────────────────────────────────────────────────────
 
 export default function QaTrackerPage() {
@@ -921,7 +1143,7 @@ export default function QaTrackerPage() {
   const [sessionRole, setSessionRole] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : ''
   );
-  const [activeTab, setActiveTab] = useState<'queue' | 'search'>('queue');
+  const [activeTab, setActiveTab] = useState<'queue' | 'search' | 'inp-log'>('queue');
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [searchResults, setSearchResults] = useState<QueueItem[]>([]);
   const [queueLoading, setQueueLoading] = useState(false);
@@ -986,7 +1208,7 @@ export default function QaTrackerPage() {
       </AnimatePresence>
 
       <div className="min-h-screen px-4 py-8" style={{ background: 'hsl(var(--background))' }}>
-        <div className="max-w-3xl mx-auto">
+        <div className={activeTab === 'inp-log' ? 'max-w-6xl mx-auto' : 'max-w-3xl mx-auto'}>
 
           {/* Page header */}
           <motion.div
@@ -1022,7 +1244,7 @@ export default function QaTrackerPage() {
           {/* Tabs */}
           <div className="flex gap-1 mb-6 p-1 rounded-sm"
             style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-            {(['queue', 'search'] as const).map((tab) => (
+            {(['queue', 'search', 'inp-log'] as const).map((tab) => (
               <button key={tab} onClick={() => setActiveTab(tab)}
                 className="flex-1 py-2 rounded-sm text-xs font-semibold tracking-wider uppercase transition-all duration-150"
                 style={{
@@ -1031,7 +1253,9 @@ export default function QaTrackerPage() {
                 }}>
                 {tab === 'queue'
                   ? `Pending Queue${queue.length > 0 ? ` (${queue.length})` : ''}`
-                  : 'Search Records'}
+                  : tab === 'search'
+                  ? 'Search Records'
+                  : 'Inp Log'}
               </button>
             ))}
           </div>
@@ -1056,7 +1280,23 @@ export default function QaTrackerPage() {
             )}
           </AnimatePresence>
 
-          {/* Items list */}
+          {/* Inp Log panel */}
+          <AnimatePresence mode="wait">
+            {activeTab === 'inp-log' && (
+              <motion.div
+                key="inp-log"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 8 }}
+                transition={{ duration: 0.2 }}
+              >
+                <InpLogPanel />
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Items list — queue and search only */}
+          {activeTab !== 'inp-log' && (
           <div className="flex flex-col gap-3">
             {activeTab === 'queue' && queueLoading && (
               <div className="text-center py-12">
@@ -1099,6 +1339,7 @@ export default function QaTrackerPage() {
               ))}
             </AnimatePresence>
           </div>
+          )}
 
         </div>
       </div>

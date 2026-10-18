@@ -711,6 +711,10 @@ export const schemas = {
         "message": z.string(),
         "signInButton": z.string()
       })
+    }),
+    team_hours_report: z.object({
+      "pageTitle": z.string(),
+      "pageSubtitle": z.string()
     })
   }
 };
