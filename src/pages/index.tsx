@@ -440,28 +440,31 @@ export default function HomePage() {
 
               {/* ── Right panel — login form ── */}
               <div
-                className="flex-1 flex flex-col items-center justify-center px-10 py-16"
+                className="flex-1 flex flex-col justify-between px-10 py-10"
                 style={{ background: 'hsl(var(--background))' }}>
-                <div className="w-full max-w-md flex flex-col gap-6">
 
-                  <div className="flex flex-col gap-1">
-                    <h2 className="text-xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>
-                      Secure Workspace Login
-                    </h2>
-                    <p className="text-sm font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      Authorized personnel only
-                    </p>
-                  </div>
+                {/* Vertically centered form block */}
+                <div className="flex-1 flex flex-col items-center justify-center">
+                  <div className="w-full max-w-md flex flex-col gap-5">
 
-                  {/* Portal ID field */}
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="username-desktop" className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      WorkSpace ID
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        <KeyRound size={15} />
-                      </span>
+                    {/* Heading block */}
+                    <div className="flex flex-col gap-1.5">
+                      <p className="text-[10px] font-mono tracking-[0.25em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                        Secure Workspace Access
+                      </p>
+                      <h2 className="text-2xl font-bold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
+                        Employee Login
+                      </h2>
+                      <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Authorized personnel only &nbsp;·&nbsp; Session monitored
+                      </p>
+                    </div>
+
+                    {/* Portal ID field */}
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="username-desktop" className="text-[10px] tracking-[0.22em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Employee ID / Username
+                      </label>
                       <input
                         id="username-desktop"
                         type="text"
@@ -469,23 +472,23 @@ export default function HomePage() {
                         value={username}
                         onChange={(e) => { setUsername(e.target.value); }}
                         onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
-                        className="w-full rounded-md pl-9 pr-3 py-3 text-sm outline-none transition-all duration-150"
-                        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-                        onFocus={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
-                        onBlur={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--border))'; e.currentTarget.style.boxShadow = 'none'; }}
-                        placeholder={home.usernamePlaceholder} />
+                        className="w-full rounded-sm px-4 py-3.5 text-sm font-mono outline-none transition-all duration-150"
+                        style={{
+                          background: 'hsl(var(--card))',
+                          border: '1px solid hsl(var(--border))',
+                          borderLeft: '3px solid hsl(var(--primary))',
+                          color: 'hsl(var(--foreground))'
+                        }}
+                        onFocus={(e) => { e.currentTarget.style.borderColor = 'hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.15)'; }}
+                        onBlur={(e) => { e.currentTarget.style.borderColor = 'hsl(var(--border))'; e.currentTarget.style.borderLeftColor = 'hsl(var(--primary))'; e.currentTarget.style.boxShadow = 'none'; }}
+                        placeholder="enter username" />
                     </div>
-                  </div>
 
-                  {/* Numerical Passcode field */}
-                  <div className="flex flex-col gap-1.5">
-                    <label htmlFor="passcode-desktop" className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      Numerical Passcode
-                    </label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        <KeyRound size={15} />
-                      </span>
+                    {/* Access Code field */}
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="passcode-desktop" className="text-[10px] tracking-[0.22em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Access Code
+                      </label>
                       <input
                         id="passcode-desktop"
                         type="text"
@@ -497,157 +500,164 @@ export default function HomePage() {
                         value={passcode}
                         onChange={(e) => setPasscode(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
-                        className="w-full rounded-md pl-9 pr-3 py-3 text-sm outline-none transition-all duration-150"
+                        className="w-full rounded-sm px-4 py-3.5 text-sm font-mono outline-none transition-all duration-150"
                         style={{
                           background: 'hsl(var(--card))',
                           border: '1px solid hsl(var(--border))',
+                          borderLeft: '3px solid hsl(var(--primary))',
                           color: 'hsl(var(--foreground))',
                           WebkitTextSecurity: 'disc',
                           letterSpacing: '0.2em'
                         } as React.CSSProperties}
-                        onFocus={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.2)'; }}
-                        onBlur={(e) => { e.currentTarget.style.border = '1px solid hsl(var(--border))'; e.currentTarget.style.boxShadow = 'none'; }}
+                        onFocus={(e) => { e.currentTarget.style.borderColor = 'hsl(var(--primary))'; e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.15)'; }}
+                        onBlur={(e) => { e.currentTarget.style.borderColor = 'hsl(var(--border))'; e.currentTarget.style.borderLeftColor = 'hsl(var(--primary))'; e.currentTarget.style.boxShadow = 'none'; }}
                         placeholder={home.passcodePlaceholder} />
                     </div>
-                  </div>
 
-                  {/* Authorize button */}
-                  <motion.button
-                    type="button"
-                    onClick={handleAuthorize}
-                    className="w-full py-3 rounded-md text-sm font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-2"
-                    style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', border: 'none' }}
-                    whileHover={{ filter: 'brightness(1.12)' }}
-                    whileTap={{ scale: 0.98 }}>
-                    <Zap size={15} />
-                    {home.authorizeButton}
-                  </motion.button>
-
-                  {/* Visitor access hint */}
-                  {visitorEnabled && (
-                    <p className="text-center text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                      First time here?{' '}
-                      <button
+                    {/* Passkey / Biometric row — shown when available */}
+                    {passkeyAvailable && (
+                      <motion.button
                         type="button"
-                        onClick={handleVisitorLogin}
-                        disabled={visitorLoading}
-                        className="underline underline-offset-2 transition-colors duration-150"
-                        style={{ color: 'hsl(var(--primary))', background: 'none', border: 'none', padding: 0, cursor: visitorLoading ? 'wait' : 'pointer' }}>
-                        {visitorLoading ? 'Entering…' : 'Click here to enter as a Visitor'}
-                      </button>
-                    </p>
-                  )}
+                        onClick={handlePasskeyLogin}
+                        disabled={passkeyLoading}
+                        className="w-full flex items-center justify-between px-4 py-3 rounded-sm text-[11px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors duration-150"
+                        style={{
+                          background: 'hsl(var(--primary) / 0.06)',
+                          border: '1px solid hsl(var(--primary) / 0.35)',
+                          color: 'hsl(var(--primary))'
+                        }}
+                        initial={{ opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.2, ease: 'easeOut' as const }}
+                        whileHover={{ filter: 'brightness(1.1)' }}
+                        whileTap={{ scale: 0.98 }}>
+                        <span className="flex items-center gap-2">
+                          <Fingerprint size={14} />
+                          {passkeyLoading ? 'Verifying…' : 'Use Passkey / Biometric'}
+                        </span>
+                        <span className="text-[9px] tracking-[0.18em] opacity-70">FIDO2</span>
+                      </motion.button>
+                    )}
 
-                  {/* Contact button */}
-                  <p className="text-center text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    Have a question?{' '}
-                    <button
-                      type="button"
-                      onClick={() => setContactOpen(true)}
-                      className="underline underline-offset-2 transition-colors duration-150"
-                      style={{ color: 'hsl(var(--primary))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
-                      Contact us
-                    </button>
-                  </p>
-
-                  {/* Biometric login */}
-                  {passkeyAvailable && (
+                    {/* Authorize button */}
                     <motion.button
                       type="button"
-                      onClick={handlePasskeyLogin}
-                      disabled={passkeyLoading}
-                      className="w-full py-1.5 rounded-md text-[8px] font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-1"
-                      style={{
-                        background: passkeyLoading ? 'hsl(var(--primary) / 0.08)' : 'hsl(var(--primary) / 0.1)',
-                        color: 'hsl(var(--primary))',
-                        border: '1px solid hsl(var(--primary) / 0.4)'
-                      }}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.2, ease: 'easeOut' as const }}
+                      onClick={handleAuthorize}
+                      className="w-full py-4 rounded-sm text-sm font-bold tracking-[0.2em] uppercase font-mono flex items-center justify-center gap-2"
+                      style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', border: 'none' }}
                       whileHover={{ filter: 'brightness(1.1)' }}
                       whileTap={{ scale: 0.98 }}>
-                      <Fingerprint size={10} />
-                      {passkeyLoading ? 'Verifying…' : 'Use Biometrics'}
+                      <Zap size={15} />
+                      Authorize Access
                     </motion.button>
-                  )}
 
-                  {authError && (
-                    <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
-                      ⚠ {authError}
-                    </p>
-                  )}
+                    {authError && (
+                      <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
+                        ⚠ {authError}
+                      </p>
+                    )}
 
-                  {/* Help accordion */}
-                  <div className="flex flex-col">
-                    <button
-                      type="button"
-                      onClick={() => setHelpOpen((o) => !o)}
-                      className="flex items-center justify-between w-full py-2 px-3 rounded-sm text-[10px] font-mono tracking-[0.15em] uppercase transition-colors duration-150"
-                      style={{
-                        background: helpOpen ? 'hsl(var(--primary) / 0.08)' : 'transparent',
-                        border: '1px solid hsl(var(--primary) / 0.2)',
-                        color: 'hsl(var(--muted-foreground))'
-                      }}>
-                      <span className="flex items-center gap-2">
-                        <QrCode size={11} style={{ color: 'hsl(var(--primary))' }} />
-                        {home.helpTitle}
-                      </span>
-                      <motion.span
-                        animate={{ rotate: helpOpen ? 180 : 0 }}
-                        transition={{ duration: 0.2, ease: 'easeOut' as const }}>
-                        <ChevronDown size={12} />
-                      </motion.span>
-                    </button>
-                    <AnimatePresence initial={false}>
-                      {helpOpen && (
-                        <motion.div
-                          key="help-panel-desktop"
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.22, ease: 'easeOut' as const }}
-                          style={{ overflow: 'hidden' }}>
-                          <div
-                            className="flex flex-col gap-4 px-3 pt-3 pb-3 mt-1 rounded-sm"
-                            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-                            <div className="flex flex-col gap-1.5">
-                              <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                                {home.helpQrLoginTitle}
+                    {/* Help accordion */}
+                    <div className="flex flex-col">
+                      <button
+                        type="button"
+                        onClick={() => setHelpOpen((o) => !o)}
+                        className="flex items-center justify-between w-full py-3 px-4 rounded-sm text-[10px] font-mono tracking-[0.18em] uppercase transition-colors duration-150"
+                        style={{
+                          background: helpOpen ? 'hsl(var(--primary) / 0.06)' : 'transparent',
+                          border: '1px solid hsl(var(--border))',
+                          color: 'hsl(var(--muted-foreground))'
+                        }}>
+                        <span>Access Help &amp; Support</span>
+                        <motion.span
+                          animate={{ rotate: helpOpen ? 180 : 0 }}
+                          transition={{ duration: 0.2, ease: 'easeOut' as const }}>
+                          <ChevronDown size={13} />
+                        </motion.span>
+                      </button>
+                      <AnimatePresence initial={false}>
+                        {helpOpen && (
+                          <motion.div
+                            key="help-panel-desktop"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.22, ease: 'easeOut' as const }}
+                            style={{ overflow: 'hidden' }}>
+                            <div
+                              className="flex flex-col gap-4 px-4 pt-3 pb-3 mt-px rounded-b-sm"
+                              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderTop: 'none' }}>
+                              <div className="flex flex-col gap-1.5">
+                                <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                                  {home.helpQrLoginTitle}
+                                </p>
+                                <ol className="flex flex-col gap-1">
+                                  {home.helpQrLoginSteps.map((step, i) => (
+                                    <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                      <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
+                                      <span>{step.text}</span>
+                                    </li>
+                                  ))}
+                                </ol>
+                              </div>
+                              <div style={{ height: '1px', background: 'hsl(var(--primary) / 0.1)' }} />
+                              <div className="flex flex-col gap-1.5">
+                                <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                                  {home.helpQrClockTitle}
+                                </p>
+                                <ol className="flex flex-col gap-1">
+                                  {home.helpQrClockSteps.map((step, i) => (
+                                    <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                      <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
+                                      <span>{step.text}</span>
+                                    </li>
+                                  ))}
+                                </ol>
+                              </div>
+                              <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+                                {home.helpNote}
                               </p>
-                              <ol className="flex flex-col gap-1">
-                                {home.helpQrLoginSteps.map((step, i) => (
-                                  <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                    <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
-                                    <span>{step.text}</span>
-                                  </li>
-                                ))}
-                              </ol>
                             </div>
-                            <div style={{ height: '1px', background: 'hsl(var(--primary) / 0.1)' }} />
-                            <div className="flex flex-col gap-1.5">
-                              <p className="text-[10px] font-mono font-semibold tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
-                                {home.helpQrClockTitle}
-                              </p>
-                              <ol className="flex flex-col gap-1">
-                                {home.helpQrClockSteps.map((step, i) => (
-                                  <li key={step.id} className="flex items-start gap-2 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                    <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--primary))' }}>{i + 1}.</span>
-                                    <span>{step.text}</span>
-                                  </li>
-                                ))}
-                              </ol>
-                            </div>
-                            <p className="text-[9px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
-                              {home.helpNote}
-                            </p>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+
+                    {/* Visitor access hint */}
+                    {visitorEnabled && (
+                      <p className="text-center text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        First time here?{' '}
+                        <button
+                          type="button"
+                          onClick={handleVisitorLogin}
+                          disabled={visitorLoading}
+                          className="underline underline-offset-2 transition-colors duration-150"
+                          style={{ color: 'hsl(var(--primary))', background: 'none', border: 'none', padding: 0, cursor: visitorLoading ? 'wait' : 'pointer' }}>
+                          {visitorLoading ? 'Entering…' : 'Click here to enter as a Visitor'}
+                        </button>
+                      </p>
+                    )}
+
                   </div>
-
                 </div>
+
+                {/* Bottom footer — restricted system notice */}
+                <div className="flex flex-col items-center gap-1 pt-6">
+                  <p className="text-[9px] font-mono tracking-[0.18em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                    Restricted System &nbsp;·&nbsp; Authorized Use Only
+                  </p>
+                  <p className="text-[9px] font-mono tracking-[0.14em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+                    FAA &nbsp;·&nbsp; AS9100 &nbsp;·&nbsp; ITAR Compliant
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setContactOpen(true)}
+                    className="mt-1 text-[9px] font-mono underline underline-offset-2 transition-colors duration-150"
+                    style={{ color: 'hsl(var(--muted-foreground) / 0.4)', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+                    Contact Support
+                  </button>
+                </div>
+
               </div>
             </div>
 
