@@ -16,6 +16,15 @@
     /* Status colors */
     --status-approved: 142 71% 45%;
 
+    /* Gateway split-panel left panel surfaces */
+    --gateway-panel-bg: 220 20% 6%;
+    --gateway-panel-card: 220 20% 9%;
+    --gateway-panel-text-mid: 220 15% 55%;
+    --gateway-panel-text-label: 220 15% 40%;
+    --gateway-panel-text-badge: 220 15% 45%;
+    --gateway-panel-text-meta: 220 15% 35%;
+    --gateway-panel-text-dim: 220 15% 30%;
+
     /* Demo landing page overlay */
     --explore-overlay-top: 0 0% 0%;
     --explore-overlay-mid: 0 0% 0%;
