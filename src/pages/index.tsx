@@ -1230,6 +1230,7 @@ export default function HomePage() {
                             { Icon: BarChart2,     label: 'All Reports',     id: 'all-reports' },
                             { Icon: Zap,          label: 'Task Timesheet',  id: 'task-timesheet' },
                             { Icon: Timer,        label: 'WO Timesheet',    id: 'wo-tracker-hours' },
+                            { Icon: Coffee,       label: 'Indirect Hours',  id: 'wo-timesheet' },
                             { Icon: ShieldCheck,  label: 'QA Task Report',  id: 'qa-task' },
                             { Icon: ClipboardList,label: 'QA NCR Report',   id: 'qa-ncr' },
                             { Icon: FileWarning,  label: 'NCR Log',         id: 'ncr-log' },
