@@ -251,7 +251,7 @@ export default function ReportsPanelContent({
 
   const NAV_GROUPS = [
     { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
-    { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-approvals', 'qa-activities'] },
+    { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-activities'] },
     { group: 'NCR', ids: ['ncr-log'] },
     { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
     { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
