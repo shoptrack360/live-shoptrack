@@ -411,17 +411,15 @@ export default function HomePage() {
                     ] as { label: string; desc: string }[]).map((badge) => (
                       <div
                         key={badge.label}
-                        className="flex items-center gap-3 px-3 py-2 rounded-sm"
+                        className="flex items-center gap-2 px-2.5 py-1 rounded-sm"
                         style={{ background: 'hsl(var(--gateway-panel-card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-                        <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--accent))' }} />
-                        <div className="flex flex-col gap-0">
-                          <span className="text-[10px] font-mono font-semibold tracking-[0.1em]" style={{ color: 'hsl(var(--foreground))' }}>
-                            {badge.label}
-                          </span>
-                          <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--gateway-panel-text-badge))' }}>
-                            {badge.desc}
-                          </span>
-                        </div>
+                        <div className="w-1 h-1 rounded-full shrink-0" style={{ background: 'hsl(var(--accent))' }} />
+                        <span className="text-[10px] font-mono font-semibold tracking-[0.08em]" style={{ color: 'hsl(var(--foreground))' }}>
+                          {badge.label}
+                        </span>
+                        <span className="text-[9px] font-mono ml-auto" style={{ color: 'hsl(var(--gateway-panel-text-badge))' }}>
+                          {badge.desc}
+                        </span>
                       </div>
                     ))}
                   </div>
