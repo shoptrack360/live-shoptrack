@@ -1144,5 +1144,47 @@
     },
     "uploadContentHash": "e8e25017ade3beada24bc2b49de752e5907af23e2c8c98b197a55efcada4b806",
     "caption": "work order management system interface"
+  },
+  "debug/gateway-ref-new-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-1-9d46f443.jpg",
+    "searchQuery": "shoptrack 360 pro employee login interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-18T04:37:29.441Z",
+    "lastUpdated": "2026-10-18T04:37:29.441Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gateway-ref-new-1-9d46f443.jpg": "e8miftci25_1792297905715_file__z02ia-rM1.jpg"
+    },
+    "uploadContentHash": "2676d50c58ab6b2e9764039457c439e5bba5e41ce1377ffa394ad12b850ca631",
+    "caption": "shoptrack 360 pro employee login interface"
+  },
+  "debug/gateway-ref-new-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-2-c5b48404.jpg",
+    "searchQuery": "javascript error message pingate undefined",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-18T04:37:29.753Z",
+    "lastUpdated": "2026-10-18T04:37:29.753Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gateway-ref-new-2-c5b48404.jpg": "e8miftci25_1792297627733_file_WN0oEZpEao.jpg"
+    },
+    "uploadContentHash": "9c52a0d3b53e952383df43b02a75f386b3876e63363b5468f256aa58eac4aaf4",
+    "caption": "javascript error message pingate undefined"
+  },
+  "debug/gateway-ref-new-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-3-e7c885b3.jpg",
+    "searchQuery": "javascript error message stack trace display",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-18T04:37:30.069Z",
+    "lastUpdated": "2026-10-18T04:37:30.069Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-gateway-ref-new-3-e7c885b3.jpg": "e8miftci25_1792256400128_file_JDjIipn3Jt.jpg"
+    },
+    "uploadContentHash": "011fb1b13e942352edd59227efe0ddc5d8fd6cdf562d0e2b3a400f9af0edddcc",
+    "caption": "javascript error message stack trace display"
   }
 }
