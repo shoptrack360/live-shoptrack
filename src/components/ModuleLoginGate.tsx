@@ -49,7 +49,7 @@ const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
   'timesheet':          ['tech', 'admin', 'helpdesk', 'visitor', 'demo'],
   'wo-tracker':         ['tech', 'admin', 'helpdesk', 'visitor', 'demo'],
   'qa':                 ['qa', 'admin', 'helpdesk', 'visitor', 'demo'],
-  'receiving':          ['receiving', 'qa', 'admin', 'helpdesk', 'visitor', 'demo'],
+  'receiving':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'demo'],
   'employee-training':  ['admin', 'helpdesk', 'visitor', 'demo'],
   'tooling-cert':       ['admin', 'helpdesk', 'visitor', 'demo'],
   'inventory':          ['receiving', 'qa', 'admin', 'helpdesk', 'visitor', 'demo'],
