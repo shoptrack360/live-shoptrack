@@ -7177,6 +7177,48 @@
       "classifiedAt": 1792351783417,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792351752176_file_6kL417Nodo.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#FF6600",
+        "#0099FF",
+        "#1A1A1A",
+        "#00AA66"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of ShopTrack 360 Pro employee login interface showing logo placement, login window layout, geometry, and content structure to be matched on the user's site.",
+      "fileName": "screenshot-2026-10-18T20-41-11.jpg",
+      "classifiedAt": 1792356230697,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792356071267_file_gReDwhrIjR.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#FF6600",
+        "#0099CC",
+        "#1a1f2e",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of ShopTrack 360 login portal showing logo sizing, layout proportions, login window design, and content placement geometry to serve as a visual reference for building a similar site structure.",
+      "fileName": "screenshot-2026-10-18T20-41-00.jpg",
+      "classifiedAt": 1792356230797,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792356061114_file_-ryJRzy4xg.jpg"
     }
   ]
 }
