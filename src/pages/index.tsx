@@ -356,7 +356,7 @@ export default function HomePage() {
 
               {/* ── Left panel — branding ── */}
               <div
-                className="w-[44%] flex flex-col justify-between px-14 py-16 relative overflow-hidden"
+                className="w-[55%] flex flex-col justify-between px-12 py-10 relative overflow-hidden"
                 style={{ background: 'hsl(var(--gateway-panel-bg))' }}>
 
                 {/* Subtle grid overlay */}
@@ -378,13 +378,17 @@ export default function HomePage() {
                     background: 'radial-gradient(ellipse at center, hsl(var(--primary) / 0.08) 0%, transparent 70%)',
                   }} />
 
-                {/* Top: logo + headline + badges */}
-                <div className="relative z-10 flex flex-col gap-10">
+                {/* Top: logo */}
+                <div className="relative z-10">
                   <img
                     src="/airo-assets/images/logo/horizontal"
                     alt="ShopTrack 360"
-                    className="block h-auto max-h-14 w-auto max-w-[220px] object-contain self-start" />
+                    className="block h-auto w-auto object-contain self-start"
+                    style={{ maxHeight: '40px', maxWidth: '200px' }} />
+                </div>
 
+                {/* Middle: headline + badges — pushed lower */}
+                <div className="relative z-10 flex flex-col gap-10">
                   <div className="flex flex-col gap-3">
                     <h1 className="text-4xl font-bold leading-tight tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
                       <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
@@ -398,19 +402,26 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  {/* Compliance badges */}
-                  <div className="flex flex-col gap-2">
+                  {/* Compliance badges — pill/chip style */}
+                  <div className="flex flex-col gap-2.5">
                     <p className="text-[9px] tracking-[0.25em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--gateway-panel-text-label))' }}>
                       Compliance Ready
                     </p>
-                    {(['FAA Part 21 Ready', 'FAA Part 145 Ready', 'AS9100 Ready', 'TLS Encrypted'] as string[]).map((label) => (
-                      <div key={label} className="flex items-center gap-2">
-                        <div className="w-1 h-1 rounded-full shrink-0" style={{ background: 'hsl(var(--accent))' }} />
-                        <span className="text-[10px] font-mono font-semibold tracking-[0.08em]" style={{ color: 'hsl(var(--foreground))' }}>
+                    <div className="flex flex-wrap gap-2">
+                      {(['FAA Part 21 Ready', 'FAA Part 145 Ready', 'AS9100 Ready', 'TLS Encrypted'] as string[]).map((label) => (
+                        <span
+                          key={label}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-semibold tracking-[0.06em]"
+                          style={{
+                            border: '1px solid hsl(var(--accent) / 0.5)',
+                            color: 'hsl(var(--foreground))',
+                            background: 'hsl(var(--accent) / 0.06)',
+                          }}>
+                          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--accent))' }} />
                           {label}
                         </span>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
                 </div>
 
@@ -429,9 +440,9 @@ export default function HomePage() {
 
               {/* ── Right panel — login form ── */}
               <div
-                className="flex-1 flex flex-col items-center justify-center px-14 py-16"
+                className="flex-1 flex flex-col items-center justify-center px-10 py-16"
                 style={{ background: 'hsl(var(--background))' }}>
-                <div className="w-full max-w-sm flex flex-col gap-6">
+                <div className="w-full max-w-md flex flex-col gap-6">
 
                   <div className="flex flex-col gap-1">
                     <h2 className="text-xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>
@@ -505,7 +516,7 @@ export default function HomePage() {
                     type="button"
                     onClick={handleAuthorize}
                     className="w-full py-3 rounded-md text-sm font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-2"
-                    style={{ background: 'transparent', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary))' }}
+                    style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', border: 'none' }}
                     whileHover={{ filter: 'brightness(1.12)' }}
                     whileTap={{ scale: 0.98 }}>
                     <Zap size={15} />
