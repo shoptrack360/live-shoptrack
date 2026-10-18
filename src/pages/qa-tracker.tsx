@@ -528,10 +528,10 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
               style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
               Cancel
             </button>
-            <button type="submit" disabled={loading || !result || isReadOnly}
+            <button type="submit" disabled={loading || (!isAdminRole && !result) || isReadOnly}
               className="flex-1 py-2.5 rounded-sm text-sm font-semibold tracking-wider uppercase transition-all duration-150"
               style={{
-                background: !result || loading || isReadOnly ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))',
+                background: (!isAdminRole && !result) || loading || isReadOnly ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))',
                 color: 'hsl(var(--primary-foreground))',
               }}>
               {isReadOnly ? 'View Only' : loading ? (photoUploading ? 'Uploading Photo…' : 'Submitting…') : 'Submit Inspection'}
