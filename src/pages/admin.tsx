@@ -1160,6 +1160,83 @@ const SYS_STATUS_SESSION_KEY = 'lst_admin_sys_status';
 const SYS_STATUS_USER = 'admin';
 const SYS_STATUS_PASS = 'eF2@irplane';
 
+// ── PinGate — Admin login gate ─────────────────────────────────────────────────
+function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, token: string) => void }) {
+  const [username, setUsername] = useState('');
+  const [pass, setPass]         = useState('');
+  const [err, setErr]           = useState('');
+  const [loading, setLoading]   = useState(false);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setErr('');
+    setLoading(true);
+    try {
+      const res = await fetch('/api/admin/admin-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), passcode: pass.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setErr(data.message ?? 'Invalid credentials');
+        setPass('');
+      } else {
+        onUnlock(data.username ?? username.trim(), data.role, data.token);
+      }
+    } catch {
+      setErr('Network error — please try again');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="w-full max-w-sm p-8 rounded-xl border border-border bg-card shadow-lg">
+        <div className="mb-6 text-center">
+          <h1 className="text-2xl font-bold text-foreground">Admin Panel</h1>
+          <p className="text-sm text-muted-foreground mt-1">Enter your admin credentials to continue</p>
+        </div>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-foreground">Username</label>
+            <input
+              type="text"
+              autoComplete="username"
+              value={username}
+              onChange={e => setUsername(e.target.value)}
+              className="border border-border rounded-md px-3 py-2 bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              placeholder="Username"
+              required
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="text-sm font-medium text-foreground">Passcode</label>
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={pass}
+              onChange={e => setPass(e.target.value)}
+              className="border border-border rounded-md px-3 py-2 bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+              placeholder="Passcode"
+              required
+            />
+          </div>
+          {err && <p className="text-sm text-destructive">{err}</p>}
+          <button
+            type="submit"
+            disabled={loading}
+            className="mt-2 rounded-md bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
+          >
+            {loading ? 'Verifying…' : 'Sign In'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 function SystemStatusGate({ onUnlock }: {onUnlock: () => void;}) {
   const [username, setUsername] = useState('');
   const [pass, setPass] = useState('');

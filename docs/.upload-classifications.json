@@ -7092,6 +7092,22 @@
       "classifiedAt": 1792256472318,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792256400128_file_JDjIipn3Jt.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "generic",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a JavaScript error message from Shoptrack360, showing a ReferenceError for an undefined PinGate variable. This is a technical error log, not a design or content asset for website building.",
+      "fileName": "screenshot-2026-10-18T04-27-07.jpg",
+      "classifiedAt": 1792297633866,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792297627733_file_WN0oEZpEao.jpg"
     }
   ]
 }
