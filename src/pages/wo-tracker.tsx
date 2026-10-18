@@ -98,6 +98,7 @@ interface StartFormProps {
 
 function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFormProps) {
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
+  const [woMode, setWoMode] = useState<'task' | 'mro'>('task');
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
@@ -116,9 +117,13 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
   const [dropdownsLoading, setDropdownsLoading] = useState(true);
   const [stepsLoading, setStepsLoading] = useState(false);
 
-  // Load WO list + aircraft on mount
+  // Reload WO list when mode changes
   useEffect(() => {
-    fetch('/api/wo-tracker/dropdowns')
+    setDropdownsLoading(true);
+    setWorkOrderNumber('');
+    setStepOptions([]);
+    setStepNumber('');
+    fetch(`/api/wo-tracker/dropdowns?type=${woMode}`)
       .then(r => r.ok ? r.json() : Promise.reject())
       .then((data: { workOrders: string[]; aircraft: string[] }) => {
         setWoOptions(data.workOrders);
@@ -126,7 +131,7 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
       })
       .catch(() => { /* keep empty */ })
       .finally(() => setDropdownsLoading(false));
-  }, []);
+  }, [woMode]);
 
   // When WO changes, fetch that WO's available planned steps
   useEffect(() => {
@@ -182,6 +187,25 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+
+      {/* WO Type toggle */}
+      <div className="flex items-center gap-1 p-1 rounded-sm self-start" style={{ background: 'hsl(var(--muted))' }}>
+        {(['task', 'mro'] as const).map(mode => (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => setWoMode(mode)}
+            className="px-4 py-1.5 rounded-sm text-[11px] font-mono font-semibold tracking-[0.12em] uppercase transition-all duration-150"
+            style={{
+              background: woMode === mode ? 'hsl(var(--primary))' : 'transparent',
+              color: woMode === mode ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+            }}
+          >
+            {mode === 'task' ? 'Task WO' : 'MRO WO'}
+          </button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
         {/* Tech Name */}
@@ -225,10 +249,10 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
           />
         </div>
 
-        {/* Work Order # — dropdown */}
+        {/* Work Order # — dropdown; source depends on woMode */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-            <span>{wo_tracker.form.fields.woLabel}</span>
+            <span>{woMode === 'mro' ? 'MRO Work Order' : wo_tracker.form.fields.woLabel}</span>
           </label>
           <select
             value={workOrderNumber}
@@ -240,7 +264,7 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
             disabled={dropdownsLoading}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {dropdownsLoading ? 'Loading…' : wo_tracker.form.fields.woPlaceholder}
+              {dropdownsLoading ? 'Loading…' : woMode === 'mro' ? 'Select MRO Work Order' : wo_tracker.form.fields.woPlaceholder}
             </option>
             {woOptions.map(opt => (
               <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>

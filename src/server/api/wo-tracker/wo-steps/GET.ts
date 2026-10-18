@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { woTemplates, woTracker } from '../../../db/schema.js';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, or } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 interface PlannedStep {
@@ -18,20 +18,22 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'workOrder query param required' });
     }
 
-    // 1. Fetch the WO template to get plannedSteps JSON
+    // Match by woNumber (MRO-xxxx) OR workOrderNumber (production WOs)
     const [wo] = await db
-      .select({ plannedSteps: woTemplates.plannedSteps })
+      .select({ plannedSteps: woTemplates.plannedSteps, woNumber: woTemplates.woNumber })
       .from(woTemplates)
       .where(
         and(
           eq(woTemplates.tenantId, tenant.id),
-          eq(woTemplates.workOrderNumber, workOrder),
+          or(
+            eq(woTemplates.woNumber, workOrder),
+            eq(woTemplates.workOrderNumber, workOrder),
+          ),
         ),
       )
       .limit(1);
 
     if (!wo) {
-      // WO exists in work_orders but has no template yet — return empty
       return res.json({ steps: [] });
     }
 
@@ -46,7 +48,7 @@ export default async function handler(req: Request, res: Response) {
       return res.json({ steps: [] });
     }
 
-    // 2. Find steps already APPROVED for this WO (QA approved = qaStatus 'APPROVED')
+    // Find steps already APPROVED for this WO
     const approvedRows = await db
       .select({ stepNumber: woTracker.stepNumber })
       .from(woTracker)
@@ -60,7 +62,6 @@ export default async function handler(req: Request, res: Response) {
 
     const approvedSteps = new Set(approvedRows.map(r => r.stepNumber));
 
-    // 3. Return steps not yet fully approved, in seq order
     const available = allSteps
       .filter(s => !approvedSteps.has(String(s.seq)))
       .map(s => ({
