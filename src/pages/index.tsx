@@ -445,24 +445,24 @@ export default function HomePage() {
 
                 {/* Vertically centered form block */}
                 <div className="flex-1 flex flex-col items-center justify-center">
-                  <div className="w-full max-w-md flex flex-col gap-5">
+                  <div className="w-full max-w-xs flex flex-col gap-3.5">
 
                     {/* Heading block */}
-                    <div className="flex flex-col gap-1.5">
-                      <p className="text-[10px] font-mono tracking-[0.25em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
+                    <div className="flex flex-col gap-1 mb-1">
+                      <p className="text-[9px] font-mono tracking-[0.25em] uppercase" style={{ color: 'hsl(var(--primary))' }}>
                         Secure Workspace Access
                       </p>
-                      <h2 className="text-2xl font-bold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
+                      <h2 className="text-lg font-bold tracking-[0.06em] uppercase" style={{ color: 'hsl(var(--foreground))' }}>
                         Employee Login
                       </h2>
-                      <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                         Authorized personnel only &nbsp;·&nbsp; Session monitored
                       </p>
                     </div>
 
                     {/* Portal ID field */}
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="username-desktop" className="text-[10px] tracking-[0.22em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    <div className="flex flex-col gap-1">
+                      <label htmlFor="username-desktop" className="text-[9px] tracking-[0.2em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
                         Employee ID / Username
                       </label>
                       <input
@@ -472,7 +472,7 @@ export default function HomePage() {
                         value={username}
                         onChange={(e) => { setUsername(e.target.value); }}
                         onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
-                        className="w-full rounded-sm px-4 py-3.5 text-sm font-mono outline-none transition-all duration-150"
+                        className="w-full rounded-sm px-3 py-2.5 text-xs font-mono outline-none transition-all duration-150"
                         style={{
                           background: 'hsl(var(--card))',
                           border: '1px solid hsl(var(--border))',
@@ -485,8 +485,8 @@ export default function HomePage() {
                     </div>
 
                     {/* Access Code field */}
-                    <div className="flex flex-col gap-1.5">
-                      <label htmlFor="passcode-desktop" className="text-[10px] tracking-[0.22em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    <div className="flex flex-col gap-1">
+                      <label htmlFor="passcode-desktop" className="text-[9px] tracking-[0.2em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
                         Access Code
                       </label>
                       <input
@@ -500,7 +500,7 @@ export default function HomePage() {
                         value={passcode}
                         onChange={(e) => setPasscode(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleAuthorize()}
-                        className="w-full rounded-sm px-4 py-3.5 text-sm font-mono outline-none transition-all duration-150"
+                        className="w-full rounded-sm px-3 py-2.5 text-xs font-mono outline-none transition-all duration-150"
                         style={{
                           background: 'hsl(var(--card))',
                           border: '1px solid hsl(var(--border))',
@@ -520,7 +520,7 @@ export default function HomePage() {
                         type="button"
                         onClick={handlePasskeyLogin}
                         disabled={passkeyLoading}
-                        className="w-full flex items-center justify-between px-4 py-3 rounded-sm text-[11px] font-mono font-semibold tracking-[0.12em] uppercase transition-colors duration-150"
+                        className="w-full flex items-center justify-between px-3 py-2 rounded-sm text-[10px] font-mono font-semibold tracking-[0.1em] uppercase transition-colors duration-150"
                         style={{
                           background: 'hsl(var(--primary) / 0.06)',
                           border: '1px solid hsl(var(--primary) / 0.35)',
@@ -531,11 +531,11 @@ export default function HomePage() {
                         transition={{ duration: 0.2, ease: 'easeOut' as const }}
                         whileHover={{ filter: 'brightness(1.1)' }}
                         whileTap={{ scale: 0.98 }}>
-                        <span className="flex items-center gap-2">
-                          <Fingerprint size={14} />
+                        <span className="flex items-center gap-1.5">
+                          <Fingerprint size={12} />
                           {passkeyLoading ? 'Verifying…' : 'Use Passkey / Biometric'}
                         </span>
-                        <span className="text-[9px] tracking-[0.18em] opacity-70">FIDO2</span>
+                        <span className="text-[8px] tracking-[0.15em] opacity-70">FIDO2</span>
                       </motion.button>
                     )}
 
@@ -543,16 +543,16 @@ export default function HomePage() {
                     <motion.button
                       type="button"
                       onClick={handleAuthorize}
-                      className="w-full py-4 rounded-sm text-sm font-bold tracking-[0.2em] uppercase font-mono flex items-center justify-center gap-2"
+                      className="w-full py-2.5 rounded-sm text-xs font-bold tracking-[0.18em] uppercase font-mono flex items-center justify-center gap-2"
                       style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', border: 'none' }}
                       whileHover={{ filter: 'brightness(1.1)' }}
                       whileTap={{ scale: 0.98 }}>
-                      <Zap size={15} />
+                      <Zap size={13} />
                       Authorize Access
                     </motion.button>
 
                     {authError && (
-                      <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
+                      <p className="text-[10px] text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
                         ⚠ {authError}
                       </p>
                     )}
@@ -562,7 +562,7 @@ export default function HomePage() {
                       <button
                         type="button"
                         onClick={() => setHelpOpen((o) => !o)}
-                        className="flex items-center justify-between w-full py-3 px-4 rounded-sm text-[10px] font-mono tracking-[0.18em] uppercase transition-colors duration-150"
+                        className="flex items-center justify-between w-full py-2 px-3 rounded-sm text-[9px] font-mono tracking-[0.15em] uppercase transition-colors duration-150"
                         style={{
                           background: helpOpen ? 'hsl(var(--primary) / 0.06)' : 'transparent',
                           border: '1px solid hsl(var(--border))',
@@ -572,7 +572,7 @@ export default function HomePage() {
                         <motion.span
                           animate={{ rotate: helpOpen ? 180 : 0 }}
                           transition={{ duration: 0.2, ease: 'easeOut' as const }}>
-                          <ChevronDown size={13} />
+                          <ChevronDown size={11} />
                         </motion.span>
                       </button>
                       <AnimatePresence initial={false}>
@@ -625,7 +625,7 @@ export default function HomePage() {
 
                     {/* Visitor access hint */}
                     {visitorEnabled && (
-                      <p className="text-center text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      <p className="text-center text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                         First time here?{' '}
                         <button
                           type="button"
@@ -642,17 +642,17 @@ export default function HomePage() {
                 </div>
 
                 {/* Bottom footer — restricted system notice */}
-                <div className="flex flex-col items-center gap-1 pt-6">
-                  <p className="text-[9px] font-mono tracking-[0.18em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                <div className="flex flex-col items-center gap-0.5 pt-4">
+                  <p className="text-[8px] font-mono tracking-[0.15em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
                     Restricted System &nbsp;·&nbsp; Authorized Use Only
                   </p>
-                  <p className="text-[9px] font-mono tracking-[0.14em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+                  <p className="text-[8px] font-mono tracking-[0.12em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
                     FAA &nbsp;·&nbsp; AS9100 &nbsp;·&nbsp; ITAR Compliant
                   </p>
                   <button
                     type="button"
                     onClick={() => setContactOpen(true)}
-                    className="mt-1 text-[9px] font-mono underline underline-offset-2 transition-colors duration-150"
+                    className="mt-0.5 text-[8px] font-mono underline underline-offset-2 transition-colors duration-150"
                     style={{ color: 'hsl(var(--muted-foreground) / 0.4)', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
                     Contact Support
                   </button>
