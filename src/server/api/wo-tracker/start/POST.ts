@@ -42,9 +42,16 @@ export default async function handler(req: Request, res: Response) {
     // not tied to a specific aircraft (tooling, training, general shop tasks).
     // Hours without an S/N still save and appear in the log but are excluded
     // from the per-aircraft dashboard rollup by design.
-    if (!name || (!stampNumber && !isAdminRole) || !workOrderNumber || !stepNumber) {
-      return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber, stepNumber' });
+    // Admin/system/owner bypass stamp AND step requirements.
+    if (!name || (!stampNumber && !isAdminRole) || (!workOrderNumber && !isAdminRole)) {
+      return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber' });
     }
+    if (!stepNumber && !isAdminRole) {
+      return res.status(400).json({ error: 'Missing required fields: stepNumber' });
+    }
+
+    // Admin with no step gets a sentinel so the row is still identifiable
+    const resolvedStep = stepNumber ? String(stepNumber).trim() : 'N/A — admin bypass';
 
     // ── One active session rule ───────────────────────────────────────────────
     // Admin/system/owner have no stamp — guard by name instead
@@ -92,7 +99,7 @@ export default async function handler(req: Request, res: Response) {
           eq(woTracker.tenantId, tenant.id),
           eq(woTracker.stampNumber, String(stampNumber).trim()),
           eq(woTracker.workOrderNumber, String(workOrderNumber).trim()),
-          eq(woTracker.stepNumber, String(stepNumber).trim()),
+          eq(woTracker.stepNumber, resolvedStep),
           eq(woTracker.status, 'IN PROGRESS'),
         )
       )
@@ -115,7 +122,7 @@ export default async function handler(req: Request, res: Response) {
             eq(qaInspections.tenantId, tenant.id),
             eq(qaInspections.inspectionType, 'WO_STEP'),
             eq(qaInspections.workOrderNumber, String(workOrderNumber).trim()),
-            eq(qaInspections.stepNumber, String(stepNumber).trim()),
+            eq(qaInspections.stepNumber, resolvedStep),
           )
         )
         .orderBy(desc(qaInspections.id))
@@ -134,7 +141,7 @@ export default async function handler(req: Request, res: Response) {
       stampNumber: String(stampNumber).trim(),
       workOrderNumber: String(workOrderNumber).trim(),
       aircraftSN: aircraftSN ? String(aircraftSN).trim() : null,
-      stepNumber: String(stepNumber).trim(),
+      stepNumber: resolvedStep,
       rework: isRework,
       dateTimeIn,
       status: 'IN PROGRESS',

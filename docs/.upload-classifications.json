@@ -7157,6 +7157,26 @@
       "classifiedAt": 1792342910182,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792342858722_file_JhXfn87kXR.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00A8E8",
+        "#1A1A1A",
+        "#FF4444"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a WO Tracker application interface showing a work order form with validation errors. User is referencing this as feedback on a previously fixed issue.",
+      "fileName": "screenshot-2026-10-18T19-29-11.jpg",
+      "classifiedAt": 1792351783417,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792351752176_file_6kL417Nodo.jpg"
     }
   ]
 }

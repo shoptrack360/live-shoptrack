@@ -299,10 +299,15 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
           </select>
         </div>
 
-        {/* Step — full width; loads after WO is selected */}
+        {/* Step — full width; loads after WO is selected; admin can proceed without a step */}
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{wo_tracker.form.fields.stepLabel}</span>
+            {isAdminRole && stepOptions.length === 0 && workOrderNumber && !stepsLoading && (
+              <span className="ml-2 text-[9px] italic" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                (no steps defined — admin bypass applies)
+              </span>
+            )}
           </label>
           <select
             value={stepNumber}
@@ -311,15 +316,15 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
-            disabled={!workOrderNumber || stepsLoading}
+            disabled={!workOrderNumber || stepsLoading || (stepOptions.length === 0 && !isAdminRole)}
           >
-            <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <option value="" disabled={!isAdminRole || stepOptions.length > 0} style={{ color: 'hsl(var(--muted-foreground))' }}>
               {stepsLoading
                 ? 'Loading steps…'
                 : !workOrderNumber
                   ? 'Select a Work Order first'
                   : stepOptions.length === 0
-                    ? 'No available steps'
+                    ? isAdminRole ? 'N/A — admin bypass' : 'No available steps'
                     : wo_tracker.form.fields.stepPlaceholder}
             </option>
             {stepOptions.map(opt => (
