@@ -253,10 +253,27 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // Auto-rework: most-recent QA inspection only — not any historical rejection
+    // Also: any return to a previously COMPLETE task is automatically rework
     let isRework: boolean;
     if (isResume) {
       isRework = Boolean(pausedRow[0].rework);
     } else {
+      // Check for a prior COMPLETE row on the same aircraft + task (any worker)
+      const priorComplete = await db
+        .select({ id: taskTimesheets.id })
+        .from(taskTimesheets)
+        .where(
+          and(
+            eq(taskTimesheets.tenantId, tenant.id),
+            eq(taskTimesheets.aircraftNumber, String(aircraftNumber).trim()),
+            eq(taskTimesheets.taskNumber, String(taskNumber).trim()),
+            eq(taskTimesheets.status, 'COMPLETE'),
+          )
+        )
+        .limit(1);
+
+      const hasPriorComplete = priorComplete.length > 0;
+
       const latestInspection = await db
         .select({ result: qaInspections.result })
         .from(qaInspections)
@@ -270,8 +287,11 @@ export default async function handler(req: Request, res: Response) {
         )
         .orderBy(desc(qaInspections.id))
         .limit(1);
+
       const latestIsRejected = latestInspection.length > 0 && latestInspection[0].result === 'REJECTED';
-      isRework = Boolean(rework) || latestIsRejected;
+
+      // Force rework if: manual toggle, QA rejection, OR prior COMPLETE exists
+      isRework = Boolean(rework) || latestIsRejected || hasPriorComplete;
     }
 
     const logId = generateLogId();
