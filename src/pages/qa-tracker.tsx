@@ -190,9 +190,13 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
         setPhotoUploading(false);
       }
 
+      const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
       const res = await fetch('/api/qa/inspect', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(portalToken ? { 'X-Portal-Token': portalToken } : {}),
+        },
         body: JSON.stringify({
           inspectorName,
           inspectorStamp: stamp,
