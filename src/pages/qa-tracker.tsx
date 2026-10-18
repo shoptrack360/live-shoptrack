@@ -177,7 +177,7 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
     e.preventDefault();
     setError('');
     if (!isAdminRole && !stamp) { setError('Inspector stamp number is required.'); return; }
-    if (!result) { setError('Select Approved or Rejected.'); return; }
+    if (!isAdminRole && !result) { setError('Select Approved or Rejected.'); return; }
     if (result === 'REJECTED' && ncrRequired && !ncrType) {
       setError('Select NCR type (Shop or Receiving).'); return;
     }
@@ -346,7 +346,7 @@ function InspectionModal({ item, inspectorName, sessionRole, onClose, onDone, is
           {/* Approve / Reject */}
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-              Inspection Result <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
+              Inspection Result {!isAdminRole && <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>}
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button type="button"
