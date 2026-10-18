@@ -370,12 +370,12 @@ function ReworkCorrectionPanel() {
 
       {/* Results table */}
       {rows.length > 0 && (
-        <div className="rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)', maxHeight: '420px', overflowY: 'auto' }}>
-          <table className="text-xs font-mono w-full border-collapse table-fixed">
+        <div className="rounded-sm overflow-x-auto" style={{ border: '1px solid hsl(var(--primary) / 0.15)', maxHeight: '420px', overflowY: 'auto' }}>
+          <table className="text-xs font-mono w-full border-collapse" style={{ minWidth: 'max-content' }}>
             <thead>
               <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
                 {['Log ID', 'Date In', 'Name', 'Stamp', 'S/N', 'Task #', 'W/O', 'Hours', 'Status', 'Rework', 'Action'].map(h => (
-                  <th key={h} className="px-3 py-2 text-left text-[9px] tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
+                  <th key={h} className="px-3 py-2 text-left text-[9px] tracking-widest uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
                 ))}
               </tr>
             </thead>

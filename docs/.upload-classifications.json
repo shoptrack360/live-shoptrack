@@ -7537,6 +7537,22 @@
       "classifiedAt": 1792363587190,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792363484773_file_rjWESRdNgF.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack 360 receiving inspection interface showing a data table with overflow issues on the right side, provided as a reference for identifying and fixing container layout problems.",
+      "fileName": "screenshot-2026-10-18T22-49-09.jpg",
+      "classifiedAt": 1792363851145,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792363750036_file_VWCSh7PjTO.jpg"
     }
   ]
 }

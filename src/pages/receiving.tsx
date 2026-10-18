@@ -616,22 +616,13 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
       )}
 
       {!loading && rows.length > 0 && (
-        <div className="hidden md:block rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
-          <table className="w-full text-xs font-mono table-fixed">
+        <div className="hidden md:block rounded-sm overflow-x-auto" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
+          <table className="text-xs font-mono" style={{ minWidth: 'max-content', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-20" style={{ color: 'hsl(var(--primary))' }}>RI #</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-36" style={{ color: 'hsl(var(--primary))' }}>Log ID</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-36" style={{ color: 'hsl(var(--primary))' }}>Date</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-28" style={{ color: 'hsl(var(--primary))' }}>Inspector</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-20" style={{ color: 'hsl(var(--primary))' }}>PO #</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>Identifier</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-12" style={{ color: 'hsl(var(--primary))' }}>Qty</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-16" style={{ color: 'hsl(var(--primary))' }}>Lot #</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-16" style={{ color: 'hsl(var(--primary))' }}>Serial #</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-20" style={{ color: 'hsl(var(--primary))' }}>Result</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-20" style={{ color: 'hsl(var(--primary))' }}>RNCR</th>
-                <th className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase w-20" style={{ color: 'hsl(var(--primary))' }}>Stockroom</th>
+                {['RI #', 'Log ID', 'Date', 'Inspector', 'PO #', 'Identifier', 'Qty', 'Lot #', 'Serial #', 'Result', 'RNCR', 'Stockroom'].map(h => (
+                  <th key={h} className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
+                ))}
               </tr>
             </thead>
             <tbody>
@@ -640,10 +631,10 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                 return (
                   <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)', borderBottom: '1px solid hsl(var(--primary) / 0.08)' }}>
                     <td className="px-3 py-2.5 whitespace-nowrap font-semibold" style={{ color: 'hsl(var(--primary))' }}>{row.riNumber ?? '—'}</td>
-                    <td className="px-3 py-2.5 truncate" title={row.logId} style={{ color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{formatDate(row.createdAt)}</td>
-                    <td className="px-3 py-2.5 truncate" style={{ color: 'hsl(var(--foreground))' }}>{row.inspectorName} · {row.inspectorStamp}</td>
-                    <td className="px-3 py-2.5 font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.poNumber}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{row.inspectorName} · {row.inspectorStamp}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.poNumber}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <span className="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded-sm font-semibold mr-1.5" style={{ background: row.kitNumber ? 'hsl(var(--secondary) / 0.12)' : 'hsl(var(--primary) / 0.1)', color: row.kitNumber ? 'hsl(var(--secondary))' : 'hsl(var(--primary))' }}>
                         {row.kitNumber ? 'Kit' : 'Part'}
@@ -754,7 +745,7 @@ export default function ReceivingPage() {
       </Helmet>
 
       <div className="min-h-screen px-4 py-8" style={{ background: 'hsl(var(--background))' }}>
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-7xl mx-auto min-w-0">
 
           {/* Header */}
           <motion.div

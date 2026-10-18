@@ -622,8 +622,8 @@ function InventoryContent() {
         </div>
 
         {/* ── Table ── */}
-        <div className="rounded-sm" style={{ border: '1px solid hsl(var(--metrics-border))' }}>
-          <table className="w-full border-collapse table-fixed">
+        <div className="rounded-sm overflow-x-auto" style={{ border: '1px solid hsl(var(--metrics-border))' }}>
+          <table className="w-full border-collapse" style={{ minWidth: 'max-content' }}>
             <thead>
               <tr style={{ background: 'hsl(var(--metrics-header-bg))', borderBottom: '1px solid hsl(var(--metrics-border))' }}>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }} onClick={() => toggleSort('aircraftNumber')}>
