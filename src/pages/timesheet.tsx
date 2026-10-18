@@ -983,8 +983,8 @@ export default function TimesheetPage() {
                       {shopNcrRows.length} records
                     </span>
                   </div>
-                  <div className="overflow-x-auto" style={{ maxHeight: '360px', overflowY: 'auto', userSelect: 'none' }}>
-                    <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                  <div style={{ maxHeight: "360px", overflowY: "auto", userSelect: "none" }}>
+                    <table className="w-full text-[11px] font-mono border-collapse table-fixed">
                       <thead className="sticky top-0 z-10">
                         <tr>
                           {['#', 'NCR #', 'Aircraft S/N', 'Task #', 'WO', 'Type', 'Status', 'Step', 'Initiated By'].map((col, i) => (
@@ -1111,8 +1111,8 @@ export default function TimesheetPage() {
                       {recNcrRows.length} records
                     </span>
                   </div>
-                  <div className="overflow-x-auto" style={{ maxHeight: '360px', overflowY: 'auto', userSelect: 'none' }}>
-                    <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                  <div style={{ maxHeight: "360px", overflowY: "auto", userSelect: "none" }}>
+                    <table className="w-full text-[11px] font-mono border-collapse table-fixed">
                       <thead className="sticky top-0 z-10">
                         <tr>
                           {['#', 'RNCR #', 'PO #', 'Kit #', 'Part #', 'Description', 'Status', 'Step', 'Initiated By'].map((col, i) => (
@@ -1269,8 +1269,8 @@ export default function TimesheetPage() {
                   </span>
                 </div>
 
-                <div className="hidden md:block overflow-x-auto" style={{ maxHeight: '400px', overflowY: 'auto', userSelect: 'none' }}>
-                  <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+                <div className="hidden md:block" style={{ maxHeight: "400px", overflowY: "auto", userSelect: "none" }}>
+                  <table className="w-full text-[11px] font-mono border-collapse table-fixed">
                     <thead className="sticky top-0 z-10">
                       <tr>
                         {timesheet.log.columns.map((col, i) => (

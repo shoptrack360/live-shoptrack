@@ -772,8 +772,8 @@ export default function WoTrackerPage() {
               </span>
             </div>
 
-            <div className="hidden md:block overflow-x-auto" style={{ maxHeight: '400px', overflowY: 'auto', userSelect: 'none' }}>
-              <table className="w-full text-[11px] font-mono border-collapse min-w-max">
+            <div className="hidden md:block" style={{ maxHeight: '400px', overflowY: 'auto', userSelect: 'none' }}>
+              <table className="w-full text-[11px] font-mono border-collapse table-fixed">
                 <thead className="sticky top-0 z-10">
                   <tr>
                     {wo_tracker.log.columns.map((col, i) => (

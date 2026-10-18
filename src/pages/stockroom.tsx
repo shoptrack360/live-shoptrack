@@ -218,8 +218,8 @@ function InventoryTab({ performedBy, isReadOnly }: InventoryTabProps) {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
-        <table className="w-full text-xs font-mono">
+      <div className="rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
+        <table className="w-full text-xs font-mono table-fixed">
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.07)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
               {['Type', 'Identifier', 'Description', 'On Hand', 'Threshold', 'Location', 'Updated', 'Actions'].map(h => (
@@ -515,12 +515,12 @@ function MovementsTab() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
-        <table className="w-full text-xs font-mono">
+      <div className="rounded-sm" style={{ border: '1px solid hsl(var(--primary) / 0.15)' }}>
+        <table className="w-full text-xs font-mono table-fixed">
           <thead>
             <tr style={{ background: 'hsl(var(--primary) / 0.07)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
               {['Date/Time', 'Type', 'Identifier', 'Qty', 'After', 'WO #', 'Task #', 'A/C S/N', 'PO #', 'By', 'Notes'].map(h => (
-                <th key={h} className="px-3 py-2.5 text-left text-[10px] tracking-[0.2em] uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
+                <th key={h} className="px-3 py-2.5 text-left text-[10px] tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
               ))}
             </tr>
           </thead>
