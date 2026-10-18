@@ -104,6 +104,7 @@ interface InspectionPanelProps {
 
 function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
   const isReadOnly = ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '');
+  const isAdminRole = ['admin', 'system', 'owner'].includes((sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase());
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
@@ -122,8 +123,8 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || !stampNumber.trim()) {
-      setError('Name and Stamp # are required.');
+    if (!name.trim() || (!isAdminRole && !stampNumber.trim())) {
+      setError(isAdminRole ? 'Name is required.' : 'Name and Stamp # are required.');
       return;
     }
     const qty = parseInt(quantity, 10);
@@ -219,8 +220,18 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
         {/* Stamp # */}
         <div className="flex flex-col gap-1">
           <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Stamp # <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
+            Stamp #{!isAdminRole && <span style={{ color: 'hsl(var(--portal-status-red))' }}> *</span>}
           </label>
+          {isAdminRole ? (
+            <input
+              type="text"
+              value=""
+              readOnly
+              placeholder="N/A — admin role"
+              className={inputClass}
+              style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--muted-foreground))', fontStyle: 'italic' }}
+            />
+          ) : (
           <input
             type="text"
             value={stampNumber}
@@ -230,6 +241,7 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
             style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
             disabled={saving}
           />
+          )}
         </div>
 
         {/* Quantity */}

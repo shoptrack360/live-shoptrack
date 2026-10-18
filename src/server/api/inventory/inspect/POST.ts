@@ -23,6 +23,7 @@ import { db } from '../../../db/index.js';
 import { inventoryTracker, receivingInspection, aircraftSummary } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { validatePortalToken } from '../../../lib/portal-sessions.js';
 import { randomBytes } from 'crypto';
 import { syncInventorySummary } from '../../../lib/sync-inventory-summary.js';
 
@@ -44,6 +45,11 @@ function calcStatus(qtyStockRoom: number, qtyShop: number, qtyStaging: number): 
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    const portalToken = req.headers['x-portal-token'] as string | undefined;
+    const session = portalToken ? validatePortalToken(portalToken) : null;
+    const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role.toLowerCase()) : false;
+
     const { inventoryId, name, stampNumber, status, quantity, recNcrNumber } =
       req.body as {
         inventoryId?: number;
@@ -54,9 +60,9 @@ export default async function handler(req: Request, res: Response) {
         recNcrNumber?: string;
       };
 
-    // Validate required fields
-    if (!inventoryId || !name?.trim() || !stampNumber?.trim() || !status) {
-      return res.status(400).json({ error: 'inventoryId, name, stampNumber, and status are required' });
+    // Validate required fields — admin/system/owner bypass stamp requirement
+    if (!inventoryId || !name?.trim() || (!isAdminRole && !stampNumber?.trim()) || !status) {
+      return res.status(400).json({ error: 'inventoryId, name, and status are required' + (!isAdminRole ? '; stampNumber is also required' : '') });
     }
     if (!VALID_STATUSES.includes(status as InspectionStatus)) {
       return res.status(400).json({ error: 'Invalid status value' });
@@ -90,7 +96,7 @@ export default async function handler(req: Request, res: Response) {
       tenantId:     tenant.id,
       logId,
       name:         name.trim(),
-      stampNumber:  stampNumber.trim(),
+      stampNumber:  isAdminRole ? 'N/A — admin role' : (stampNumber?.trim() ?? ''),
       poNumber:     invRow.poNumber ?? '',
       kitNumber:    invRow.itemName ?? null,
       recNcrNumber: recNcrNumber?.trim() || null,

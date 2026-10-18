@@ -19,6 +19,7 @@
  *   REJECTED → signs Step 6 with rejection note, sets ncrStatus = 'REJECTED'
  */
 import type { Request, Response } from 'express';
+import { validatePortalToken } from '../../../lib/portal-sessions.js';
 import { db } from '../../../db/index.js';
 import {
   taskTimesheets,
@@ -150,12 +151,17 @@ async function sendNcrClosureEmail(
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    const portalToken = req.headers['x-portal-token'] as string | undefined;
+    const session = portalToken ? validatePortalToken(portalToken) : null;
+    const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role.toLowerCase()) : false;
+
     const {
       inspectorName,
       inspectorStamp,
       inspectionType,
       sourceId,
-      result,
+      result: rawResult,
       ncrRequired,
       ncrType,
       notes,
@@ -165,20 +171,23 @@ export default async function handler(req: Request, res: Response) {
       inspectorStamp: string;
       inspectionType: 'TASK' | 'WO_STEP' | 'NCR' | 'REC_NCR';
       sourceId: number;
-      result: 'APPROVED' | 'REJECTED';
+      result: 'APPROVED' | 'REJECTED' | '';
       ncrRequired: boolean;
       ncrType?: 'SHOP' | 'RECEIVING' | null;
       notes?: string;
       photoUrl?: string | null;
     };
 
-    if (!inspectorName || !inspectorStamp || !inspectionType || !sourceId || !result) {
+    // Admin/system/owner bypass: stamp and result are not required
+    const result: 'APPROVED' | 'REJECTED' = (rawResult as 'APPROVED' | 'REJECTED') || (isAdminRole ? 'APPROVED' : '' as 'APPROVED' | 'REJECTED');
+
+    if (!inspectorName || (!isAdminRole && !inspectorStamp) || !inspectionType || !sourceId || (!isAdminRole && !result)) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
     if (!['TASK', 'WO_STEP', 'NCR', 'REC_NCR'].includes(inspectionType)) {
       return res.status(400).json({ error: 'inspectionType must be TASK, WO_STEP, NCR, or REC_NCR' });
     }
-    if (!['APPROVED', 'REJECTED'].includes(result)) {
+    if (!isAdminRole && !['APPROVED', 'REJECTED'].includes(result)) {
       return res.status(400).json({ error: 'result must be APPROVED or REJECTED' });
     }
 
