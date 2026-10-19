@@ -7761,6 +7761,26 @@
       "classifiedAt": 1792390626989,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792390621582_file_IGk2ogkK6R.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#000000",
+        "#00BFFF",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Learning and Development training database interface showing trainings log, employees list, and tasks tracking with read-only access. Provides UI structure and data organization reference.",
+      "fileName": "screenshot-2026-10-19T06-40-52.jpg",
+      "classifiedAt": 1792392073878,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792392052266_file_rmX9urhLqp.jpg"
     }
   ]
 }
