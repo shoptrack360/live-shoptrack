@@ -723,6 +723,148 @@ function ToolingCertTab({ planner }: { planner: string }) {
   );
 }
 
+// ── Three-panel Training View ──────────────────────────────────────────────────
+function TrainingPanelView({ rows }: { rows: EmployeeTrainingRow[] }) {
+  const [selectedEmployee, setSelectedEmployee] = useState<string | null>(null);
+  const [selectedTask, setSelectedTask]         = useState<string | null>(null);
+
+  // Unique employees derived from rows
+  const employees = Array.from(
+    rows.reduce((map, r) => {
+      const key = `${r.employeeName}||${r.badgeNumber}`;
+      if (!map.has(key)) map.set(key, { name: r.employeeName, badge: r.badgeNumber, count: 0 });
+      map.get(key)!.count++;
+      return map;
+    }, new Map<string, { name: string; badge: string; count: number }>())
+  ).map(([, v]) => v).sort((a, b) => a.name.localeCompare(b.name));
+
+  // Unique tasks derived from rows
+  const tasks = Array.from(
+    rows.reduce((map, r) => {
+      const tn = r.taskNumber || '(no task)';
+      if (!map.has(tn)) map.set(tn, { taskNumber: tn, count: 0 });
+      map.get(tn)!.count++;
+      return map;
+    }, new Map<string, { taskNumber: string; count: number }>())
+  ).map(([, v]) => v).sort((a, b) => a.taskNumber.localeCompare(b.taskNumber));
+
+  // Training log filtered by active selections
+  const logRows = rows.filter(r => {
+    const empMatch  = !selectedEmployee || r.employeeName === selectedEmployee;
+    const taskMatch = !selectedTask     || (r.taskNumber || '(no task)') === selectedTask;
+    return empMatch && taskMatch;
+  }).sort((a, b) => b.id - a.id);
+
+  const panelBorder = 'hsl(var(--primary) / 0.18)';
+  const panelHead   = { background: 'hsl(var(--primary) / 0.1)', borderBottom: `1px solid ${panelBorder}` };
+
+  function PanelHeader({ label, count, onClear }: { label: string; count: number; onClear?: () => void }) {
+    return (
+      <div className="flex items-center justify-between px-3 py-2 flex-shrink-0" style={panelHead}>
+        <span className="text-[10px] font-mono font-bold tracking-widest" style={{ color: 'hsl(var(--primary))' }}>{label}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>{count}</span>
+          {onClear && (
+            <button type="button" onClick={onClear} className="text-[10px] font-mono"
+              style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', cursor: 'pointer' }}>
+              ✕ clear
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+
+      {/* Left — Training Log */}
+      <div className="rounded border flex flex-col" style={{ borderColor: panelBorder, minHeight: '420px', maxHeight: '520px' }}>
+        <PanelHeader label="TRAINING LOG" count={logRows.length} />
+        <div className="overflow-y-auto flex-1">
+          {logRows.length === 0 ? (
+            <p className="px-3 py-4 text-xs text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No records match</p>
+          ) : logRows.map(r => (
+            <div key={r.id} className="px-3 py-2 border-b" style={{ borderColor: panelBorder }}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold truncate" style={{ color: 'hsl(var(--primary))' }}>{r.employeeName}</span>
+                <span className="text-[10px] font-mono flex-shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.trainingId}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 mt-0.5">
+                <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.taskNumber || '—'}</span>
+                <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>·</span>
+                <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.trainingType}</span>
+                {r.completionDate && (
+                  <>
+                    <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>·</span>
+                    <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.completionDate}</span>
+                  </>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Center — Employees */}
+      <div className="rounded border flex flex-col" style={{ borderColor: panelBorder, minHeight: '420px', maxHeight: '520px' }}>
+        <PanelHeader label="EMPLOYEES" count={employees.length} onClear={selectedEmployee ? () => setSelectedEmployee(null) : undefined} />
+        <div className="overflow-y-auto flex-1">
+          {employees.length === 0 ? (
+            <p className="px-3 py-4 text-xs text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No employees</p>
+          ) : employees.map(emp => {
+            const active = selectedEmployee === emp.name;
+            return (
+              <button key={`${emp.badge}-${emp.name}`} type="button"
+                onClick={() => setSelectedEmployee(active ? null : emp.name)}
+                className="w-full text-left px-3 py-2 border-b flex items-center justify-between gap-2 transition-colors"
+                style={{ borderColor: panelBorder, background: active ? 'hsl(var(--primary) / 0.1)' : 'transparent', cursor: 'pointer' }}>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold truncate" style={{ color: active ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>{emp.name}</p>
+                  <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Badge {emp.badge}</p>
+                </div>
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>{emp.count}</span>
+                  <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>›</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Right — Tasks */}
+      <div className="rounded border flex flex-col" style={{ borderColor: panelBorder, minHeight: '420px', maxHeight: '520px' }}>
+        <PanelHeader label="TASKS" count={tasks.length} onClear={selectedTask ? () => setSelectedTask(null) : undefined} />
+        <div className="overflow-y-auto flex-1">
+          {tasks.length === 0 ? (
+            <p className="px-3 py-4 text-xs text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks</p>
+          ) : tasks.map(t => {
+            const active   = selectedTask === t.taskNumber;
+            const empCount = new Set(rows.filter(r => (r.taskNumber || '(no task)') === t.taskNumber).map(r => r.employeeName)).size;
+            return (
+              <button key={t.taskNumber} type="button"
+                onClick={() => setSelectedTask(active ? null : t.taskNumber)}
+                className="w-full text-left px-3 py-2 border-b flex items-center justify-between gap-2 transition-colors"
+                style={{ borderColor: panelBorder, background: active ? 'hsl(var(--primary) / 0.1)' : 'transparent', cursor: 'pointer' }}>
+                <div className="min-w-0">
+                  <p className="text-xs font-mono font-semibold truncate" style={{ color: active ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>{t.taskNumber}</p>
+                  <p className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{empCount} employee{empCount !== 1 ? 's' : ''} trained</p>
+                </div>
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>{t.count}</span>
+                  <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>›</span>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+    </div>
+  );
+}
+
 // ── Tab: Employee Training ─────────────────────────────────────────────────────
 function EmployeeTrainingTab({ planner }: { planner: string }) {
   const [rows, setRows]                       = useState<EmployeeTrainingRow[]>([]);
@@ -891,6 +1033,7 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
 
   const [filterText, setFilterText] = useState('');
   const [filterField, setFilterField] = useState<'all' | 'employeeName' | 'badgeNumber' | 'taskNumber' | 'trainingType'>('all');
+  const [viewMode, setViewMode] = useState<'table' | 'panels'>('table');
 
   const filteredRows = rows.filter(r => {
     if (!filterText.trim()) return true;
@@ -1085,6 +1228,7 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
           }
         </PrimaryBtn>
       </div>
+      {/* View toggle + actions bar */}
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
           {loading ? 'Loading…' : (
@@ -1093,112 +1237,114 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
               : `${rows.length} training record${rows.length !== 1 ? 's' : ''}`
           )}
         </p>
-        <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
+        <div className="flex items-center gap-2">
+          <div className="flex rounded-sm overflow-hidden" style={{ border: '1px solid hsl(var(--primary) / 0.25)' }}>
+            <button type="button" onClick={() => setViewMode('table')}
+              className="text-[10px] font-mono px-2.5 py-1 transition-all"
+              style={{ background: viewMode === 'table' ? 'hsl(var(--primary))' : 'transparent', color: viewMode === 'table' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))' }}>
+              ⊞ Table
+            </button>
+            <button type="button" onClick={() => setViewMode('panels')}
+              className="text-[10px] font-mono px-2.5 py-1 transition-all"
+              style={{ background: viewMode === 'panels' ? 'hsl(var(--primary))' : 'transparent', color: viewMode === 'panels' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', borderLeft: '1px solid hsl(var(--primary) / 0.25)' }}>
+              ⊟ Panels
+            </button>
+          </div>
+          <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
+        </div>
       </div>
 
-      {/* Filter bar */}
-      <div className="flex flex-wrap items-center gap-2 mb-2">
-        <select
-          value={filterField}
-          onChange={e => setFilterField(e.target.value as typeof filterField)}
-          className="text-xs font-mono px-2 py-1 rounded-sm outline-none flex-shrink-0"
-          style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--muted-foreground))' }}
-        >
-          <option value="all">All fields</option>
-          <option value="employeeName">Employee</option>
-          <option value="badgeNumber">Badge #</option>
-          <option value="taskNumber">Task #</option>
-          <option value="trainingType">Training type</option>
-        </select>
-        <div className="relative flex-1 min-w-[160px]">
-          <input
-            value={filterText}
-            onChange={e => setFilterText(e.target.value)}
-            placeholder="Filter records…"
-            className="text-xs font-mono px-2 py-1 rounded-sm outline-none w-full pr-6"
-            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
-          />
-          {filterText && (
-            <button
-              type="button"
-              onClick={() => setFilterText('')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-xs leading-none"
-              style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', cursor: 'pointer' }}
-              title="Clear filter"
-            >✕</button>
-          )}
-        </div>
-        {filterText.trim() && filteredRows.length === 0 && (
-          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--destructive))' }}>No matches</span>
-        )}
-      </div>
-      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
-        <table className="text-xs w-full border-collapse" style={{ minWidth: '1000px' }}>
-          <thead>
-            <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-              {['Training ID','Employee','Badge #','Training Type','Task #','Mfg WO','Completion','Expiry','Instructor','Active','Actions'].map(h => (
-                <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 && !loading ? (
-              <tr><td colSpan={11} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No training records yet — add one above</td></tr>
-            ) : filteredRows.length === 0 ? (
-              <tr><td colSpan={11} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No records match the current filter</td></tr>
-            ) : filteredRows.map((r, i) => (
-              <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
-                {editId === r.id ? (
-                  <>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editTrainingId} onChange={e => setEditTrainingId(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editEmpName} onChange={e => setEditEmpName(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editBadge} onChange={e => setEditBadge(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editType} onChange={e => setEditType(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <input
-                        list="et-task-numbers"
-                        value={editTaskNumber}
-                        onChange={e => setEditTaskNumber(e.target.value)}
-                        placeholder="Task #"
-                        className={fieldClass}
-                        style={inputStyle()}
-                        autoComplete="off"
-                      />
-                    </td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editMfgWo} onChange={e => setEditMfgWo(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editCompletion} onChange={e => setEditCompletion(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editExpiry} onChange={e => setEditExpiry(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editInstructor} onChange={e => setEditInstructor(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
-                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5"><PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn><GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn></div>
-                    </td>
-                  </>
-                ) : (
-                  <>
-                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.trainingId}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.employeeName}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.badgeNumber}</td>
-                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.trainingType}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.taskNumber || '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.mfgWo ? 'hsl(var(--accent))' : 'hsl(var(--muted-foreground))' }}>{r.mfgWo || '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.completionDate || '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.expiryDate ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>{r.expiryDate || '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.instructor || '—'}</td>
-                    <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
-                    <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
-                      <div className="flex gap-1.5">
-                        <GhostBtn onClick={() => { setEditId(r.id); setEditTrainingId(r.trainingId); setEditEmpName(r.employeeName); setEditBadge(r.badgeNumber); setEditType(r.trainingType); setEditTaskNumber(r.taskNumber || ''); setEditMfgWo(r.mfgWo || ''); setEditCompletion(r.completionDate || ''); setEditExpiry(r.expiryDate || ''); setEditInstructor(r.instructor || ''); }}>Edit</GhostBtn>
-                        <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
-                      </div>
-                    </td>
-                  </>
-                )}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {viewMode === 'table' ? (
+        <>
+          {/* Filter bar */}
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <select value={filterField} onChange={e => setFilterField(e.target.value as typeof filterField)}
+              className="text-xs font-mono px-2 py-1 rounded-sm outline-none flex-shrink-0"
+              style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--muted-foreground))' }}>
+              <option value="all">All fields</option>
+              <option value="employeeName">Employee</option>
+              <option value="badgeNumber">Badge #</option>
+              <option value="taskNumber">Task #</option>
+              <option value="trainingType">Training type</option>
+            </select>
+            <div className="relative flex-1 min-w-[160px]">
+              <input value={filterText} onChange={e => setFilterText(e.target.value)} placeholder="Filter records…"
+                className="text-xs font-mono px-2 py-1 rounded-sm outline-none w-full pr-6"
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }} />
+              {filterText && (
+                <button type="button" onClick={() => setFilterText('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs leading-none"
+                  style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
+              )}
+            </div>
+            {filterText.trim() && filteredRows.length === 0 && (
+              <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--destructive))' }}>No matches</span>
+            )}
+          </div>
+          <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
+            <table className="text-xs w-full border-collapse" style={{ minWidth: '1000px' }}>
+              <thead>
+                <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                  {['Training ID','Employee','Badge #','Training Type','Task #','Mfg WO','Completion','Expiry','Instructor','Active','Actions'].map(h => (
+                    <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.length === 0 && !loading ? (
+                  <tr><td colSpan={11} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No training records yet — add one above</td></tr>
+                ) : filteredRows.length === 0 ? (
+                  <tr><td colSpan={11} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No records match the current filter</td></tr>
+                ) : filteredRows.map((r, i) => (
+                  <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                    {editId === r.id ? (
+                      <>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editTrainingId} onChange={e => setEditTrainingId(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editEmpName} onChange={e => setEditEmpName(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editBadge} onChange={e => setEditBadge(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editType} onChange={e => setEditType(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <input list="et-task-numbers" value={editTaskNumber} onChange={e => setEditTaskNumber(e.target.value)} placeholder="Task #" className={fieldClass} style={inputStyle()} autoComplete="off" />
+                        </td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editMfgWo} onChange={e => setEditMfgWo(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editCompletion} onChange={e => setEditCompletion(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editExpiry} onChange={e => setEditExpiry(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                        <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editInstructor} onChange={e => setEditInstructor(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                        <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>—</td>
+                        <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <div className="flex gap-1.5"><PrimaryBtn onClick={() => handleSaveEdit(r.id)}>Save</PrimaryBtn><GhostBtn onClick={() => setEditId(null)}>Cancel</GhostBtn></div>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.trainingId}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))' }}>{r.employeeName}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.badgeNumber}</td>
+                        <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{r.trainingType}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.taskNumber || '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.mfgWo ? 'hsl(var(--accent))' : 'hsl(var(--muted-foreground))' }}>{r.mfgWo || '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.completionDate || '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.expiryDate ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>{r.expiryDate || '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{r.instructor || '—'}</td>
+                        <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{r.active ? '✓' : '✗'}</td>
+                        <td className="px-3 py-1.5 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <div className="flex gap-1.5">
+                            <GhostBtn onClick={() => { setEditId(r.id); setEditTrainingId(r.trainingId); setEditEmpName(r.employeeName); setEditBadge(r.badgeNumber); setEditType(r.trainingType); setEditTaskNumber(r.taskNumber || ''); setEditMfgWo(r.mfgWo || ''); setEditCompletion(r.completionDate || ''); setEditExpiry(r.expiryDate || ''); setEditInstructor(r.instructor || ''); }}>Edit</GhostBtn>
+                            <GhostBtn onClick={() => handleToggleActive(r)}>{r.active ? 'Deactivate' : 'Activate'}</GhostBtn>
+                          </div>
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : (
+        /* ── Three-panel view ─────────────────────────────────────────── */
+        <TrainingPanelView rows={rows} />
+      )}
     </div>
   );
 }
