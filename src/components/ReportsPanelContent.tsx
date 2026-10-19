@@ -5,7 +5,7 @@
  * content column — rendered as a plain full-page layout (100vw × 100vh).
  * Used by src/pages/reports.tsx.
  */
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
@@ -125,6 +125,59 @@ function PlaceholderReport({ label }: { label: string }) {
   return (
     <div className="flex items-center justify-center py-16">
       <span className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{label} — coming soon</span>
+    </div>
+  );
+}
+
+// ─── Live today date badge (QA Live Data) ─────────────────────────────────────
+// Ticks every second so the date/time stays current without any user interaction.
+
+function TodayDateBadge() {
+  const [now, setNow] = useState(() => new Date());
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    timerRef.current = setInterval(() => setNow(new Date()), 1000);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, []);
+
+  const datePart = now.toLocaleDateString('en-US', {
+    timeZone: 'America/Los_Angeles',
+    weekday: 'short',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+  const timePart = now.toLocaleTimeString('en-US', {
+    timeZone: 'America/Los_Angeles',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true,
+  });
+
+  return (
+    <div
+      className="flex items-center gap-2 px-3 py-1 rounded-sm"
+      style={{
+        background: 'hsl(var(--primary) / 0.08)',
+        border: '1px solid hsl(var(--primary) / 0.35)',
+      }}
+    >
+      {/* pulsing live dot */}
+      <span
+        className="inline-block w-1.5 h-1.5 rounded-full shrink-0 animate-pulse"
+        style={{ background: 'hsl(var(--portal-status-green))' }}
+      />
+      <span className="text-[9px] font-mono font-semibold tracking-[0.06em] uppercase" style={{ color: 'hsl(var(--portal-status-green))' }}>
+        Live
+      </span>
+      <span className="text-[9px] font-mono tracking-[0.04em]" style={{ color: 'hsl(var(--primary))' }}>
+        {datePart}
+      </span>
+      <span className="text-[9px] font-mono tabular-nums" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        {timePart}
+      </span>
     </div>
   );
 }
@@ -464,7 +517,9 @@ export default function ReportsPanelContent({
                   {woRefreshing ? 'Refreshing…' : 'Refresh'}
                 </button>
               )}
-              {activeReport !== 'qa-activities' && PERIODS.map(({ id, label }) => {
+              {activeReport === 'qa-activities' ? (
+                <TodayDateBadge />
+              ) : PERIODS.map(({ id, label }) => {
                 const isActive = activePeriod === id;
                 return (
                   <button key={id} type="button" onClick={() => setActivePeriod(id)}
