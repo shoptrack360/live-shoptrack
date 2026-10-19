@@ -1420,6 +1420,15 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
           }
         </PrimaryBtn>
       </div>
+      {/* Usage tip */}
+      <div className="flex items-start gap-2 rounded-sm px-3 py-2 mb-3 text-[11px]"
+        style={{ background: 'hsl(var(--primary) / 0.06)', border: '1px solid hsl(var(--primary) / 0.2)', color: 'hsl(var(--muted-foreground))' }}>
+        <span style={{ color: 'hsl(var(--primary))', flexShrink: 0 }}>ℹ</span>
+        <span>
+          To <strong style={{ color: 'hsl(var(--foreground))' }}>remove a task from a tech's training list</strong>, find their record in the table below and click <strong style={{ color: 'hsl(var(--foreground))' }}>Deactivate</strong> in the Actions column. The record stays in the log but is marked inactive and excluded from the Panels view. Use <strong style={{ color: 'hsl(var(--foreground))' }}>Activate</strong> to reinstate it.
+        </span>
+      </div>
+
       {/* View toggle + actions bar */}
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
