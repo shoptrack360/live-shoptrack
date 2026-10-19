@@ -889,6 +889,26 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
   );
   const allFilteredSelected = filteredTaskNumbers.length > 0 && filteredTaskNumbers.every(tn => selectedTasks.has(tn));
 
+  const [filterText, setFilterText] = useState('');
+  const [filterField, setFilterField] = useState<'all' | 'employeeName' | 'badgeNumber' | 'taskNumber' | 'trainingType'>('all');
+
+  const filteredRows = rows.filter(r => {
+    if (!filterText.trim()) return true;
+    const q = filterText.trim().toLowerCase();
+    if (filterField === 'employeeName') return r.employeeName?.toLowerCase().includes(q);
+    if (filterField === 'badgeNumber')  return r.badgeNumber?.toLowerCase().includes(q);
+    if (filterField === 'taskNumber')   return r.taskNumber?.toLowerCase().includes(q);
+    if (filterField === 'trainingType') return r.trainingType?.toLowerCase().includes(q);
+    // 'all' — search across key fields
+    return (
+      r.employeeName?.toLowerCase().includes(q) ||
+      r.badgeNumber?.toLowerCase().includes(q)  ||
+      r.taskNumber?.toLowerCase().includes(q)   ||
+      r.trainingType?.toLowerCase().includes(q) ||
+      r.trainingId?.toLowerCase().includes(q)
+    );
+  });
+
   return (
     <div>
       {showReport && <ReportModal tab="employee-training" onClose={() => setShowReport(false)} />}
@@ -1066,8 +1086,51 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
         </PrimaryBtn>
       </div>
       <div className="flex items-center justify-between mb-2">
-        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} training record${rows.length !== 1 ? 's' : ''}`}</p>
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {loading ? 'Loading…' : (
+            filterText.trim()
+              ? `${filteredRows.length} of ${rows.length} record${rows.length !== 1 ? 's' : ''}`
+              : `${rows.length} training record${rows.length !== 1 ? 's' : ''}`
+          )}
+        </p>
         <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
+      </div>
+
+      {/* Filter bar */}
+      <div className="flex flex-wrap items-center gap-2 mb-2">
+        <select
+          value={filterField}
+          onChange={e => setFilterField(e.target.value as typeof filterField)}
+          className="text-xs font-mono px-2 py-1 rounded-sm outline-none flex-shrink-0"
+          style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--muted-foreground))' }}
+        >
+          <option value="all">All fields</option>
+          <option value="employeeName">Employee</option>
+          <option value="badgeNumber">Badge #</option>
+          <option value="taskNumber">Task #</option>
+          <option value="trainingType">Training type</option>
+        </select>
+        <div className="relative flex-1 min-w-[160px]">
+          <input
+            value={filterText}
+            onChange={e => setFilterText(e.target.value)}
+            placeholder="Filter records…"
+            className="text-xs font-mono px-2 py-1 rounded-sm outline-none w-full pr-6"
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
+          />
+          {filterText && (
+            <button
+              type="button"
+              onClick={() => setFilterText('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-xs leading-none"
+              style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', cursor: 'pointer' }}
+              title="Clear filter"
+            >✕</button>
+          )}
+        </div>
+        {filterText.trim() && filteredRows.length === 0 && (
+          <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--destructive))' }}>No matches</span>
+        )}
       </div>
       <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
         <table className="text-xs w-full border-collapse" style={{ minWidth: '1000px' }}>
@@ -1081,7 +1144,9 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
           <tbody>
             {rows.length === 0 && !loading ? (
               <tr><td colSpan={11} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No training records yet — add one above</td></tr>
-            ) : rows.map((r, i) => (
+            ) : filteredRows.length === 0 ? (
+              <tr><td colSpan={11} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No records match the current filter</td></tr>
+            ) : filteredRows.map((r, i) => (
               <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                 {editId === r.id ? (
                   <>

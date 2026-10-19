@@ -7709,6 +7709,38 @@
       "classifiedAt": 1792387775873,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792387649765_file_Yqqk8eCKAT.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a training records table showing 43 records for user 'mike m' with task IDs, dates, and status columns. Provided as a reference to illustrate a current system behavior or issue.",
+      "fileName": "screenshot-2026-10-19T06-07-37.jpg",
+      "classifiedAt": 1792390151829,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792390058061_file_3ddH8x3YVy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a training and development database interface showing training logs, employee records, and task assignments. User is providing this as a reference to illustrate a technical issue with task grouping for an employee named Mike M.",
+      "fileName": "screenshot-2026-10-19T06-07-22.jpg",
+      "classifiedAt": 1792390151981,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792390042686_file_JPtjE7k4b7.jpg"
     }
   ]
 }
