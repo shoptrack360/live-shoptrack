@@ -39,6 +39,12 @@ export function getPeriodRange(period: string | undefined): { from: Date; to: Da
 
   const now = new Date();
 
+  if (period === 'last7') {
+    // Rolling 7 days back from now (not calendar-week-anchored)
+    const from = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    return { from, to: now };
+  }
+
   if (period === 'daily') {
     // Start of today in LA time
     const from = laStartOfDay(now);

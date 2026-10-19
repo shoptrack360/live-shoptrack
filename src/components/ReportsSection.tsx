@@ -210,7 +210,7 @@ interface FilterState {
   date: string; // YYYY-MM-DD, empty = no filter
 }
 
-type PeriodId = 'all-time' | 'daily' | 'weekly' | 'cum-monthly' | 'cum-yearly';
+type PeriodId = 'all-time' | 'daily' | 'last7' | 'weekly' | 'cum-monthly' | 'cum-yearly';
 
 // ─── Report definitions ───────────────────────────────────────────────────────
 
@@ -1931,7 +1931,8 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
 
   const PERIODS: {id: PeriodId;label: string;}[] = [
   { id: 'daily', label: 'Daily' },
-  { id: 'weekly', label: 'Weekly' },
+  { id: 'last7', label: 'Last 7 Days' },
+  { id: 'weekly', label: 'This Week' },
   { id: 'cum-monthly', label: 'Cum Monthly' },
   { id: 'cum-yearly', label: 'Cum Yearly' }];
 

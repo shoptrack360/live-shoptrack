@@ -246,7 +246,8 @@ export default function ReportsPanelContent({
 
   const PERIODS: { id: PeriodId; label: string }[] = [
     { id: 'daily', label: 'Daily' },
-    { id: 'weekly', label: 'Weekly' },
+    { id: 'last7', label: 'Last 7 Days' },
+    { id: 'weekly', label: 'This Week' },
     { id: 'cum-monthly', label: 'Cum Monthly' },
     { id: 'cum-yearly', label: 'Cum Yearly' },
   ];
