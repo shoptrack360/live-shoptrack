@@ -7847,6 +7847,137 @@
       "classifiedAt": 1792421964819,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792421808284_file_xHNqnh82ZX.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a web application interface (WD Planning tool) showing navigation and admin controls. The user is providing this as a reference point to discuss inconsistencies and request a plan for fixes.",
+      "fileName": "screenshot-2026-10-19T15-19-39.jpg",
+      "classifiedAt": 1792423545076,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792423180177_file_V5FDEi25R3.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#000000",
+        "#00BFFF",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet interface showing a dark-themed workspace with clock in/out functionality. User is providing this as a reference sample to discuss inconsistencies and confirm a plan for fixes.",
+      "fileName": "screenshot-2026-10-19T15-23-53.jpg",
+      "classifiedAt": 1792423545226,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792423433829_file_WTTvUEy5zl.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0066CC",
+        "#FFFFFF",
+        "#1A1A1A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Tooling Certification Tracker interface showing header and navigation. User is providing this as a reference example to illustrate inconsistencies and request clarification on the build plan.",
+      "fileName": "screenshot-2026-10-19T15-21-49.jpg",
+      "classifiedAt": 1792423545302,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792423309988_file_4yUtvptwq9.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0066CC",
+        "#FFFFFF",
+        "#000000"
+      ],
+      "extractedPages": null,
+      "summary": "A screenshot of a Learning and Development training database interface showing header styling and layout. User is providing this as a reference sample to discuss inconsistencies and confirm a design plan.",
+      "fileName": "screenshot-2026-10-19T15-21-01.jpg",
+      "classifiedAt": 1792423545310,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792423261276_file_xf-mWX53RK.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#001a2e",
+        "#00bfff"
+      ],
+      "extractedPages": null,
+      "summary": "A screenshot of a product planning interface showing a header with workspace and product planning labels. The user is providing this as a reference sample to illustrate inconsistencies and requesting clarification on the build plan.",
+      "fileName": "screenshot-2026-10-19T15-20-18.jpg",
+      "classifiedAt": 1792423545321,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792423218795_file_kKV3UUMdWU.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Shoptrack 360 interface showing a 'Receiving Inspection' admin page. The user is providing this as a reference sample to illustrate inconsistencies and is requesting clarification on the build plan rather than asking for this file to be placed on the site.",
+      "fileName": "screenshot-2026-10-19T15-23-17.jpg",
+      "classifiedAt": 1792423545348,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792423397760_file_DRKh_b67lT.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099ff",
+        "#ffffff",
+        "#000000"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a QA Tracker admin interface showing current design/styling. User is providing this as a reference point to discuss inconsistencies and confirm a revision plan before proceeding.",
+      "fileName": "screenshot-2026-10-19T15-22-37.jpg",
+      "classifiedAt": 1792423546672,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792423358042_file_uzkG6A_tWJ.jpg"
     }
   ]
 }
