@@ -234,7 +234,7 @@ export const REPORTS: ReadonlyArray<{
 { id: 'actual-hours', label: 'Actual Hours', Icon: Clock, filters: ['sn', 'task', 'wo'] },
 { id: 'wo-tracker-hours', label: 'WO Timesheet', Icon: Timer, filters: ['wo'] },
 { id: 'qa-approvals', label: 'QA Approvals', Icon: CheckSquare, filters: ['sn', 'task', 'wo'] },
-{ id: 'qa-activities', label: 'QA Live Data', Icon: CheckSquare, filters: ['date', 'sn', 'task', 'wo'] },
+{ id: 'qa-activities', label: 'QA Live Data', Icon: CheckSquare, filters: ['sn', 'task', 'wo'] },
 { id: 'rec-inspection', label: 'Rec Inspection', Icon: Truck, filters: ['sn', 'po'] },
 { id: 'stockroom-movement', label: 'Stockroom Movement', Icon: Warehouse, filters: [] },
 { id: 'ncr-form', label: 'NCR Form', Icon: FilePen, filters: [] },
@@ -1151,7 +1151,7 @@ export function QaActivitiesReport({ filters }: {filters: FilterState;period: Pe
   if (filters.sn.length) params.set('sn', filters.sn.join(','));
   if (filters.task.length) params.set('task', filters.task.join(','));
   if (filters.wo.length) params.set('wo', filters.wo.join(','));
-  const { data, loading } = useReportData<QaActivitiesRow[]>(`/api/reports/qa-activities?${params}`, [filters.date, filters.sn.join(','), filters.task.join(','), filters.wo.join(',')]);
+  const { data, loading } = useReportData<QaActivitiesRow[]>(`/api/reports/qa-activities?${params}`, [filters.sn.join(','), filters.task.join(','), filters.wo.join(',')]);
   const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
