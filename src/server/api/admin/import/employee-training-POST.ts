@@ -12,9 +12,29 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { employeeTraining } from '../../../db/schema.js';
-import { and, eq } from 'drizzle-orm';
+import { and, eq, desc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { logAudit } from '../../../lib/audit.js';
+
+/**
+ * Scan existing training IDs for the tenant and return the next sequence
+ * number for the given prefix (e.g. "TRN" → finds max TRN-NNNN → returns N+1).
+ */
+async function getNextSeq(tenantId: number, prefix: string): Promise<number> {
+  const rows = await db
+    .select({ trainingId: employeeTraining.trainingId })
+    .from(employeeTraining)
+    .where(eq(employeeTraining.tenantId, tenantId))
+    .orderBy(desc(employeeTraining.id));
+
+  const pattern = new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(\\d+)$`, 'i');
+  let max = 0;
+  for (const r of rows) {
+    const m = r.trainingId?.match(pattern);
+    if (m) { const n = parseInt(m[1], 10); if (n > max) max = n; }
+  }
+  return max + 1;
+}
 
 const MAX_ROWS = 1000;
 
@@ -54,8 +74,13 @@ export default async function handler(req: Request, res: Response) {
     const results: RowResult[] = [];
     let inserted = 0, updated = 0, skipped = 0, errors = 0;
 
+    // Pre-compute the next auto-ID sequence once for this import batch,
+    // then increment in-memory for each row that needs a generated ID.
+    const AUTO_PREFIX = 'TRN';
+    let autoSeq = await getNextSeq(tenant.id, AUTO_PREFIX);
+
     for (const raw of rows) {
-      const trainingId     = raw.trainingId?.toString().trim();
+      let trainingId       = raw.trainingId?.toString().trim();
       const employeeName   = raw.employeeName?.toString().trim();
       const badgeNumber    = raw.badgeNumber?.toString().trim();
       const trainingType   = raw.trainingType?.toString().trim();
@@ -68,18 +93,22 @@ export default async function handler(req: Request, res: Response) {
       const instructor     = raw.instructor?.toString().trim()     || null;
       const email          = raw.email?.toString().trim()          || null;
 
-      // All training fields are optional — skip rows that have no meaningful data
-      // rather than erroring, so a data sheet without training info imports cleanly.
+      // Skip completely blank rows
       if (!trainingId && !employeeName && !badgeNumber && !trainingType) {
         skipped++;
         results.push({ trainingId: '(blank)', status: 'skipped', message: 'No training data — row skipped' });
         continue;
       }
-      // If a row has some but not all required fields, skip with a soft warning
-      if (!trainingId || !employeeName || !badgeNumber || !trainingType) {
+      // Skip rows missing required employee fields (name, badge, type)
+      if (!employeeName || !badgeNumber || !trainingType) {
         skipped++;
-        results.push({ trainingId: trainingId || '(blank)', status: 'skipped', message: 'Incomplete training row — skipped (trainingId, employeeName, badgeNumber, trainingType all needed to import)' });
+        results.push({ trainingId: trainingId || '(blank)', status: 'skipped', message: 'Incomplete row — employeeName, badgeNumber, trainingType are required' });
         continue;
+      }
+      // Auto-generate Training ID if the client left it blank
+      if (!trainingId) {
+        trainingId = `${AUTO_PREFIX}-${String(autoSeq).padStart(4, '0')}`;
+        autoSeq++;
       }
 
       try {
