@@ -8,9 +8,12 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 export interface KpiData {
-  reworkHours: string;   // e.g. "12.5"
+  reworkHours: string;         // e.g. "12.5"
   openNcrs: number;
-  productivity: string;  // e.g. "340.0"
+  productivity: string;        // legacy — raw hours string, kept for compat
+  productivityPct: number | null;     // e.g. 94.2
+  productivityActual: number | null;  // actual hours clocked
+  productivityPlanned: number | null; // planned hours from task_planning
   firstPassPct: number | null;
   firstPassApproved: number;
   firstPassTotal: number;

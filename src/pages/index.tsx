@@ -1028,11 +1028,15 @@ export default function HomePage() {
                               {workspace.metrics[2]?.label ?? 'Productivity'}
                             </span>
                             <span className="text-sm font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
-                              {liveKpis ? liveKpis.productivity : workspace.metrics[2]?.value ?? '—'}
+                              {liveKpis
+                                ? liveKpis.productivityPct != null
+                                  ? `${liveKpis.productivityPct.toFixed(1)}%`
+                                  : liveKpis.productivity
+                                : workspace.metrics[2]?.value ?? '—'}
                             </span>
-                            {liveKpis &&
+                            {liveKpis && liveKpis.productivityActual != null && liveKpis.productivityPlanned != null &&
                       <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
-                                hrs logged
+                                {liveKpis.productivityActual.toFixed(1)} actual / {liveKpis.productivityPlanned.toFixed(1)} planned hrs
                               </span>
                       }
                           </motion.div>
