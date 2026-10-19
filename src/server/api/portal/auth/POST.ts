@@ -65,7 +65,7 @@ export default async function handler(req: Request, res: Response) {
     const rows = await db
       .select()
       .from(users)
-      .where(and(eq(users.username, u), eq(users.active, true)));
+      .where(and(eq(users.username, u), eq(users.active, 1 as unknown as boolean)));
 
     if (!rows.length) {
       // Don't reveal whether the username exists

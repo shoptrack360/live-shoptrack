@@ -15,11 +15,11 @@ export default async function handler(req: Request, res: Response) {
     const [aircraftRows, taskRows] = await Promise.all([
       db.select({ serialNumber: aircraft.serialNumber })
         .from(aircraft)
-        .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, true)))
+        .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)))
         .orderBy(asc(aircraft.serialNumber)),
       db.select({ taskNumber: tasks.taskNumber, revLevel: tasks.revLevel })
         .from(tasks)
-        .where(and(eq(tasks.tenantId, tenant.id), eq(tasks.active, true)))
+        .where(and(eq(tasks.tenantId, tenant.id), eq(tasks.active, 1 as unknown as boolean)))
         .orderBy(asc(tasks.taskNumber), asc(tasks.revLevel)),
     ]);
 

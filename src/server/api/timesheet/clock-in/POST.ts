@@ -191,7 +191,7 @@ export default async function handler(req: Request, res: Response) {
             eq(employeeTraining.tenantId, tenant.id),
             sql`LOWER(${employeeTraining.employeeName}) = LOWER(${String(name).trim()})`,
             eq(employeeTraining.taskNumber, String(taskNumber).trim()),
-            eq(employeeTraining.active, true),
+            eq(employeeTraining.active, 1 as unknown as boolean),
           )
         )
         .limit(1);
@@ -209,7 +209,7 @@ export default async function handler(req: Request, res: Response) {
       const allTools = await db
         .select({ toolId: toolingCertifications.toolId, toolName: toolingCertifications.toolName, expiryDate: toolingCertifications.expiryDate })
         .from(toolingCertifications)
-        .where(and(eq(toolingCertifications.tenantId, tenant.id), eq(toolingCertifications.active, true)));
+        .where(and(eq(toolingCertifications.tenantId, tenant.id), eq(toolingCertifications.active, 1 as unknown as boolean)));
 
       const redTagged = allTools.filter(t => isExpired(t.expiryDate));
       if (redTagged.length > 0) {

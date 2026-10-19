@@ -15,7 +15,7 @@ export default async function handler(_req: Request, res: Response) {
     const allTasks = await db
       .select({ taskNumber: tasks.taskNumber })
       .from(tasks)
-      .where(and(eq(tasks.tenantId, tenant.id), eq(tasks.active, true)))
+      .where(and(eq(tasks.tenantId, tenant.id), eq(tasks.active, 1 as unknown as boolean)))
       .orderBy(asc(tasks.taskNumber));
 
     const counts = await db

@@ -27,7 +27,7 @@ export default async function handler(_req: Request, res: Response) {
     const rows = await db
       .select()
       .from(toolingCertifications)
-      .where(and(eq(toolingCertifications.tenantId, tenant.id), eq(toolingCertifications.active, true)));
+      .where(and(eq(toolingCertifications.tenantId, tenant.id), eq(toolingCertifications.active, 1 as unknown as boolean)));
 
     const redTagged = rows.filter(r => isExpired(r.expiryDate));
     res.json(redTagged);

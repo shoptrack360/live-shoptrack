@@ -22,7 +22,7 @@ export default async function handler(req: Request, res: Response) {
           eq(employeeTraining.tenantId, tenant.id),
           sql`LOWER(${employeeTraining.employeeName}) = LOWER(${name})`,
           eq(employeeTraining.taskNumber, taskNumber),
-          eq(employeeTraining.active, true),
+          eq(employeeTraining.active, 1 as unknown as boolean),
         )
       )
       .limit(1);

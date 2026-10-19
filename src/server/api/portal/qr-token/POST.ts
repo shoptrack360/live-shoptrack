@@ -37,7 +37,7 @@ export default async function handler(req: Request, res: Response) {
     const rows = await db
       .select({ id: users.id, username: users.username, role: users.role })
       .from(users)
-      .where(and(eq(users.username, username.trim()), eq(users.active, true), eq(users.tenantId, tenant.id)))
+      .where(and(eq(users.username, username.trim()), eq(users.active, 1 as unknown as boolean), eq(users.tenantId, tenant.id)))
       .limit(1);
 
     if (!rows.length) {
