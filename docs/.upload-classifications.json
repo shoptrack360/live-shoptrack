@@ -7741,6 +7741,26 @@
       "classifiedAt": 1792390151981,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792390042686_file_JPtjE7k4b7.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": [
+        "Training Log",
+        "Employees",
+        "Tasks"
+      ],
+      "summary": "Screenshot of a training and development database interface showing employee records, task assignments, and training logs. Provides structural reference for a potential internal tool or admin dashboard build.",
+      "fileName": "screenshot-2026-10-19T06-17-01.jpg",
+      "classifiedAt": 1792390626989,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792390621582_file_IGk2ogkK6R.jpg"
     }
   ]
 }
