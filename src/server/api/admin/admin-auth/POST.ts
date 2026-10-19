@@ -68,9 +68,8 @@ export default async function handler(req: Request, res: Response) {
 
     const user = rows[0];
 
-    // Admin panel: admin, system, and owner roles allowed
-    // (owner is only returned by the master key bypass above — no DB user has this role)
-    if (user.role !== 'admin' && user.role !== 'system') {
+    // Admin panel: admin, system, and owner roles all have full access
+    if (user.role !== 'admin' && user.role !== 'system' && user.role !== 'owner') {
       return res.status(403).json({ error: 'ACCESS_DENIED', message: 'Admin role required' });
     }
 
