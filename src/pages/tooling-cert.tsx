@@ -388,7 +388,8 @@ interface TrackerContentProps {
   isReadOnly?: boolean;
 }
 
-function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContentProps) {
+function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: TrackerContentProps) {
+  const canAddTool = ['admin', 'system', 'owner'].includes((authRole ?? '').toLowerCase());
   const navigate = useNavigate();
   const [tools, setTools] = useState<ToolRecord[]>([]);
   const [loading, setLoading] = useState(true);
@@ -487,12 +488,14 @@ function TrackerContent({ authUser, onLock, isReadOnly = false }: TrackerContent
         </div>
         {/* Right: actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            onClick={() => {setView('add');setEditTarget(null);setSelected(null);}}
-            className="hidden sm:flex text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
-            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
-            {tooling_cert.addButtonLabel}
-          </button>
+          {canAddTool && (
+            <button
+              onClick={() => {setView('add');setEditTarget(null);setSelected(null);}}
+              className="hidden sm:flex text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+              {tooling_cert.addButtonLabel}
+            </button>
+          )}
           <button
             onClick={onLock}
             className="text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
