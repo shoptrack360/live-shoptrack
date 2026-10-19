@@ -5,6 +5,7 @@
  * Independent planner/admin login gate (lst_planning_planner).
  */
 import { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { planning } from 'virtual:content';
 
@@ -1734,6 +1735,7 @@ function RecordsTab() {
 
 // ── Login Gate ─────────────────────────────────────────────────────────────────
 function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
+  const navigate = useNavigate();
   // Pre-fill username from portal session — same pattern as all 5 trackers and NCR login.
   // Passcode stays blank; the planner must type it every time.
   const [username, setUsername] = useState(() =>
@@ -1782,13 +1784,16 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
           <span className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2" style={{ borderColor: 'hsl(var(--primary))' }} />
 
           {/* Back to workspace */}
-          <a href="/" className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
-            style={{ color: 'hsl(var(--muted-foreground))' }}
-            onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))'; }}
-            onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground))'; }}>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
+            style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
             Workspace
-          </a>
+          </button>
 
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-6">
@@ -1867,6 +1872,7 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
 
 // ── Planning Workspace ─────────────────────────────────────────────────────────
 function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () => void }) {
+  const navigate = useNavigate();
   const [tab, setTab] = useState<PlanTab>('aircraft');
 
   const TABS: { id: PlanTab; icon: string; label: string }[] = [
@@ -1891,12 +1897,14 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
       <div className="relative z-10 flex items-center justify-between px-4 py-3 border-b"
         style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.06)' }}>
         <div className="flex items-center gap-3">
-          <a href="/"
+          <button
+            type="button"
+            onClick={() => navigate('/')}
             className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
-            style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted))'; (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted) / 0.5)'; (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--border))'; }}>
-            ← Workspace</a>
+            style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))', cursor: 'pointer' }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--muted))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}>
+            ← Workspace</button>
           <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
           <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
             ⚙ <span>{planning.moduleLabel}</span>
@@ -1960,9 +1968,15 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
 
 // ── Page ───────────────────────────────────────────────────────────────────────
 export default function PlanningPage() {
-  const [planner, setPlanner] = useState<string | null>(
-    () => sessionStorage.getItem(SESSION_KEY)
-  );
+  const [planner, setPlanner] = useState<string | null>(null);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    // Read sessionStorage only on client to avoid SSR mismatch and stale-session bypass
+    const stored = sessionStorage.getItem(SESSION_KEY);
+    setPlanner(stored);
+    setReady(true);
+  }, []);
 
   function handleUnlock(username: string) {
     sessionStorage.setItem(SESSION_KEY, username.toLowerCase());
@@ -1981,9 +1995,11 @@ export default function PlanningPage() {
         <link rel="canonical" href="https://shoptrack360.com/planning" />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      {planner
-        ? <PlanningWorkspace planner={planner} onLock={handleLock} />
-        : <PlannerGate onUnlock={handleUnlock} />
+      {!ready
+        ? <div className="min-h-screen" style={{ background: 'hsl(var(--background))' }} />
+        : planner
+          ? <PlanningWorkspace planner={planner} onLock={handleLock} />
+          : <PlannerGate onUnlock={handleUnlock} />
       }
     </>
   );

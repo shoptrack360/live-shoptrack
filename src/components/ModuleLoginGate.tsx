@@ -479,7 +479,9 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mod]);
 
-  if (!ready) return null; // avoid SSR flash
+  if (!ready) return (
+    <div className="min-h-screen" style={{ background: 'hsl(var(--background))' }} />
+  );
 
   // Step 1 failed — no portal session
   if (!portalUser) return <PortalRequired mod={mod} />;
