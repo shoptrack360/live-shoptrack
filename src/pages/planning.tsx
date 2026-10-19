@@ -727,7 +727,8 @@ function ToolingCertTab({ planner }: { planner: string }) {
 function EmployeeTrainingTab({ planner }: { planner: string }) {
   const [rows, setRows]                       = useState<EmployeeTrainingRow[]>([]);
   const [loading, setLoading]                 = useState(true);
-  const [trainingId, setTrainingId]           = useState('');
+  const [idPrefix, setIdPrefix]               = useState('TRN');
+  const [nextIdPreview, setNextIdPreview]     = useState('');
   const [employeeName, setEmployeeName]       = useState('');
   const [badgeNumber, setBadgeNumber]         = useState('');
   const [trainingType, setTrainingType]       = useState('');
@@ -768,8 +769,17 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
     fetch('/api/admin/task-planning/task-numbers')
       .then(r => r.json())
       .then((d: { taskNumbers?: string[] }) => { if (Array.isArray(d.taskNumbers)) setTaskNumbers(d.taskNumbers); })
-      .catch(() => { /* non-fatal — falls back to free-text */ });
+      .catch(() => { /* non-fatal */ });
   }, []);
+
+  // Fetch next-ID preview whenever prefix changes
+  useEffect(() => {
+    const p = idPrefix.trim().toUpperCase() || 'TRN';
+    fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(p)}&count=1`)
+      .then(r => r.json())
+      .then((d: { nextId?: string }) => { if (d.nextId) setNextIdPreview(d.nextId); })
+      .catch(() => {});
+  }, [idPrefix]);
 
   function toggleTask(tn: string) {
     setSelectedTasks(prev => {
@@ -791,24 +801,31 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
   }
 
   async function handleAdd() {
-    if (!trainingId.trim())   { setErr('Training ID required'); return; }
     if (!employeeName.trim()) { setErr('Employee name required'); return; }
     if (!badgeNumber.trim())  { setErr('Badge number required'); return; }
     if (!trainingType.trim()) { setErr('Training type required'); return; }
 
+    const prefix = idPrefix.trim().toUpperCase() || 'TRN';
+
     if (bulkMode) {
       if (selectedTasks.size === 0) { setErr('Select at least one task'); return; }
       setAdding(true); setErr(''); setBulkResult(null);
+
+      // Fetch enough sequential IDs for all selected tasks in one call
       const tasks = Array.from(selectedTasks);
+      const idsRes = await fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=${tasks.length}`);
+      const idsData = await idsRes.json() as { ids?: string[] };
+      const ids = idsData.ids ?? tasks.map((_, i) => `${prefix}-${String(i + 1).padStart(4, '0')}`);
+
       const results = await Promise.all(tasks.map((tn, i) =>
         fetch('/api/admin/employee-training', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            trainingId:     `${trainingId.trim()}-${String(i + 1).padStart(2, '0')}`,
+            trainingId:  ids[i] ?? `${prefix}-BULK-${i + 1}`,
             employeeName, badgeNumber, trainingType,
-            taskNumber:     tn,
+            taskNumber:  tn,
             mfgWo, completionDate, expiryDate, instructor,
-            changedBy:      planner,
+            changedBy:   planner,
           }),
         }).then(r => r.ok)
       ));
@@ -816,22 +833,37 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
       const fail = results.length - ok;
       setBulkResult({ ok, fail });
       if (ok > 0) {
-        setTrainingId(''); setEmployeeName(''); setBadgeNumber(''); setTrainingType('');
+        setEmployeeName(''); setBadgeNumber(''); setTrainingType('');
         setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
         setSelectedTasks(new Set()); setTaskFilter('');
         load();
+        // Refresh next-ID preview
+        fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
+          .then(r => r.json()).then((d: { nextId?: string }) => { if (d.nextId) setNextIdPreview(d.nextId); }).catch(() => {});
       }
       setAdding(false);
       return;
     }
 
+    // Single add — fetch next ID
     setAdding(true); setErr('');
+    const idRes  = await fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`);
+    const idData = await idRes.json() as { nextId?: string };
+    const trainingId = idData.nextId ?? `${prefix}-0001`;
+
     const res = await fetch('/api/admin/employee-training', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ trainingId, employeeName, badgeNumber, trainingType, taskNumber, mfgWo, completionDate, expiryDate, instructor, changedBy: planner }),
     });
     if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
-    else { setTrainingId(''); setEmployeeName(''); setBadgeNumber(''); setTrainingType(''); setTaskNumber(''); setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor(''); load(); }
+    else {
+      setEmployeeName(''); setBadgeNumber(''); setTrainingType(''); setTaskNumber('');
+      setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
+      load();
+      // Refresh next-ID preview
+      fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
+        .then(r => r.json()).then((d: { nextId?: string }) => { if (d.nextId) setNextIdPreview(d.nextId); }).catch(() => {});
+    }
     setAdding(false);
   }
 
@@ -886,13 +918,42 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
           </button>
         </div>
 
+        {/* ID prefix + auto-generated ID preview */}
+        <div className="flex flex-wrap items-center gap-3 mb-3 p-2.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.06)', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>ID PREFIX</span>
+            <input
+              value={idPrefix}
+              onChange={e => setIdPrefix(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))}
+              maxLength={12}
+              className="text-xs font-mono px-2 py-1 rounded-sm w-24 text-center outline-none"
+              style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', fontWeight: 600 }}
+              placeholder="TRN"
+            />
+          </div>
+          <div className="flex items-center gap-1.5">
+            <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>NEXT ID →</span>
+            <span className="text-xs font-mono font-bold" style={{ color: 'hsl(var(--primary))' }}>
+              {nextIdPreview || `${idPrefix.trim().toUpperCase() || 'TRN'}-0001`}
+            </span>
+            {bulkMode && selectedTasks.size > 1 && nextIdPreview && (
+              <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {' '}… through {(() => {
+                  const parts = nextIdPreview.split('-');
+                  const seq = parseInt(parts[parts.length - 1], 10);
+                  const pfx = parts.slice(0, -1).join('-');
+                  return `${pfx}-${String(seq + selectedTasks.size - 1).padStart(4, '0')}`;
+                })()}
+              </span>
+            )}
+          </div>
+          <span className="text-[10px] ml-auto hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            System-generated · change prefix to match client numbering
+          </span>
+        </div>
+
         {/* Shared employee fields — always visible */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-          <input
-            placeholder={bulkMode ? 'Training ID prefix * (e.g. TRN-001 → TRN-001-01, -02…)' : 'Training ID * (e.g. TRN-001)'}
-            value={trainingId} onChange={e => setTrainingId(e.target.value)}
-            className={fieldClass} style={inputStyle()}
-          />
           <input placeholder="Employee Name *" value={employeeName} onChange={e => setEmployeeName(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Badge # *" value={badgeNumber} onChange={e => setBadgeNumber(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Training Type * (e.g. Safety, Ops)" value={trainingType} onChange={e => setTrainingType(e.target.value)} className={fieldClass} style={inputStyle()} />
