@@ -723,144 +723,336 @@ function ToolingCertTab({ planner }: { planner: string }) {
   );
 }
 
-// ── Three-panel Training View ──────────────────────────────────────────────────
-function TrainingPanelView({ rows }: { rows: EmployeeTrainingRow[] }) {
-  const [selectedEmployee, setSelectedEmployee] = useState<string | null>(null);
-  const [selectedTask, setSelectedTask]         = useState<string | null>(null);
+// ── Training Search View ───────────────────────────────────────────────────────
+type TrainingDetailMode =
+  | { kind: 'none' }
+  | { kind: 'employee'; name: string; badge: string }
+  | { kind: 'task'; taskNumber: string };
 
-  // Unique employees derived from rows
-  const employees = Array.from(
+function TrainingPanelView({ rows }: { rows: EmployeeTrainingRow[] }) {
+  const [query, setQuery]   = useState('');
+  const [detail, setDetail] = useState<TrainingDetailMode>({ kind: 'none' });
+
+  const q = query.trim().toLowerCase();
+
+  // Unique employees
+  const allEmployees = Array.from(
     rows.reduce((map, r) => {
       const key = `${r.employeeName}||${r.badgeNumber}`;
-      if (!map.has(key)) map.set(key, { name: r.employeeName, badge: r.badgeNumber, count: 0 });
-      map.get(key)!.count++;
+      if (!map.has(key)) map.set(key, { name: r.employeeName, badge: r.badgeNumber });
       return map;
-    }, new Map<string, { name: string; badge: string; count: number }>())
+    }, new Map<string, { name: string; badge: string }>())
   ).map(([, v]) => v).sort((a, b) => a.name.localeCompare(b.name));
 
-  // Unique tasks derived from rows
-  const tasks = Array.from(
+  // Unique tasks
+  const allTasks = Array.from(
     rows.reduce((map, r) => {
-      const tn = r.taskNumber || '(no task)';
-      if (!map.has(tn)) map.set(tn, { taskNumber: tn, count: 0 });
-      map.get(tn)!.count++;
+      const tn = r.taskNumber || '';
+      if (tn && !map.has(tn)) map.set(tn, tn);
       return map;
-    }, new Map<string, { taskNumber: string; count: number }>())
-  ).map(([, v]) => v).sort((a, b) => a.taskNumber.localeCompare(b.taskNumber));
+    }, new Map<string, string>())
+  ).map(([, v]) => v).sort();
 
-  // Training log filtered by active selections
-  const logRows = rows.filter(r => {
-    const empMatch  = !selectedEmployee || r.employeeName === selectedEmployee;
-    const taskMatch = !selectedTask     || (r.taskNumber || '(no task)') === selectedTask;
-    return empMatch && taskMatch;
-  }).sort((a, b) => b.id - a.id);
+  // Filtered results
+  const matchedEmployees = q
+    ? allEmployees.filter(e => e.name.toLowerCase().includes(q) || e.badge.toLowerCase().includes(q))
+    : [];
+  const matchedTasks = q
+    ? allTasks.filter(t => t.toLowerCase().includes(q))
+    : [];
 
   const panelBorder = 'hsl(var(--primary) / 0.18)';
-  const panelHead   = { background: 'hsl(var(--primary) / 0.1)', borderBottom: `1px solid ${panelBorder}` };
+  const dimText     = { color: 'hsl(var(--muted-foreground))' };
 
-  function PanelHeader({ label, count, onClear }: { label: string; count: number; onClear?: () => void }) {
+  // ── Summary stats (shown when no query) ──
+  const totalEmployees = allEmployees.length;
+  const totalTasks     = allTasks.length;
+  const totalRecords   = rows.length;
+  const expiredCount   = rows.filter(r => {
+    if (!r.expiryDate) return false;
+    return new Date(r.expiryDate) < new Date();
+  }).length;
+
+  // ── Detail: Employee ──
+  if (detail.kind === 'employee') {
+    const empRows = rows.filter(r => r.employeeName === detail.name && r.badgeNumber === detail.badge)
+      .sort((a, b) => (b.completionDate || '').localeCompare(a.completionDate || ''));
+    const uniqueTasks = new Set(empRows.map(r => r.taskNumber).filter(Boolean)).size;
+    const expiredRows = empRows.filter(r => r.expiryDate && new Date(r.expiryDate) < new Date());
+    const soonRows    = empRows.filter(r => {
+      if (!r.expiryDate) return false;
+      const d = new Date(r.expiryDate);
+      const now = new Date();
+      const diff = (d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
+      return diff >= 0 && diff <= 90;
+    });
+
     return (
-      <div className="flex items-center justify-between px-3 py-2 flex-shrink-0" style={panelHead}>
-        <span className="text-[10px] font-mono font-bold tracking-widest" style={{ color: 'hsl(var(--primary))' }}>{label}</span>
-        <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>{count}</span>
-          {onClear && (
-            <button type="button" onClick={onClear} className="text-[10px] font-mono"
-              style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', cursor: 'pointer' }}>
-              ✕ clear
-            </button>
-          )}
+      <div>
+        {/* Back */}
+        <button type="button" onClick={() => setDetail({ kind: 'none' })}
+          className="flex items-center gap-1.5 mb-3 text-xs font-mono transition-colors"
+          style={{ color: 'hsl(var(--primary))', background: 'none', border: 'none', cursor: 'pointer' }}>
+          ‹ Back to search
+        </button>
+
+        {/* Summary card */}
+        <div className="rounded border p-4 mb-4" style={{ borderColor: panelBorder, background: 'hsl(var(--primary) / 0.04)' }}>
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <p className="text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>{detail.name}</p>
+              <p className="text-[10px] font-mono mt-0.5" style={dimText}>Badge {detail.badge}</p>
+            </div>
+            <div className="flex gap-3 flex-wrap">
+              <div className="text-center">
+                <p className="text-lg font-bold" style={{ color: 'hsl(var(--primary))' }}>{empRows.length}</p>
+                <p className="text-[10px]" style={dimText}>Records</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-bold" style={{ color: 'hsl(var(--primary))' }}>{uniqueTasks}</p>
+                <p className="text-[10px]" style={dimText}>Tasks</p>
+              </div>
+              {expiredRows.length > 0 && (
+                <div className="text-center">
+                  <p className="text-lg font-bold" style={{ color: 'hsl(var(--destructive))' }}>{expiredRows.length}</p>
+                  <p className="text-[10px]" style={{ color: 'hsl(var(--destructive))' }}>Expired</p>
+                </div>
+              )}
+              {soonRows.length > 0 && (
+                <div className="text-center">
+                  <p className="text-lg font-bold" style={{ color: 'hsl(var(--portal-status-amber))' }}>{soonRows.length}</p>
+                  <p className="text-[10px]" style={{ color: 'hsl(var(--portal-status-amber))' }}>Expiring soon</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Records list */}
+        <div className="overflow-auto rounded border" style={{ borderColor: panelBorder, maxHeight: '420px' }}>
+          <table className="text-xs border-collapse" style={{ minWidth: 'max-content', width: '100%' }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                {['Task #', 'Training Type', 'Completion', 'Expiry', 'Instructor', 'Training ID'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap"
+                    style={{ borderColor: panelBorder }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {empRows.length === 0 ? (
+                <tr><td colSpan={6} className="px-4 py-6 text-center" style={dimText}>No records</td></tr>
+              ) : empRows.map((r, i) => {
+                const isExpired = r.expiryDate && new Date(r.expiryDate) < new Date();
+                const isSoon    = !isExpired && r.expiryDate && (() => {
+                  const diff = (new Date(r.expiryDate!).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
+                  return diff >= 0 && diff <= 90;
+                })();
+                return (
+                  <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                    <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: panelBorder, color: 'hsl(var(--foreground))' }}>{r.taskNumber || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: panelBorder, color: 'hsl(var(--foreground))' }}>{r.trainingType}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: panelBorder, ...dimText }}>{r.completionDate || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: panelBorder, color: isExpired ? 'hsl(var(--destructive))' : isSoon ? 'hsl(var(--portal-status-amber))' : r.expiryDate ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>{r.expiryDate || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: panelBorder, ...dimText }}>{r.instructor || '—'}</td>
+                    <td className="px-3 py-1.5 border-b font-mono" style={{ borderColor: panelBorder, ...dimText }}>{r.trainingId}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </div>
     );
   }
 
-  return (
-    <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))' }}>
+  // ── Detail: Task ──
+  if (detail.kind === 'task') {
+    const taskRows = rows.filter(r => r.taskNumber === detail.taskNumber)
+      .sort((a, b) => a.employeeName.localeCompare(b.employeeName));
+    const uniqueEmps = new Set(taskRows.map(r => r.employeeName)).size;
+    const expiredRows = taskRows.filter(r => r.expiryDate && new Date(r.expiryDate) < new Date());
 
-      {/* Left — Training Log */}
-      <div className="rounded border flex flex-col" style={{ borderColor: panelBorder, minHeight: '420px', maxHeight: '520px' }}>
-        <PanelHeader label="TRAINING LOG" count={logRows.length} />
-        <div className="overflow-y-auto flex-1">
-          {logRows.length === 0 ? (
-            <p className="px-3 py-4 text-xs text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No records match</p>
-          ) : logRows.map(r => (
-            <div key={r.id} className="px-3 py-2 border-b" style={{ borderColor: panelBorder }}>
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold truncate" style={{ color: 'hsl(var(--primary))' }}>{r.employeeName}</span>
-                <span className="text-[10px] font-mono flex-shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.trainingId}</span>
+    return (
+      <div>
+        <button type="button" onClick={() => setDetail({ kind: 'none' })}
+          className="flex items-center gap-1.5 mb-3 text-xs font-mono transition-colors"
+          style={{ color: 'hsl(var(--primary))', background: 'none', border: 'none', cursor: 'pointer' }}>
+          ‹ Back to search
+        </button>
+
+        <div className="rounded border p-4 mb-4" style={{ borderColor: panelBorder, background: 'hsl(var(--primary) / 0.04)' }}>
+          <div className="flex items-start justify-between gap-4 flex-wrap">
+            <div>
+              <p className="text-[10px] font-mono mb-0.5" style={dimText}>Task Number</p>
+              <p className="text-sm font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{detail.taskNumber}</p>
+            </div>
+            <div className="flex gap-3 flex-wrap">
+              <div className="text-center">
+                <p className="text-lg font-bold" style={{ color: 'hsl(var(--primary))' }}>{taskRows.length}</p>
+                <p className="text-[10px]" style={dimText}>Records</p>
               </div>
-              <div className="flex flex-wrap items-center gap-x-2 mt-0.5">
-                <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.taskNumber || '—'}</span>
-                <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>·</span>
-                <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.trainingType}</span>
-                {r.completionDate && (
-                  <>
-                    <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>·</span>
-                    <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.completionDate}</span>
-                  </>
-                )}
+              <div className="text-center">
+                <p className="text-lg font-bold" style={{ color: 'hsl(var(--primary))' }}>{uniqueEmps}</p>
+                <p className="text-[10px]" style={dimText}>Employees</p>
               </div>
+              {expiredRows.length > 0 && (
+                <div className="text-center">
+                  <p className="text-lg font-bold" style={{ color: 'hsl(var(--destructive))' }}>{expiredRows.length}</p>
+                  <p className="text-[10px]" style={{ color: 'hsl(var(--destructive))' }}>Expired</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="overflow-auto rounded border" style={{ borderColor: panelBorder, maxHeight: '420px' }}>
+          <table className="text-xs border-collapse" style={{ minWidth: 'max-content', width: '100%' }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
+                {['Employee', 'Badge #', 'Training Type', 'Completion', 'Expiry', 'Training ID'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap"
+                    style={{ borderColor: panelBorder }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {taskRows.length === 0 ? (
+                <tr><td colSpan={6} className="px-4 py-6 text-center" style={dimText}>No records</td></tr>
+              ) : taskRows.map((r, i) => {
+                const isExpired = r.expiryDate && new Date(r.expiryDate) < new Date();
+                const isSoon    = !isExpired && r.expiryDate && (() => {
+                  const diff = (new Date(r.expiryDate!).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
+                  return diff >= 0 && diff <= 90;
+                })();
+                return (
+                  <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                    <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: panelBorder, color: 'hsl(var(--primary))' }}>{r.employeeName}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: panelBorder, ...dimText }}>{r.badgeNumber}</td>
+                    <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: panelBorder, color: 'hsl(var(--foreground))' }}>{r.trainingType}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: panelBorder, ...dimText }}>{r.completionDate || '—'}</td>
+                    <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: panelBorder, color: isExpired ? 'hsl(var(--destructive))' : isSoon ? 'hsl(var(--portal-status-amber))' : r.expiryDate ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>{r.expiryDate || '—'}</td>
+                    <td className="px-3 py-1.5 border-b font-mono" style={{ borderColor: panelBorder, ...dimText }}>{r.trainingId}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Default: Search ──
+  return (
+    <div>
+      {/* Search bar */}
+      <div className="relative mb-4">
+        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm select-none" style={dimText}>⌕</span>
+        <input
+          value={query}
+          onChange={e => { setQuery(e.target.value); setDetail({ kind: 'none' }); }}
+          placeholder="Search by employee name, badge number, or task number…"
+          className="w-full pl-8 pr-8 py-2 text-sm font-mono rounded-sm outline-none"
+          style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+          autoComplete="off"
+        />
+        {query && (
+          <button type="button" onClick={() => setQuery('')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs"
+            style={{ ...dimText, background: 'none', border: 'none', cursor: 'pointer' }}>✕</button>
+        )}
+      </div>
+
+      {/* No query — summary stats */}
+      {!q && (
+        <div className="grid gap-3" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
+          {[
+            { label: 'Total Records',  value: totalRecords,   color: 'hsl(var(--primary))' },
+            { label: 'Employees',      value: totalEmployees, color: 'hsl(var(--primary))' },
+            { label: 'Tasks',          value: totalTasks,     color: 'hsl(var(--primary))' },
+            ...(expiredCount > 0 ? [{ label: 'Expired Certs', value: expiredCount, color: 'hsl(var(--destructive))' }] : []),
+          ].map(s => (
+            <div key={s.label} className="rounded border p-3 text-center" style={{ borderColor: panelBorder, background: 'hsl(var(--primary) / 0.03)' }}>
+              <p className="text-2xl font-bold" style={{ color: s.color }}>{s.value}</p>
+              <p className="text-[10px] mt-0.5" style={dimText}>{s.label}</p>
             </div>
           ))}
+          <div className="rounded border p-3 flex items-center justify-center" style={{ borderColor: panelBorder, background: 'hsl(var(--primary) / 0.03)' }}>
+            <p className="text-[10px] text-center" style={dimText}>Type a name, badge #,<br />or task number to search</p>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Center — Employees */}
-      <div className="rounded border flex flex-col" style={{ borderColor: panelBorder, minHeight: '420px', maxHeight: '520px' }}>
-        <PanelHeader label="EMPLOYEES" count={employees.length} onClear={selectedEmployee ? () => setSelectedEmployee(null) : undefined} />
-        <div className="overflow-y-auto flex-1">
-          {employees.length === 0 ? (
-            <p className="px-3 py-4 text-xs text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No employees</p>
-          ) : employees.map(emp => {
-            const active = selectedEmployee === emp.name;
-            return (
-              <button key={`${emp.badge}-${emp.name}`} type="button"
-                onClick={() => setSelectedEmployee(active ? null : emp.name)}
-                className="w-full text-left px-3 py-2 border-b flex items-center justify-between gap-2 transition-colors"
-                style={{ borderColor: panelBorder, background: active ? 'hsl(var(--primary) / 0.1)' : 'transparent', cursor: 'pointer' }}>
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold truncate" style={{ color: active ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>{emp.name}</p>
-                  <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Badge {emp.badge}</p>
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>{emp.count}</span>
-                  <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>›</span>
-                </div>
-              </button>
-            );
-          })}
+      {/* Query results */}
+      {q && (matchedEmployees.length > 0 || matchedTasks.length > 0) && (
+        <div className="space-y-4">
+          {matchedEmployees.length > 0 && (
+            <div>
+              <p className="text-[10px] font-mono font-bold tracking-widest mb-1.5" style={{ color: 'hsl(var(--primary))' }}>
+                EMPLOYEES ({matchedEmployees.length})
+              </p>
+              <div className="rounded border overflow-hidden" style={{ borderColor: panelBorder }}>
+                {matchedEmployees.map((emp, i) => {
+                  const empRecords = rows.filter(r => r.employeeName === emp.name && r.badgeNumber === emp.badge);
+                  const hasExpired = empRecords.some(r => r.expiryDate && new Date(r.expiryDate) < new Date());
+                  return (
+                    <button key={`${emp.badge}-${emp.name}`} type="button"
+                      onClick={() => setDetail({ kind: 'employee', name: emp.name, badge: emp.badge })}
+                      className="w-full text-left px-3 py-2.5 flex items-center justify-between gap-3 transition-colors"
+                      style={{ borderBottom: i < matchedEmployees.length - 1 ? `1px solid ${panelBorder}` : 'none', background: 'transparent', cursor: 'pointer' }}
+                      onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.06)')}
+                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+                      <div>
+                        <span className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{emp.name}</span>
+                        <span className="text-[10px] font-mono ml-2" style={dimText}>Badge {emp.badge}</span>
+                      </div>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        {hasExpired && <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--destructive) / 0.12)', color: 'hsl(var(--destructive))' }}>expired</span>}
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>{empRecords.length} records</span>
+                        <span className="text-xs" style={dimText}>›</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {matchedTasks.length > 0 && (
+            <div>
+              <p className="text-[10px] font-mono font-bold tracking-widest mb-1.5" style={{ color: 'hsl(var(--primary))' }}>
+                TASKS ({matchedTasks.length})
+              </p>
+              <div className="rounded border overflow-hidden" style={{ borderColor: panelBorder }}>
+                {matchedTasks.map((tn, i) => {
+                  const taskRecords = rows.filter(r => r.taskNumber === tn);
+                  const uniqueEmps  = new Set(taskRecords.map(r => r.employeeName)).size;
+                  return (
+                    <button key={tn} type="button"
+                      onClick={() => setDetail({ kind: 'task', taskNumber: tn })}
+                      className="w-full text-left px-3 py-2.5 flex items-center justify-between gap-3 transition-colors"
+                      style={{ borderBottom: i < matchedTasks.length - 1 ? `1px solid ${panelBorder}` : 'none', background: 'transparent', cursor: 'pointer' }}
+                      onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.06)')}
+                      onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+                      <span className="text-xs font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{tn}</span>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>{uniqueEmps} emp · {taskRecords.length} rec</span>
+                        <span className="text-xs" style={dimText}>›</span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
-      {/* Right — Tasks */}
-      <div className="rounded border flex flex-col" style={{ borderColor: panelBorder, minHeight: '420px', maxHeight: '520px' }}>
-        <PanelHeader label="TASKS" count={tasks.length} onClear={selectedTask ? () => setSelectedTask(null) : undefined} />
-        <div className="overflow-y-auto flex-1">
-          {tasks.length === 0 ? (
-            <p className="px-3 py-4 text-xs text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks</p>
-          ) : tasks.map(t => {
-            const active   = selectedTask === t.taskNumber;
-            const empCount = new Set(rows.filter(r => (r.taskNumber || '(no task)') === t.taskNumber).map(r => r.employeeName)).size;
-            return (
-              <button key={t.taskNumber} type="button"
-                onClick={() => setSelectedTask(active ? null : t.taskNumber)}
-                className="w-full text-left px-3 py-2 border-b flex items-center justify-between gap-2 transition-colors"
-                style={{ borderColor: panelBorder, background: active ? 'hsl(var(--primary) / 0.1)' : 'transparent', cursor: 'pointer' }}>
-                <div className="min-w-0">
-                  <p className="text-xs font-mono font-semibold truncate" style={{ color: active ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>{t.taskNumber}</p>
-                  <p className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{empCount} employee{empCount !== 1 ? 's' : ''} trained</p>
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>{t.count}</span>
-                  <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>›</span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
+      {/* No results */}
+      {q && matchedEmployees.length === 0 && matchedTasks.length === 0 && (
+        <p className="text-xs text-center py-6" style={dimText}>No employees or tasks match "{query}"</p>
+      )}
     </div>
   );
 }
