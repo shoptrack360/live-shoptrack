@@ -1,1204 +1,290 @@
 {
   "logo/horizontal": {
     "mediaType": "logo",
-    "currentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-transparent-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png",
-    "searchQuery": "",
-    "alternatives": [
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-transparent-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/0668ef3b-265f-426f-9e9f-9c039c57f0dc/transparent-afe18db0-3087-48ac-bed6-bf4766074edb/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/9cd18ff7-3c0b-4e58-8f1e-8084995bcb93/transparent-2eff8afe-b3cf-4460-ac97-718df22eec4b/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/f7b9e55a-92c1-440a-941c-8d3fd62c2171/transparent-3a07fc95-de9c-4cf2-b764-72364f6314b4/logo-logo.png",
-      "/airo-assets/uploads/logo-horizontal-2a925e56.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/8cfd7d63-ffd8-45b6-9a74-fe502327b24c/horizontal-transparent-724ced33-2307-4791-813e-f8a9b2226f0d/logo-logo.png"
-    ],
-    "logoSourceMap": {
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-transparent-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png": {
-        "sessionId": "dbc46b63-fed0-4ad6-803e-5685c4175d10",
-        "logoId": "4f9c0442-25eb-4ad6-b2a8-a73b363cdf31",
-        "groupId": "87cc33ac-a5e5-4fac-92f4-569338b96e19"
-      },
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/f7b9e55a-92c1-440a-941c-8d3fd62c2171/transparent-3a07fc95-de9c-4cf2-b764-72364f6314b4/logo-logo.png": {
-        "sessionId": "f7b9e55a-92c1-440a-941c-8d3fd62c2171",
-        "logoId": "3a07fc95-de9c-4cf2-b764-72364f6314b4",
-        "groupId": "87cc33ac-a5e5-4fac-92f4-569338b96e19"
-      },
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-transparent-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png": {
-        "sessionId": "dc1f8e23-37f3-48ba-9550-0e39bb1950dc",
-        "logoId": "8236d0ae-e779-451a-bb45-3385843f8132",
-        "parentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-transparent-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png",
-        "groupId": "7fbdb3e5-430f-4fb8-bc81-71998b2d1af2"
-      },
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/9cd18ff7-3c0b-4e58-8f1e-8084995bcb93/transparent-2eff8afe-b3cf-4460-ac97-718df22eec4b/logo-logo.png": {
-        "sessionId": "9cd18ff7-3c0b-4e58-8f1e-8084995bcb93",
-        "logoId": "2eff8afe-b3cf-4460-ac97-718df22eec4b",
-        "groupId": "7fbdb3e5-430f-4fb8-bc81-71998b2d1af2"
-      },
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-transparent-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png": {
-        "sessionId": "39dd010d-a189-4bf6-82e0-091e2cbd975b",
-        "logoId": "876dc998-b484-49b2-adec-58eedefe49fa",
-        "parentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-transparent-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png",
-        "groupId": "6c703074-86c4-4929-9895-20c52d12ffed"
-      },
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/0668ef3b-265f-426f-9e9f-9c039c57f0dc/transparent-afe18db0-3087-48ac-bed6-bf4766074edb/logo-logo.png": {
-        "sessionId": "0668ef3b-265f-426f-9e9f-9c039c57f0dc",
-        "logoId": "afe18db0-3087-48ac-bed6-bf4766074edb",
-        "groupId": "6c703074-86c4-4929-9895-20c52d12ffed"
-      }
-    },
-    "solidUrlMap": {
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-transparent-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-original-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/f7b9e55a-92c1-440a-941c-8d3fd62c2171/transparent-3a07fc95-de9c-4cf2-b764-72364f6314b4/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/f7b9e55a-92c1-440a-941c-8d3fd62c2171/original-3a07fc95-de9c-4cf2-b764-72364f6314b4/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-transparent-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-original-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/9cd18ff7-3c0b-4e58-8f1e-8084995bcb93/transparent-2eff8afe-b3cf-4460-ac97-718df22eec4b/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/9cd18ff7-3c0b-4e58-8f1e-8084995bcb93/original-2eff8afe-b3cf-4460-ac97-718df22eec4b/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-transparent-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-original-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/0668ef3b-265f-426f-9e9f-9c039c57f0dc/transparent-afe18db0-3087-48ac-bed6-bf4766074edb/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/0668ef3b-265f-426f-9e9f-9c039c57f0dc/original-afe18db0-3087-48ac-bed6-bf4766074edb/logo-logo.png"
-    },
-    "mockupUrlMap": {
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-transparent-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-transparent-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-transparent-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-transparent-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-transparent-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-transparent-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png"
-    },
-    "landscapeMockupUrlMap": {},
-    "productMockupsMap": {
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/8cfd7d63-ffd8-45b6-9a74-fe502327b24c/horizontal-transparent-724ced33-2307-4791-813e-f8a9b2226f0d/logo-logo.png": [
-        {
-          "type": "mug",
-          "label": "Mug",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/8cfd7d63-ffd8-45b6-9a74-fe502327b24c/horizontal-mockup-mug-724ced33-2307-4791-813e-f8a9b2226f0d/logo-logo.png"
-        },
-        {
-          "type": "card",
-          "label": "Business Card",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/8cfd7d63-ffd8-45b6-9a74-fe502327b24c/horizontal-mockup-card-724ced33-2307-4791-813e-f8a9b2226f0d/logo-logo.png"
-        },
-        {
-          "type": "tshirt",
-          "label": "T-Shirt",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/8cfd7d63-ffd8-45b6-9a74-fe502327b24c/horizontal-mockup-tshirt-724ced33-2307-4791-813e-f8a9b2226f0d/logo-logo.png"
-        },
-        {
-          "type": "box",
-          "label": "Packaging",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/8cfd7d63-ffd8-45b6-9a74-fe502327b24c/horizontal-mockup-box-724ced33-2307-4791-813e-f8a9b2226f0d/logo-logo.png"
-        }
-      ],
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-transparent-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png": [
-        {
-          "type": "mug",
-          "label": "Mug",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-mockup-mug-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png"
-        },
-        {
-          "type": "card",
-          "label": "Business Card",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-mockup-card-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png"
-        },
-        {
-          "type": "tshirt",
-          "label": "T-Shirt",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-mockup-tshirt-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png"
-        },
-        {
-          "type": "box",
-          "label": "Packaging",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dbc46b63-fed0-4ad6-803e-5685c4175d10/horizontal-mockup-box-4f9c0442-25eb-4ad6-b2a8-a73b363cdf31/logo-logo.png"
-        }
-      ],
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-transparent-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png": [
-        {
-          "type": "mug",
-          "label": "Mug",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-mockup-mug-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png"
-        },
-        {
-          "type": "card",
-          "label": "Business Card",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-mockup-card-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png"
-        },
-        {
-          "type": "tshirt",
-          "label": "T-Shirt",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-mockup-tshirt-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png"
-        },
-        {
-          "type": "box",
-          "label": "Packaging",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-mockup-box-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png"
-        }
-      ],
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-transparent-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png": [
-        {
-          "type": "mug",
-          "label": "Mug",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-mockup-mug-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png"
-        },
-        {
-          "type": "card",
-          "label": "Business Card",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-mockup-card-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png"
-        },
-        {
-          "type": "tshirt",
-          "label": "T-Shirt",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-mockup-tshirt-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png"
-        },
-        {
-          "type": "box",
-          "label": "Packaging",
-          "url": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/39dd010d-a189-4bf6-82e0-091e2cbd975b/horizontal-mockup-box-876dc998-b484-49b2-adec-58eedefe49fa/logo-logo.png"
-        }
-      ]
-    },
-    "userModified": true,
-    "createdAt": "2026-09-21T19:50:24.342Z",
-    "lastUpdated": "2026-09-26T04:07:11.757Z",
-    "logoGroupId": "7fbdb3e5-430f-4fb8-bc81-71998b2d1af2"
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/dc1f8e23-37f3-48ba-9550-0e39bb1950dc/horizontal-transparent-8236d0ae-e779-451a-bb45-3385843f8132/logo-logo.png"
   },
   "logo/favicon": {
     "mediaType": "logo",
-    "currentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/3bb0a426-4a50-4224-a184-273768e2adb9/favicon-transparent-c18f7160-7cb0-40c2-b691-2ec6d156e06a/logo-logo.png",
-    "searchQuery": "",
-    "alternatives": [
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/5b049b71-0209-441d-ace4-4556ff2dca69/favicon-transparent-5c59794b-1dec-4c6d-bba4-a75aac7aa1e0/logo-logo.png",
-      "/airo-assets/uploads/logo-favicon-7735292b.png",
-      "/airo-assets/uploads/logo-favicon-7c1098f9.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/18be497a-493d-48be-b607-e3f16355166d/favicon-transparent-f26db008-00d1-4047-b0ab-25226d89f949/logo-logo.png"
-    ],
-    "logoSourceMap": {
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/aa4291e7-e0e7-4984-a639-3d0e8963df62/favicon-transparent-275cbbb0-c9f4-45b9-93be-e4529e0a1882/logo-logo.png": {
-        "sessionId": "aa4291e7-e0e7-4984-a639-3d0e8963df62",
-        "logoId": "275cbbb0-c9f4-45b9-93be-e4529e0a1882",
-        "groupId": "87cc33ac-a5e5-4fac-92f4-569338b96e19"
-      },
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/3bb0a426-4a50-4224-a184-273768e2adb9/favicon-transparent-c18f7160-7cb0-40c2-b691-2ec6d156e06a/logo-logo.png": {
-        "sessionId": "3bb0a426-4a50-4224-a184-273768e2adb9",
-        "logoId": "c18f7160-7cb0-40c2-b691-2ec6d156e06a",
-        "groupId": "7fbdb3e5-430f-4fb8-bc81-71998b2d1af2",
-        "parentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/aa4291e7-e0e7-4984-a639-3d0e8963df62/favicon-transparent-275cbbb0-c9f4-45b9-93be-e4529e0a1882/logo-logo.png"
-      },
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/5b049b71-0209-441d-ace4-4556ff2dca69/favicon-transparent-5c59794b-1dec-4c6d-bba4-a75aac7aa1e0/logo-logo.png": {
-        "sessionId": "5b049b71-0209-441d-ace4-4556ff2dca69",
-        "logoId": "5c59794b-1dec-4c6d-bba4-a75aac7aa1e0",
-        "groupId": "6c703074-86c4-4929-9895-20c52d12ffed",
-        "parentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/3bb0a426-4a50-4224-a184-273768e2adb9/favicon-transparent-c18f7160-7cb0-40c2-b691-2ec6d156e06a/logo-logo.png"
-      }
-    },
-    "solidUrlMap": {
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/aa4291e7-e0e7-4984-a639-3d0e8963df62/favicon-transparent-275cbbb0-c9f4-45b9-93be-e4529e0a1882/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/aa4291e7-e0e7-4984-a639-3d0e8963df62/favicon-original-275cbbb0-c9f4-45b9-93be-e4529e0a1882/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/3bb0a426-4a50-4224-a184-273768e2adb9/favicon-transparent-c18f7160-7cb0-40c2-b691-2ec6d156e06a/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/3bb0a426-4a50-4224-a184-273768e2adb9/favicon-original-c18f7160-7cb0-40c2-b691-2ec6d156e06a/logo-logo.png",
-      "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/5b049b71-0209-441d-ace4-4556ff2dca69/favicon-transparent-5c59794b-1dec-4c6d-bba4-a75aac7aa1e0/logo-logo.png": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/5b049b71-0209-441d-ace4-4556ff2dca69/favicon-original-5c59794b-1dec-4c6d-bba4-a75aac7aa1e0/logo-logo.png"
-    },
-    "userModified": true,
-    "createdAt": "2026-09-21T19:50:40.322Z",
-    "lastUpdated": "2026-09-26T04:07:13.197Z",
-    "logoGroupId": "7fbdb3e5-430f-4fb8-bc81-71998b2d1af2"
+    "currentUrl": "https://isteam.wsimg.com/genai-assistant/logoagent/customer/be4ae58b-481a-44af-806d-c9b629532c14/session/3bb0a426-4a50-4224-a184-273768e2adb9/favicon-transparent-c18f7160-7cb0-40c2-b691-2ec6d156e06a/logo-logo.png"
   },
   "debug/screenshot-latest": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest-16750472.jpg",
-    "searchQuery": "api credentials and secret keys interface",
-    "alternatives": [
-      "/airo-assets/uploads/debug-screenshot-latest-633ecfdd.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-09-22T03:57:04.109Z",
-    "lastUpdated": "2026-09-24T01:34:43.773Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-latest-633ecfdd.jpg": "e8miftci25_1790047275107_file_SyN7yFS5Xa.jpg",
-      "/airo-assets/uploads/debug-screenshot-latest-16750472.jpg": "e8miftci25_1790213477842_file_QsG2UJQi-7.jpg"
-    },
-    "uploadContentHash": "82e8456a5c239f8ae0ae47a8a82ebb8e988e480f20d6687b06ab860efe04e4b5",
-    "caption": "api credentials and secret keys interface"
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest-16750472.jpg"
   },
   "debug/screenshot-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-1-c5332ca7.jpg",
-    "searchQuery": "secret key management interface form",
-    "alternatives": [
-      "/airo-assets/uploads/debug-screenshot-1-89e8efed.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-09-22T04:01:24.268Z",
-    "lastUpdated": "2026-09-24T01:34:44.394Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-1-89e8efed.jpg": "e8miftci25_1790047096638_file_Yo57TlQ_5d.jpg",
-      "/airo-assets/uploads/debug-screenshot-1-c5332ca7.jpg": "e8miftci25_1790213215172_file_ygUJPady8p.jpg"
-    },
-    "uploadContentHash": "116ea37ce38feb87492809ece95f628df4aa34366348eedbd4922b72033d05fd",
-    "caption": "secret key management interface form"
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-1-c5332ca7.jpg"
   },
   "debug/screenshot-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-2-99a5ad1d.jpg",
-    "searchQuery": "database query editor interface with code",
-    "alternatives": [
-      "/airo-assets/uploads/debug-screenshot-2-16234137.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-09-22T04:01:24.531Z",
-    "lastUpdated": "2026-09-24T01:34:44.692Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-2-16234137.jpg": "e8miftci25_1790047139138_file_Hex67rpRov.jpg",
-      "/airo-assets/uploads/debug-screenshot-2-99a5ad1d.jpg": "e8miftci25_1790212582298_file_OcgCQRGB3j.jpg"
-    },
-    "uploadContentHash": "8a9e071ef92c30b69ab32dfa51e57d70d2533fe8277c12ff542e43b0c8a73a86",
-    "caption": "database query editor interface with code"
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-2-99a5ad1d.jpg"
   },
   "debug/screenshot-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-3-6bb849fc.jpg",
-    "searchQuery": "all-time receiving inspection database table",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-22T04:01:24.769Z",
-    "lastUpdated": "2026-09-22T04:01:24.769Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-3-6bb849fc.jpg": "e8miftci25_1790047183593_file_i0cS4UsQQH.jpg"
-    },
-    "uploadContentHash": "54b453faefc882159527fc9aa5040324e6177a6a4b99f86b659bcb38baf64d9d",
-    "caption": "all-time receiving inspection database table"
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-3-6bb849fc.jpg"
   },
   "debug/screenshot-4": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-4-dd961e88.jpg",
-    "searchQuery": "rec ncr log by po database table",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-22T04:01:25.002Z",
-    "lastUpdated": "2026-09-22T04:01:25.002Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-4-dd961e88.jpg": "e8miftci25_1790047055327_file_37FxcZZWzJ.jpg"
-    },
-    "uploadContentHash": "ba0da420ef2b9e1a7985ff2b139e4ff66e29b2524b4d8fd2d21c14842f3ee57d",
-    "caption": "rec ncr log by po database table"
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-4-dd961e88.jpg"
   },
   "debug/screenshot-latest2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest2-975b083f.jpg",
-    "searchQuery": "api token secret management interface",
-    "alternatives": [
-      "/airo-assets/uploads/debug-screenshot-latest2-096563b5.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-09-22T04:11:35.872Z",
-    "lastUpdated": "2026-09-24T01:34:44.032Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-screenshot-latest2-096563b5.jpg": "e8miftci25_1790050100645_file_OBf12c5IQg.jpg",
-      "/airo-assets/uploads/debug-screenshot-latest2-975b083f.jpg": "e8miftci25_1790213336168_file_WPx2-xszSc.jpg"
-    },
-    "uploadContentHash": "588c657730af89fdd05002cfdd63a0a4ad58b5381dc27f3c337bb594023667f7",
-    "caption": "api token secret management interface"
+    "currentUrl": "/airo-assets/uploads/debug-screenshot-latest2-975b083f.jpg"
   },
   "logo/primary": {
-    "lightSurfaceUrl": "/airo-assets/uploads/logo-primary-7c1098f9.png",
-    "surfaceMode": "light",
-    "currentUrl": "/airo-assets/uploads/logo-primary-7c1098f9.png",
-    "userModified": true,
     "mediaType": "logo",
-    "searchQuery": "",
-    "alternatives": [
-      "/airo-assets/uploads/logo-primary-34e252c0.png"
-    ],
-    "uploadSources": {
-      "/airo-assets/uploads/logo-primary-34e252c0.png": "e8miftci25_1790053312193_file_kHGnynj_bc.png",
-      "/airo-assets/uploads/logo-primary-7c1098f9.png": "e8miftci25_1790289880300_file_KUzmqbUevL.png"
-    },
-    "uploadContentHash": "c9974bcad9891ec06e314645e6e7e352b8d86f53c75f15b9c2bde591ca51c44c",
-    "createdAt": "2026-09-22T05:02:38.519Z",
-    "lastUpdated": "2026-09-24T22:46:07.165Z",
+    "currentUrl": "/airo-assets/uploads/logo-primary-7c1098f9.png",
+    "lightSurfaceUrl": "/airo-assets/uploads/logo-primary-7c1098f9.png",
     "naturalOrientation": "square"
   },
   "logo/vertical": {
-    "lightSurfaceUrl": "/airo-assets/uploads/logo-vertical-c518116b.png",
-    "surfaceMode": "light",
-    "currentUrl": "/airo-assets/uploads/logo-vertical-c518116b.png",
-    "userModified": true,
     "mediaType": "logo",
-    "searchQuery": "",
-    "alternatives": [
-      "/airo-assets/uploads/logo-vertical-8ea61bf5.png"
-    ],
-    "uploadSources": {
-      "/airo-assets/uploads/logo-vertical-8ea61bf5.png": "e8miftci25_1790053312193_file_kHGnynj_bc.png",
-      "/airo-assets/uploads/logo-vertical-c518116b.png": "e8miftci25_1790289880300_file_KUzmqbUevL.png"
-    },
-    "uploadContentHash": "c9974bcad9891ec06e314645e6e7e352b8d86f53c75f15b9c2bde591ca51c44c",
-    "createdAt": "2026-09-22T05:02:38.519Z",
-    "lastUpdated": "2026-09-24T22:46:07.165Z",
+    "currentUrl": "/airo-assets/uploads/logo-vertical-c518116b.png",
+    "lightSurfaceUrl": "/airo-assets/uploads/logo-vertical-c518116b.png",
     "naturalOrientation": "vertical"
   },
   "ncr-template/reference-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/ncr-template-reference-1-fe72375e.jpg",
-    "searchQuery": "non-conformance tracking form with process steps",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-23T20:41:52.068Z",
-    "lastUpdated": "2026-09-23T20:41:52.068Z",
-    "uploadSources": {
-      "/airo-assets/uploads/ncr-template-reference-1-fe72375e.jpg": "e8miftci25_1790195962213_file_udzkQCNi1e.jpg"
-    },
-    "uploadContentHash": "5992e70546cd6372ee65da9640de0393b080d57f7225412a2765797934839b38",
-    "caption": "non-conformance tracking form with process steps"
+    "currentUrl": "/airo-assets/uploads/ncr-template-reference-1-fe72375e.jpg"
   },
   "ncr-template/reference-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/ncr-template-reference-2-9c0d0d53.jpg",
-    "searchQuery": "report shortcuts menu interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-23T20:41:52.283Z",
-    "lastUpdated": "2026-09-23T20:41:52.283Z",
-    "uploadSources": {
-      "/airo-assets/uploads/ncr-template-reference-2-9c0d0d53.jpg": "e8miftci25_1790183558722_file_f9JdpFvBmu.jpg"
-    },
-    "uploadContentHash": "de2a1d31668ddb7ae1a59a6f4616945dce4bdaab7a0c257b0423cf64c289323f",
-    "caption": "report shortcuts menu interface"
+    "currentUrl": "/airo-assets/uploads/ncr-template-reference-2-9c0d0d53.jpg"
   },
   "debug/gcp-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gcp-1-0dd178e5.jpg",
-    "searchQuery": "new project creation form interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T02:00:49.487Z",
-    "lastUpdated": "2026-09-24T02:00:49.487Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gcp-1-0dd178e5.jpg": "e8miftci25_1790209967128_file_hDOTAmZIkN.jpg"
-    },
-    "uploadContentHash": "0976372b04a9a43a52bf35f4590a85946baca4bb2c686e3b81837cc73c2594a2",
-    "caption": "new project creation form interface"
+    "currentUrl": "/airo-assets/uploads/debug-gcp-1-0dd178e5.jpg"
   },
   "debug/gcp-4": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gcp-4-e952760e.jpg",
-    "searchQuery": "bigquery sql editor interface untitled query",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T02:00:56.975Z",
-    "lastUpdated": "2026-09-24T02:00:56.975Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gcp-4-e952760e.jpg": "e8miftci25_1790211756380_file_zW1MRwluzp.jpg"
-    },
-    "uploadContentHash": "eb2dff25e73183a9e326389a2ef565600886d001004aec59e2cd30e03a4da34a",
-    "caption": "bigquery sql editor interface untitled query"
+    "currentUrl": "/airo-assets/uploads/debug-gcp-4-e952760e.jpg"
   },
   "debug/gcp-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gcp-3-4c1bc93c.jpg",
-    "searchQuery": "bigquery api service details metrics dashboard",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T02:00:57.260Z",
-    "lastUpdated": "2026-09-24T02:00:57.260Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gcp-3-4c1bc93c.jpg": "e8miftci25_1790210644989_file_yeIfIWc8yU.jpg"
-    },
-    "uploadContentHash": "375fb2e408da68cdb7be1be1b10f501995bc57478a9e50c88b665eeae52f48a8",
-    "caption": "bigquery api service details metrics dashboard"
+    "currentUrl": "/airo-assets/uploads/debug-gcp-3-4c1bc93c.jpg"
   },
   "debug/gcp-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gcp-2-853622d5.jpg",
-    "searchQuery": "google datastream api documentation page",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T02:00:57.566Z",
-    "lastUpdated": "2026-09-24T02:00:57.566Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gcp-2-853622d5.jpg": "e8miftci25_1790210393158_file_ylMqLZbXBq.jpg"
-    },
-    "uploadContentHash": "f4b315c863d91802dd02da16529b2ae01e4b8ab55a816899576be9caa4a74958",
-    "caption": "google datastream api documentation page"
+    "currentUrl": "/airo-assets/uploads/debug-gcp-2-853622d5.jpg"
   },
   "debug/gcp-progress-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gcp-progress-1-35afb3d0.jpg",
-    "searchQuery": "google datastream api product details page",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T02:27:03.516Z",
-    "lastUpdated": "2026-09-24T02:27:03.516Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gcp-progress-1-35afb3d0.jpg": "e8miftci25_1790215789632_file_4bPyvWPOoM.jpg"
-    },
-    "uploadContentHash": "91a4ffb81afc79f0917f62bc5b9432da3a9a2fcf40fc1cad52c862607b7d3223",
-    "caption": "google datastream api product details page"
+    "currentUrl": "/airo-assets/uploads/debug-gcp-progress-1-35afb3d0.jpg"
   },
   "debug/gcp-progress-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gcp-progress-2-22e8b880.jpg",
-    "searchQuery": "connection profiles management interface table",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T02:27:03.831Z",
-    "lastUpdated": "2026-09-24T02:27:03.831Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gcp-progress-2-22e8b880.jpg": "e8miftci25_1790216017510_file_aNtOrtMtQ_.jpg"
-    },
-    "uploadContentHash": "372cfa825047999d6c7d74dc00e182c57df01397804ab580fb1f0a405f64d6fb",
-    "caption": "connection profiles management interface table"
+    "currentUrl": "/airo-assets/uploads/debug-gcp-progress-2-22e8b880.jpg"
   },
   "debug/reports-ref-4": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-reports-ref-4-b8a2e549.jpg",
-    "searchQuery": "dashboard metrics rework hours productivity approval",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T08:07:33.589Z",
-    "lastUpdated": "2026-09-24T08:07:33.589Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-reports-ref-4-b8a2e549.jpg": "e8miftci25_1790236011115_file_CykuK59Ilv.jpg"
-    },
-    "uploadContentHash": "aaa76ad0e35e4266891c2227d7a67185533a3555efe4163f159c3670612999ba",
-    "caption": "dashboard metrics rework hours productivity approval"
+    "currentUrl": "/airo-assets/uploads/debug-reports-ref-4-b8a2e549.jpg"
   },
   "debug/reports-ref-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-reports-ref-3-63d20493.jpg",
-    "searchQuery": "website navigation menu three sections",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T08:07:33.841Z",
-    "lastUpdated": "2026-09-24T08:07:33.841Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-reports-ref-3-63d20493.jpg": "e8miftci25_1790236428006_file_cm682A_X97.jpg"
-    },
-    "uploadContentHash": "18d9bf8fd19b01bbf47f133d477346dbfcc6fff81c418076f6ebba38fab2f3b1",
-    "caption": "website navigation menu three sections"
+    "currentUrl": "/airo-assets/uploads/debug-reports-ref-3-63d20493.jpg"
   },
   "debug/reports-ref-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-reports-ref-1-bc19efcb.jpg",
-    "searchQuery": "admin dashboard with productivity metrics",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T08:07:34.090Z",
-    "lastUpdated": "2026-09-24T08:07:34.090Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-reports-ref-1-bc19efcb.jpg": "e8miftci25_1790236903899_file_LZwG--dE6x.jpg"
-    },
-    "uploadContentHash": "d23db6de0b0017c5e7238d5788334740d946018cbceb738f803da2a94a88593e",
-    "caption": "admin dashboard with productivity metrics"
+    "currentUrl": "/airo-assets/uploads/debug-reports-ref-1-bc19efcb.jpg"
   },
   "debug/reports-ref-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-reports-ref-2-fe82794a.jpg",
-    "searchQuery": "operations workspace dashboard interface system",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T08:07:34.368Z",
-    "lastUpdated": "2026-09-24T08:07:34.368Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-reports-ref-2-fe82794a.jpg": "e8miftci25_1790236870911_file_AxV52H4sex.jpg"
-    },
-    "uploadContentHash": "935b426c051628640d893322404eb1a79351ea0e84558eb8b81feff3f5dee33e",
-    "caption": "operations workspace dashboard interface system"
+    "currentUrl": "/airo-assets/uploads/debug-reports-ref-2-fe82794a.jpg"
   },
   "debug/clockout-ref": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-clockout-ref-c6fe976a.jpg",
-    "searchQuery": "status filter in progress completed buttons",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T10:43:54.891Z",
-    "lastUpdated": "2026-09-24T10:43:54.891Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-clockout-ref-c6fe976a.jpg": "e8miftci25_1790246118000_file_YNdCnbkesg.jpg"
-    },
-    "uploadContentHash": "004b585252f2f453ec22c34b8351888799181c1f8f1ddb3e993eb6ce22831542",
-    "caption": "status filter in progress completed buttons"
+    "currentUrl": "/airo-assets/uploads/debug-clockout-ref-c6fe976a.jpg"
   },
   "debug/tracker-ref-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-2-59a95d51.jpg",
-    "searchQuery": "employee details profile information screen",
-    "alternatives": [
-      "/airo-assets/uploads/debug-tracker-ref-2-71663b06.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-09-24T12:00:56.913Z",
-    "lastUpdated": "2026-09-24T12:18:17.999Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-tracker-ref-2-71663b06.jpg": "e8miftci25_1790250800678_file_7prZfm-Jxf.jpg",
-      "/airo-assets/uploads/debug-tracker-ref-2-59a95d51.jpg": "e8miftci25_1790251505918_file_G12aokYKMt.jpg"
-    },
-    "uploadContentHash": "80772ef2023dd2b796f392116dbff1492986d72825f438f10b4e0df38a22d286",
-    "caption": "employee details profile information screen"
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-2-59a95d51.jpg"
   },
   "debug/tracker-ref-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-3-1c780fbe.jpg",
-    "searchQuery": "task list employees trained management interface",
-    "alternatives": [
-      "/airo-assets/uploads/debug-tracker-ref-3-3cefa7d2.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-09-24T12:00:57.197Z",
-    "lastUpdated": "2026-09-24T12:18:23.508Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-tracker-ref-3-3cefa7d2.jpg": "e8miftci25_1790250922559_file_DaV4SlHkW5.jpg",
-      "/airo-assets/uploads/debug-tracker-ref-3-1c780fbe.jpg": "e8miftci25_1790251576446_file_WTgMbWicHu.jpg"
-    },
-    "uploadContentHash": "e81c04596f5ec9fef4b61b10003695600700fd351eaa1a1b317cfc7fac800d16",
-    "caption": "task list employees trained management interface"
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-3-1c780fbe.jpg"
   },
   "debug/tracker-ref-4": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-4-efed9769.jpg",
-    "searchQuery": "task details interface with empty items list",
-    "alternatives": [
-      "/airo-assets/uploads/debug-tracker-ref-4-0c59eeb1.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-09-24T12:00:57.490Z",
-    "lastUpdated": "2026-09-24T12:18:27.025Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-tracker-ref-4-0c59eeb1.jpg": "e8miftci25_1790250983760_file_yq6yA_hzBF.jpg",
-      "/airo-assets/uploads/debug-tracker-ref-4-efed9769.jpg": "e8miftci25_1790251615402_file_ZSBWZb5-ar.jpg"
-    },
-    "uploadContentHash": "92cbe712355cef0d5f0c536f25357598a67ac3fea6ae0beaa2dc7e16fe53b268",
-    "caption": "task details interface with empty items list"
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-4-efed9769.jpg"
   },
   "debug/tracker-ref-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-1-25c4518c.jpg",
-    "searchQuery": "aircraft production dashboard metrics analytics",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T12:00:57.790Z",
-    "lastUpdated": "2026-09-24T12:00:57.790Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-tracker-ref-1-25c4518c.jpg": "e8miftci25_1790242553077_file_s1ZOAjIrxO.jpg"
-    },
-    "uploadContentHash": "558ff564e129b73f0911b9595dd754af1b59b570c0a719205a7d212ef06cbc35",
-    "caption": "aircraft production dashboard metrics analytics"
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-1-25c4518c.jpg"
   },
   "debug/tracker-ref-5": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-5-911e3864.jpg",
-    "searchQuery": "employee training certification form interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T12:18:30.341Z",
-    "lastUpdated": "2026-09-24T12:18:30.341Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-tracker-ref-5-911e3864.jpg": "e8miftci25_1790251663325_file_siGrV7sUET.jpg"
-    },
-    "uploadContentHash": "23701e85d6fc6e35f46023d3d3aa1be24327de171cd1a63f5e571ecaa2a418b2",
-    "caption": "employee training certification form interface"
+    "currentUrl": "/airo-assets/uploads/debug-tracker-ref-5-911e3864.jpg"
   },
   "debug/login-issue-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-login-issue-1-2ddfb741.jpg",
-    "searchQuery": "corporate access portal login screen interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T18:36:17.639Z",
-    "lastUpdated": "2026-09-24T18:36:17.639Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-login-issue-1-2ddfb741.jpg": "e8miftci25_1790272815035_file_VzlftX7Uql.jpg"
-    },
-    "uploadContentHash": "68e2927592fef9ab89f4fe7c7265f42f863dba9969368febb07dbf8de9292c9c",
-    "caption": "corporate access portal login screen interface"
+    "currentUrl": "/airo-assets/uploads/debug-login-issue-1-2ddfb741.jpg"
   },
   "debug/login-issue-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-login-issue-2-e90a3408.jpg",
-    "searchQuery": "gcp service account configuration settings interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T18:36:21.093Z",
-    "lastUpdated": "2026-09-24T18:36:21.093Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-login-issue-2-e90a3408.jpg": "e8miftci25_1790273278289_file_E6avg2Rmeh.jpg"
-    },
-    "uploadContentHash": "decec29abb26cbeb5bca98dcf5eaac747d783d92d8f831e857a03e415c5b2fbd",
-    "caption": "gcp service account configuration settings interface"
+    "currentUrl": "/airo-assets/uploads/debug-login-issue-2-e90a3408.jpg"
   },
   "debug/login-issue-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-login-issue-3-389b83ba.jpg",
-    "searchQuery": "navigation menu with three portal options",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T18:36:24.141Z",
-    "lastUpdated": "2026-09-24T18:36:24.141Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-login-issue-3-389b83ba.jpg": "e8miftci25_1790273959182_file_ONr4cQq0uK.jpg"
-    },
-    "uploadContentHash": "b27f02909c3207b4bfcc0cf3e5f8b2b572acb04b2f127ebf9e3dd47440f45064",
-    "caption": "navigation menu with three portal options"
+    "currentUrl": "/airo-assets/uploads/debug-login-issue-3-389b83ba.jpg"
   },
   "debug/button-ref": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-button-ref-8f78cbaa.jpg",
-    "searchQuery": "shoptrack live secure internet login portal",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-24T23:19:10.120Z",
-    "lastUpdated": "2026-09-24T23:19:10.120Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-button-ref-8f78cbaa.jpg": "e8miftci25_1790291073395_file_WrowwwnU7N.jpg"
-    },
-    "uploadContentHash": "9505558bd7ee02388cb1943c8a3df059c5c675e9095dbda0fa16b73cb3275451",
-    "caption": "shoptrack live secure internet login portal"
+    "currentUrl": "/airo-assets/uploads/debug-button-ref-8f78cbaa.jpg"
   },
   "debug/domain-dropdown": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-domain-dropdown-d583438e.jpg",
-    "searchQuery": "domain management list with status indicators",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-25T22:17:32.285Z",
-    "lastUpdated": "2026-09-25T22:17:32.285Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-domain-dropdown-d583438e.jpg": "e8miftci25_1790374451472_file_blJdhRv1B6.jpg"
-    },
-    "uploadContentHash": "c9e7654033ef3bf1391859bf4db49c26bfc7893029d5034ee03ae14435f4fb81",
-    "caption": "domain management list with status indicators"
+    "currentUrl": "/airo-assets/uploads/debug-domain-dropdown-d583438e.jpg"
   },
   "debug/report-shortcut-issue-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-report-shortcut-issue-1-beb4933a.png",
-    "searchQuery": "shoptrack 360 logo brand identity",
-    "alternatives": [
-      "/airo-assets/uploads/debug-report-shortcut-issue-1-89cb4d41.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-09-26T06:47:55.173Z",
-    "lastUpdated": "2026-09-26T20:32:41.994Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-report-shortcut-issue-1-89cb4d41.jpg": "e8miftci25_1790405188741_file_XwlMmlf1D1.jpg",
-      "/airo-assets/uploads/debug-report-shortcut-issue-1-beb4933a.png": "e8miftci25_1790394544618_file_qHEsorjQGb.png"
-    },
-    "uploadContentHash": "9b8ed920c97480374bfd119ee39f7bb2e7b83b93760ed11d5419153cd5ea910a",
-    "caption": "shoptrack 360 logo brand identity"
+    "currentUrl": "/airo-assets/uploads/debug-report-shortcut-issue-1-beb4933a.png"
   },
   "debug/report-shortcut-issue-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-report-shortcut-issue-2-215aec5d.jpg",
-    "searchQuery": "dashboard menu actual hours qa activities",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-26T06:47:55.387Z",
-    "lastUpdated": "2026-09-26T06:47:55.387Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-report-shortcut-issue-2-215aec5d.jpg": "e8miftci25_1790400729602_file_wXTBvRLx2m.jpg"
-    },
-    "uploadContentHash": "f84852b82b006075e6c5a72433d7b7d473dba606447de3e1024b5637c6b753ae",
-    "caption": "dashboard menu actual hours qa activities"
+    "currentUrl": "/airo-assets/uploads/debug-report-shortcut-issue-2-215aec5d.jpg"
   },
   "debug/flash-issue-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-flash-issue-2-06b37575.jpg",
-    "searchQuery": "productivity dashboard with task metrics display",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-29T04:32:45.178Z",
-    "lastUpdated": "2026-09-29T06:38:08.413Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-flash-issue-2-06b37575.jpg": "e8miftci25_1790652083885_file_cFpwqO5Yj9.jpg"
-    },
-    "uploadContentHash": "fddb757eb22d0e158bc9d611bdadf9b6ed77223591fe982873d1b93e31c2d8b5",
-    "caption": "productivity dashboard with task metrics display"
+    "currentUrl": "/airo-assets/uploads/debug-flash-issue-2-06b37575.jpg"
   },
   "debug/flash-issue-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-flash-issue-1-9c54cd34.jpg",
-    "searchQuery": "dashboard displaying work metrics and analytics",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-29T04:32:45.443Z",
-    "lastUpdated": "2026-09-29T04:32:45.443Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-flash-issue-1-9c54cd34.jpg": "e8miftci25_1790652140845_file_I8o5rNqy7x.jpg"
-    },
-    "uploadContentHash": "2e7a7c787a809ee51b814c5398348e79179fbc47214143b00b871e8a6aa7fcdd",
-    "caption": "dashboard displaying work metrics and analytics"
+    "currentUrl": "/airo-assets/uploads/debug-flash-issue-1-9c54cd34.jpg"
   },
   "debug/report-upload-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-report-upload-1-1ab20bdc.jpg",
-    "searchQuery": "operations workspace dashboard interface metrics",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-29T06:53:20.713Z",
-    "lastUpdated": "2026-09-29T06:53:20.713Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-report-upload-1-1ab20bdc.jpg": "e8miftci25_1790658122934_file_YRWKm7mdSg.jpg"
-    },
-    "uploadContentHash": "5c338e008d80e046e21620d737f96e906a47a5ff75f0b299999da9fac1b57cae",
-    "caption": "operations workspace dashboard interface metrics"
+    "currentUrl": "/airo-assets/uploads/debug-report-upload-1-1ab20bdc.jpg"
   },
   "debug/report-upload-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-report-upload-2-c148317e.jpg",
-    "searchQuery": "retro terminal dashboard with task logs",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-29T06:53:21.092Z",
-    "lastUpdated": "2026-09-29T06:53:21.092Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-report-upload-2-c148317e.jpg": "e8miftci25_1790659088142_file_l2RW8NHruv.jpg"
-    },
-    "uploadContentHash": "08d4b4b0d4d48c970dbc3d76e76a350a10d39acafde182a7fd3b45aa349a4a50",
-    "caption": "retro terminal dashboard with task logs"
+    "currentUrl": "/airo-assets/uploads/debug-report-upload-2-c148317e.jpg"
   },
   "debug/status-report-reference": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-status-report-reference-0d57f422.jpg",
-    "searchQuery": "admin control panel system status interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-09-29T07:21:12.346Z",
-    "lastUpdated": "2026-09-29T07:21:18.385Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-status-report-reference-0d57f422.jpg": "e8miftci25_1790666053227_file_MzJfw8KO6Z.jpg"
-    },
-    "uploadContentHash": "f2efc0b2dc611243d7a14b1a3e31af15fd4a1f258d9b33c7114c86a675593620",
-    "caption": "admin control panel system status interface"
+    "currentUrl": "/airo-assets/uploads/debug-status-report-reference-0d57f422.jpg"
   },
   "pages/explore/hero-video": {
     "mediaType": "video",
-    "currentUrl": "/airo-assets/uploads/pages-explore-hero-video-f2d58d66.mp4",
-    "searchQuery": "shoptrack live aircraft maintenance dashboard analytics",
-    "alternatives": [
-      "/airo-assets/uploads/pages-explore-hero-video-7f42fe0d.mp4"
-    ],
-    "userModified": true,
-    "createdAt": "2026-09-30T07:13:43.534Z",
-    "lastUpdated": "2026-09-30T07:25:01.733Z",
-    "uploadSources": {
-      "/airo-assets/uploads/pages-explore-hero-video-7f42fe0d.mp4": "e8miftci25_1790752329107_file_4l44nKDKyh.mp4",
-      "/airo-assets/uploads/pages-explore-hero-video-f2d58d66.mp4": "e8miftci25_1790753024287_file_nPWkwerjO2.mp4"
-    },
-    "uploadContentHash": "f2d58d66bc97177fe74d4874e6094d277edfb90bf48b091e013cf93f9ecad3a0",
-    "caption": "shoptrack live aircraft maintenance dashboard analytics"
+    "currentUrl": "/airo-assets/uploads/pages-explore-hero-video-f2d58d66.mp4"
   },
   "debug/registry-issue-latest": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-registry-issue-latest-86347611.jpg",
-    "searchQuery": "airo beta project management interface dashboard",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-01T04:37:05.920Z",
-    "lastUpdated": "2026-10-01T04:37:05.920Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-registry-issue-latest-86347611.jpg": "e8miftci25_1790829152289_file_LxJ1EQMEn9.jpg"
-    },
-    "uploadContentHash": "eb0747137fc67c958ea71a04ae8047aa223d14c42aca9eb0c5ca7682d62089c2",
-    "caption": "airo beta project management interface dashboard"
+    "currentUrl": "/airo-assets/uploads/debug-registry-issue-latest-86347611.jpg"
   },
   "debug/sn-filter-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-sn-filter-1-a7da42d5.jpg",
-    "searchQuery": "aircraft production dashboard analytics metrics",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-01T19:58:08.566Z",
-    "lastUpdated": "2026-10-01T19:58:08.566Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-sn-filter-1-a7da42d5.jpg": "e8miftci25_1790882647698_file_QVg7LnkX0D.jpg"
-    },
-    "uploadContentHash": "4d20bdb5b8780edfc9f2283807fc7bc8c0e5ba78be8ac8c89c799ccae3607bc0",
-    "caption": "aircraft production dashboard analytics metrics"
+    "currentUrl": "/airo-assets/uploads/debug-sn-filter-1-a7da42d5.jpg"
   },
   "debug/sn-filter-latest": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-sn-filter-latest-321939a6.jpg",
-    "searchQuery": "data parameter configuration interface form",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-01T19:58:08.902Z",
-    "lastUpdated": "2026-10-01T19:58:08.902Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-sn-filter-latest-321939a6.jpg": "e8miftci25_1790884140231_file_yhDya58i2Y.jpg"
-    },
-    "uploadContentHash": "41735d224ab02ff9b259b025ff2642ed2944f590c2433df63be8a44f10531564",
-    "caption": "data parameter configuration interface form"
+    "currentUrl": "/airo-assets/uploads/debug-sn-filter-latest-321939a6.jpg"
   },
   "debug/appsheet-gdash-ref": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-appsheet-gdash-ref-b7faf9d7.jpg",
-    "searchQuery": "aircraft production dashboard metrics analytics",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-03T03:47:49.459Z",
-    "lastUpdated": "2026-10-03T03:47:49.459Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-appsheet-gdash-ref-b7faf9d7.jpg": "e8miftci25_1790999259012_file_F5pLgP_gr-.jpg"
-    },
-    "uploadContentHash": "ae49e0a585b6b86da888e3341658380eec9d00f275c24e9699a743e98574fad8",
-    "caption": "aircraft production dashboard metrics analytics"
+    "currentUrl": "/airo-assets/uploads/debug-appsheet-gdash-ref-b7faf9d7.jpg"
   },
   "debug/wo-add-button-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-1-1ce1be0b.jpg",
-    "searchQuery": "software development interface code repository",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-03T19:58:33.649Z",
-    "lastUpdated": "2026-10-03T19:58:33.649Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-wo-add-button-1-1ce1be0b.jpg": "e8miftci25_1791057344634_file_3WxEu8QVQy.jpg"
-    },
-    "uploadContentHash": "129e42820eb4a53470519fec8461f91a2a8f51a975a7bf542aa1b4a4484ad974",
-    "caption": "software development interface code repository"
+    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-1-1ce1be0b.jpg"
   },
   "debug/wo-add-button-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-2-51a09d6f.jpg",
-    "searchQuery": "work order planner log interface dashboard",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-03T19:58:33.995Z",
-    "lastUpdated": "2026-10-03T19:58:33.995Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-wo-add-button-2-51a09d6f.jpg": "e8miftci25_1791057300119_file_T3bWo7KSsY.jpg"
-    },
-    "uploadContentHash": "a3131b83a7366b247f068201ead6a1c6a46b89908f167f058520a72743eddf8c",
-    "caption": "work order planner log interface dashboard"
+    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-2-51a09d6f.jpg"
   },
   "debug/wo-add-button-issue-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-issue-1-d3c8e7d0.jpg",
-    "searchQuery": "wo planner work order management interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-03T20:29:36.154Z",
-    "lastUpdated": "2026-10-03T20:29:36.154Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-wo-add-button-issue-1-d3c8e7d0.jpg": "e8miftci25_1791057928751_file_CzfMOKWNny.jpg"
-    },
-    "uploadContentHash": "395b200f8302795b0a03b34b4361fc00948d465b9f9689176270becbe1d30360",
-    "caption": "wo planner work order management interface"
+    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-issue-1-d3c8e7d0.jpg"
   },
   "debug/wo-add-button-issue-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-issue-2-3afe63ac.jpg",
-    "searchQuery": "work order task management system interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-03T20:29:40.258Z",
-    "lastUpdated": "2026-10-03T20:29:40.258Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-wo-add-button-issue-2-3afe63ac.jpg": "e8miftci25_1791058026017_file_ZZ0eqAFZKA.jpg"
-    },
-    "uploadContentHash": "1ec09c8d3d3ab10987d357be32d5c2766c8f44f45793bd84f704218e3f547b2b",
-    "caption": "work order task management system interface"
+    "currentUrl": "/airo-assets/uploads/debug-wo-add-button-issue-2-3afe63ac.jpg"
   },
   "debug/mro-ref-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-mro-ref-2-2d5fc383.jpg",
-    "searchQuery": "operations and qa overview labor distribution dashboard",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-04T04:41:13.442Z",
-    "lastUpdated": "2026-10-04T20:29:02.414Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-mro-ref-2-2d5fc383.jpg": "e8miftci25_1791088112634_file_3caJHCDWbe.jpg"
-    },
-    "uploadContentHash": "ea39045f0e64ce0133b368a477fa667bccb85f1496a63bb3443206a6e1888e2a",
-    "caption": "operations and qa overview labor distribution dashboard"
+    "currentUrl": "/airo-assets/uploads/debug-mro-ref-2-2d5fc383.jpg"
   },
   "debug/mro-ref-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-mro-ref-1-f2715b2a.jpg",
-    "searchQuery": "shop timesheet data work order records",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-04T04:41:13.685Z",
-    "lastUpdated": "2026-10-04T20:29:03.167Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-mro-ref-1-f2715b2a.jpg": "e8miftci25_1791087769831_file_lezkHAzqCO.jpg"
-    },
-    "uploadContentHash": "5409cffd835842633e12699f564528d8054e2779e09ea61c66cf18e101042d6d",
-    "caption": "shop timesheet data work order records"
+    "currentUrl": "/airo-assets/uploads/debug-mro-ref-1-f2715b2a.jpg"
   },
   "debug/mro-ref-4": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-mro-ref-4-c829fc65.jpg",
-    "searchQuery": "qa tracker interface search records form",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-04T04:41:13.928Z",
-    "lastUpdated": "2026-10-04T20:29:02.684Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-mro-ref-4-c829fc65.jpg": "e8miftci25_1791088371823_file_DcYDTJx5OH.jpg"
-    },
-    "uploadContentHash": "cfcdb32fc6727db059c2a56ad09d42667981eba3cc52c1bcb7abc75b5e0f182c",
-    "caption": "qa tracker interface search records form"
+    "currentUrl": "/airo-assets/uploads/debug-mro-ref-4-c829fc65.jpg"
   },
   "debug/mro-ref-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-mro-ref-3-d5cf18cd.jpg",
-    "searchQuery": "shop timesheet data work orders completed",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-04T04:41:14.202Z",
-    "lastUpdated": "2026-10-04T20:29:02.966Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-mro-ref-3-d5cf18cd.jpg": "e8miftci25_1791088149337_file_5_S49K1q2Z.jpg"
-    },
-    "uploadContentHash": "4fe0d646e8c12126bf1783ff681f5eb52c60f2ee94aebb50a4390c8c6a05999d",
-    "caption": "shop timesheet data work orders completed"
+    "currentUrl": "/airo-assets/uploads/debug-mro-ref-3-d5cf18cd.jpg"
   },
   "debug/mro-demo-ref": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-mro-demo-ref-0f1fe925.jpg",
-    "searchQuery": "shoptrack mro operations dashboard interface",
-    "alternatives": [
-      "/airo-assets/uploads/debug-mro-demo-ref-8229cd89.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-10-04T20:49:36.773Z",
-    "lastUpdated": "2026-10-04T22:01:10.000Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-mro-demo-ref-8229cd89.jpg": "e8miftci25_1791146966342_file_Oo0yDUe5UU.jpg",
-      "/airo-assets/uploads/debug-mro-demo-ref-0f1fe925.jpg": "e8miftci25_1791149602913_file_2bM9Kwd_MC.jpg"
-    },
-    "uploadContentHash": "c28f19b2faad68d2cf7f4c39551071dbfe1817341fc46f51eb251a942c1554d6",
-    "caption": "shoptrack mro operations dashboard interface"
+    "currentUrl": "/airo-assets/uploads/debug-mro-demo-ref-0f1fe925.jpg"
   },
   "debug/mro-demo-ref-latest": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-mro-demo-ref-latest-0f1fe925.jpg",
-    "searchQuery": "shoptrack mro operations dashboard interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-04T22:03:07.615Z",
-    "lastUpdated": "2026-10-04T22:03:07.615Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-mro-demo-ref-latest-0f1fe925.jpg": "e8miftci25_1791149602913_file_2bM9Kwd_MC.jpg"
-    },
-    "uploadContentHash": "c28f19b2faad68d2cf7f4c39551071dbfe1817341fc46f51eb251a942c1554d6",
-    "caption": "shoptrack mro operations dashboard interface"
+    "currentUrl": "/airo-assets/uploads/debug-mro-demo-ref-latest-0f1fe925.jpg"
   },
   "debug/mro-header-ref": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-mro-header-ref-8a140fda.jpg",
-    "searchQuery": "three button options live sheets synced read-only refresh sheets",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-04T22:36:23.608Z",
-    "lastUpdated": "2026-10-04T22:36:23.608Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-mro-header-ref-8a140fda.jpg": "e8miftci25_1791153296651_file_RzCiWcc9Qz.jpg"
-    },
-    "uploadContentHash": "592e7ded745ba9d9941833be492600dc3707075dbc5a2339e776bca6bf1bb773",
-    "caption": "three button options live sheets synced read-only refresh sheets"
+    "currentUrl": "/airo-assets/uploads/debug-mro-header-ref-8a140fda.jpg"
   },
   "debug/gateway-issue-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gateway-issue-1-57e5118a.jpg",
-    "searchQuery": "task timesheet tracker interface application",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-07T05:31:54.328Z",
-    "lastUpdated": "2026-10-07T06:14:19.378Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gateway-issue-1-57e5118a.jpg": "e8miftci25_1791342884949_file_jDG5PCM88W.jpg"
-    },
-    "uploadContentHash": "73808ab07d35a7c34323c66ccdd74623628c4db37dfe53b6acd8523514689800",
-    "caption": "task timesheet tracker interface application"
+    "currentUrl": "/airo-assets/uploads/debug-gateway-issue-1-57e5118a.jpg"
   },
   "debug/gateway-issue-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gateway-issue-2-5d69a5db.jpg",
-    "searchQuery": "task timesheet tracker interface application",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-07T05:31:58.491Z",
-    "lastUpdated": "2026-10-07T06:14:23.463Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gateway-issue-2-5d69a5db.jpg": "e8miftci25_1791342935087_file_rJU-GcdBNI.jpg"
-    },
-    "uploadContentHash": "88dbae8d88481b8bdf7c7a7200e420d0aedb646c5494f67cd84dc692ca417fac",
-    "caption": "task timesheet tracker interface application"
+    "currentUrl": "/airo-assets/uploads/debug-gateway-issue-2-5d69a5db.jpg"
   },
   "debug/issue-latest-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-latest-1-f29be50e.jpg",
-    "searchQuery": "work order log mro initiation form",
-    "alternatives": [
-      "/airo-assets/uploads/debug-issue-latest-1-2b640e91.jpg",
-      "/airo-assets/uploads/debug-issue-latest-1-8ce4fbd9.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-10-07T09:05:19.004Z",
-    "lastUpdated": "2026-10-11T01:16:30.154Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-issue-latest-1-8ce4fbd9.jpg": "e8miftci25_1791362863658_file_28MDUZYjU1.jpg",
-      "/airo-assets/uploads/debug-issue-latest-1-2b640e91.jpg": "e8miftci25_1791476486032_file_zvZ4HZ8dJs.jpg",
-      "/airo-assets/uploads/debug-issue-latest-1-f29be50e.jpg": "e8miftci25_1791681113346_file_9hzapXPLPs.jpg"
-    },
-    "uploadContentHash": "0690ec88ed7607352ae80284fb4c67116d9dee6f44711a98fb81c2344944a33f",
-    "caption": "work order log mro initiation form"
+    "currentUrl": "/airo-assets/uploads/debug-issue-latest-1-f29be50e.jpg"
   },
   "debug/issue-latest-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-latest-2-b1788901.jpg",
-    "searchQuery": "work order management system interface",
-    "alternatives": [
-      "/airo-assets/uploads/debug-issue-latest-2-3072edd9.jpg",
-      "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-10-07T09:05:27.036Z",
-    "lastUpdated": "2026-10-11T01:16:37.806Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-issue-latest-2-e5c84841.jpg": "e8miftci25_1791361961545_file_nWMJegQiE_.jpg",
-      "/airo-assets/uploads/debug-issue-latest-2-3072edd9.jpg": "e8miftci25_1791476133703_file_l4k6HaFnbF.jpg",
-      "/airo-assets/uploads/debug-issue-latest-2-b1788901.jpg": "e8miftci25_1791680460298_file_yyp61ve7uq.jpg"
-    },
-    "uploadContentHash": "e8e25017ade3beada24bc2b49de752e5907af23e2c8c98b197a55efcada4b806",
-    "caption": "work order management system interface"
+    "currentUrl": "/airo-assets/uploads/debug-issue-latest-2-b1788901.jpg"
   },
   "debug/issue-latest-4": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-latest-4-5069052e.jpg",
-    "searchQuery": "software development workflow form interface",
-    "alternatives": [
-      "/airo-assets/uploads/debug-issue-latest-4-83cc8f74.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-10-07T09:05:27.356Z",
-    "lastUpdated": "2026-10-11T01:16:37.989Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-issue-latest-4-83cc8f74.jpg": "e8miftci25_1791362621571_file_LXnGntCmkO.jpg",
-      "/airo-assets/uploads/debug-issue-latest-4-5069052e.jpg": "e8miftci25_1791676877117_file_4UZZVL9ZkB.jpg"
-    },
-    "uploadContentHash": "3de2a96a314643a7e0b87a34252cfd3debdb5ab499f61f2cf1035083b30a7a55",
-    "caption": "software development workflow form interface"
+    "currentUrl": "/airo-assets/uploads/debug-issue-latest-4-5069052e.jpg"
   },
   "debug/issue-latest-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-latest-3-9e73826d.jpg",
-    "searchQuery": "two blue action buttons interface",
-    "alternatives": [
-      "/airo-assets/uploads/debug-issue-latest-3-0350dcbb.jpg"
-    ],
-    "userModified": true,
-    "createdAt": "2026-10-07T09:05:27.700Z",
-    "lastUpdated": "2026-10-11T01:16:37.631Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-issue-latest-3-0350dcbb.jpg": "e8miftci25_1791361183728_file_U13eZjaSUD.jpg",
-      "/airo-assets/uploads/debug-issue-latest-3-9e73826d.jpg": "e8miftci25_1791680152834_file_Ks5skWLTPA.jpg"
-    },
-    "uploadContentHash": "8d736110ced1615df8f313c11f9abe7ab48a3511f7f8cb3f959b84a635768710",
-    "caption": "two blue action buttons interface"
+    "currentUrl": "/airo-assets/uploads/debug-issue-latest-3-9e73826d.jpg"
   },
   "debug/issue-view-4": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-view-4-f29be50e.jpg",
-    "searchQuery": "work order log form interface dark",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-11T01:20:31.782Z",
-    "lastUpdated": "2026-10-11T01:20:31.782Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-issue-view-4-f29be50e.jpg": "e8miftci25_1791681113346_file_9hzapXPLPs.jpg"
-    },
-    "uploadContentHash": "0690ec88ed7607352ae80284fb4c67116d9dee6f44711a98fb81c2344944a33f",
-    "caption": "work order log form interface dark"
+    "currentUrl": "/airo-assets/uploads/debug-issue-view-4-f29be50e.jpg"
   },
   "debug/issue-view-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-view-2-9e73826d.jpg",
-    "searchQuery": "two blue action buttons interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-11T01:20:31.959Z",
-    "lastUpdated": "2026-10-11T01:20:31.959Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-issue-view-2-9e73826d.jpg": "e8miftci25_1791680152834_file_Ks5skWLTPA.jpg"
-    },
-    "uploadContentHash": "8d736110ced1615df8f313c11f9abe7ab48a3511f7f8cb3f959b84a635768710",
-    "caption": "two blue action buttons interface"
+    "currentUrl": "/airo-assets/uploads/debug-issue-view-2-9e73826d.jpg"
   },
   "debug/issue-view-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-view-1-5069052e.jpg",
-    "searchQuery": "software development workflow form interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-11T01:20:32.129Z",
-    "lastUpdated": "2026-10-11T01:20:32.129Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-issue-view-1-5069052e.jpg": "e8miftci25_1791676877117_file_4UZZVL9ZkB.jpg"
-    },
-    "uploadContentHash": "3de2a96a314643a7e0b87a34252cfd3debdb5ab499f61f2cf1035083b30a7a55",
-    "caption": "software development workflow form interface"
+    "currentUrl": "/airo-assets/uploads/debug-issue-view-1-5069052e.jpg"
   },
   "debug/issue-view-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-issue-view-3-b1788901.jpg",
-    "searchQuery": "work order management system interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-11T01:20:32.307Z",
-    "lastUpdated": "2026-10-11T01:20:32.307Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-issue-view-3-b1788901.jpg": "e8miftci25_1791680460298_file_yyp61ve7uq.jpg"
-    },
-    "uploadContentHash": "e8e25017ade3beada24bc2b49de752e5907af23e2c8c98b197a55efcada4b806",
-    "caption": "work order management system interface"
+    "currentUrl": "/airo-assets/uploads/debug-issue-view-3-b1788901.jpg"
   },
   "debug/gateway-ref-new-1": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-1-9d46f443.jpg",
-    "searchQuery": "shoptrack 360 pro employee login interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-18T04:37:29.441Z",
-    "lastUpdated": "2026-10-18T20:46:03.220Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gateway-ref-new-1-9d46f443.jpg": "e8miftci25_1792297905715_file__z02ia-rM1.jpg"
-    },
-    "uploadContentHash": "2676d50c58ab6b2e9764039457c439e5bba5e41ce1377ffa394ad12b850ca631",
-    "caption": "shoptrack 360 pro employee login interface"
+    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-1-9d46f443.jpg"
   },
   "debug/gateway-ref-new-2": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-2-c5b48404.jpg",
-    "searchQuery": "javascript error message pingate undefined",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-18T04:37:29.753Z",
-    "lastUpdated": "2026-10-18T04:37:29.753Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gateway-ref-new-2-c5b48404.jpg": "e8miftci25_1792297627733_file_WN0oEZpEao.jpg"
-    },
-    "uploadContentHash": "9c52a0d3b53e952383df43b02a75f386b3876e63363b5468f256aa58eac4aaf4",
-    "caption": "javascript error message pingate undefined"
+    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-2-c5b48404.jpg"
   },
   "debug/gateway-ref-new-3": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-3-e7c885b3.jpg",
-    "searchQuery": "javascript error message stack trace display",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-18T04:37:30.069Z",
-    "lastUpdated": "2026-10-18T04:37:30.069Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gateway-ref-new-3-e7c885b3.jpg": "e8miftci25_1792256400128_file_JDjIipn3Jt.jpg"
-    },
-    "uploadContentHash": "011fb1b13e942352edd59227efe0ddc5d8fd6cdf562d0e2b3a400f9af0edddcc",
-    "caption": "javascript error message stack trace display"
+    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-3-e7c885b3.jpg"
   },
   "debug/gateway-ref-new-1-view": {
     "mediaType": "image",
-    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-1-view-9d46f443.jpg",
-    "searchQuery": "shoptrack 360 pro employee login interface",
-    "alternatives": [],
-    "userModified": true,
-    "createdAt": "2026-10-18T20:54:48.487Z",
-    "lastUpdated": "2026-10-18T20:54:48.487Z",
-    "uploadSources": {
-      "/airo-assets/uploads/debug-gateway-ref-new-1-view-9d46f443.jpg": "e8miftci25_1792297905715_file__z02ia-rM1.jpg"
-    },
-    "uploadContentHash": "2676d50c58ab6b2e9764039457c439e5bba5e41ce1377ffa394ad12b850ca631",
-    "caption": "shoptrack 360 pro employee login interface"
+    "currentUrl": "/airo-assets/uploads/debug-gateway-ref-new-1-view-9d46f443.jpg"
+  },
+  "debug/panels-current-state": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-panels-current-state-8aaba466.jpg"
   }
 }
