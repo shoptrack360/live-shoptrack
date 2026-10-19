@@ -1036,7 +1036,7 @@ export default function HomePage() {
                             </span>
                             {liveKpis && liveKpis.productivityActual != null && liveKpis.productivityPlanned != null &&
                       <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
-                                {liveKpis.productivityActual.toFixed(1)} actual / {liveKpis.productivityPlanned.toFixed(1)} planned hrs
+                                {liveKpis.productivityPlanned.toFixed(1)} planned / {liveKpis.productivityActual.toFixed(1)} actual hrs
                               </span>
                       }
                           </motion.div>
