@@ -749,12 +749,21 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
   const [editExpiry, setEditExpiry]           = useState('');
   const [editInstructor, setEditInstructor]   = useState('');
   const [showReport, setShowReport]           = useState(false);
+  const [taskNumbers, setTaskNumbers]         = useState<string[]>([]);
 
   const load = useCallback(() => {
     setLoading(true);
     fetch('/api/admin/employee-training').then(r => r.json()).then(setRows).finally(() => setLoading(false));
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  // Load task numbers from task_planning for the dropdown
+  useEffect(() => {
+    fetch('/api/admin/task-planning/task-numbers')
+      .then(r => r.json())
+      .then((d: { taskNumbers?: string[] }) => { if (Array.isArray(d.taskNumbers)) setTaskNumbers(d.taskNumbers); })
+      .catch(() => { /* non-fatal — falls back to free-text */ });
+  }, []);
 
   async function handleAdd() {
     if (!trainingId.trim())   { setErr('Training ID required'); return; }
@@ -790,6 +799,10 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
   return (
     <div>
       {showReport && <ReportModal tab="employee-training" onClose={() => setShowReport(false)} />}
+      {/* Datalist for task number autocomplete */}
+      <datalist id="et-task-numbers">
+        {taskNumbers.map(tn => <option key={tn} value={tn} />)}
+      </datalist>
       <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Employee Training Record</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
@@ -797,7 +810,27 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
           <input placeholder="Employee Name *" value={employeeName} onChange={e => setEmployeeName(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Badge # *" value={badgeNumber} onChange={e => setBadgeNumber(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Training Type * (e.g. Safety, Ops)" value={trainingType} onChange={e => setTrainingType(e.target.value)} className={fieldClass} style={inputStyle()} />
-          <input placeholder="Task # (optional)" value={taskNumber} onChange={e => setTaskNumber(e.target.value)} className={fieldClass} style={inputStyle()} />
+          {/* Task # — searchable combo backed by task_planning data */}
+          <div className="relative">
+            <input
+              list="et-task-numbers"
+              placeholder={taskNumbers.length > 0 ? `Task # — ${taskNumbers.length} available` : 'Task # (optional)'}
+              value={taskNumber}
+              onChange={e => setTaskNumber(e.target.value)}
+              className={fieldClass}
+              style={inputStyle()}
+              autoComplete="off"
+            />
+            {taskNumber && (
+              <button
+                type="button"
+                onClick={() => setTaskNumber('')}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-mono"
+                style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', cursor: 'pointer', lineHeight: 1 }}
+                title="Clear"
+              >✕</button>
+            )}
+          </div>
           <input placeholder="Mfg WO (optional — for recurring WOs)" value={mfgWo} onChange={e => setMfgWo(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Completion Date (e.g. 2024-03-10)" value={completionDate} onChange={e => setCompletionDate(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Expiry Date (optional)" value={expiryDate} onChange={e => setExpiryDate(e.target.value)} className={fieldClass} style={inputStyle()} />
@@ -830,7 +863,17 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editEmpName} onChange={e => setEditEmpName(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editBadge} onChange={e => setEditBadge(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editType} onChange={e => setEditType(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
-                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editTaskNumber} onChange={e => setEditTaskNumber(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
+                    <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                      <input
+                        list="et-task-numbers"
+                        value={editTaskNumber}
+                        onChange={e => setEditTaskNumber(e.target.value)}
+                        placeholder="Task #"
+                        className={fieldClass}
+                        style={inputStyle()}
+                        autoComplete="off"
+                      />
+                    </td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editMfgWo} onChange={e => setEditMfgWo(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editCompletion} onChange={e => setEditCompletion(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
                     <td className="px-2 py-1 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}><input value={editExpiry} onChange={e => setEditExpiry(e.target.value)} className={fieldClass} style={inputStyle()} /></td>
