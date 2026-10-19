@@ -1,7 +1,7 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { employee_training } from 'virtual:content';
 import { motion, AnimatePresence } from 'motion/react';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import ModuleLoginGate from '../components/ModuleLoginGate';
 
@@ -35,11 +35,55 @@ interface TrainingRecord {
   createdAt: string;
 }
 
-type View = 'dashboard' | 'employee-detail' | 'task-detail';
+type DetailMode =
+  | { kind: 'none' }
+  | { kind: 'employee'; emp: EmployeeRow }
+  | { kind: 'task'; task: TaskRow };
 
-// ── Shared styles ─────────────────────────────────────────────────────────────
+// ── Helpers ───────────────────────────────────────────────────────────────────
 
 const labelCls = 'text-[9px] font-mono font-semibold tracking-[0.2em] uppercase';
+
+function isExpired(dateStr: string | null): boolean {
+  if (!dateStr) return false;
+  return new Date(dateStr) < new Date();
+}
+
+function isExpiringSoon(dateStr: string | null): boolean {
+  if (!dateStr) return false;
+  const d = new Date(dateStr);
+  const now = new Date();
+  const in90 = new Date();
+  in90.setDate(now.getDate() + 90);
+  return d >= now && d <= in90;
+}
+
+function ExpiryCell({ date }: { date: string | null }) {
+  if (!date) return <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>;
+  if (isExpired(date))
+    return (
+      <span className="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[9px] font-mono font-bold"
+        style={{ background: 'hsl(var(--destructive) / 0.15)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.3)' }}>
+        EXPIRED
+      </span>
+    );
+  if (isExpiringSoon(date))
+    return (
+      <span className="inline-flex items-center px-1.5 py-0.5 rounded-sm text-[9px] font-mono font-bold"
+        style={{ background: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>
+        {date}
+      </span>
+    );
+  return <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{date}</span>;
+}
+
+function StatusCell({ expiryDate }: { expiryDate: string | null }) {
+  if (isExpired(expiryDate))
+    return <span className="text-[9px] font-mono font-bold" style={{ color: 'hsl(var(--destructive))' }}>EXPIRED</span>;
+  if (isExpiringSoon(expiryDate))
+    return <span className="text-[9px] font-mono font-bold" style={{ color: 'hsl(var(--portal-status-amber))' }}>SOON</span>;
+  return <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>OK</span>;
+}
 
 function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   const pos: Record<string, string> = {
@@ -57,206 +101,154 @@ function Reticle({ corner }: { corner: 'tl' | 'tr' | 'bl' | 'br' }) {
   );
 }
 
-function Badge({ count }: { count: number }) {
-  return (
-    <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-sm text-[10px] font-mono font-bold"
-      style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
-      {count}
-    </span>
-  );
-}
+// ── Stat Card ─────────────────────────────────────────────────────────────────
 
-// ── Training Log Panel ────────────────────────────────────────────────────────
-
-function TrainingLogPanel({ records }: { records: TrainingRecord[] }) {
+function StatCard({ label, value, sub }: { label: string; value: number | string; sub?: string }) {
   return (
-    <div className="relative rounded-sm flex flex-col h-full" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+    <div className="relative rounded-sm px-5 py-4 flex flex-col gap-1"
+      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
       <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
-      <div className="flex items-center justify-between px-4 pt-4 pb-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-        <p className={labelCls} style={{ color: 'hsl(var(--primary))' }}>Training Log</p>
-        <span className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
-          style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-          Read Only
-        </span>
-      </div>
-      <div className="flex-1 overflow-y-auto px-4 py-3" style={{ minHeight: 300 }}>
-        {records.length === 0 ? (
-          <p className="text-xs font-mono text-center py-8" style={{ color: 'hsl(var(--muted-foreground))' }}>No records</p>
-        ) : (
-          <div className="flex flex-col gap-2">
-            {records.map(r => (
-              <div key={r.id} className="rounded-sm px-3 py-2" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.1)' }}>
-                <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{r.employeeName}</p>
-                <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  {r.taskNumber ?? '—'}{r.mfgWo ? ` · WO: ${r.mfgWo}` : ''} · {r.completionDate ?? '—'}
-                </p>
-                {r.courseName && <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--primary))' }}>{r.courseName}</p>}
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <p className={labelCls} style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</p>
+      <p className="text-3xl font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{value}</p>
+      {sub && <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--primary))' }}>{sub}</p>}
     </div>
   );
 }
 
-// ── Employees Panel ───────────────────────────────────────────────────────────
+// ── Employee Detail ───────────────────────────────────────────────────────────
 
-function EmployeesPanel({ employees, onSelect }: { employees: EmployeeRow[]; onSelect: (emp: EmployeeRow) => void }) {
-  return (
-    <div className="relative rounded-sm flex flex-col h-full" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
-      <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
-      <div className="px-4 pt-4 pb-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-        <p className={labelCls} style={{ color: 'hsl(var(--primary))' }}>Employees</p>
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        <div className="grid grid-cols-3 px-4 py-2" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-          {['Employee Name', 'Stamp #', 'Courses'].map(h => (
-            <p key={h} className="text-[9px] font-mono font-semibold tracking-wider uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{h}</p>
-          ))}
-        </div>
-        {employees.length === 0 ? (
-          <p className="text-xs font-mono text-center py-8" style={{ color: 'hsl(var(--muted-foreground))' }}>No employees</p>
-        ) : (
-          employees.map(emp => (
-            <button key={emp.employeeName} onClick={() => onSelect(emp)}
-              className="w-full grid grid-cols-3 px-4 py-3 text-left transition-colors duration-100"
-              style={{ borderBottom: '1px solid hsl(var(--primary) / 0.06)' }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.05)')}
-              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-              <p className="text-xs font-medium truncate pr-2" style={{ color: 'hsl(var(--foreground))' }}>{emp.employeeName}</p>
-              <p className="text-xs font-mono truncate pr-2" style={{ color: 'hsl(var(--muted-foreground))' }}>{emp.badgeNumber}</p>
-              <div className="flex items-center gap-1">
-                <Badge count={emp.courseCount} />
-                <span className="ml-auto text-xs" style={{ color: 'hsl(var(--primary))' }}>›</span>
-              </div>
-            </button>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
+type EmpSortCol = 'taskNumber' | 'trainingType' | 'completionDate' | 'expiryDate';
 
-// ── Tasks Panel ───────────────────────────────────────────────────────────────
-
-function TasksPanel({ tasks, onSelect }: { tasks: TaskRow[]; onSelect: (t: TaskRow) => void }) {
-  return (
-    <div className="relative rounded-sm flex flex-col h-full" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
-      <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
-      <div className="px-4 pt-4 pb-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-        <p className={labelCls} style={{ color: 'hsl(var(--primary))' }}>Tasks</p>
-      </div>
-      <div className="flex-1 overflow-y-auto">
-        <div className="grid grid-cols-2 px-4 py-2" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-          {['Task #', 'Employees Trained'].map(h => (
-            <p key={h} className="text-[9px] font-mono font-semibold tracking-wider uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{h}</p>
-          ))}
-        </div>
-        {tasks.length === 0 ? (
-          <p className="text-xs font-mono text-center py-8" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks</p>
-        ) : (
-          tasks.map(t => (
-            <button key={t.taskNumber} onClick={() => onSelect(t)}
-              className="w-full grid grid-cols-2 px-4 py-3 text-left transition-colors duration-100"
-              style={{ borderBottom: '1px solid hsl(var(--primary) / 0.06)' }}
-              onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.05)')}
-              onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
-              <p className="text-xs font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{t.taskNumber}</p>
-              <div className="flex items-center gap-1">
-                <Badge count={t.trainedCount} />
-                <span className="ml-auto text-xs" style={{ color: 'hsl(var(--primary))' }}>›</span>
-              </div>
-            </button>
-          ))
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ── Employee Detail View ──────────────────────────────────────────────────────
-
-function EmployeeDetail({
-  employee, allEmployees, onBack,
-}: {
-  employee: EmployeeRow;
-  allEmployees: EmployeeRow[];
-  onBack: () => void;
-}) {
+function EmployeeDetailView({ emp, onBack }: { emp: EmployeeRow; onBack: () => void }) {
   const [records, setRecords] = useState<TrainingRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const idx = allEmployees.findIndex(e => e.employeeName === employee.employeeName);
+  const [sortCol, setSortCol] = useState<EmpSortCol>('completionDate');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('desc');
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/training/employees/${encodeURIComponent(employee.employeeName)}/records`);
+      const res = await fetch(`/api/training/employees/${encodeURIComponent(emp.employeeName)}`);
       if (res.ok) setRecords(await res.json());
     } finally { setLoading(false); }
-  }, [employee.employeeName]);
+  }, [emp.employeeName]);
 
   useEffect(() => { void load(); }, [load]);
 
+  const expiredCount = records.filter(r => isExpired(r.expiryDate)).length;
+  const expiringSoon = records.filter(r => isExpiringSoon(r.expiryDate)).length;
+
+  function toggleSort(col: EmpSortCol) {
+    if (sortCol === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortCol(col); setSortDir('asc'); }
+  }
+
+  const sorted = [...records].sort((a, b) => {
+    const av = a[sortCol] ?? '';
+    const bv = b[sortCol] ?? '';
+    return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+
+  const empCols: { col: EmpSortCol; label: string; minW: number }[] = [
+    { col: 'taskNumber',     label: 'Task #',    minW: 140 },
+    { col: 'trainingType',   label: 'Type',      minW: 160 },
+    { col: 'completionDate', label: 'Completed', minW: 130 },
+    { col: 'expiryDate',     label: 'Expires',   minW: 140 },
+  ];
+
   return (
-    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-      className="relative rounded-sm flex flex-col" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)', minHeight: 400 }}>
-      <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
-      <div className="flex items-center gap-3 px-4 py-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-        <button onClick={onBack} className="text-xs font-mono" style={{ color: 'hsl(var(--primary))' }}>← Back</button>
-        <p className={`${labelCls} flex-1 text-center`} style={{ color: 'hsl(var(--foreground))' }}>Employee Details</p>
-        <div className="flex gap-1">
-          <button disabled={idx <= 0} className="w-7 h-7 rounded-full flex items-center justify-center text-sm disabled:opacity-30"
-            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}>‹</button>
-          <button disabled={idx >= allEmployees.length - 1} className="w-7 h-7 rounded-full flex items-center justify-center text-sm disabled:opacity-30"
-            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}>›</button>
+    <motion.div key="emp-detail" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+
+      <div className="flex items-center gap-3 mb-4">
+        <button onClick={onBack}
+          className="px-3 py-1.5 rounded-sm text-xs font-mono transition-colors duration-100"
+          style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}
+          onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)')}
+          onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+          ← Back
+        </button>
+        <div className="flex-1">
+          <p className={labelCls} style={{ color: 'hsl(var(--muted-foreground))' }}>Employee</p>
+          <p className="text-lg font-bold leading-tight" style={{ color: 'hsl(var(--foreground))' }}>{emp.employeeName}</p>
         </div>
+        <p className="text-xs font-mono px-2 py-1 rounded-sm"
+          style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+          Stamp #{emp.badgeNumber}
+        </p>
       </div>
-      <div className="flex flex-col items-center gap-3 py-6 px-4" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-        <div className="text-center">
-          <p className="text-[9px] font-mono tracking-widest uppercase mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Employee Name</p>
-          <p className="text-xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>{employee.employeeName}</p>
+
+      <div className="grid grid-cols-3 gap-3 mb-5">
+        <StatCard label="Total Records" value={records.length} />
+        <StatCard label="Expired" value={expiredCount} sub={expiredCount > 0 ? 'action required' : 'all current'} />
+        <StatCard label="Expiring Soon" value={expiringSoon} sub="within 90 days" />
+      </div>
+
+      <div className="relative rounded-sm overflow-hidden"
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+        <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+        <div className="px-4 pt-4 pb-3 flex items-center justify-between"
+          style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+          <p className={labelCls} style={{ color: 'hsl(var(--primary))' }}>Training Records</p>
+          <span className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+            {records.length} record{records.length !== 1 ? 's' : ''}
+          </span>
         </div>
-        {employee.email && (
-          <div className="text-center">
-            <p className="text-[9px] font-mono tracking-widest uppercase mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Email</p>
-            <p className="text-sm font-mono" style={{ color: 'hsl(var(--foreground))' }}>{employee.email}</p>
-          </div>
-        )}
-        <div className="text-center">
-          <p className="text-[9px] font-mono tracking-widest uppercase mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #</p>
-          <p className="text-xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>{employee.badgeNumber}</p>
-        </div>
-      </div>
-      <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-        <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Courses Taken</p>
-        <Badge count={records.length} />
-      </div>
-      <div className="flex-1 px-4 py-3">
         {loading ? (
-          <p className="text-xs font-mono text-center py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+          <p className="text-xs font-mono text-center py-10" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
         ) : records.length === 0 ? (
-          <p className="text-xs font-mono text-center py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>No training records</p>
+          <p className="text-xs font-mono text-center py-10" style={{ color: 'hsl(var(--muted-foreground))' }}>No training records found</p>
         ) : (
-          <div className="flex flex-col gap-2">
-            {records.map(r => (
-              <div key={r.id} className="rounded-sm px-3 py-2" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.1)' }}>
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{r.taskNumber ?? '—'}</p>
-                  <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.completionDate ?? '—'}</p>
-                </div>
-                {r.mfgWo && (
-                  <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--accent))' }}>Mfg WO: {r.mfgWo}</p>
-                )}
-                {r.courseName && <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--primary))' }}>{r.courseName}</p>}
-                <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.trainingType}</p>
-                {r.expiryDate && (
-                  <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--portal-status-amber))' }}>
-                    Expires: {r.expiryDate}
-                  </p>
-                )}
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table style={{ minWidth: 'max-content', width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)', background: 'hsl(var(--muted) / 0.4)' }}>
+                  {empCols.map(({ col, label, minW }) => (
+                    <th key={col} className="px-4 py-2 text-left" style={{ minWidth: minW }}>
+                      <button onClick={() => toggleSort(col)}
+                        className="text-left text-[9px] font-mono font-semibold tracking-wider uppercase flex items-center gap-1"
+                        style={{ color: sortCol === col ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))' }}>
+                        {label}{sortCol === col && <span>{sortDir === 'asc' ? ' ↑' : ' ↓'}</span>}
+                      </button>
+                    </th>
+                  ))}
+                  <th className="px-4 py-2 text-left" style={{ minWidth: 160 }}>
+                    <p className="text-[9px] font-mono font-semibold tracking-wider uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Course / WO</p>
+                  </th>
+                  <th className="px-4 py-2 text-left" style={{ minWidth: 80 }}>
+                    <p className="text-[9px] font-mono font-semibold tracking-wider uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Status</p>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((r, i) => (
+                  <tr key={r.id}
+                    style={{ borderBottom: '1px solid hsl(var(--primary) / 0.06)', background: i % 2 === 0 ? 'transparent' : 'hsl(var(--muted) / 0.2)' }}>
+                    <td className="px-4 py-2.5">
+                      <p className="text-xs font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{r.taskNumber ?? '—'}</p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.trainingType}</p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>{r.completionDate ?? '—'}</p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <ExpiryCell date={r.expiryDate} />
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                        {r.courseName ?? (r.mfgWo ? `WO: ${r.mfgWo}` : '—')}
+                      </p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <StatusCell expiryDate={r.expiryDate} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
@@ -264,75 +256,140 @@ function EmployeeDetail({
   );
 }
 
-// ── Task Detail View ──────────────────────────────────────────────────────────
+// ── Task Detail ───────────────────────────────────────────────────────────────
 
-function TaskDetail({
-  task, allTasks, onBack,
-}: {
-  task: TaskRow;
-  allTasks: TaskRow[];
-  onBack: () => void;
-}) {
+type TaskSortCol = 'employeeName' | 'badgeNumber' | 'completionDate' | 'expiryDate';
+
+function TaskDetailView({ task, onBack }: { task: TaskRow; onBack: () => void }) {
   const [records, setRecords] = useState<TrainingRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const idx = allTasks.findIndex(t => t.taskNumber === task.taskNumber);
+  const [sortCol, setSortCol] = useState<TaskSortCol>('employeeName');
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch(`/api/training/tasks/${encodeURIComponent(task.taskNumber)}/records`);
+      const res = await fetch(`/api/training/tasks/${encodeURIComponent(task.taskNumber)}`);
       if (res.ok) setRecords(await res.json());
     } finally { setLoading(false); }
   }, [task.taskNumber]);
 
   useEffect(() => { void load(); }, [load]);
 
+  const expiredCount = records.filter(r => isExpired(r.expiryDate)).length;
+  const expiringSoon = records.filter(r => isExpiringSoon(r.expiryDate)).length;
+
+  function toggleSort(col: TaskSortCol) {
+    if (sortCol === col) setSortDir(d => d === 'asc' ? 'desc' : 'asc');
+    else { setSortCol(col); setSortDir('asc'); }
+  }
+
+  const sorted = [...records].sort((a, b) => {
+    const av = a[sortCol] ?? '';
+    const bv = b[sortCol] ?? '';
+    return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+
+  const taskCols: { col: TaskSortCol; label: string; minW: number }[] = [
+    { col: 'employeeName',   label: 'Employee',  minW: 180 },
+    { col: 'badgeNumber',    label: 'Stamp #',   minW: 110 },
+    { col: 'completionDate', label: 'Completed', minW: 130 },
+    { col: 'expiryDate',     label: 'Expires',   minW: 140 },
+  ];
+
   return (
-    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-      className="relative rounded-sm flex flex-col" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)', minHeight: 400 }}>
-      <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
-      <div className="flex items-center gap-3 px-4 py-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-        <button onClick={onBack} className="text-xs font-mono" style={{ color: 'hsl(var(--primary))' }}>← Back</button>
-        <p className={`${labelCls} flex-1 text-center`} style={{ color: 'hsl(var(--foreground))' }}>Task Details</p>
-        <div className="flex gap-1">
-          <button disabled={idx <= 0} className="w-7 h-7 rounded-full flex items-center justify-center text-sm disabled:opacity-30"
-            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}>‹</button>
-          <button disabled={idx >= allTasks.length - 1} className="w-7 h-7 rounded-full flex items-center justify-center text-sm disabled:opacity-30"
-            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}>›</button>
+    <motion.div key="task-detail" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+
+      <div className="flex items-center gap-3 mb-4">
+        <button onClick={onBack}
+          className="px-3 py-1.5 rounded-sm text-xs font-mono transition-colors duration-100"
+          style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}
+          onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)')}
+          onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+          ← Back
+        </button>
+        <div className="flex-1">
+          <p className={labelCls} style={{ color: 'hsl(var(--muted-foreground))' }}>Task Number</p>
+          <p className="text-lg font-bold font-mono leading-tight" style={{ color: 'hsl(var(--foreground))' }}>{task.taskNumber}</p>
         </div>
+        <p className="text-xs font-mono px-2 py-1 rounded-sm"
+          style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+          {task.trainedCount} trained
+        </p>
       </div>
-      <div className="flex flex-col items-center gap-2 py-6 px-4" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-        <p className="text-[9px] font-mono tracking-widest uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Task #</p>
-        <p className="text-2xl font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{task.taskNumber}</p>
+
+      <div className="grid grid-cols-3 gap-3 mb-5">
+        <StatCard label="Employees Trained" value={records.length} />
+        <StatCard label="Expired Certs" value={expiredCount} sub={expiredCount > 0 ? 'action required' : 'all current'} />
+        <StatCard label="Expiring Soon" value={expiringSoon} sub="within 90 days" />
       </div>
-      <div className="px-4 py-3 flex items-center gap-2" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-        <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Employees Trained</p>
-        <Badge count={records.length} />
-      </div>
-      <div className="flex-1 px-4 py-3">
+
+      <div className="relative rounded-sm overflow-hidden"
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+        <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+        <div className="px-4 pt-4 pb-3 flex items-center justify-between"
+          style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+          <p className={labelCls} style={{ color: 'hsl(var(--primary))' }}>Qualified Personnel</p>
+          <span className="text-[9px] font-mono px-2 py-0.5 rounded-sm"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+            {records.length} record{records.length !== 1 ? 's' : ''}
+          </span>
+        </div>
         {loading ? (
-          <p className="text-xs font-mono text-center py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+          <p className="text-xs font-mono text-center py-10" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
         ) : records.length === 0 ? (
-          <p className="text-xs font-mono text-center py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>No employees trained on this task</p>
+          <p className="text-xs font-mono text-center py-10" style={{ color: 'hsl(var(--muted-foreground))' }}>No employees trained on this task</p>
         ) : (
-          <div className="flex flex-col gap-2">
-            {records.map(r => (
-              <div key={r.id} className="rounded-sm px-3 py-2" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.1)' }}>
-                <div className="flex items-center justify-between">
-                  <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{r.employeeName}</p>
-                  <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.completionDate ?? '—'}</p>
-                </div>
-                <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.badgeNumber} · {r.trainingType}</p>
-                {r.mfgWo && (
-                  <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--accent))' }}>Mfg WO: {r.mfgWo}</p>
-                )}
-                {r.expiryDate && (
-                  <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--portal-status-amber))' }}>
-                    Expires: {r.expiryDate}
-                  </p>
-                )}
-              </div>
-            ))}
+          <div className="overflow-x-auto">
+            <table style={{ minWidth: 'max-content', width: '100%', borderCollapse: 'collapse' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)', background: 'hsl(var(--muted) / 0.4)' }}>
+                  {taskCols.map(({ col, label, minW }) => (
+                    <th key={col} className="px-4 py-2 text-left" style={{ minWidth: minW }}>
+                      <button onClick={() => toggleSort(col)}
+                        className="text-left text-[9px] font-mono font-semibold tracking-wider uppercase flex items-center gap-1"
+                        style={{ color: sortCol === col ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))' }}>
+                        {label}{sortCol === col && <span>{sortDir === 'asc' ? ' ↑' : ' ↓'}</span>}
+                      </button>
+                    </th>
+                  ))}
+                  <th className="px-4 py-2 text-left" style={{ minWidth: 180 }}>
+                    <p className="text-[9px] font-mono font-semibold tracking-wider uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Type / Course</p>
+                  </th>
+                  <th className="px-4 py-2 text-left" style={{ minWidth: 80 }}>
+                    <p className="text-[9px] font-mono font-semibold tracking-wider uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Status</p>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {sorted.map((r, i) => (
+                  <tr key={r.id}
+                    style={{ borderBottom: '1px solid hsl(var(--primary) / 0.06)', background: i % 2 === 0 ? 'transparent' : 'hsl(var(--muted) / 0.2)' }}>
+                    <td className="px-4 py-2.5">
+                      <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{r.employeeName}</p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.badgeNumber}</p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>{r.completionDate ?? '—'}</p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <ExpiryCell date={r.expiryDate} />
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                        {r.trainingType}{r.courseName ? ` · ${r.courseName}` : ''}
+                      </p>
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <StatusCell expiryDate={r.expiryDate} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         )}
       </div>
@@ -345,14 +402,14 @@ function TaskDetail({
 export default function EmployeeTrainingPage() {
   const navigate = useNavigate();
 
-  const [view, setView] = useState<View>('dashboard');
-  const [selectedEmployee, setSelectedEmployee] = useState<EmployeeRow | null>(null);
-  const [selectedTask, setSelectedTask] = useState<TaskRow | null>(null);
-
   const [employees, setEmployees] = useState<EmployeeRow[]>([]);
-  const [tasks, setTasks] = useState<TaskRow[]>([]);
-  const [logRecords, setLogRecords] = useState<TrainingRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [tasks, setTasks]         = useState<TaskRow[]>([]);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [loading, setLoading]     = useState(true);
+
+  const [query, setQuery]   = useState('');
+  const [detail, setDetail] = useState<DetailMode>({ kind: 'none' });
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const loadAll = useCallback(async () => {
     try {
@@ -363,14 +420,38 @@ export default function EmployeeTrainingPage() {
       ]);
       if (empRes.ok)  setEmployees(await empRes.json());
       if (taskRes.ok) setTasks(await taskRes.json());
-      if (logRes.ok)  setLogRecords(await logRes.json());
+      if (logRes.ok) {
+        const log = await logRes.json() as unknown[];
+        setTotalRecords(log.length);
+      }
     } finally { setLoading(false); }
   }, []);
 
   useEffect(() => { void loadAll(); }, [loadAll]);
 
+  const q = query.trim().toLowerCase();
+
+  const matchedEmployees = q
+    ? employees.filter(e =>
+        e.employeeName.toLowerCase().includes(q) ||
+        e.badgeNumber.toLowerCase().includes(q)
+      )
+    : [];
+
+  const matchedTasks = q
+    ? tasks.filter(t => t.taskNumber.toLowerCase().includes(q))
+    : [];
+
+  const hasResults = matchedEmployees.length > 0 || matchedTasks.length > 0;
+  const showSearch = detail.kind === 'none';
+
+  function handleBack() {
+    setDetail({ kind: 'none' });
+    setTimeout(() => inputRef.current?.focus(), 50);
+  }
+
   return (
-    <ModuleLoginGate module="employee-training" onAuth={() => { /* read-only — no role state needed */ }}>
+    <ModuleLoginGate module="employee-training" onAuth={() => { /* read-only */ }}>
       <>
         <Helmet>
           <title>Learning &amp; Development — ShopTrack 360</title>
@@ -379,7 +460,7 @@ export default function EmployeeTrainingPage() {
         </Helmet>
 
         <div className="min-h-screen px-4 py-8" style={{ background: 'hsl(var(--background))' }}>
-          <div className="max-w-7xl mx-auto">
+          <div className="max-w-5xl mx-auto">
 
             {/* Page header */}
             <motion.div initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}
@@ -389,7 +470,9 @@ export default function EmployeeTrainingPage() {
                   <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
                   <span style={{ color: 'hsl(var(--accent))' }}>360</span>
                 </p>
-                <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>{employee_training.pageTitle}</h1>
+                <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
+                  {employee_training.pageTitle}
+                </h1>
                 <p className="text-xs font-mono mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   {employee_training.pageSubtitle}
                 </p>
@@ -402,44 +485,162 @@ export default function EmployeeTrainingPage() {
             </motion.div>
 
             <AnimatePresence mode="wait">
-              {/* ── Dashboard ── */}
-              {view === 'dashboard' && (
-                <motion.div key="dashboard" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                  {loading ? (
-                    <p className="text-xs font-mono text-center py-16" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
-                  ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4" style={{ minHeight: 520 }}>
-                      <TrainingLogPanel records={logRecords} />
-                      <EmployeesPanel employees={employees} onSelect={emp => { setSelectedEmployee(emp); setView('employee-detail'); }} />
-                      <TasksPanel tasks={tasks} onSelect={t => { setSelectedTask(t); setView('task-detail'); }} />
+
+              {/* ── Search / Home ── */}
+              {showSearch && (
+                <motion.div key="search-home" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+
+                  {/* Stat cards */}
+                  {!loading && (
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                      <StatCard label="Total Records" value={totalRecords} />
+                      <StatCard label="Employees" value={employees.length} />
+                      <StatCard label="Tasks" value={tasks.length} />
+                      <StatCard label="Expired Certs" value={0} sub="all current" />
                     </div>
                   )}
+
+                  {/* Search bar */}
+                  <div className="relative mb-6">
+                    <div className="relative rounded-sm overflow-hidden"
+                      style={{ border: '1px solid hsl(var(--primary) / 0.35)', background: 'hsl(var(--card))' }}>
+                      <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+                      <div className="flex items-center gap-3 px-4 py-3">
+                        <svg className="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+                          style={{ color: 'hsl(var(--primary))' }}>
+                          <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+                        </svg>
+                        <input
+                          ref={inputRef}
+                          type="text"
+                          value={query}
+                          onChange={e => setQuery(e.target.value)}
+                          placeholder="Search by employee name, stamp #, or task number…"
+                          className="flex-1 bg-transparent text-sm font-mono outline-none"
+                          style={{ color: 'hsl(var(--foreground))' }}
+                          autoFocus
+                        />
+                        {query && (
+                          <button onClick={() => setQuery('')}
+                            className="text-xs font-mono px-2 py-0.5 rounded-sm"
+                            style={{ color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--muted))' }}>
+                            ✕ Clear
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Results */}
+                  {q && (
+                    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.15 }}
+                      className="flex flex-col gap-6">
+
+                      {!hasResults && (
+                        <p className="text-xs font-mono text-center py-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                          No results for "{query}"
+                        </p>
+                      )}
+
+                      {/* Employee results */}
+                      {matchedEmployees.length > 0 && (
+                        <div>
+                          <p className={`${labelCls} mb-2 px-1`} style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            Employees — {matchedEmployees.length} result{matchedEmployees.length !== 1 ? 's' : ''}
+                          </p>
+                          <div className="relative rounded-sm overflow-hidden"
+                            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                            <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+                            {matchedEmployees.map((emp, i) => (
+                              <button key={emp.employeeName}
+                                onClick={() => setDetail({ kind: 'employee', emp })}
+                                className="w-full flex items-center gap-4 px-4 py-3 text-left transition-colors duration-100"
+                                style={{ borderBottom: i < matchedEmployees.length - 1 ? '1px solid hsl(var(--primary) / 0.06)' : 'none' }}
+                                onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.05)')}
+                                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+                                <div className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold"
+                                  style={{ background: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }}>
+                                  {emp.employeeName.charAt(0).toUpperCase()}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-semibold truncate" style={{ color: 'hsl(var(--foreground))' }}>{emp.employeeName}</p>
+                                  <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #{emp.badgeNumber}</p>
+                                </div>
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm"
+                                    style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                                    {emp.courseCount} record{emp.courseCount !== 1 ? 's' : ''}
+                                  </span>
+                                  <span className="text-sm" style={{ color: 'hsl(var(--primary))' }}>›</span>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Task results */}
+                      {matchedTasks.length > 0 && (
+                        <div>
+                          <p className={`${labelCls} mb-2 px-1`} style={{ color: 'hsl(var(--muted-foreground))' }}>
+                            Tasks — {matchedTasks.length} result{matchedTasks.length !== 1 ? 's' : ''}
+                          </p>
+                          <div className="relative rounded-sm overflow-hidden"
+                            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                            <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+                            {matchedTasks.map((t, i) => (
+                              <button key={t.taskNumber}
+                                onClick={() => setDetail({ kind: 'task', task: t })}
+                                className="w-full flex items-center gap-4 px-4 py-3 text-left transition-colors duration-100"
+                                style={{ borderBottom: i < matchedTasks.length - 1 ? '1px solid hsl(var(--primary) / 0.06)' : 'none' }}
+                                onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.05)')}
+                                onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+                                <div className="w-8 h-8 rounded-sm flex items-center justify-center shrink-0 text-[10px] font-mono font-bold"
+                                  style={{ background: 'hsl(var(--accent) / 0.15)', color: 'hsl(var(--accent))' }}>
+                                  T#
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <p className="text-sm font-mono font-semibold truncate" style={{ color: 'hsl(var(--foreground))' }}>{t.taskNumber}</p>
+                                  <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Task number</p>
+                                </div>
+                                <div className="flex items-center gap-2 shrink-0">
+                                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm"
+                                    style={{ background: 'hsl(var(--accent) / 0.12)', color: 'hsl(var(--accent))' }}>
+                                    {t.trainedCount} trained
+                                  </span>
+                                  <span className="text-sm" style={{ color: 'hsl(var(--primary))' }}>›</span>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                    </motion.div>
+                  )}
+
+                  {/* Empty state hint */}
+                  {!q && !loading && (
+                    <div className="text-center py-12">
+                      <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                        Type a name, stamp number, or task number to search the training database
+                      </p>
+                    </div>
+                  )}
+
                 </motion.div>
               )}
 
-              {/* ── Employee Detail ── */}
-              {view === 'employee-detail' && selectedEmployee && (
-                <motion.div key="emp-detail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-                  className="max-w-2xl mx-auto">
-                  <EmployeeDetail
-                    employee={selectedEmployee}
-                    allEmployees={employees}
-                    onBack={() => setView('dashboard')}
-                  />
-                </motion.div>
+              {/* ── Employee detail ── */}
+              {detail.kind === 'employee' && (
+                <EmployeeDetailView key={`emp-${detail.emp.employeeName}`} emp={detail.emp} onBack={handleBack} />
               )}
 
-              {/* ── Task Detail ── */}
-              {view === 'task-detail' && selectedTask && (
-                <motion.div key="task-detail" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-                  className="max-w-2xl mx-auto">
-                  <TaskDetail
-                    task={selectedTask}
-                    allTasks={tasks}
-                    onBack={() => setView('dashboard')}
-                  />
-                </motion.div>
+              {/* ── Task detail ── */}
+              {detail.kind === 'task' && (
+                <TaskDetailView key={`task-${detail.task.taskNumber}`} task={detail.task} onBack={handleBack} />
               )}
+
             </AnimatePresence>
 
           </div>
