@@ -21,17 +21,24 @@ export default async function handler(_req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
 
-    // 1. Rework hours — sum of total_hours where rework = true
+    // 1. Rework hours — sum of total_hours where rework = true AND status = COMPLETE
     const [reworkRow] = await db
       .select({ total: sql<number>`COALESCE(SUM(${taskTimesheets.totalHours}), 0)` })
       .from(taskTimesheets)
-      .where(eq(taskTimesheets.tenantId, tenant.id));
+      .where(
+        sql`${taskTimesheets.tenantId} = ${tenant.id}
+          AND ${taskTimesheets.rework} = 1
+          AND ${taskTimesheets.status} = 'COMPLETE'`
+      );
 
     // 2. Open NCRs — count where ncr_status = 'OPEN'
     const [openNcrRow] = await db
       .select({ count: sql<number>`COUNT(*)` })
       .from(ncrWorkflow)
-      .where(eq(ncrWorkflow.tenantId, tenant.id));
+      .where(
+        sql`${ncrWorkflow.tenantId} = ${tenant.id}
+          AND UPPER(${ncrWorkflow.ncrStatus}) = 'OPEN'`
+      );
 
     // 3. Productivity — actual hours (COMPLETE timesheets) vs planned hours (task_planning)
     //    planned_hours is stored as HH:MM:SS varchar — convert via TIME_TO_SEC / 3600
