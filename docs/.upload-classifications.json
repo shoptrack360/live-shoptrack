@@ -8015,6 +8015,22 @@
       "classifiedAt": 1792425184867,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792425032078_file_yyYI1PZXL0.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a WO Planning module interface showing header layout. User is providing this as evidence of a current issue (unfixed headers) in feedback/complaint context, not requesting it be placed on a website.",
+      "fileName": "screenshot-2026-10-19T15-57-05.jpg",
+      "classifiedAt": 1792425485161,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792425425997_file_jsU7mYZ-tv.jpg"
     }
   ]
 }

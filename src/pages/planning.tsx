@@ -1893,33 +1893,36 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
         backgroundSize: '40px 40px',
       }} />
 
-      {/* Top bar */}
-      <div className="relative z-10 flex items-center justify-between px-4 py-3 border-b"
-        style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.06)' }}>
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            onClick={() => navigate('/')}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
-            style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))', cursor: 'pointer' }}
-            onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--muted))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
-            onMouseLeave={e => { e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}>
-            ← Workspace</button>
-          <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
-          <span className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-            ⚙ <span>{planning.moduleLabel}</span>
-          </span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-[9px] font-mono tracking-[0.15em] uppercase hidden sm:inline" style={{ color: 'hsl(var(--muted-foreground))' }}>
+      {/* Page header — matches Receiving module style */}
+      <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-8 pb-4">
+        <div>
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1">
+            <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+            <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
+            WO Planning
+          </h1>
+          <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--primary))' }}>
             {planner}
-          </span>
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
           <button type="button" onClick={onLock}
-            className="text-[10px] font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
+            className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
             onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
             onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
             Lock
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/')}
+            className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
+            ← Workspace
           </button>
         </div>
       </div>
