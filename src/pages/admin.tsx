@@ -1203,7 +1203,7 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, toke
             <label className="text-sm font-medium text-foreground">Username</label>
             <input
               type="text"
-              autoComplete="username"
+              autoComplete="off"
               value={username}
               onChange={e => setUsername(e.target.value)}
               className="border border-border rounded-md px-3 py-2 bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
@@ -1215,7 +1215,7 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, toke
             <label className="text-sm font-medium text-foreground">Passcode</label>
             <input
               type="password"
-              autoComplete="current-password"
+              autoComplete="off"
               value={pass}
               onChange={e => setPass(e.target.value)}
               className="border border-border rounded-md px-3 py-2 bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
