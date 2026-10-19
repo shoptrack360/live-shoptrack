@@ -163,7 +163,7 @@ export default function ReportsPanelContent({
   useEffect(() => {
     if (activeReport !== 'task-timesheet') return;
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
-    fetch('/api/timesheet/tech-log?period=all-time', {
+    fetch('/api/timesheet/tech-log', {
       headers: token ? { 'X-Portal-Token': token } : {},
     })
       .then((r) => r.ok ? r.json() : [])

@@ -35,7 +35,8 @@ deps: unknown[] = [])
       if (!res.ok) return;
       const json: T = await res.json();
       const serialized = JSON.stringify(json);
-      // Always update on a forced refresh tick; otherwise skip if unchanged
+      // Skip re-render when data is identical to last fetch (dedup)
+      if (serialized === prevRef.current) return;
       prevRef.current = serialized;
       hasDataRef.current = true;
       setData(json);
@@ -46,7 +47,7 @@ deps: unknown[] = [])
 
   useEffect(() => {
     if (!url) return;
-    prevRef.current = '';
+    prevRef.current = ''; // bust cache on URL/dep change so next fetch always updates
     // Only show spinner when we have no data at all yet
     if (!hasDataRef.current) setLoading(true);
     doFetch();
@@ -1143,13 +1144,14 @@ export function RecInspectionReport({ filters, period }: {filters: FilterState;p
     </ReportTable>);
 }
 
-export function QaActivitiesReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
-  const params = new URLSearchParams({ period });
+export function QaActivitiesReport({ filters }: {filters: FilterState;period: PeriodId;}) {
+  // QA Live Data is always today-only — period prop is intentionally ignored
+  const params = new URLSearchParams({ period: 'daily' });
   if (filters.date) params.set('date', filters.date);
   if (filters.sn.length) params.set('sn', filters.sn.join(','));
   if (filters.task.length) params.set('task', filters.task.join(','));
   if (filters.wo.length) params.set('wo', filters.wo.join(','));
-  const { data, loading } = useReportData<QaActivitiesRow[]>(`/api/reports/qa-activities?${params}`, [period, filters.date, filters.sn.join(','), filters.task.join(','), filters.wo.join(',')]);
+  const { data, loading } = useReportData<QaActivitiesRow[]>(`/api/reports/qa-activities?${params}`, [filters.date, filters.sn.join(','), filters.task.join(','), filters.wo.join(',')]);
   const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
@@ -2176,7 +2178,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                 <div className="flex items-center justify-between pl-4 pr-5 py-2 border-t shrink-0"
                   style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
                   <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
-                    12 reports · auto-refresh 60s
+                    12 reports · auto-refresh 30s
                   </span>
                   <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
                     Editing disabled

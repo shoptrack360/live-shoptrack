@@ -25,9 +25,9 @@ function laStartOfDay(date: Date): Date {
 
   // Determine the LA UTC offset at that midnight by formatting a reference point
   const ref = new Date(Date.UTC(year, month - 1, day, 12, 0, 0)); // noon UTC same day
-  const laHour = Number(
-    ref.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false })
-  );
+  const laHourRaw = ref.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false });
+  // hour12:false returns "24" at midnight in some environments — normalise to 0
+  const laHour = Number(laHourRaw) % 24;
   // laHour is the LA hour when it's noon UTC; offset = 12 - laHour (hours behind UTC)
   const offsetHours = 12 - laHour;
   // Midnight LA = offsetHours:00 UTC on the same calendar date
@@ -70,15 +70,10 @@ export function getPeriodRange(period: string | undefined): { from: Date; to: Da
     // First day of current month at midnight LA time
     const laDateStr = now.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
     const [year, month] = laDateStr.split('-').map(Number);
-    const firstOfMonth = new Date(now);
-    // Build a date for the 1st of this month in LA and get its midnight
     const ref = new Date(Date.UTC(year, month - 1, 1, 12, 0, 0));
-    const laHour = Number(
-      ref.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false })
-    );
+    const laHour = Number(ref.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false })) % 24;
     const offsetHours = 12 - laHour;
     const from = new Date(Date.UTC(year, month - 1, 1, offsetHours, 0, 0, 0));
-    void firstOfMonth;
     return { from, to: now };
   }
 
@@ -87,9 +82,7 @@ export function getPeriodRange(period: string | undefined): { from: Date; to: Da
     const laDateStr = now.toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
     const [year] = laDateStr.split('-').map(Number);
     const ref = new Date(Date.UTC(year, 0, 1, 12, 0, 0));
-    const laHour = Number(
-      ref.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false })
-    );
+    const laHour = Number(ref.toLocaleString('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', hour12: false })) % 24;
     const offsetHours = 12 - laHour;
     const from = new Date(Date.UTC(year, 0, 1, offsetHours, 0, 0, 0));
     return { from, to: now };
