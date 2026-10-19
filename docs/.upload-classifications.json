@@ -8083,6 +8083,28 @@
       "classifiedAt": 1792438941265,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792438839516_file_baHPinsExa.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#0088cc",
+        "#ff3333",
+        "#00cc88",
+        "#ffaa00",
+        "#9933ff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an operations workspace dashboard showing a dark-themed UI with navigation, alerts, activity tracking, and compliance metrics. Serves as a visual reference for the site's look, feel, and layout structure.",
+      "fileName": "screenshot-2026-10-19T19-51-11.jpg",
+      "classifiedAt": 1792439500553,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792439471465_file_esPI2q-vcO.jpg"
     }
   ]
 }

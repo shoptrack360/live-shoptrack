@@ -979,7 +979,7 @@ export default function HomePage() {
               </div>
             )}
             
-              <WorkspaceView onLock={handleLock} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined} kpiSlot={
+              <WorkspaceView onLock={handleLock} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined} liveKpis={liveKpis ?? undefined} kpiSlot={
             /* KPI strip / Filter summary — crossfade when reports panel opens */
             <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>
 
