@@ -7783,6 +7783,22 @@
       "storedUploadFilename": "e8miftci25_1792392052266_file_rmX9urhLqp.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/panels-current-state"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Learning and Development training database interface showing training logs, employee records, and task assignments. Provided as a reference for understanding the data structure and UI layout.",
+      "fileName": "screenshot-2026-10-19T06-47-12.jpg",
+      "classifiedAt": 1792392513051,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792392432786_file_J2-plbUP2s.jpg"
     }
   ]
 }
