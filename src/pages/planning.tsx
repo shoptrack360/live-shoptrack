@@ -751,6 +751,12 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
   const [showReport, setShowReport]           = useState(false);
   const [taskNumbers, setTaskNumbers]         = useState<string[]>([]);
 
+  // Bulk-add state
+  const [bulkMode, setBulkMode]               = useState(false);
+  const [selectedTasks, setSelectedTasks]     = useState<Set<string>>(new Set());
+  const [taskFilter, setTaskFilter]           = useState('');
+  const [bulkResult, setBulkResult]           = useState<{ ok: number; fail: number } | null>(null);
+
   const load = useCallback(() => {
     setLoading(true);
     fetch('/api/admin/employee-training').then(r => r.json()).then(setRows).finally(() => setLoading(false));
@@ -765,11 +771,60 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
       .catch(() => { /* non-fatal — falls back to free-text */ });
   }, []);
 
+  function toggleTask(tn: string) {
+    setSelectedTasks(prev => {
+      const next = new Set(prev);
+      next.has(tn) ? next.delete(tn) : next.add(tn);
+      return next;
+    });
+  }
+
+  function toggleAllFiltered() {
+    const filtered = taskNumbers.filter(tn => tn.toLowerCase().includes(taskFilter.toLowerCase()));
+    const allSelected = filtered.every(tn => selectedTasks.has(tn));
+    setSelectedTasks(prev => {
+      const next = new Set(prev);
+      if (allSelected) { filtered.forEach(tn => next.delete(tn)); }
+      else             { filtered.forEach(tn => next.add(tn)); }
+      return next;
+    });
+  }
+
   async function handleAdd() {
     if (!trainingId.trim())   { setErr('Training ID required'); return; }
     if (!employeeName.trim()) { setErr('Employee name required'); return; }
     if (!badgeNumber.trim())  { setErr('Badge number required'); return; }
     if (!trainingType.trim()) { setErr('Training type required'); return; }
+
+    if (bulkMode) {
+      if (selectedTasks.size === 0) { setErr('Select at least one task'); return; }
+      setAdding(true); setErr(''); setBulkResult(null);
+      const tasks = Array.from(selectedTasks);
+      const results = await Promise.all(tasks.map((tn, i) =>
+        fetch('/api/admin/employee-training', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            trainingId:     `${trainingId.trim()}-${String(i + 1).padStart(2, '0')}`,
+            employeeName, badgeNumber, trainingType,
+            taskNumber:     tn,
+            mfgWo, completionDate, expiryDate, instructor,
+            changedBy:      planner,
+          }),
+        }).then(r => r.ok)
+      ));
+      const ok   = results.filter(Boolean).length;
+      const fail = results.length - ok;
+      setBulkResult({ ok, fail });
+      if (ok > 0) {
+        setTrainingId(''); setEmployeeName(''); setBadgeNumber(''); setTrainingType('');
+        setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
+        setSelectedTasks(new Set()); setTaskFilter('');
+        load();
+      }
+      setAdding(false);
+      return;
+    }
+
     setAdding(true); setErr('');
     const res = await fetch('/api/admin/employee-training', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -796,48 +851,158 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
     load();
   }
 
+  // Derived for bulk checklist
+  const filteredTaskNumbers = taskNumbers.filter(tn =>
+    tn.toLowerCase().includes(taskFilter.toLowerCase())
+  );
+  const allFilteredSelected = filteredTaskNumbers.length > 0 && filteredTaskNumbers.every(tn => selectedTasks.has(tn));
+
   return (
     <div>
       {showReport && <ReportModal tab="employee-training" onClose={() => setShowReport(false)} />}
-      {/* Datalist for task number autocomplete */}
+      {/* Datalist for single-task autocomplete */}
       <datalist id="et-task-numbers">
         {taskNumbers.map(tn => <option key={tn} value={tn} />)}
       </datalist>
+
       <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
-        <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>+ Add Employee Training Record</p>
+        {/* Header row with mode toggle */}
+        <div className="flex items-center justify-between mb-3">
+          <p className="text-xs font-bold" style={{ color: 'hsl(var(--primary))' }}>+ Add Employee Training Record</p>
+          <button
+            type="button"
+            onClick={() => { setBulkMode(b => !b); setSelectedTasks(new Set()); setTaskFilter(''); setBulkResult(null); setErr(''); }}
+            className="flex items-center gap-1.5 text-[10px] font-mono tracking-wide px-2.5 py-1 rounded-sm transition-all"
+            style={{
+              background: bulkMode ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--primary) / 0.06)',
+              border: `1px solid hsl(var(--primary) / ${bulkMode ? '0.5' : '0.2'})`,
+              color: bulkMode ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+            }}
+          >
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+            {bulkMode ? 'Bulk mode ON' : 'Bulk mode'}
+          </button>
+        </div>
+
+        {/* Shared employee fields — always visible */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
-          <input placeholder="Training ID * (e.g. TRN-001)" value={trainingId} onChange={e => setTrainingId(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input
+            placeholder={bulkMode ? 'Training ID prefix * (e.g. TRN-001 → TRN-001-01, -02…)' : 'Training ID * (e.g. TRN-001)'}
+            value={trainingId} onChange={e => setTrainingId(e.target.value)}
+            className={fieldClass} style={inputStyle()}
+          />
           <input placeholder="Employee Name *" value={employeeName} onChange={e => setEmployeeName(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Badge # *" value={badgeNumber} onChange={e => setBadgeNumber(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Training Type * (e.g. Safety, Ops)" value={trainingType} onChange={e => setTrainingType(e.target.value)} className={fieldClass} style={inputStyle()} />
-          {/* Task # — searchable combo backed by task_planning data */}
-          <div className="relative">
-            <input
-              list="et-task-numbers"
-              placeholder={taskNumbers.length > 0 ? `Task # — ${taskNumbers.length} available` : 'Task # (optional)'}
-              value={taskNumber}
-              onChange={e => setTaskNumber(e.target.value)}
-              className={fieldClass}
-              style={inputStyle()}
-              autoComplete="off"
-            />
-            {taskNumber && (
-              <button
-                type="button"
-                onClick={() => setTaskNumber('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-mono"
-                style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', cursor: 'pointer', lineHeight: 1 }}
-                title="Clear"
-              >✕</button>
-            )}
-          </div>
-          <input placeholder="Mfg WO (optional — for recurring WOs)" value={mfgWo} onChange={e => setMfgWo(e.target.value)} className={fieldClass} style={inputStyle()} />
+          <input placeholder="Mfg WO (optional)" value={mfgWo} onChange={e => setMfgWo(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Completion Date (e.g. 2024-03-10)" value={completionDate} onChange={e => setCompletionDate(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Expiry Date (optional)" value={expiryDate} onChange={e => setExpiryDate(e.target.value)} className={fieldClass} style={inputStyle()} />
           <input placeholder="Instructor (optional)" value={instructor} onChange={e => setInstructor(e.target.value)} className={fieldClass} style={inputStyle()} />
+          {/* Single-task field — only shown when NOT in bulk mode */}
+          {!bulkMode && (
+            <div className="relative">
+              <input
+                list="et-task-numbers"
+                placeholder={taskNumbers.length > 0 ? `Task # — ${taskNumbers.length} available` : 'Task # (optional)'}
+                value={taskNumber}
+                onChange={e => setTaskNumber(e.target.value)}
+                className={fieldClass}
+                style={inputStyle()}
+                autoComplete="off"
+              />
+              {taskNumber && (
+                <button type="button" onClick={() => setTaskNumber('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-xs"
+                  style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', cursor: 'pointer' }}
+                  title="Clear">✕</button>
+              )}
+            </div>
+          )}
         </div>
+
+        {/* Bulk task checklist */}
+        {bulkMode && (
+          <div className="mb-3">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--primary))' }}>
+                SELECT TASKS — {selectedTasks.size} selected{taskNumbers.length > 0 ? ` of ${taskNumbers.length}` : ''}
+              </p>
+              <div className="flex items-center gap-2">
+                <input
+                  placeholder="Filter tasks…"
+                  value={taskFilter}
+                  onChange={e => setTaskFilter(e.target.value)}
+                  className="text-xs font-mono px-2 py-1 rounded-sm outline-none"
+                  style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))', width: '130px' }}
+                />
+                {filteredTaskNumbers.length > 0 && (
+                  <button type="button" onClick={toggleAllFiltered}
+                    className="text-[10px] font-mono px-2 py-1 rounded-sm transition-all"
+                    style={{ background: 'hsl(var(--primary) / 0.1)', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--primary))' }}>
+                    {allFilteredSelected ? 'Deselect all' : 'Select all'}
+                  </button>
+                )}
+              </div>
+            </div>
+            {taskNumbers.length === 0 ? (
+              <p className="text-xs font-mono py-3 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                No task numbers found — import task planning data first
+              </p>
+            ) : (
+              <div className="rounded-sm border overflow-y-auto" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '200px', background: 'hsl(var(--background))' }}>
+                {filteredTaskNumbers.length === 0 ? (
+                  <p className="text-xs font-mono py-3 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No tasks match "{taskFilter}"</p>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-0">
+                    {filteredTaskNumbers.map(tn => {
+                      const checked = selectedTasks.has(tn);
+                      return (
+                        <button
+                          key={tn}
+                          type="button"
+                          onClick={() => toggleTask(tn)}
+                          className="flex items-center gap-2 px-3 py-2 text-xs font-mono text-left transition-all"
+                          style={{
+                            background: checked ? 'hsl(var(--primary) / 0.12)' : 'transparent',
+                            color: checked ? 'hsl(var(--primary))' : 'hsl(var(--foreground))',
+                            borderBottom: '1px solid hsl(var(--primary) / 0.06)',
+                          }}
+                        >
+                          <span className="flex-shrink-0 w-3.5 h-3.5 rounded-sm flex items-center justify-center"
+                            style={{ background: checked ? 'hsl(var(--primary))' : 'transparent', border: `1px solid hsl(var(--primary) / ${checked ? '1' : '0.4'})` }}>
+                            {checked && <svg width="8" height="8" viewBox="0 0 10 10" fill="none"><polyline points="1.5,5 4,7.5 8.5,2.5" stroke="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                          </span>
+                          {tn}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Bulk result banner */}
+        {bulkResult && (
+          <div className="mb-2 px-3 py-2 rounded-sm text-xs font-mono" style={{
+            background: bulkResult.fail === 0 ? 'hsl(var(--portal-status-green) / 0.1)' : 'hsl(var(--portal-status-amber) / 0.1)',
+            border: `1px solid hsl(var(--portal-status-${bulkResult.fail === 0 ? 'green' : 'amber'}) / 0.3)`,
+            color: `hsl(var(--portal-status-${bulkResult.fail === 0 ? 'green' : 'amber'}))`,
+          }}>
+            {bulkResult.ok} record{bulkResult.ok !== 1 ? 's' : ''} added{bulkResult.fail > 0 ? ` · ${bulkResult.fail} failed (duplicate IDs?)` : ' successfully'}
+          </div>
+        )}
+
         {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
-        <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add Training Record'}</PrimaryBtn>
+        <PrimaryBtn onClick={handleAdd} disabled={adding}>
+          {adding
+            ? (bulkMode ? `Adding ${selectedTasks.size} records…` : 'Adding…')
+            : (bulkMode && selectedTasks.size > 0 ? `+ Add ${selectedTasks.size} Training Record${selectedTasks.size !== 1 ? 's' : ''}` : '+ Add Training Record')
+          }
+        </PrimaryBtn>
       </div>
       <div className="flex items-center justify-between mb-2">
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} training record${rows.length !== 1 ? 's' : ''}`}</p>
