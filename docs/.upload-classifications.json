@@ -8031,6 +8031,42 @@
       "classifiedAt": 1792425485161,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792425425997_file_jsU7mYZ-tv.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin login interface showing a WO Planning header with navigation elements (WO Log, Logout, Workspace, admin controls). User is sharing this as a reference for the desired UI structure and styling, not requesting it be placed directly on the site.",
+      "fileName": "screenshot-2026-10-19T16-16-04.jpg",
+      "classifiedAt": 1792426620362,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792426564907_file_9BvmgI9H4C.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0066CC",
+        "#FFFFFF",
+        "#1A1A1A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an admin login interface showing form layout, typography, color scheme, and UI component styling for reference in building a similar authentication gate.",
+      "fileName": "screenshot-2026-10-19T16-15-11.jpg",
+      "classifiedAt": 1792426620473,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792426511821_file_4OqFVPxb1d.jpg"
     }
   ]
 }

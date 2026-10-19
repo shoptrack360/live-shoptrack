@@ -1246,7 +1246,8 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, toke
               <label className="text-[10px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Username</label>
               <input
                 type="text"
-                autoComplete="off"
+                autoComplete="new-password"
+                name="admin-gate-username"
                 value={username}
                 onChange={e => setUsername(e.target.value)}
                 className="rounded-sm px-3 py-2 text-sm font-mono focus:outline-none"
@@ -1265,7 +1266,8 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, toke
               <label className="text-[10px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Passcode</label>
               <input
                 type="password"
-                autoComplete="off"
+                autoComplete="new-password"
+                name="admin-gate-passcode"
                 value={pass}
                 onChange={e => setPass(e.target.value)}
                 className="rounded-sm px-3 py-2 text-sm font-mono focus:outline-none"
