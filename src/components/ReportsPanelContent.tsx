@@ -32,6 +32,7 @@ import {
   ToolingCertStatusReport,
   EmployeeTrainingLogReport,
   NcrFormReport,
+  TeamHoursRollupReport,
   REPORTS,
 } from '@/components/ReportsSection';
 import type { ReportId, PeriodId, FilterState } from '@/components/ReportsSection';
@@ -238,6 +239,7 @@ export default function ReportsPanelContent({
       case 'tooling-cert-status': return <ToolingCertStatusReport />;
       case 'employee-training-log': return <EmployeeTrainingLogReport />;
       case 'ncr-form': return <NcrFormReport />;
+      case 'team-hours-rollup': return <TeamHoursRollupReport />;
       default: return <PlaceholderReport label={activeReportDef.label} />;
     }
   }
@@ -250,7 +252,7 @@ export default function ReportsPanelContent({
   ];
 
   const NAV_GROUPS = [
-    { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
+    { group: 'Timesheet', ids: ['task-timesheet', 'wo-timesheet', 'actual-hours', 'team-hours-rollup', ...(woTemplateEnabled ? ['wo-tracker-hours'] : [])] },
     { group: 'QA', ids: ['qa-task', 'qa-ncr', 'qa-activities'] },
     { group: 'NCR', ids: ['ncr-log'] },
     { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },

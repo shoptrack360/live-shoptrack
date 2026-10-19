@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, LayoutDashboard, MonitorDot, TrendingUp, Coffee, Users } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, LayoutDashboard, MonitorDot, TrendingUp, Coffee } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ContactModal from '@/components/ContactModal';
@@ -1239,7 +1239,6 @@ export default function HomePage() {
                             { Icon: CheckSquare,  label: 'QA Live Data',    id: 'qa-activities' },
                             { Icon: Package,      label: 'Rec Inspection',  id: 'rec-inspection' },
                             { Icon: LayoutDashboard, label: 'MRO Report',   id: 'mro-report' },
-                            { Icon: Users,        label: 'Team Hours',      id: 'team-hours-report' },
                           ] as { Icon: React.ElementType; label: string; id: string }[]).map(({ Icon, label, id }) => (
                             <motion.button
                               key={id}
@@ -1247,7 +1246,6 @@ export default function HomePage() {
                               onClick={() => {
                                 if (id === 'all-reports') { navigate('/reports'); return; }
                                 if (id === 'mro-report') { navigate('/mro-demo'); return; }
-                                if (id === 'team-hours-report') { navigate('/team-hours-report'); return; }
                                 navigate(`/reports?report=${id}`);
                               }}
                               className="rounded-sm font-mono flex items-center gap-2 py-2 px-3 text-left"

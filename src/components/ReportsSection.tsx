@@ -1,7 +1,7 @@
 
 import React, { useState, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer, Warehouse } from 'lucide-react';
+import { Zap, ClipboardList, ShieldCheck, FileWarning, Package, Truck, Clock, CheckSquare, X, Plus, FilePen, ChevronDown, Timer, ExternalLink, Wrench, GraduationCap, Mail, Printer, Warehouse, Users } from 'lucide-react';
 
 import { EVT_REPORT_SELECT } from '@/layouts/parts/Header';
 import { openWoTrackerPrint } from '@/lib/woTrackerPrint';
@@ -238,7 +238,8 @@ export const REPORTS: ReadonlyArray<{
 { id: 'stockroom-movement', label: 'Stockroom Movement', Icon: Warehouse, filters: [] },
 { id: 'ncr-form', label: 'NCR Form', Icon: FilePen, filters: [] },
 { id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },
-{ id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] }];
+{ id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] },
+{ id: 'team-hours-rollup', label: 'Team Hours Rollup', Icon: Users, filters: [] }];
 
 
 type ReportId = string;
@@ -1653,6 +1654,144 @@ export function StockroomMovementReport({ filters, period }: { filters: FilterSt
         </tr>
       ))}
     </ReportTable>
+  );
+}
+
+// ─── Team Hours Rollup Report ─────────────────────────────────────────────────
+
+interface TeamHoursRow {
+  team:        string;
+  totalHours:  number;
+  reworkHours: number;
+  taskCount:   number;
+  techCount:   number;
+}
+
+interface TeamHoursRollupData {
+  teams:      TeamHoursRow[];
+  grandTotal: number;
+  asOf:       string;
+}
+
+export function TeamHoursRollupReport() {
+  const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+  const { data, loading } = useReportData<TeamHoursRollupData>(
+    '/api/reports/team-hours-rollup',
+    [],
+  );
+
+  const rows   = data?.teams ?? [];
+  const grand  = data?.grandTotal ?? 0;
+  const asOf   = data?.asOf ? new Date(data.asOf).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
+  const maxHrs = rows.length > 0 ? Math.max(...rows.map(r => r.totalHours)) : 1;
+
+  // Suppress unused-variable warning — token is used implicitly via useReportData's fetch
+  void token;
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Header */}
+      <div className="flex items-center justify-between flex-wrap gap-2">
+        <div>
+          <p className="text-[13px] font-semibold" style={{ color: 'hsl(var(--foreground))' }}>Team Hours Rollup</p>
+          <p className="text-[11px]" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Total hours clocked per team — COMPLETE timesheets only
+            {asOf && <span className="ml-2 opacity-60">as of {asOf}</span>}
+          </p>
+        </div>
+      </div>
+
+      {loading && !data && (
+        <p className="text-[12px] font-mono py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+      )}
+
+      {!loading && rows.length === 0 && (
+        <p className="text-[12px] font-mono py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>No completed timesheet data found.</p>
+      )}
+
+      {rows.length > 0 && (
+        <>
+          {/* Bar chart */}
+          <div className="flex flex-col gap-2">
+            {rows.map((row) => {
+              const pct        = maxHrs > 0 ? (row.totalHours / maxHrs) * 100 : 0;
+              const reworkPct  = row.totalHours > 0 ? (row.reworkHours / row.totalHours) * 100 : 0;
+              return (
+                <div key={row.team} className="flex items-center gap-3 min-w-0">
+                  <span className="text-[11px] font-mono w-28 shrink-0 truncate text-right" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.team}</span>
+                  <div className="flex-1 relative h-5 rounded" style={{ background: 'hsl(var(--muted) / 0.4)' }}>
+                    {/* Total bar */}
+                    <div className="absolute inset-y-0 left-0 rounded" style={{ width: `${pct}%`, background: 'hsl(var(--primary) / 0.7)' }} />
+                    {/* Rework sub-bar */}
+                    {reworkPct > 0 && (
+                      <div className="absolute inset-y-0 left-0 rounded" style={{ width: `${pct * (reworkPct / 100)}%`, background: 'hsl(var(--portal-status-amber) / 0.85)' }} />
+                    )}
+                  </div>
+                  <span className="text-[11px] font-mono tabular-nums w-16 shrink-0" style={{ color: 'hsl(var(--foreground))' }}>
+                    {row.totalHours.toFixed(1)} hrs
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Legend */}
+          <div className="flex items-center gap-4 text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block w-3 h-2 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.7)' }} />
+              Total hours
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="inline-block w-3 h-2 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.85)' }} />
+              Rework hours
+            </span>
+          </div>
+
+          {/* Detail table */}
+          <div className="overflow-x-auto">
+            <table style={{ minWidth: 'max-content' }} className="text-[12px] font-mono border-collapse w-full">
+              <thead>
+                <tr style={{ borderBottom: '1px solid hsl(var(--border))' }}>
+                  {['TEAM', 'TOTAL HRS', 'REWORK HRS', 'REWORK %', 'TASKS', 'TECHS'].map((col) => (
+                    <th key={col} className="text-left pb-2 pr-6 font-normal tracking-[0.12em] text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{col}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => {
+                  const reworkPct = row.totalHours > 0 ? ((row.reworkHours / row.totalHours) * 100).toFixed(1) : '0.0';
+                  return (
+                    <tr key={row.team} style={{ borderBottom: '1px solid hsl(var(--border) / 0.4)' }}>
+                      <td className="py-1.5 pr-6 font-medium" style={{ color: 'hsl(var(--foreground))' }}>{row.team}</td>
+                      <td className="py-1.5 pr-6 tabular-nums" style={{ color: 'hsl(var(--foreground))' }}>{row.totalHours.toFixed(1)}</td>
+                      <td className="py-1.5 pr-6 tabular-nums" style={{ color: row.reworkHours > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>{row.reworkHours.toFixed(1)}</td>
+                      <td className="py-1.5 pr-6 tabular-nums" style={{ color: row.reworkHours > 0 ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground))' }}>{reworkPct}%</td>
+                      <td className="py-1.5 pr-6 tabular-nums" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.taskCount}</td>
+                      <td className="py-1.5 pr-6 tabular-nums" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.techCount}</td>
+                    </tr>
+                  );
+                })}
+                {/* Grand total row */}
+                <tr style={{ borderTop: '1px solid hsl(var(--border))' }}>
+                  <td className="pt-2 pr-6 font-bold tracking-wide text-[11px]" style={{ color: 'hsl(var(--foreground))' }}>TOTAL</td>
+                  <td className="pt-2 pr-6 tabular-nums font-bold" style={{ color: 'hsl(var(--primary))' }}>{grand.toFixed(1)}</td>
+                  <td className="pt-2 pr-6 tabular-nums font-bold" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                    {rows.reduce((s, r) => s + r.reworkHours, 0).toFixed(1)}
+                  </td>
+                  <td className="pt-2 pr-6 tabular-nums font-bold" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                    {grand > 0 ? ((rows.reduce((s, r) => s + r.reworkHours, 0) / grand) * 100).toFixed(1) : '0.0'}%
+                  </td>
+                  <td className="pt-2 pr-6 tabular-nums font-bold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    {rows.reduce((s, r) => s + r.taskCount, 0)}
+                  </td>
+                  <td className="pt-2 pr-6" style={{ color: 'hsl(var(--muted-foreground))' }}>—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 

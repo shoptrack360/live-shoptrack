@@ -20,12 +20,14 @@ const SESSION_TOKEN_KEY_PORTAL = 'lst_portal_token';
 
 // ── Live KPI shape ─────────────────────────────────────────────────────────────
 interface LiveKpis {
-  reworkHours:       string;   // e.g. "12.5"
-  openNcrs:          number;
-  productivity:      string;   // total hours logged
-  firstPassPct:      number | null;
-  firstPassApproved: number;
-  firstPassTotal:    number;
+  reworkHours:          string;   // e.g. "12.5"
+  openNcrs:             number;
+  productivityPct:      number | null;   // actual / planned * 100
+  productivityActual:   number;          // total COMPLETE hours clocked
+  productivityPlanned:  number;          // total planned hours from task_planning
+  firstPassPct:         number | null;
+  firstPassApproved:    number;
+  firstPassTotal:       number;
 }
 
 const SESSION_TOKEN_KEY = 'lst_portal_token';
@@ -222,26 +224,37 @@ function PerformanceTab({ live, loading }: { live: LiveKpis | null; loading: boo
     ? `${(100 - live.firstPassPct).toFixed(1)}%`
     : (loading ? '—' : '—');
   const openNcrsVal   = live != null ? String(live.openNcrs) : (loading ? '—' : '—');
-  const productivityVal = live != null ? `${live.productivity} hrs` : (loading ? '—' : '—');
+  const productivityVal = live?.productivityPct != null
+    ? `${live.productivityPct.toFixed(1)}%`
+    : (loading ? '—' : '—');
+  const productivitySub = live?.productivityPct != null
+    ? `${live.productivityActual.toFixed(1)} actual / ${live.productivityPlanned.toFixed(1)} planned hrs`
+    : 'Actual vs. Planned';
 
   // Hero card colors derived from live values
   const fpColor   = live?.firstPassPct  != null && live.firstPassPct  >= 95 ? CG.green : CG.amber;
   const rwColor   = live?.firstPassPct  != null && (100 - live.firstPassPct) <= 3 ? CG.green : CG.amber;
   const ncrColor  = live?.openNcrs      != null && live.openNcrs <= 5 ? CG.green : CG.amber;
-  const prodColor = CG.blue;
+  const prodColor = live?.productivityPct != null && live.productivityPct >= 90 ? CG.green
+    : live?.productivityPct != null && live.productivityPct >= 75 ? CG.amber
+    : live?.productivityPct != null ? CG.red
+    : CG.blue;
 
   const fpBadge  = live?.firstPassPct  != null ? (live.firstPassPct  >= 95 ? 'On Target'    : 'Below Target') : '—';
   const rwBadge  = live?.firstPassPct  != null ? ((100 - live.firstPassPct) <= 3 ? 'Within Limit' : 'Above Limit')  : '—';
   const ncrBadge = live?.openNcrs      != null ? (live.openNcrs <= 5 ? 'On Target'    : 'Above Target') : '—';
+  const prodBadge = live?.productivityPct != null
+    ? (live.productivityPct >= 90 ? 'On Target' : live.productivityPct >= 75 ? 'Near Target' : 'Below Target')
+    : '—';
 
   const fpSub  = live ? `${live.firstPassApproved} approved / ${live.firstPassTotal} total` : 'QA + Receiving';
   const ncrSub = live ? `Target: ≤ 5 open` : 'Target: ≤ 5';
 
   const LIVE_PERF_HEROES: HeroCard[] = [
-    { label: 'FIRST-PASS YIELD',  value: firstPassVal,   sub: fpSub,          badge: fpBadge,  badgeColor: fpColor,   topColor: fpColor   },
-    { label: 'REWORK RATE',       value: reworkRateVal,  sub: 'Target: ≤ 3%', badge: rwBadge,  badgeColor: rwColor,   topColor: rwColor   },
-    { label: 'OPEN NCRs',         value: openNcrsVal,    sub: ncrSub,         badge: ncrBadge, badgeColor: ncrColor,  topColor: ncrColor  },
-    { label: 'TOTAL HOURS LOGGED',value: productivityVal,sub: 'All timesheets',badge: 'Live',  badgeColor: prodColor, topColor: prodColor },
+    { label: 'FIRST-PASS YIELD',  value: firstPassVal,    sub: fpSub,             badge: fpBadge,   badgeColor: fpColor,   topColor: fpColor   },
+    { label: 'REWORK RATE',       value: reworkRateVal,   sub: 'Target: ≤ 3%',    badge: rwBadge,   badgeColor: rwColor,   topColor: rwColor   },
+    { label: 'OPEN NCRs',         value: openNcrsVal,     sub: ncrSub,            badge: ncrBadge,  badgeColor: ncrColor,  topColor: ncrColor  },
+    { label: 'PRODUCTIVITY',      value: productivityVal, sub: productivitySub,   badge: prodBadge, badgeColor: prodColor, topColor: prodColor },
   ];
 
   // Build live-aware rows for the metrics that have live data; keep static rows for the rest
@@ -276,13 +289,14 @@ function PerformanceTab({ live, loading }: { live: LiveKpis | null; loading: boo
       progressColor: ncrColor,
     },
     {
-      metric: 'Total Hours Logged',
+      metric: 'Productivity',
       category: 'Workforce', catColor: CG.blue,
-      target: '—',
-      actual: productivityVal, actualColor: CG.blue,
+      target: '≥ 90%',
+      actual: productivityVal, actualColor: prodColor,
       trend: '—', trendColor: CG.mid,
-      status: 'Live', statusColor: CG.blue,
-      progress: 100, progressColor: CG.blue,
+      status: prodBadge, statusColor: prodColor,
+      progress: live?.productivityPct != null ? Math.min(Math.round(live.productivityPct), 100) : 0,
+      progressColor: prodColor,
     },
     // Static rows kept for context
     ...PERF_ROWS.filter(r => !['First-Pass Yield','Rework Rate','Open NCRs','Labor Utilization'].includes(r.metric)),
