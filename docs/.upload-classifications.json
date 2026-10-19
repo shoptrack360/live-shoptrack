@@ -7799,6 +7799,38 @@
       "classifiedAt": 1792392513051,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792392432786_file_J2-plbUP2s.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot showing UI controls with Edit buttons and toggle states (Activate/Deactivate). Used as a reference to demonstrate an existing feature or design pattern.",
+      "fileName": "screenshot-2026-10-19T07-05-53.jpg",
+      "classifiedAt": 1792393605301,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792393554285_file_fqTvUP412B.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data table showing manufacturing work orders with completion dates, expiry dates, instructor assignments, and action buttons. User is referencing this as evidence of an existing feature or capability.",
+      "fileName": "screenshot-2026-10-19T07-06-05.jpg",
+      "classifiedAt": 1792393605724,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792393566068_file_rR74o1bTfl.jpg"
     }
   ]
 }
