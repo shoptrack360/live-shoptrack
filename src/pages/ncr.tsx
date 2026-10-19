@@ -12,6 +12,7 @@
  */
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router';
 import { ncr as ncrContent } from 'virtual:content';
 import type { NcrSession, NcrType, AnyNcr } from '../components/ncr/types';
 import NcrLogin from '../components/ncr/NcrLogin';
@@ -27,6 +28,7 @@ const SESSION_KEY = 'ncr_session';
 type ViewState = 'log' | 'new' | 'workflow' | 'supersede';
 
 export default function NcrPage() {
+  const navigate = useNavigate();
   const [session, setSession] = useState<NcrSession | null>(null);
   const [sessionLoaded, setSessionLoaded] = useState(false);
   const [ncrType, setNcrType] = useState<NcrType>('shop');
@@ -176,15 +178,16 @@ export default function NcrPage() {
               </button>
             ))}
           </div>
-          <a
-            href="/"
+          <button
+            type="button"
+            onClick={() => navigate('/')}
             className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
             style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted))'; (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.background = 'hsl(var(--muted) / 0.5)'; (e.currentTarget as HTMLAnchorElement).style.borderColor = 'hsl(var(--border))'; }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--muted))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}
           >
             ← Workspace
-          </a>
+          </button>
         </div>
 
         {/* Content area */}

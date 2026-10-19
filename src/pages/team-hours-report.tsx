@@ -156,10 +156,12 @@ export default function TeamHoursReportPage() {
       <div className="sticky top-0 z-20 flex items-center justify-between px-6 py-3 gap-4"
         style={{ background: 'hsl(var(--metrics-header))', borderBottom: `1px solid ${CG.border}` }}>
 
-        <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-7 w-auto object-contain shrink-0" />
-
-        <div className="flex items-center gap-3 flex-1 min-w-0">
-          <Users size={16} style={{ color: CG.blue }} />
+        <div className="flex items-center gap-3 min-w-0">
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono shrink-0">
+            <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+            <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+          </p>
+          <Users size={16} style={{ color: CG.blue }} className="shrink-0" />
           <div>
             <p className="text-[14px] font-mono font-bold" style={{ color: CG.fg }}>{team_hours_report.pageTitle}</p>
             <p className="text-[10px] font-mono" style={{ color: CG.muted }}>

@@ -536,12 +536,10 @@ export default function MroDemoPage() {
           style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--border))' }}
         >
           <div className="flex items-center gap-4">
-            <img
-              src="/airo-assets/images/logo/horizontal"
-              alt="ShopTrack 360"
-              className="h-auto w-auto object-contain"
-              style={{ maxHeight: '36px' }}
-            />
+            <p className="text-[10px] tracking-[0.3em] uppercase font-mono shrink-0">
+              <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+              <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+            </p>
             <div
               className="h-5 w-px"
               style={{ background: 'hsl(var(--border))' }}
