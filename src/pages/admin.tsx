@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import React from 'react';
+import { useNavigate } from 'react-router';
 import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import AuditLogTab from '../components/admin/AuditLogTab';
@@ -1166,6 +1167,8 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, toke
   const [pass, setPass]         = useState('');
   const [err, setErr]           = useState('');
   const [loading, setLoading]   = useState(false);
+  const [shaking, setShaking]   = useState(false);
+  const navigate = useNavigate();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -1181,57 +1184,115 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, toke
       if (!res.ok) {
         setErr(data.message ?? 'Invalid credentials');
         setPass('');
+        setShaking(true);
+        setTimeout(() => setShaking(false), 500);
       } else {
         onUnlock(data.username ?? username.trim(), data.role, data.token);
       }
     } catch {
       setErr('Network error — please try again');
+      setShaking(true);
+      setTimeout(() => setShaking(false), 500);
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="w-full max-w-sm p-8 rounded-xl border border-border bg-card shadow-lg">
-        <div className="mb-6 text-center">
-          <h1 className="text-2xl font-bold text-foreground">Admin Panel</h1>
-          <p className="text-sm text-muted-foreground mt-1">Enter your admin credentials to continue</p>
-        </div>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-foreground">Username</label>
-            <input
-              type="text"
-              autoComplete="off"
-              value={username}
-              onChange={e => setUsername(e.target.value)}
-              className="border border-border rounded-md px-3 py-2 bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-              placeholder="Username"
-              required
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="text-sm font-medium text-foreground">Passcode</label>
-            <input
-              type="password"
-              autoComplete="off"
-              value={pass}
-              onChange={e => setPass(e.target.value)}
-              className="border border-border rounded-md px-3 py-2 bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary"
-              placeholder="Passcode"
-              required
-            />
-          </div>
-          {err && <p className="text-sm text-destructive">{err}</p>}
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'hsl(var(--background))' }}>
+      <style>{`@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}`}</style>
+      <div className="w-full max-w-sm">
+        <div
+          className="relative rounded-sm p-8"
+          style={{
+            background: 'hsl(var(--card))',
+            border: '1px solid hsl(var(--primary) / 0.2)',
+            animation: shaking ? 'shake 0.4s ease' : 'none',
+          }}
+        >
+          {/* Reticle corners */}
+          <span className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+
+          {/* Back to workspace */}
           <button
-            type="submit"
-            disabled={loading}
-            className="mt-2 rounded-md bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold hover:opacity-90 disabled:opacity-50 transition-opacity"
+            type="button"
+            onClick={() => navigate('/')}
+            className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
+            style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}
           >
-            {loading ? 'Verifying…' : 'Sign In'}
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+            Workspace
           </button>
-        </form>
+
+          {/* Brand eyebrow */}
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+            <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+          </p>
+
+          {/* Title */}
+          <div className="mb-6">
+            <h1 className="text-xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>Admin Panel</h1>
+            <p className="text-xs font-mono mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Enter your admin credentials to continue</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Username</label>
+              <input
+                type="text"
+                autoComplete="off"
+                value={username}
+                onChange={e => setUsername(e.target.value)}
+                className="rounded-sm px-3 py-2 text-sm font-mono focus:outline-none"
+                style={{
+                  background: 'hsl(var(--background))',
+                  border: '1px solid hsl(var(--primary) / 0.25)',
+                  color: 'hsl(var(--foreground))',
+                }}
+                onFocus={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.6)'; }}
+                onBlur={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.25)'; }}
+                placeholder="username"
+                required
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Passcode</label>
+              <input
+                type="password"
+                autoComplete="off"
+                value={pass}
+                onChange={e => setPass(e.target.value)}
+                className="rounded-sm px-3 py-2 text-sm font-mono focus:outline-none"
+                style={{
+                  background: 'hsl(var(--background))',
+                  border: '1px solid hsl(var(--primary) / 0.25)',
+                  color: 'hsl(var(--foreground))',
+                }}
+                onFocus={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.6)'; }}
+                onBlur={e => { e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.25)'; }}
+                placeholder="••••••"
+                required
+              />
+            </div>
+            {err && (
+              <p className="text-xs font-mono" style={{ color: 'hsl(var(--destructive))' }}>⚠ {err}</p>
+            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-1 rounded-sm py-2 text-xs font-mono tracking-[0.15em] uppercase transition-all duration-150 disabled:opacity-40"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+            >
+              {loading ? 'Verifying…' : 'Sign In'}
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );
