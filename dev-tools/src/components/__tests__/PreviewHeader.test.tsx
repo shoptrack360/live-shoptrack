@@ -42,7 +42,10 @@ describe('PreviewHeader', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('publish button opens builder with correct URL', async () => {
+  // Cross-artifact contract: the builder's usePublishDeeplink reads this exact link, and its
+  // `PUBLISH_ACTION` wire form is frozen. Asserted on the whole URL rather than a substring so a
+  // dropped or renamed param fails here rather than as a silent no-popover.
+  it('publish button opens builder with the action deeplink', async () => {
     window.history.pushState({}, '', '/?airoPreview=1');
     const user = userEvent.setup();
 
@@ -51,7 +54,7 @@ describe('PreviewHeader', () => {
     await user.click(screen.getByRole('button', { name: 'Publish' }));
 
     expect(openSpy).toHaveBeenCalledWith(
-      'https://builder.example.com/develop/test-site-123?siteId=test-site-123&openPublish=true',
+      'https://builder.example.com/develop/test-site-123?siteId=test-site-123&action=openPublish&source=preview_header',
       '_blank',
       'noopener,noreferrer'
     );

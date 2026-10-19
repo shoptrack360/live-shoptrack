@@ -43,9 +43,16 @@ export default function PreviewHeader() {
       return
     }
 
+    // The deeplink the builder's usePublishDeeplink reads. `source` identifies this button as the
+    // sender, which is the only thing distinguishing it from a campaign or native-app link carrying
+    // the same action, and is what the builder keys the retained `preview_header.publish.button` EID
+    // on. Version skew in either direction leaves Publish opening a develop tab with no popover; that
+    // is acceptable rather than merely unlikely because this header only renders under
+    // `?airoPreview=1`, which nothing appends unless the `appbuilder-preview-header` Switchboard flag
+    // is on, so the button is internal-only.
     window.open(
       `${origin}/develop/${encodeURIComponent(id)}` +
-      `?siteId=${encodeURIComponent(id)}&openPublish=true`,
+      `?siteId=${encodeURIComponent(id)}&action=openPublish&source=preview_header`,
       '_blank',
       'noopener,noreferrer'
     )
