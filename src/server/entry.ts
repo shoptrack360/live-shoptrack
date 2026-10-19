@@ -64,6 +64,7 @@ import admin__employee_training__post from "./api/admin/employee-training/POST";
 import admin__employee_training__id__put from "./api/admin/employee-training/[id]/PUT";
 import admin__fix_stuck_sessions__post from "./api/admin/fix-stuck-sessions/POST";
 import admin__grant_test_access__post from "./api/admin/grant-test-access/POST";
+import admin__migrate__wo_steps__post from "./api/admin/migrate/wo-steps/POST";
 import admin__nightly_export__get_fb25 from "./api/admin/nightly-export/GET";
 import admin__owner_credentials__post from "./api/admin/owner-credentials/POST";
 import admin__planner_auth__post from "./api/admin/planner-auth/POST";
@@ -144,11 +145,11 @@ import portal__passkey__register_verify__post from "./api/portal/passkey/registe
 import portal__qr_login__get from "./api/portal/qr-login/GET";
 import portal__qr_token__post from "./api/portal/qr-token/POST";
 import portal__visitor_status__get from "./api/portal/visitor-status/GET";
+import qa__inp_log__get from "./api/qa/inp-log/GET";
 import qa__inspect__post from "./api/qa/inspect/POST";
 import qa__inspect__photo__post from "./api/qa/inspect/photo/POST";
 import qa__pending_ncr__get from "./api/qa/pending-ncr/GET";
 import qa__queue__get from "./api/qa/queue/GET";
-import qa__inp_log__get from "./api/qa/inp-log/GET";
 import qa__search__get from "./api/qa/search/GET";
 import qa__submit__patch from "./api/qa/submit/PATCH";
 import receiving__log__get from "./api/receiving/log/GET";
@@ -220,7 +221,6 @@ import wo_tracker__fix_hours__post from "./api/wo-tracker/fix-hours/POST";
 import wo_tracker__pivot__get from "./api/wo-tracker/pivot/GET";
 import wo_tracker__start__post from "./api/wo-tracker/start/POST";
 import wo_tracker__stop__post from "./api/wo-tracker/stop/POST";
-import admin__migrate__wo_steps__post from "./api/admin/migrate/wo-steps/POST";
 import wo_tracker__wo_steps__get from "./api/wo-tracker/wo-steps/GET";
 // </api-imports>
 import { seoRoutes } from "../lib/seo-routes";
@@ -348,6 +348,7 @@ app.post("/api/admin/employee-training", admin__employee_training__post);
 app.put("/api/admin/employee-training/:id", admin__employee_training__id__put);
 app.post("/api/admin/fix-stuck-sessions", admin__fix_stuck_sessions__post);
 app.post("/api/admin/grant-test-access", admin__grant_test_access__post);
+app.post("/api/admin/migrate/wo-steps", admin__migrate__wo_steps__post);
 app.get("/api/admin/nightly-export", admin__nightly_export__get_fb25);
 app.post("/api/admin/owner-credentials", admin__owner_credentials__post);
 app.post("/api/admin/planner-auth", admin__planner_auth__post);
@@ -428,11 +429,11 @@ app.post("/api/portal/passkey/register-verify", portal__passkey__register_verify
 app.get("/api/portal/qr-login", portal__qr_login__get);
 app.post("/api/portal/qr-token", portal__qr_token__post);
 app.get("/api/portal/visitor-status", portal__visitor_status__get);
+app.get("/api/qa/inp-log", qa__inp_log__get);
 app.post("/api/qa/inspect", qa__inspect__post);
 app.post("/api/qa/inspect/photo", qa__inspect__photo__post);
 app.get("/api/qa/pending-ncr", qa__pending_ncr__get);
 app.get("/api/qa/queue", qa__queue__get);
-app.get("/api/qa/inp-log", qa__inp_log__get);
 app.get("/api/qa/search", qa__search__get);
 app.patch("/api/qa/submit", qa__submit__patch);
 app.get("/api/receiving/log", receiving__log__get);
@@ -505,7 +506,6 @@ app.get("/api/wo-tracker/pivot", wo_tracker__pivot__get);
 app.post("/api/wo-tracker/start", wo_tracker__start__post);
 app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
 app.get("/api/wo-tracker/wo-steps", wo_tracker__wo_steps__get);
-app.post("/api/admin/migrate/wo-steps", admin__migrate__wo_steps__post);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
