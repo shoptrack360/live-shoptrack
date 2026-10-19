@@ -466,14 +466,8 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
       </Helmet>
       {/* Top bar */}
       <div className="flex items-center justify-between px-4 py-2.5 border-b gap-2" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
-        {/* Left: logo + back + title */}
+        {/* Left: logo + title */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <button
-            onClick={() => navigate('/')}
-            className="shrink-0 text-[9px] font-mono px-2 py-1 rounded-sm transition-colors duration-150 flex items-center gap-1"
-            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-            ←<span className="hidden sm:inline"> Workspace</span>
-          </button>
           <img
             src="/airo-assets/images/logo/horizontal"
             alt="ShopTrack 360"

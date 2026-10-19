@@ -7831,6 +7831,22 @@
       "classifiedAt": 1792393605724,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792393566068_file_rR74o1bTfl.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Tooling Certification Tracker interface showing a duplicate back button issue—a workspace back button on the left of the logo and another on the right. User is requesting removal of the left button while retaining the right one.",
+      "fileName": "screenshot-2026-10-19T14-56-48.jpg",
+      "classifiedAt": 1792421964819,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792421808284_file_xHNqnh82ZX.jpg"
     }
   ]
 }
