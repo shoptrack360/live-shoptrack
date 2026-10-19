@@ -8067,6 +8067,22 @@
       "classifiedAt": 1792426620473,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792426511821_file_4OqFVPxb1d.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a filter UI component (DATE and AIRCRAFT S/N fields) from what appears to be a QA live data view, shared for feedback and discussion about its necessity.",
+      "fileName": "screenshot-2026-10-19T19-40-39.jpg",
+      "classifiedAt": 1792438941265,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792438839516_file_baHPinsExa.jpg"
     }
   ]
 }
