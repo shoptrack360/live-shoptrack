@@ -147,7 +147,7 @@ export default function ReportsPanelContent({
     }
     return 'task-timesheet';
   });
-  const [activePeriod, setActivePeriod] = useState<PeriodId>('weekly');
+  const [activePeriod, setActivePeriod] = useState<PeriodId>('last7');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
@@ -235,7 +235,7 @@ export default function ReportsPanelContent({
       case 'qa-approvals': return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'rec-inspection': return <RecInspectionReport filters={filters} period={activePeriod} />;
       case 'stockroom-movement': return <StockroomMovementReport filters={filters} period={activePeriod} />;
-      case 'qa-activities': return <QaActivitiesReport filters={filters} period={activePeriod} />;
+      case 'qa-activities': return <QaActivitiesReport filters={filters} period="daily" />;
       case 'tooling-cert-status': return <ToolingCertStatusReport />;
       case 'employee-training-log': return <EmployeeTrainingLogReport />;
       case 'ncr-form': return <NcrFormReport />;
@@ -464,7 +464,7 @@ export default function ReportsPanelContent({
                   {woRefreshing ? 'Refreshing…' : 'Refresh'}
                 </button>
               )}
-              {PERIODS.map(({ id, label }) => {
+              {activeReport !== 'qa-activities' && PERIODS.map(({ id, label }) => {
                 const isActive = activePeriod === id;
                 return (
                   <button key={id} type="button" onClick={() => setActivePeriod(id)}
