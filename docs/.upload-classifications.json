@@ -7636,6 +7636,26 @@
       "classifiedAt": 1792377357495,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792377349309_file_oPyaXlKV0Z.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#000000",
+        "#0099CC",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "A screenshot of an admin panel login interface showing username and password fields with a sign-in button, used as a reference to understand or troubleshoot the current site behavior.",
+      "fileName": "screenshot-2026-10-19T05-01-58.jpg",
+      "classifiedAt": 1792386142608,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792386119354_file_2LKOkIRcWe.jpg"
     }
   ]
 }
