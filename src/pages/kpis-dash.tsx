@@ -228,7 +228,7 @@ function PerformanceTab({ live, loading }: { live: LiveKpis | null; loading: boo
     ? `${live.productivityPct.toFixed(1)}%`
     : (loading ? '—' : '—');
   const productivitySub = live?.productivityPct != null
-    ? `${live.productivityActual.toFixed(1)} actual / ${live.productivityPlanned.toFixed(1)} planned hrs`
+    ? `${live.productivityPlanned.toFixed(1)} planned / ${live.productivityActual.toFixed(1)} actual hrs`
     : 'Actual vs. Planned';
 
   // Hero card colors derived from live values

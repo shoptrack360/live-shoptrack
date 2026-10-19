@@ -7620,6 +7620,22 @@
       "classifiedAt": 1792377172875,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792377167144_file_AUmjkQGL4s.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a productivity metric display showing a data error (reversed text in the blue line). The user is providing this as a reference to identify and fix a text rendering issue, not for placement on the site.",
+      "fileName": "screenshot-2026-10-19T02-35-49.jpg",
+      "classifiedAt": 1792377357495,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792377349309_file_oPyaXlKV0Z.jpg"
     }
   ]
 }
