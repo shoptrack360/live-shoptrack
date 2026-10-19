@@ -4,7 +4,7 @@
  * Returns live KPI values for the workspace metric strip:
  *   reworkHours       — sum of total_hours where rework = true (task_timesheets)
  *   openNcrs          — count of ncr_workflow where ncr_status = 'OPEN'
- *   productivityPct   — (actual hours / planned hours) * 100, rounded to 1 decimal
+ *   productivityPct   — (planned hours / actual hours) * 100, rounded to 1 decimal
  *   productivityActual  — total actual hours clocked (COMPLETE timesheets)
  *   productivityPlanned — total planned hours from task_planning (HH:MM:SS → decimal)
  *   firstPassPct      — QA approval 1st pass % from qa_task_approvals + receiving_inspection
@@ -74,8 +74,8 @@ export default async function handler(_req: Request, res: Response) {
 
     const actualHours  = parseFloat(String(actualRow.total  ?? 0));
     const plannedHours = parseFloat(String(plannedRow.total ?? 0));
-    const productivityPct = plannedHours > 0
-      ? Math.round((actualHours / plannedHours) * 1000) / 10
+    const productivityPct = actualHours > 0
+      ? Math.round((plannedHours / actualHours) * 1000) / 10
       : null;
 
     // 4. QA 1st Pass % — approved vs total across qa_task_approvals + receiving_inspection

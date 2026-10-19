@@ -22,7 +22,7 @@ const SESSION_TOKEN_KEY_PORTAL = 'lst_portal_token';
 interface LiveKpis {
   reworkHours:          string;   // e.g. "12.5"
   openNcrs:             number;
-  productivityPct:      number | null;   // actual / planned * 100
+  productivityPct:      number | null;   // planned / actual * 100
   productivityActual:   number;          // total COMPLETE hours clocked
   productivityPlanned:  number;          // total planned hours from task_planning
   firstPassPct:         number | null;
