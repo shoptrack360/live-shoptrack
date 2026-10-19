@@ -659,6 +659,9 @@ export default function WoTrackerPage() {
           </div>
 
           <div className="flex items-center gap-2">
+            <span className="text-[9px] font-mono tracking-[0.15em] uppercase hidden sm:inline" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {sessionStorage.getItem('lst_portal_user') ?? ''}
+            </span>
             <span
               className="inline-block w-1.5 h-1.5 rounded-full"
               style={{ background: 'hsl(var(--portal-status-green))' }}

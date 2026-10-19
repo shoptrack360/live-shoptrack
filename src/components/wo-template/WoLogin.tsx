@@ -5,7 +5,8 @@
  * Visual style matches ModuleLoginGate: dark card, rounded-sm, reticle corners,
  * mono font labels, step indicator. Username pre-filled from portal session.
  */
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router';
 import type { WoSession } from './types';
 
 const ALLOWED_ROLES = ['admin', 'qa', 'tech', 'inspector', 'manufacturing_engineer'];
@@ -60,13 +61,19 @@ function WoPlannerIcon() {
 // ── Main component ────────────────────────────────────────────────────────────
 
 export default function WoLogin({ onLogin }: Props) {
-  // Pre-fill username from portal session (same as all 5 tracker modules)
-  const [username, setUsername] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
-  );
+  const navigate = useNavigate();
+  // Pre-fill username from portal session — read-only, same as ModuleLoginGate
+  const portalUser = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : '';
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const passcodeRef = useRef<HTMLInputElement>(null);
+
+  // Defer focus by one frame to avoid OS-level grayed/disabled visual glitch
+  useEffect(() => {
+    const id = setTimeout(() => passcodeRef.current?.focus(), 50);
+    return () => clearTimeout(id);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -76,7 +83,7 @@ export default function WoLogin({ onLogin }: Props) {
       const res = await fetch('/api/portal/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: username.trim(), passcode: passcode.trim(), module: 'wo_template' }),
+        body: JSON.stringify({ username: portalUser.trim(), passcode: passcode.trim(), module: 'wo_template' }),
       });
       const data = await res.json() as { ok?: boolean; role?: string; stampNumber?: string | null; error?: string };
       if (!res.ok || !data.ok) {
@@ -90,7 +97,7 @@ export default function WoLogin({ onLogin }: Props) {
         return;
       }
       onLogin({
-        username: username.trim(),
+        username: portalUser.trim(),
         role: data.role ?? 'tech',
         stampNumber: data.stampNumber ?? undefined,
       });
@@ -113,16 +120,17 @@ export default function WoLogin({ onLogin }: Props) {
           <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
 
           {/* Back to workspace */}
-          <a
-            href="/"
+          <button
+            type="button"
+            onClick={() => navigate('/')}
             className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
-            style={{ color: 'hsl(var(--muted-foreground))' }}
+            style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
             onMouseEnter={(e) => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
             onMouseLeave={(e) => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}
           >
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
             Workspace
-          </a>
+          </button>
 
           {/* Step indicator */}
           <div className="flex items-center gap-2 mb-6">
@@ -151,37 +159,33 @@ export default function WoLogin({ onLogin }: Props) {
           </div>
 
           <form onSubmit={e => void handleSubmit(e)} className="flex flex-col gap-4">
-            {/* Username — pre-filled from portal, editable */}
+            {/* Username — pre-filled from portal, read-only */}
             <div className="flex flex-col gap-1.5">
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Username</label>
               <input
                 type="text"
-                autoComplete="username"
-                value={username}
-                onChange={e => setUsername(e.target.value)}
-                required
+                value={portalUser}
+                readOnly
                 className={fieldClass}
-                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
-                onFocus={onInputFocus}
-                onBlur={onInputBlur}
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))', opacity: 0.65, cursor: 'not-allowed' }}
               />
             </div>
 
-            {/* Passcode */}
+            {/* Passcode — visible numeric, matching ModuleLoginGate */}
             <div className="flex flex-col gap-1.5">
-              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Passcode</label>
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Module Passcode</label>
               <input
-                type="password"
-                autoComplete="current-password"
+                ref={passcodeRef}
+                type="text"
+                inputMode="numeric"
                 value={passcode}
                 onChange={e => setPasscode(e.target.value)}
-                required
-                placeholder="••••••"
+                placeholder="000000"
                 className={fieldClass}
                 style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
                 onFocus={onInputFocus}
                 onBlur={onInputBlur}
-                autoFocus={!!username} // focus passcode if username already filled
+                autoComplete="new-password"
               />
             </div>
 

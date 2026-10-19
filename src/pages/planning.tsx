@@ -1911,12 +1911,15 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
           </span>
         </div>
         <div className="flex items-center gap-3">
+          <span className="text-[9px] font-mono tracking-[0.15em] uppercase hidden sm:inline" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {planner}
+          </span>
           <button type="button" onClick={onLock}
             className="text-[10px] font-mono px-3 py-1.5 rounded-sm transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
             onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
             onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
-            ← Workspace
+            Lock
           </button>
         </div>
       </div>

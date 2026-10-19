@@ -1224,7 +1224,7 @@ export default function QaTrackerPage() {
                 <span>{qa_tracker.meta.pageTitle}</span>
               </h1>
               <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Inspector: <span style={{ color: 'hsl(var(--primary))' }}>{inspectorName}</span>
+                <span style={{ color: 'hsl(var(--primary))' }}>{inspectorName}</span>
               </p>
             </div>
             <div className="flex gap-2">

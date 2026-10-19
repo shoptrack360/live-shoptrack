@@ -482,6 +482,9 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
         </div>
         {/* Right: actions */}
         <div className="flex items-center gap-2 shrink-0">
+          <span className="text-[9px] font-mono tracking-[0.15em] uppercase hidden sm:inline" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {authUser}
+          </span>
           {canAddTool && (
             <button
               onClick={() => {setView('add');setEditTarget(null);setSelected(null);}}
