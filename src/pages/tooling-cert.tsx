@@ -464,31 +464,21 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
         <meta name="description" content="Tooling certification tracker for ShopTrack 360. Admin access required." />
         <meta name="robots" content="noindex,nofollow" />
       </Helmet>
-      {/* Top bar */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-b gap-2" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--card))' }}>
-        {/* Left: logo + title */}
-        <div className="flex items-center gap-2.5 min-w-0">
-          <img
-            src="/airo-assets/images/logo/horizontal"
-            alt="ShopTrack 360"
-            className="hidden sm:block h-6 w-auto object-contain shrink-0"
-          />
-          <div className="w-6 h-6 rounded-sm shrink-0 flex items-center justify-center" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))' }}>
-            <ToolIcon size={12} />
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-xs font-semibold leading-tight truncate" style={{ color: 'hsl(var(--foreground))' }}>{tooling_cert.pageTitle}</h1>
-          </div>
+      {/* Page header */}
+      <div className="flex items-center justify-between px-4 sm:px-6 pt-8 pb-4">
+        <div>
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1">
+            <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+            <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>{tooling_cert.pageTitle}</h1>
+          <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--primary))' }}>{authUser}</p>
         </div>
-        {/* Right: actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[9px] font-mono tracking-[0.15em] uppercase hidden sm:inline" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {authUser}
-          </span>
           {canAddTool && (
             <button
               onClick={() => {setView('add');setEditTarget(null);setSelected(null);}}
-              className="hidden sm:flex text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
+              className="text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150 whitespace-nowrap"
               style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
               {tooling_cert.addButtonLabel}
             </button>
@@ -500,6 +490,14 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
             onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
             onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
             {tooling_cert.lockButtonLabel}
+          </button>
+          <button
+            onClick={() => navigate('/')}
+            className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
+            style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
+            ← Workspace
           </button>
         </div>
       </div>

@@ -632,43 +632,35 @@ export default function WoTrackerPage() {
           }}
         />
 
-        {/* Top bar */}
-        <div
-          className="sticky top-0 z-20 flex items-center justify-between px-4 sm:px-6 py-3 border-b"
-          style={{
-            background: 'hsl(var(--background) / 0.95)',
-            borderColor: 'hsl(var(--primary) / 0.2)',
-            backdropFilter: 'blur(8px)',
-          }}
-        >
-          <div className="flex items-center gap-3">
+        {/* Page header */}
+        <div className="relative z-10 flex items-center justify-between px-4 sm:px-6 pt-8 pb-4">
+          <div>
+            <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1">
+              <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+              <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+            </p>
+            <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
+              <span>{wo_tracker.heading.title}</span>
+            </h1>
+            <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--primary))' }}>
+              {sessionStorage.getItem('lst_portal_user') ?? ''}
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="flex items-center gap-1.5 text-[9px] font-mono tracking-[0.15em] uppercase hidden sm:inline-flex" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
+              {activeSessions.length} Active
+            </span>
             <button
               type="button"
               onClick={() => navigate('/')}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-150 whitespace-nowrap"
-              style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))', color: 'hsl(var(--foreground))' }}
-              onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--muted))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.4)'; }}
-              onMouseLeave={e => { e.currentTarget.style.background = 'hsl(var(--muted) / 0.5)'; e.currentTarget.style.borderColor = 'hsl(var(--border))'; }}
+              className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
+              style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+              onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+              onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}
             >
-              <span>← {wo_tracker.topbar.backLabel}</span>
+              ← Workspace
             </button>
-            <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
-            <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
-              <span>{wo_tracker.topbar.moduleLabel}</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-[9px] font-mono tracking-[0.15em] uppercase hidden sm:inline" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {sessionStorage.getItem('lst_portal_user') ?? ''}
-            </span>
-            <span
-              className="inline-block w-1.5 h-1.5 rounded-full"
-              style={{ background: 'hsl(var(--portal-status-green))' }}
-            />
-            <span className="text-[9px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {activeSessions.length} Active
-            </span>
           </div>
         </div>
 
@@ -689,16 +681,6 @@ export default function WoTrackerPage() {
         </AnimatePresence>
 
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col gap-8">
-
-          {/* Page heading */}
-          <div className="flex flex-col gap-1">
-            <h1 className="text-lg font-bold font-mono tracking-wide" style={{ color: 'hsl(var(--foreground))' }}>
-              <span>{wo_tracker.heading.title}</span>
-            </h1>
-            <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              <span>{wo_tracker.heading.subtitle}</span>
-            </p>
-          </div>
 
           {/* Two-column layout */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

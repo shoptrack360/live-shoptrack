@@ -10,7 +10,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
-import { Package, RefreshCw, Search, X, ChevronDown, ChevronRight, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { RefreshCw, Search, X, ChevronDown, ChevronRight, CheckCircle2, AlertTriangle } from 'lucide-react';
 import ModuleLoginGate, { clearModuleSession } from '@/components/ModuleLoginGate';
 import { inventory } from 'virtual:content';
 
@@ -490,23 +490,26 @@ function InventoryContent() {
       </Helmet>
       <h1 className="sr-only">{inventory.meta.pageTitle}</h1>
 
-      {/* ── Header ── */}
-      <div
-        className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 gap-3 flex-wrap"
-        style={{ background: 'hsl(var(--metrics-bg))', borderBottom: '1px solid hsl(var(--metrics-border))' }}
-      >
-        <div className="flex items-center gap-2">
-          <Package size={15} style={{ color: 'hsl(var(--primary))' }} />
-          <span className="text-[11px] font-mono font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+      {/* Page header */}
+      <div className="flex items-center justify-between px-4 sm:px-6 pt-8 pb-4">
+        <div>
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1">
+            <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+            <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
             {inventory.meta.pageTitle}
-          </span>
+          </h1>
+          <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--primary))' }}>
+            {sessionStorage.getItem('lst_portal_user') ?? ''}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
           {lastFetched && (
             <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {lastFetched.toLocaleTimeString()}
             </span>
           )}
-        </div>
-        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => void fetchRows()}
@@ -521,8 +524,10 @@ function InventoryContent() {
             onClick={() => { clearModuleSession('inventory'); navigate('/'); }}
             className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}
           >
-            {inventory.header.backButton}
+            ← Workspace
           </button>
         </div>
       </div>

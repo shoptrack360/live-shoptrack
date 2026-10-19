@@ -543,8 +543,13 @@ export default function KpisDashPage() {
         {/* Header row */}
         <div className="flex items-center justify-between px-6 py-3 gap-4">
 
-          {/* Left — logo in place of back button */}
-          <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-7 w-auto object-contain shrink-0" />
+          {/* Left — brand eyebrow */}
+          <div>
+            <p className="text-[10px] tracking-[0.3em] uppercase font-mono leading-none">
+              <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+              <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+            </p>
+          </div>
 
           {/* Centre — title block */}
           <div className="flex items-center gap-3 flex-1 min-w-0">

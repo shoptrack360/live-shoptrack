@@ -592,37 +592,32 @@ export default function StockroomPage() {
         sessionStorage.setItem('lst_portal_role', role);
       }}>
         <div className="min-h-screen" style={{ background: 'hsl(var(--background))' }}>
-          {/* Header */}
-          <div className="sticky top-0 z-10" style={{ background: 'hsl(var(--background))', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <button onClick={() => navigate('/')} className="flex items-center gap-1.5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))' }}
-                  onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
-                  onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
-                  Workspace
-                </button>
-                <span style={{ color: 'hsl(var(--primary) / 0.3)' }}>|</span>
-                <div className="flex items-center gap-2">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z" />
-                    <path d="M16 3H8a2 2 0 00-2 2v2h12V5a2 2 0 00-2-2z" />
-                  </svg>
-                  <h1 className="text-sm font-semibold tracking-wide" style={{ color: 'hsl(var(--foreground))' }}><span>{stockroom.meta.pageTitle}</span></h1>
-                  {isReadOnly && <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.12)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>VIEW ONLY</span>}
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <button onClick={() => { clearModuleSession('stockroom'); navigate('/'); }} className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
-                  onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
-                  onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
-                  ← Workspace
-                </button>
-              </div>
+          {/* Page header */}
+          <div className="flex items-center justify-between px-4 sm:px-6 pt-8 pb-2">
+            <div>
+              <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1">
+                <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+                <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+              </p>
+              <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
+                <span>{stockroom.meta.pageTitle}</span>
+                {isReadOnly && <span className="ml-2 text-[9px] font-mono px-1.5 py-0.5 rounded-sm align-middle" style={{ background: 'hsl(var(--portal-status-amber) / 0.12)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>VIEW ONLY</span>}
+              </h1>
+              <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--primary))' }}>
+                {sessionStorage.getItem('lst_portal_user') ?? ''}
+              </p>
             </div>
+            <button onClick={() => { clearModuleSession('stockroom'); navigate('/'); }}
+              className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
+              style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
+              onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+              onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
+              ← Workspace
+            </button>
+          </div>
 
             {/* Tabs */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex gap-0">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 flex gap-0 border-b mt-4" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
               {TABS.map(t => (
                 <button key={t} onClick={() => setTab(t)}
                   className="px-4 py-2.5 text-[10px] tracking-[0.2em] uppercase font-mono transition-all duration-150 border-b-2"
@@ -635,7 +630,6 @@ export default function StockroomPage() {
                 </button>
               ))}
             </div>
-          </div>
 
           {/* Content */}
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
