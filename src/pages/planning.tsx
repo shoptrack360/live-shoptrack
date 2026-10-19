@@ -1087,46 +1087,97 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center relative overflow-hidden" style={{ background: 'hsl(var(--background))' }}>
-      <div className="absolute inset-0 pointer-events-none" style={{
-        backgroundImage: `linear-gradient(hsl(var(--primary) / 0.04) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--primary) / 0.04) 1px, transparent 1px)`,
-        backgroundSize: '40px 40px',
-      }} />
-      <div className="relative z-10 rounded-lg border p-8 w-full max-w-sm mx-4" style={{
-        background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.35)',
-        boxShadow: '0 0 40px hsl(var(--primary) / 0.12)',
-        animation: shaking ? 'shake 0.4s ease' : 'none',
-      }}>
-        <span className="absolute top-0 left-0 w-4 h-4 border-t border-l" style={{ borderColor: 'hsl(var(--primary))' }} />
-        <span className="absolute top-0 right-0 w-4 h-4 border-t border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
-        <span className="absolute bottom-0 left-0 w-4 h-4 border-b border-l" style={{ borderColor: 'hsl(var(--primary))' }} />
-        <span className="absolute bottom-0 right-0 w-4 h-4 border-b border-r" style={{ borderColor: 'hsl(var(--primary))' }} />
-        <div className="text-center mb-6">
-          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>Authorization Required</p>
-          <h1 className="text-base font-bold tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>{planning.gateTitle}</h1>
-          <p className="text-[10px] font-mono mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>{planning.gateSubtitle}</p>
-        </div>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <input type="text" placeholder="Username" value={username}
-            onChange={e => { setUsername(e.target.value); setErr(''); }}
-            className={fieldClass} style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
-            autoFocus autoComplete="off" />
-          <input type="password" inputMode="numeric" placeholder="Passcode" value={pin}
-            onChange={e => { setPin(e.target.value); setErr(''); }}
-            className={`${fieldClass} text-center text-lg tracking-[0.5em]`}
-            style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
-            autoComplete="current-password" />
-          {err && <p className="text-xs text-center" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
-          <button type="submit" disabled={loading} className="w-full py-3 rounded text-xs font-bold tracking-[0.2em] uppercase font-mono transition-all"
-            style={{ background: loading ? 'hsl(var(--muted))' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: loading ? 'wait' : 'pointer' }}>
-            {loading ? planning.gateVerifying : planning.gateAuthorize}
-          </button>
-          <a href="/"
-            className="text-center text-[10px] tracking-widest uppercase font-mono transition-opacity hover:opacity-70"
-            style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {planning.gateBack}
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'hsl(var(--background))' }}>
+      <div className="w-full max-w-sm">
+        <div className="relative rounded-sm p-8" style={{
+          background: 'hsl(var(--card))',
+          border: '1px solid hsl(var(--primary) / 0.2)',
+          animation: shaking ? 'shake 0.4s ease' : 'none',
+        }}>
+          {/* Reticle corners */}
+          <span className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+          <span className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2" style={{ borderColor: 'hsl(var(--primary))' }} />
+
+          {/* Back to workspace */}
+          <a href="/" className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
+            style={{ color: 'hsl(var(--muted-foreground))' }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground))'; }}>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+            Workspace
           </a>
-        </form>
+
+          {/* Step indicator */}
+          <div className="flex items-center gap-2 mb-6">
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold" style={{ background: 'hsl(var(--portal-status-green))', color: 'hsl(var(--pure-white, 255 255 255))' }}>✓</span>
+              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>WORKSPACE</span>
+            </div>
+            <div className="flex-1 h-px" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
+            <div className="flex items-center gap-1.5">
+              <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold" style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>2</span>
+              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--primary))' }}>MODULE</span>
+            </div>
+          </div>
+
+          {/* Icon + title */}
+          <div className="flex flex-col items-center gap-2 mb-7">
+            <div className="w-10 h-10 rounded-sm flex items-center justify-center mb-1" style={{ background: 'hsl(var(--primary) / 0.12)', border: '1px solid hsl(var(--primary) / 0.3)' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="hsl(var(--primary))" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" /><line x1="16" y1="2" x2="16" y2="6" /><line x1="8" y1="2" x2="8" y2="6" /><line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+            </div>
+            <h1 className="text-base font-semibold tracking-wide text-center" style={{ color: 'hsl(var(--foreground))' }}>{planning.gateTitle}</h1>
+            <p className="text-[10px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>{planning.gateSubtitle}</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {/* Username */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--primary))' }}>Username</label>
+              <input
+                type="text"
+                value={username}
+                onChange={e => { setUsername(e.target.value); setErr(''); }}
+                placeholder="Username"
+                className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full"
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                autoComplete="off"
+              />
+            </div>
+            {/* Passcode */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-[10px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--primary))' }}>Module Passcode</label>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={pin}
+                onChange={e => { setPin(e.target.value); setErr(''); }}
+                placeholder="000000"
+                className="rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full"
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                autoComplete="new-password"
+              />
+            </div>
+
+            {err && (
+              <p className="text-xs font-mono py-2 px-3 rounded-sm" style={{ color: 'hsl(var(--portal-status-red))', background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.2)' }}>
+                {err}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="mt-1 py-2.5 rounded-sm text-sm font-semibold tracking-widest uppercase transition-all duration-150"
+              style={{ background: loading ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
+            >
+              {loading ? planning.gateVerifying : 'Enter Module'}
+            </button>
+          </form>
+        </div>
       </div>
       <style>{`@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }`}</style>
     </div>
