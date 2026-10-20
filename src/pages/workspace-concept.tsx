@@ -96,52 +96,26 @@ function SectionLabel({ label, accent = 'hsl(var(--primary))' }: { label: string
 }
 
 // ── Module tile ────────────────────────────────────────────────────────────────
+// Hover is handled entirely in CSS via the --ta custom property so the browser
+// transitions natively — no React re-render, no flash.
 function Tile({
   Icon, label, desc, accent = 'hsl(var(--primary))', wide = false,
 }: {
-  Icon: React.ElementType; label: string; desc: string; accent?: string; wide?: boolean;
+  Icon: React.ElementType; label: string; desc?: string; accent?: string; wide?: boolean;
 }) {
-  const [hov, setHov] = useState(false);
   return (
     <button
       type="button"
-      className={`group flex items-center gap-2.5 px-3 py-2 rounded-sm text-left transition-all duration-150${wide ? ' col-span-2' : ''}`}
-      style={{
-        border: `1px solid ${hov ? accent : accent + '40'}`,
-        background: hov ? accent + '0d' : 'transparent',
-      }}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}>
-      <div
-        className="shrink-0 flex items-center justify-center w-6 h-6 rounded-sm"
-        style={{ background: accent + '18', border: `1px solid ${accent}50`, color: accent }}>
+      className={`st-tile flex items-center gap-2.5 px-3 py-2 rounded-sm text-left${wide ? ' col-span-2' : ''}`}
+      style={{ '--ta': accent } as React.CSSProperties}>
+      <div className="st-tile-icon shrink-0 flex items-center justify-center w-6 h-6 rounded-sm">
         <Icon size={11} strokeWidth={2} />
       </div>
       <div className="flex flex-col gap-0 min-w-0 flex-1">
-        <span className="text-[9px] tracking-[0.14em] uppercase font-mono font-semibold leading-tight truncate" style={{ color: accent }}>{label}</span>
-        <span className="text-[8px] font-mono leading-tight truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>{desc}</span>
+        <span className="st-tile-label text-[9px] tracking-[0.14em] uppercase font-mono font-semibold leading-tight truncate">{label}</span>
+        {desc && <span className="text-[8px] font-mono leading-tight truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>{desc}</span>}
       </div>
-      <ChevronRight size={9} className="shrink-0 ml-auto opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition-all duration-150" style={{ color: accent }} />
-    </button>
-  );
-}
-
-// ── Report chip ────────────────────────────────────────────────────────────────
-function ReportChip({ Icon, label, accent = 'hsl(var(--primary))' }: { Icon: React.ElementType; label: string; accent?: string }) {
-  const [hov, setHov] = useState(false);
-  return (
-    <button
-      type="button"
-      className="rounded-sm font-mono flex items-center gap-1.5 py-2 px-2.5 text-left transition-all duration-150"
-      style={{
-        border: `1px solid ${hov ? accent : accent + '40'}`,
-        background: hov ? accent + '14' : 'transparent',
-        color: hov ? accent : accent + 'a6',
-      }}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}>
-      <Icon size={12} strokeWidth={2} className="shrink-0" />
-      <span className="text-[9px] tracking-[0.1em] uppercase font-semibold truncate">{label}</span>
+      <ChevronRight size={9} className="st-tile-chevron shrink-0 ml-auto" />
     </button>
   );
 }
@@ -158,6 +132,34 @@ function StatusItem({ label, value, ok }: { label: string; value: string; ok: bo
   );
 }
 
+// ── Tile CSS (flash-free hover via CSS custom property --ta) ──────────────────
+const TILE_CSS = `
+  .st-tile {
+    border: 1px solid color-mix(in srgb, var(--ta) 25%, transparent);
+    background: transparent;
+    transition: border-color 150ms ease, background 150ms ease;
+  }
+  .st-tile:hover {
+    border-color: var(--ta);
+    background: color-mix(in srgb, var(--ta) 6%, transparent);
+  }
+  .st-tile-icon {
+    background: color-mix(in srgb, var(--ta) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ta) 32%, transparent);
+    color: var(--ta);
+  }
+  .st-tile-label { color: var(--ta); }
+  .st-tile-chevron {
+    color: var(--ta);
+    opacity: 0.35;
+    transition: opacity 150ms ease, transform 150ms ease;
+  }
+  .st-tile:hover .st-tile-chevron {
+    opacity: 0.8;
+    transform: translateX(2px);
+  }
+`;
+
 // ── Main concept page ──────────────────────────────────────────────────────────
 export default function WorkspaceConceptPage() {
   return (
@@ -166,6 +168,7 @@ export default function WorkspaceConceptPage() {
         <title>{workspace_concept.title}</title>
         <meta name="description" content={workspace_concept.description} />
         <meta name="robots" content="noindex" />
+        <style>{TILE_CSS}</style>
       </Helmet>
       <h1 className="sr-only">{workspace_concept.title}</h1>
       <div className="w-full min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
@@ -350,14 +353,14 @@ export default function WorkspaceConceptPage() {
               className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Reports" accent="hsl(var(--accent))" />
-              <div className="flex flex-col gap-1.5 mt-0.5">
+              <div className="flex flex-col gap-1.5">
                 {([
-                  { Icon: BarChart2,    label: 'All Reports'    },
-                  { Icon: Zap,         label: 'Task Timesheet' },
-                  { Icon: Clock,       label: 'Actual Hours'   },
-                  { Icon: CheckSquare, label: 'QA Live Data'   },
-                ] as { Icon: React.ElementType; label: string }[]).map(({ Icon, label }) => (
-                  <ReportChip key={label} Icon={Icon} label={label} accent="hsl(var(--accent))" />
+                  { Icon: BarChart2,    label: 'All Reports',    desc: 'Full report library & filters'  },
+                  { Icon: Zap,         label: 'Task Timesheet', desc: 'Hours logged by task & S/N'     },
+                  { Icon: Clock,       label: 'Actual Hours',   desc: 'Labor hours by period & team'   },
+                  { Icon: CheckSquare, label: 'QA Live Data',   desc: 'Today\'s inspection activity'   },
+                ] as { Icon: React.ElementType; label: string; desc: string }[]).map(({ Icon, label, desc }) => (
+                  <Tile key={label} Icon={Icon} label={label} desc={desc} accent="hsl(var(--accent))" />
                 ))}
               </div>
             </div>
