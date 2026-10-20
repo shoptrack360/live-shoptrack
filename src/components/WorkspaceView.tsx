@@ -204,7 +204,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
   }
 
   return (
-    <div className="relative z-10 w-full flex flex-col">
+    <div className="relative z-10 w-full flex flex-col flex-1 min-h-screen">
 
       {/* ══════════════════════════════════════════════════════════════════════
           MOBILE LAYOUT — top-bar card + single-column content
@@ -433,11 +433,11 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
           Only rendered when leftRail prop is provided
       ══════════════════════════════════════════════════════════════════════ */}
       {leftRail && (
-        <div className="hidden md:flex flex-1 overflow-hidden" style={{ minHeight: 0 }}>
+        <div className="hidden md:flex flex-1 min-h-screen overflow-hidden" style={{ minHeight: 0 }}>
 
           {/* Left identity rail */}
           <aside
-            className="flex flex-col shrink-0 w-56 overflow-y-auto"
+            className="flex flex-col shrink-0 w-56 overflow-y-auto min-h-screen"
             style={{ background: 'hsl(var(--card))', borderRight: '1px solid hsl(var(--primary) / 0.18)' }}>
             {leftRail}
           </aside>

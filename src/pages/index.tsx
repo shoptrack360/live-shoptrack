@@ -1219,7 +1219,7 @@ export default function HomePage() {
           /* ── WORKSPACE VIEW ── */
           <motion.div
             key="workspace"
-            className="relative z-10 w-full min-h-screen flex items-start justify-center"
+            className="relative z-10 w-full min-h-screen flex items-stretch justify-center"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1457,29 +1457,26 @@ export default function HomePage() {
 
                 </div>
 
-                {/* Footer */}
-                <p
-                className="text-[10px] tracking-[0.12em] uppercase font-mono text-center whitespace-nowrap"
-                style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  All actions are audit-logged &nbsp;·&nbsp; <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> v3.1.0 &nbsp;·&nbsp; Engineered by{' '}
-                  <a
-                    href="https://shoptracksoft.com"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ color: 'hsl(var(--foreground))', textDecoration: 'none' }}
-                    onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))';}}
-                    onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--foreground))';}}>
-                    ShopTrack Soft
-                  </a>
-                  &nbsp;·&nbsp; Confidential &nbsp;·&nbsp;{' '}
+                {/* Footer — concept style: badge left · audit note center · back link right */}
+                <div
+                  className="flex items-center justify-between px-4 py-2 rounded mt-1"
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.1)' }}>
+                  <span className="text-[10px] font-mono font-bold tracking-[0.18em] uppercase shrink-0">
+                    <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>
+                    <span style={{ color: 'hsl(var(--accent))' }}> 360</span>
+                  </span>
+                  <span className="text-[8px] font-mono tracking-[0.1em] uppercase hidden sm:block" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                    All actions are audit-logged · Confidential
+                  </span>
                   <a
                     href="/platform-guide"
-                    style={{ color: 'hsl(var(--muted-foreground))', textDecoration: 'none' }}
-                    onMouseEnter={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))';}}
-                    onMouseLeave={(e) => {(e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground))';}}>
-                    Platform Guide
+                    className="text-[8px] font-mono tracking-[0.12em] uppercase shrink-0 ml-4 transition-colors duration-150"
+                    style={{ color: 'hsl(var(--muted-foreground) / 0.5)', textDecoration: 'none' }}
+                    onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))'; }}
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground) / 0.5)'; }}>
+                    Platform Guide →
                   </a>
-                </p>
+                </div>
 
 
               </WorkspaceView>
