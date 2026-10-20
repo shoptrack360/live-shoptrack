@@ -79,19 +79,22 @@ export default async function handler(_req: Request, res: Response) {
       : null;
 
     // 4. QA 1st Pass % — approved vs total across qa_task_approvals + receiving_inspection
+    //    Both queries are tenant-scoped to prevent cross-tenant data leakage.
     const [qaRow] = await db
       .select({
         approved: sql<number>`SUM(CASE WHEN UPPER(${qaTaskApprovals.status}) LIKE 'APPROVED%' THEN 1 ELSE 0 END)`,
         total:    sql<number>`COUNT(*)`,
       })
-      .from(qaTaskApprovals);
+      .from(qaTaskApprovals)
+      .where(sql`${qaTaskApprovals.tenantId} = ${tenant.id}`);
 
     const [recRow] = await db
       .select({
         approved: sql<number>`SUM(CASE WHEN UPPER(${receivingInspection.status}) LIKE 'APPROVED%' THEN 1 ELSE 0 END)`,
         total:    sql<number>`COUNT(*)`,
       })
-      .from(receivingInspection);
+      .from(receivingInspection)
+      .where(sql`${receivingInspection.tenantId} = ${tenant.id}`);
 
     const totalApproved = Number(qaRow.approved ?? 0) + Number(recRow.approved ?? 0);
     const totalAll      = Number(qaRow.total ?? 0)    + Number(recRow.total ?? 0);
