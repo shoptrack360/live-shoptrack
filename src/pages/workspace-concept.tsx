@@ -14,6 +14,7 @@ import {
   ClipboardList, BarChart2, Timer, FileWarning, Truck, Clock,
   CheckSquare, LayoutDashboard, MonitorDot, Activity, TrendingUp,
   LogOut, Fingerprint, ChevronRight, Settings2, BookOpen,
+  UserCog, BookMarked,
 } from 'lucide-react';
 
 // ── Clock ─────────────────────────────────────────────────────────────────────
@@ -242,9 +243,7 @@ export default function WorkspaceConceptPage() {
               className="flex items-stretch"
               style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
               {([
-                { icon: BookOpen,  label: workspace_concept.visitorGuideLabel,  accent: 'hsl(var(--visitor-guide-btn))' },
-                { icon: BookOpen,  label: workspace_concept.platformGuideLabel, accent: 'hsl(var(--portal-status-green))' },
-                { icon: Settings2, label: workspace_concept.adminLabel,         accent: 'hsl(var(--primary))' },
+                { icon: Settings2, label: workspace_concept.adminLabel,         accent: 'hsl(var(--portal-status-amber))' },
               ] as { icon: React.ElementType; label: string; accent: string }[]).map(({ icon: Icon, label, accent }) => (
                 <button
                   key={label}
@@ -339,12 +338,14 @@ export default function WorkspaceConceptPage() {
               </div>
             </div>
 
-            {/* Reports (4 cols wide) */}
+            {/* ── Bottom row: Reports (3 cols) + Admin (1 col) + Instructions (1 col) ── */}
+
+            {/* Reports — 3 cols, chips in a 4-col grid so they stack more vertically */}
             <div
-              className="col-span-4 rounded-sm p-3 flex flex-col"
+              className="col-span-3 rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Reports" />
-              <div className="grid grid-cols-6 gap-1.5">
+              <div className="grid grid-cols-4 gap-1.5">
                 {([
                   { Icon: BarChart2,        label: 'All Reports'    },
                   { Icon: Zap,             label: 'Task Timesheet' },
@@ -361,6 +362,29 @@ export default function WorkspaceConceptPage() {
                 ] as { Icon: React.ElementType; label: string }[]).map(({ Icon, label }) => (
                   <ReportChip key={label} Icon={Icon} label={label} />
                 ))}
+              </div>
+            </div>
+
+            {/* Admin — 1 col */}
+            <div
+              className="col-span-1 rounded-sm p-3 flex flex-col"
+              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
+              <SectionLabel label="Admin" accent="hsl(var(--portal-status-amber))" />
+              <div className="flex flex-col gap-1.5">
+                <Tile Icon={UserCog}    label="User Management"  desc="Accounts, roles & access"     accent="hsl(var(--portal-status-amber))" />
+                <Tile Icon={Settings2}  label="System Settings"  desc="Tenant config & preferences"  accent="hsl(var(--portal-status-amber))" />
+                <Tile Icon={BarChart2}  label="Audit Log"        desc="All system activity records"  accent="hsl(var(--portal-status-amber))" />
+              </div>
+            </div>
+
+            {/* Instructions — 1 col */}
+            <div
+              className="col-span-1 rounded-sm p-3 flex flex-col"
+              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
+              <SectionLabel label="Instructions" accent="hsl(var(--muted-foreground))" />
+              <div className="flex flex-col gap-1.5">
+                <Tile Icon={BookOpen}    label="Visitor Guide"    desc="New user orientation & tips"  accent="hsl(var(--muted-foreground))" />
+                <Tile Icon={BookMarked}  label="Platform Guide"   desc="Full feature documentation"   accent="hsl(var(--muted-foreground))" />
               </div>
             </div>
 
