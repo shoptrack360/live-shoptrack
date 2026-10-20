@@ -11,8 +11,7 @@ import { useRef, useEffect, useState } from 'react';
 import {
   Zap, FilePen, Coffee, Wrench, GraduationCap,
   ShieldCheck, AlertTriangle, ClipboardCheck, Warehouse, Package,
-  ClipboardList, BarChart2, Timer, FileWarning, Truck, Clock,
-  CheckSquare, LayoutDashboard, MonitorDot, Activity, TrendingUp,
+  ClipboardList, BarChart2, LayoutDashboard, MonitorDot, Activity, TrendingUp,
   LogOut, Fingerprint, ChevronRight, Settings2, BookOpen,
   UserCog, BookMarked,
 } from 'lucide-react';
@@ -122,26 +121,6 @@ function Tile({
         <span className="text-[8px] font-mono leading-tight truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>{desc}</span>
       </div>
       <ChevronRight size={9} className="shrink-0 ml-auto opacity-40 group-hover:opacity-80 group-hover:translate-x-0.5 transition-all duration-150" style={{ color: accent }} />
-    </button>
-  );
-}
-
-// ── Report chip ────────────────────────────────────────────────────────────────
-function ReportChip({ Icon, label }: { Icon: React.ElementType; label: string }) {
-  const [hov, setHov] = useState(false);
-  return (
-    <button
-      type="button"
-      className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-sm font-mono text-left transition-all duration-150"
-      style={{
-        border: `1px solid hsl(var(--primary) / ${hov ? '0.7' : '0.25'})`,
-        background: hov ? 'hsl(var(--primary) / 0.08)' : 'transparent',
-        color: `hsl(var(--primary) / ${hov ? '1' : '0.6'})`,
-      }}
-      onMouseEnter={() => setHov(true)}
-      onMouseLeave={() => setHov(false)}>
-      <Icon size={10} strokeWidth={2} className="shrink-0" />
-      <span className="text-[8px] tracking-[0.1em] uppercase font-semibold truncate">{label}</span>
     </button>
   );
 }
@@ -340,28 +319,16 @@ export default function WorkspaceConceptPage() {
 
             {/* ── Bottom row: Reports (3 cols) + Admin (1 col) + Instructions (1 col) ── */}
 
-            {/* Reports — 3 cols, chips in a 4-col grid so they stack more vertically */}
+            {/* Reports — 1 col, 4 tiles stacked vertically */}
             <div
-              className="col-span-3 rounded-sm p-3 flex flex-col"
+              className="col-span-1 rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Reports" />
-              <div className="grid grid-cols-4 gap-1.5">
-                {([
-                  { Icon: BarChart2,        label: 'All Reports'    },
-                  { Icon: Zap,             label: 'Task Timesheet' },
-                  { Icon: Timer,           label: 'WO Timesheet'   },
-                  { Icon: Coffee,          label: 'Indirect Hours' },
-                  { Icon: ShieldCheck,     label: 'QA Task Report' },
-                  { Icon: ClipboardList,   label: 'QA NCR Report'  },
-                  { Icon: FileWarning,     label: 'NCR Log'        },
-                  { Icon: Truck,           label: 'Rec NCR Log'    },
-                  { Icon: Clock,           label: 'Actual Hours'   },
-                  { Icon: CheckSquare,     label: 'QA Live Data'   },
-                  { Icon: Package,         label: 'Rec Inspection' },
-                  { Icon: LayoutDashboard, label: 'MRO Report'     },
-                ] as { Icon: React.ElementType; label: string }[]).map(({ Icon, label }) => (
-                  <ReportChip key={label} Icon={Icon} label={label} />
-                ))}
+              <div className="flex flex-col gap-1.5">
+                <Tile Icon={BarChart2}      label="All Reports"     desc="Full report library"           />
+                <Tile Icon={Zap}            label="Task / WO"       desc="Timesheet & work order logs"   />
+                <Tile Icon={ShieldCheck}    label="QA Reports"      desc="QA task, NCR & rec logs"       />
+                <Tile Icon={LayoutDashboard} label="MRO Report"     desc="MRO operations summary"        />
               </div>
             </div>
 
