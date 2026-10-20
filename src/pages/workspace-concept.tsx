@@ -285,11 +285,13 @@ export default function WorkspaceConceptPage() {
           </div>
 
           {/* ══ MODULE GRID ══════════════════════════════════════════════════════ */}
-          <div className="grid grid-cols-5 gap-3">
 
-            {/* Manufacturing (2 cols) */}
+          {/* ── Row 1: Manufacturing + QA side by side, equal width ── */}
+          <div className="grid grid-cols-2 gap-3">
+
+            {/* Manufacturing */}
             <div
-              className="col-span-2 rounded-sm p-3 flex flex-col"
+              className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Manufacturing" />
               <div className="grid grid-cols-2 gap-1.5">
@@ -301,9 +303,9 @@ export default function WorkspaceConceptPage() {
               </div>
             </div>
 
-            {/* Quality Assurance (2 cols) */}
+            {/* Quality Assurance */}
             <div
-              className="col-span-2 rounded-sm p-3 flex flex-col"
+              className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Quality Assurance" accent="hsl(var(--portal-status-green))" />
               <div className="grid grid-cols-2 gap-1.5">
@@ -315,21 +317,26 @@ export default function WorkspaceConceptPage() {
               </div>
             </div>
 
-            {/* Dashboards (1 col) */}
+          </div>
+
+          {/* ── Row 2: Dashboards · Planning · Reports · Admin · Instructions — 5 equal cols ── */}
+          <div className="grid grid-cols-5 gap-3">
+
+            {/* Dashboards */}
             <div
-              className="col-span-1 rounded-sm p-3 flex flex-col"
+              className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Dashboards" accent="hsl(var(--accent))" />
               <div className="flex flex-col gap-1.5">
-                <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"       accent="hsl(var(--accent))" />
-                <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment"  accent="hsl(var(--accent))" />
-                <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators"  accent="hsl(var(--accent))" />
+                <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"      accent="hsl(var(--accent))" />
+                <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment" accent="hsl(var(--accent))" />
+                <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators" accent="hsl(var(--accent))" />
               </div>
             </div>
 
-            {/* Planning (1 col) */}
+            {/* Planning */}
             <div
-              className="col-span-1 rounded-sm p-3 flex flex-col"
+              className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Planning" />
               <div className="flex flex-col gap-1.5">
@@ -338,45 +345,43 @@ export default function WorkspaceConceptPage() {
               </div>
             </div>
 
-            {/* ── Bottom row: Reports (3 cols) + Admin (1 col) + Instructions (1 col) ── */}
-
-            {/* Reports — 1-col, 4 shortcuts stacked */}
+            {/* Reports */}
             <div
-              className="col-span-1 rounded-sm p-3 flex flex-col"
+              className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Reports" />
               <div className="flex flex-col gap-1.5 mt-0.5">
                 {([
-                  { Icon: BarChart2,   label: 'All Reports'    },
-                  { Icon: Zap,        label: 'Task Timesheet' },
-                  { Icon: Clock,      label: 'Actual Hours'   },
-                  { Icon: CheckSquare, label: 'QA Live Data'  },
+                  { Icon: BarChart2,    label: 'All Reports'    },
+                  { Icon: Zap,         label: 'Task Timesheet' },
+                  { Icon: Clock,       label: 'Actual Hours'   },
+                  { Icon: CheckSquare, label: 'QA Live Data'   },
                 ] as { Icon: React.ElementType; label: string }[]).map(({ Icon, label }) => (
                   <ReportChip key={label} Icon={Icon} label={label} />
                 ))}
               </div>
             </div>
 
-            {/* Admin — 1 col */}
+            {/* Admin */}
             <div
-              className="col-span-1 rounded-sm p-3 flex flex-col"
+              className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Admin" accent="hsl(var(--portal-status-amber))" />
               <div className="flex flex-col gap-1.5">
-                <Tile Icon={UserCog}    label="User Management"  desc="Accounts, roles & access"     accent="hsl(var(--portal-status-amber))" />
-                <Tile Icon={Settings2}  label="System Settings"  desc="Tenant config & preferences"  accent="hsl(var(--portal-status-amber))" />
-                <Tile Icon={BarChart2}  label="Audit Log"        desc="All system activity records"  accent="hsl(var(--portal-status-amber))" />
+                <Tile Icon={UserCog}   label="User Management" desc="Accounts, roles & access"    accent="hsl(var(--portal-status-amber))" />
+                <Tile Icon={Settings2} label="System Settings" desc="Tenant config & preferences" accent="hsl(var(--portal-status-amber))" />
+                <Tile Icon={BarChart2} label="Audit Log"       desc="All system activity records" accent="hsl(var(--portal-status-amber))" />
               </div>
             </div>
 
-            {/* Instructions — 1 col */}
+            {/* Instructions */}
             <div
-              className="col-span-1 rounded-sm p-3 flex flex-col"
+              className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Instructions" accent="hsl(var(--muted-foreground))" />
               <div className="flex flex-col gap-1.5">
-                <Tile Icon={BookOpen}    label="Visitor Guide"    desc="New user orientation & tips"  accent="hsl(var(--muted-foreground))" />
-                <Tile Icon={BookMarked}  label="Platform Guide"   desc="Full feature documentation"   accent="hsl(var(--muted-foreground))" />
+                <Tile Icon={BookOpen}   label="Visitor Guide"  desc="New user orientation & tips" accent="hsl(var(--muted-foreground))" />
+                <Tile Icon={BookMarked} label="Platform Guide" desc="Full feature documentation"  accent="hsl(var(--muted-foreground))" />
               </div>
             </div>
 
