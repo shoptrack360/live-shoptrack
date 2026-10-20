@@ -1,3 +1,72 @@
 {
-  "footerText": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential"
+  "pageTitle": "Super Admin — ShopTrack 360",
+  "pageDescription": "Platform-level tenant management for ShopTrack 360.",
+  "topBarTitle": "Super Admin Portal",
+  "superAdminBadge": "SUPER ADMIN",
+  "backToPortalLabel": "← Workspace",
+  "signOutLabel": "Sign Out",
+  "impersonateBanner": "Impersonating tenant:",
+  "impersonateBannerSuffix": "— all actions are scoped to this tenant.",
+  "clearImpersonateLabel": "Exit Impersonation",
+  "footerText": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential",
+  "tabs": {
+    "tenants": {
+      "icon": "🏢",
+      "label": "Tenants"
+    },
+    "create": {
+      "icon": "➕",
+      "label": "Create"
+    },
+    "domains": {
+      "icon": "🌐",
+      "label": "Domains"
+    }
+  },
+  "tenantsTable": {
+    "columns": [
+      "ID",
+      "Company",
+      "Slug",
+      "Plan",
+      "Status",
+      "Created",
+      "Actions"
+    ],
+    "activeLabel": "Active",
+    "suspendedLabel": "Suspended",
+    "auditButton": "Audit",
+    "impersonateButton": "Impersonate",
+    "confirmButton": "Confirm",
+    "cancelButton": "Cancel",
+    "suspendButton": "Suspend",
+    "reactivateButton": "Reactivate"
+  },
+  "createForm": {
+    "tenantSectionHeading": "Tenant Details",
+    "nameLabel": "Company Name",
+    "namePlaceholder": "e.g. Acme Aviation",
+    "slugLabel": "Subdomain Slug",
+    "slugLabelNote": "(must be unique)",
+    "slugPlaceholder": "e.g. acme",
+    "planLabel": "Plan Tier",
+    "ownerUsernameLabel": "Owner Username",
+    "ownerUsernamePlaceholder": "e.g. admin",
+    "ownerBadgeLabel": "Owner Badge / Stamp",
+    "ownerBadgePlaceholder": "e.g. 1001",
+    "ownerPasscodeLabel": "Owner Passcode",
+    "ownerPasscodePlaceholder": "Min 6 characters",
+    "submitButton": "Create Workspace",
+    "submitButtonLoading": "Creating…"
+  },
+  "auditDrawer": {
+    "heading": "Audit Log",
+    "closeButton": "Close",
+    "noEvents": "No audit events found.",
+    "beforeLabel": "Before",
+    "afterLabel": "After",
+    "prevButton": "← Prev",
+    "nextButton": "Next →",
+    "content": ""
+  }
 }

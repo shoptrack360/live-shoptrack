@@ -1,3 +1,52 @@
 {
+  "heading": {
+    "title": "Task Timesheet"
+  },
+  "form": {
+    "sectionLabel": "Clock In",
+    "fields": {
+      "nameLabel": "Full Name",
+      "namePlaceholder": "Enter your full name",
+      "stampLabel": "Stamp Number",
+      "stampPlaceholder": "Enter stamp number",
+      "aircraftLabel": "Aircraft S/N",
+      "aircraftPlaceholder": "Select aircraft",
+      "taskLabel": "Task",
+      "taskPlaceholder": "Select task"
+    },
+    "reworkOn": "Rework: ON",
+    "reworkOff": "Rework: OFF",
+    "submittingLabel": "Clocking In…",
+    "submitLabel": "Clock In"
+  },
+  "activeSessions": {
+    "sectionLabel": "Active Sessions",
+    "elapsedLabel": "Elapsed",
+    "clockingOutLabel": "Clocking Out…",
+    "emptyLabel": "No active sessions",
+    "fields": {
+      "aircraft": "Aircraft",
+      "task": "Task",
+      "rework": "Rework",
+      "reworkYes": "Yes",
+      "reworkNo": "No",
+      "timeIn": "Time In"
+    }
+  },
+  "log": {
+    "sectionLabel": "Timesheet Log",
+    "emptyLabel": "No records found",
+    "columns": [
+      "Name",
+      "Stamp",
+      "Aircraft",
+      "Task",
+      "Time In",
+      "Time Out",
+      "Total",
+      "Rework",
+      "Status"
+    ]
+  },
   "footer": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential"
 }

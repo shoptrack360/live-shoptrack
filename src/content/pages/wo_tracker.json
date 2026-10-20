@@ -1,3 +1,56 @@
 {
+  "heading": {
+    "title": "WO Timesheet"
+  },
+  "form": {
+    "sectionLabel": "Clock In",
+    "fields": {
+      "nameLabel": "Full Name",
+      "namePlaceholder": "Enter your full name",
+      "stampLabel": "Stamp Number",
+      "stampPlaceholder": "Enter stamp number",
+      "woLabel": "Work Order",
+      "woPlaceholder": "Select work order",
+      "aircraftLabel": "Aircraft S/N",
+      "aircraftPlaceholder": "Select aircraft",
+      "stepLabel": "WO Step",
+      "stepPlaceholder": "Select step"
+    },
+    "reworkOn": "Rework: ON",
+    "reworkOff": "Rework: OFF",
+    "submittingLabel": "Clocking In…",
+    "submitLabel": "Clock In"
+  },
+  "activeSessions": {
+    "sectionLabel": "Active Sessions",
+    "elapsedLabel": "Elapsed",
+    "clockingOutLabel": "Clocking Out…",
+    "emptyLabel": "No active sessions",
+    "fields": {
+      "workOrder": "Work Order",
+      "aircraft": "Aircraft",
+      "step": "Step",
+      "rework": "Rework",
+      "reworkYes": "Yes",
+      "reworkNo": "No",
+      "timeIn": "Time In"
+    }
+  },
+  "log": {
+    "sectionLabel": "WO Timesheet Log",
+    "emptyLabel": "No records found",
+    "columns": [
+      "Name",
+      "Stamp",
+      "Work Order",
+      "Aircraft",
+      "Step",
+      "Time In",
+      "Time Out",
+      "Total",
+      "Rework",
+      "Status"
+    ]
+  },
   "footer": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential"
 }

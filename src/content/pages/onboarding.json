@@ -1,3 +1,40 @@
 {
-  "footerText": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential"
+  "pageTitle": "New Workspace — ShopTrack 360",
+  "pageDescription": "Set up a new ShopTrack 360 tenant workspace.",
+  "topBarBrand": "ShopTrack 360",
+  "topBarTagline": "New Workspace Setup",
+  "backToLoginLabel": "← Sign In",
+  "footerText": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential",
+  "steps": [
+    "Company",
+    "Account",
+    "Plan",
+    "Confirm"
+  ],
+  "step1": {
+    "heading": "Company Details",
+    "subheading": "Tell us about the organization",
+    "nameLabel": "Company Name",
+    "namePlaceholder": "e.g. Acme Aviation",
+    "slugLabel": "Subdomain Slug",
+    "slugLabelNote": "(auto-generated)",
+    "slugPlaceholder": "e.g. acme",
+    "nextLabel": "Continue"
+  },
+  "step2": {
+    "heading": "Owner Account",
+    "subheading": "Create the first admin user",
+    "usernameLabel": "Username",
+    "nextLabel": "Continue"
+  },
+  "step3": {
+    "heading": "Select Plan",
+    "subheading": "Choose the right tier for this workspace",
+    "nextLabel": "Continue"
+  },
+  "step4": {
+    "heading": "Confirm & Create",
+    "subheading": "Review your setup before going live",
+    "nextLabel": "Create Workspace"
+  }
 }

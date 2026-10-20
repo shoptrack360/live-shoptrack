@@ -1,3 +1,16 @@
 {
-  "footerNote": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential"
+  "seoTitle": "Planning — ShopTrack 360",
+  "gateTitle": "Planning Module",
+  "gateSubtitle": "RESTRICTED ACCESS",
+  "gateVerifying": "Verifying…",
+  "lockSession": "⎋ Logout",
+  "footerNote": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential",
+  "tabAircraftIcon": "✈",
+  "tabAircraftLabel": "Aircraft S/N",
+  "tabTasksIcon": "📝",
+  "tabTasksLabel": "Tasks",
+  "tabWorkOrdersIcon": "📋",
+  "tabWorkOrdersLabel": "Work Orders",
+  "tabRecordsIcon": "📊",
+  "tabRecordsLabel": "Records"
 }

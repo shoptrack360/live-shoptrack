@@ -8126,6 +8126,54 @@
       "classifiedAt": 1792465187474,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792465181717_file_EZdg5xDhsd.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A JavaScript error screenshot from a Shoptrack360 application showing a TypeError when reading undefined properties. The user is reporting a technical issue with timesheet functionality, not requesting a website build asset.",
+      "fileName": "screenshot-2026-10-20T04-15-02.jpg",
+      "classifiedAt": 1792469749990,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792469703383_file_822LdU6pHh.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A JavaScript error screenshot from a Shoptrack360 application showing a TypeError when reading undefined properties. The user is reporting a technical issue with timesheet functionality, not requesting a website build asset.",
+      "fileName": "screenshot-2026-10-20T04-15-43.jpg",
+      "classifiedAt": 1792469750009,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792469703383_file_822LdU6pHh.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A JavaScript error screenshot from a Shoptrack360 application showing a TypeError related to reading undefined properties. The user is reporting a technical issue with timesheet functionality, not requesting a website build asset.",
+      "fileName": "screenshot-2026-10-20T04-15-21.jpg",
+      "classifiedAt": 1792469750083,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792469722047_file_CrqbUpux2U.jpg"
     }
   ]
 }

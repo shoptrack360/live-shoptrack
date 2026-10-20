@@ -90,6 +90,45 @@ export const schemas = {
       })
     }),
     timesheet: z.object({
+      "heading": z.object({
+        "title": z.string()
+      }),
+      "form": z.object({
+        "sectionLabel": z.string(),
+        "fields": z.object({
+          "nameLabel": z.string(),
+          "namePlaceholder": z.string(),
+          "stampLabel": z.string(),
+          "stampPlaceholder": z.string(),
+          "aircraftLabel": z.string(),
+          "aircraftPlaceholder": z.string(),
+          "taskLabel": z.string(),
+          "taskPlaceholder": z.string()
+        }),
+        "reworkOn": z.string(),
+        "reworkOff": z.string(),
+        "submittingLabel": z.string(),
+        "submitLabel": z.string()
+      }),
+      "activeSessions": z.object({
+        "sectionLabel": z.string(),
+        "elapsedLabel": z.string(),
+        "clockingOutLabel": z.string(),
+        "emptyLabel": z.string(),
+        "fields": z.object({
+          "aircraft": z.string(),
+          "task": z.string(),
+          "rework": z.string(),
+          "reworkYes": z.string(),
+          "reworkNo": z.string(),
+          "timeIn": z.string()
+        })
+      }),
+      "log": z.object({
+        "sectionLabel": z.string(),
+        "emptyLabel": z.string(),
+        "columns": z.array(z.string())
+      }),
       "footer": z.string()
     }),
     admin: z.object({
@@ -110,7 +149,20 @@ export const schemas = {
       "seoDescription": z.string()
     }),
     planning: z.object({
-      "footerNote": z.string()
+      "seoTitle": z.string(),
+      "gateTitle": z.string(),
+      "gateSubtitle": z.string(),
+      "gateVerifying": z.string(),
+      "lockSession": z.string(),
+      "footerNote": z.string(),
+      "tabAircraftIcon": z.string(),
+      "tabAircraftLabel": z.string(),
+      "tabTasksIcon": z.string(),
+      "tabTasksLabel": z.string(),
+      "tabWorkOrdersIcon": z.string(),
+      "tabWorkOrdersLabel": z.string(),
+      "tabRecordsIcon": z.string(),
+      "tabRecordsLabel": z.string()
     }),
     ncr: z.object({
       "pageTitle": z.string(),
@@ -118,6 +170,48 @@ export const schemas = {
       "tabRec": z.string()
     }),
     wo_tracker: z.object({
+      "heading": z.object({
+        "title": z.string()
+      }),
+      "form": z.object({
+        "sectionLabel": z.string(),
+        "fields": z.object({
+          "nameLabel": z.string(),
+          "namePlaceholder": z.string(),
+          "stampLabel": z.string(),
+          "stampPlaceholder": z.string(),
+          "woLabel": z.string(),
+          "woPlaceholder": z.string(),
+          "aircraftLabel": z.string(),
+          "aircraftPlaceholder": z.string(),
+          "stepLabel": z.string(),
+          "stepPlaceholder": z.string()
+        }),
+        "reworkOn": z.string(),
+        "reworkOff": z.string(),
+        "submittingLabel": z.string(),
+        "submitLabel": z.string()
+      }),
+      "activeSessions": z.object({
+        "sectionLabel": z.string(),
+        "elapsedLabel": z.string(),
+        "clockingOutLabel": z.string(),
+        "emptyLabel": z.string(),
+        "fields": z.object({
+          "workOrder": z.string(),
+          "aircraft": z.string(),
+          "step": z.string(),
+          "rework": z.string(),
+          "reworkYes": z.string(),
+          "reworkNo": z.string(),
+          "timeIn": z.string()
+        })
+      }),
+      "log": z.object({
+        "sectionLabel": z.string(),
+        "emptyLabel": z.string(),
+        "columns": z.array(z.string())
+      }),
       "footer": z.string()
     }),
     qa_tracker: z.object({
@@ -155,10 +249,103 @@ export const schemas = {
       })
     }),
     tenant_admin: z.object({
-      "footerText": z.string()
+      "pageTitle": z.string(),
+      "pageDescription": z.string(),
+      "topBarTitle": z.string(),
+      "superAdminBadge": z.string(),
+      "backToPortalLabel": z.string(),
+      "signOutLabel": z.string(),
+      "impersonateBanner": z.string(),
+      "impersonateBannerSuffix": z.string(),
+      "clearImpersonateLabel": z.string(),
+      "footerText": z.string(),
+      "tabs": z.object({
+        "tenants": z.object({
+          "icon": z.string(),
+          "label": z.string()
+        }),
+        "create": z.object({
+          "icon": z.string(),
+          "label": z.string()
+        }),
+        "domains": z.object({
+          "icon": z.string(),
+          "label": z.string()
+        })
+      }),
+      "tenantsTable": z.object({
+        "columns": z.array(z.string()),
+        "activeLabel": z.string(),
+        "suspendedLabel": z.string(),
+        "auditButton": z.string(),
+        "impersonateButton": z.string(),
+        "confirmButton": z.string(),
+        "cancelButton": z.string(),
+        "suspendButton": z.string(),
+        "reactivateButton": z.string()
+      }),
+      "createForm": z.object({
+        "tenantSectionHeading": z.string(),
+        "nameLabel": z.string(),
+        "namePlaceholder": z.string(),
+        "slugLabel": z.string(),
+        "slugLabelNote": z.string(),
+        "slugPlaceholder": z.string(),
+        "planLabel": z.string(),
+        "ownerUsernameLabel": z.string(),
+        "ownerUsernamePlaceholder": z.string(),
+        "ownerBadgeLabel": z.string(),
+        "ownerBadgePlaceholder": z.string(),
+        "ownerPasscodeLabel": z.string(),
+        "ownerPasscodePlaceholder": z.string(),
+        "submitButton": z.string(),
+        "submitButtonLoading": z.string()
+      }),
+      "auditDrawer": z.object({
+        "heading": z.string(),
+        "closeButton": z.string(),
+        "noEvents": z.string(),
+        "beforeLabel": z.string(),
+        "afterLabel": z.string(),
+        "prevButton": z.string(),
+        "nextButton": z.string(),
+        "content": z.string()
+      })
     }),
     onboarding: z.object({
-      "footerText": z.string()
+      "pageTitle": z.string(),
+      "pageDescription": z.string(),
+      "topBarBrand": z.string(),
+      "topBarTagline": z.string(),
+      "backToLoginLabel": z.string(),
+      "footerText": z.string(),
+      "steps": z.array(z.string()),
+      "step1": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "nameLabel": z.string(),
+        "namePlaceholder": z.string(),
+        "slugLabel": z.string(),
+        "slugLabelNote": z.string(),
+        "slugPlaceholder": z.string(),
+        "nextLabel": z.string()
+      }),
+      "step2": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "usernameLabel": z.string(),
+        "nextLabel": z.string()
+      }),
+      "step3": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "nextLabel": z.string()
+      }),
+      "step4": z.object({
+        "heading": z.string(),
+        "subheading": z.string(),
+        "nextLabel": z.string()
+      })
     }),
     qr_login: z.object({
       "verifyingMessage": z.string(),
