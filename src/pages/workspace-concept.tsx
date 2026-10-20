@@ -381,12 +381,12 @@ export default function WorkspaceConceptPage() {
             <div
               className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Instructions" accent="hsl(var(--visitor-guide-btn))" />
+              <SectionLabel label="Instructions" accent="hsl(var(--portal-status-cyan))" />
               <div className="flex flex-col gap-1.5">
-                <Tile Icon={BookOpen}    label="Visitor Guide"   desc="New user orientation & tips"  accent="hsl(var(--visitor-guide-btn))" />
-                <Tile Icon={BookMarked}  label="Platform Guide"  desc="Full feature documentation"   accent="hsl(var(--visitor-guide-btn))" />
-                <Tile Icon={LayoutGrid}  label="Module Overview" desc="All modules & their purpose"  accent="hsl(var(--visitor-guide-btn))" />
-                <Tile Icon={HelpCircle}  label="FAQs"            desc="Common questions answered"    accent="hsl(var(--visitor-guide-btn))" />
+                <Tile Icon={BookOpen}    label="Visitor Guide"   desc="New user orientation & tips"  accent="hsl(var(--portal-status-cyan))" />
+                <Tile Icon={BookMarked}  label="Platform Guide"  desc="Full feature documentation"   accent="hsl(var(--portal-status-cyan))" />
+                <Tile Icon={LayoutGrid}  label="Module Overview" desc="All modules & their purpose"  accent="hsl(var(--portal-status-cyan))" />
+                <Tile Icon={HelpCircle}  label="FAQs"            desc="Common questions answered"    accent="hsl(var(--portal-status-cyan))" />
               </div>
             </div>
 
