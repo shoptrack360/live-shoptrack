@@ -1386,8 +1386,8 @@ export default function HomePage() {
                       <SectionBand label="Admin" moduleCount={3} accent={accentAdmin}>
                         <div className="grid grid-cols-3 gap-1">
                           <SectionTile Icon={UserCog}   label="User Management" accent={accentAdmin} onClick={() => navigate('/admin?tab=users')} />
-                          <SectionTile Icon={Settings2} label="System Settings" accent={accentAdmin} onClick={() => navigate('/admin?tab=system-status')} />
-                          <SectionTile Icon={BarChart2} label="Audit Log"       accent={accentAdmin} onClick={() => navigate('/admin?tab=audit')} />
+                          <SectionTile Icon={Settings2} label="KPI Data"         accent={accentAdmin} onClick={() => navigate('/admin?tab=kpi-data')} />
+                          <SectionTile Icon={BarChart2} label="Audit Log"        accent={accentAdmin} onClick={() => navigate('/admin?tab=audit')} />
                         </div>
                       </SectionBand>
 
