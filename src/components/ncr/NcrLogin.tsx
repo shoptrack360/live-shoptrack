@@ -8,6 +8,7 @@
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { motion } from 'motion/react';
 import type { NcrSession } from './types';
 
 interface Props {
@@ -99,7 +100,12 @@ export default function NcrLogin({ onLogin }: Props) {
       className="min-h-screen flex items-center justify-center px-4"
       style={{ background: 'hsl(var(--background))' }}
     >
-      <div className="w-full max-w-sm">
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' as const }}
+        className="w-full max-w-sm"
+      >
         <div
           className="relative rounded-sm p-8"
           style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}
@@ -123,7 +129,7 @@ export default function NcrLogin({ onLogin }: Props) {
           <div className="flex items-center gap-2 mb-6">
             <div className="flex items-center gap-1.5">
               <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold" style={{ background: 'hsl(var(--portal-status-green))', color: 'hsl(var(--pure-white))' }}>✓</span>
-              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>PORTAL</span>
+              <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>WORKSPACE</span>
             </div>
             <div className="flex-1 h-px" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
             <div className="flex items-center gap-1.5">
@@ -196,7 +202,7 @@ export default function NcrLogin({ onLogin }: Props) {
             </button>
           </form>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
