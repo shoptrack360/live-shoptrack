@@ -8105,6 +8105,27 @@
       "classifiedAt": 1792439500553,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792439471465_file_esPI2q-vcO.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FF6B35",
+        "#00D9FF",
+        "#1A1A1A",
+        "#00FF00"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dark-themed operations dashboard interface (ShopTrack 360) showing workspace layout with multiple sections, metrics, and navigation elements. User is providing feedback on a design discrepancy regarding a missing side rail component.",
+      "fileName": "screenshot-2026-10-20T02-59-41.jpg",
+      "classifiedAt": 1792465187474,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792465181717_file_EZdg5xDhsd.jpg"
     }
   ]
 }

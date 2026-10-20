@@ -151,11 +151,12 @@ interface WorkspaceViewProps {
   onLock: () => void;
   onContact?: () => void;
   kpiSlot?: ReactNode;
+  leftRail?: ReactNode;
   children: ReactNode;
   liveUpdatedAt?: Date;
 }
 
-export default function WorkspaceView({ onLock, onContact, kpiSlot, children, liveUpdatedAt }: WorkspaceViewProps) {
+export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, children, liveUpdatedAt }: WorkspaceViewProps) {
   const navigate = useNavigate();
   const [passkeyStatus, setPasskeyStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [passkeyMsg, setPasskeyMsg] = useState('');
@@ -205,9 +206,12 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, children, li
   return (
     <div className="relative z-10 w-full flex flex-col">
 
-      {/* ── Main workspace content ── */}
+      {/* ══════════════════════════════════════════════════════════════════════
+          MOBILE LAYOUT — top-bar card + single-column content
+          Hidden on md+ when a leftRail is provided
+      ══════════════════════════════════════════════════════════════════════ */}
       <motion.div
-        className="w-full max-w-5xl mx-auto px-8 py-4 flex flex-col gap-4"
+        className={leftRail ? 'md:hidden w-full px-4 py-4 flex flex-col gap-4' : 'w-full max-w-5xl mx-auto px-8 py-4 flex flex-col gap-4'}
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' as const }}>
@@ -269,7 +273,8 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, children, li
             </div>
 
             {/* Desktop layout: single row — logo · divider · clock · passkey · lock (far right) */}
-            <div className="hidden md:flex items-center gap-3 h-full" style={{ minHeight: '32px' }}>
+            {/* Only shown when there is no leftRail (leftRail replaces this on desktop) */}
+            <div className={`${leftRail ? 'hidden' : 'hidden md:flex'} items-center gap-3 h-full`} style={{ minHeight: '32px' }}>
               <img
                 src="/airo-assets/images/logo/horizontal"
                 alt="ShopTrack 360"
@@ -391,8 +396,8 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, children, li
           </div>
           }
 
-          {/* KPI strip slot — desktop only */}
-          {kpiSlot &&
+          {/* KPI strip slot — desktop only, only when no leftRail */}
+          {kpiSlot && !leftRail &&
           <div className="hidden md:block px-4 pt-0 pb-2">
               {kpiSlot}
             </div>
@@ -419,9 +424,50 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, children, li
           }
         </AnimatePresence>
 
-        {/* Page-supplied content (metrics, grid, footer) */}
+        {/* Page-supplied content (mobile: full width) */}
         {children}
       </motion.div>
-    </div>);
 
+      {/* ══════════════════════════════════════════════════════════════════════
+          DESKTOP LAYOUT — left identity rail + right content area
+          Only rendered when leftRail prop is provided
+      ══════════════════════════════════════════════════════════════════════ */}
+      {leftRail && (
+        <div className="hidden md:flex flex-1 overflow-hidden" style={{ minHeight: 0 }}>
+
+          {/* Left identity rail */}
+          <aside
+            className="flex flex-col shrink-0 w-56 overflow-y-auto"
+            style={{ background: 'hsl(var(--card))', borderRight: '1px solid hsl(var(--primary) / 0.18)' }}>
+            {leftRail}
+          </aside>
+
+          {/* Right content area */}
+          <main className="flex-1 flex flex-col gap-2 p-3 overflow-y-auto">
+
+            {/* Access Denied toast — desktop */}
+            <AnimatePresence>
+              {deniedMsg &&
+              <motion.div
+                key="denied-toast-desktop"
+                initial={{ opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2, ease: 'easeOut' as const }}
+                className="w-full rounded-sm px-4 py-2.5 text-[11px] font-mono tracking-wide text-center"
+                style={{
+                  border: '1px solid hsl(var(--destructive) / 0.5)',
+                  background: 'hsl(var(--destructive) / 0.08)',
+                  color: 'hsl(var(--destructive))'
+                }}>
+                ⛔ {deniedMsg}
+              </motion.div>
+              }
+            </AnimatePresence>
+
+            {children}
+          </main>
+        </div>
+      )}
+    </div>);
 }

@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, LayoutGrid } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, LayoutGrid, User, Shield, Cpu, Building2, Database, Gauge, HelpCircle, LogOut } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ContactModal from '@/components/ContactModal';
@@ -12,7 +12,7 @@ import { useInactivityTimeout } from '@/hooks/useInactivityTimeout';
 import { EVT_GUIDE_TOGGLE, EVT_SESSION_CHANGE } from '@/layouts/parts/Header';
 import { home } from 'virtual:content';
 import { workspace } from 'virtual:content';
-import { authenticateWithPasskey, checkPasskeyExists } from '@/hooks/usePasskey';
+import { authenticateWithPasskey, checkPasskeyExists, registerPasskey } from '@/hooks/usePasskey';
 
 
 // ── Section-band layout helpers ────────────────────────────────────────────────
@@ -99,6 +99,222 @@ const accentInst  = 'hsl(var(--portal-status-cyan))';
 const SESSION_KEY = 'lst_portal_user';
 const SESSION_ROLE_KEY = 'lst_portal_role';
 const SESSION_TOKEN_KEY = 'lst_portal_token';
+
+// ── Left identity rail (desktop only — rendered inside WorkspaceView) ──────────
+function RailClock() {
+  const [p, setP] = React.useState(() => {
+    const now = new Date();
+    const DAYS2   = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    const MONTHS2 = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const pad2 = (n: number) => String(n).padStart(2,'0');
+    let h = now.getHours();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    return { day: DAYS2[now.getDay()], month: MONTHS2[now.getMonth()], date: pad2(now.getDate()), year: String(now.getFullYear()).slice(2), time: `${pad2(h)}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`, ampm };
+  });
+  React.useEffect(() => {
+    const DAYS2   = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    const MONTHS2 = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    const pad2 = (n: number) => String(n).padStart(2,'0');
+    const t = setInterval(() => {
+      const now = new Date();
+      let h = now.getHours();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      setP({ day: DAYS2[now.getDay()], month: MONTHS2[now.getMonth()], date: pad2(now.getDate()), year: String(now.getFullYear()).slice(2), time: `${pad2(h)}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`, ampm });
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="flex flex-col items-center gap-0.5 tabular-nums">
+      <span className="text-[20px] font-mono font-bold tracking-widest leading-none" style={{ color: 'hsl(var(--primary))' }}>{p.time}</span>
+      <span className="text-[9px] font-mono tracking-[0.18em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{p.ampm} · {p.day} {p.month} {p.date} '{p.year}</span>
+    </div>
+  );
+}
+
+function LeftRail({
+  liveKpis, onLock, onAdmin, onPasskey, passkeyStatus, passkeyMsg,
+}: {
+  liveKpis: { reworkHours: string | number; openNcrs: number; productivityPct: number | null; firstPassPct: number | null } | null;
+  onLock: () => void;
+  onAdmin: () => void;
+  onPasskey: () => void;
+  passkeyStatus: 'idle' | 'loading' | 'ok' | 'error';
+  passkeyMsg: string;
+}) {
+  const sessionUser   = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '—') : '—';
+  const sessionRole   = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '—') : '—';
+  const sessionStamp  = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '—') : '—';
+  const sessionTenant = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_tenant') ?? 'ShopTrack') : 'ShopTrack';
+
+  const reworkColor = 'hsl(var(--portal-status-amber))';
+  const ncrColor    = 'hsl(var(--portal-status-red))';
+  const prodColor   = liveKpis?.productivityPct != null && liveKpis.productivityPct >= 90
+    ? 'hsl(var(--portal-status-green))' : liveKpis?.productivityPct != null && liveKpis.productivityPct >= 75
+    ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-red))';
+  const qaColor = 'hsl(var(--portal-status-green))';
+
+  return (
+    <>
+      {/* Logo + clock */}
+      <div className="flex flex-col items-center gap-3 px-4 py-5" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+        <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-8 w-auto object-contain" />
+        <RailClock />
+      </div>
+
+      {/* Session info */}
+      <div className="flex flex-col gap-2 px-4 py-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+        <span className="text-[8px] font-mono tracking-[0.22em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>Session</span>
+        {([
+          { Icon: User,      label: 'User',   value: sessionUser },
+          { Icon: Shield,    label: 'Role',   value: sessionRole },
+          { Icon: Cpu,       label: 'Stamp',  value: sessionStamp },
+          { Icon: Building2, label: 'Tenant', value: sessionTenant },
+        ] as { Icon: React.ElementType; label: string; value: string }[]).map(({ Icon, label, value }) => (
+          <div key={label} className="flex items-center gap-2">
+            <Icon size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+            <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+            <span className="ml-auto text-[9px] font-mono font-semibold truncate max-w-[80px]" style={{ color: 'hsl(var(--foreground))' }}>{value}</span>
+          </div>
+        ))}
+        <div className="flex items-center gap-2">
+          <Database size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+          <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>DB</span>
+          <span className="ml-auto text-[9px] font-mono font-semibold flex items-center gap-1" style={{ color: 'hsl(var(--portal-status-green))' }}>
+            <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
+            Live
+          </span>
+        </div>
+      </div>
+
+      {/* Live KPI gauges */}
+      <div className="flex flex-col gap-2 px-4 py-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+        <span className="text-[8px] font-mono tracking-[0.22em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>Live KPIs</span>
+        <div className="grid grid-cols-2 gap-1.5">
+          <div className="flex flex-col gap-0.5 px-2.5 py-2 rounded" style={{ background: 'hsl(var(--portal-status-amber) / 0.08)', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>
+            <span className="text-[8px] font-mono tracking-[0.18em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Rework</span>
+            <span className="text-[16px] font-bold font-mono leading-none" style={{ color: reworkColor }}>{liveKpis ? `${liveKpis.reworkHours}` : '—'}</span>
+          </div>
+          <div className="flex flex-col gap-0.5 px-2.5 py-2 rounded" style={{ background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.3)' }}>
+            <span className="text-[8px] font-mono tracking-[0.18em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>NCRs</span>
+            <span className="text-[16px] font-bold font-mono leading-none" style={{ color: ncrColor }}>{liveKpis ? String(liveKpis.openNcrs) : '—'}</span>
+          </div>
+          <div className="flex flex-col gap-0.5 px-2.5 py-2 rounded" style={{ background: 'hsl(var(--portal-status-green) / 0.08)', border: '1px solid hsl(var(--portal-status-green) / 0.3)' }}>
+            <span className="text-[8px] font-mono tracking-[0.18em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Prod.</span>
+            <span className="text-[16px] font-bold font-mono leading-none" style={{ color: prodColor }}>{liveKpis?.productivityPct != null ? `${liveKpis.productivityPct.toFixed(0)}%` : '—'}</span>
+          </div>
+          <div className="flex flex-col gap-0.5 px-2.5 py-2 rounded" style={{ background: 'hsl(var(--portal-status-green) / 0.08)', border: '1px solid hsl(var(--portal-status-green) / 0.3)' }}>
+            <span className="text-[8px] font-mono tracking-[0.18em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>QA Pass</span>
+            <span className="text-[16px] font-bold font-mono leading-none" style={{ color: qaColor }}>{liveKpis?.firstPassPct != null ? `${liveKpis.firstPassPct}%` : '—'}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* System status */}
+      <div className="flex flex-col gap-2 px-4 py-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+        <span className="text-[8px] font-mono tracking-[0.22em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>System</span>
+        <div className="flex items-center gap-2">
+          <Gauge size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+          <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Status</span>
+          <span className="ml-auto text-[9px] font-mono font-semibold flex items-center gap-1" style={{ color: 'hsl(var(--portal-status-green))' }}>
+            <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
+            Nominal
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Cpu size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+          <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Version</span>
+          <span className="ml-auto text-[9px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>v3.1.0</span>
+        </div>
+      </div>
+
+      {/* Spacer */}
+      <div className="flex-1" />
+
+      {/* Action buttons */}
+      <div className="flex flex-col gap-1.5 px-4 py-3" style={{ borderTop: '1px solid hsl(var(--primary) / 0.12)' }}>
+        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
+          className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+          style={{ border: '1px solid hsl(var(--portal-status-cyan) / 0.4)', color: 'hsl(var(--portal-status-cyan))', background: 'transparent' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-cyan) / 0.08)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+          <HelpCircle size={11} strokeWidth={1.8} />
+          FAQs
+        </button>
+        <button type="button" onClick={onAdmin}
+          className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+          style={{ border: '1px solid hsl(var(--portal-status-amber) / 0.4)', color: 'hsl(var(--portal-status-amber))', background: 'transparent' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-amber) / 0.08)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+          <Settings2 size={11} strokeWidth={1.8} />
+          Admin
+        </button>
+        <button type="button" onClick={onPasskey} disabled={passkeyStatus === 'loading'}
+          className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+          style={{ border: '1px solid hsl(var(--primary) / 0.35)', color: passkeyStatus === 'ok' ? 'hsl(var(--portal-status-green))' : passkeyStatus === 'error' ? 'hsl(var(--destructive))' : 'hsl(var(--primary))', background: 'transparent' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+          <Fingerprint size={11} strokeWidth={1.8} />
+          {passkeyStatus === 'loading' ? 'Saving…' : passkeyStatus === 'ok' ? 'Saved ✓' : passkeyStatus === 'error' ? 'Failed' : 'Passkey'}
+        </button>
+        {passkeyMsg && <p className="text-[8px] font-mono text-center" style={{ color: passkeyStatus === 'ok' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>{passkeyMsg}</p>}
+        <button type="button" onClick={onLock}
+          className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+          style={{ border: '1px solid hsl(var(--destructive) / 0.4)', color: 'hsl(var(--destructive))', background: 'transparent' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--destructive) / 0.08)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+          <LogOut size={11} strokeWidth={1.8} />
+          Logout
+        </button>
+      </div>
+    </>
+  );
+}
+
+function LeftRailWrapper({
+  liveKpis, onLock, navigate,
+}: {
+  liveKpis: { reworkHours: string | number; openNcrs: number; productivityPct: number | null; firstPassPct: number | null } | null;
+  onLock: () => void;
+  navigate: ReturnType<typeof useNavigate>;
+}) {
+  const [passkeyStatus, setPasskeyStatus] = React.useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
+  const [passkeyMsg, setPasskeyMsg] = React.useState('');
+  const role = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
+  const canAdmin = ['admin', 'owner', 'system'].includes(role);
+
+  async function handlePasskey() {
+    setPasskeyStatus('loading');
+    setPasskeyMsg('');
+    const result = await registerPasskey();
+    if (result.ok) {
+      setPasskeyStatus('ok');
+      setPasskeyMsg('Passkey registered!');
+      setTimeout(() => { setPasskeyStatus('idle'); setPasskeyMsg(''); }, 3000);
+    } else {
+      setPasskeyStatus('error');
+      setPasskeyMsg(result.error ?? 'Registration failed');
+      setTimeout(() => { setPasskeyStatus('idle'); setPasskeyMsg(''); }, 4000);
+    }
+  }
+
+  function handleAdmin() {
+    if (canAdmin) { navigate('/admin'); }
+    else { window.dispatchEvent(new CustomEvent('portal:denied', { detail: 'Admin requires admin authorization.' })); }
+  }
+
+  return (
+    <LeftRail
+      liveKpis={liveKpis}
+      onLock={onLock}
+      onAdmin={handleAdmin}
+      onPasskey={handlePasskey}
+      passkeyStatus={passkeyStatus}
+      passkeyMsg={passkeyMsg}
+    />
+  );
+}
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -1019,7 +1235,9 @@ export default function HomePage() {
               </div>
             )}
             
-              <WorkspaceView onLock={handleLock} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined} kpiSlot={
+              <WorkspaceView onLock={handleLock} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined}
+              leftRail={<LeftRailWrapper liveKpis={liveKpis} onLock={handleLock} navigate={navigate} />}
+              kpiSlot={
             /* KPI strip / Filter summary — crossfade when reports panel opens */
             <div className="relative flex flex-col gap-2" style={{ minHeight: '32px' }}>
 
