@@ -11,8 +11,8 @@ import { useRef, useEffect, useState } from 'react';
 import {
   Zap, FilePen, Coffee, Wrench, GraduationCap,
   ShieldCheck, AlertTriangle, ClipboardCheck, Warehouse, Package,
-  ClipboardList, BarChart2, Timer, FileWarning, Truck, Clock,
-  CheckSquare, LayoutDashboard, MonitorDot, Activity, TrendingUp,
+  ClipboardList, BarChart2, Clock, CheckSquare,
+  MonitorDot, Activity, TrendingUp,
   LogOut, Fingerprint, ChevronRight, Settings2, BookOpen,
   UserCog, BookMarked,
 } from 'lucide-react';
@@ -340,25 +340,17 @@ export default function WorkspaceConceptPage() {
 
             {/* ── Bottom row: Reports (3 cols) + Admin (1 col) + Instructions (1 col) ── */}
 
-            {/* Reports — 3-col grid, 12 shortcuts (4 rows × 3 cols), matching live site */}
+            {/* Reports — 1-col, 4 shortcuts stacked */}
             <div
-              className="col-span-3 rounded-sm p-3 flex flex-col"
+              className="col-span-1 rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
               <SectionLabel label="Reports" />
-              <div className="grid grid-cols-3 gap-1.5 mt-0.5">
+              <div className="flex flex-col gap-1.5 mt-0.5">
                 {([
-                  { Icon: BarChart2,        label: 'All Reports'    },
-                  { Icon: Zap,             label: 'Task Timesheet' },
-                  { Icon: Timer,           label: 'WO Timesheet'   },
-                  { Icon: Coffee,          label: 'Indirect Hours' },
-                  { Icon: ShieldCheck,     label: 'QA Task Report' },
-                  { Icon: ClipboardList,   label: 'QA NCR Report'  },
-                  { Icon: FileWarning,     label: 'NCR Log'        },
-                  { Icon: Truck,           label: 'Rec NCR Log'    },
-                  { Icon: Clock,           label: 'Actual Hours'   },
-                  { Icon: CheckSquare,     label: 'QA Live Data'   },
-                  { Icon: Package,         label: 'Rec Inspection' },
-                  { Icon: LayoutDashboard, label: 'MRO Report'     },
+                  { Icon: BarChart2,   label: 'All Reports'    },
+                  { Icon: Zap,        label: 'Task Timesheet' },
+                  { Icon: Clock,      label: 'Actual Hours'   },
+                  { Icon: CheckSquare, label: 'QA Live Data'  },
                 ] as { Icon: React.ElementType; label: string }[]).map(({ Icon, label }) => (
                   <ReportChip key={label} Icon={Icon} label={label} />
                 ))}
