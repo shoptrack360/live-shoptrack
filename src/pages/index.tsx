@@ -21,10 +21,15 @@ const SECTION_TILE_CSS = `
     border: 1px solid color-mix(in srgb, var(--ta) 20%, transparent);
     background: transparent;
     transition: border-color 140ms ease, background 140ms ease;
+    -webkit-tap-highlight-color: transparent;
   }
   .st-tile:hover {
     border-color: color-mix(in srgb, var(--ta) 70%, transparent);
     background: color-mix(in srgb, var(--ta) 8%, transparent);
+  }
+  .st-tile:active {
+    background: color-mix(in srgb, var(--ta) 14%, transparent);
+    border-color: color-mix(in srgb, var(--ta) 70%, transparent);
   }
   .st-tile-icon {
     background: color-mix(in srgb, var(--ta) 12%, transparent);
