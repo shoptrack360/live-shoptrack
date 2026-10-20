@@ -133,8 +133,8 @@ export default function PlatformGuidePage() {
         <div className="max-w-5xl mx-auto px-4 py-12 flex flex-col gap-16">
 
           {/* ── System Overview Diagram ── */}
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
-            <SystemOverviewDiagram />
+          <motion.div initial="hidden" animate="visible" variants={fadeUp}>
+            <SystemOverviewDiagram defaultOpen={true} />
           </motion.div>
 
           {/* ── Who Uses This Portal ── */}

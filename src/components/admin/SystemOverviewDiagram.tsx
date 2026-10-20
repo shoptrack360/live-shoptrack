@@ -156,8 +156,8 @@ const TIER_COLORS: Record<number, string> = {
 // node-grid layout and are intentionally simplified for readability.
 
 // ── Main component ─────────────────────────────────────────────────────────────
-export default function SystemOverviewDiagram() {
-  const [open, setOpen] = useState(false);
+export default function SystemOverviewDiagram({ defaultOpen = false }: { defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   const activeModule = activeId ? MODULES.find(m => m.id === activeId) ?? null : null;
