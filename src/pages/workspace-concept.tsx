@@ -329,11 +329,11 @@ export default function WorkspaceConceptPage() {
             <div
               className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Dashboards" accent="hsl(var(--portal-status-blue))" />
+              <SectionLabel label="Dashboards" accent="hsl(var(--portal-status-purple))" />
               <div className="flex flex-col gap-1.5">
-                <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"      accent="hsl(var(--portal-status-blue))" />
-                <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment" accent="hsl(var(--portal-status-blue))" />
-                <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators" accent="hsl(var(--portal-status-blue))" />
+                <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"      accent="hsl(var(--portal-status-purple))" />
+                <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment" accent="hsl(var(--portal-status-purple))" />
+                <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators" accent="hsl(var(--portal-status-purple))" />
               </div>
             </div>
 
