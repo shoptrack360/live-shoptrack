@@ -369,16 +369,6 @@ export default function WorkspaceConceptPage() {
               </SectionBand>
             </div>
 
-            {/* ── Reports ── */}
-            <SectionBand label="Reports" moduleCount={4} accent={accentRep}>
-              <div className="grid grid-cols-4 gap-1">
-                <Tile Icon={BarChart2}    label="All Reports"    desc="Full report library & filters"  accent={accentRep} />
-                <Tile Icon={Zap}         label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} />
-                <Tile Icon={Clock}       label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} />
-                <Tile Icon={CheckSquare} label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} />
-              </div>
-            </SectionBand>
-
             {/* ── Admin + Instructions side by side ── */}
             <div className="grid grid-cols-2 gap-2">
 
@@ -399,6 +389,16 @@ export default function WorkspaceConceptPage() {
               </SectionBand>
 
             </div>
+
+            {/* ── Reports ── */}
+            <SectionBand label="Reports" moduleCount={4} accent={accentRep}>
+              <div className="grid grid-cols-4 gap-1">
+                <Tile Icon={BarChart2}    label="All Reports"    desc="Full report library & filters"  accent={accentRep} />
+                <Tile Icon={Zap}         label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} />
+                <Tile Icon={Clock}       label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} />
+                <Tile Icon={CheckSquare} label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} />
+              </div>
+            </SectionBand>
 
             {/* ── Footer ── */}
             <div
