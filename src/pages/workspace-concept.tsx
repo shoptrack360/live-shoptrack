@@ -15,7 +15,7 @@ import {
   MonitorDot, Activity, TrendingUp,
   LogOut, Fingerprint, Settings2, BookOpen,
   UserCog, BookMarked, LayoutGrid, HelpCircle,
-  ChevronRight, User, Building2, Database, AlertCircle,
+  ChevronRight, User, Building2, Database,
   Cpu, Shield, Gauge,
 } from 'lucide-react';
 
@@ -270,14 +270,6 @@ export default function WorkspaceConceptPage() {
                 <span className="ml-auto text-[9px] font-mono font-semibold flex items-center gap-1" style={{ color: 'hsl(var(--portal-status-green))' }}>
                   <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
                   Nominal
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <AlertCircle size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
-                <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>NCRs</span>
-                <span className="ml-auto text-[9px] font-mono font-semibold flex items-center gap-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>
-                  <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-amber))' }} />
-                  {workspace_concept.openNcrs} open
                 </span>
               </div>
               <div className="flex items-center gap-2">
