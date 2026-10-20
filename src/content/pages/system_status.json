@@ -118,7 +118,7 @@
     {
       "icon": "🔍",
       "name": "QA Tracker",
-      "desc": "Inspection queue, approvals, and photo capture",
+      "desc": "Inspection queue, approvals, and photo capture; three tabs: Queue, Search, Inp Log",
       "id": "0bigTVKSRByEhabEYodgA"
     },
     {
@@ -148,7 +148,7 @@
     {
       "icon": "🎓",
       "name": "Employee Training Tracker",
-      "desc": "Training records and task qualification status",
+      "desc": "Training records, task qualification status, bulk import, and deactivate/activate support",
       "id": "TWEC8w1ROXDhk3wTLtpm2"
     },
     {
@@ -158,9 +158,15 @@
       "id": "C8Qp6eGMPIJ9dL1bH6fFq"
     },
     {
+      "icon": "📊",
+      "name": "KPIs Dashboard",
+      "desc": "Performance, Workforce Attrition, and Safety & OSHA tabs; Performance tab live with real-time MySQL data",
+      "id": "kpis-dash-001"
+    },
+    {
       "icon": "⚙️",
       "name": "Admin Panel",
-      "desc": "Users, Module Access Matrix, aircraft, tasks, bulk import, audit log, registry, Instructions tab, and owner-only System Status tab",
+      "desc": "8 tabs: Records, Users, Audit Log, Import (9 modes), Support, Instructions, System Status, Tenants; owner-only PinGate",
       "id": "f9SAiLwTutaopfz30OjL8"
     }
   ],

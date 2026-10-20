@@ -225,7 +225,7 @@ function LeftRail({
         <div className="flex items-center gap-2">
           <Cpu size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
           <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Version</span>
-          <span className="ml-auto text-[9px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>v3.1.0</span>
+          <span className="ml-auto text-[9px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>v3.2.0</span>
         </div>
       </div>
 
@@ -689,7 +689,7 @@ export default function HomePage() {
                   <p className="text-[9px] font-mono" style={{ color: 'hsl(var(--gateway-panel-text-dim))' }}>
                     <span style={{ color: 'hsl(var(--primary) / 0.6)' }}>ShopTrack</span>{' '}
                     <span style={{ color: 'hsl(var(--accent) / 0.6)' }}>360</span>{' '}
-                    v3.1.0 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
+                    v3.2.0 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
                   </p>
                 </div>
               </div>
