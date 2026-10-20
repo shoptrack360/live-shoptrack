@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, LayoutGrid, User, Shield, Cpu, Building2, Database, Gauge, HelpCircle, LogOut } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, User, Shield, Cpu, Building2, Database, Gauge, HelpCircle, LogOut, Share2 } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ContactModal from '@/components/ContactModal';
@@ -1400,7 +1400,7 @@ export default function HomePage() {
                         <div className="grid grid-cols-3 gap-1">
                           <SectionTile Icon={BookOpen}   label="Visitor Guide"   accent={accentInst} onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))} />
                           <SectionTile Icon={BookMarked} label="Platform Guide"  accent={accentInst} onClick={() => navigate('/platform-guide')} />
-                          <SectionTile Icon={LayoutGrid} label="Module Overview" accent={accentInst} onClick={() => navigate('/support-kb')} />
+                          <SectionTile Icon={Share2}     label="System Overview" accent={accentInst} onClick={() => navigate('/platform-guide')} />
                         </div>
                       </SectionBand>
                     </div>

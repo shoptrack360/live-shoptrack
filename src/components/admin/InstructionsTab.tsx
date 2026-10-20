@@ -419,6 +419,22 @@ const SECTIONS: Section[] = [
       }
     ],
     footer: 'All deletes are permanent and cannot be undone from the UI. Always verify all 9 registry panels after a full client onboarding import before handing the workspace over to the client.'
+  },
+  {
+    id: 'module-overview-link',
+    title: 'Module Overview — How-To Guides for Every Module',
+    subtitle: 'Step-by-step how-to guides for every tracker and module in ShopTrack 360. Gated to admin and helpdesk roles.',
+    steps: [
+      {
+        label: 'Access the Module Overview',
+        detail: 'Navigate to /support-kb from the workspace. The Module Overview is available to admin and helpdesk roles only. It contains detailed how-to guides for every module — Task Timesheet, WO Tracker, QA Tracker, NCR Process, Planning, Inventory, and more.'
+      },
+      {
+        label: 'Use it for onboarding and training',
+        detail: 'Share the Module Overview with new admins and helpdesk staff during onboarding. Each section covers the purpose of the module, who uses it, step-by-step instructions, and common troubleshooting tips.'
+      }
+    ],
+    footer: 'For a visual map of how all modules connect and depend on each other, see the System Overview diagram on the Platform Guide page.'
   }
 ];
 
@@ -459,6 +475,11 @@ const CATEGORIES: Category[] = [
     label: 'Compliance & Security',
     color: '--portal-status-red',
     sectionIds: ['nightly-export', 'audit-ready-statement'],
+  },
+  {
+    label: 'Module Overview',
+    color: '--portal-status-cyan',
+    sectionIds: ['module-overview-link'],
   },
 ];
 
