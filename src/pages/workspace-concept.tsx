@@ -341,10 +341,10 @@ export default function WorkspaceConceptPage() {
             <div
               className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Planning" accent="hsl(var(--secondary))" />
+              <SectionLabel label="Planning" accent="hsl(var(--portal-status-rose))" />
               <div className="flex flex-col gap-1.5">
-                <Tile Icon={ClipboardList} label="Product Planning" desc="Aircraft task planning board" accent="hsl(var(--secondary))" />
-                <Tile Icon={FilePen}       label="WO Planning"      desc="Work order template builder"  accent="hsl(var(--secondary))" />
+                <Tile Icon={ClipboardList} label="Product Planning" desc="Aircraft task planning board" accent="hsl(var(--portal-status-rose))" />
+                <Tile Icon={FilePen}       label="WO Planning"      desc="Work order template builder"  accent="hsl(var(--portal-status-rose))" />
               </div>
             </div>
 
