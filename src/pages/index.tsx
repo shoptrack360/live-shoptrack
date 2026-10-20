@@ -233,7 +233,7 @@ function LeftRail({
       <div className="flex-1" />
 
       {/* Action buttons */}
-      <div className="flex flex-col gap-1.5 px-4 py-3" style={{ borderTop: '1px solid hsl(var(--primary) / 0.12)' }}>
+      <div className="flex flex-col gap-1.5 px-4 pt-3 pb-2" style={{ borderTop: '1px solid hsl(var(--primary) / 0.12)' }}>
         <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
           className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
           style={{ border: '1px solid hsl(var(--portal-status-cyan) / 0.4)', color: 'hsl(var(--portal-status-cyan))', background: 'transparent' }}
