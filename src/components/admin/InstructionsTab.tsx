@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronDown, ChevronRight, BookOpen } from 'lucide-react';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface Section {
@@ -521,45 +522,44 @@ function InstructionSection({ section, accentVar }: { section: Section; accentVa
   const accent = `hsl(var(${accentVar}))`;
 
   return (
-    <div
-      className="rounded-lg border overflow-hidden"
-      style={{ borderColor: `hsl(var(${accentVar}) / 0.25)`, background: 'hsl(var(--card))' }}>
-
-      {/* Header */}
+    <div style={{ background: 'hsl(var(--card))' }}>
+      {/* Row trigger */}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between px-4 py-3.5 text-left gap-3"
-        style={{ background: open ? `hsl(var(${accentVar}) / 0.07)` : 'transparent' }}>
+        className="w-full flex items-center gap-3 px-5 py-3 text-left transition-colors"
+        style={{ background: open ? `hsl(var(${accentVar}) / 0.06)` : 'transparent' }}>
 
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="text-lg flex-shrink-0">{section.icon}</span>
-          <div className="min-w-0">
-            <p className="text-[13px] font-bold leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
-              {section.title}
-            </p>
-            <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {section.steps.length} {section.steps.length === 1 ? 'entry' : 'entries'}
-            </p>
-          </div>
+        {/* Left accent bar */}
+        <div
+          className="w-0.5 self-stretch rounded-full flex-shrink-0"
+          style={{ background: open ? accent : 'hsl(var(--border))' }}
+        />
+
+        {/* Title */}
+        <div className="flex-1 min-w-0">
+          <p className="text-[12.5px] font-semibold leading-snug" style={{ color: 'hsl(var(--foreground))' }}>
+            {section.title}
+          </p>
+          <p className="text-[10.5px] mt-0.5 leading-none" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {section.subtitle.length > 90 ? section.subtitle.slice(0, 90) + '…' : section.subtitle}
+          </p>
         </div>
 
-        <span
-          className="text-[10px] flex-shrink-0 font-mono font-semibold px-2.5 py-1 rounded-sm tracking-widest"
-          style={{
-            background: open ? accent : 'hsl(var(--muted))',
-            color: open ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
-          }}>
-          {open ? 'HIDE ▲' : 'SHOW ▼'}
+        {/* Chevron */}
+        <span className="flex-shrink-0 transition-transform" style={{ color: accent }}>
+          {open
+            ? <ChevronDown size={14} strokeWidth={2.5} />
+            : <ChevronRight size={14} strokeWidth={2} style={{ color: 'hsl(var(--muted-foreground))' }} />}
         </span>
       </button>
 
-      {/* Body */}
+      {/* Expanded body */}
       {open && (
         <div
-          className="px-4 pb-5 border-t"
-          style={{ borderColor: `hsl(var(${accentVar}) / 0.15)` }}>
+          className="px-5 pb-5 pt-1"
+          style={{ borderTop: `1px solid hsl(var(${accentVar}) / 0.12)` }}>
 
-          <p className="text-[12px] pt-4 pb-3 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          <p className="text-[11.5px] pt-3 pb-3 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
             {section.subtitle}
           </p>
 
@@ -567,24 +567,36 @@ function InstructionSection({ section, accentVar }: { section: Section; accentVa
             {section.steps.map((s, i) => (
               <li
                 key={i}
-                className="rounded-md p-3"
-                style={{ background: 'hsl(var(--muted) / 0.35)', border: '1px solid hsl(var(--border))' }}>
-                <p className="text-[12px] font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
-                  {s.label}
-                </p>
-                <p className="text-[12px] leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  {s.detail}
-                </p>
+                className="flex gap-3 rounded-md px-3 py-2.5"
+                style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border))' }}>
+                {/* Step number pill */}
+                <span
+                  className="flex-shrink-0 w-5 h-5 rounded-sm flex items-center justify-center text-[9px] font-bold mt-0.5"
+                  style={{ background: `hsl(var(${accentVar}) / 0.15)`, color: accent }}>
+                  {i + 1}
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[11.5px] font-semibold mb-0.5 leading-snug" style={{ color: 'hsl(var(--foreground))' }}>
+                    {s.label}
+                  </p>
+                  <p className="text-[11px] leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    {s.detail}
+                  </p>
+                </div>
               </li>
             ))}
           </ol>
 
           {section.footer && (
             <div
-              className="mt-4 rounded-md px-4 py-3"
-              style={{ background: `hsl(var(${accentVar}) / 0.07)`, border: `1px solid hsl(var(${accentVar}) / 0.2)` }}>
-              <p className="text-[12px] leading-relaxed" style={{ color: 'hsl(var(--foreground))' }}>
-                <span className="font-bold" style={{ color: accent }}>Note: </span>
+              className="mt-3 flex gap-2.5 rounded-md px-3 py-2.5"
+              style={{ background: `hsl(var(${accentVar}) / 0.06)`, border: `1px solid hsl(var(${accentVar}) / 0.18)` }}>
+              <span
+                className="flex-shrink-0 text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-sm h-fit mt-0.5 tracking-widest"
+                style={{ background: `hsl(var(${accentVar}) / 0.15)`, color: accent }}>
+                NOTE
+              </span>
+              <p className="text-[11px] leading-relaxed" style={{ color: 'hsl(var(--foreground))' }}>
                 {section.footer}
               </p>
             </div>
@@ -599,32 +611,36 @@ function InstructionSection({ section, accentVar }: { section: Section; accentVa
 function CategoryBlock({ category, sections }: { category: Category; sections: Section[] }) {
   const accent = `hsl(var(${category.color}))`;
   return (
-    <div className="flex flex-col gap-0 overflow-hidden rounded-xl"
-      style={{ border: `1px solid hsl(var(${category.color}) / 0.3)` }}>
+    <div className="overflow-hidden rounded-xl"
+      style={{ border: `1px solid hsl(var(${category.color}) / 0.28)` }}>
 
       {/* Category header bar */}
-      <div className="flex items-center gap-3 px-4 py-2.5"
-        style={{ background: `hsl(var(${category.color}) / 0.12)`, borderBottom: `1px solid hsl(var(${category.color}) / 0.25)` }}>
-        <div className="w-1.5 h-4 rounded-full flex-shrink-0" style={{ background: accent }} />
-        <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em]" style={{ color: accent }}>
+      <div
+        className="flex items-center gap-2.5 px-4 py-2"
+        style={{
+          background: `hsl(var(${category.color}) / 0.1)`,
+          borderBottom: `1px solid hsl(var(${category.color}) / 0.2)`,
+        }}>
+        <div className="w-[3px] h-3.5 rounded-full flex-shrink-0" style={{ background: accent }} />
+        <p
+          className="text-[10.5px] font-semibold tracking-[0.18em] uppercase"
+          style={{ color: accent, fontFamily: 'var(--font-mono, monospace)' }}>
           {category.label}
         </p>
-        <span className="ml-auto text-[9px] font-mono" style={{ color: `hsl(var(${category.color}) / 0.7)` }}>
+        <span
+          className="ml-auto text-[9px] font-mono px-1.5 py-0.5 rounded-sm"
+          style={{ background: `hsl(var(${category.color}) / 0.12)`, color: `hsl(var(${category.color}) / 0.8)` }}>
           {sections.length} {sections.length === 1 ? 'section' : 'sections'}
         </span>
       </div>
 
-      {/* Sections inside category */}
-      {sections.length === 0 ? (
-        <div className="px-4 py-3" style={{ background: 'hsl(var(--card))' }}>
-          <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Documentation for this category is in progress.
-          </p>
-        </div>
-      ) : (
-        <div className="flex flex-col divide-y" style={{ background: 'hsl(var(--card))', borderColor: `hsl(var(${category.color}) / 0.12)` }}>
-          {sections.map((s) => (
-            <InstructionSection key={s.id} section={s} accentVar={category.color} />
+      {/* Sections */}
+      {sections.length === 0 ? null : (
+        <div className="flex flex-col" style={{ background: 'hsl(var(--card))' }}>
+          {sections.map((s, idx) => (
+            <div key={s.id} style={idx > 0 ? { borderTop: '1px solid hsl(var(--border))' } : {}}>
+              <InstructionSection section={s} accentVar={category.color} />
+            </div>
           ))}
         </div>
       )}
@@ -637,17 +653,27 @@ export default function InstructionsTab({ adminRole }: InstructionsTabProps) {
   const sectionMap = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
 
   return (
-    <div className="flex flex-col gap-5 max-w-3xl">
+    <div className="flex flex-col gap-4 max-w-3xl">
+
       {/* Page header */}
-      <div className="pb-1">
-        <p className="text-[13px] font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-          Operations Manual —{' '}
-          <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
-          <span style={{ color: 'hsl(var(--accent))' }}>360</span>
-        </p>
-        <p className="text-[11px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          All admin and operational guides organized by workflow category. Expand any section to read.
-        </p>
+      <div
+        className="flex items-center gap-3 rounded-xl px-4 py-3"
+        style={{ background: 'hsl(var(--muted) / 0.4)', border: '1px solid hsl(var(--border))' }}>
+        <div
+          className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0"
+          style={{ background: 'hsl(var(--primary) / 0.12)' }}>
+          <BookOpen size={15} style={{ color: 'hsl(var(--primary))' }} />
+        </div>
+        <div>
+          <p className="text-[13px] font-bold leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
+            Operations Manual
+          </p>
+          <p className="text-[10.5px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+            <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+            {' '}— Admin &amp; operational reference. Select a category to expand.
+          </p>
+        </div>
       </div>
 
       {/* Category blocks */}
@@ -657,8 +683,8 @@ export default function InstructionsTab({ adminRole }: InstructionsTabProps) {
           return sec && (!sec.ownerOnly || adminRole === 'owner');
         });
         const sections = visibleIds.map((id) => sectionMap[id]);
-        // Hide owner-only categories entirely for non-owners
         if (cat.sectionIds.length > 0 && visibleIds.length === 0) return null;
+        if (sections.length === 0) return null;
         return <CategoryBlock key={cat.label} category={cat} sections={sections} />;
       })}
     </div>
