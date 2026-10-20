@@ -443,7 +443,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
           </aside>
 
           {/* Right content area */}
-          <main className="flex-1 flex flex-col gap-2 p-3 overflow-y-auto">
+          <main className="flex-1 flex flex-col gap-2 px-3 pt-5 pb-3 overflow-y-auto">
 
             {/* Access Denied toast — desktop */}
             <AnimatePresence>
