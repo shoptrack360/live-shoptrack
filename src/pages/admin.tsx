@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import React from 'react';
 import { motion } from 'motion/react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import AuditLogTab from '../components/admin/AuditLogTab';
@@ -4978,9 +4978,13 @@ export default function AdminPage() {
   const [adminRole, setAdminRole] = useState<string>(
     () => sessionStorage.getItem(ADMIN_ROLE_SESSION_KEY) ?? ''
   );
-  const [tab, setTab] = useState<AdminTab>(
-    () => sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab ?? 'records'
-  );
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<AdminTab>(() => {
+    const qTab = searchParams.get('tab') as AdminTab | null;
+    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'system-status', 'import', 'support', 'instructions', 'tenants', 'kpi-data'];
+    if (qTab && validTabs.includes(qTab)) return qTab;
+    return (sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab) ?? 'records';
+  });
 
   function handleUnlock(username: string, role: string, token: string) {
     sessionStorage.setItem(ADMIN_SESSION_KEY, username.toLowerCase());
