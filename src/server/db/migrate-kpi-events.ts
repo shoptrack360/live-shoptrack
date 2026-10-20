@@ -74,6 +74,23 @@ export async function migrateKpiEvents(): Promise<void> {
   `);
   console.log('✅ safety_events table ready.');
 
+  // ── 4. performance_metrics ────────────────────────────────────────────────
+  // One row per metric per tenant — upserted in place, no history.
+  await conn.execute(`
+    CREATE TABLE IF NOT EXISTS performance_metrics (
+      id           INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      tenant_id    INT          NOT NULL DEFAULT 1,
+      metric_key   VARCHAR(64)  NOT NULL,
+      actual       VARCHAR(64)  NOT NULL DEFAULT '',
+      target       VARCHAR(64)  NOT NULL DEFAULT '',
+      trend        VARCHAR(64)  NOT NULL DEFAULT '',
+      updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      UNIQUE KEY uq_perf_metric (tenant_id, metric_key),
+      INDEX idx_perf_metrics_tenant (tenant_id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  console.log('✅ performance_metrics table ready.');
+
   await conn.end();
   console.log('KPI Events migration complete.');
 }

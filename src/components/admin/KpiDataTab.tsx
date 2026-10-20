@@ -1,9 +1,9 @@
 /**
  * KpiDataTab — Admin panel 9th tab
  *
- * Two side-by-side panels:
- *   Left  — Workforce Events (log + history)
- *   Right — Safety Events (log + history)
+ * Three panels:
+ *   Top row  — Workforce Events (left) + Safety Events (right)
+ *   Bottom   — Performance Metrics (full width, four editable rows)
  *
  * All API calls use adminFetch() (X-Admin-Token header).
  */
@@ -34,6 +34,14 @@ interface SafetyEvent {
   createdAt: string;
 }
 
+interface PerfMetricRow {
+  metricKey: string;
+  actual: string;
+  target: string;
+  trend: string;
+  updatedAt?: string;
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 const ADMIN_TOKEN_KEY = 'lst_admin_token';
@@ -61,6 +69,16 @@ const SAFETY_TYPES: { value: string; label: string }[] = [
   { value: 'near_miss',         label: 'Near Miss / Close Call' },
   { value: 'training_complete', label: 'Safety Training Complete' },
   { value: 'property_damage',   label: 'Property Damage' },
+];
+
+const PERF_METRICS: {
+  key: string; label: string;
+  actualPlaceholder: string; targetPlaceholder: string; trendPlaceholder: string;
+}[] = [
+  { key: 'on_time_delivery',     label: 'On-Time Delivery',     actualPlaceholder: 'e.g. 94.2%',     targetPlaceholder: 'e.g. ≥ 95.0%',    trendPlaceholder: 'e.g. ↑ +1.2%'      },
+  { key: 'schedule_adherence',   label: 'Schedule Adherence',   actualPlaceholder: 'e.g. 91.8%',     targetPlaceholder: 'e.g. ≥ 90.0%',    trendPlaceholder: 'e.g. → 0.0%'       },
+  { key: 'mro_cycle_time',       label: 'MRO Cycle Time',       actualPlaceholder: 'e.g. 11.4 days', targetPlaceholder: 'e.g. ≤ 14 days',  trendPlaceholder: 'e.g. ↓ -0.8 days'  },
+  { key: 'customer_satisfaction',label: 'Customer Satisfaction',actualPlaceholder: 'e.g. 4.7 / 5',  targetPlaceholder: 'e.g. ≥ 4.5 / 5', trendPlaceholder: 'e.g. ↑ +0.1'       },
 ];
 
 function typeLabel(value: string, list: { value: string; label: string }[]): string {
@@ -175,12 +193,12 @@ function WorkforcePanel({ adminRole }: { adminRole: string }) {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
-  const [eventType, setEventType]     = useState('');
+  const [eventType, setEventType]       = useState('');
   const [employeeName, setEmployeeName] = useState('');
-  const [badgeNumber, setBadgeNumber] = useState('');
-  const [department, setDepartment]   = useState('');
-  const [eventDate, setEventDate]     = useState('');
-  const [notes, setNotes]             = useState('');
+  const [badgeNumber, setBadgeNumber]   = useState('');
+  const [department, setDepartment]     = useState('');
+  const [eventDate, setEventDate]       = useState('');
+  const [notes, setNotes]               = useState('');
 
   const load = useCallback(() => {
     setLoading(true);
@@ -204,14 +222,22 @@ function WorkforcePanel({ adminRole }: { adminRole: string }) {
     try {
       const res = await adminFetch('/api/admin/kpi/workforce-events', {
         method: 'POST',
-        body: JSON.stringify({ eventType, employeeName: employeeName.trim(), badgeNumber: badgeNumber.trim() || undefined, department: department.trim() || undefined, eventDate, notes: notes.trim() || undefined }),
+        body: JSON.stringify({
+          eventType,
+          employeeName: employeeName.trim(),
+          badgeNumber:  badgeNumber.trim()  || undefined,
+          department:   department.trim()   || undefined,
+          eventDate,
+          notes:        notes.trim()        || undefined,
+        }),
       });
       if (!res.ok) {
         const d = await res.json() as { error?: string };
         setError(d.error ?? 'Failed to save event.');
       } else {
         setSuccess('Event logged.');
-        setEventType(''); setEmployeeName(''); setBadgeNumber(''); setDepartment(''); setEventDate(''); setNotes('');
+        setEventType(''); setEmployeeName(''); setBadgeNumber('');
+        setDepartment(''); setEventDate(''); setNotes('');
         load();
       }
     } catch {
@@ -230,8 +256,7 @@ function WorkforcePanel({ adminRole }: { adminRole: string }) {
   const canDelete = ['admin', 'owner', 'system'].includes(adminRole);
 
   return (
-    <div className="flex flex-col gap-4 h-full">
-      {/* Header */}
+    <div className="flex flex-col gap-4">
       <div>
         <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em]"
           style={{ color: 'hsl(var(--portal-status-amber))' }}>Workforce Events</p>
@@ -273,7 +298,7 @@ function WorkforcePanel({ adminRole }: { adminRole: string }) {
           </div>
         </div>
 
-        {error && <ErrorPill msg={error} />}
+        {error   && <ErrorPill   msg={error}   />}
         {success && <SuccessPill msg={success} />}
 
         <button type="submit" disabled={submitting}
@@ -284,9 +309,8 @@ function WorkforcePanel({ adminRole }: { adminRole: string }) {
       </form>
 
       {/* History table */}
-      <div className="flex-1 flex flex-col min-h-0 rounded-lg overflow-hidden"
-        style={{ border: '1px solid hsl(var(--border))' }}>
-        <div className="px-3 py-2 flex items-center justify-between shrink-0"
+      <div className="rounded-lg overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
+        <div className="px-3 py-2 flex items-center justify-between"
           style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--border))' }}>
           <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.15em]"
             style={{ color: 'hsl(var(--foreground))' }}>
@@ -298,7 +322,7 @@ function WorkforcePanel({ adminRole }: { adminRole: string }) {
           <button onClick={load} className="text-[9px] font-mono opacity-60 hover:opacity-100 transition-opacity"
             style={{ color: 'hsl(var(--primary))' }}>↻ Refresh</button>
         </div>
-        <div className="overflow-y-auto flex-1" style={{ background: 'hsl(var(--background))' }}>
+        <div className="overflow-x-auto max-h-56 overflow-y-auto" style={{ background: 'hsl(var(--background))' }}>
           {loading ? (
             <p className="text-[10px] font-mono p-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
           ) : events.length === 0 ? (
@@ -308,7 +332,7 @@ function WorkforcePanel({ adminRole }: { adminRole: string }) {
               <thead>
                 <tr style={{ borderBottom: '1px solid hsl(var(--border))' }}>
                   {['Date', 'Type', 'Employee', 'Dept', 'Notes', ''].map(h => (
-                    <th key={h} className="text-left px-2 py-1.5 font-semibold uppercase tracking-[0.12em] text-[9px] whitespace-nowrap"
+                    <th key={h} className="text-left px-2 py-1.5 font-semibold uppercase tracking-[0.12em] text-[9px] whitespace-nowrap sticky top-0"
                       style={{ color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--card))' }}>
                       {h}
                     </th>
@@ -331,9 +355,7 @@ function WorkforcePanel({ adminRole }: { adminRole: string }) {
                       {canDelete && (
                         <button onClick={() => handleDelete(ev.id)}
                           className="text-[9px] opacity-40 hover:opacity-100 transition-opacity"
-                          style={{ color: 'hsl(var(--portal-status-red))' }}>
-                          ✕
-                        </button>
+                          style={{ color: 'hsl(var(--portal-status-red))' }}>✕</button>
                       )}
                     </td>
                   </tr>
@@ -389,10 +411,10 @@ function SafetyPanel({ adminRole }: { adminRole: string }) {
         body: JSON.stringify({
           eventType,
           employeeName: employeeName.trim(),
-          badgeNumber: badgeNumber.trim() || undefined,
+          badgeNumber:  badgeNumber.trim() || undefined,
           eventDate,
-          description: description.trim() || undefined,
-          daysLost: daysLost ? Number(daysLost) : null,
+          description:  description.trim() || undefined,
+          daysLost:     daysLost ? Number(daysLost) : null,
           resolved,
         }),
       });
@@ -421,8 +443,7 @@ function SafetyPanel({ adminRole }: { adminRole: string }) {
   const canDelete = ['admin', 'owner', 'system'].includes(adminRole);
 
   return (
-    <div className="flex flex-col gap-4 h-full">
-      {/* Header */}
+    <div className="flex flex-col gap-4">
       <div>
         <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em]"
           style={{ color: 'hsl(var(--portal-status-red))' }}>Safety & OSHA Events</p>
@@ -463,17 +484,17 @@ function SafetyPanel({ adminRole }: { adminRole: string }) {
             <FieldInput value={description} onChange={setDescription} placeholder="Brief description of the event" />
           </div>
           <div className="col-span-2 flex items-center gap-2">
-            <input type="checkbox" id="resolved-toggle" checked={resolved}
+            <input type="checkbox" id="safety-resolved-toggle" checked={resolved}
               onChange={e => setResolved(e.target.checked)}
               className="w-3.5 h-3.5 accent-primary" />
-            <label htmlFor="resolved-toggle" className="text-[10px] font-mono cursor-pointer"
+            <label htmlFor="safety-resolved-toggle" className="text-[10px] font-mono cursor-pointer"
               style={{ color: 'hsl(var(--foreground))' }}>
               Mark as resolved
             </label>
           </div>
         </div>
 
-        {error && <ErrorPill msg={error} />}
+        {error   && <ErrorPill   msg={error}   />}
         {success && <SuccessPill msg={success} />}
 
         <button type="submit" disabled={submitting}
@@ -484,9 +505,8 @@ function SafetyPanel({ adminRole }: { adminRole: string }) {
       </form>
 
       {/* History table */}
-      <div className="flex-1 flex flex-col min-h-0 rounded-lg overflow-hidden"
-        style={{ border: '1px solid hsl(var(--border))' }}>
-        <div className="px-3 py-2 flex items-center justify-between shrink-0"
+      <div className="rounded-lg overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
+        <div className="px-3 py-2 flex items-center justify-between"
           style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--border))' }}>
           <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.15em]"
             style={{ color: 'hsl(var(--foreground))' }}>
@@ -498,7 +518,7 @@ function SafetyPanel({ adminRole }: { adminRole: string }) {
           <button onClick={load} className="text-[9px] font-mono opacity-60 hover:opacity-100 transition-opacity"
             style={{ color: 'hsl(var(--primary))' }}>↻ Refresh</button>
         </div>
-        <div className="overflow-y-auto flex-1" style={{ background: 'hsl(var(--background))' }}>
+        <div className="overflow-x-auto max-h-56 overflow-y-auto" style={{ background: 'hsl(var(--background))' }}>
           {loading ? (
             <p className="text-[10px] font-mono p-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
           ) : events.length === 0 ? (
@@ -508,7 +528,7 @@ function SafetyPanel({ adminRole }: { adminRole: string }) {
               <thead>
                 <tr style={{ borderBottom: '1px solid hsl(var(--border))' }}>
                   {['Date', 'Type', 'Employee', 'Days Lost', 'Description', 'Status', ''].map(h => (
-                    <th key={h} className="text-left px-2 py-1.5 font-semibold uppercase tracking-[0.12em] text-[9px] whitespace-nowrap"
+                    <th key={h} className="text-left px-2 py-1.5 font-semibold uppercase tracking-[0.12em] text-[9px] whitespace-nowrap sticky top-0"
                       style={{ color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--card))' }}>
                       {h}
                     </th>
@@ -543,9 +563,7 @@ function SafetyPanel({ adminRole }: { adminRole: string }) {
                       {canDelete && (
                         <button onClick={() => handleDelete(ev.id)}
                           className="text-[9px] opacity-40 hover:opacity-100 transition-opacity"
-                          style={{ color: 'hsl(var(--portal-status-red))' }}>
-                          ✕
-                        </button>
+                          style={{ color: 'hsl(var(--portal-status-red))' }}>✕</button>
                       )}
                     </td>
                   </tr>
@@ -559,29 +577,195 @@ function SafetyPanel({ adminRole }: { adminRole: string }) {
   );
 }
 
+// ── Performance Metrics Panel ─────────────────────────────────────────────────
+
+function PerformanceMetricsPanel() {
+  const [saved,    setSaved]    = useState<Record<string, PerfMetricRow>>({});
+  const [drafts,   setDrafts]   = useState<Record<string, PerfMetricRow>>({});
+  const [saving,   setSaving]   = useState<Record<string, boolean>>({});
+  const [statuses, setStatuses] = useState<Record<string, { ok: boolean; msg: string }>>({});
+  const [loadError, setLoadError] = useState('');
+
+  const load = useCallback(() => {
+    adminFetch('/api/admin/kpi/performance-metrics')
+      .then(r => r.json())
+      .then((rows: PerfMetricRow[]) => {
+        const map: Record<string, PerfMetricRow> = {};
+        for (const r of rows) map[r.metricKey] = r;
+        setSaved(map);
+        setDrafts(prev => {
+          const next = { ...prev };
+          for (const r of rows) {
+            if (!next[r.metricKey]) next[r.metricKey] = { ...r };
+          }
+          return next;
+        });
+      })
+      .catch(() => setLoadError('Failed to load performance metrics.'));
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  function getDraft(key: string): PerfMetricRow {
+    return drafts[key] ?? { metricKey: key, actual: '', target: '', trend: '' };
+  }
+
+  function setDraftField(key: string, field: keyof PerfMetricRow, value: string) {
+    setDrafts(prev => ({ ...prev, [key]: { ...getDraft(key), [field]: value } }));
+    setStatuses(prev => { const n = { ...prev }; delete n[key]; return n; });
+  }
+
+  async function handleSave(key: string) {
+    const draft = getDraft(key);
+    setSaving(prev => ({ ...prev, [key]: true }));
+    setStatuses(prev => { const n = { ...prev }; delete n[key]; return n; });
+    try {
+      const res = await adminFetch('/api/admin/kpi/performance-metrics', {
+        method: 'POST',
+        body: JSON.stringify({ metricKey: key, actual: draft.actual, target: draft.target, trend: draft.trend }),
+      });
+      if (!res.ok) {
+        const d = await res.json() as { error?: string };
+        setStatuses(prev => ({ ...prev, [key]: { ok: false, msg: d.error ?? 'Save failed.' } }));
+      } else {
+        setSaved(prev => ({ ...prev, [key]: { ...draft } }));
+        setStatuses(prev => ({ ...prev, [key]: { ok: true, msg: '✓ Saved' } }));
+        setTimeout(() => setStatuses(prev => { const n = { ...prev }; delete n[key]; return n; }), 3000);
+      }
+    } catch {
+      setStatuses(prev => ({ ...prev, [key]: { ok: false, msg: 'Network error.' } }));
+    } finally {
+      setSaving(prev => ({ ...prev, [key]: false }));
+    }
+  }
+
+  function isDirty(key: string): boolean {
+    const d = getDraft(key);
+    const s = saved[key];
+    if (!s) return d.actual !== '' || d.target !== '' || d.trend !== '';
+    return d.actual !== s.actual || d.target !== s.target || d.trend !== s.trend;
+  }
+
+  return (
+    <div className="rounded-lg overflow-hidden" style={{ border: '1px solid hsl(var(--border))' }}>
+      {/* Panel header */}
+      <div className="px-4 py-3 flex items-center justify-between"
+        style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--border))' }}>
+        <div>
+          <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em]"
+            style={{ color: 'hsl(var(--portal-status-purple))' }}>Performance Metrics</p>
+          <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Update the four static performance metrics on the KPI dashboard. Each row is saved in place — no history.
+            Leave fields blank to keep the dashboard's built-in fallback values.
+          </p>
+        </div>
+        <button onClick={load}
+          className="text-[9px] font-mono opacity-60 hover:opacity-100 transition-opacity ml-4 shrink-0"
+          style={{ color: 'hsl(var(--primary))' }}>↻ Refresh</button>
+      </div>
+
+      {loadError && <div className="px-4 py-2"><ErrorPill msg={loadError} /></div>}
+
+      {/* One row per metric */}
+      <div style={{ background: 'hsl(var(--background))' }}>
+        {PERF_METRICS.map((m, i) => {
+          const draft      = getDraft(m.key);
+          const status     = statuses[m.key];
+          const isSaving   = saving[m.key] ?? false;
+          const dirty      = isDirty(m.key);
+          const lastSaved  = saved[m.key]?.updatedAt;
+
+          return (
+            <div key={m.key}
+              style={{ borderBottom: i < PERF_METRICS.length - 1 ? '1px solid hsl(var(--border) / 0.6)' : 'none' }}>
+              {/* Metric label + save button */}
+              <div className="px-4 pt-3 pb-1 flex items-center justify-between">
+                <div className="flex items-center gap-2 min-w-0">
+                  <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.15em] shrink-0"
+                    style={{ color: 'hsl(var(--foreground))' }}>{m.label}</p>
+                  {lastSaved && (
+                    <span className="text-[9px] font-mono truncate"
+                      style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      last saved {new Date(lastSaved).toLocaleDateString()}
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0 ml-3">
+                  {status && (
+                    <span className="text-[9px] font-mono"
+                      style={{ color: status.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))' }}>
+                      {status.msg}
+                    </span>
+                  )}
+                  <button
+                    onClick={() => handleSave(m.key)}
+                    disabled={isSaving || !dirty}
+                    className="text-[9px] font-mono font-semibold px-3 py-1 rounded-sm tracking-widest transition-opacity disabled:opacity-30"
+                    style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+                    {isSaving ? 'Saving…' : 'Save'}
+                  </button>
+                </div>
+              </div>
+
+              {/* Three input fields */}
+              <div className="px-4 pb-3 grid grid-cols-3 gap-3">
+                <div>
+                  <FieldLabel>Actual Value</FieldLabel>
+                  <FieldInput
+                    value={draft.actual}
+                    onChange={v => setDraftField(m.key, 'actual', v)}
+                    placeholder={m.actualPlaceholder}
+                  />
+                </div>
+                <div>
+                  <FieldLabel>Target</FieldLabel>
+                  <FieldInput
+                    value={draft.target}
+                    onChange={v => setDraftField(m.key, 'target', v)}
+                    placeholder={m.targetPlaceholder}
+                  />
+                </div>
+                <div>
+                  <FieldLabel>Trend</FieldLabel>
+                  <FieldInput
+                    value={draft.trend}
+                    onChange={v => setDraftField(m.key, 'trend', v)}
+                    placeholder={m.trendPlaceholder}
+                  />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // ── Main export ───────────────────────────────────────────────────────────────
 
 export default function KpiDataTab({ adminRole }: { adminRole: string }) {
   return (
-    <div className="flex flex-col gap-4 h-full">
+    <div className="flex flex-col gap-6">
       {/* Tab header */}
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-[13px] font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-            KPI Data — Internal Events
-          </p>
-          <p className="text-[11px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Hand-enter workforce and safety data obtained from your internal systems (ERP, HR, etc.).
-            These values drive the Workforce Attrition and Safety & OSHA tabs on the KPI dashboard.
-          </p>
-        </div>
+      <div>
+        <p className="text-[13px] font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+          KPI Data — Internal Events &amp; Metrics
+        </p>
+        <p className="text-[11px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Hand-enter workforce events, safety events, and static performance metrics from your internal systems.
+          All values drive the corresponding KPI dashboard tabs.
+        </p>
       </div>
 
-      {/* Two-panel layout */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0">
+      {/* Top row: Workforce + Safety side by side */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <WorkforcePanel adminRole={adminRole} />
-        <SafetyPanel adminRole={adminRole} />
+        <SafetyPanel    adminRole={adminRole} />
       </div>
+
+      {/* Bottom: Performance Metrics full width */}
+      <PerformanceMetricsPanel />
     </div>
   );
 }

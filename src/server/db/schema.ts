@@ -886,6 +886,21 @@ export const safetyEvents = mysqlTable('safety_events', {
   index('idx_safety_events_date').on(t.tenantId, t.eventDate),
 ]);
 
+// ── performance_metrics ───────────────────────────────────────────────────────
+// One row per metric per tenant — upserted in place, no history.
+export const performanceMetrics = mysqlTable('performance_metrics', {
+  id:         int('id').primaryKey().autoincrement(),
+  tenantId:   int('tenant_id').notNull().default(1),
+  metricKey:  varchar('metric_key', { length: 64 }).notNull(),
+  actual:     varchar('actual',     { length: 64 }).notNull().default(''),
+  target:     varchar('target',     { length: 64 }).notNull().default(''),
+  trend:      varchar('trend',      { length: 64 }).notNull().default(''),
+  updatedAt:  timestamp('updated_at').notNull().defaultNow(),
+}, t => [
+  uniqueIndex('uq_perf_metric').on(t.tenantId, t.metricKey),
+  index('idx_perf_metrics_tenant').on(t.tenantId),
+]);
+
 export const auditLog = mysqlTable('audit_log', {
   id:         int('id').primaryKey().autoincrement(),
   tenantId:   int('tenant_id').notNull().default(1),
