@@ -1,8 +1,8 @@
 /**
- * CONCEPT PAGE — ISOLATED STATIC PREVIEW
+ * CONCEPT PAGE — PROGRAM FRONT PAGE LAYOUT
  * Route: /workspace-concept
- * This file is NOT wired to any live data, auth, or navigation.
- * Delete this file and its route entry when the review is done.
+ * Isolated static preview — no live data, no auth, no navigation wiring.
+ * Delete this file and its route entry after review.
  */
 
 import { Helmet } from '@dr.pogodin/react-helmet';
@@ -13,154 +13,146 @@ import {
   ShieldCheck, AlertTriangle, ClipboardCheck, Warehouse, Package,
   ClipboardList, BarChart2, Clock, CheckSquare,
   MonitorDot, Activity, TrendingUp,
-  LogOut, Fingerprint, ChevronRight, Settings2, BookOpen,
+  LogOut, Fingerprint, Settings2, BookOpen,
   UserCog, BookMarked, LayoutGrid, HelpCircle,
+  ChevronRight, User, Building2, Database, AlertCircle,
+  Cpu, Shield, Gauge,
 } from 'lucide-react';
 
-// ── Clock ─────────────────────────────────────────────────────────────────────
+// ── Live clock ─────────────────────────────────────────────────────────────────
 const DAYS   = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 function pad(n: number) { return String(n).padStart(2,'0'); }
 function getClockParts() {
   const now = new Date();
-  const day = DAYS[now.getDay()];
-  const month = MONTHS[now.getMonth()];
-  const date = pad(now.getDate());
-  const year = String(now.getFullYear()).slice(2);
   let h = now.getHours();
   const ampm = h >= 12 ? 'PM' : 'AM';
   h = h % 12 || 12;
-  const time = `${pad(h)}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
-  return { day, month, date, year, time, ampm };
+  return {
+    day:   DAYS[now.getDay()],
+    month: MONTHS[now.getMonth()],
+    date:  pad(now.getDate()),
+    year:  String(now.getFullYear()).slice(2),
+    time:  `${pad(h)}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
+    ampm,
+  };
 }
 function LiveClock() {
-  const [parts, setParts] = useState(getClockParts);
+  const [p, setP] = useState(getClockParts);
   const ref = useRef<ReturnType<typeof setInterval> | null>(null);
   useEffect(() => {
-    ref.current = setInterval(() => setParts(getClockParts()), 1000);
+    ref.current = setInterval(() => setP(getClockParts()), 1000);
     return () => { if (ref.current) clearInterval(ref.current); };
   }, []);
   return (
-    <div className="flex items-center gap-3 leading-none">
-      <div className="flex flex-col gap-0.5">
-        <span className="text-[9px] tracking-[0.18em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Local Time</span>
-        <span className="text-[15px] tracking-[0.1em] font-mono tabular-nums" style={{ color: 'hsl(var(--primary))' }}>
-          {parts.time}
-          <span className="text-[10px] tracking-[0.18em] ml-1" style={{ color: 'hsl(var(--foreground))' }}>{parts.ampm}</span>
-        </span>
-      </div>
-      <div className="self-stretch py-1 w-px" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-      <div className="flex flex-col gap-0.5">
-        <span className="text-[9px] tracking-[0.18em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{parts.day}</span>
-        <span className="text-[15px] tracking-[0.08em] font-mono tabular-nums" style={{ color: 'hsl(var(--foreground))' }}>
-          {parts.month} {parts.date} <span className="text-[11px]">'{parts.year}</span>
-        </span>
-      </div>
+    <div className="flex flex-col items-center gap-0.5 tabular-nums">
+      <span className="text-[22px] font-mono font-bold tracking-widest leading-none" style={{ color: 'hsl(var(--primary))' }}>
+        {p.time}
+      </span>
+      <span className="text-[10px] font-mono tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        {p.ampm} · {p.day} {p.month} {p.date} '{p.year}
+      </span>
     </div>
   );
 }
 
-// ── Tiny status dot ────────────────────────────────────────────────────────────
-function Dot({ color }: { color: string }) {
-  return <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: color }} />;
-}
-
-// ── KPI gauge card ─────────────────────────────────────────────────────────────
-function KpiGauge({ label, value, sub, status }: { label: string; value: string; sub?: string; status: 'green' | 'amber' | 'red' | 'blue' }) {
-  const colors: Record<string, string> = {
-    green: 'hsl(var(--portal-status-green))',
-    amber: 'hsl(var(--portal-status-amber))',
-    red:   'hsl(var(--destructive))',
-    blue:  'hsl(var(--primary))',
-  };
-  const col = colors[status];
+// ── Section band ───────────────────────────────────────────────────────────────
+// Each section is a full-width horizontal band with a bold left label column
+// and a tile row on the right — reads like a program region, not a nav group.
+function SectionBand({
+  label, moduleCount, accent, children,
+}: {
+  label: string; moduleCount: number; accent: string; children: React.ReactNode;
+}) {
   return (
     <div
-      className="flex flex-col gap-0 px-3 py-1.5 rounded-sm"
-      style={{ border: `1px solid ${col}33`, background: `${col}08` }}>
-      <span className="text-[8px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
-      <span className="text-base font-bold font-mono leading-tight tabular-nums" style={{ color: col }}>{value}</span>
-      {sub && <span className="text-[8px] font-mono leading-tight" style={{ color: 'hsl(var(--muted-foreground))' }}>{sub}</span>}
-    </div>
-  );
-}
+      className="flex items-stretch rounded overflow-hidden"
+      style={{ border: `1px solid ${accent}30`, background: 'hsl(var(--card))' }}>
 
-// ── Section header ─────────────────────────────────────────────────────────────
-function SectionLabel({ label, accent = 'hsl(var(--primary))' }: { label: string; accent?: string }) {
-  return (
-    <div className="flex items-center gap-2 mb-1.5">
-      <div className="w-0.5 h-3 rounded-full shrink-0" style={{ background: accent }} />
-      <span className="text-[9px] tracking-[0.28em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+      {/* Left: section identity column */}
+      <div
+        className="flex flex-col items-center justify-center gap-2 px-3 py-4 shrink-0 w-[72px]"
+        style={{ background: `${accent}12`, borderRight: `2px solid ${accent}` }}>
+        <span
+          className="text-[9px] font-mono font-bold tracking-[0.22em] uppercase leading-tight text-center"
+          style={{ color: accent, writingMode: 'vertical-rl', transform: 'rotate(180deg)', letterSpacing: '0.22em' }}>
+          {label}
+        </span>
+        <span
+          className="text-[8px] font-mono px-1.5 py-0.5 rounded-full"
+          style={{ background: `${accent}20`, color: accent, border: `1px solid ${accent}40` }}>
+          {moduleCount}
+        </span>
+      </div>
+
+      {/* Right: tile grid */}
+      <div className="flex-1 p-3">
+        {children}
+      </div>
     </div>
   );
 }
 
 // ── Module tile ────────────────────────────────────────────────────────────────
-// Hover is handled entirely in CSS via the --ta custom property so the browser
-// transitions natively — no React re-render, no flash.
 function Tile({
-  Icon, label, desc, accent = 'hsl(var(--primary))', wide = false,
+  Icon, label, desc, accent = 'hsl(var(--primary))',
 }: {
-  Icon: React.ElementType; label: string; desc?: string; accent?: string; wide?: boolean;
+  Icon: React.ElementType; label: string; desc?: string; accent?: string;
 }) {
   return (
     <button
       type="button"
-      className={`st-tile flex items-center gap-2.5 px-3 py-2 rounded-sm text-left${wide ? ' col-span-2' : ''}`}
+      className="st2-tile flex items-center gap-2.5 px-3 py-2.5 rounded text-left"
       style={{ '--ta': accent } as React.CSSProperties}>
-      <div className="st-tile-icon shrink-0 flex items-center justify-center w-6 h-6 rounded-sm">
-        <Icon size={11} strokeWidth={2} />
+      <div className="st2-tile-icon shrink-0 flex items-center justify-center w-7 h-7 rounded">
+        <Icon size={13} strokeWidth={2} />
       </div>
       <div className="flex flex-col gap-0 min-w-0 flex-1">
-        <span className="st-tile-label text-[9px] tracking-[0.14em] uppercase font-mono font-semibold leading-tight truncate">{label}</span>
-        {desc && <span className="text-[8px] font-mono leading-tight truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>{desc}</span>}
+        <span className="st2-tile-label text-[10px] tracking-[0.1em] uppercase font-mono font-semibold leading-tight truncate">{label}</span>
+        {desc && <span className="text-[8px] font-mono leading-tight truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.65)' }}>{desc}</span>}
       </div>
-      <ChevronRight size={9} className="st-tile-chevron shrink-0 ml-auto" />
+      <ChevronRight size={10} className="st2-tile-chevron shrink-0 ml-auto opacity-30" />
     </button>
   );
 }
 
-// ── Status bar item ────────────────────────────────────────────────────────────
-function StatusItem({ label, value, ok }: { label: string; value: string; ok: boolean }) {
-  const col = ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-amber))';
-  return (
-    <div className="flex items-center gap-1.5">
-      <Dot color={col} />
-      <span className="text-[8px] font-mono tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
-      <span className="text-[8px] font-mono font-semibold" style={{ color: col }}>{value}</span>
-    </div>
-  );
-}
-
-// ── Tile CSS (flash-free hover via CSS custom property --ta) ──────────────────
+// ── Tile CSS ───────────────────────────────────────────────────────────────────
 const TILE_CSS = `
-  .st-tile {
-    border: 1px solid color-mix(in srgb, var(--ta) 25%, transparent);
+  .st2-tile {
+    border: 1px solid color-mix(in srgb, var(--ta) 20%, transparent);
     background: transparent;
-    transition: border-color 150ms ease, background 150ms ease;
+    transition: border-color 140ms ease, background 140ms ease;
   }
-  .st-tile:hover {
-    border-color: var(--ta);
-    background: color-mix(in srgb, var(--ta) 6%, transparent);
+  .st2-tile:hover {
+    border-color: color-mix(in srgb, var(--ta) 70%, transparent);
+    background: color-mix(in srgb, var(--ta) 8%, transparent);
   }
-  .st-tile-icon {
-    background: color-mix(in srgb, var(--ta) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--ta) 32%, transparent);
+  .st2-tile-icon {
+    background: color-mix(in srgb, var(--ta) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ta) 30%, transparent);
     color: var(--ta);
   }
-  .st-tile-label { color: var(--ta); }
-  .st-tile-chevron {
+  .st2-tile-label { color: var(--ta); }
+  .st2-tile-chevron {
     color: var(--ta);
-    opacity: 0.35;
-    transition: opacity 150ms ease, transform 150ms ease;
+    transition: opacity 140ms ease, transform 140ms ease;
   }
-  .st-tile:hover .st-tile-chevron {
-    opacity: 0.8;
+  .st2-tile:hover .st2-tile-chevron {
+    opacity: 0.75;
     transform: translateX(2px);
   }
 `;
 
-// ── Main concept page ──────────────────────────────────────────────────────────
+// ── Accent palette ─────────────────────────────────────────────────────────────
+const accentMfg   = 'hsl(var(--primary))';
+const accentQa    = 'hsl(var(--portal-status-green))';
+const accentDash  = 'hsl(var(--portal-status-purple))';
+const accentPlan  = 'hsl(var(--portal-status-rose))';
+const accentRep   = 'hsl(var(--portal-status-neon-green))';
+const accentAdmin = 'hsl(var(--portal-status-amber))';
+const accentInst  = 'hsl(var(--portal-status-cyan))';
+
+// ── Page ───────────────────────────────────────────────────────────────────────
 export default function WorkspaceConceptPage() {
   return (
     <>
@@ -171,249 +163,254 @@ export default function WorkspaceConceptPage() {
         <style>{TILE_CSS}</style>
       </Helmet>
       <h1 className="sr-only">{workspace_concept.title}</h1>
+
       <div className="w-full min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
 
         {/* ── CONCEPT BANNER ── */}
         <div
-          className="w-full flex items-center justify-center gap-3 px-4 py-1.5 text-[10px] font-mono tracking-[0.15em] uppercase"
+          className="w-full flex items-center justify-center gap-3 px-4 py-1.5 text-[10px] font-mono tracking-[0.15em] uppercase shrink-0"
           style={{ background: 'hsl(var(--accent) / 0.12)', borderBottom: '1px solid hsl(var(--accent) / 0.35)', color: 'hsl(var(--accent))' }}>
           <span className="font-bold">⚠ {workspace_concept.bannerLabel}</span>
           <span style={{ opacity: 0.7 }}>— {workspace_concept.bannerNote}</span>
         </div>
 
-        {/* ── WORKSPACE SHELL ── */}
-        <div className="flex-1 w-full max-w-6xl mx-auto px-6 py-4 flex flex-col gap-3">
+        {/* ── MAIN SHELL ── */}
+        <div className="flex flex-1 overflow-hidden">
 
-          {/* ══ HEADER CARD ══════════════════════════════════════════════════════ */}
-          <div
-            className="rounded-sm overflow-hidden"
-            style={{ border: '1px solid hsl(var(--primary) / 0.2)', background: 'hsl(var(--card))' }}>
+          {/* ════ LEFT IDENTITY PANEL ════════════════════════════════════════════ */}
+          <aside
+            className="flex flex-col shrink-0 w-56"
+            style={{ background: 'hsl(var(--card))', borderRight: '1px solid hsl(var(--primary) / 0.18)' }}>
 
-            {/* Top bar: logo · clock · status items · actions */}
+            {/* Logo lockup */}
             <div
-              className="flex items-center gap-4 px-5 py-2.5"
+              className="flex flex-col items-center gap-3 px-4 py-5"
               style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
-
-              <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-9 w-auto object-contain shrink-0" />
-              <div className="w-px self-stretch" style={{ background: 'hsl(var(--border) / 0.4)' }} />
+              <img
+                src="/airo-assets/images/logo/horizontal"
+                alt="ShopTrack 360"
+                className="h-8 w-auto object-contain"
+              />
               <LiveClock />
-              <div className="w-px self-stretch" style={{ background: 'hsl(var(--border) / 0.4)' }} />
-
-              {/* Inline status items — content-layer values rendered directly */}
-              <div className="flex items-center gap-4 flex-1">
-                <div className="flex items-center gap-1.5">
-                  <Dot color="hsl(var(--portal-status-green))" />
-                  <span className="text-[8px] font-mono tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{workspace_concept.statusSessionLabel}</span>
-                  <span className="text-[8px] font-mono font-semibold" style={{ color: 'hsl(var(--portal-status-green))' }}>{workspace_concept.statusSessionValue}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Dot color="hsl(var(--portal-status-green))" />
-                  <span className="text-[8px] font-mono tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{workspace_concept.statusTenantLabel}</span>
-                  <span className="text-[8px] font-mono font-semibold" style={{ color: 'hsl(var(--portal-status-green))' }}>{workspace_concept.statusTenantValue}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Dot color="hsl(var(--portal-status-green))" />
-                  <span className="text-[8px] font-mono tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{workspace_concept.statusDbLabel}</span>
-                  <span className="text-[8px] font-mono font-semibold" style={{ color: 'hsl(var(--portal-status-green))' }}>{workspace_concept.statusDbValue}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Dot color="hsl(var(--portal-status-amber))" />
-                  <span className="text-[8px] font-mono tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{workspace_concept.statusNcrLabel}</span>
-                  <span className="text-[8px] font-mono font-semibold" style={{ color: 'hsl(var(--portal-status-amber))' }}>{workspace_concept.statusNcrValue}</span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  className="flex items-center gap-1.5 text-[10px] tracking-[0.12em] uppercase font-mono font-semibold px-3 py-1.5 rounded-sm transition-all duration-150"
-                  style={{ border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--primary))', background: 'transparent' }}>
-                  <Fingerprint size={11} strokeWidth={2} />
-                  {workspace_concept.passkeyButtonLabel}
-                </button>
-                <button
-                  type="button"
-                  className="flex items-center gap-1.5 text-[10px] tracking-[0.12em] uppercase font-mono font-semibold px-3 py-1.5 rounded-sm transition-all duration-150"
-                  style={{ border: '1px solid hsl(var(--destructive) / 0.4)', color: 'hsl(var(--destructive))', background: 'transparent' }}>
-                  <LogOut size={11} strokeWidth={2} />
-                  {workspace_concept.logoutButtonLabel}
-                </button>
-              </div>
             </div>
 
-            {/* Secondary nav bar */}
+            {/* User + tenant identity */}
             <div
-              className="flex items-stretch"
+              className="flex flex-col gap-2 px-4 py-3"
               style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
-              {([
-                { icon: Settings2, label: workspace_concept.adminLabel,         accent: 'hsl(var(--portal-status-amber))' },
-              ] as { icon: React.ElementType; label: string; accent: string }[]).map(({ icon: Icon, label, accent }) => (
-                <button
-                  key={label}
-                  type="button"
-                  className="group flex items-center gap-2 px-4 py-2 text-left transition-all duration-150"
-                  style={{ borderRight: '1px solid hsl(var(--primary) / 0.1)', background: 'transparent' }}
-                  onMouseEnter={(e) => { e.currentTarget.style.background = accent + '0d'; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
-                  <Icon size={11} strokeWidth={1.8} style={{ color: accent }} />
-                  <span className="text-[9px] tracking-[0.18em] uppercase font-mono font-semibold" style={{ color: accent }}>{label}</span>
-                  <ChevronRight size={9} className="ml-1 opacity-30 group-hover:opacity-70 group-hover:translate-x-0.5 transition-all duration-150" style={{ color: accent }} />
-                </button>
-              ))}
-              <div className="ml-auto flex items-center gap-1.5 px-4">
-                <Dot color="hsl(var(--primary))" />
-                <span className="text-[8px] font-mono tracking-[0.12em] whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                  {workspace_concept.liveBadgeLabel}
+              <span className="text-[8px] font-mono tracking-[0.22em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>Session</span>
+              {/* User */}
+              <div className="flex items-center gap-2">
+                <User size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>User</span>
+                <span className="ml-auto text-[9px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{workspace_concept.userName}</span>
+              </div>
+              {/* Role */}
+              <div className="flex items-center gap-2">
+                <Shield size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Role</span>
+                <span className="ml-auto text-[9px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{workspace_concept.userRole}</span>
+              </div>
+              {/* Stamp */}
+              <div className="flex items-center gap-2">
+                <Cpu size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp</span>
+                <span className="ml-auto text-[9px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{workspace_concept.userStamp}</span>
+              </div>
+              {/* Tenant */}
+              <div className="flex items-center gap-2">
+                <Building2 size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Tenant</span>
+                <span className="ml-auto text-[9px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{workspace_concept.tenantName}</span>
+              </div>
+              {/* DB */}
+              <div className="flex items-center gap-2">
+                <Database size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>DB</span>
+                <span className="ml-auto text-[9px] font-mono font-semibold flex items-center gap-1" style={{ color: 'hsl(var(--portal-status-green))' }}>
+                  <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
+                  {workspace_concept.dbStatus}
                 </span>
               </div>
             </div>
 
-            {/* KPI gauge bar */}
+            {/* Live KPI block */}
             <div
-              className="flex items-stretch gap-0"
-              style={{ borderBottom: '1px solid hsl(var(--primary) / 0.08)' }}>
-              <div className="flex items-center gap-2 px-4 py-2 flex-1">
-                <KpiGauge label="Rework Hrs"   value="2.5"   sub="this period"         status="amber" />
-                <KpiGauge label="Open NCRs"    value="3"     sub="active"              status="red"   />
-                <KpiGauge label="Productivity" value="94.2%" sub="112.0 pl / 118.9 ac" status="green" />
-                <KpiGauge label="QA 1st Pass"  value="97%"   sub="34 / 35 tasks"       status="green" />
-              </div>
-              <div className="w-px self-stretch" style={{ background: 'hsl(var(--primary) / 0.1)' }} />
-              <div className="flex flex-col justify-center gap-0.5 px-4 py-2 shrink-0">
-                <span className="text-[8px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>System</span>
-                <span className="text-[9px] font-mono font-semibold" style={{ color: 'hsl(var(--portal-status-green))' }}>● {workspace_concept.systemNominalLabel}</span>
-                <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>{workspace_concept.systemVersionLabel}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* ══ MODULE GRID ══════════════════════════════════════════════════════ */}
-
-          {/* ── Row 1: Manufacturing + QA side by side, equal width ── */}
-          <div className="grid grid-cols-2 gap-3">
-
-            {/* Manufacturing */}
-            <div
-              className="rounded-sm p-3 flex flex-col"
-              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Manufacturing" />
+              className="flex flex-col gap-2 px-4 py-3"
+              style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+              <span className="text-[8px] font-mono tracking-[0.22em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>Live KPIs</span>
               <div className="grid grid-cols-2 gap-1.5">
-                <Tile Icon={Zap}           label="Task Timesheet"    desc="Log task hours by S/N"         />
-                <Tile Icon={FilePen}       label="WO Timesheet"      desc="Track hours per work order"    />
-                <Tile Icon={Coffee}        label="Indirect Hours"    desc="Log non-task labor time"       />
-                <Tile Icon={Wrench}        label="Tooling Database"  desc="Certifications & tool records" />
-                <Tile Icon={GraduationCap} label="Training Database" desc="Employee training & certs"     wide />
+                <div className="flex flex-col gap-0.5 px-3 py-2 rounded" style={{ background: 'hsl(var(--portal-status-amber) / 0.08)', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>
+                  <span className="text-[8px] font-mono tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Rework</span>
+                  <span className="text-[17px] font-bold font-mono leading-none" style={{ color: 'hsl(var(--portal-status-amber))' }}>{workspace_concept.reworkHrs}</span>
+                </div>
+                <div className="flex flex-col gap-0.5 px-3 py-2 rounded" style={{ background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.3)' }}>
+                  <span className="text-[8px] font-mono tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>NCRs</span>
+                  <span className="text-[17px] font-bold font-mono leading-none" style={{ color: 'hsl(var(--portal-status-red))' }}>{workspace_concept.openNcrs}</span>
+                </div>
+                <div className="flex flex-col gap-0.5 px-3 py-2 rounded" style={{ background: 'hsl(var(--portal-status-green) / 0.08)', border: '1px solid hsl(var(--portal-status-green) / 0.3)' }}>
+                  <span className="text-[8px] font-mono tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Prod.</span>
+                  <span className="text-[17px] font-bold font-mono leading-none" style={{ color: 'hsl(var(--portal-status-green))' }}>{workspace_concept.productivity}</span>
+                </div>
+                <div className="flex flex-col gap-0.5 px-3 py-2 rounded" style={{ background: 'hsl(var(--portal-status-green) / 0.08)', border: '1px solid hsl(var(--portal-status-green) / 0.3)' }}>
+                  <span className="text-[8px] font-mono tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>QA Pass</span>
+                  <span className="text-[17px] font-bold font-mono leading-none" style={{ color: 'hsl(var(--portal-status-green))' }}>{workspace_concept.qaFirstPass}</span>
+                </div>
               </div>
             </div>
 
-            {/* Quality Assurance */}
+            {/* System status */}
             <div
-              className="rounded-sm p-3 flex flex-col"
-              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Quality Assurance" accent="hsl(var(--portal-status-green))" />
-              <div className="grid grid-cols-2 gap-1.5">
-                <Tile Icon={ShieldCheck}    label="QA Tracker"        desc="Inspection records & results" accent="hsl(var(--portal-status-green))" />
-                <Tile Icon={AlertTriangle}  label="NCR Process"       desc="Non-conformance workflow"     accent="hsl(var(--portal-status-green))" />
-                <Tile Icon={ClipboardCheck} label="Rec Inspection"    desc="Incoming parts & materials"   accent="hsl(var(--portal-status-green))" />
-                <Tile Icon={Warehouse}      label="Stockroom"         desc="Stockroom inventory access"   accent="hsl(var(--portal-status-green))" />
-                <Tile Icon={Package}        label="Inventory Tracker" desc="Parts & materials inventory"  accent="hsl(var(--portal-status-green))" wide />
+              className="flex flex-col gap-2 px-4 py-3"
+              style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+              <span className="text-[8px] font-mono tracking-[0.22em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>System</span>
+              <div className="flex items-center gap-2">
+                <Gauge size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Status</span>
+                <span className="ml-auto text-[9px] font-mono font-semibold flex items-center gap-1" style={{ color: 'hsl(var(--portal-status-green))' }}>
+                  <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
+                  Nominal
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <AlertCircle size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>NCRs</span>
+                <span className="ml-auto text-[9px] font-mono font-semibold flex items-center gap-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                  <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-amber))' }} />
+                  {workspace_concept.openNcrs} open
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Cpu size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+                <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>Version</span>
+                <span className="ml-auto text-[9px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{workspace_concept.systemVersion}</span>
               </div>
             </div>
 
-          </div>
+            {/* Spacer pushes actions to bottom */}
+            <div className="flex-1" />
 
-          {/* ── Row 2: Dashboards · Planning · Reports · Admin · Instructions — 5 equal cols ── */}
-          <div className="grid grid-cols-5 gap-3">
-
-            {/* Dashboards */}
+            {/* Action buttons */}
             <div
-              className="rounded-sm p-3 flex flex-col"
-              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Dashboards" accent="hsl(var(--portal-status-purple))" />
-              <div className="flex flex-col gap-1.5">
-                <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"      accent="hsl(var(--portal-status-purple))" />
-                <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment" accent="hsl(var(--portal-status-purple))" />
-                <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators" accent="hsl(var(--portal-status-purple))" />
-              </div>
+              className="flex flex-col gap-1.5 px-4 py-3"
+              style={{ borderTop: '1px solid hsl(var(--primary) / 0.12)' }}>
+              <button
+                type="button"
+                className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+                style={{ border: '1px solid hsl(var(--portal-status-amber) / 0.4)', color: 'hsl(var(--portal-status-amber))', background: 'transparent' }}>
+                <Settings2 size={11} strokeWidth={1.8} />
+                {workspace_concept.adminLabel}
+              </button>
+              <button
+                type="button"
+                className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+                style={{ border: '1px solid hsl(var(--primary) / 0.35)', color: 'hsl(var(--primary))', background: 'transparent' }}>
+                <Fingerprint size={11} strokeWidth={1.8} />
+                {workspace_concept.passkeyButtonLabel}
+              </button>
+              <button
+                type="button"
+                className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+                style={{ border: '1px solid hsl(var(--destructive) / 0.4)', color: 'hsl(var(--destructive))', background: 'transparent' }}>
+                <LogOut size={11} strokeWidth={1.8} />
+                {workspace_concept.logoutButtonLabel}
+              </button>
             </div>
 
-            {/* Planning */}
+          </aside>
+
+          {/* ════ RIGHT CONTENT AREA ═════════════════════════════════════════════ */}
+          <main className="flex-1 flex flex-col gap-3 p-4 overflow-y-auto">
+
+            {/* ── Manufacturing ── */}
+            <SectionBand label="Manufacturing" moduleCount={5} accent={accentMfg}>
+              <div className="grid grid-cols-3 gap-2">
+                <Tile Icon={Zap}           label="Task Timesheet"    desc="Log task hours by S/N"         accent={accentMfg} />
+                <Tile Icon={FilePen}       label="WO Timesheet"      desc="Track hours per work order"    accent={accentMfg} />
+                <Tile Icon={Coffee}        label="Indirect Hours"    desc="Log non-task labor time"       accent={accentMfg} />
+                <Tile Icon={Wrench}        label="Tooling Database"  desc="Certifications & tool records" accent={accentMfg} />
+                <Tile Icon={GraduationCap} label="Training Database" desc="Employee training & certs"     accent={accentMfg} />
+              </div>
+            </SectionBand>
+
+            {/* ── Quality Assurance ── */}
+            <SectionBand label="Quality Assurance" moduleCount={5} accent={accentQa}>
+              <div className="grid grid-cols-3 gap-2">
+                <Tile Icon={ShieldCheck}    label="QA Tracker"        desc="Inspection records & results" accent={accentQa} />
+                <Tile Icon={AlertTriangle}  label="NCR Process"       desc="Non-conformance workflow"     accent={accentQa} />
+                <Tile Icon={ClipboardCheck} label="Rec Inspection"    desc="Incoming parts & materials"   accent={accentQa} />
+                <Tile Icon={Warehouse}      label="Stockroom"         desc="Stockroom inventory access"   accent={accentQa} />
+                <Tile Icon={Package}        label="Inventory Tracker" desc="Parts & materials inventory"  accent={accentQa} />
+              </div>
+            </SectionBand>
+
+            {/* ── Dashboards ── */}
+            <SectionBand label="Dashboards" moduleCount={3} accent={accentDash}>
+              <div className="grid grid-cols-3 gap-2">
+                <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"       accent={accentDash} />
+                <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment"  accent={accentDash} />
+                <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators"  accent={accentDash} />
+              </div>
+            </SectionBand>
+
+            {/* ── Planning ── */}
+            <SectionBand label="Planning" moduleCount={2} accent={accentPlan}>
+              <div className="grid grid-cols-3 gap-2">
+                <Tile Icon={ClipboardList} label="Product Planning" desc="Aircraft task planning board" accent={accentPlan} />
+                <Tile Icon={FilePen}       label="WO Planning"      desc="Work order template builder"  accent={accentPlan} />
+              </div>
+            </SectionBand>
+
+            {/* ── Reports ── */}
+            <SectionBand label="Reports" moduleCount={4} accent={accentRep}>
+              <div className="grid grid-cols-3 gap-2">
+                <Tile Icon={BarChart2}    label="All Reports"    desc="Full report library & filters"  accent={accentRep} />
+                <Tile Icon={Zap}         label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} />
+                <Tile Icon={Clock}       label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} />
+                <Tile Icon={CheckSquare} label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} />
+              </div>
+            </SectionBand>
+
+            {/* ── Admin + Instructions side by side ── */}
+            <div className="grid grid-cols-2 gap-3">
+
+              <SectionBand label="Admin" moduleCount={3} accent={accentAdmin}>
+                <div className="flex flex-col gap-2">
+                  <Tile Icon={UserCog}   label="User Management" desc="Accounts, roles & access"    accent={accentAdmin} />
+                  <Tile Icon={Settings2} label="System Settings" desc="Tenant config & preferences" accent={accentAdmin} />
+                  <Tile Icon={BarChart2} label="Audit Log"       desc="All system activity records" accent={accentAdmin} />
+                </div>
+              </SectionBand>
+
+              <SectionBand label="Instructions" moduleCount={4} accent={accentInst}>
+                <div className="flex flex-col gap-2">
+                  <Tile Icon={BookOpen}   label="Visitor Guide"   desc="New user orientation & tips"  accent={accentInst} />
+                  <Tile Icon={BookMarked} label="Platform Guide"  desc="Full feature documentation"   accent={accentInst} />
+                  <Tile Icon={LayoutGrid} label="Module Overview" desc="All modules & their purpose"  accent={accentInst} />
+                  <Tile Icon={HelpCircle} label="FAQs"            desc="Common questions answered"    accent={accentInst} />
+                </div>
+              </SectionBand>
+
+            </div>
+
+            {/* ── Footer ── */}
             <div
-              className="rounded-sm p-3 flex flex-col"
-              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Planning" accent="hsl(var(--portal-status-rose))" />
-              <div className="flex flex-col gap-1.5">
-                <Tile Icon={ClipboardList} label="Product Planning" desc="Aircraft task planning board" accent="hsl(var(--portal-status-rose))" />
-                <Tile Icon={FilePen}       label="WO Planning"      desc="Work order template builder"  accent="hsl(var(--portal-status-rose))" />
-              </div>
+              className="flex items-center justify-between px-4 py-2 rounded mt-1"
+              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.1)' }}>
+              <span className="text-[8px] font-mono tracking-[0.1em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                {workspace_concept.footerAuditNote}
+              </span>
+              <a
+                href="/"
+                className="text-[8px] font-mono tracking-[0.12em] uppercase shrink-0 ml-4 transition-colors duration-150"
+                style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
+                onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))'; }}
+                onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground) / 0.5)'; }}>
+                {workspace_concept.footerBackLink}
+              </a>
             </div>
 
-            {/* Reports */}
-            <div
-              className="rounded-sm p-3 flex flex-col"
-              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Reports" accent="hsl(var(--portal-status-neon-green))" />
-              <div className="flex flex-col gap-1.5">
-                {([
-                  { Icon: BarChart2,    label: 'All Reports',    desc: 'Full report library & filters'  },
-                  { Icon: Zap,         label: 'Task Timesheet', desc: 'Hours logged by task & S/N'     },
-                  { Icon: Clock,       label: 'Actual Hours',   desc: 'Labor hours by period & team'   },
-                  { Icon: CheckSquare, label: 'QA Live Data',   desc: 'Today\'s inspection activity'   },
-                ] as { Icon: React.ElementType; label: string; desc: string }[]).map(({ Icon, label, desc }) => (
-                  <Tile key={label} Icon={Icon} label={label} desc={desc} accent="hsl(var(--portal-status-neon-green))" />
-                ))}
-              </div>
-            </div>
-
-            {/* Admin */}
-            <div
-              className="rounded-sm p-3 flex flex-col"
-              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Admin" accent="hsl(var(--portal-status-amber))" />
-              <div className="flex flex-col gap-1.5">
-                <Tile Icon={UserCog}   label="User Management" desc="Accounts, roles & access"    accent="hsl(var(--portal-status-amber))" />
-                <Tile Icon={Settings2} label="System Settings" desc="Tenant config & preferences" accent="hsl(var(--portal-status-amber))" />
-                <Tile Icon={BarChart2} label="Audit Log"       desc="All system activity records" accent="hsl(var(--portal-status-amber))" />
-              </div>
-            </div>
-
-            {/* Instructions */}
-            <div
-              className="rounded-sm p-3 flex flex-col"
-              style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Instructions" accent="hsl(var(--portal-status-cyan))" />
-              <div className="flex flex-col gap-1.5">
-                <Tile Icon={BookOpen}    label="Visitor Guide"   desc="New user orientation & tips"  accent="hsl(var(--portal-status-cyan))" />
-                <Tile Icon={BookMarked}  label="Platform Guide"  desc="Full feature documentation"   accent="hsl(var(--portal-status-cyan))" />
-                <Tile Icon={LayoutGrid}  label="Module Overview" desc="All modules & their purpose"  accent="hsl(var(--portal-status-cyan))" />
-                <Tile Icon={HelpCircle}  label="FAQs"            desc="Common questions answered"    accent="hsl(var(--portal-status-cyan))" />
-              </div>
-            </div>
-
-          </div>
-
-          {/* ══ FOOTER STATUS BAR ════════════════════════════════════════════════ */}
-          <div
-            className="rounded-sm flex items-center justify-between px-4 py-1.5"
-            style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.12)' }}>
-            <div className="flex items-center gap-4">
-              <StatusItem label="Auth"    value="Operator" ok={true} />
-              <StatusItem label="Audit"   value="Logging"  ok={true} />
-              <StatusItem label="Encrypt" value="TLS 1.3"  ok={true} />
-            </div>
-            <span className="text-[8px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-              {workspace_concept.footerAuditNote}
-            </span>
-            <a
-              href="/"
-              className="text-[8px] font-mono tracking-[0.12em] uppercase transition-colors duration-150"
-              style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))'; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground) / 0.5)'; }}>
-              {workspace_concept.footerBackLink}
-            </a>
-          </div>
-
+          </main>
         </div>
       </div>
     </>
