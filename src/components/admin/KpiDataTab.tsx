@@ -1,0 +1,587 @@
+/**
+ * KpiDataTab — Admin panel 9th tab
+ *
+ * Two side-by-side panels:
+ *   Left  — Workforce Events (log + history)
+ *   Right — Safety Events (log + history)
+ *
+ * All API calls use adminFetch() (X-Admin-Token header).
+ */
+import { useState, useEffect, useCallback } from 'react';
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+interface WorkforceEvent {
+  id: number;
+  eventType: string;
+  employeeName: string;
+  badgeNumber: string | null;
+  department: string | null;
+  eventDate: string;
+  notes: string | null;
+  createdAt: string;
+}
+
+interface SafetyEvent {
+  id: number;
+  eventType: string;
+  employeeName: string;
+  badgeNumber: string | null;
+  eventDate: string;
+  description: string | null;
+  daysLost: number | null;
+  resolved: number;
+  createdAt: string;
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const ADMIN_TOKEN_KEY = 'lst_admin_token';
+
+function adminFetch(url: string, init?: RequestInit): Promise<Response> {
+  const token = sessionStorage.getItem(ADMIN_TOKEN_KEY) ?? '';
+  return fetch(url, {
+    ...init,
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Token': token, ...(init?.headers ?? {}) },
+  });
+}
+
+const WORKFORCE_TYPES: { value: string; label: string }[] = [
+  { value: 'new_hire',    label: 'New Hire' },
+  { value: 'voluntary',   label: 'Voluntary Separation' },
+  { value: 'involuntary', label: 'Involuntary Separation' },
+  { value: 'retirement',  label: 'Retirement' },
+  { value: 'role_change', label: 'Role Change' },
+];
+
+const SAFETY_TYPES: { value: string; label: string }[] = [
+  { value: 'recordable',        label: 'OSHA Recordable' },
+  { value: 'lost_time',         label: 'Lost-Time Case' },
+  { value: 'first_aid',         label: 'First Aid Only' },
+  { value: 'near_miss',         label: 'Near Miss / Close Call' },
+  { value: 'training_complete', label: 'Safety Training Complete' },
+  { value: 'property_damage',   label: 'Property Damage' },
+];
+
+function typeLabel(value: string, list: { value: string; label: string }[]): string {
+  return list.find(t => t.value === value)?.label ?? value;
+}
+
+function typeBadgeColor(value: string): string {
+  const map: Record<string, string> = {
+    new_hire:          'hsl(var(--portal-status-green))',
+    voluntary:         'hsl(var(--portal-status-amber))',
+    involuntary:       'hsl(var(--portal-status-red))',
+    retirement:        'hsl(var(--primary))',
+    role_change:       'hsl(var(--portal-status-cyan))',
+    recordable:        'hsl(var(--portal-status-red))',
+    lost_time:         'hsl(var(--portal-status-red))',
+    first_aid:         'hsl(var(--portal-status-amber))',
+    near_miss:         'hsl(var(--portal-status-amber))',
+    training_complete: 'hsl(var(--portal-status-green))',
+    property_damage:   'hsl(var(--portal-status-rose))',
+  };
+  return map[value] ?? 'hsl(var(--muted-foreground))';
+}
+
+// ── Shared sub-components ─────────────────────────────────────────────────────
+
+function FieldLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <label className="text-[9px] font-mono uppercase tracking-[0.2em] font-semibold block mb-1"
+      style={{ color: 'hsl(var(--primary))' }}>
+      {children}
+    </label>
+  );
+}
+
+function FieldInput({ value, onChange, placeholder, type = 'text' }: {
+  value: string; onChange: (v: string) => void; placeholder?: string; type?: string;
+}) {
+  return (
+    <input
+      type={type}
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      placeholder={placeholder}
+      className="w-full text-xs font-mono rounded-sm px-2 py-1.5 outline-none"
+      style={{
+        background: 'hsl(var(--background))',
+        border: '1px solid hsl(var(--primary) / 0.3)',
+        color: 'hsl(var(--foreground))',
+      }}
+    />
+  );
+}
+
+function FieldSelect({ value, onChange, options }: {
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <select
+      value={value}
+      onChange={e => onChange(e.target.value)}
+      className="w-full text-xs font-mono rounded-sm px-2 py-1.5 outline-none"
+      style={{
+        background: 'hsl(var(--background))',
+        border: '1px solid hsl(var(--primary) / 0.3)',
+        color: 'hsl(var(--foreground))',
+      }}
+    >
+      <option value="">— Select type —</option>
+      {options.map(o => (
+        <option key={o.value} value={o.value}>{o.label}</option>
+      ))}
+    </select>
+  );
+}
+
+function TypeBadge({ value, list }: { value: string; list: { value: string; label: string }[] }) {
+  const color = typeBadgeColor(value);
+  return (
+    <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-sm whitespace-nowrap"
+      style={{ background: `${color}22`, color, border: `1px solid ${color}55` }}>
+      {typeLabel(value, list)}
+    </span>
+  );
+}
+
+function ErrorPill({ msg }: { msg: string }) {
+  return (
+    <div className="text-[10px] font-mono px-3 py-1.5 rounded-sm"
+      style={{ background: 'hsl(var(--portal-status-red) / 0.12)', color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.3)' }}>
+      {msg}
+    </div>
+  );
+}
+
+function SuccessPill({ msg }: { msg: string }) {
+  return (
+    <div className="text-[10px] font-mono px-3 py-1.5 rounded-sm"
+      style={{ background: 'hsl(var(--portal-status-green) / 0.12)', color: 'hsl(var(--portal-status-green))', border: '1px solid hsl(var(--portal-status-green) / 0.3)' }}>
+      {msg}
+    </div>
+  );
+}
+
+// ── Workforce Panel ───────────────────────────────────────────────────────────
+
+function WorkforcePanel({ adminRole }: { adminRole: string }) {
+  const [events, setEvents] = useState<WorkforceEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const [eventType, setEventType]     = useState('');
+  const [employeeName, setEmployeeName] = useState('');
+  const [badgeNumber, setBadgeNumber] = useState('');
+  const [department, setDepartment]   = useState('');
+  const [eventDate, setEventDate]     = useState('');
+  const [notes, setNotes]             = useState('');
+
+  const load = useCallback(() => {
+    setLoading(true);
+    adminFetch('/api/admin/kpi/workforce-events')
+      .then(r => r.json())
+      .then((rows: WorkforceEvent[]) => setEvents(rows))
+      .catch(() => setError('Failed to load events.'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(''); setSuccess('');
+    if (!eventType || !employeeName.trim() || !eventDate) {
+      setError('Event type, employee name, and date are required.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await adminFetch('/api/admin/kpi/workforce-events', {
+        method: 'POST',
+        body: JSON.stringify({ eventType, employeeName: employeeName.trim(), badgeNumber: badgeNumber.trim() || undefined, department: department.trim() || undefined, eventDate, notes: notes.trim() || undefined }),
+      });
+      if (!res.ok) {
+        const d = await res.json() as { error?: string };
+        setError(d.error ?? 'Failed to save event.');
+      } else {
+        setSuccess('Event logged.');
+        setEventType(''); setEmployeeName(''); setBadgeNumber(''); setDepartment(''); setEventDate(''); setNotes('');
+        load();
+      }
+    } catch {
+      setError('Network error.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDelete(id: number) {
+    if (!confirm('Delete this workforce event?')) return;
+    await adminFetch(`/api/admin/kpi/workforce-events/${id}`, { method: 'DELETE' });
+    load();
+  }
+
+  const canDelete = ['admin', 'owner', 'system'].includes(adminRole);
+
+  return (
+    <div className="flex flex-col gap-4 h-full">
+      {/* Header */}
+      <div>
+        <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em]"
+          style={{ color: 'hsl(var(--portal-status-amber))' }}>Workforce Events</p>
+        <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Log hires, separations, retirements, and role changes. Powers the Workforce Attrition KPI tab.
+        </p>
+      </div>
+
+      {/* Log form */}
+      <form onSubmit={handleSubmit} className="rounded-lg p-4 flex flex-col gap-3"
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+        <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.15em]"
+          style={{ color: 'hsl(var(--foreground))' }}>Log Event</p>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="col-span-2">
+            <FieldLabel>Event Type *</FieldLabel>
+            <FieldSelect value={eventType} onChange={setEventType} options={WORKFORCE_TYPES} />
+          </div>
+          <div>
+            <FieldLabel>Employee Name *</FieldLabel>
+            <FieldInput value={employeeName} onChange={setEmployeeName} placeholder="Full name" />
+          </div>
+          <div>
+            <FieldLabel>Badge #</FieldLabel>
+            <FieldInput value={badgeNumber} onChange={setBadgeNumber} placeholder="Optional" />
+          </div>
+          <div>
+            <FieldLabel>Department</FieldLabel>
+            <FieldInput value={department} onChange={setDepartment} placeholder="Optional" />
+          </div>
+          <div>
+            <FieldLabel>Event Date *</FieldLabel>
+            <FieldInput value={eventDate} onChange={setEventDate} type="date" />
+          </div>
+          <div className="col-span-2">
+            <FieldLabel>Notes</FieldLabel>
+            <FieldInput value={notes} onChange={setNotes} placeholder="Optional notes" />
+          </div>
+        </div>
+
+        {error && <ErrorPill msg={error} />}
+        {success && <SuccessPill msg={success} />}
+
+        <button type="submit" disabled={submitting}
+          className="self-start text-[10px] font-mono font-semibold px-4 py-1.5 rounded-sm tracking-widest transition-opacity disabled:opacity-50"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+          {submitting ? 'Saving…' : 'Log Event'}
+        </button>
+      </form>
+
+      {/* History table */}
+      <div className="flex-1 flex flex-col min-h-0 rounded-lg overflow-hidden"
+        style={{ border: '1px solid hsl(var(--border))' }}>
+        <div className="px-3 py-2 flex items-center justify-between shrink-0"
+          style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--border))' }}>
+          <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.15em]"
+            style={{ color: 'hsl(var(--foreground))' }}>
+            Event History
+            <span className="ml-2 font-normal" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              ({events.length})
+            </span>
+          </p>
+          <button onClick={load} className="text-[9px] font-mono opacity-60 hover:opacity-100 transition-opacity"
+            style={{ color: 'hsl(var(--primary))' }}>↻ Refresh</button>
+        </div>
+        <div className="overflow-y-auto flex-1" style={{ background: 'hsl(var(--background))' }}>
+          {loading ? (
+            <p className="text-[10px] font-mono p-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+          ) : events.length === 0 ? (
+            <p className="text-[10px] font-mono p-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No events logged yet.</p>
+          ) : (
+            <table className="w-full text-[10px] font-mono border-collapse">
+              <thead>
+                <tr style={{ borderBottom: '1px solid hsl(var(--border))' }}>
+                  {['Date', 'Type', 'Employee', 'Dept', 'Notes', ''].map(h => (
+                    <th key={h} className="text-left px-2 py-1.5 font-semibold uppercase tracking-[0.12em] text-[9px] whitespace-nowrap"
+                      style={{ color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--card))' }}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((ev, i) => (
+                  <tr key={ev.id}
+                    style={{ borderBottom: i < events.length - 1 ? '1px solid hsl(var(--border) / 0.5)' : 'none' }}>
+                    <td className="px-2 py-1.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{ev.eventDate}</td>
+                    <td className="px-2 py-1.5"><TypeBadge value={ev.eventType} list={WORKFORCE_TYPES} /></td>
+                    <td className="px-2 py-1.5 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>
+                      {ev.employeeName}
+                      {ev.badgeNumber && <span className="ml-1 opacity-50">#{ev.badgeNumber}</span>}
+                    </td>
+                    <td className="px-2 py-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{ev.department ?? '—'}</td>
+                    <td className="px-2 py-1.5 max-w-[140px] truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>{ev.notes ?? '—'}</td>
+                    <td className="px-2 py-1.5">
+                      {canDelete && (
+                        <button onClick={() => handleDelete(ev.id)}
+                          className="text-[9px] opacity-40 hover:opacity-100 transition-opacity"
+                          style={{ color: 'hsl(var(--portal-status-red))' }}>
+                          ✕
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Safety Panel ──────────────────────────────────────────────────────────────
+
+function SafetyPanel({ adminRole }: { adminRole: string }) {
+  const [events, setEvents] = useState<SafetyEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+
+  const [eventType, setEventType]       = useState('');
+  const [employeeName, setEmployeeName] = useState('');
+  const [badgeNumber, setBadgeNumber]   = useState('');
+  const [eventDate, setEventDate]       = useState('');
+  const [description, setDescription]   = useState('');
+  const [daysLost, setDaysLost]         = useState('');
+  const [resolved, setResolved]         = useState(false);
+
+  const load = useCallback(() => {
+    setLoading(true);
+    adminFetch('/api/admin/kpi/safety-events')
+      .then(r => r.json())
+      .then((rows: SafetyEvent[]) => setEvents(rows))
+      .catch(() => setError('Failed to load events.'))
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => { load(); }, [load]);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(''); setSuccess('');
+    if (!eventType || !employeeName.trim() || !eventDate) {
+      setError('Event type, employee name, and date are required.');
+      return;
+    }
+    setSubmitting(true);
+    try {
+      const res = await adminFetch('/api/admin/kpi/safety-events', {
+        method: 'POST',
+        body: JSON.stringify({
+          eventType,
+          employeeName: employeeName.trim(),
+          badgeNumber: badgeNumber.trim() || undefined,
+          eventDate,
+          description: description.trim() || undefined,
+          daysLost: daysLost ? Number(daysLost) : null,
+          resolved,
+        }),
+      });
+      if (!res.ok) {
+        const d = await res.json() as { error?: string };
+        setError(d.error ?? 'Failed to save event.');
+      } else {
+        setSuccess('Event logged.');
+        setEventType(''); setEmployeeName(''); setBadgeNumber(''); setEventDate('');
+        setDescription(''); setDaysLost(''); setResolved(false);
+        load();
+      }
+    } catch {
+      setError('Network error.');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDelete(id: number) {
+    if (!confirm('Delete this safety event?')) return;
+    await adminFetch(`/api/admin/kpi/safety-events/${id}`, { method: 'DELETE' });
+    load();
+  }
+
+  const canDelete = ['admin', 'owner', 'system'].includes(adminRole);
+
+  return (
+    <div className="flex flex-col gap-4 h-full">
+      {/* Header */}
+      <div>
+        <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.18em]"
+          style={{ color: 'hsl(var(--portal-status-red))' }}>Safety & OSHA Events</p>
+        <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Log recordables, near misses, training completions, and other safety events. Powers the Safety & OSHA KPI tab.
+        </p>
+      </div>
+
+      {/* Log form */}
+      <form onSubmit={handleSubmit} className="rounded-lg p-4 flex flex-col gap-3"
+        style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+        <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.15em]"
+          style={{ color: 'hsl(var(--foreground))' }}>Log Event</p>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="col-span-2">
+            <FieldLabel>Event Type *</FieldLabel>
+            <FieldSelect value={eventType} onChange={setEventType} options={SAFETY_TYPES} />
+          </div>
+          <div>
+            <FieldLabel>Employee Name *</FieldLabel>
+            <FieldInput value={employeeName} onChange={setEmployeeName} placeholder="Full name" />
+          </div>
+          <div>
+            <FieldLabel>Badge #</FieldLabel>
+            <FieldInput value={badgeNumber} onChange={setBadgeNumber} placeholder="Optional" />
+          </div>
+          <div>
+            <FieldLabel>Event Date *</FieldLabel>
+            <FieldInput value={eventDate} onChange={setEventDate} type="date" />
+          </div>
+          <div>
+            <FieldLabel>Days Lost (if applicable)</FieldLabel>
+            <FieldInput value={daysLost} onChange={setDaysLost} type="number" placeholder="0" />
+          </div>
+          <div className="col-span-2">
+            <FieldLabel>Description</FieldLabel>
+            <FieldInput value={description} onChange={setDescription} placeholder="Brief description of the event" />
+          </div>
+          <div className="col-span-2 flex items-center gap-2">
+            <input type="checkbox" id="resolved-toggle" checked={resolved}
+              onChange={e => setResolved(e.target.checked)}
+              className="w-3.5 h-3.5 accent-primary" />
+            <label htmlFor="resolved-toggle" className="text-[10px] font-mono cursor-pointer"
+              style={{ color: 'hsl(var(--foreground))' }}>
+              Mark as resolved
+            </label>
+          </div>
+        </div>
+
+        {error && <ErrorPill msg={error} />}
+        {success && <SuccessPill msg={success} />}
+
+        <button type="submit" disabled={submitting}
+          className="self-start text-[10px] font-mono font-semibold px-4 py-1.5 rounded-sm tracking-widest transition-opacity disabled:opacity-50"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+          {submitting ? 'Saving…' : 'Log Event'}
+        </button>
+      </form>
+
+      {/* History table */}
+      <div className="flex-1 flex flex-col min-h-0 rounded-lg overflow-hidden"
+        style={{ border: '1px solid hsl(var(--border))' }}>
+        <div className="px-3 py-2 flex items-center justify-between shrink-0"
+          style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--border))' }}>
+          <p className="text-[10px] font-mono font-semibold uppercase tracking-[0.15em]"
+            style={{ color: 'hsl(var(--foreground))' }}>
+            Event History
+            <span className="ml-2 font-normal" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              ({events.length})
+            </span>
+          </p>
+          <button onClick={load} className="text-[9px] font-mono opacity-60 hover:opacity-100 transition-opacity"
+            style={{ color: 'hsl(var(--primary))' }}>↻ Refresh</button>
+        </div>
+        <div className="overflow-y-auto flex-1" style={{ background: 'hsl(var(--background))' }}>
+          {loading ? (
+            <p className="text-[10px] font-mono p-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+          ) : events.length === 0 ? (
+            <p className="text-[10px] font-mono p-3" style={{ color: 'hsl(var(--muted-foreground))' }}>No events logged yet.</p>
+          ) : (
+            <table className="w-full text-[10px] font-mono border-collapse">
+              <thead>
+                <tr style={{ borderBottom: '1px solid hsl(var(--border))' }}>
+                  {['Date', 'Type', 'Employee', 'Days Lost', 'Description', 'Status', ''].map(h => (
+                    <th key={h} className="text-left px-2 py-1.5 font-semibold uppercase tracking-[0.12em] text-[9px] whitespace-nowrap"
+                      style={{ color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--card))' }}>
+                      {h}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {events.map((ev, i) => (
+                  <tr key={ev.id}
+                    style={{ borderBottom: i < events.length - 1 ? '1px solid hsl(var(--border) / 0.5)' : 'none' }}>
+                    <td className="px-2 py-1.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{ev.eventDate}</td>
+                    <td className="px-2 py-1.5"><TypeBadge value={ev.eventType} list={SAFETY_TYPES} /></td>
+                    <td className="px-2 py-1.5 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>
+                      {ev.employeeName}
+                      {ev.badgeNumber && <span className="ml-1 opacity-50">#{ev.badgeNumber}</span>}
+                    </td>
+                    <td className="px-2 py-1.5 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      {ev.daysLost != null ? ev.daysLost : '—'}
+                    </td>
+                    <td className="px-2 py-1.5 max-w-[160px] truncate" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      {ev.description ?? '—'}
+                    </td>
+                    <td className="px-2 py-1.5">
+                      <span className="text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-sm"
+                        style={ev.resolved
+                          ? { background: 'hsl(var(--portal-status-green) / 0.15)', color: 'hsl(var(--portal-status-green))' }
+                          : { background: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))' }}>
+                        {ev.resolved ? 'Resolved' : 'Open'}
+                      </span>
+                    </td>
+                    <td className="px-2 py-1.5">
+                      {canDelete && (
+                        <button onClick={() => handleDelete(ev.id)}
+                          className="text-[9px] opacity-40 hover:opacity-100 transition-opacity"
+                          style={{ color: 'hsl(var(--portal-status-red))' }}>
+                          ✕
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Main export ───────────────────────────────────────────────────────────────
+
+export default function KpiDataTab({ adminRole }: { adminRole: string }) {
+  return (
+    <div className="flex flex-col gap-4 h-full">
+      {/* Tab header */}
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-[13px] font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+            KPI Data — Internal Events
+          </p>
+          <p className="text-[11px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Hand-enter workforce and safety data obtained from your internal systems (ERP, HR, etc.).
+            These values drive the Workforce Attrition and Safety & OSHA tabs on the KPI dashboard.
+          </p>
+        </div>
+      </div>
+
+      {/* Two-panel layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 flex-1 min-h-0">
+        <WorkforcePanel adminRole={adminRole} />
+        <SafetyPanel adminRole={adminRole} />
+      </div>
+    </div>
+  );
+}

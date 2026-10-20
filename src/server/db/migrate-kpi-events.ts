@@ -1,0 +1,79 @@
+/**
+ * Migration: workforce_events + safety_events tables,
+ * plus optional hireDate / department columns on users.
+ * Safe to re-run — all DDL uses IF NOT EXISTS / column checks.
+ */
+import { getDatabaseCredentials } from './config.js';
+import mysql from 'mysql2/promise';
+
+export async function migrateKpiEvents(): Promise<void> {
+  const creds = getDatabaseCredentials();
+  const conn = await mysql.createConnection({
+    host: creds.host,
+    port: creds.port,
+    user: creds.user,
+    password: creds.password,
+    database: creds.database,
+    ssl: { rejectUnauthorized: false },
+  });
+
+  // ── 1. Optional columns on users ──────────────────────────────────────────
+  const userCols: Array<{ col: string; ddl: string }> = [
+    { col: 'hire_date',   ddl: "ADD COLUMN hire_date   VARCHAR(32)  NULL AFTER role" },
+    { col: 'department',  ddl: "ADD COLUMN department  VARCHAR(128) NULL AFTER hire_date" },
+  ];
+  for (const { col, ddl } of userCols) {
+    const [rows] = await conn.execute(`
+      SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+      WHERE TABLE_SCHEMA = DATABASE()
+        AND TABLE_NAME   = 'users'
+        AND COLUMN_NAME  = ?
+    `, [col]) as [Array<{ COLUMN_NAME: string }>, unknown];
+    if (rows.length === 0) {
+      await conn.execute(`ALTER TABLE users ${ddl}`);
+      console.log(`✅ users.${col} added.`);
+    } else {
+      console.log(`ℹ️  users.${col} already exists.`);
+    }
+  }
+
+  // ── 2. workforce_events ───────────────────────────────────────────────────
+  await conn.execute(`
+    CREATE TABLE IF NOT EXISTS workforce_events (
+      id             INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      tenant_id      INT          NOT NULL DEFAULT 1,
+      event_type     VARCHAR(32)  NOT NULL,
+      employee_name  VARCHAR(128) NOT NULL,
+      badge_number   VARCHAR(32)  NULL,
+      department     VARCHAR(128) NULL,
+      event_date     VARCHAR(32)  NOT NULL,
+      notes          TEXT         NULL,
+      created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_workforce_events_tenant (tenant_id),
+      INDEX idx_workforce_events_date   (tenant_id, event_date)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  console.log('✅ workforce_events table ready.');
+
+  // ── 3. safety_events ──────────────────────────────────────────────────────
+  await conn.execute(`
+    CREATE TABLE IF NOT EXISTS safety_events (
+      id             INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,
+      tenant_id      INT          NOT NULL DEFAULT 1,
+      event_type     VARCHAR(32)  NOT NULL,
+      employee_name  VARCHAR(128) NOT NULL,
+      badge_number   VARCHAR(32)  NULL,
+      event_date     VARCHAR(32)  NOT NULL,
+      description    TEXT         NULL,
+      days_lost      INT          NULL,
+      resolved       TINYINT(1)   NOT NULL DEFAULT 0,
+      created_at     TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      INDEX idx_safety_events_tenant (tenant_id),
+      INDEX idx_safety_events_date   (tenant_id, event_date)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+  `);
+  console.log('✅ safety_events table ready.');
+
+  await conn.end();
+  console.log('KPI Events migration complete.');
+}

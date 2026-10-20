@@ -849,6 +849,43 @@ export const baselineSnapshots = mysqlTable('baseline_snapshots', {
   payload: text('payload').notNull(),
 }, (t) => [index('idx_baseline_snapshots_tenant').on(t.tenantId)]);
 
+// ── Workforce Events ──────────────────────────────────────────────────────────
+// Admin-entered workforce activity: new hires, separations, retirements, etc.
+// Populated via the Admin KPI Data tab or the workforce-baseline bulk import.
+export const workforceEvents = mysqlTable('workforce_events', {
+  id:           int('id').primaryKey().autoincrement(),
+  tenantId:     int('tenant_id').notNull().default(1),
+  eventType:    varchar('event_type', { length: 32 }).notNull(),
+  employeeName: varchar('employee_name', { length: 128 }).notNull(),
+  badgeNumber:  varchar('badge_number', { length: 32 }),
+  department:   varchar('department', { length: 128 }),
+  eventDate:    varchar('event_date', { length: 32 }).notNull(),
+  notes:        text('notes'),
+  createdAt:    timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('idx_workforce_events_tenant').on(t.tenantId),
+  index('idx_workforce_events_date').on(t.tenantId, t.eventDate),
+]);
+
+// ── Safety Events ─────────────────────────────────────────────────────────────
+// Admin-entered safety/OSHA activity: recordables, near misses, training, etc.
+// Populated via the Admin KPI Data tab or the safety-baseline bulk import.
+export const safetyEvents = mysqlTable('safety_events', {
+  id:           int('id').primaryKey().autoincrement(),
+  tenantId:     int('tenant_id').notNull().default(1),
+  eventType:    varchar('event_type', { length: 32 }).notNull(),
+  employeeName: varchar('employee_name', { length: 128 }).notNull(),
+  badgeNumber:  varchar('badge_number', { length: 32 }),
+  eventDate:    varchar('event_date', { length: 32 }).notNull(),
+  description:  text('description'),
+  daysLost:     int('days_lost'),
+  resolved:     int('resolved').notNull().default(0),
+  createdAt:    timestamp('created_at').defaultNow(),
+}, (t) => [
+  index('idx_safety_events_tenant').on(t.tenantId),
+  index('idx_safety_events_date').on(t.tenantId, t.eventDate),
+]);
+
 export const auditLog = mysqlTable('audit_log', {
   id:         int('id').primaryKey().autoincrement(),
   tenantId:   int('tenant_id').notNull().default(1),

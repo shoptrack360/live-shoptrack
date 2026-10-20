@@ -1,7 +1,4 @@
 {
-  "pageTitle": "Admin Control Panel",
-  "pageSubtitle": "ShopTrack 360",
-  "footerNote": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential",
   "tabs": [
     {
       "id": "records",
@@ -42,6 +39,15 @@
       "id": "tenants",
       "label": "Tenants",
       "icon": "🏢"
+    },
+    {
+      "id": "kpi-data",
+      "label": "KPI Data",
+      "icon": "📊"
     }
-  ]
+  ],
+  "authGate": {
+    "title": "Admin Access Required",
+    "subtitle": "Enter your admin credentials to continue."
+  }
 }

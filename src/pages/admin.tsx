@@ -6,6 +6,7 @@ import { admin } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import AuditLogTab from '../components/admin/AuditLogTab';
 import InstructionsTab from '../components/admin/InstructionsTab';
+import KpiDataTab from '../components/admin/KpiDataTab';
 import { STATUS_REPORT, STATUS_REPORT_DATE, STATUS_BADGE, SESSION_LOG } from '../lib/status-report';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -13,7 +14,7 @@ interface ModuleAccess {key: string;label: string;approved: boolean;}
 interface UserAccess {id: number;username: string;stampNumber: string;role: string;active: boolean;modules: ModuleAccess[];}
 interface UserRow {id: number;username: string;badgeNumber: string;stampNumber: string | null;hasPasscode: boolean;role: string;active: boolean;}
 
-type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants';
+type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants' | 'kpi-data';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -4975,6 +4976,7 @@ export default function AdminPage() {
             {effectiveTab === 'support' && <SupportTab />}
             {effectiveTab === 'instructions' && <InstructionsTab adminRole={adminRole} />}
             {effectiveTab === 'tenants' && <TenantsAdminTab adminRole={adminRole} />}
+            {effectiveTab === 'kpi-data' && <KpiDataTab adminRole={adminRole} />}
             {effectiveTab === 'system-status' && (
             sysStatusUnlocked ?
             <SystemStatusTab /> :

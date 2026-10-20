@@ -57,7 +57,6 @@ const CG = {
 type HeroCard = { label: string; value: string; sub: string; badge: string; badgeColor: string; topColor: string };
 type PerfRow  = { metric: string; category: string; catColor: string; target: string; actual: string; actualColor: string; trend: string; trendColor: string; status: string; statusColor: string; progress: number; progressColor: string };
 type AttrBreak = { label: string; value: string; sub: string; note: string };
-type DeptRow   = { dept: string; count: number; color: string };
 type SafetyMetric = { label: string; value: string; sub: string; note: string };
 type BenchRow  = { metric: string; facility: string; facilityColor: string; industry: string; vs: string; vsColor: string };
 
@@ -74,43 +73,6 @@ const PERF_ROWS: PerfRow[] = [
 ];
 
 // Tab 2 — Workforce Attrition
-const ATTR_HEROES: HeroCard[] = [
-  { label: 'CURRENT HEADCOUNT',    value: '24',      sub: 'Active employees',              badge: 'Full Roster',      badgeColor: CG.blue,  topColor: CG.blue   },
-  { label: 'ANNUAL ATTRITION RATE',value: '8.3%',    sub: 'Industry avg: 18.2%',           badge: 'Well Below Avg',   badgeColor: CG.green, topColor: CG.green  },
-  { label: 'YTD SEPARATIONS',      value: '2',       sub: 'Voluntary: 1 · Involuntary: 1', badge: 'Low Activity',     badgeColor: CG.amber, topColor: CG.amber  },
-  { label: 'AVG TENURE',           value: '4.2 yrs', sub: 'Median: 3.8 years',             badge: 'Stable Workforce', badgeColor: CG.green, topColor: CG.green  },
-];
-
-const ATTR_BREAKDOWN: AttrBreak[] = [
-  { label: 'VOLUNTARY',     value: '1', sub: 'Resignation',       note: '→ Normal'   },
-  { label: 'INVOLUNTARY',   value: '1', sub: 'Performance',       note: '→ Normal'   },
-  { label: 'RETIREMENTS',   value: '0', sub: 'YTD',               note: '↓ None'     },
-  { label: 'NEW HIRES YTD', value: '3', sub: 'Net +1 headcount',  note: '↑ Growing'  },
-];
-
-const DEPT_HEADCOUNT: DeptRow[] = [
-  { dept: 'Shop Technicians',     count: 15, color: CG.sky    },
-  { dept: 'QA / Inspection',      count: 4,  color: CG.green  },
-  { dept: 'Planning & Scheduling',count: 2,  color: CG.amber  },
-  { dept: 'Receiving / Stores',   count: 2,  color: CG.purple },
-  { dept: 'Management',           count: 1,  color: CG.dim    },
-];
-
-// Tab 3 — Safety & OSHA
-const SAFETY_HEROES: HeroCard[] = [
-  { label: 'OSHA RECORDABLE INCIDENTS', value: '0',    sub: 'YTD · Target: 0',          badge: 'Perfect Record',  badgeColor: CG.green, topColor: CG.green },
-  { label: 'CLOSE CALLS LOGGED',        value: '4',    sub: 'All investigated & closed', badge: 'All Resolved',   badgeColor: CG.green, topColor: CG.green },
-  { label: 'DAYS WITHOUT INCIDENT',     value: '247',  sub: 'Consecutive safe days',     badge: 'Outstanding',    badgeColor: CG.green, topColor: CG.green },
-  { label: 'SAFETY TRAINING COMPLETE',  value: '100%', sub: '24 of 24 employees',        badge: 'Fully Current',  badgeColor: CG.green, topColor: CG.green },
-];
-
-const SAFETY_METRICS: SafetyMetric[] = [
-  { label: 'OSHA RECORDABLES',   value: '0', sub: 'YTD · Target: 0',            note: 'Beats US MRO average of 2.1 per 100 workers' },
-  { label: 'LOST TIME INCIDENTS',value: '0', sub: 'YTD · Target: 0',            note: 'No lost-time days recorded'                  },
-  { label: 'FIRST AID CASES',    value: '2', sub: 'Minor · Non-recordable',     note: 'Both treated on-site, no medical referral'   },
-  { label: 'NEAR MISSES',        value: '4', sub: 'All investigated & closed',  note: 'Avg close-out: 3.2 business days'            },
-];
-
 const OSHA_BENCHMARK: BenchRow[] = [
   { metric: 'OSHA Recordable Rate',  facility: '0.0',      facilityColor: CG.green, industry: '2.1 per 100',             vs: '↓ 2.1 Better',  vsColor: CG.green },
   { metric: 'Lost Time Rate (DART)', facility: '0.0',      facilityColor: CG.green, industry: '1.4 per 100',             vs: '↓ 1.4 Better',  vsColor: CG.green },
@@ -350,11 +312,81 @@ function PerformanceTab({ live, loading }: { live: LiveKpis | null; loading: boo
   );
 }
 
-function WorkforceTab() {
+// ── Live workforce / safety KPI shapes ────────────────────────────────────────
+interface LiveWorkforce {
+  headcount: number;
+  newHiresYTD: number;
+  separationsYTD: number;
+  attritionRate: number;
+  avgTenureYears: number | null;
+  deptBreakdown: { department: string; count: number }[];
+}
+
+interface LiveSafety {
+  recordablesYTD: number;
+  lostTimeCasesYTD: number;
+  nearMissesYTD: number;
+  trainingCompletionsYTD: number;
+  daysWithoutIncident: number | null;
+}
+
+// ── Shared poll hook ──────────────────────────────────────────────────────────
+function useLivePoll<T>(url: string, active: boolean): { data: T | null; loading: boolean; refresh: () => void } {
+  const [data, setData] = useState<T | null>(null);
+  const [loading, setLoading] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const fetch_ = useCallback(async () => {
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
+    if (!token || !active) return;
+    setLoading(prev => prev || data === null);
+    try {
+      const res = await fetch(url, { headers: { 'X-Portal-Token': token } });
+      if (res.ok) setData(await res.json() as T);
+    } finally {
+      setLoading(false);
+    }
+  }, [url, active, data]);
+
+  useEffect(() => {
+    if (!active) return;
+    void fetch_();
+    timerRef.current = setInterval(fetch_, POLL_MS);
+    return () => { if (timerRef.current) clearInterval(timerRef.current); };
+  }, [active, fetch_]);
+
+  return { data, loading, refresh: fetch_ };
+}
+
+// ── Workforce Attrition Tab (live) ────────────────────────────────────────────
+function WorkforceTab({ active }: { active: boolean }) {
+  const { data: live, loading } = useLivePoll<LiveWorkforce>('/api/portal/kpis/workforce', active);
+
+  const headcountVal   = live != null ? String(live.headcount)      : (loading ? '—' : '—');
+  const attritionVal   = live != null ? `${live.attritionRate}%`    : (loading ? '—' : '—');
+  const separationsVal = live != null ? String(live.separationsYTD) : (loading ? '—' : '—');
+  const tenureVal      = live?.avgTenureYears != null ? `${live.avgTenureYears} yrs` : (loading ? '—' : 'N/A');
+  const newHiresVal    = live != null ? String(live.newHiresYTD)    : '—';
+
+  const attrColor = live?.attritionRate != null
+    ? (live.attritionRate <= 10 ? CG.green : live.attritionRate <= 18 ? CG.amber : CG.red)
+    : CG.blue;
+
+  const heroCards: HeroCard[] = [
+    { label: 'CURRENT HEADCOUNT',     value: headcountVal,   sub: 'Active employees',                    badge: live ? 'Live' : 'Loading',                                                                          badgeColor: CG.blue,    topColor: CG.blue   },
+    { label: 'ANNUAL ATTRITION RATE', value: attritionVal,   sub: 'Industry avg: 18.2%',                 badge: live?.attritionRate != null && live.attritionRate <= 10 ? 'Below Avg' : 'Tracking',                badgeColor: attrColor,  topColor: attrColor },
+    { label: 'YTD SEPARATIONS',       value: separationsVal, sub: 'Voluntary + involuntary + retirement', badge: 'YTD',                                                                                              badgeColor: CG.amber,   topColor: CG.amber  },
+    { label: 'AVG TENURE',            value: tenureVal,      sub: 'From hire dates on record',            badge: live?.avgTenureYears != null ? 'From HR Data' : 'No hire dates yet',                               badgeColor: CG.green,   topColor: CG.green  },
+  ];
+
+  const deptRows = live?.deptBreakdown ?? [];
+  const maxCount = deptRows.length > 0 ? Math.max(...deptRows.map(d => d.count)) : 1;
+  const deptColors = [CG.sky, CG.green, CG.amber, CG.purple, CG.blue, CG.teal];
+
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        {ATTR_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
+        {heroCards.map((h, i) => <KpiHeroCard key={i} card={h} />)}
       </div>
       <SummaryBanner
         titleNode={<span>{kpis_dash.attrSummaryTitle}</span>}
@@ -364,42 +396,83 @@ function WorkforceTab() {
           titleNode={<span>{kpis_dash.attrBreakdownTitle}</span>}
           subtitleNode={<span>{kpis_dash.attrBreakdownSubtitle}</span>}>
           <div className="grid grid-cols-2 gap-3">
-            {ATTR_BREAKDOWN.map((item, i) => (
+            {([
+              { label: 'NEW HIRES YTD', value: newHiresVal,    sub: `Net ${live ? ((live.newHiresYTD - live.separationsYTD) >= 0 ? '+' : '') + (live.newHiresYTD - live.separationsYTD) : '—'} headcount`, note: live && live.newHiresYTD > 0 ? '↑ Growing' : '' },
+              { label: 'SEPARATIONS YTD', value: separationsVal, sub: 'Voluntary + involuntary + retirement', note: '' },
+              { label: 'ATTRITION RATE', value: attritionVal,   sub: 'YTD computed', note: '' },
+              { label: 'AVG TENURE',     value: tenureVal,       sub: 'Where hire date set', note: '' },
+            ] as AttrBreak[]).map((item, i) => (
               <div key={i} className="rounded-md p-3 flex flex-col gap-1"
                 style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
                 <p className="text-[9px] font-mono tracking-[0.2em] uppercase" style={{ color: CG.muted }}>{item.label}</p>
                 <p className="text-[28px] font-mono font-bold tabular-nums leading-none" style={{ color: CG.fg }}>{item.value}</p>
                 <p className="text-[11px] font-mono" style={{ color: CG.mid }}>{item.sub}</p>
-                <p className="text-[11px] font-mono" style={{ color: item.note.startsWith('↑') ? CG.green : CG.mid }}>{item.note}</p>
+                {item.note && <p className="text-[11px] font-mono" style={{ color: item.note.startsWith('↑') ? CG.green : CG.mid }}>{item.note}</p>}
               </div>
             ))}
           </div>
+          <p className="text-[10px] font-mono mt-1" style={{ color: CG.muted }}>
+            Log individual separation types in Admin → KPI Data for per-type breakdown.
+          </p>
         </SectionCard>
         <SectionCard
           titleNode={<span>{kpis_dash.deptHeadcountTitle}</span>}
           subtitleNode={<span>{kpis_dash.deptHeadcountSubtitle}</span>}>
-          <div className="flex flex-col gap-3">
-            {DEPT_HEADCOUNT.map((d, i) => (
-              <div key={i} className="flex items-center gap-3">
-                <span className="text-[12px] font-mono w-44 shrink-0" style={{ color: CG.fg }}>{d.dept}</span>
-                <div className="flex-1 h-2.5 rounded-full" style={{ background: `${d.color}22` }}>
-                  <div className="h-2.5 rounded-full" style={{ width: `${(d.count / 15) * 100}%`, background: d.color }} />
+          {loading && deptRows.length === 0 ? (
+            <p className="text-[11px] font-mono" style={{ color: CG.muted }}>Loading…</p>
+          ) : deptRows.length === 0 ? (
+            <p className="text-[11px] font-mono" style={{ color: CG.muted }}>
+              No department data yet. Set the Department field on users in Admin → Users, or log workforce events with department names.
+            </p>
+          ) : (
+            <div className="flex flex-col gap-3">
+              {deptRows.map((d, i) => (
+                <div key={i} className="flex items-center gap-3">
+                  <span className="text-[12px] font-mono w-44 shrink-0" style={{ color: CG.fg }}>{d.department}</span>
+                  <div className="flex-1 h-2.5 rounded-full" style={{ background: `${deptColors[i % deptColors.length]}22` }}>
+                    <div className="h-2.5 rounded-full" style={{ width: `${(d.count / maxCount) * 100}%`, background: deptColors[i % deptColors.length] }} />
+                  </div>
+                  <span className="text-[12px] font-mono tabular-nums w-6 text-right" style={{ color: deptColors[i % deptColors.length] }}>{d.count}</span>
                 </div>
-                <span className="text-[12px] font-mono tabular-nums w-6 text-right" style={{ color: d.color }}>{d.count}</span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </SectionCard>
       </div>
     </div>
   );
 }
 
-function SafetyTab() {
+// ── Safety & OSHA Tab (live) ──────────────────────────────────────────────────
+function SafetyTab({ active }: { active: boolean }) {
+  const { data: live, loading } = useLivePoll<LiveSafety>('/api/portal/kpis/safety', active);
+
+  const recVal   = live != null ? String(live.recordablesYTD)        : (loading ? '—' : '—');
+  const nmVal    = live != null ? String(live.nearMissesYTD)         : (loading ? '—' : '—');
+  const dwiVal   = live?.daysWithoutIncident != null ? String(live.daysWithoutIncident) : (loading ? '—' : 'N/A');
+  const trainVal = live != null ? `${live.trainingCompletionsYTD}` : (loading ? '—' : '—');
+
+  const recColor = live?.recordablesYTD === 0 ? CG.green : CG.red;
+  const dwiColor = live?.daysWithoutIncident != null && live.daysWithoutIncident >= 90 ? CG.green : CG.amber;
+
+  const heroCards: HeroCard[] = [
+    { label: 'OSHA RECORDABLE INCIDENTS', value: recVal,   sub: 'YTD · Target: 0',                badge: live?.recordablesYTD === 0 ? 'Perfect Record' : 'Action Required', badgeColor: recColor,  topColor: recColor  },
+    { label: 'CLOSE CALLS LOGGED',        value: nmVal,    sub: 'Near misses YTD',                badge: 'All Logged',    badgeColor: CG.green,  topColor: CG.green },
+    { label: 'DAYS WITHOUT INCIDENT',     value: dwiVal,   sub: 'Since last recordable/lost-time', badge: live?.daysWithoutIncident != null && live.daysWithoutIncident >= 90 ? 'Outstanding' : 'Tracking', badgeColor: dwiColor, topColor: dwiColor },
+    { label: 'SAFETY TRAINING YTD',       value: trainVal, sub: 'Completions logged',             badge: 'From Events',   badgeColor: CG.green,  topColor: CG.green },
+  ];
+
+  const safetyMetrics: SafetyMetric[] = [
+    { label: 'OSHA RECORDABLES',    value: recVal,                                                   sub: 'YTD · Target: 0',           note: 'Beats US MRO average of 2.1 per 100 workers' },
+    { label: 'LOST TIME INCIDENTS', value: live != null ? String(live.lostTimeCasesYTD) : '—',       sub: 'YTD · Target: 0',           note: 'Lost-time cases from Admin-entered events'   },
+    { label: 'NEAR MISSES',         value: nmVal,                                                    sub: 'All investigated & closed', note: 'Logged via Admin → KPI Data'                 },
+    { label: 'TRAINING COMPLETIONS',value: live != null ? String(live.trainingCompletionsYTD) : '—', sub: 'Safety training YTD',       note: 'training_complete events logged'             },
+  ];
+
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-        {SAFETY_HEROES.map((h, i) => <KpiHeroCard key={i} card={h} />)}
+        {heroCards.map((h, i) => <KpiHeroCard key={i} card={h} />)}
       </div>
       <SummaryBanner
         titleNode={<span>{kpis_dash.safetySummaryTitle}</span>}
@@ -409,7 +482,7 @@ function SafetyTab() {
           titleNode={<span>{kpis_dash.safetyMetricsTitle}</span>}
           subtitleNode={<span>{kpis_dash.safetyMetricsSubtitle}</span>}>
           <div className="grid grid-cols-2 gap-3">
-            {SAFETY_METRICS.map((m, i) => (
+            {safetyMetrics.map((m, i) => (
               <div key={i} className="rounded-md p-3 flex flex-col gap-1"
                 style={{ background: CG.surf, border: `1px solid ${CG.green}33` }}>
                 <p className="text-[9px] font-mono tracking-[0.2em] uppercase" style={{ color: CG.muted }}>{m.label}</p>
@@ -420,9 +493,10 @@ function SafetyTab() {
             ))}
           </div>
         </SectionCard>
+        {/* OSHA benchmark — intentionally static US MRO industry reference values */}
         <SectionCard
           titleNode={<span>{kpis_dash.oshaTitle}</span>}
-          subtitleNode={<span>{kpis_dash.oshaSubtitle}</span>}>
+          subtitleNode={<span>Benchmark — US MRO industry reference values</span>}>
           <table className="w-full text-[12px] font-mono border-collapse">
             <thead>
               <tr style={{ borderBottom: `1px solid ${CG.border}` }}>
@@ -442,14 +516,16 @@ function SafetyTab() {
               ))}
             </tbody>
           </table>
+          <p className="text-[9px] font-mono mt-2" style={{ color: CG.muted }}>
+            Benchmark — US MRO industry reference values. Facility column updates from live events.
+          </p>
         </SectionCard>
       </div>
     </div>
   );
 }
 
-// ── Tab definitions ───────────────────────────────────────────────────────────
-type TabId = 'performance' | 'workforce' | 'safety';
+
 
 const TABS: { id: TabId; label: string; icon: React.ReactNode; accentColor: string }[] = [
   { id: 'performance', label: 'Performance Scorecard', icon: <BarChart2 size={13} />,  accentColor: CG.blue   },
@@ -631,8 +707,8 @@ export default function KpisDashPage() {
         </div>
 
         {activeTab === 'performance' && <PerformanceTab live={liveKpis} loading={kpiLoading} />}
-        {activeTab === 'workforce'   && <WorkforceTab />}
-        {activeTab === 'safety'      && <SafetyTab />}
+        {activeTab === 'workforce'   && <WorkforceTab active={activeTab === 'workforce'} />}
+        {activeTab === 'safety'      && <SafetyTab active={activeTab === 'safety'} />}
       </div>
     </div>
   );

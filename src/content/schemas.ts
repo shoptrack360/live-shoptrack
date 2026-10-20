@@ -132,14 +132,15 @@ export const schemas = {
       "footer": z.string()
     }),
     admin: z.object({
-      "pageTitle": z.string(),
-      "pageSubtitle": z.string(),
-      "footerNote": z.string(),
       "tabs": z.array(z.object({
         "id": z.string(),
         "label": z.string(),
         "icon": z.string()
-      }))
+      })),
+      "authGate": z.object({
+        "title": z.string(),
+        "subtitle": z.string()
+      })
     }),
     admin_profile: z.object({
       "heading": z.string(),
