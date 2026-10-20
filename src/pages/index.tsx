@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, FileWarning, Wrench, GraduationCap, ClipboardList, Package, Truck, Clock, CheckSquare, FilePen, Timer, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, LayoutDashboard, MonitorDot, TrendingUp, Coffee } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, LayoutGrid } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ContactModal from '@/components/ContactModal';
@@ -15,51 +15,90 @@ import { workspace } from 'virtual:content';
 import { authenticateWithPasskey, checkPasskeyExists } from '@/hooks/usePasskey';
 
 
-const SESSION_KEY = 'lst_portal_user';
-const SESSION_ROLE_KEY = 'lst_portal_role';
-const SESSION_TOKEN_KEY = 'lst_portal_token';
+// ── Section-band layout helpers ────────────────────────────────────────────────
+const SECTION_TILE_CSS = `
+  .st-tile {
+    border: 1px solid color-mix(in srgb, var(--ta) 20%, transparent);
+    background: transparent;
+    transition: border-color 140ms ease, background 140ms ease;
+  }
+  .st-tile:hover {
+    border-color: color-mix(in srgb, var(--ta) 70%, transparent);
+    background: color-mix(in srgb, var(--ta) 8%, transparent);
+  }
+  .st-tile-icon {
+    background: color-mix(in srgb, var(--ta) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ta) 30%, transparent);
+    color: var(--ta);
+  }
+  .st-tile-label { color: var(--ta); }
+  .st-tile-chevron { color: var(--ta); transition: opacity 140ms ease, transform 140ms ease; }
+  .st-tile:hover .st-tile-chevron { opacity: 0.75; transform: translateX(2px); }
+`;
 
-// ── Reusable group button ──────────────────────────────────────────────────────
-function WorkspaceGroupBtn({
-  Icon,
-  label,
-  desc,
-  onClick,
-  accent = false,
+function SectionBand({
+  label, moduleCount, accent, children,
 }: {
-  Icon: React.ElementType;
-  label: string;
-  desc: string;
-  onClick: () => void;
-  accent?: boolean;
+  label: string; moduleCount: number; accent: string; children: React.ReactNode;
 }) {
   return (
-    <motion.button
-      type="button"
-      onClick={onClick}
-      className="workspace-group-btn rounded-sm flex items-start gap-2.5 py-2.5 px-3 text-left w-full"
-      style={{
-        background: accent ? 'hsl(var(--primary) / 0.08)' : 'transparent',
-        border: `1px solid hsl(var(--primary) / ${accent ? '0.5' : '0.25'})`,
-        color: `hsl(var(--primary) / ${accent ? '1' : '0.7'})`,
-        transition: 'background 0.15s ease, border-color 0.15s ease, color 0.15s ease',
-      }}
-      whileTap={{ scale: 0.98 }}
-      transition={{ duration: 0.15 }}>
-      <Icon size={14} strokeWidth={2} className="shrink-0 mt-0.5" />
-      <div className="flex flex-col gap-0.5 min-w-0">
-        <span className="text-[10px] tracking-[0.12em] uppercase font-mono font-semibold leading-tight truncate">
+    <div
+      className="flex items-stretch rounded overflow-hidden"
+      style={{ border: `1px solid ${accent}30`, background: 'hsl(var(--card))' }}>
+      <div
+        className="flex flex-col items-center justify-center gap-1 px-3 py-2 shrink-0 w-[64px]"
+        style={{ background: `${accent}12`, borderRight: `2px solid ${accent}` }}>
+        <span
+          className="text-[9px] font-mono font-bold tracking-[0.22em] uppercase leading-tight text-center"
+          style={{ color: accent, writingMode: 'vertical-rl', transform: 'rotate(180deg)', letterSpacing: '0.22em' }}>
           {label}
         </span>
         <span
-          className="text-[9px] font-mono leading-tight truncate"
-          style={{ color: 'hsl(var(--muted-foreground) / 0.7)' }}>
-          {desc}
+          className="text-[8px] font-mono px-1.5 py-0.5 rounded-full"
+          style={{ background: `${accent}20`, color: accent, border: `1px solid ${accent}40` }}>
+          {moduleCount}
         </span>
       </div>
-    </motion.button>
+      <div className="flex-1 p-2">{children}</div>
+    </div>
   );
 }
+
+function SectionTile({
+  Icon, label, desc, accent = 'hsl(var(--primary))', onClick,
+}: {
+  Icon: React.ElementType; label: string; desc?: string; accent?: string; onClick?: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="st-tile flex items-center gap-2 px-2.5 py-1.5 rounded text-left w-full"
+      style={{ '--ta': accent } as React.CSSProperties}>
+      <div className="st-tile-icon shrink-0 flex items-center justify-center w-5 h-5 rounded">
+        <Icon size={11} strokeWidth={2} />
+      </div>
+      <div className="flex flex-col gap-0 min-w-0 flex-1">
+        <span className="st-tile-label text-[9.5px] tracking-[0.08em] uppercase font-mono font-semibold leading-tight truncate">{label}</span>
+        {desc && <span className="text-[7.5px] font-mono leading-tight truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.65)' }}>{desc}</span>}
+      </div>
+      <ChevronRight size={9} className="st-tile-chevron shrink-0 ml-auto opacity-30" />
+    </button>
+  );
+}
+
+// ── Accent palette ─────────────────────────────────────────────────────────────
+const accentMfg   = 'hsl(var(--primary))';
+const accentQa    = 'hsl(var(--portal-status-green))';
+const accentDash  = 'hsl(var(--portal-status-purple))';
+const accentPlan  = 'hsl(var(--portal-status-rose))';
+const accentRep   = 'hsl(var(--portal-status-neon-green))';
+const accentAdmin = 'hsl(var(--portal-status-amber))';
+const accentInst  = 'hsl(var(--portal-status-cyan))';
+
+const SESSION_KEY = 'lst_portal_user';
+const SESSION_ROLE_KEY = 'lst_portal_role';
+const SESSION_TOKEN_KEY = 'lst_portal_token';
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -303,6 +342,7 @@ export default function HomePage() {
         <meta name="description" content="ShopTrack 360 corporate access portal. Authorized personnel only." />
         <meta name="robots" content="noindex, nofollow" />
         <link rel="canonical" href="https://shoptrack360.com" />
+        <style>{SECTION_TILE_CSS}</style>
       </Helmet>
 
       <ContactModal open={contactOpen} onClose={() => setContactOpen(false)} />
@@ -1068,122 +1108,83 @@ export default function HomePage() {
                 </div>
             }>
 
-                {/* ── 5-Group Workspace Card Grid ── */}
-                <div className="flex flex-col gap-4">
+                {/* ── Workspace Module Grid ── */}
+                <div className="flex flex-col gap-2">
 
-                  {/* Row 1: Manufacturing (equal) + Quality Assurance (equal) */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {/* ── Manufacturing — mobile + desktop ── */}
+                  <SectionBand label="Manufacturing" moduleCount={5} accent={accentMfg}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1">
+                      <SectionTile Icon={Zap}           label="Task Timesheet"    desc="Log task hours by S/N"         accent={accentMfg} onClick={() => navigate('/timesheet')} />
+                      <SectionTile Icon={FilePen}       label="WO Timesheet"      desc="Track hours per work order"    accent={accentMfg} onClick={() => navigate('/wo-tracker')} />
+                      <SectionTile Icon={Coffee}        label="Indirect Hours"    desc="Log non-task labor time"       accent={accentMfg} onClick={() => navigate('/timesheet', { state: { tab: 'indirect' } })} />
+                      <SectionTile Icon={Wrench}        label="Tooling Database"  desc="Certifications & tool records" accent={accentMfg} onClick={() => navigate('/tooling-cert')} />
+                      <SectionTile Icon={GraduationCap} label="Training Database" desc="Employee training & certs"     accent={accentMfg} onClick={() => navigate('/employee-training')} />
+                    </div>
+                  </SectionBand>
 
-                    {/* Manufacturing */}
-                    <motion.div
-                      className="md:col-span-1 rounded-sm p-4 flex flex-col gap-2"
-                      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
-                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.32, delay: 0.28, ease: 'easeOut' as const }}>
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="w-0.5 h-3 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
-                        <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          Manufacturing
-                        </p>
-                      </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {([
-                          { Icon: Zap,           label: 'Task Timesheet',   desc: 'Log task hours by S/N',         onClick: () => navigate('/timesheet') },
-                          { Icon: FilePen,       label: 'WO Timesheet',     desc: 'Track hours per work order',    onClick: () => navigate('/wo-tracker') },
-                          { Icon: Coffee,        label: 'Indirect Hours',   desc: 'Log non-task labor time',       onClick: () => navigate('/timesheet', { state: { tab: 'indirect' } }) },
-                          { Icon: Wrench,        label: 'Tooling Database', desc: 'Certifications & tool records', onClick: () => navigate('/tooling-cert') },
-                          { Icon: GraduationCap, label: 'Training Database',desc: 'Employee training & certs',    onClick: () => navigate('/employee-training') },
-                        ] as { Icon: React.ElementType; label: string; desc: string; onClick: () => void }[]).map(({ Icon, label, desc, onClick }) => (
-                          <WorkspaceGroupBtn key={label} Icon={Icon} label={label} desc={desc} onClick={onClick} />
-                        ))}
-                      </div>
-                    </motion.div>
+                  {/* ── Quality Assurance — mobile + desktop ── */}
+                  <SectionBand label="Quality Assurance" moduleCount={5} accent={accentQa}>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1">
+                      <SectionTile Icon={ShieldCheck}    label="QA Tracker"        desc="Inspection records & results" accent={accentQa} onClick={() => navigate('/qa-tracker')} />
+                      <SectionTile Icon={AlertTriangle}  label="NCR Process"       desc="Non-conformance workflow"     accent={accentQa} onClick={() => navigate('/ncr')} />
+                      <SectionTile Icon={ClipboardCheck} label="Rec Inspection"    desc="Incoming parts & materials"   accent={accentQa} onClick={() => navigate('/receiving')} />
+                      <SectionTile Icon={Warehouse}      label="Stockroom"         desc="Stockroom inventory access"   accent={accentQa} onClick={() => navigate('/stockroom')} />
+                      <SectionTile Icon={Package}        label="Inventory Tracker" desc="Parts & materials inventory"  accent={accentQa} onClick={() => navigate('/inventory')} />
+                    </div>
+                  </SectionBand>
 
-                    {/* Quality Assurance */}
-                    <motion.div
-                      className="md:col-span-1 rounded-sm p-4 flex flex-col gap-2"
-                      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
-                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.32, delay: 0.34, ease: 'easeOut' as const }}>
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="w-0.5 h-3 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
-                        <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          Quality Assurance
-                        </p>
+                  {/* ── Mobile-only: Pulse Dash shortcut ── */}
+                  <div className="md:hidden">
+                    <SectionBand label="Dashboard" moduleCount={1} accent={accentDash}>
+                      <div className="grid grid-cols-1 gap-1">
+                        <SectionTile Icon={Activity} label="Pulse Dash" desc="Hours & schedule attainment" accent={accentDash} onClick={() => navigate('/metrics')} />
                       </div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {([
-                          { Icon: ShieldCheck,   label: 'QA Tracker',          desc: 'Inspection records & results',   onClick: () => navigate('/qa-tracker') },
-                          { Icon: AlertTriangle, label: 'NCR Process Tracker',  desc: 'Non-conformance workflow',       onClick: () => navigate('/ncr') },
-                          { Icon: ClipboardCheck,label: 'Receiving Inspection', desc: 'Incoming parts & materials',     onClick: () => navigate('/receiving') },
-                          { Icon: Warehouse,     label: 'Stockroom',            desc: 'Stockroom inventory access',     onClick: () => navigate('/stockroom') },
-                          { Icon: Package,       label: 'Inventory Tracker',    desc: 'Parts & materials inventory',    onClick: () => navigate('/inventory') },
-                        ] as { Icon: React.ElementType; label: string; desc: string; onClick: () => void }[]).map(({ Icon, label, desc, onClick }) => (
-                          <WorkspaceGroupBtn key={label} Icon={Icon} label={label} desc={desc} onClick={onClick} />
-                        ))}
-                      </div>
-                    </motion.div>
+                    </SectionBand>
                   </div>
 
-                  {/* Mobile-only: Pulse Dash shortcut */}
-                  <motion.div
-                    className="md:hidden rounded-sm p-4 flex flex-col gap-2"
-                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
-                    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.32, delay: 0.40, ease: 'easeOut' as const }}>
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className="w-0.5 h-3 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
-                      <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        Dashboard
-                      </p>
+                  {/* ── Desktop-only sections ── */}
+                  <div className="hidden md:flex md:flex-col gap-2">
+
+                    {/* Dashboards + Planning side by side */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <SectionBand label="Dashboards" moduleCount={3} accent={accentDash}>
+                        <div className="grid grid-cols-3 gap-1">
+                          <SectionTile Icon={MonitorDot} label="G-Dash"     accent={accentDash} onClick={() => navigate('/gdash')} />
+                          <SectionTile Icon={Activity}   label="Pulse Dash" accent={accentDash} onClick={() => navigate('/metrics')} />
+                          <SectionTile Icon={TrendingUp} label="KPIs Dash"  accent={accentDash} onClick={() => navigate('/kpis-dash')} />
+                        </div>
+                      </SectionBand>
+
+                      <SectionBand label="Planning" moduleCount={2} accent={accentPlan}>
+                        <div className="grid grid-cols-2 gap-1">
+                          <SectionTile Icon={ClipboardList} label="Product Planning" accent={accentPlan} onClick={() => navigate('/planning')} />
+                          <SectionTile Icon={FilePen}       label="WO Planning"      accent={accentPlan} onClick={() => navigate('/wo-template')} />
+                        </div>
+                      </SectionBand>
                     </div>
-                    <WorkspaceGroupBtn
-                      Icon={Activity}
-                      label="Pulse Dash"
-                      desc="Hours & schedule attainment"
-                      onClick={() => navigate('/metrics')} />
-                  </motion.div>
 
+                    {/* Admin + Instructions side by side */}
+                    <div className="grid grid-cols-2 gap-2">
+                      <SectionBand label="Admin" moduleCount={3} accent={accentAdmin}>
+                        <div className="grid grid-cols-3 gap-1">
+                          <SectionTile Icon={UserCog}   label="User Management" accent={accentAdmin} onClick={() => navigate('/admin?tab=users')} />
+                          <SectionTile Icon={Settings2} label="System Settings" accent={accentAdmin} onClick={() => navigate('/admin?tab=system-status')} />
+                          <SectionTile Icon={BarChart2} label="Audit Log"       accent={accentAdmin} onClick={() => navigate('/admin?tab=audit')} />
+                        </div>
+                      </SectionBand>
 
+                      <SectionBand label="Instructions" moduleCount={3} accent={accentInst}>
+                        <div className="grid grid-cols-3 gap-1">
+                          <SectionTile Icon={BookOpen}   label="Visitor Guide"   accent={accentInst} onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))} />
+                          <SectionTile Icon={BookMarked} label="Platform Guide"  accent={accentInst} onClick={() => navigate('/platform-guide')} />
+                          <SectionTile Icon={LayoutGrid} label="Module Overview" accent={accentInst} onClick={() => navigate('/support-kb')} />
+                        </div>
+                      </SectionBand>
+                    </div>
 
-                  {/* Row 2: Planning (1 col) + Reports (3 col) + Dashboards (1 col) — desktop only */}
-                  <div className="hidden md:grid md:grid-cols-5 gap-4">
-
-                    {/* Planning */}
-                    <motion.div
-                      className="md:col-span-1 rounded-sm p-4 flex flex-col gap-2"
-                      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
-                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.32, delay: 0.40, ease: 'easeOut' as const }}>
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="w-0.5 h-3 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
-                        <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          Planning
-                        </p>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        <WorkspaceGroupBtn
-                          Icon={ClipboardList}
-                          label="Product Planning"
-                          desc="Aircraft task planning board"
-                          onClick={() => navigate('/planning')} />
-                        <WorkspaceGroupBtn
-                          Icon={FilePen}
-                          label="WO Planning"
-                          desc="Work order template builder"
-                          onClick={() => navigate('/wo-template')} />
-                      </div>
-                    </motion.div>
-
-                    {/* Reports — 3 cols wide; shortcuts in 3-col grid to stay compact */}
-                    <motion.div
-                      ref={guidePanelDesktopRef}
-                      className="md:col-span-3 rounded-sm overflow-hidden flex flex-col"
-                      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
-                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.32, delay: 0.46, ease: 'easeOut' as const }}>
-
-                      {/* Visitor Guide panel — slides in when open */}
+                    {/* Reports — full width, 4-col single row */}
+                    <div ref={guidePanelDesktopRef}>
+                      {/* Visitor Guide panel — slides in above Reports when open */}
                       <AnimatePresence initial={false}>
                         {guideOpen && (
                           <motion.div
@@ -1191,103 +1192,51 @@ export default function HomePage() {
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.22, ease: 'easeInOut' as const }}
-                            className="overflow-hidden"
-                            style={{ borderBottom: '1px solid hsl(var(--visitor-guide-btn) / 0.25)' }}>
-                            <div className="px-5 pt-4 pb-4 flex flex-col gap-3" style={{ background: 'hsl(var(--portal-guide-card))' }}>
-                              <div className="flex items-center justify-between">
-                                <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--visitor-guide-btn))' }}>
-                                  {workspace.guideTitle}
-                                </p>
-                                <button
-                                  type="button"
-                                  onClick={() => setGuideOpen(false)}
-                                  className="text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm"
-                                  style={{ color: 'hsl(var(--visitor-guide-btn))', border: '1px solid hsl(var(--visitor-guide-btn) / 0.35)', background: 'transparent', transition: 'background 150ms ease' }}
-                                  onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--visitor-guide-btn) / 0.12)'; }}
-                                  onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
-                                  ✕ Retract
-                                </button>
+                            className="overflow-hidden mb-2">
+                            <div
+                              className="rounded overflow-hidden"
+                              style={{ border: '1px solid hsl(var(--visitor-guide-btn) / 0.3)', background: 'hsl(var(--portal-guide-card))' }}>
+                              <div className="px-5 pt-4 pb-4 flex flex-col gap-3">
+                                <div className="flex items-center justify-between">
+                                  <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--visitor-guide-btn))' }}>
+                                    {workspace.guideTitle}
+                                  </p>
+                                  <button
+                                    type="button"
+                                    onClick={() => setGuideOpen(false)}
+                                    className="text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-0.5 rounded-sm"
+                                    style={{ color: 'hsl(var(--visitor-guide-btn))', border: '1px solid hsl(var(--visitor-guide-btn) / 0.35)', background: 'transparent', transition: 'background 150ms ease' }}
+                                    onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--visitor-guide-btn) / 0.12)'; }}
+                                    onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+                                    ✕ Retract
+                                  </button>
+                                </div>
+                                <div className="h-px w-full" style={{ background: 'hsl(var(--visitor-guide-btn) / 0.2)' }} />
+                                <ol className="flex flex-col gap-2.5">
+                                  {workspace.guideInstructions.map((item) => (
+                                    <li key={item.id} className="text-xs font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                                      {item.text}
+                                    </li>
+                                  ))}
+                                </ol>
                               </div>
-                              <div className="h-px w-full" style={{ background: 'hsl(var(--visitor-guide-btn) / 0.2)' }} />
-                              <ol className="flex flex-col gap-2.5">
-                                {workspace.guideInstructions.map((item) => (
-                                  <li key={item.id} className="text-xs font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                                    {item.text}
-                                  </li>
-                                ))}
-                              </ol>
                             </div>
                           </motion.div>
                         )}
                       </AnimatePresence>
 
-                      <div className="p-4 flex flex-col gap-2 flex-1">
-                        <div className="flex items-center gap-2 mb-1">
-                          <div className="w-0.5 h-3 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
-                          <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                            Reports
-                          </p>
+                      <SectionBand label="Reports" moduleCount={4} accent={accentRep}>
+                        <div className="grid grid-cols-4 gap-1">
+                          <SectionTile Icon={BarChart2}    label="All Reports"    desc="Full report library & filters"  accent={accentRep} onClick={() => navigate('/reports')} />
+                          <SectionTile Icon={Zap}          label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} onClick={() => navigate('/reports?report=task-timesheet')} />
+                          <SectionTile Icon={Clock}        label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} onClick={() => navigate('/reports?report=actual-hours')} />
+                          <SectionTile Icon={CheckSquare}  label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} onClick={() => navigate('/reports?report=qa-activities')} />
                         </div>
-                        {/* Report shortcuts — 3-col grid keeps height minimal */}
-                        <div className="grid grid-cols-3 gap-2 mt-1">
-                          {([
-                            { Icon: BarChart2,     label: 'All Reports',     id: 'all-reports' },
-                            { Icon: Zap,          label: 'Task Timesheet',  id: 'task-timesheet' },
-                            { Icon: Timer,        label: 'WO Timesheet',    id: 'wo-tracker-hours' },
-                            { Icon: Coffee,       label: 'Indirect Hours',  id: 'wo-timesheet' },
-                            { Icon: ShieldCheck,  label: 'QA Task Report',  id: 'qa-task' },
-                            { Icon: ClipboardList,label: 'QA NCR Report',   id: 'qa-ncr' },
-                            { Icon: FileWarning,  label: 'NCR Log',         id: 'ncr-log' },
-                            { Icon: Truck,        label: 'Rec NCR Log',     id: 'rec-ncr' },
-                            { Icon: Clock,        label: 'Actual Hours',    id: 'actual-hours' },
-                            { Icon: CheckSquare,  label: 'QA Live Data',    id: 'qa-activities' },
-                            { Icon: Package,      label: 'Rec Inspection',  id: 'rec-inspection' },
-                            { Icon: LayoutDashboard, label: 'MRO Report',   id: 'mro-report' },
-                          ] as { Icon: React.ElementType; label: string; id: string }[]).map(({ Icon, label, id }) => (
-                            <motion.button
-                              key={id}
-                              type="button"
-                              onClick={() => {
-                                if (id === 'all-reports') { navigate('/reports'); return; }
-                                if (id === 'mro-report') { navigate('/mro-demo'); return; }
-                                navigate(`/reports?report=${id}`);
-                              }}
-                              className="rounded-sm font-mono flex items-center gap-2 py-2 px-3 text-left"
-                              style={{ background: 'transparent', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--primary) / 0.65)' }}
-                              whileHover={{ borderColor: 'hsl(var(--primary))', color: 'hsl(var(--primary))', background: 'hsl(var(--primary) / 0.08)' }}
-                              whileTap={{ scale: 0.98 }}
-                              transition={{ duration: 0.15 }}>
-                              <Icon size={12} strokeWidth={2} className="shrink-0" />
-                              <span className="text-[9px] tracking-[0.1em] uppercase font-semibold truncate">{label}</span>
-                            </motion.button>
-                          ))}
-                        </div>
-                      </div>
-                    </motion.div>
+                      </SectionBand>
+                    </div>
 
-                    {/* Dashboards — 1 col; 3 items stack cleanly */}
-                    <motion.div
-                      className="md:col-span-1 rounded-sm p-4 flex flex-col gap-2"
-                      style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}
-                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.32, delay: 0.52, ease: 'easeOut' as const }}>
-                      <div className="flex items-center gap-2 mb-1">
-                        <div className="w-0.5 h-3 rounded-full" style={{ background: 'hsl(var(--primary))' }} />
-                        <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                          Dashboards
-                        </p>
-                      </div>
-                      <div className="flex flex-col gap-2">
-                        {([
-                          { Icon: MonitorDot,     label: 'G-Dash',     desc: 'Live overhead monitor',       onClick: () => navigate('/gdash') },
-                          { Icon: Activity,       label: 'Pulse Dash', desc: 'Hours & schedule attainment', onClick: () => navigate('/metrics') },
-                          { Icon: TrendingUp,     label: 'KPIs Dash',  desc: 'Key performance indicators',  onClick: () => navigate('/kpis-dash') },
-                        ] as { Icon: React.ElementType; label: string; desc: string; onClick: () => void }[]).map(({ Icon, label, desc, onClick }) => (
-                          <WorkspaceGroupBtn key={label} Icon={Icon} label={label} desc={desc} onClick={onClick} />
-                        ))}
-                      </div>
-                    </motion.div>
-                  </div>
+                  </div>{/* end desktop-only */}
+
                 </div>
 
                 {/* Footer */}
