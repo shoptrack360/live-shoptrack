@@ -475,40 +475,81 @@ const SECTIONS: Section[] = [
   }
 ];
 
+// ── Category definitions ───────────────────────────────────────────────────────
+interface Category {
+  label: string;
+  color: string;       // CSS var token, e.g. '--primary'
+  sectionIds: string[];
+}
+
+const CATEGORIES: Category[] = [
+  {
+    label: 'Getting Started',
+    color: '--primary',
+    sectionIds: ['user-roles', 'biometric-login'],
+  },
+  {
+    label: 'Daily Operations',
+    color: '--portal-status-green',
+    sectionIds: ['qa-photo'],           // QA Tracker / photo workflow lives here; Task/NCR/Receiving stubs below
+  },
+  {
+    label: 'Planning & Management',
+    color: '--portal-status-purple',
+    sectionIds: [],                     // KPIs / Reports — no dedicated section yet; category header still renders
+  },
+  {
+    label: 'Administration',
+    color: '--portal-status-amber',
+    sectionIds: ['user-registry-admin', 'registry-panels'],
+  },
+  {
+    label: 'Onboarding & Setup',
+    color: '--portal-status-cyan',
+    sectionIds: ['onboarding', 'onboarding-phases', 'training-ids'],
+  },
+  {
+    label: 'Compliance & Security',
+    color: '--portal-status-red',
+    sectionIds: ['nightly-export', 'audit-ready-statement', 'owner-system-status'],
+  },
+];
+
 // ── Collapsible section ────────────────────────────────────────────────────────
-function InstructionSection({ section }: { section: Section }) {
+function InstructionSection({ section, accentVar }: { section: Section; accentVar: string }) {
   const [open, setOpen] = useState(false);
+  const accent = `hsl(var(${accentVar}))`;
 
   return (
     <div
       className="rounded-lg border overflow-hidden"
-      style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--card))' }}>
+      style={{ borderColor: `hsl(var(${accentVar}) / 0.25)`, background: 'hsl(var(--card))' }}>
 
-      {/* Header — full-row tap target */}
+      {/* Header */}
       <button
         onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center justify-between px-4 py-4 text-left gap-3"
-        style={{ background: open ? 'hsl(var(--primary) / 0.08)' : 'transparent' }}>
+        className="w-full flex items-center justify-between px-4 py-3.5 text-left gap-3"
+        style={{ background: open ? `hsl(var(${accentVar}) / 0.07)` : 'transparent' }}>
 
         <div className="flex items-center gap-3 min-w-0">
-          <span className="text-xl flex-shrink-0">{section.icon}</span>
+          <span className="text-lg flex-shrink-0">{section.icon}</span>
           <div className="min-w-0">
-            <p className="text-sm font-bold leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
+            <p className="text-[13px] font-bold leading-tight" style={{ color: 'hsl(var(--foreground))' }}>
               {section.title}
             </p>
-            <p className="text-xs mt-0.5 leading-snug" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {section.steps.length} steps
+            <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              {section.steps.length} {section.steps.length === 1 ? 'entry' : 'entries'}
             </p>
           </div>
         </div>
 
         <span
-          className="text-sm flex-shrink-0 font-bold px-3 py-1 rounded"
+          className="text-[10px] flex-shrink-0 font-mono font-semibold px-2.5 py-1 rounded-sm tracking-widest"
           style={{
-            background: open ? 'hsl(var(--primary))' : 'hsl(var(--muted))',
-            color: open ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))'
+            background: open ? accent : 'hsl(var(--muted))',
+            color: open ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
           }}>
-          {open ? 'Hide ▲' : 'Show ▼'}
+          {open ? 'HIDE ▲' : 'SHOW ▼'}
         </span>
       </button>
 
@@ -516,9 +557,9 @@ function InstructionSection({ section }: { section: Section }) {
       {open && (
         <div
           className="px-4 pb-5 border-t"
-          style={{ borderColor: 'hsl(var(--primary) / 0.12)' }}>
+          style={{ borderColor: `hsl(var(${accentVar}) / 0.15)` }}>
 
-          <p className="text-sm pt-4 pb-3 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          <p className="text-[12px] pt-4 pb-3 leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
             {section.subtitle}
           </p>
 
@@ -527,11 +568,11 @@ function InstructionSection({ section }: { section: Section }) {
               <li
                 key={i}
                 className="rounded-md p-3"
-                style={{ background: 'hsl(var(--muted) / 0.4)', border: '1px solid hsl(var(--border))' }}>
-                <p className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
+                style={{ background: 'hsl(var(--muted) / 0.35)', border: '1px solid hsl(var(--border))' }}>
+                <p className="text-[12px] font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
                   {s.label}
                 </p>
-                <p className="text-sm leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <p className="text-[12px] leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   {s.detail}
                 </p>
               </li>
@@ -541,9 +582,9 @@ function InstructionSection({ section }: { section: Section }) {
           {section.footer && (
             <div
               className="mt-4 rounded-md px-4 py-3"
-              style={{ background: 'hsl(var(--primary) / 0.07)', border: '1px solid hsl(var(--primary) / 0.2)' }}>
-              <p className="text-sm leading-relaxed" style={{ color: 'hsl(var(--foreground))' }}>
-                <span className="font-bold" style={{ color: 'hsl(var(--primary))' }}>Note: </span>
+              style={{ background: `hsl(var(${accentVar}) / 0.07)`, border: `1px solid hsl(var(${accentVar}) / 0.2)` }}>
+              <p className="text-[12px] leading-relaxed" style={{ color: 'hsl(var(--foreground))' }}>
+                <span className="font-bold" style={{ color: accent }}>Note: </span>
                 {section.footer}
               </p>
             </div>
@@ -554,17 +595,72 @@ function InstructionSection({ section }: { section: Section }) {
   );
 }
 
+// ── Category block ─────────────────────────────────────────────────────────────
+function CategoryBlock({ category, sections }: { category: Category; sections: Section[] }) {
+  const accent = `hsl(var(${category.color}))`;
+  return (
+    <div className="flex flex-col gap-0 overflow-hidden rounded-xl"
+      style={{ border: `1px solid hsl(var(${category.color}) / 0.3)` }}>
+
+      {/* Category header bar */}
+      <div className="flex items-center gap-3 px-4 py-2.5"
+        style={{ background: `hsl(var(${category.color}) / 0.12)`, borderBottom: `1px solid hsl(var(${category.color}) / 0.25)` }}>
+        <div className="w-1.5 h-4 rounded-full flex-shrink-0" style={{ background: accent }} />
+        <p className="text-[11px] font-mono font-semibold uppercase tracking-[0.2em]" style={{ color: accent }}>
+          {category.label}
+        </p>
+        <span className="ml-auto text-[9px] font-mono" style={{ color: `hsl(var(${category.color}) / 0.7)` }}>
+          {sections.length} {sections.length === 1 ? 'section' : 'sections'}
+        </span>
+      </div>
+
+      {/* Sections inside category */}
+      {sections.length === 0 ? (
+        <div className="px-4 py-3" style={{ background: 'hsl(var(--card))' }}>
+          <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Documentation for this category is in progress.
+          </p>
+        </div>
+      ) : (
+        <div className="flex flex-col divide-y" style={{ background: 'hsl(var(--card))', borderColor: `hsl(var(${category.color}) / 0.12)` }}>
+          {sections.map((s) => (
+            <InstructionSection key={s.id} section={s} accentVar={category.color} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main export ────────────────────────────────────────────────────────────────
 export default function InstructionsTab({ adminRole }: InstructionsTabProps) {
-  const visibleSections = SECTIONS.filter((s) => !s.ownerOnly || adminRole === 'owner');
+  const sectionMap = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
+
   return (
-    <div className="space-y-3 max-w-3xl">
-      <p className="text-sm pb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-        All operational guides for <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> admin workflows. Tap any section to expand.
-      </p>
-      {visibleSections.map((s) => (
-        <InstructionSection key={s.id} section={s} />
-      ))}
+    <div className="flex flex-col gap-5 max-w-3xl">
+      {/* Page header */}
+      <div className="pb-1">
+        <p className="text-[13px] font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+          Operations Manual —{' '}
+          <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+          <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+        </p>
+        <p className="text-[11px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          All admin and operational guides organized by workflow category. Expand any section to read.
+        </p>
+      </div>
+
+      {/* Category blocks */}
+      {CATEGORIES.map((cat) => {
+        const visibleIds = cat.sectionIds.filter((id) => {
+          const sec = sectionMap[id];
+          return sec && (!sec.ownerOnly || adminRole === 'owner');
+        });
+        const sections = visibleIds.map((id) => sectionMap[id]);
+        // Hide owner-only categories entirely for non-owners
+        if (cat.sectionIds.length > 0 && visibleIds.length === 0) return null;
+        return <CategoryBlock key={cat.label} category={cat} sections={sections} />;
+      })}
     </div>
   );
 }
