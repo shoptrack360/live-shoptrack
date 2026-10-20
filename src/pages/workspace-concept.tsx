@@ -352,7 +352,7 @@ export default function WorkspaceConceptPage() {
             <div
               className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Reports" accent="hsl(var(--accent))" />
+              <SectionLabel label="Reports" accent="hsl(var(--portal-status-neon-green))" />
               <div className="flex flex-col gap-1.5">
                 {([
                   { Icon: BarChart2,    label: 'All Reports',    desc: 'Full report library & filters'  },
@@ -360,7 +360,7 @@ export default function WorkspaceConceptPage() {
                   { Icon: Clock,       label: 'Actual Hours',   desc: 'Labor hours by period & team'   },
                   { Icon: CheckSquare, label: 'QA Live Data',   desc: 'Today\'s inspection activity'   },
                 ] as { Icon: React.ElementType; label: string; desc: string }[]).map(({ Icon, label, desc }) => (
-                  <Tile key={label} Icon={Icon} label={label} desc={desc} accent="hsl(var(--accent))" />
+                  <Tile key={label} Icon={Icon} label={label} desc={desc} accent="hsl(var(--portal-status-neon-green))" />
                 ))}
               </div>
             </div>
