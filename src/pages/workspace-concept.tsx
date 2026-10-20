@@ -71,7 +71,7 @@ function SectionBand({
 
       {/* Left: section identity column */}
       <div
-        className="flex flex-col items-center justify-center gap-2 px-3 py-4 shrink-0 w-[72px]"
+        className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 shrink-0 w-[72px]"
         style={{ background: `${accent}12`, borderRight: `2px solid ${accent}` }}>
         <span
           className="text-[9px] font-mono font-bold tracking-[0.22em] uppercase leading-tight text-center"
@@ -86,7 +86,7 @@ function SectionBand({
       </div>
 
       {/* Right: tile grid */}
-      <div className="flex-1 p-3">
+      <div className="flex-1 p-2">
         {children}
       </div>
     </div>
@@ -102,16 +102,16 @@ function Tile({
   return (
     <button
       type="button"
-      className="st2-tile flex items-center gap-2.5 px-3 py-2.5 rounded text-left"
+      className="st2-tile flex items-center gap-2 px-2.5 py-1.5 rounded text-left"
       style={{ '--ta': accent } as React.CSSProperties}>
-      <div className="st2-tile-icon shrink-0 flex items-center justify-center w-7 h-7 rounded">
-        <Icon size={13} strokeWidth={2} />
+      <div className="st2-tile-icon shrink-0 flex items-center justify-center w-5 h-5 rounded">
+        <Icon size={11} strokeWidth={2} />
       </div>
       <div className="flex flex-col gap-0 min-w-0 flex-1">
-        <span className="st2-tile-label text-[10px] tracking-[0.1em] uppercase font-mono font-semibold leading-tight truncate">{label}</span>
-        {desc && <span className="text-[8px] font-mono leading-tight truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.65)' }}>{desc}</span>}
+        <span className="st2-tile-label text-[9.5px] tracking-[0.08em] uppercase font-mono font-semibold leading-tight truncate">{label}</span>
+        {desc && <span className="text-[7.5px] font-mono leading-tight truncate" style={{ color: 'hsl(var(--muted-foreground) / 0.65)' }}>{desc}</span>}
       </div>
-      <ChevronRight size={10} className="st2-tile-chevron shrink-0 ml-auto opacity-30" />
+      <ChevronRight size={9} className="st2-tile-chevron shrink-0 ml-auto opacity-30" />
     </button>
   );
 }
@@ -297,6 +297,13 @@ export default function WorkspaceConceptPage() {
               <button
                 type="button"
                 className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+                style={{ border: '1px solid hsl(var(--portal-status-cyan) / 0.4)', color: 'hsl(var(--portal-status-cyan))', background: 'transparent' }}>
+                <HelpCircle size={11} strokeWidth={1.8} />
+                FAQs
+              </button>
+              <button
+                type="button"
+                className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
                 style={{ border: '1px solid hsl(var(--portal-status-amber) / 0.4)', color: 'hsl(var(--portal-status-amber))', background: 'transparent' }}>
                 <Settings2 size={11} strokeWidth={1.8} />
                 {workspace_concept.adminLabel}
@@ -320,11 +327,11 @@ export default function WorkspaceConceptPage() {
           </aside>
 
           {/* ════ RIGHT CONTENT AREA ═════════════════════════════════════════════ */}
-          <main className="flex-1 flex flex-col gap-3 p-4 overflow-y-auto">
+          <main className="flex-1 flex flex-col gap-2 p-3 overflow-y-auto">
 
             {/* ── Manufacturing ── */}
             <SectionBand label="Manufacturing" moduleCount={5} accent={accentMfg}>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-1">
                 <Tile Icon={Zap}           label="Task Timesheet"    desc="Log task hours by S/N"         accent={accentMfg} />
                 <Tile Icon={FilePen}       label="WO Timesheet"      desc="Track hours per work order"    accent={accentMfg} />
                 <Tile Icon={Coffee}        label="Indirect Hours"    desc="Log non-task labor time"       accent={accentMfg} />
@@ -335,7 +342,7 @@ export default function WorkspaceConceptPage() {
 
             {/* ── Quality Assurance ── */}
             <SectionBand label="Quality Assurance" moduleCount={5} accent={accentQa}>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-1">
                 <Tile Icon={ShieldCheck}    label="QA Tracker"        desc="Inspection records & results" accent={accentQa} />
                 <Tile Icon={AlertTriangle}  label="NCR Process"       desc="Non-conformance workflow"     accent={accentQa} />
                 <Tile Icon={ClipboardCheck} label="Rec Inspection"    desc="Incoming parts & materials"   accent={accentQa} />
@@ -344,26 +351,27 @@ export default function WorkspaceConceptPage() {
               </div>
             </SectionBand>
 
-            {/* ── Dashboards ── */}
-            <SectionBand label="Dashboards" moduleCount={3} accent={accentDash}>
-              <div className="grid grid-cols-3 gap-2">
-                <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"       accent={accentDash} />
-                <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment"  accent={accentDash} />
-                <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators"  accent={accentDash} />
-              </div>
-            </SectionBand>
+            {/* ── Dashboards + Planning side by side ── */}
+            <div className="grid grid-cols-2 gap-3">
+              <SectionBand label="Dashboards" moduleCount={3} accent={accentDash}>
+                <div className="grid grid-cols-3 gap-1">
+                  <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"      accent={accentDash} />
+                  <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment" accent={accentDash} />
+                  <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators" accent={accentDash} />
+                </div>
+              </SectionBand>
 
-            {/* ── Planning ── */}
-            <SectionBand label="Planning" moduleCount={2} accent={accentPlan}>
-              <div className="grid grid-cols-3 gap-2">
-                <Tile Icon={ClipboardList} label="Product Planning" desc="Aircraft task planning board" accent={accentPlan} />
-                <Tile Icon={FilePen}       label="WO Planning"      desc="Work order template builder"  accent={accentPlan} />
-              </div>
-            </SectionBand>
+              <SectionBand label="Planning" moduleCount={2} accent={accentPlan}>
+                <div className="grid grid-cols-2 gap-1">
+                  <Tile Icon={ClipboardList} label="Product Planning" desc="Aircraft task planning board" accent={accentPlan} />
+                  <Tile Icon={FilePen}       label="WO Planning"      desc="Work order template builder"  accent={accentPlan} />
+                </div>
+              </SectionBand>
+            </div>
 
             {/* ── Reports ── */}
             <SectionBand label="Reports" moduleCount={4} accent={accentRep}>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-4 gap-1">
                 <Tile Icon={BarChart2}    label="All Reports"    desc="Full report library & filters"  accent={accentRep} />
                 <Tile Icon={Zap}         label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} />
                 <Tile Icon={Clock}       label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} />
@@ -372,22 +380,21 @@ export default function WorkspaceConceptPage() {
             </SectionBand>
 
             {/* ── Admin + Instructions side by side ── */}
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-2">
 
               <SectionBand label="Admin" moduleCount={3} accent={accentAdmin}>
-                <div className="flex flex-col gap-2">
+                <div className="grid grid-cols-3 gap-1">
                   <Tile Icon={UserCog}   label="User Management" desc="Accounts, roles & access"    accent={accentAdmin} />
                   <Tile Icon={Settings2} label="System Settings" desc="Tenant config & preferences" accent={accentAdmin} />
                   <Tile Icon={BarChart2} label="Audit Log"       desc="All system activity records" accent={accentAdmin} />
                 </div>
               </SectionBand>
 
-              <SectionBand label="Instructions" moduleCount={4} accent={accentInst}>
-                <div className="flex flex-col gap-2">
-                  <Tile Icon={BookOpen}   label="Visitor Guide"   desc="New user orientation & tips"  accent={accentInst} />
-                  <Tile Icon={BookMarked} label="Platform Guide"  desc="Full feature documentation"   accent={accentInst} />
-                  <Tile Icon={LayoutGrid} label="Module Overview" desc="All modules & their purpose"  accent={accentInst} />
-                  <Tile Icon={HelpCircle} label="FAQs"            desc="Common questions answered"    accent={accentInst} />
+              <SectionBand label="Instructions" moduleCount={3} accent={accentInst}>
+                <div className="grid grid-cols-3 gap-1">
+                  <Tile Icon={BookOpen}   label="Visitor Guide"   desc="New user orientation & tips" accent={accentInst} />
+                  <Tile Icon={BookMarked} label="Platform Guide"  desc="Full feature documentation"  accent={accentInst} />
+                  <Tile Icon={LayoutGrid} label="Module Overview" desc="All modules & their purpose" accent={accentInst} />
                 </div>
               </SectionBand>
 
