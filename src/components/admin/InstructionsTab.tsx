@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, BookOpen } from 'lucide-react';
-import SystemOverviewDiagram from './SystemOverviewDiagram';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface Section {
@@ -624,7 +623,6 @@ export default function InstructionsTab({ adminRole }: InstructionsTabProps) {
       </div>
 
       {/* Category blocks */}
-      <SystemOverviewDiagram />
       {CATEGORIES.map((cat) => {
         const sections = cat.sectionIds
           .map((id) => sectionMap[id])

@@ -8,6 +8,7 @@ import { platform_guide } from 'virtual:content';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion } from 'motion/react';
 import { useNavigate } from 'react-router';
+import SystemOverviewDiagram from '../components/admin/SystemOverviewDiagram';
 
 // ── Animation variants ────────────────────────────────────────────────────────
 const fadeUp = {
@@ -130,6 +131,11 @@ export default function PlatformGuidePage() {
         </div>
 
         <div className="max-w-5xl mx-auto px-4 py-12 flex flex-col gap-16">
+
+          {/* ── System Overview Diagram ── */}
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+            <SystemOverviewDiagram />
+          </motion.div>
 
           {/* ── Who Uses This Portal ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
