@@ -351,26 +351,22 @@ export default function WorkspaceConceptPage() {
               </div>
             </SectionBand>
 
-            {/* ── Dashboards + Planning side by side ── */}
-            <div className="grid grid-cols-2 gap-3">
+            {/* ── Dashboards + Planning + Admin + Instructions — all same height ── */}
+            <div className="grid grid-cols-2 gap-2">
               <SectionBand label="Dashboards" moduleCount={3} accent={accentDash}>
                 <div className="grid grid-cols-3 gap-1">
-                  <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"      accent={accentDash} />
-                  <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment" accent={accentDash} />
-                  <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators" accent={accentDash} />
+                  <Tile Icon={MonitorDot} label="G-Dash"     accent={accentDash} />
+                  <Tile Icon={Activity}   label="Pulse Dash" accent={accentDash} />
+                  <Tile Icon={TrendingUp} label="KPIs Dash"  accent={accentDash} />
                 </div>
               </SectionBand>
 
               <SectionBand label="Planning" moduleCount={2} accent={accentPlan}>
                 <div className="grid grid-cols-2 gap-1">
-                  <Tile Icon={ClipboardList} label="Product Planning" desc="Aircraft task planning board" accent={accentPlan} />
-                  <Tile Icon={FilePen}       label="WO Planning"      desc="Work order template builder"  accent={accentPlan} />
+                  <Tile Icon={ClipboardList} label="Product Planning" accent={accentPlan} />
+                  <Tile Icon={FilePen}       label="WO Planning"      accent={accentPlan} />
                 </div>
               </SectionBand>
-            </div>
-
-            {/* ── Admin + Instructions side by side ── */}
-            <div className="grid grid-cols-2 gap-2">
 
               <SectionBand label="Admin" moduleCount={3} accent={accentAdmin}>
                 <div className="grid grid-cols-3 gap-1">
@@ -387,7 +383,6 @@ export default function WorkspaceConceptPage() {
                   <Tile Icon={LayoutGrid} label="Module Overview" accent={accentInst} />
                 </div>
               </SectionBand>
-
             </div>
 
             {/* ── Reports ── */}
