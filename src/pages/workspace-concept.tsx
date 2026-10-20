@@ -71,7 +71,7 @@ function SectionBand({
 
       {/* Left: section identity column */}
       <div
-        className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 shrink-0 w-[72px]"
+        className="flex flex-col items-center justify-center gap-1 px-3 py-2 shrink-0 w-[64px]"
         style={{ background: `${accent}12`, borderRight: `2px solid ${accent}` }}>
         <span
           className="text-[9px] font-mono font-bold tracking-[0.22em] uppercase leading-tight text-center"
@@ -384,17 +384,17 @@ export default function WorkspaceConceptPage() {
 
               <SectionBand label="Admin" moduleCount={3} accent={accentAdmin}>
                 <div className="grid grid-cols-3 gap-1">
-                  <Tile Icon={UserCog}   label="User Management" desc="Accounts, roles & access"    accent={accentAdmin} />
-                  <Tile Icon={Settings2} label="System Settings" desc="Tenant config & preferences" accent={accentAdmin} />
-                  <Tile Icon={BarChart2} label="Audit Log"       desc="All system activity records" accent={accentAdmin} />
+                  <Tile Icon={UserCog}   label="User Management" accent={accentAdmin} />
+                  <Tile Icon={Settings2} label="System Settings" accent={accentAdmin} />
+                  <Tile Icon={BarChart2} label="Audit Log"       accent={accentAdmin} />
                 </div>
               </SectionBand>
 
               <SectionBand label="Instructions" moduleCount={3} accent={accentInst}>
                 <div className="grid grid-cols-3 gap-1">
-                  <Tile Icon={BookOpen}   label="Visitor Guide"   desc="New user orientation & tips" accent={accentInst} />
-                  <Tile Icon={BookMarked} label="Platform Guide"  desc="Full feature documentation"  accent={accentInst} />
-                  <Tile Icon={LayoutGrid} label="Module Overview" desc="All modules & their purpose" accent={accentInst} />
+                  <Tile Icon={BookOpen}   label="Visitor Guide"   accent={accentInst} />
+                  <Tile Icon={BookMarked} label="Platform Guide"  accent={accentInst} />
+                  <Tile Icon={LayoutGrid} label="Module Overview" accent={accentInst} />
                 </div>
               </SectionBand>
 
