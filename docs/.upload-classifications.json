@@ -8174,6 +8174,33 @@
       "classifiedAt": 1792469750083,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792469722047_file_CrqbUpux2U.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": [
+        "Client Onboarding — CSV Import Workflow",
+        "Employee Training — Training ID Numbering",
+        "Client Onboarding — Phase-by-Phase Overview",
+        "QA Inspection — Approval Photo Capture, Storage & Manager Access",
+        "User Roles & Module Access",
+        "Biometric Login — Face ID / Touch ID (Passkey)",
+        "Nightly Compliance Export — AS9100 / FAA Records Retention",
+        "Audit-Ready Statement — AS9100 / ITAR Compliance",
+        "User Registry — Add, Edit, Reset & Manage Users",
+        "Registry Panels — Verify & Manage Imported Data"
+      ],
+      "summary": "A screenshot of a ShopTrack 360 admin instructions dashboard showing 10 operational workflow guides. The user is asking to upgrade this page to corporate standards, using it as a reference for visual and structural improvements.",
+      "fileName": "screenshot-2026-10-20T18-39-30.jpg",
+      "classifiedAt": 1792521653078,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792521570791_file_Fw876lTbgP.jpg"
     }
   ]
 }
