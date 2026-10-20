@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskPlanning } from '../../../db/schema.js';
-import { eq, asc, ne } from 'drizzle-orm';
+import { eq, asc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 /**

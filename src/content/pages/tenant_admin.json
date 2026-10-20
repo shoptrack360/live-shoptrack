@@ -1,33 +1,33 @@
 {
-  "pageTitle": "Tenant Admin \u2014 ShopTrack 360",
+  "pageTitle": "Tenant Admin — ShopTrack 360",
   "pageDescription": "Super-admin tenant management portal.",
   "loginHeading": "Tenant Admin Portal",
   "loginSubtitle": "Super-admin access only",
   "loginUsernamePlaceholder": "Username",
   "loginPasscodePlaceholder": "Passcode",
   "loginButtonLabel": "Sign In",
-  "loginButtonLoading": "Verifying\u2026",
-  "loginBackLink": "\u2190 Workspace",
+  "loginButtonLoading": "Verifying…",
+  "loginBackLink": "← Workspace",
   "topBarTitle": "Tenant Admin",
   "superAdminBadge": "SUPER ADMIN",
   "signOutLabel": "Sign Out",
-  "backToPortalLabel": "\u2190 Workspace",
-  "footerText": "All actions are audit-logged \u00b7 ShopTrack 360 v2.4.1 \u00b7 Engineered by ShopTrack Soft \u00b7 Confidential",
+  "backToPortalLabel": "← Workspace",
+  "footerText": "All actions are audit-logged · ShopTrack 360 v2.4.1 · Engineered by ShopTrack Soft · Confidential",
   "tabs": {
     "tenants": {
-      "icon": "\ud83c\udfe2",
+      "icon": "🏢",
       "label": "Workspaces"
     },
     "create": {
-      "icon": "\u2795",
+      "icon": "➕",
       "label": "New Workspace"
     },
     "domains": {
-      "icon": "\ud83c\udf10",
+      "icon": "🌐",
       "label": "Custom Domains"
     },
     "provisioning": {
-      "icon": "\u2699\ufe0f",
+      "icon": "⚙️",
       "label": "Provisioning"
     }
   },
@@ -54,7 +54,7 @@
     "cancelButton": "Cancel"
   },
   "impersonateBanner": "Impersonating tenant:",
-  "impersonateBannerSuffix": "\u2014 all admin actions target this workspace.",
+  "impersonateBannerSuffix": "— all admin actions target this workspace.",
   "clearImpersonateLabel": "Clear",
   "createForm": {
     "tenantSectionHeading": "Workspace Info",
@@ -72,7 +72,7 @@
     "ownerPasscodeLabel": "Passcode",
     "ownerPasscodePlaceholder": "Min 6 characters",
     "submitButton": "Create Workspace",
-    "submitButtonLoading": "Creating\u2026"
+    "submitButtonLoading": "Creating…"
   },
   "domainsTable": {
     "heading": "Custom Domain Mappings",
@@ -87,6 +87,15 @@
     "domainLabel": "Custom Domain",
     "domainPlaceholder": "client.example.com",
     "addButton": "Add Mapping",
-    "addButtonLoading": "Adding\u2026"
+    "addButtonLoading": "Adding…"
+  },
+  "auditDrawer": {
+    "heading": "Audit Log",
+    "closeButton": "Close",
+    "noEvents": "No audit events found.",
+    "beforeLabel": "Before",
+    "afterLabel": "After",
+    "prevButton": "← Prev",
+    "nextButton": "Next →"
   }
 }

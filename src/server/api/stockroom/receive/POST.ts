@@ -15,7 +15,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { stockroomInventory, stockroomMovements, receivingLog } from '../../../db/schema.js';
 import { getTenant } from '../../../middleware/tenant.js';
-import { eq, and, isNull } from 'drizzle-orm';
+import { eq, and } from 'drizzle-orm';
 import { lookupInventory } from '../_lookup.js';
 
 export default async function handler(req: Request, res: Response) {

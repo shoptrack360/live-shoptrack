@@ -4144,8 +4144,8 @@ function ImportTab() {
               <tr key={i} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)' }}>
                     <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{modeResultKey(mode, r) ?? '—'}</td>
                     {(mode === 'task-planning' || mode === 'wo-rev') && (
-                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: (r as Record<string, string>).team ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>
-                        {(r as Record<string, string>).team || <span style={{ fontStyle: 'italic' }}>—</span>}
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: (r as unknown as Record<string, string>).team ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>
+                        {(r as unknown as Record<string, string>).team || <span style={{ fontStyle: 'italic' }}>—</span>}
                       </td>
                     )}
                     <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: statusColor(r.status) }}>{r.status}</td>

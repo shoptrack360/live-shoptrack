@@ -12,7 +12,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { stockroomMovements, stockroomInventory } from '../../../db/schema.js';
-import { eq, gte, and, lte } from 'drizzle-orm';
+import { eq, gte, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { desc } from 'drizzle-orm';
 
@@ -37,8 +37,6 @@ export default async function handler(req: Request, res: Response) {
       .select()
       .from(stockroomInventory)
       .where(eq(stockroomInventory.tenantId, tenant.id));
-
-    const invMap = new Map(invRows.map((r) => [r.id, r]));
 
     // Build movement query conditions
     const start = periodStart(period);

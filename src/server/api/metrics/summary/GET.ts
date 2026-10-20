@@ -215,7 +215,7 @@ export default async function handler(_req: Request, res: Response) {
     for (const row of teamHoursPlannedRows) {
       const sn = normSN(row.aircraftNumber);
       if (!teamPlannedMap[sn]) teamPlannedMap[sn] = {};
-      teamPlannedMap[sn][row.team] = hmsToHours(row.plannedHours);
+      if (row.team) teamPlannedMap[sn][row.team] = hmsToHours(row.plannedHours);
     }
 
     // Build actual hours map: sn → team → sum of task_planning.actualHours

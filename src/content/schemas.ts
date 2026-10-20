@@ -347,6 +347,15 @@ export const schemas = {
         "domainPlaceholder": z.string(),
         "addButton": z.string(),
         "addButtonLoading": z.string()
+      }),
+      "auditDrawer": z.object({
+        "heading": z.string(),
+        "closeButton": z.string(),
+        "noEvents": z.string(),
+        "beforeLabel": z.string(),
+        "afterLabel": z.string(),
+        "prevButton": z.string(),
+        "nextButton": z.string()
       })
     }),
     onboarding: z.object({

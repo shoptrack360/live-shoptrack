@@ -57,9 +57,9 @@ export default function handler(_req: Request, res: Response) {
     }
 
     // Apply sheet protection — password prevents clients from unlocking the header
-    (ws as XLSX.WorkSheet & { '!protect'?: object })['!protect'] = {
+    // XLSX's ProtectInfo type omits `sheet` but it is a valid xlsx worksheet-protection flag
+    (ws as XLSX.WorkSheet & { '!protect'?: unknown })['!protect'] = {
       password:          'shoptrack360',
-      sheet:             true,
       formatCells:       false,
       formatColumns:     false,
       formatRows:        false,
@@ -73,6 +73,8 @@ export default function handler(_req: Request, res: Response) {
       pivotTables:       false,
       selectLockedCells:   true,
       selectUnlockedCells: true,
+      // @ts-expect-error — `sheet` is a valid xlsx protect flag not yet in @types/xlsx
+      sheet:             true,
     };
 
     XLSX.utils.book_append_sheet(wb, ws, 'Task Planning');
