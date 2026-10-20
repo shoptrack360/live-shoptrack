@@ -8,11 +8,10 @@ interface Section {
   subtitle: string;
   steps: { label: string; detail: string }[];
   footer?: string;
-  ownerOnly?: boolean;
 }
 
 interface InstructionsTabProps {
-  adminRole?: string;
+  adminRole?: string; // retained for future use
 }
 
 // ── All instruction sections ───────────────────────────────────────────────────
@@ -232,47 +231,6 @@ const SECTIONS: Section[] = [
       }
     ],
     footer: 'Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time.'
-  },
-  {
-    id: 'owner-system-status',
-    title: 'Owner Credentials & System Status Tab',
-    subtitle: 'The Owner role is a master-key login outside the database. It is the only role with access to the System Status tab. Credentials are set via server secrets — not the Admin Panel.',
-    steps: [
-      {
-        label: 'What the Owner role is',
-        detail: 'The Owner login is not a database user. It is a master-key bypass controlled by two server secrets: OWNER_USERNAME and OWNER_PASSCODE. When those credentials are entered at the portal login screen, the system returns a session with role: owner. This account is always active regardless of what is in the database — it cannot be deactivated, deleted, or modified from the Admin Panel.'
-      },
-      {
-        label: 'How to log in as Owner',
-        detail: 'Go to the portal login screen (the Workspace Hub at /). Enter the OWNER_USERNAME as the Workspace ID and the OWNER_PASSCODE as the passcode. The system will authenticate against the server secrets directly — no database lookup occurs. On success, you are logged in with the owner role and full Admin Panel access.'
-      },
-      {
-        label: 'What the Owner role can access',
-        detail: 'Owner has full access to all workspace modules and all Admin Panel tabs, including the System Status tab. The System Status tab is hidden from all other roles — it is only visible when the active session role is owner. Admin and System roles can access all other Admin Panel tabs but cannot see System Status.'
-      },
-      {
-        label: 'Accessing the System Status tab',
-        detail: 'Log in as Owner, then go to Admin Panel → System Status tab. The tab only appears in the tab bar when the session role is owner. Inside the tab, a second gate (SystemStatusGate) requires you to enter system credentials before the status dashboard is shown. This is a two-layer check: outer layer = owner session, inner layer = system passcode.'
-      },
-      {
-        label: 'The SystemStatusGate — inner credential check',
-        detail: 'Once inside the System Status tab, a credential prompt appears before the dashboard loads. Enter the username and passcode for a system-role account. This is a separate DB user with role: system — it is not the same as the Owner credentials. The gate calls POST /api/admin/admin-auth and accepts admin, system, or owner roles. On success, the full System Status dashboard is revealed.'
-      },
-      {
-        label: 'What System Status shows',
-        detail: 'The System Status dashboard displays: server health, database connection status, nightly compliance export status (last run, next scheduled run, per-table row counts, archive count), active tenant information, and environment configuration. It is the primary tool for verifying that the nightly export is running correctly and that all backend services are healthy.'
-      },
-      {
-        label: 'Changing Owner credentials',
-        detail: 'Owner credentials are set and changed exclusively through server secrets — OWNER_USERNAME and OWNER_PASSCODE. They cannot be changed from the Admin Panel UI. To update them, go to Settings → Secrets and update the two values. The change takes effect immediately on the next login attempt — no server restart is required. OWNER_USERNAME must be unique and must not match any database admin username.'
-      },
-      {
-        label: 'Security note — Owner credentials',
-        detail: 'Because the Owner login bypasses the database entirely, it is not subject to account lockout, rate limiting on failed attempts, or the bcrypt re-hash migration. Treat the OWNER_USERNAME and OWNER_PASSCODE secrets with the same care as a root password. Do not share them with users who only need admin or system access — create a database user with the admin or system role for those cases instead.'
-      }
-    ],
-    footer: 'The Owner role is intentionally outside the database so it remains accessible even if the database is unavailable or all admin accounts are locked out. It is a recovery mechanism as much as an access tier — use it accordingly.',
-    ownerOnly: true,
   },
   {
     id: 'biometric-login',
@@ -500,7 +458,7 @@ const CATEGORIES: Category[] = [
   {
     label: 'Compliance & Security',
     color: '--portal-status-red',
-    sectionIds: ['nightly-export', 'audit-ready-statement', 'owner-system-status'],
+    sectionIds: ['nightly-export', 'audit-ready-statement'],
   },
 ];
 
@@ -666,12 +624,9 @@ export default function InstructionsTab({ adminRole }: InstructionsTabProps) {
 
       {/* Category blocks */}
       {CATEGORIES.map((cat) => {
-        const visibleIds = cat.sectionIds.filter((id) => {
-          const sec = sectionMap[id];
-          return sec && (!sec.ownerOnly || adminRole === 'owner');
-        });
-        const sections = visibleIds.map((id) => sectionMap[id]);
-        if (cat.sectionIds.length > 0 && visibleIds.length === 0) return null;
+        const sections = cat.sectionIds
+          .map((id) => sectionMap[id])
+          .filter(Boolean) as Section[];
         if (sections.length === 0) return null;
         return <CategoryBlock key={cat.label} category={cat} sections={sections} />;
       })}

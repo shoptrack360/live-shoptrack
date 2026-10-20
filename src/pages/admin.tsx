@@ -1884,8 +1884,132 @@ function SystemStatusTab() {
         </div>
       </div>
 
+      {/* ── Owner Reference Card ─────────────────────────────────────────────── */}
+      <OwnerReferenceCard />
+
     </div>);
 
+}
+
+// ── Owner Reference Card ───────────────────────────────────────────────────────
+// Rendered at the bottom of SystemStatusTab — owner session only (already gated).
+
+const OWNER_REF_SECTIONS = [
+  {
+    title: 'What the Owner role is',
+    items: [
+      'The Owner login is not a database user. It is a master-key bypass controlled by two server secrets: OWNER_USERNAME and OWNER_PASSCODE.',
+      'When those credentials are entered at the portal login screen, the system returns a session with role: owner.',
+      'This account is always active regardless of what is in the database — it cannot be deactivated, deleted, or modified from the Admin Panel.',
+    ],
+  },
+  {
+    title: 'How to log in as Owner',
+    items: [
+      'Go to the portal login screen (/). Enter OWNER_USERNAME as the Workspace ID and OWNER_PASSCODE as the passcode.',
+      'Authentication runs against server secrets directly — no database lookup occurs.',
+      'On success, you are logged in with the owner role and full Admin Panel access including this tab.',
+    ],
+  },
+  {
+    title: 'What the Owner role can access',
+    items: [
+      'Full access to all workspace modules and all Admin Panel tabs, including System Status.',
+      'System Status tab is hidden from all other roles — it is only visible when the active session role is owner.',
+      'Admin and System roles can access all other Admin Panel tabs but cannot see System Status.',
+    ],
+  },
+  {
+    title: 'The SystemStatusGate — inner credential check',
+    items: [
+      'Once inside the System Status tab, a credential prompt appears before the dashboard loads.',
+      'Enter the username and passcode for a system-role account (not the Owner credentials — a separate DB user with role: system).',
+      'The gate calls POST /api/admin/admin-auth and accepts admin, system, or owner roles. On success, the full dashboard is revealed.',
+    ],
+  },
+  {
+    title: 'Changing Owner credentials',
+    items: [
+      'Owner credentials are set and changed exclusively through server secrets — OWNER_USERNAME and OWNER_PASSCODE.',
+      'They cannot be changed from the Admin Panel UI. Go to Settings → Secrets and update the two values.',
+      'The change takes effect immediately on the next login attempt — no server restart is required.',
+      'OWNER_USERNAME must be unique and must not match any database admin username.',
+    ],
+  },
+  {
+    title: 'Security — treat as root password',
+    items: [
+      'The Owner login bypasses the database entirely — it is not subject to account lockout or rate limiting.',
+      'Treat OWNER_USERNAME and OWNER_PASSCODE with the same care as a root password.',
+      'Do not share them with users who only need admin or system access — create a database user with the admin or system role for those cases.',
+      'The Owner role is a recovery mechanism as much as an access tier — it remains accessible even if the database is unavailable or all admin accounts are locked out.',
+    ],
+  },
+];
+
+function OwnerReferenceCard() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div
+      className="rounded-xl overflow-hidden mt-2"
+      style={{ border: '1px solid hsl(var(--portal-status-amber) / 0.35)' }}>
+
+      {/* Header */}
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center gap-3 px-4 py-2.5 text-left"
+        style={{ background: 'hsl(var(--portal-status-amber) / 0.08)' }}>
+        <div className="w-[3px] h-3.5 rounded-full flex-shrink-0" style={{ background: 'hsl(var(--portal-status-amber))' }} />
+        <p className="flex-1 text-[10.5px] font-semibold tracking-[0.18em] uppercase font-mono"
+          style={{ color: 'hsl(var(--portal-status-amber))' }}>
+          Platform Owner Reference
+        </p>
+        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm mr-2"
+          style={{ background: 'hsl(var(--portal-status-amber) / 0.12)', color: 'hsl(var(--portal-status-amber) / 0.8)' }}>
+          OWNER SESSION ONLY
+        </span>
+        <span style={{ color: 'hsl(var(--portal-status-amber))' }}>
+          {open
+            ? <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+            : <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="6 9 12 15 18 9"/></svg>}
+        </span>
+      </button>
+
+      {/* Body */}
+      {open && (
+        <div className="flex flex-col divide-y" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--portal-status-amber) / 0.12)' }}>
+          {OWNER_REF_SECTIONS.map((sec) => (
+            <div key={sec.title} className="px-5 py-4">
+              <p className="text-[11px] font-bold mb-2.5" style={{ color: 'hsl(var(--foreground))' }}>
+                {sec.title}
+              </p>
+              <ul className="flex flex-col gap-1.5">
+                {sec.items.map((item, i) => (
+                  <li key={i} className="flex items-start gap-2 text-[11px] leading-relaxed"
+                    style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    <span className="flex-shrink-0 mt-1 w-1 h-1 rounded-full"
+                      style={{ background: 'hsl(var(--portal-status-amber) / 0.6)' }} />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <div className="px-5 py-3 flex items-start gap-2.5"
+            style={{ background: 'hsl(var(--portal-status-amber) / 0.05)', borderTop: '1px solid hsl(var(--portal-status-amber) / 0.15)' }}>
+            <span className="flex-shrink-0 text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-sm h-fit mt-0.5 tracking-widest"
+              style={{ background: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))' }}>
+              NOTE
+            </span>
+            <p className="text-[11px] leading-relaxed" style={{ color: 'hsl(var(--foreground))' }}>
+              This reference is visible only to the Owner session and is not accessible to any tenant admin, system, or other role. It is not rendered in the Instructions tab.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
 }
 
 // ── Tenants Admin Tab ──────────────────────────────────────────────────────────
