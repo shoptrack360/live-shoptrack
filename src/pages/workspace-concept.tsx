@@ -14,7 +14,7 @@ import {
   ClipboardList, BarChart2, Clock, CheckSquare,
   MonitorDot, Activity, TrendingUp,
   LogOut, Fingerprint, ChevronRight, Settings2, BookOpen,
-  UserCog, BookMarked,
+  UserCog, BookMarked, LayoutGrid, HelpCircle,
 } from 'lucide-react';
 
 // ── Clock ─────────────────────────────────────────────────────────────────────
@@ -127,16 +127,16 @@ function Tile({
 }
 
 // ── Report chip ────────────────────────────────────────────────────────────────
-function ReportChip({ Icon, label }: { Icon: React.ElementType; label: string }) {
+function ReportChip({ Icon, label, accent = 'hsl(var(--primary))' }: { Icon: React.ElementType; label: string; accent?: string }) {
   const [hov, setHov] = useState(false);
   return (
     <button
       type="button"
       className="rounded-sm font-mono flex items-center gap-1.5 py-2 px-2.5 text-left transition-all duration-150"
       style={{
-        border: `1px solid hsl(var(--primary) / ${hov ? '1' : '0.25'})`,
-        background: hov ? 'hsl(var(--primary) / 0.08)' : 'transparent',
-        color: `hsl(var(--primary) / ${hov ? '1' : '0.65'})`,
+        border: `1px solid ${hov ? accent : accent + '40'}`,
+        background: hov ? accent + '14' : 'transparent',
+        color: hov ? accent : accent + 'a6',
       }}
       onMouseEnter={() => setHov(true)}
       onMouseLeave={() => setHov(false)}>
@@ -326,11 +326,11 @@ export default function WorkspaceConceptPage() {
             <div
               className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Dashboards" accent="hsl(var(--accent))" />
+              <SectionLabel label="Dashboards" accent="hsl(var(--portal-status-blue))" />
               <div className="flex flex-col gap-1.5">
-                <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"      accent="hsl(var(--accent))" />
-                <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment" accent="hsl(var(--accent))" />
-                <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators" accent="hsl(var(--accent))" />
+                <Tile Icon={MonitorDot} label="G-Dash"     desc="Live overhead monitor"      accent="hsl(var(--portal-status-blue))" />
+                <Tile Icon={Activity}   label="Pulse Dash" desc="Hours & schedule attainment" accent="hsl(var(--portal-status-blue))" />
+                <Tile Icon={TrendingUp} label="KPIs Dash"  desc="Key performance indicators" accent="hsl(var(--portal-status-blue))" />
               </div>
             </div>
 
@@ -338,10 +338,10 @@ export default function WorkspaceConceptPage() {
             <div
               className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Planning" />
+              <SectionLabel label="Planning" accent="hsl(var(--secondary))" />
               <div className="flex flex-col gap-1.5">
-                <Tile Icon={ClipboardList} label="Product Planning" desc="Aircraft task planning board" />
-                <Tile Icon={FilePen}       label="WO Planning"      desc="Work order template builder"  />
+                <Tile Icon={ClipboardList} label="Product Planning" desc="Aircraft task planning board" accent="hsl(var(--secondary))" />
+                <Tile Icon={FilePen}       label="WO Planning"      desc="Work order template builder"  accent="hsl(var(--secondary))" />
               </div>
             </div>
 
@@ -349,7 +349,7 @@ export default function WorkspaceConceptPage() {
             <div
               className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Reports" />
+              <SectionLabel label="Reports" accent="hsl(var(--accent))" />
               <div className="flex flex-col gap-1.5 mt-0.5">
                 {([
                   { Icon: BarChart2,    label: 'All Reports'    },
@@ -357,7 +357,7 @@ export default function WorkspaceConceptPage() {
                   { Icon: Clock,       label: 'Actual Hours'   },
                   { Icon: CheckSquare, label: 'QA Live Data'   },
                 ] as { Icon: React.ElementType; label: string }[]).map(({ Icon, label }) => (
-                  <ReportChip key={label} Icon={Icon} label={label} />
+                  <ReportChip key={label} Icon={Icon} label={label} accent="hsl(var(--accent))" />
                 ))}
               </div>
             </div>
@@ -378,10 +378,12 @@ export default function WorkspaceConceptPage() {
             <div
               className="rounded-sm p-3 flex flex-col"
               style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.22)' }}>
-              <SectionLabel label="Instructions" accent="hsl(var(--muted-foreground))" />
+              <SectionLabel label="Instructions" accent="hsl(var(--visitor-guide-btn))" />
               <div className="flex flex-col gap-1.5">
-                <Tile Icon={BookOpen}   label="Visitor Guide"  desc="New user orientation & tips" accent="hsl(var(--muted-foreground))" />
-                <Tile Icon={BookMarked} label="Platform Guide" desc="Full feature documentation"  accent="hsl(var(--muted-foreground))" />
+                <Tile Icon={BookOpen}    label="Visitor Guide"   desc="New user orientation & tips"  accent="hsl(var(--visitor-guide-btn))" />
+                <Tile Icon={BookMarked}  label="Platform Guide"  desc="Full feature documentation"   accent="hsl(var(--visitor-guide-btn))" />
+                <Tile Icon={LayoutGrid}  label="Module Overview" desc="All modules & their purpose"  accent="hsl(var(--visitor-guide-btn))" />
+                <Tile Icon={HelpCircle}  label="FAQs"            desc="Common questions answered"    accent="hsl(var(--visitor-guide-btn))" />
               </div>
             </div>
 
