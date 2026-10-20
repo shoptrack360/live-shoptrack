@@ -174,20 +174,12 @@ export default function WorkspaceConceptPage() {
           <span style={{ opacity: 0.7 }}>— {workspace_concept.bannerNote}</span>
         </div>
 
-        {/* ── MOBILE HEADER (phones only) ── */}
-        <div
-          className="md:hidden flex items-center justify-between px-4 py-3 shrink-0"
-          style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--primary) / 0.18)' }}>
-          <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-7 w-auto object-contain" />
-          <LiveClock />
-        </div>
-
         {/* ── MAIN SHELL ── */}
         <div className="flex flex-1 overflow-hidden">
 
-          {/* ════ LEFT IDENTITY PANEL (desktop only) ════════════════════════════ */}
+          {/* ════ LEFT IDENTITY PANEL ════════════════════════════════════════════ */}
           <aside
-            className="hidden md:flex flex-col shrink-0 w-56"
+            className="flex flex-col shrink-0 w-56"
             style={{ background: 'hsl(var(--card))', borderRight: '1px solid hsl(var(--primary) / 0.18)' }}>
 
             {/* Logo lockup */}
@@ -351,17 +343,8 @@ export default function WorkspaceConceptPage() {
               </div>
             </SectionBand>
 
-            {/* ── Pulse Dash shortcut — mobile only ── */}
-            <div className="md:hidden">
-              <SectionBand label="Dashboard" moduleCount={1} accent={accentDash}>
-                <div className="grid grid-cols-1 gap-1">
-                  <Tile Icon={Activity} label="Pulse Dash" desc="Hours & schedule attainment" accent={accentDash} />
-                </div>
-              </SectionBand>
-            </div>
-
-            {/* ── Dashboards + Planning + Admin + Instructions — desktop only ── */}
-            <div className="hidden md:grid grid-cols-2 gap-2">
+            {/* ── Dashboards + Planning + Admin + Instructions — all same height ── */}
+            <div className="grid grid-cols-2 gap-2">
               <SectionBand label="Dashboards" moduleCount={3} accent={accentDash}>
                 <div className="grid grid-cols-3 gap-1">
                   <Tile Icon={MonitorDot} label="G-Dash"     accent={accentDash} />
@@ -394,8 +377,7 @@ export default function WorkspaceConceptPage() {
               </SectionBand>
             </div>
 
-            {/* ── Reports — desktop only ── */}
-            <div className="hidden md:block">
+            {/* ── Reports ── */}
             <SectionBand label="Reports" moduleCount={4} accent={accentRep}>
               <div className="grid grid-cols-4 gap-1">
                 <Tile Icon={BarChart2}    label="All Reports"    desc="Full report library & filters"  accent={accentRep} />
@@ -404,7 +386,6 @@ export default function WorkspaceConceptPage() {
                 <Tile Icon={CheckSquare} label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} />
               </div>
             </SectionBand>
-            </div>
 
             {/* ── Footer ── */}
             <div
