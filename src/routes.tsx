@@ -36,6 +36,7 @@ import PlatformGuidePage from './pages/platform-guide';
 import ReportsPage from './pages/reports';
 import MroDemoPage from './pages/mro-demo';
 import TeamHoursReportPage from './pages/team-hours-report';
+import WorkspaceConceptPage from './pages/workspace-concept';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -161,6 +162,11 @@ export const routes: RouteObject[] = [
   {
     path: '/mro-demo',
     element: <MroDemoPage />,
+  },
+  // ── CONCEPT PREVIEW — delete when review is done ──
+  {
+    path: '/workspace-concept',
+    element: <WorkspaceConceptPage />,
   },
   {
     id: 'airo-not-found',

@@ -715,6 +715,31 @@ export const schemas = {
     team_hours_report: z.object({
       "pageTitle": z.string(),
       "pageSubtitle": z.string()
+    }),
+    workspace_concept: z.object({
+      "title": z.string(),
+      "description": z.string(),
+      "bannerLabel": z.string(),
+      "bannerNote": z.string(),
+      "clockLocalTimeLabel": z.string(),
+      "statusSessionLabel": z.string(),
+      "statusSessionValue": z.string(),
+      "statusTenantLabel": z.string(),
+      "statusTenantValue": z.string(),
+      "statusDbLabel": z.string(),
+      "statusDbValue": z.string(),
+      "statusNcrLabel": z.string(),
+      "statusNcrValue": z.string(),
+      "passkeyButtonLabel": z.string(),
+      "logoutButtonLabel": z.string(),
+      "visitorGuideLabel": z.string(),
+      "platformGuideLabel": z.string(),
+      "adminLabel": z.string(),
+      "liveBadgeLabel": z.string(),
+      "systemNominalLabel": z.string(),
+      "systemVersionLabel": z.string(),
+      "footerAuditNote": z.string(),
+      "footerBackLink": z.string()
     })
   }
 };
