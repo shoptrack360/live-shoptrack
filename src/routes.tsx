@@ -35,6 +35,7 @@ import SupportKbPage from './pages/support-kb';
 import PlatformGuidePage from './pages/platform-guide';
 import ReportsPage from './pages/reports';
 import SystemOverviewPage from './pages/system-overview';
+import InstructionsPage from './pages/instructions';
 import TeamHoursReportPage from './pages/team-hours-report';
 import MroDemoPage from './pages/mro-demo';
 
@@ -166,6 +167,10 @@ export const routes: RouteObject[] = [
   {
     path: '/system-overview',
     element: <SystemOverviewPage />,
+  },
+  {
+    path: '/instructions',
+    element: <InstructionsPage />,
   },
   {
     id: 'airo-not-found',

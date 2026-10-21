@@ -1398,7 +1398,7 @@ export default function HomePage() {
 
                       <SectionBand label="Instructions" moduleCount={3} accent={accentInst}>
                         <div className="grid grid-cols-3 gap-1">
-                          <SectionTile Icon={BookOpen}   label="Instructions"    accent={accentInst} onClick={() => navigate('/admin?tab=instructions')} />
+                          <SectionTile Icon={BookOpen}   label="Instructions"    accent={accentInst} onClick={() => navigate('/instructions')} />
                           <SectionTile Icon={BookMarked} label="Platform Guide"  accent={accentInst} onClick={() => navigate('/platform-guide')} />
                           <SectionTile Icon={Share2}     label="System Overview" accent={accentInst} onClick={() => navigate('/system-overview')} />
                         </div>

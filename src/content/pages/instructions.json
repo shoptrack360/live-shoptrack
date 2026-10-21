@@ -1,0 +1,183 @@
+{
+  "heading": "Platform Instructions",
+  "subheading": "Reference guides for every user",
+  "subtitle": "Step-by-step guides for daily operations, module access, and platform features. Select any section to expand.",
+  "backLabel": "← Workspace",
+  "breadcrumb": "/ Instructions",
+  "SECTIONS": [
+    {
+      "id": "user-roles",
+      "title": "User Roles & Module Access",
+      "subtitle": "Eight distinct roles control module access, data visibility, and Admin Panel permissions. Roles are assigned at import or via the Users tab — one role per user.",
+      "steps": [
+        {
+          "label": "owner — Master key login only",
+          "detail": "Full platform access including system-level settings. Cannot be created via CSV import.",
+          "id": "qDbeRsBABSUwzLYpAz5E-"
+        },
+        {
+          "label": "admin / system — Full workspace + Admin Panel",
+          "detail": "Access to all workspace modules and the full Admin Panel. Suitable for internal managers and system administrators.",
+          "id": "vWwzy5CVXvZrAg2ZVZR9p"
+        },
+        {
+          "label": "helpdesk — Read-only workspace + Support KB",
+          "detail": "Can view workspace data and access the Support tab in the Admin Panel. Cannot create, edit, or delete any records.",
+          "id": "-FnuguXxvUVQ4v0XnS1Xy"
+        },
+        {
+          "label": "tech — Task timesheets and task module",
+          "detail": "Access to the task timesheet entry module. Can log hours, mark rework, and view their own task assignments.",
+          "id": "Wq0GtCMJAd8rPGoD7ZI9k"
+        },
+        {
+          "label": "qa — QA Tracker module",
+          "detail": "Access to the QA Tracker. Can submit inspections, capture approval photos, and view QA Live Data.",
+          "id": "FYEHrxiPOc8iZMitMcwO-"
+        },
+        {
+          "label": "receiving — Receiving Inspection module",
+          "detail": "Access to the Receiving Inspection module (Stage 1 of inventory workflow). Can log incoming parts and flag NCRs.",
+          "id": "0EQm0r37-jPfJ5eMbpZoK"
+        },
+        {
+          "label": "stockroom — Stockroom movement module",
+          "detail": "Access to the Stockroom module (Stage 2 of inventory workflow). Can log kit movements and update stock status.",
+          "id": "GZR5cWZYa3_lDqso7xYU6"
+        },
+        {
+          "label": "visitor — Demo sandbox (session-scoped)",
+          "detail": "Full module access but all data is session-scoped and does not persist. Used for demos and client previews. Data resets on logout.",
+          "id": "NnL3bgquY-HSASaMjAXrH"
+        }
+      ],
+      "footer": "Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time."
+    },
+    {
+      "id": "biometric-login",
+      "title": "Biometric Login — Face ID / Touch ID (Passkey)",
+      "subtitle": "Register a device passkey after your first normal login. Subsequent logins use Face ID or Touch ID — no passcode required.",
+      "steps": [
+        {
+          "label": "Step 1 — Log in normally with your Workspace ID and passcode",
+          "detail": "Biometric registration requires an active portal session. Log in with your passcode first before registering a passkey.",
+          "id": "OcliByuweNM_aIvZvZiU6"
+        },
+        {
+          "label": "Step 2 — Click \"Register Passkey\" in the workspace header",
+          "detail": "Once logged in, you will see a \"Register Passkey\" button in the top-right area of the workspace header (next to Lock Session). Click it to start the registration.",
+          "id": "V1PZltEzDNTeNaHRxLsNJ"
+        },
+        {
+          "label": "Step 3 — Approve the biometric prompt on your device",
+          "detail": "Your device will show a Face ID, Touch ID, or Windows Hello prompt. Approve it to register your passkey. The button will confirm \"Passkey Saved\" when complete.",
+          "id": "xwqT5N3TJNKVciYpwSVg3"
+        },
+        {
+          "label": "Step 4 — Next login: enter your Workspace ID, then tap \"Use Biometrics\"",
+          "detail": "On your next login, type your Workspace ID. A \"Use Biometrics\" button will appear automatically below the Authorize button. Tap it and approve the biometric prompt — no passcode needed.",
+          "id": "WW5KbY03cwwhlZOhG8aH0"
+        },
+        {
+          "label": "Re-registering a passkey",
+          "detail": "Each user can have one passkey at a time. If you register again (e.g. on a new device), the previous passkey is replaced. You can always fall back to your passcode if biometrics are unavailable.",
+          "id": "5ObTejAbZbLTHA5j42f-i"
+        }
+      ],
+      "footer": "Passkeys are device-bound. A passkey registered on your phone will not work on a different device. Each device needs its own registration. The passcode login always remains available as a fallback."
+    },
+    {
+      "id": "qa-photo",
+      "title": "QA Inspection — Approval Photo Capture & Manager Access",
+      "subtitle": "Photo capture is optional and only available on APPROVED results. All photos are stored persistently and accessible to managers through the QA Activities report.",
+      "steps": [
+        {
+          "label": "Step 1 — Open the QA Tracker and select an aircraft S/N",
+          "detail": "Navigate to the QA Tracker module from the Workspace Hub. Select the aircraft S/N you are inspecting from the list.",
+          "id": "idc5KAGQ68g2SCOZ_hmuc"
+        },
+        {
+          "label": "Step 2 — Fill out the inspection form",
+          "detail": "Enter your inspector name, stamp number, and inspection type. Select the inspection result.",
+          "id": "Uqr4rJ-D28rroLt9j29hz"
+        },
+        {
+          "label": "Step 3 — Set the result to APPROVED to reveal the photo section",
+          "detail": "When you select APPROVED, an optional \"Approval Photo\" section slides into view below the result field. If the result is not APPROVED, no photo section appears.",
+          "id": "3ckkAE35MRxNoPzwDHUSi"
+        },
+        {
+          "label": "Step 4 — Capture or attach a photo (optional)",
+          "detail": "Tap \"Take Photo / Choose File.\" On mobile, this opens your device camera (rear-facing by default). On desktop, it opens a file picker. Select or capture your approval photo.",
+          "id": "-nNd_1eSaCg7OgNmOpLQj"
+        },
+        {
+          "label": "Step 5 — Review the preview and remove if needed",
+          "detail": "A 72×72 thumbnail preview appears immediately. If you want a different photo, tap the red × Remove button to clear it and choose again.",
+          "id": "_R_n7Bm62FVXS27vrpSIC"
+        },
+        {
+          "label": "Step 6 — Submit the inspection",
+          "detail": "Tap Submit Inspection. If a photo is attached, the button shows \"Uploading Photo…\" first, then \"Submitting…\". Both steps complete automatically — do not close the modal during upload.",
+          "id": "XtV6dKwDRC0hKckEnBpf4"
+        },
+        {
+          "label": "Step 7 — View the photo in the QA Activities report",
+          "detail": "After submission, the inspection appears in the QA Activities report under Reports. The Photo column shows a 36×36 thumbnail. Click it to open the full-size image in a new browser tab.",
+          "id": "MUFErTR__zvZl9oR5tgqx"
+        },
+        {
+          "label": "Manager access — how to find a specific photo",
+          "detail": "Managers access QA photos through the QA Activities report (Reports → QA Activities). Filter by aircraft S/N, task number, or date range to locate the inspection.",
+          "id": "HF_Q2v2j06g3E_7fOJqyv"
+        }
+      ],
+      "footer": "Photos are stored persistently on the server and are always accessible from the QA Activities report. Maximum photo size is 8 MB."
+    },
+    {
+      "id": "module-overview-link",
+      "title": "Module Overview — How-To Guides for Every Module",
+      "subtitle": "Step-by-step how-to guides for every tracker and module in ShopTrack 360.",
+      "steps": [
+        {
+          "label": "Access the Module Overview",
+          "detail": "Navigate to /support-kb from the workspace. The Module Overview contains detailed how-to guides for every module — Task Timesheet, WO Tracker, QA Tracker, NCR Process, Planning, Inventory, and more.",
+          "id": "azXwskhpkbMtfV6IPLysa"
+        },
+        {
+          "label": "Use it for onboarding and training",
+          "detail": "Share the Module Overview with new staff during onboarding. Each section covers the purpose of the module, who uses it, step-by-step instructions, and common troubleshooting tips.",
+          "id": "lPZ79Tpj6xHQLYoN5_6tB"
+        }
+      ],
+      "footer": "For a visual map of how all modules connect and depend on each other, see the System Overview diagram."
+    }
+  ],
+  "CATEGORIES": [
+    {
+      "label": "Getting Started",
+      "color": "--primary",
+      "sectionIds": [
+        "user-roles",
+        "biometric-login"
+      ],
+      "id": "hF_YPOIDhFylmec9P-3k3"
+    },
+    {
+      "label": "Daily Operations",
+      "color": "--portal-status-green",
+      "sectionIds": [
+        "qa-photo"
+      ],
+      "id": "0xTiniqAq4vjZgMqH4R1D"
+    },
+    {
+      "label": "Module Overview",
+      "color": "--portal-status-cyan",
+      "sectionIds": [
+        "module-overview-link"
+      ],
+      "id": "u7RH_uE2VL0h-hO9lGzRP"
+    }
+  ]
+}

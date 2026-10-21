@@ -421,6 +421,34 @@ const SECTIONS: Section[] = [
     footer: 'All deletes are permanent and cannot be undone from the UI. Always verify all 9 registry panels after a full client onboarding import before handing the workspace over to the client.'
   },
   {
+    id: 'owner-credentials',
+    title: 'Owner Credentials & Platform Recovery',
+    subtitle: 'The owner role is the master recovery key. It bypasses all tenant-level access controls and is the only role that can access System Status and Owner Credentials in the Admin Panel.',
+    steps: [
+      {
+        label: 'Owner credentials are set via secrets — not CSV import',
+        detail: 'The owner username and passcode are configured through OWNER_USERNAME and OWNER_PASSCODE in the platform secrets manager. They cannot be created, changed, or deleted through the Admin Panel UI or any CSV import. To rotate credentials, update the secrets directly.'
+      },
+      {
+        label: 'What the owner role can access',
+        detail: 'The owner role has full access to every tab in the Admin Panel — including System Status, Owner Credentials, Tenants, and all operational tabs. It is the only role that can view the System Status tab and the Owner Credentials section. Admin and system roles cannot access these areas.'
+      },
+      {
+        label: 'Owner as a recovery mechanism',
+        detail: 'The owner login remains accessible even if the database is unavailable or all admin accounts are locked out. It is validated against the OWNER_USERNAME and OWNER_PASSCODE secrets directly — not against the users table. Use it to recover access when normal admin login is not possible.'
+      },
+      {
+        label: 'Audit log behavior for owner actions',
+        detail: 'Owner actions are written to the audit log with the owner username. The audit log is append-only at the database engine level — owner actions cannot be deleted or modified after the fact, the same as all other roles.'
+      },
+      {
+        label: 'Rotating the owner passcode',
+        detail: 'To change the owner passcode, update the OWNER_PASSCODE secret in the platform secrets manager. The change takes effect immediately on the next login attempt — no server restart is required. The previous passcode is invalidated as soon as the secret is updated.'
+      }
+    ],
+    footer: 'The owner role is a recovery mechanism as much as an access tier. Keep the credentials in a secure location outside the platform. Do not share the owner passcode with client admins — they should use admin or system roles instead.'
+  },
+  {
     id: 'module-overview-link',
     title: 'Module Overview — How-To Guides for Every Module',
     subtitle: 'Step-by-step how-to guides for every tracker and module in ShopTrack 360. Gated to admin and helpdesk roles.',
@@ -480,6 +508,11 @@ const CATEGORIES: Category[] = [
     label: 'Module Overview',
     color: '--portal-status-cyan',
     sectionIds: ['module-overview-link'],
+  },
+  {
+    label: 'Owner — Platform Credentials & Recovery',
+    color: '--portal-status-rose',
+    sectionIds: ['owner-credentials'],
   },
 ];
 
