@@ -125,7 +125,7 @@ const STEP_ROLE_GATES: Record<number, string[]> = {
   2: ['manufacturing_engineer', 'admin'],
   3: ['mrb_engineer', 'admin'],
   4: ['manufacturing_engineer', 'admin'],
-  5: ['inspector', 'qa', 'admin'],
+  5: ['tech', 'manufacturing_engineer', 'admin'],
   6: ['qa', 'inspector', 'admin'],
 };
 

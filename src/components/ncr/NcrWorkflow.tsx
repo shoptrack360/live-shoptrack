@@ -32,8 +32,8 @@ const STEP_ROLE_GATES: Record<number, string[]> = {
   2: ['manufacturing_engineer', 'admin'],
   3: ['mrb_engineer', 'admin'],
   4: ['manufacturing_engineer', 'admin'],
-  5: ['inspector', 'qa', 'admin'],   // Tech sign-off — QA/inspection pool only
-  6: ['qa', 'inspector', 'admin'],   // QA approval — same QA/inspection function
+  5: ['tech', 'manufacturing_engineer', 'admin'],   // Tech sign-off — technician performs correction
+  6: ['qa', 'inspector', 'admin'],                  // QA approval — QA/inspection function
 };
 
 const STEP_LABELS: Record<number, string> = {
