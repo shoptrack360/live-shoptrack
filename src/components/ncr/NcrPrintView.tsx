@@ -24,224 +24,6 @@ const LST_LOGO    = `${ORIGIN}/airo-assets/images/logo/horizontal`;
 const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Shared CSS
-// ─────────────────────────────────────────────────────────────────────────────
-const CSS = `
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: Arial, sans-serif;
-  font-size: 10.5px;
-  color: #111;
-  background: #fff;
-  padding: 28px 32px;
-}
-.page { max-width: 800px; margin: 0 auto; }
-
-/* action bar */
-.action-bar {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 16px;
-}
-.btn { padding: 7px 20px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
-.btn-close  { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
-.btn-print  { background: #0ea5e9; color: #fff; border: none; }
-
-/* document header */
-.doc-header {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  border: 2px solid #111;
-  margin-bottom: 0;
-}
-.logo-cell {
-  padding: 8px 12px;
-  border-right: 1px solid #555;
-}
-.logo-cell img { height: 44px; object-fit: contain; display: block; }
-.title-cell {
-  text-align: center;
-  padding: 8px 16px;
-}
-.title-cell .doc-title {
-  font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
-}
-.title-cell .doc-subtitle {
-  font-size: 10px; color: #555; margin-top: 2px;
-}
-.client-cell {
-  padding: 8px 12px;
-  border-left: 1px solid #555;
-  text-align: right;
-  display: flex; flex-direction: column; align-items: flex-end; justify-content: center;
-  gap: 4px;
-}
-.client-logo-img { height: 44px; object-fit: contain; max-width: 140px; }
-.client-logo-placeholder {
-  width: 120px; height: 44px;
-  border: 1px dashed #bbb;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 9px; color: #bbb; letter-spacing: 0.05em;
-}
-
-/* meta row (NCR #, Rev, Date) */
-.meta-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  border: 2px solid #111;
-  border-top: none;
-  margin-bottom: 0;
-}
-.meta-cell {
-  padding: 4px 10px;
-  font-size: 10px;
-  border-right: 1px solid #555;
-}
-.meta-cell:last-child { border-right: none; }
-.meta-label { font-weight: 700; text-transform: uppercase; font-size: 9px; color: #555; }
-.meta-value { font-size: 12px; font-weight: 700; color: #0ea5e9; }
-
-/* section tables */
-table {
-  width: 100%;
-  border-collapse: collapse;
-  border: 2px solid #111;
-  border-top: none;
-  margin-bottom: 0;
-  font-size: 10.5px;
-}
-table + table { border-top: none; }
-
-/* section header row */
-.sec-hdr td {
-  font-weight: 700;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 5px 10px;
-  color: #fff;
-  border: none;
-}
-.band-blue   .sec-hdr td { background: #0ea5e9; }
-.band-yellow .sec-hdr td { background: #d97706; }
-.band-cyan   .sec-hdr td { background: #0891b2; }
-.band-green  .sec-hdr td { background: #059669; }
-
-/* field rows */
-td {
-  border: 1px solid #bbb;
-  padding: 4px 8px;
-  vertical-align: top;
-}
-td.lbl {
-  font-weight: 700;
-  font-size: 9.5px;
-  text-transform: uppercase;
-  color: #444;
-  white-space: nowrap;
-  width: 110px;
-  background: #f7f7f7;
-}
-td.val { background: #fff; }
-td.val-wide { background: #fff; }
-
-/* text area rows */
-.text-area {
-  min-height: 48px;
-  padding: 6px 8px;
-  background: #fff;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-size: 10.5px;
-}
-
-/* signature rows */
-.sig-hdr td {
-  background: #e5e7eb;
-  font-weight: 700;
-  font-size: 9.5px;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #333;
-  padding: 3px 8px;
-  border: 1px solid #bbb;
-}
-.sig-data td {
-  padding: 5px 8px;
-  font-size: 10px;
-  border: 1px solid #bbb;
-  background: #fff;
-}
-.sig-data .sig-name-line {
-  border-bottom: 1px solid #555;
-  min-height: 22px;
-  margin-bottom: 2px;
-}
-.sig-data .sig-sub { font-size: 9px; color: #666; }
-
-/* blank wet-sig block */
-.wet-sig-section {
-  border: 2px solid #111;
-  border-top: none;
-  padding: 12px 16px 16px;
-}
-.wet-sig-title {
-  font-size: 9.5px; font-weight: 700; text-transform: uppercase;
-  color: #555; letter-spacing: 0.05em; margin-bottom: 10px;
-}
-.wet-sig-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 20px;
-}
-.wet-sig-col .line {
-  border-bottom: 1px solid #333;
-  height: 26px;
-  margin-bottom: 3px;
-}
-.wet-sig-col .label {
-  font-size: 9px; font-weight: 700; text-transform: uppercase; color: #555;
-}
-.wet-sig-col .sub {
-  font-size: 9px; color: #888;
-}
-
-/* supersedes notice */
-.supersedes-bar {
-  border: 2px solid #111;
-  border-top: none;
-  background: #fef3c7;
-  padding: 3px 10px;
-  font-size: 9.5px;
-  color: #92400e;
-  font-weight: 600;
-}
-
-/* footer */
-.doc-footer {
-  border: 2px solid #111;
-  border-top: 1px solid #bbb;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 4px 10px;
-  font-size: 9px;
-  color: #888;
-}
-
-@page {
-  size: letter portrait;
-  margin: 0.5in;
-}
-
-@media print {
-  .action-bar { display: none !important; }
-  body { padding: 0; background: #fff; }
-  .page { max-width: 100%; }
-}
-`;
-
-// ─────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -420,12 +202,12 @@ function buildShopHtml(ncr: ShopNcr, mode: 'step4' | 'step6'): string {
       <span>${ncrNum} &nbsp;·&nbsp; Rev 1 &nbsp;·&nbsp; ${today}</span>
     </div>`;
 
-  return page(ncrNum, 'NCR Print', CSS, `
+  return `
     ${header}
     ${sec1}${sec2}${sec3}${sec4}${sec5}${sec6}
     ${wetSig}
     ${footer}
-  `);
+  `;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -563,51 +345,136 @@ function buildRecHtml(ncr: RecNcr, mode: 'step4' | 'step6'): string {
       <span>${ncrNum} &nbsp;·&nbsp; Rev 1 &nbsp;·&nbsp; ${today}</span>
     </div>`;
 
-  return page(ncrNum, 'RNCR Print', CSS, `
+  return `
     ${header}
     ${sec1}${sec2}${sec3}${sec4}${sec5}${sec6}
     ${wetSig}
     ${footer}
-  `);
+  `;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// HTML page wrapper
+// In-page print overlay (replaces new-tab approach)
+// Renders the NCR as a full-screen overlay inside the current page so that
+// window.print() and the close button work in all environments (including
+// iframe-embedded previews where window.open is sandboxed).
 // ─────────────────────────────────────────────────────────────────────────────
-function page(ncrNum: string, titleSuffix: string, css: string, body: string): string {
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <title>${ncrNum} — ${titleSuffix}</title>
-  <style>${css}</style>
-</head>
-<body>
-  <div class="page">
-    <div class="action-bar">
-      <button class="btn btn-close" onclick="if(window.opener&&!window.opener.closed){window.close();}else{window.location.href='/ncr';}">← Back to Workspace</button>
-      <button class="btn btn-print" onclick="window.print();">🖨&nbsp; Print / Save as PDF</button>
-    </div>
-    ${body}
-  </div>
-</body>
-</html>`;
+
+const OVERLAY_ID = 'ncr-print-overlay';
+
+function injectOverlayStyles(): void {
+  if (document.getElementById('ncr-print-overlay-styles')) return;
+  const style = document.createElement('style');
+  style.id = 'ncr-print-overlay-styles';
+  style.textContent = `
+    #${OVERLAY_ID} {
+      position: fixed; inset: 0; z-index: 99999;
+      background: #fff; overflow-y: auto;
+      font-family: Arial, sans-serif; font-size: 10.5px; color: #111;
+      box-sizing: border-box;
+    }
+    #${OVERLAY_ID} *, #${OVERLAY_ID} *::before, #${OVERLAY_ID} *::after { box-sizing: border-box; }
+    #${OVERLAY_ID} .ncr-print-inner { max-width: 800px; margin: 0 auto; padding: 28px 32px; }
+
+    /* document header */
+    #${OVERLAY_ID} .doc-header { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; border:2px solid #111; }
+    #${OVERLAY_ID} .logo-cell { padding:8px 12px; border-right:1px solid #555; }
+    #${OVERLAY_ID} .logo-cell img { height:44px; object-fit:contain; display:block; }
+    #${OVERLAY_ID} .title-cell { text-align:center; padding:8px 16px; }
+    #${OVERLAY_ID} .title-cell .doc-title { font-size:15px; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; }
+    #${OVERLAY_ID} .title-cell .doc-subtitle { font-size:10px; color:#555; margin-top:2px; }
+    #${OVERLAY_ID} .client-cell { padding:8px 12px; border-left:1px solid #555; text-align:right; display:flex; flex-direction:column; align-items:flex-end; justify-content:center; gap:4px; }
+    #${OVERLAY_ID} .client-logo-img { height:44px; object-fit:contain; max-width:140px; }
+    #${OVERLAY_ID} .client-logo-placeholder { width:120px; height:44px; border:1px dashed #bbb; display:flex; align-items:center; justify-content:center; font-size:9px; color:#bbb; letter-spacing:0.05em; }
+
+    /* meta row */
+    #${OVERLAY_ID} .meta-row { display:grid; grid-template-columns:1fr 1fr 1fr; border:2px solid #111; border-top:none; }
+    #${OVERLAY_ID} .meta-cell { padding:4px 10px; font-size:10px; border-right:1px solid #555; }
+    #${OVERLAY_ID} .meta-cell:last-child { border-right:none; }
+    #${OVERLAY_ID} .meta-label { font-weight:700; text-transform:uppercase; font-size:9px; color:#555; }
+    #${OVERLAY_ID} .meta-value { font-size:12px; font-weight:700; color:#0ea5e9; }
+
+    /* tables */
+    #${OVERLAY_ID} table { width:100%; border-collapse:collapse; border:2px solid #111; border-top:none; font-size:10.5px; margin:0; }
+    #${OVERLAY_ID} .sec-hdr td { font-weight:700; font-size:11px; text-transform:uppercase; letter-spacing:0.05em; padding:5px 10px; color:#fff; border:none; }
+    #${OVERLAY_ID} .band-blue .sec-hdr td { background:#0ea5e9; }
+    #${OVERLAY_ID} .band-yellow .sec-hdr td { background:#d97706; }
+    #${OVERLAY_ID} .band-cyan .sec-hdr td { background:#0891b2; }
+    #${OVERLAY_ID} .band-green .sec-hdr td { background:#059669; }
+    #${OVERLAY_ID} td { border:1px solid #bbb; padding:4px 8px; vertical-align:top; }
+    #${OVERLAY_ID} td.lbl { font-weight:700; font-size:9.5px; text-transform:uppercase; color:#444; white-space:nowrap; width:110px; background:#f7f7f7; }
+    #${OVERLAY_ID} td.val, #${OVERLAY_ID} td.val-wide { background:#fff; }
+    #${OVERLAY_ID} .text-area { min-height:48px; padding:6px 8px; background:#fff; white-space:pre-wrap; word-break:break-word; font-size:10.5px; }
+
+    /* signatures */
+    #${OVERLAY_ID} .sig-hdr td { background:#e5e7eb; font-weight:700; font-size:9.5px; text-transform:uppercase; letter-spacing:0.04em; color:#333; padding:3px 8px; border:1px solid #bbb; }
+    #${OVERLAY_ID} .sig-data td { padding:5px 8px; font-size:10px; border:1px solid #bbb; background:#fff; }
+    #${OVERLAY_ID} .sig-data .sig-name-line { border-bottom:1px solid #555; min-height:22px; margin-bottom:2px; }
+    #${OVERLAY_ID} .sig-data .sig-sub { font-size:9px; color:#666; }
+
+    /* wet-sig block */
+    #${OVERLAY_ID} .wet-sig-section { border:2px solid #111; border-top:none; padding:12px 16px 16px; }
+    #${OVERLAY_ID} .wet-sig-title { font-size:9.5px; font-weight:700; text-transform:uppercase; color:#555; letter-spacing:0.05em; margin-bottom:10px; }
+    #${OVERLAY_ID} .wet-sig-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:20px; }
+    #${OVERLAY_ID} .wet-sig-col .line { border-bottom:1px solid #333; height:26px; margin-bottom:3px; }
+    #${OVERLAY_ID} .wet-sig-col .label { font-size:9px; font-weight:700; text-transform:uppercase; color:#555; }
+    #${OVERLAY_ID} .wet-sig-col .sub { font-size:9px; color:#888; }
+
+    /* supersedes / footer */
+    #${OVERLAY_ID} .supersedes-bar { border:2px solid #111; border-top:none; background:#fef3c7; padding:3px 10px; font-size:9.5px; color:#92400e; font-weight:600; }
+    #${OVERLAY_ID} .doc-footer { border:2px solid #111; border-top:1px solid #bbb; display:flex; justify-content:space-between; align-items:center; padding:4px 10px; font-size:9px; color:#888; }
+
+    @page { size: letter portrait; margin: 0.5in; }
+    @media print {
+      body > *:not(#${OVERLAY_ID}) { display: none !important; }
+      #${OVERLAY_ID} { position: static !important; overflow: visible !important; }
+      #${OVERLAY_ID} .ncr-action-bar { display: none !important; }
+      #${OVERLAY_ID} .ncr-print-inner { padding: 0 !important; max-width: 100% !important; }
+    }
+  `;
+  document.head.appendChild(style);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Public entry point
-// ─────────────────────────────────────────────────────────────────────────────
 export function openPrintView(ncr: AnyNcr, mode: 'step4' | 'step6', ncrType: NcrType): void {
-  const html = ncrType === 'rec'
+  const bodyHtml = ncrType === 'rec'
     ? buildRecHtml(ncr as RecNcr, mode)
     : buildShopHtml(ncr as ShopNcr, mode);
 
-  // Open a blank window first, then write HTML directly into it.
-  // This keeps window.opener intact so the "← Back" button and
-  // window.print() both work correctly across all browsers.
-  const win = window.open('', '_blank');
-  if (!win) return;
-  win.document.open();
-  win.document.write(html);
-  win.document.close();
+  injectOverlayStyles();
+
+  // Remove any existing overlay
+  document.getElementById(OVERLAY_ID)?.remove();
+
+  const overlay = document.createElement('div');
+  overlay.id = OVERLAY_ID;
+  overlay.innerHTML = `
+    <div class="ncr-print-inner">
+      <div class="ncr-action-bar" style="
+        display:flex; justify-content:space-between; align-items:center;
+        margin-bottom:16px;
+      ">
+        <button id="ncr-btn-close" style="
+          padding:7px 20px; border-radius:4px; cursor:pointer;
+          font-size:12px; font-weight:600;
+          background:#f3f4f6; color:#374151; border:1px solid #d1d5db;
+        ">← Back to Workspace</button>
+        <button id="ncr-btn-print" style="
+          padding:7px 20px; border-radius:4px; cursor:pointer;
+          font-size:12px; font-weight:600;
+          background:#0ea5e9; color:#fff; border:none;
+        ">🖨&nbsp; Print / Save as PDF</button>
+      </div>
+      ${bodyHtml}
+    </div>
+  `;
+
+  document.body.appendChild(overlay);
+
+  // Wire buttons via addEventListener — never inline onclick on injected HTML
+  overlay.querySelector('#ncr-btn-close')!.addEventListener('click', () => {
+    overlay.remove();
+  });
+  overlay.querySelector('#ncr-btn-print')!.addEventListener('click', () => {
+    window.print();
+  });
 }
