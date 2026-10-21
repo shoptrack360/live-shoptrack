@@ -1016,7 +1016,7 @@ export default function WoWorkflow({ wo, session, onRefresh }: Props) {
       const res = await fetch(`/api/wo-template/${wo.id}/sign`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ step, signedBy: session.username, stampNumber: session.stampNumber, fields }),
+        body: JSON.stringify({ step, signedBy: session.username, stampNumber: session.stampNumber, role: session.role, fields }),
       });
       if (!res.ok) {
         const data = await res.json() as { error?: string };

@@ -112,20 +112,65 @@ async function sendWoClosureEmail(
   }
 }
 
+// Role gates mirror WO_STEP_ROLE_GATES in the frontend — kept in sync here.
+const STEP_ROLE_GATES: Record<number, string[]> = {
+  1: ['inspector', 'manufacturing_engineer', 'admin'],
+  2: ['manufacturing_engineer', 'admin'],
+  3: ['manufacturing_engineer', 'admin'],
+  4: ['tech', 'manufacturing_engineer', 'admin'],
+  5: ['qa', 'admin'],
+  6: ['qa', 'admin'],
+  7: ['admin'],
+};
+
 export default async function handler(req: Request, res: Response) {
   try {
     const id = Number(req.params.id);
-    const { step, signedBy, stampNumber, fields } = req.body as {
+    const { step, signedBy, stampNumber, fields, role } = req.body as {
       step: number;
       signedBy: string;
       stampNumber?: string;
       fields?: Record<string, unknown>;
+      role?: string;
     };
 
     if (!id || !step || !signedBy) {
       return res.status(400).json({ error: 'id, step, and signedBy are required' });
     }
 
+    // ── Guard 1: step must be in range ────────────────────────────────────────
+    if (step < 1 || step > 7) {
+      return res.status(400).json({ error: 'Invalid step number (1–7)' });
+    }
+
+    // ── Guard 2: fetch current WO state and verify step order ─────────────────
+    const woRows = await db
+      .select({ currentStep: woTemplates.currentStep, woType: woTemplates.woType })
+      .from(woTemplates)
+      .where(eq(woTemplates.id, id))
+      .limit(1);
+
+    if (!woRows.length) {
+      return res.status(404).json({ error: 'WO not found' });
+    }
+
+    const { currentStep, woType } = woRows[0];
+
+    if (currentStep !== step) {
+      return res.status(409).json({
+        error: `Step out of order — WO is on step ${currentStep}, cannot sign step ${step}`,
+      });
+    }
+
+    // ── Guard 3: role must be permitted for this step ─────────────────────────
+    const allowedRoles = STEP_ROLE_GATES[step] ?? [];
+    if (role && !allowedRoles.includes(role)) {
+      return res.status(403).json({
+        error: `Role '${role}' is not permitted to sign step ${step}`,
+      });
+    }
+
+    const isMfg = woType === 'mfg';
     const now = new Date();
     const update: Record<string, unknown> = {
       currentStep: step + 1,
@@ -165,9 +210,6 @@ export default async function handler(req: Request, res: Response) {
         if (stampNumber) update.qaFinalStamp = stampNumber;
         const qaFinal = (fields?.qaFinalResult as string | undefined) ?? 'APPROVED';
         // For Mfg WOs (no step 7), step 6 sign-off closes the WO
-        const woRows = await db.select({ woType: woTemplates.woType })
-          .from(woTemplates).where(eq(woTemplates.id, id)).limit(1);
-        const isMfg = woRows[0]?.woType === 'mfg';
         if (isMfg) {
           update.woStatus = qaFinal === 'REJECTED' ? 'FINAL_REJECTED' : 'CLOSED';
         } else {
@@ -191,6 +233,7 @@ export default async function handler(req: Request, res: Response) {
         return res.status(400).json({ error: 'Invalid step number (1–7)' });
     }
 
+    // Steps 1–5 and 7 fall through here; step 6 returns early above.
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     await (db.update(woTemplates) as any).set(update).where(eq(woTemplates.id, id));
 
