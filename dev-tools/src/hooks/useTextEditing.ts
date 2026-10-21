@@ -237,6 +237,10 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
   const editorRootRef = useRef<Root | null>(null);
   const lexicalCommitRef = useRef<(() => void) | null>(null);
+  // Monotonic editing-session token. Bumped every time the editor is torn down so callbacks
+  // captured by an earlier (possibly still-unmounting) editor instance can recognise they are
+  // stale and must not touch the session that replaced them.
+  const editSessionRef = useRef(0);
 
   // Optimistic preview overlay — shows new content without mutating React DOM
   const overlayRef = useRef<HTMLElement | null>(null);
@@ -247,6 +251,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
   // ── Cleanup Lexical overlay ──
 
   const cleanupEditor = useCallback(() => {
+    editSessionRef.current += 1;
     if (editorRootRef.current) {
       editorRootRef.current.unmount();
       editorRootRef.current = null;
@@ -762,6 +767,13 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
       const allowBlockFormatting = !brParent && isBodyTextElement(element);
 
+      // Token for THIS session. `cleanupEditor` bumps `editSessionRef` on every teardown, so a
+      // callback fired by an outgoing editor instance (deferred unmount, late outside-mousedown,
+      // late Escape) after this session has been replaced sees a mismatch and does nothing —
+      // it must neither save its stale text nor tear down the replacement session.
+      const mySession: number = editSessionRef.current;
+      const isCurrentSession = (): boolean => editSessionRef.current === mySession;
+
       root.render(
         createElement(InlineLexicalEditor, {
           initialHtml,
@@ -770,6 +782,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
           allowBlockFormatting,
           targetElement: element,
           onCommit: (newText: string, newHtml: string | null) => {
+            if (!isCurrentSession()) return;
             if (brParent) {
               handleSegmentCommit(element, brParent, parentOriginalText, newText, newHtml);
             } else {
@@ -777,6 +790,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
             }
           },
           onCancel: () => {
+            if (!isCurrentSession()) return;
             handleCancel(element);
           },
           externalCommitRef: lexicalCommitRef,

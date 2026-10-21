@@ -148,8 +148,11 @@ function CommitPlugin({ onCommit, onCancel, commitRef, externalCommitRef }: {
     commitRef.current = doCommit;
     if (externalCommitRef) externalCommitRef.current = doCommit;
     return () => {
-      commitRef.current = null;
-      if (externalCommitRef) externalCommitRef.current = null;
+      // Only clear refs that still point at THIS editor. `root.unmount()` can run after the
+      // next editing session has already published its own commit — nulling unconditionally
+      // would strip the new session's commit and force stopEditing(true) onto the error/cancel path.
+      if (commitRef.current === doCommit) commitRef.current = null;
+      if (externalCommitRef && externalCommitRef.current === doCommit) externalCommitRef.current = null;
     };
   }, [doCommit, commitRef, externalCommitRef]);
 
@@ -391,10 +394,18 @@ export default function InlineLexicalEditor({
 
   useTrackElement(targetElement, toolbarRef, editorRef, handleOffScreen);
 
+  // One outside-mousedown per editor instance. `settledRef` makes the listener inert the moment
+  // it has fired once (or the effect cleaned up) so a deferred `root.unmount()` can't let a
+  // stale listener commit/cancel again on the click that opens the NEXT editing session.
+  const settledRef = useRef(false);
   useEffect(() => {
+    settledRef.current = false;
     const handleMouseDown = (e: MouseEvent) => {
+      if (settledRef.current) return;
       const root = containerRef.current;
       if (root && !root.contains(e.target as Node)) {
+        settledRef.current = true;
+        document.removeEventListener('mousedown', handleMouseDown);
         // Hide editor before Lexical processes blur (prevents re-render flash).
         // Don't show the original element here — the commit callback handles it
         // synchronously (silentCleanup or overlay creation).
@@ -404,7 +415,10 @@ export default function InlineLexicalEditor({
       }
     };
     document.addEventListener('mousedown', handleMouseDown);
-    return () => document.removeEventListener('mousedown', handleMouseDown);
+    return () => {
+      settledRef.current = true;
+      document.removeEventListener('mousedown', handleMouseDown);
+    };
   }, [onCancel, targetElement]);
 
   const handleCommit = useCallback((html: string) => {

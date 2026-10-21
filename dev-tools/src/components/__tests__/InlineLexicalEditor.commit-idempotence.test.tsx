@@ -77,3 +77,50 @@ describe('InlineLexicalEditor - CommitPlugin idempotence', () => {
     expect(onCommit).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('InlineLexicalEditor - teardown of a replaced instance', () => {
+  // useTextEditing shares ONE lexicalCommitRef across sessions. When session A's
+  // root.unmount() runs after session B has already published its commit into that
+  // ref, A's cleanup must not null it out — otherwise stopEditing(true) for B finds
+  // no commit and falls onto the error/cancel path.
+  it("unmounting the previous editor does not clear the next editor's externalCommitRef", () => {
+    const onCommitA = vi.fn();
+    const onCommitB = vi.fn();
+    const externalCommitRef = makeExternalCommitRef();
+
+    const a = render(
+      createElement(InlineLexicalEditor, {
+        initialHtml: 'first',
+        computedStyles: {},
+        onCommit: onCommitA,
+        onCancel: vi.fn(),
+        targetElement: makeTargetElement('first'),
+        externalCommitRef,
+      }),
+    );
+    const commitA = externalCommitRef.current;
+    expect(commitA).not.toBeNull();
+
+    render(
+      createElement(InlineLexicalEditor, {
+        initialHtml: 'second',
+        computedStyles: {},
+        onCommit: onCommitB,
+        onCancel: vi.fn(),
+        targetElement: makeTargetElement('second'),
+        externalCommitRef,
+      }),
+    );
+    const commitB = externalCommitRef.current;
+    expect(commitB).not.toBeNull();
+    expect(commitB).not.toBe(commitA);
+
+    // Deferred teardown of A lands after B has already claimed the shared ref.
+    a.unmount();
+
+    expect(externalCommitRef.current).toBe(commitB);
+    externalCommitRef.current!();
+    expect(onCommitB).toHaveBeenCalledTimes(1);
+    expect(onCommitA).not.toHaveBeenCalled();
+  });
+});
