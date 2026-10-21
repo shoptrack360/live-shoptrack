@@ -11,11 +11,6 @@
       "subtitle": "Eight distinct roles control module access, data visibility, and Admin Panel permissions. Roles are assigned at import or via the Users tab — one role per user.",
       "steps": [
         {
-          "label": "owner — Master key login only",
-          "detail": "Full platform access including system-level settings. Cannot be created via CSV import.",
-          "id": "qDbeRsBABSUwzLYpAz5E-"
-        },
-        {
           "label": "admin / system — Full workspace + Admin Panel",
           "detail": "Access to all workspace modules and the full Admin Panel. Suitable for internal managers and system administrators.",
           "id": "vWwzy5CVXvZrAg2ZVZR9p"
