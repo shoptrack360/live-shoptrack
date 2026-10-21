@@ -254,3 +254,82 @@ describe('DevelopmentMode EDIT_MODE_ENABLED containerSelectEnabled wiring', () =
     expect(screen.queryByTestId('edit-hover-element-tag')).toBeNull();
   });
 });
+
+function dispatchThemeMessage(
+  type: string,
+  extra: Record<string, unknown> = {},
+): void {
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: { type, ...extra },
+        origin: 'https://builder.example.com',
+      }),
+    );
+  });
+}
+
+describe('DevelopmentMode theme preview message wiring', () => {
+  beforeEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+    document.documentElement.removeAttribute('data-airo-theme-preview-prior');
+    document.documentElement.style.cssText = '';
+    hoverBarProps = null;
+    toolbarMode = false;
+    pointerPosition = { x: 40, y: 80 };
+
+    const heading: HTMLElement = document.createElement('h1');
+    heading.textContent = 'Hello';
+    document.body.appendChild(heading);
+    hoveredElement = { type: 'content', element: heading };
+
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class IntersectionObserver {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    vi.stubGlobal(
+      'ResizeObserver',
+      class ResizeObserver {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    document.documentElement.removeAttribute('data-airo-theme-preview-prior');
+    document.documentElement.style.cssText = '';
+    localStorage.clear();
+  });
+
+  it.each([
+    { clearType: 'CLEAR_THEME_PREVIEW' },
+    { clearType: 'REVERT_THEME' },
+  ])('applies a preview and clears it with $clearType', async ({ clearType }: { clearType: string }) => {
+    render(createElement(DevelopmentMode));
+
+    dispatchThemeMessage('PREVIEW_THEME', {
+      palette: { primary: '#3366cc' },
+    });
+
+    await waitFor(() => {
+      expect(
+        document.documentElement.style.getPropertyValue('--primary'),
+      ).not.toBe('');
+    });
+
+    dispatchThemeMessage(clearType);
+
+    await waitFor(() => {
+      expect(
+        document.documentElement.style.getPropertyValue('--primary'),
+      ).toBe('');
+    });
+  });
+});

@@ -9,9 +9,10 @@ const BAR_STACK_GAP = 6;
 const ESTIMATED_TOOLBAR_WIDTH = 350;
 const ESTIMATED_LINK_BAR_WIDTH = 280;
 /**
- * Widest the grouped non-text bar can render: the ~66px Delete/Reference pill
- * plus the QuickEditBar at its natural 320px. The group's own `maxWidth` must
- * stay in step with this, or placement reserves less space than it occupies.
+ * Width the grouped non-text bar renders at: the ~66px Delete/Reference pill
+ * plus the QuickEditBar at its natural 320px. The group must set this as its
+ * own `width` and stay in step with it; as a `maxWidth` alone the row
+ * shrink-to-fits and the QuickEditBar never reaches its 320px.
  */
 export const ESTIMATED_NON_TEXT_BAR_WIDTH = 388;
 const ESTIMATED_TOOLBAR_HEIGHT = 40;

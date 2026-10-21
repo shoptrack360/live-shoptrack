@@ -90,7 +90,8 @@ const NON_TEXT_BAR_GROUP_STYLES: React.CSSProperties = {
   alignItems: "flex-start",
   zIndex: 10000,
   pointerEvents: "auto",
-  maxWidth: `min(${ESTIMATED_NON_TEXT_BAR_WIDTH}px, calc(100vw - ${EDGE_MARGIN * 2}px))`,
+  width: `${ESTIMATED_NON_TEXT_BAR_WIDTH}px`,
+  maxWidth: `calc(100vw - ${EDGE_MARGIN * 2}px)`,
 };
 
 // AIROBUILD-1556: object-cover <img> with overlaid siblings = hero backdrop.
@@ -423,7 +424,7 @@ export default function ElementHoverBar({
       // container selection renders ~460px against a 350px estimate and the link bar's
       // own maxWidth allows 360px against 280px, so clamping on the estimate left their
       // outermost controls outside the viewport at either edge. The non-text group keeps
-      // its estimate, which NON_TEXT_BAR_GROUP_STYLES already enforces as a maxWidth.
+      // its estimate, which NON_TEXT_BAR_GROUP_STYLES already enforces as its width.
       const measuredToolbarWidth: number = isNonTextBarMode
         ? 0
         : (document.querySelector(".edit-mode-hover-bar")?.getBoundingClientRect().width ?? 0);
@@ -1093,7 +1094,7 @@ export default function ElementHoverBar({
             {referenceButton}
           </HoverBar>
           <QuickEditBar
-            style={{ minWidth: 0 }}
+            style={{ flex: 1, minWidth: 0 }}
             onSubmit={handleQuickEditSubmit}
             onDismiss={handleQuickEditDismiss}
             speech={speech}

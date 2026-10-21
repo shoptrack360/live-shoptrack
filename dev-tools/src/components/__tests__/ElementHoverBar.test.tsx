@@ -1265,13 +1265,24 @@ describe('ElementHoverBar - non-text element bar', () => {
     expect(findDeleteMediaCall()).toBeTruthy();
   });
 
-  it('caps the grouped bar at the width placement reserves for it, so Send stays on screen', () => {
+  it('sizes the grouped bar to the width placement reserves for it, so Send stays on screen', () => {
     const card: HTMLElement = makeCommerceCard();
     renderHoverBar({ type: 'content', element: card }, true);
     openToolbar(card);
 
     const group = document.querySelector('div[data-airo-dev-tools]') as HTMLElement;
-    expect(group.style.maxWidth).toBe(`min(${ESTIMATED_NON_TEXT_BAR_WIDTH}px, calc(100vw - 32px))`);
+    expect(group.style.width).toBe(`${ESTIMATED_NON_TEXT_BAR_WIDTH}px`);
+    expect(group.style.maxWidth).toBe('calc(100vw - 32px)');
+  });
+
+  it('lets the Ask Airo bar grow into the whole budget, so its placeholder is not clipped', () => {
+    const card: HTMLElement = makeCommerceCard();
+    renderHoverBar({ type: 'content', element: card }, true);
+    openToolbar(card);
+
+    expect(quickEditBarMock.render).toHaveBeenCalledWith(
+      expect.objectContaining({ style: { flex: 1, minWidth: 0 } }),
+    );
   });
 
   it('keeps the legacy lone-Reference toolbar when the flag is off', () => {
