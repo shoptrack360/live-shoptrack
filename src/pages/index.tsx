@@ -1378,10 +1378,11 @@ export default function HomePage() {
                         </div>
                       </SectionBand>
 
-                      <SectionBand label="Planning" moduleCount={2} accent={accentPlan}>
-                        <div className="grid grid-cols-2 gap-1">
-                          <SectionTile Icon={ClipboardList} label="Product Planning" accent={accentPlan} onClick={() => navigate('/planning')} />
-                          <SectionTile Icon={FilePen}       label="WO Planning"      accent={accentPlan} onClick={() => navigate('/wo-template')} />
+                      <SectionBand label="Planning" moduleCount={3} accent={accentPlan}>
+                        <div className="grid grid-cols-3 gap-1">
+                          <SectionTile Icon={ClipboardList} label="Product Planning"    accent={accentPlan} onClick={() => navigate('/planning')} />
+                          <SectionTile Icon={FilePen}       label="WO Planning"         accent={accentPlan} onClick={() => navigate('/wo-template')} />
+                          <SectionTile Icon={BookOpen}      label="Operations Manual"   accent={accentPlan} onClick={() => navigate('/admin?tab=instructions')} />
                         </div>
                       </SectionBand>
                     </div>
