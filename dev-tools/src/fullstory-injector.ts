@@ -65,29 +65,6 @@ export function injectFullStory() {
     g.clearUserCookie = function() {}
     g.setVars = function(n: any, p: any) { g('setVars', [n, p]) }
   })(window, document, (window as any)['_fs_namespace'], 'script', 'user', null, null, null)
-
-  // Simple FullStory initialization - minimal approach
-  const initializeFS = () => {
-    if (typeof window !== 'undefined' && (window as any).FS && (window as any).FS.init) {
-      // Initialize FullStory with essential iframe support
-      ;(window as any).FS.init({ 
-        orgId: 'YKBRC',
-        recordCrossDomainIFrames: true
-      })
-      
-      const mode = window !== window.top ? 'iframe' : 'standalone'
-    } else {
-      // Retry after short delay
-      setTimeout(initializeFS, 100)
-    }
-  }
-
-  // Initialize when ready
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initializeFS)
-  } else {
-    initializeFS()
-  }
 }
 
 // Auto-inject on import in development (same as dev tools)
