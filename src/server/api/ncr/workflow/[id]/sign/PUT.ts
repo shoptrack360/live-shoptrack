@@ -119,23 +119,67 @@ async function sendNcrClosureEmail(
   }
 }
 
+// Role gates mirror STEP_ROLE_GATES in NcrWorkflow.tsx — kept in sync here.
+const STEP_ROLE_GATES: Record<number, string[]> = {
+  1: ['inspector', 'admin'],
+  2: ['manufacturing_engineer', 'admin'],
+  3: ['mrb_engineer', 'admin'],
+  4: ['manufacturing_engineer', 'admin'],
+  5: ['inspector', 'qa', 'admin'],
+  6: ['qa', 'inspector', 'admin'],
+};
+
 export default async function handler(req: Request, res: Response) {
   try {
     const id = Number(req.params.id);
-    const { type, step, signedBy, stampNumber, fields } = req.body as {
+    const { type, step, signedBy, stampNumber, fields, role } = req.body as {
       type: 'shop' | 'rec';
       step: number;
       signedBy: string;
       stampNumber?: string;
       fields?: Record<string, unknown>;
+      role?: string;
     };
 
     if (!id || !step || !signedBy) {
       return res.status(400).json({ error: 'id, step, and signedBy are required' });
     }
 
-    const now = new Date();
+    // ── Guard 1: step must be in range ────────────────────────────────────────
+    if (step < 1 || step > 6) {
+      return res.status(400).json({ error: 'Invalid step number (1–6)' });
+    }
+
     const table = type === 'rec' ? recNcrForms : ncrWorkflow;
+
+    // ── Guard 2: fetch current NCR state and verify step order ────────────────
+    const currentRows = await db
+      .select({ currentStep: (table as typeof ncrWorkflow).currentStep })
+      .from(table as typeof ncrWorkflow)
+      .where(eq(table.id, id))
+      .limit(1) as { currentStep: number }[];
+
+    if (!currentRows.length) {
+      return res.status(404).json({ error: 'NCR not found' });
+    }
+
+    const { currentStep } = currentRows[0];
+
+    if (currentStep !== step) {
+      return res.status(409).json({
+        error: `Step out of order — NCR is on step ${currentStep}, cannot sign step ${step}`,
+      });
+    }
+
+    // ── Guard 3: role must be permitted for this step ─────────────────────────
+    const allowedRoles = STEP_ROLE_GATES[step] ?? [];
+    if (role && !allowedRoles.includes(role)) {
+      return res.status(403).json({
+        error: `Role '${role}' is not permitted to sign step ${step}`,
+      });
+    }
+
+    const now = new Date();
 
     // Build the update payload
     const update: Record<string, unknown> = {

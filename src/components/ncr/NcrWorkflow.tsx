@@ -450,6 +450,7 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
           step,
           signedBy: session.username,
           stampNumber: stampToUse,
+          role: session.role,
           fields,
         }),
       });
