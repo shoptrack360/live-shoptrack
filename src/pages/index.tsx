@@ -1378,11 +1378,10 @@ export default function HomePage() {
                         </div>
                       </SectionBand>
 
-                      <SectionBand label="Planning" moduleCount={3} accent={accentPlan}>
-                        <div className="grid grid-cols-3 gap-1">
-                          <SectionTile Icon={ClipboardList} label="Product Planning"    accent={accentPlan} onClick={() => navigate('/planning')} />
-                          <SectionTile Icon={FilePen}       label="WO Planning"         accent={accentPlan} onClick={() => navigate('/wo-template')} />
-                          <SectionTile Icon={BookOpen}      label="Instructions"        accent={accentPlan} onClick={() => navigate('/admin?tab=instructions')} />
+                      <SectionBand label="Planning" moduleCount={2} accent={accentPlan}>
+                        <div className="grid grid-cols-2 gap-1">
+                          <SectionTile Icon={ClipboardList} label="Product Planning" accent={accentPlan} onClick={() => navigate('/planning')} />
+                          <SectionTile Icon={FilePen}       label="WO Planning"      accent={accentPlan} onClick={() => navigate('/wo-template')} />
                         </div>
                       </SectionBand>
                     </div>
@@ -1399,7 +1398,7 @@ export default function HomePage() {
 
                       <SectionBand label="Instructions" moduleCount={3} accent={accentInst}>
                         <div className="grid grid-cols-3 gap-1">
-                          <SectionTile Icon={BookOpen}   label="Visitor Guide"   accent={accentInst} onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))} />
+                          <SectionTile Icon={BookOpen}   label="Instructions"    accent={accentInst} onClick={() => navigate('/admin?tab=instructions')} />
                           <SectionTile Icon={BookMarked} label="Platform Guide"  accent={accentInst} onClick={() => navigate('/platform-guide')} />
                           <SectionTile Icon={Share2}     label="System Overview" accent={accentInst} onClick={() => navigate('/system-overview')} />
                         </div>
