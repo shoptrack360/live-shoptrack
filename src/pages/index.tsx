@@ -1400,7 +1400,7 @@ export default function HomePage() {
                         <div className="grid grid-cols-3 gap-1">
                           <SectionTile Icon={BookOpen}   label="Visitor Guide"   accent={accentInst} onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))} />
                           <SectionTile Icon={BookMarked} label="Platform Guide"  accent={accentInst} onClick={() => navigate('/platform-guide')} />
-                          <SectionTile Icon={Share2}     label="System Overview" accent={accentInst} onClick={() => navigate('/platform-guide')} />
+                          <SectionTile Icon={Share2}     label="System Overview" accent={accentInst} onClick={() => navigate('/platform-guide#system-overview')} />
                         </div>
                       </SectionBand>
                     </div>

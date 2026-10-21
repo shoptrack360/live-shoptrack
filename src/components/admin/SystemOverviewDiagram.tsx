@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { ChevronDown, RotateCcw } from 'lucide-react';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface Module {
@@ -159,6 +159,17 @@ const TIER_COLORS: Record<number, string> = {
 export default function SystemOverviewDiagram({ defaultOpen = false }: { defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const [activeId, setActiveId] = useState<string | null>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+
+  // Scroll into view when navigated to via #system-overview hash
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (window.location.hash === '#system-overview' && wrapperRef.current) {
+      setTimeout(() => {
+        wrapperRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    }
+  }, []);
 
   const activeModule = activeId ? MODULES.find(m => m.id === activeId) ?? null : null;
   const activeFeedIds = activeModule?.feeds ?? [];
@@ -180,6 +191,8 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
 
   return (
     <div
+      id="system-overview"
+      ref={wrapperRef}
       className="rounded-xl overflow-hidden mb-4"
       style={{ border: '1px solid hsl(var(--primary) / 0.25)' }}>
 
@@ -366,6 +379,15 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
                     style={{ background: `hsl(var(${activeModule.color}) / 0.12)`, color: `hsl(var(${activeModule.color}) / 0.7)` }}>
                     {TIER_LABELS[activeModule.tier]}
                   </span>
+                  {/* Reset button */}
+                  <button
+                    onClick={() => setActiveId(null)}
+                    className="ml-auto flex items-center gap-1 px-2 py-0.5 rounded-sm text-[9px] font-mono tracking-wider transition-opacity hover:opacity-80"
+                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+                    title="Clear selection">
+                    <RotateCcw size={9} />
+                    Reset
+                  </button>
                 </div>
                 <p className="text-[11px] leading-relaxed" style={{ color: 'hsl(var(--foreground))' }}>
                   {activeModule.desc}
@@ -409,7 +431,7 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
               </div>
             ) : (
               <p className="text-[10.5px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Click any module node above to see its role, dependencies, and what it feeds into.
+                Click any module node above to see its role, dependencies, and what it feeds into. Click the same node again or use Reset to clear the selection.
               </p>
             )}
           </div>
