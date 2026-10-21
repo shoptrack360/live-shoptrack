@@ -229,9 +229,15 @@ td.val-wide { background: #fff; }
   color: #888;
 }
 
+@page {
+  size: letter portrait;
+  margin: 0.5in;
+}
+
 @media print {
   .action-bar { display: none !important; }
-  body { padding: 10px 14px; }
+  body { padding: 0; background: #fff; }
+  .page { max-width: 100%; }
 }
 `;
 
@@ -579,7 +585,7 @@ function page(ncrNum: string, titleSuffix: string, css: string, body: string): s
 <body>
   <div class="page">
     <div class="action-bar">
-      <button class="btn btn-close" onclick="window.close();">← Back to Workspace</button>
+      <button class="btn btn-close" onclick="if(window.opener&&!window.opener.closed){window.close();}else{window.location.href='/ncr';}">← Back to Workspace</button>
       <button class="btn btn-print" onclick="window.print();">🖨&nbsp; Print / Save as PDF</button>
     </div>
     ${body}
