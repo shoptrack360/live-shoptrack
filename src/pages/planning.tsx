@@ -844,8 +844,8 @@ function TrainingPanelView({ rows }: { rows: EmployeeTrainingRow[] }) {
               {empRows.length === 0 ? (
                 <tr><td colSpan={6} className="px-4 py-6 text-center" style={dimText}>No records</td></tr>
               ) : empRows.map((r, i) => {
-                const isExpired = r.expiryDate && new Date(r.expiryDate) < new Date();
-                const isSoon    = !isExpired && r.expiryDate && (() => {
+                const isExpired = !!r.expiryDate && new Date(r.expiryDate) < new Date();
+                const isSoon    = !isExpired && !!r.expiryDate && (() => {
                   const diff = (new Date(r.expiryDate!).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
                   return diff >= 0 && diff <= 90;
                 })();
@@ -921,8 +921,8 @@ function TrainingPanelView({ rows }: { rows: EmployeeTrainingRow[] }) {
               {taskRows.length === 0 ? (
                 <tr><td colSpan={6} className="px-4 py-6 text-center" style={dimText}>No records</td></tr>
               ) : taskRows.map((r, i) => {
-                const isExpired = r.expiryDate && new Date(r.expiryDate) < new Date();
-                const isSoon    = !isExpired && r.expiryDate && (() => {
+                const isExpired = !!r.expiryDate && new Date(r.expiryDate) < new Date();
+                const isSoon    = !isExpired && !!r.expiryDate && (() => {
                   const diff = (new Date(r.expiryDate!).getTime() - Date.now()) / (1000 * 60 * 60 * 24);
                   return diff >= 0 && diff <= 90;
                 })();
@@ -1231,17 +1231,17 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
   const filteredRows = rows.filter(r => {
     if (!filterText.trim()) return true;
     const q = filterText.trim().toLowerCase();
-    if (filterField === 'employeeName') return r.employeeName?.toLowerCase().includes(q);
-    if (filterField === 'badgeNumber')  return r.badgeNumber?.toLowerCase().includes(q);
-    if (filterField === 'taskNumber')   return r.taskNumber?.toLowerCase().includes(q);
-    if (filterField === 'trainingType') return r.trainingType?.toLowerCase().includes(q);
+    if (filterField === 'employeeName') return r.employeeName.toLowerCase().includes(q);
+    if (filterField === 'badgeNumber')  return r.badgeNumber.toLowerCase().includes(q);
+    if (filterField === 'taskNumber')   return (r.taskNumber ?? '').toLowerCase().includes(q);
+    if (filterField === 'trainingType') return r.trainingType.toLowerCase().includes(q);
     // 'all' — search across key fields
     return (
-      r.employeeName?.toLowerCase().includes(q) ||
-      r.badgeNumber?.toLowerCase().includes(q)  ||
-      r.taskNumber?.toLowerCase().includes(q)   ||
-      r.trainingType?.toLowerCase().includes(q) ||
-      r.trainingId?.toLowerCase().includes(q)
+      r.employeeName.toLowerCase().includes(q) ||
+      r.badgeNumber.toLowerCase().includes(q)  ||
+      (r.taskNumber ?? '').toLowerCase().includes(q)   ||
+      r.trainingType.toLowerCase().includes(q) ||
+      r.trainingId.toLowerCase().includes(q)
     );
   });
 
