@@ -579,8 +579,8 @@ function page(ncrNum: string, titleSuffix: string, css: string, body: string): s
 <body>
   <div class="page">
     <div class="action-bar">
-      <button class="btn btn-close" onclick="if(window.opener){window.close();}else{window.location.href='/ncr';}">← Back to NCR Log</button>
-      <button class="btn btn-print" onclick="window.print()">🖨&nbsp; Print / Save as PDF</button>
+      <button class="btn btn-close" onclick="window.close();">← Back to Workspace</button>
+      <button class="btn btn-print" onclick="window.print();">🖨&nbsp; Print / Save as PDF</button>
     </div>
     ${body}
   </div>
@@ -596,14 +596,12 @@ export function openPrintView(ncr: AnyNcr, mode: 'step4' | 'step6', ncrType: Ncr
     ? buildRecHtml(ncr as RecNcr, mode)
     : buildShopHtml(ncr as ShopNcr, mode);
 
-  // Use a Blob URL instead of document.write to avoid unsafe DOM injection
-  const blob = new Blob([html], { type: 'text/html' });
-  const url = URL.createObjectURL(blob);
-  const win = window.open(url, '_blank');
-  if (win) {
-    // Revoke the object URL after the window has loaded to free memory
-    win.addEventListener('load', () => URL.revokeObjectURL(url), { once: true });
-  } else {
-    URL.revokeObjectURL(url);
-  }
+  // Open a blank window first, then write HTML directly into it.
+  // This keeps window.opener intact so the "← Back" button and
+  // window.print() both work correctly across all browsers.
+  const win = window.open('', '_blank');
+  if (!win) return;
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
 }
