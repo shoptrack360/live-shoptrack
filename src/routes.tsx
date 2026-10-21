@@ -34,8 +34,9 @@ import InventoryReportPage from './pages/reports/inventory';
 import SupportKbPage from './pages/support-kb';
 import PlatformGuidePage from './pages/platform-guide';
 import ReportsPage from './pages/reports';
-import MroDemoPage from './pages/mro-demo';
+import SystemOverviewPage from './pages/system-overview';
 import TeamHoursReportPage from './pages/team-hours-report';
+import MroDemoPage from './pages/mro-demo';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -161,6 +162,10 @@ export const routes: RouteObject[] = [
   {
     path: '/mro-demo',
     element: <MroDemoPage />,
+  },
+  {
+    path: '/system-overview',
+    element: <SystemOverviewPage />,
   },
   {
     id: 'airo-not-found',

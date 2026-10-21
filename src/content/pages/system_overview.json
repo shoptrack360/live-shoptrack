@@ -1,0 +1,8 @@
+{
+  "heading": "Module Flow & Data Dependencies",
+  "subheading": "Data Dependencies",
+  "subtitle": "13 modules across 6 tiers. Click any node to trace what it receives from and what it feeds into. Use Reset or click the same node again to clear the selection.",
+  "eyebrow": "· System Overview",
+  "backLabel": "← Workspace",
+  "breadcrumb": "/ System Overview"
+}

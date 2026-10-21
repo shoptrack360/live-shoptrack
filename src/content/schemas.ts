@@ -668,6 +668,14 @@ export const schemas = {
       "adminLabel": z.string(),
       "footerAuditNote": z.string(),
       "footerBackLink": z.string()
+    }),
+    system_overview: z.object({
+      "heading": z.string(),
+      "subheading": z.string(),
+      "subtitle": z.string(),
+      "eyebrow": z.string(),
+      "backLabel": z.string(),
+      "breadcrumb": z.string()
     })
   }
 };

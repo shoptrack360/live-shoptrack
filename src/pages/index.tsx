@@ -1382,7 +1382,7 @@ export default function HomePage() {
                         <div className="grid grid-cols-3 gap-1">
                           <SectionTile Icon={ClipboardList} label="Product Planning"    accent={accentPlan} onClick={() => navigate('/planning')} />
                           <SectionTile Icon={FilePen}       label="WO Planning"         accent={accentPlan} onClick={() => navigate('/wo-template')} />
-                          <SectionTile Icon={BookOpen}      label="Operations Manual"   accent={accentPlan} onClick={() => navigate('/admin?tab=instructions')} />
+                          <SectionTile Icon={BookOpen}      label="Instructions"        accent={accentPlan} onClick={() => navigate('/admin?tab=instructions')} />
                         </div>
                       </SectionBand>
                     </div>
@@ -1401,7 +1401,7 @@ export default function HomePage() {
                         <div className="grid grid-cols-3 gap-1">
                           <SectionTile Icon={BookOpen}   label="Visitor Guide"   accent={accentInst} onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))} />
                           <SectionTile Icon={BookMarked} label="Platform Guide"  accent={accentInst} onClick={() => navigate('/platform-guide')} />
-                          <SectionTile Icon={Share2}     label="System Overview" accent={accentInst} onClick={() => navigate('/platform-guide#system-overview')} />
+                          <SectionTile Icon={Share2}     label="System Overview" accent={accentInst} onClick={() => navigate('/system-overview')} />
                         </div>
                       </SectionBand>
                     </div>
