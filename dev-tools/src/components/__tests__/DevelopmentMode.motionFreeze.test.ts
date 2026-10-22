@@ -5,9 +5,11 @@ import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render } from '@testing-library/react'
 
+const safePostMessage = vi.hoisted(() => vi.fn())
+
 vi.mock('../../utils/postMessage', () => ({
   isOriginAllowed: vi.fn(() => true),
-  safePostMessage: vi.fn(),
+  safePostMessage,
 }))
 
 vi.mock('../../utils/translations', () => ({
@@ -110,5 +112,46 @@ describe('DevelopmentMode motion-freeze wiring', () => {
     cleanup()
 
     expect(uninstallHoverScopedFreeze).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports the connected element count for every media slot reload', () => {
+    const image = document.createElement('img')
+    image.src = '/airo-assets/images/pages/home/hero'
+    document.body.appendChild(image)
+
+    dispatchMessage({ type: 'RELOAD_MEDIA_SLOT', slotPath: 'pages/home/hero' })
+
+    expect(safePostMessage).toHaveBeenCalledWith(window.parent, {
+      type: 'MEDIA_SLOT_RELOAD_RESULT',
+      slotPath: 'pages/home/hero',
+      matchedElementCount: 1,
+    })
+  })
+
+  it('reports zero when a media slot reload has no connected match', () => {
+    dispatchMessage({ type: 'RELOAD_MEDIA_SLOT', slotPath: 'pages/home/missing' })
+
+    expect(safePostMessage).toHaveBeenCalledWith(window.parent, {
+      type: 'MEDIA_SLOT_RELOAD_RESULT',
+      slotPath: 'pages/home/missing',
+      matchedElementCount: 0,
+    })
+  })
+
+  it('echoes image-tool correlation metadata with the reload result', () => {
+    dispatchMessage({
+      type: 'RELOAD_MEDIA_SLOT',
+      slotPath: 'pages/home/missing',
+      requestId: 'request-1',
+      source: 'image-tool',
+    })
+
+    expect(safePostMessage).toHaveBeenCalledWith(window.parent, {
+      type: 'MEDIA_SLOT_RELOAD_RESULT',
+      slotPath: 'pages/home/missing',
+      matchedElementCount: 0,
+      requestId: 'request-1',
+      source: 'image-tool',
+    })
   })
 })

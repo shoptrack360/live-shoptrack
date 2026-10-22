@@ -616,7 +616,11 @@ export default function DevelopmentMode() {
       }
     }
 
-    function reloadMediaSlot(slotPath: string, isVideo?: boolean) {
+    function reloadMediaSlot(
+      slotPath: string,
+      isVideo?: boolean,
+      request?: { requestId?: string; source?: string },
+    ): void {
       revertMediaSlotPreview()
       discardMediaSlotPreviewStash()
 
@@ -635,10 +639,19 @@ export default function DevelopmentMode() {
       window.airoSetMediaSlotType?.(slotPath, committedType)
 
       const matches: HTMLElement[] = collectMediaSlotDomMatches(slotPath)
+      let matchedElementCount: number = 0
       for (const el of matches) {
         if (!document.body.contains(el)) continue
         reconcileMediaSlotElement(el, slotPath, isVideo, timestamp, mediaState.captions[slotPath])
+        matchedElementCount += 1
       }
+      send({
+        type: 'MEDIA_SLOT_RELOAD_RESULT',
+        slotPath,
+        matchedElementCount,
+        ...(request?.requestId ? { requestId: request.requestId } : {}),
+        ...(request?.source ? { source: request.source } : {}),
+      })
     }
 
     // ── Scroll-to-media timing ────────────────────────────────────────────────
@@ -1583,8 +1596,11 @@ export default function DevelopmentMode() {
               })
             }
           })
-        } else if (event.data?.type === 'RELOAD_MEDIA_SLOT' && event.data.slotPath) {
-          reloadMediaSlot(event.data.slotPath, event.data.isVideo)
+        } else if (event.data?.type === 'RELOAD_MEDIA_SLOT' && typeof event.data.slotPath === 'string' && event.data.slotPath.length > 0) {
+          reloadMediaSlot(event.data.slotPath, event.data.isVideo === true, {
+            requestId: typeof event.data.requestId === 'string' ? event.data.requestId : undefined,
+            source: typeof event.data.source === 'string' ? event.data.source : undefined,
+          })
         } else if (
           event.data?.type === 'PREVIEW_MEDIA_SLOT' ||
           event.data?.type === 'REVERT_MEDIA_SLOT' ||

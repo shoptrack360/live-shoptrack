@@ -1190,6 +1190,7 @@ export default function ElementHoverBar({
             {showImageActions && (
               <>
                 <HoverBarButton
+                  testId="element-replace-media"
                   onClick={handleReplace}
                   disabled={mediaEditLocked}
                   title={mediaEditLocked ? mediaEditLockedTitle : t("devtools_image_replace_title", "Replace image")}

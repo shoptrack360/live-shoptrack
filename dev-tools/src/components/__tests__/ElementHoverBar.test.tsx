@@ -565,7 +565,7 @@ describe('ElementHoverBar - tracking', () => {
     const hovered = makeImageHover(img, { imageUrl: 'https://x/y.jpg' });
     renderHoverBar(hovered);
     openToolbar(img);
-    fireEvent.click(screen.getByRole('button', { name: 'Replace' }));
+    fireEvent.click(screen.getByTestId('element-replace-media'));
     expect(findTrackCall('devtools.toolbar.replace_image')).toBeTruthy();
   });
 
@@ -1064,8 +1064,8 @@ describe('ElementHoverBar - Reposition "Show full image" toggle', () => {
     const img: HTMLElement = makeBackdropImageElement();
     await enterRepositionMode(img);
 
-    expect(await screen.findByRole('button', { name: 'Move left' })).toBeInTheDocument();
-    expect(screen.queryByTestId('reposition-show-full-image-button')).not.toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Move left' })).not.toBeNull();
+    expect(screen.queryByTestId('reposition-show-full-image-button')).toBeNull();
   });
 
   it('is offered for a foreground image in the same parent shape', async () => {
@@ -1073,7 +1073,7 @@ describe('ElementHoverBar - Reposition "Show full image" toggle', () => {
     const img: HTMLElement = makeBackdropImageElement({ objectFit: 'fill' });
     await enterRepositionMode(img);
 
-    expect(screen.getByTestId('reposition-show-full-image-button')).toBeInTheDocument();
+    expect(screen.getByTestId('reposition-show-full-image-button')).not.toBeNull();
   });
 
   it('sends showFullImage true in the save payload after toggling on', async () => {
@@ -1116,10 +1116,10 @@ describe('ElementHoverBar - Reposition "Show full image" toggle', () => {
     await enterRepositionMode(img);
 
     const toggle: HTMLElement = screen.getByTestId('reposition-show-full-image-button');
-    expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    expect(toggle.getAttribute('aria-pressed')).toBe('false');
 
     fireEvent.click(toggle);
-    expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    expect(toggle.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('emits a distinct tracking EID for each direction of the toggle', async () => {

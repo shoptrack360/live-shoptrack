@@ -285,6 +285,7 @@ export interface BusEventMap {
   OPEN_MEDIA_SLOT_DIALOG: { slotName: string; forkContext?: BusMediaSlotForkContext; occurrenceIndex?: number | null; skipPreviewScroll?: boolean; carouselSlotEdit?: boolean };
   OPEN_IMAGE_EDITOR: { slotName: string };
   MEDIA_SLOT_SCROLL_RESULT: { slotPath: string; totalMatches: number; currentIndex: number };
+  MEDIA_SLOT_RELOAD_RESULT: { slotPath: string; matchedElementCount: number; requestId?: string; source?: string };
   AUTO_IMPORT_MEDIA_SLOT: {
     imageUrl: string;
     devContext?: BusDevContext;
