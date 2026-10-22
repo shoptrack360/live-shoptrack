@@ -1,14 +1,16 @@
 import { isLoopRenderedElement } from "./formatOverrideMessages";
 import { isCommerceManagedContent } from "./commerce-managed-content";
 import { CONTAINER_TAGS } from "./element-detection";
-import { send, type BusElementInfo } from "./eventBus";
+import { send, type BusContentFileImage, type BusElementInfo } from "./eventBus";
 import { generatePreciseSelector, extractDevContext, getElementClassName } from "./element-helpers";
+import { extractSlotPath } from "./media-slot-dom";
 
 export type DeleteStrategy =
   | { type: "static-leaf" }
   | { type: "content-item"; collectionKey: string; itemId: string | null; itemIndex: number | null }
   | { type: "conformable-item"; page: string; arrayName: string; conformId: string | null; itemIndex: number }
   | { type: "container" }
+  | { type: "content-file-image"; fileName: string; src: string; alt: string }
   | { type: "agent-fallback" };
 
 const LEAF_TAGS: Set<string> = new Set([
@@ -34,6 +36,30 @@ function resolveCollectionKey(element: HTMLElement, key: string): string {
     searchFrom = bracketPos + 2;
   }
   return resolved;
+}
+
+/** Edit mode rewrites slot image URLs to absolute with a cache-bust query, so match on the slot path the markdown holds. */
+function markdownImageSrc(img: HTMLElement): string | null {
+  const raw: string | null = img.getAttribute("src");
+  if (!raw) return null;
+  const slot: { slotPath: string; prefix: string } | null = extractSlotPath(raw);
+  return slot ? `${slot.prefix}${slot.slotPath}` : raw;
+}
+
+/** An <img> rendered from a markdown body carries no data-dev-file, so only the content-file wrapper identifies its source. */
+function classifyContentFileImage(element: HTMLElement): DeleteStrategy | null {
+  if (element.tagName.toLowerCase() !== "img" || element.getAttribute("data-dev-file")) return null;
+  const fileName: string | null | undefined = element.closest("[data-dev-content-file]")?.getAttribute("data-dev-content-file");
+  const src: string | null = markdownImageSrc(element);
+  if (!fileName?.endsWith(".md") || !src) return null;
+  return { type: "content-file-image", fileName, src, alt: element.getAttribute("alt") ?? "" };
+}
+
+function sameSrcImages(element: HTMLElement, src: string): HTMLElement[] {
+  const container: Element | null = element.closest("[data-dev-content-file]");
+  return Array.from(container?.querySelectorAll<HTMLElement>("img") ?? []).filter(
+    (img: HTMLElement): boolean => markdownImageSrc(img) === src,
+  );
 }
 
 /** Classify how an element should be deleted, or null when deletion is not supported.
@@ -70,6 +96,9 @@ export function classifyDeleteStrategy(element: HTMLElement): DeleteStrategy | n
     }
   }
 
+  const contentFileImage: DeleteStrategy | null = classifyContentFileImage(element);
+  if (contentFileImage) return contentFileImage;
+
   const tag: string = element.tagName.toLowerCase();
   if (CONTAINER_TAGS.has(tag) && element.getAttribute("data-dev-id") && !isLoopRenderedElement(element)) {
     return { type: "container" };
@@ -92,10 +121,13 @@ export function classifyDeleteStrategy(element: HTMLElement): DeleteStrategy | n
   return null;
 }
 
-/** Build and emit the DELETE_ELEMENT bus message for a non-image element.
- *  Shared by the hover-bar trash action and the "cleared all text → delete" path
- *  so both route container/leaf/agent-fallback deletions through the same payload. */
-export function sendElementDelete(element: HTMLElement, opts?: { forceContainer?: boolean; skipAst?: boolean }): void {
+/** Build and emit the DELETE_ELEMENT bus message; with `contentFileImage` it also carries the image URL,
+ *  alt text and markdown source reference. Shared by the hover-bar trash action and the
+ *  "cleared all text → delete" path so both send container/leaf/agent-fallback deletions the same way. */
+export function sendElementDelete(
+  element: HTMLElement,
+  opts?: { forceContainer?: boolean; skipAst?: boolean; contentFileImage?: BusContentFileImage },
+): void {
   const devContext = extractDevContext(element);
   const preciseSelector: string = generatePreciseSelector(element);
   const elRect: DOMRect = element.getBoundingClientRect();
@@ -119,23 +151,30 @@ export function sendElementDelete(element: HTMLElement, opts?: { forceContainer?
       devContext,
       elementInfo,
       isVideo: false,
-      imageUrl: null,
+      imageUrl: opts?.contentFileImage ? (element as HTMLImageElement).currentSrc || (element as HTMLImageElement).src : null,
+      ...(opts?.contentFileImage ? { alt: opts.contentFileImage.alt, contentFileImage: opts.contentFileImage } : {}),
       ...(opts?.forceContainer ? { forceContainer: true } : {}),
       ...(opts?.skipAst ? { skipAst: true } : {}),
     },
   });
 }
 
-/** Dispatch a classified deletion to the correct bus message for a non-image element.
- *  Shared by the hover-bar trash action and the "cleared all text → delete" path so a
- *  content-backed item routes to DELETE_CONTENT_ITEM (removing the single content record)
- *  rather than DELETE_ELEMENT deleting the shared JSX template. */
+/** Dispatch a classified deletion to the correct bus message. Shared by the hover-bar trash action and the
+ *  "cleared all text → delete" path so a content-backed item routes to DELETE_CONTENT_ITEM (removing the
+ *  single content record) rather than DELETE_ELEMENT deleting the shared JSX template. A content-file image
+ *  computes its occurrence number and same-address count here, in the browser, before it is sent. */
 export function dispatchElementDelete(element: HTMLElement, strategy: DeleteStrategy): void {
   if (strategy.type === "content-item") {
     send({
       type: "DELETE_CONTENT_ITEM",
       data: { collectionKey: strategy.collectionKey, itemId: strategy.itemId, itemIndex: strategy.itemIndex },
     });
+    return;
+  }
+  if (strategy.type === "content-file-image") {
+    const { fileName, src, alt }: Omit<BusContentFileImage, "ordinal" | "sameSrcCount"> = strategy;
+    const sameSrc: HTMLElement[] = sameSrcImages(element, src);
+    sendElementDelete(element, { contentFileImage: { fileName, src, alt, ordinal: sameSrc.indexOf(element), sameSrcCount: sameSrc.length } });
     return;
   }
   const skipAst: boolean = strategy.type === "conformable-item" || strategy.type === "agent-fallback";

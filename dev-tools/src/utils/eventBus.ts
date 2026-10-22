@@ -138,6 +138,16 @@ export interface BusFormatOverrideUpdatePayload {
   marks: BusFormatOverrideMarks;
 }
 
+export interface BusContentFileImage {
+  fileName: string;
+  src: string;
+  alt: string;
+  /** Index among images with the same src inside the content-file wrapper. */
+  ordinal: number;
+  /** How many images with the same src the wrapper shows; the server refuses when its own count differs. */
+  sameSrcCount: number;
+}
+
 export interface BusElementDeletePayload {
   selector: string;
   preciseSelector: string;
@@ -155,6 +165,8 @@ export interface BusElementDeletePayload {
    *  direct AST removal would destroy the shared template — server skips AST and delegates
    *  to the agent instead. */
   skipAst?: boolean;
+  /** Set for an image rendered from a markdown content file; the server edits that file directly. */
+  contentFileImage?: BusContentFileImage;
 }
 
 export interface BusMediaRepositionPayload {

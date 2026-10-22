@@ -1,8 +1,11 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, vi } from 'vitest';
-import { classifyDeleteStrategy } from '../delete-strategy.js';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { classifyDeleteStrategy, dispatchElementDelete } from '../delete-strategy.js';
+import { send } from '../eventBus';
+
+vi.mock('../eventBus', () => ({ send: vi.fn() }));
 
 vi.mock('../formatOverrideMessages', () => ({
   isLoopRenderedElement: (el: HTMLElement): boolean => el.hasAttribute('data-dev-loop-rendered'),
@@ -266,6 +269,179 @@ describe('classifyDeleteStrategy', () => {
       );
       const result = classifyDeleteStrategy(element);
       expect(result?.type).toBe('conformable-item');
+    });
+  });
+
+  describe('content-file-image strategy', () => {
+    const MD_BODY: string = '<div data-dev-content-file="src/content/data/blog/post.md">%s</div>';
+
+    function inBody(inner: string, selector: string): HTMLElement {
+      return nested(MD_BODY.replace('%s', inner), selector);
+    }
+
+    it('classifies an img without data-dev-file under a markdown content-file wrapper', () => {
+      const element: HTMLElement = inBody('<img src="/img/one.jpg" alt="One">', 'img');
+      expect(classifyDeleteStrategy(element)).toEqual({
+        type: 'content-file-image',
+        fileName: 'src/content/data/blog/post.md',
+        src: '/img/one.jpg',
+        alt: 'One',
+      });
+    });
+
+    it('uses an empty alt when the img has none', () => {
+      const element: HTMLElement = inBody('<img src="/img/one.jpg">', 'img');
+      expect(classifyDeleteStrategy(element)).toMatchObject({ type: 'content-file-image', alt: '' });
+    });
+
+    it('does not claim an img that has its own data-dev-file', () => {
+      const element: HTMLElement = inBody('<img src="/img/one.jpg" data-dev-file="src/components/Hero.tsx">', 'img');
+      expect(classifyDeleteStrategy(element)).toEqual({ type: 'static-leaf' });
+    });
+
+    it('does not claim an img under a non-markdown content file', () => {
+      const element: HTMLElement = nested('<article data-dev-content-file="src/content/data/catalog.json"><img src="/a.jpg"></article>', 'img');
+      expect(classifyDeleteStrategy(element)).toBeNull();
+    });
+
+    it('does not claim an img outside any content-file wrapper', () => {
+      expect(classifyDeleteStrategy(el('<img src="/img/one.jpg">'))).toBeNull();
+    });
+
+    it('does not claim an img without a src', () => {
+      expect(classifyDeleteStrategy(inBody('<img alt="x">', 'img'))).toBeNull();
+    });
+
+    it('does not claim a non-img element under the wrapper', () => {
+      expect(classifyDeleteStrategy(inBody('<p>Text</p>', 'p'))).toBeNull();
+    });
+
+    it('lets content-list membership win over the content-file rule', () => {
+      const element: HTMLElement = nested(
+        '<div data-dev-content-file="src/content/data/blog/post.md"><ul data-dev-content-list="blog.items" data-dev-content-list-index="0" data-dev-item-id="i1"><img src="/a.jpg"></ul></div>',
+        'img'
+      );
+      expect(classifyDeleteStrategy(element)?.type).toBe('content-item');
+    });
+
+    it('still blocks commerce-managed images', () => {
+      const element: HTMLElement = inBody('<img src="/a.jpg" data-dev-source-origin="commerce">', 'img');
+      expect(classifyDeleteStrategy(element)).toBeNull();
+    });
+  });
+
+  describe('dispatchElementDelete for content-file-image', () => {
+    beforeEach(() => {
+      vi.mocked(send).mockClear();
+    });
+
+    function mountedImages(): HTMLElement[] {
+      document.body.replaceChildren();
+      const wrapper: HTMLDivElement = document.createElement('div');
+      wrapper.setAttribute('data-dev-content-file', 'src/content/data/blog/post.md');
+      // Test-only DOM fixtures built from static literal HTML, never user input.
+      // nosemgrep: javascript.browser.security.insecure-document-method.insecure-document-method, godaddy.js.jquery.security.frameworks.dom-text-interpreted-as-html
+      wrapper.innerHTML = '<img src="/img/one.jpg" alt="A"><p>x</p><img src="/img/two.jpg" alt="B"><img src="/img/one.jpg" alt="C">';
+      document.body.appendChild(wrapper);
+      return Array.from(wrapper.querySelectorAll<HTMLElement>('img'));
+    }
+
+    it('sends the file, src, alt and the occurrence among same-src images', () => {
+      const images: HTMLElement[] = mountedImages();
+      const strategy = classifyDeleteStrategy(images[2]!);
+      expect(strategy?.type).toBe('content-file-image');
+
+      dispatchElementDelete(images[2]!, strategy!);
+
+      const message = vi.mocked(send).mock.calls[0]![0] as { type: string; data: Record<string, unknown> };
+      expect(message.type).toBe('DELETE_ELEMENT');
+      expect(message.data.contentFileImage).toEqual({
+        fileName: 'src/content/data/blog/post.md',
+        src: '/img/one.jpg',
+        alt: 'C',
+        ordinal: 1,
+        sameSrcCount: 2,
+      });
+      expect(message.data.alt).toBe('C');
+      expect(String(message.data.imageUrl)).toContain('/img/one.jpg');
+      expect(message.data.skipAst).toBeUndefined();
+    });
+
+    it('reports how many images share the src so the server can refuse a mismatch', () => {
+      const images: HTMLElement[] = mountedImages();
+      dispatchElementDelete(images[0]!, classifyDeleteStrategy(images[0]!)!);
+      dispatchElementDelete(images[1]!, classifyDeleteStrategy(images[1]!)!);
+
+      const counts: number[] = vi.mocked(send).mock.calls.map(
+        (call) => (call[0] as { data: { contentFileImage: { sameSrcCount: number } } }).data.contentFileImage.sameSrcCount
+      );
+      expect(counts).toEqual([2, 1]);
+    });
+
+    it('reports ordinal 0 for the first occurrence and for a unique src', () => {
+      const images: HTMLElement[] = mountedImages();
+      dispatchElementDelete(images[0]!, classifyDeleteStrategy(images[0]!)!);
+      dispatchElementDelete(images[1]!, classifyDeleteStrategy(images[1]!)!);
+
+      const ordinals: number[] = vi.mocked(send).mock.calls.map(
+        (call) => (call[0] as { data: { contentFileImage: { ordinal: number } } }).data.contentFileImage.ordinal
+      );
+      expect(ordinals).toEqual([0, 0]);
+    });
+
+    it('leaves the payload of other strategies free of contentFileImage', () => {
+      const element: HTMLElement = el('<p data-dev-file="src/pages/index.tsx">Hi</p>');
+      dispatchElementDelete(element, { type: 'static-leaf' });
+
+      const message = vi.mocked(send).mock.calls[0]![0] as { data: Record<string, unknown> };
+      expect(message.data).not.toHaveProperty('contentFileImage');
+      expect(message.data.imageUrl).toBeNull();
+    });
+  });
+
+  describe('content-file-image with URLs rewritten by edit mode', () => {
+    const REWRITTEN: string =
+      'https://local.gasket.dev-godaddy.com:5001/airo-assets/images/blog/img-a-bread-loaf?_v=1791868917189';
+
+    beforeEach(() => {
+      vi.mocked(send).mockClear();
+    });
+
+    it('classifies with the slot path when src is absolute and cache-busted', () => {
+      const element: HTMLElement = nested(
+        `<div data-dev-content-file="src/blog/two-images.md"><img src="${REWRITTEN}" alt="A loaf"></div>`,
+        'img'
+      );
+      expect(classifyDeleteStrategy(element)).toEqual({
+        type: 'content-file-image',
+        fileName: 'src/blog/two-images.md',
+        src: '/airo-assets/images/blog/img-a-bread-loaf',
+        alt: 'A loaf',
+      });
+    });
+
+    it('keeps a non-slot absolute URL exactly as written', () => {
+      const element: HTMLElement = nested(
+        '<div data-dev-content-file="src/blog/post.md"><img src="https://cdn.example.com/a.jpg?x=1"></div>',
+        'img'
+      );
+      expect(classifyDeleteStrategy(element)).toMatchObject({ src: 'https://cdn.example.com/a.jpg?x=1' });
+    });
+
+    it('counts plain and rewritten forms of the same slot as one src when computing the ordinal', () => {
+      document.body.replaceChildren();
+      const wrapper: HTMLDivElement = document.createElement('div');
+      wrapper.setAttribute('data-dev-content-file', 'src/blog/same-image-twice.md');
+      // Test-only DOM fixtures built from static literal HTML, never user input.
+      // nosemgrep: javascript.browser.security.insecure-document-method.insecure-document-method, godaddy.js.jquery.security.frameworks.dom-text-interpreted-as-html
+      wrapper.innerHTML = `<img src="/airo-assets/images/blog/cake"><img src="https://host:5001/airo-assets/images/blog/cake?_v=7"><img src="/airo-assets/images/blog/other">`;
+      document.body.appendChild(wrapper);
+      const images: HTMLElement[] = Array.from(wrapper.querySelectorAll<HTMLElement>('img'));
+
+      dispatchElementDelete(images[1]!, classifyDeleteStrategy(images[1]!)!);
+
+      const message = vi.mocked(send).mock.calls[0]![0] as { data: { contentFileImage: { src: string; ordinal: number } } };
+      expect(message.data.contentFileImage).toMatchObject({ src: '/airo-assets/images/blog/cake', ordinal: 1, sameSrcCount: 2 });
     });
   });
 });

@@ -566,7 +566,7 @@ export default function ElementHoverBar({
       return;
     }
 
-    // content-item / conformable-item / agent-fallback carry no image data — route
+    // content-item / conformable-item / content-file-image / agent-fallback — route
     // them through the shared dispatcher so this and the text-clear path stay in sync.
     if (strategy && strategy.type !== "static-leaf" && strategy.type !== "container") {
       dispatchElementDelete(el, strategy);
