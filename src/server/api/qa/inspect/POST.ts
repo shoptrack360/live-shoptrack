@@ -19,7 +19,7 @@
  *   REJECTED → signs Step 6 with rejection note, sets ncrStatus = 'REJECTED'
  */
 import type { Request, Response } from 'express';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { db } from '../../../db/index.js';
 import {
   taskTimesheets,
@@ -153,7 +153,11 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
 
     const portalToken = req.headers['x-portal-token'] as string | undefined;
-    const session = portalToken ? validatePortalToken(portalToken) : null;
+    // Async variant guarantees the in-memory cache is fully loaded (or falls
+    // back to DB) before checking, preventing the race condition where cache
+    // hasn't finished loading after a server restart, which caused isAdminRole
+    // to resolve false and blocked admin QA submissions with "Missing required fields."
+    const session = portalToken ? await validatePortalTokenAsync(portalToken) : null;
     const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role.toLowerCase()) : false;
 
     const {

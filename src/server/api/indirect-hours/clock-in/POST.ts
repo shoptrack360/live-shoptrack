@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { checkActiveSessions, checkActiveSessionsByName } from '../../../lib/active-session-guard.js';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
 export const INDIRECT_CATEGORIES = [
   'Cleaning',
@@ -39,10 +39,14 @@ export default async function handler(req: Request, res: Response) {
       category?: string;
     };
 
-    // Resolve session role for admin bypass
+    // Resolve session role for admin bypass — async variant guarantees the
+    // in-memory cache is fully loaded (or falls back to DB) before checking,
+    // preventing the race condition where cache hasn't finished loading after
+    // a server restart, which caused isAdminRole to resolve false and blocked
+    // admin clock-ins with "name, stampNumber, and category are required."
     const rawToken = req.headers['x-portal-token'];
     const token = Array.isArray(rawToken) ? rawToken[0] : (rawToken ?? '');
-    const session = token ? validatePortalToken(token) : null;
+    const session = token ? await validatePortalTokenAsync(token) : null;
     const sessionRole = session?.role ?? '';
     const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
 

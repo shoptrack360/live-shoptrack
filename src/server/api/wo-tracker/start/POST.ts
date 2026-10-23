@@ -3,7 +3,7 @@ import { db } from '../../../db/index.js';
 import { woTracker, qaInspections, toolingCertifications } from '../../../db/schema.js';
 import { eq, and, desc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { checkActiveSessions } from '../../../lib/active-session-guard.js';
 
 function isExpired(dateStr: string | null): boolean {
@@ -29,7 +29,11 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
 
     // ── Role guard: visitor and demo are read-only ────────────────────────────
-    const session = validatePortalToken(req.headers['x-portal-token']);
+    // Async variant guarantees the in-memory cache is fully loaded (or falls
+    // back to DB) before checking, preventing the race condition where cache
+    // hasn't finished loading after a server restart, which caused isAdminRole
+    // to resolve false and blocked admin clock-ins with "Missing required fields."
+    const session = await validatePortalTokenAsync(req.headers['x-portal-token']);
     if (session && ['visitor', 'demo'].includes(session.role.toLowerCase())) {
       return res.status(403).json({ error: 'Read-only access. Starting a WO is not permitted for visitor or demo accounts.', code: 'READ_ONLY' });
     }
