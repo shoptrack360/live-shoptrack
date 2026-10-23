@@ -130,9 +130,9 @@
     "@typescript-eslint/eslint-plugin": "^8.18.2",
     "@typescript-eslint/parser": "^8.18.2",
     "@vitejs/plugin-react": "^4.3.4",
-    "@vitest/ui": "^4.1.9",
+    "@vitest/ui": "^4.1.11",
     "autoprefixer": "^10.4.27",
-    "baseline-browser-mapping": "^2.10.0",
+    "baseline-browser-mapping": "^2.11.0",
     "better-npm-audit": "^3.11.0",
     "eslint": "^9.16.0",
     "eslint-plugin-no-unsanitized": "^4.1.2",
@@ -149,7 +149,7 @@
     "tsx": "^4.22.4",
     "typescript": "^5.7.2",
     "vite": "^6.4.2",
-    "vitest": "^4.1.9",
+    "vitest": "^4.1.11",
     "xlsx": "^0.18.5"
   },
   "engines": {
@@ -159,6 +159,12 @@
     "cmdk": "^1.1.1",
     "react-day-picker": "^9.9.0",
     "fflate": "^0.8.3",
-    "minimatch": "^9.0.5"
+    "minimatch": "^9.0.5",
+    "drizzle-kit": {
+      "esbuild": "^0.28.2"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "^0.28.2"
+    }
   }
 }
