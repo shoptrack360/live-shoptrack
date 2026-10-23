@@ -104,6 +104,57 @@ export function validatePortalToken(raw: unknown): PortalSession | null {
   return session;
 }
 
+/**
+ * Async variant — awaits the cache load before checking.
+ * Use this in any handler where the role matters for access control
+ * (e.g. clock-in, where isAdminRole determines whether stampNumber is required).
+ * Falls back to a direct DB lookup if the token is still not in cache after load.
+ */
+export async function validatePortalTokenAsync(raw: unknown): Promise<PortalSession | null> {
+  if (typeof raw !== 'string' || !raw) return null;
+
+  // Wait for cache to be ready
+  if (!cacheLoaded) {
+    await loadCache();
+  }
+
+  const cached = cache.get(raw);
+  if (cached) {
+    if (Date.now() > cached.expiresAt) {
+      cache.delete(raw);
+      db.delete(portalSessions).where(eq(portalSessions.token, raw)).catch(() => {});
+      return null;
+    }
+    return cached;
+  }
+
+  // Cache miss even after load — do a direct DB lookup (handles tokens issued
+  // on another process instance or after a cache eviction edge case)
+  try {
+    const rows = await db
+      .select()
+      .from(portalSessions)
+      .where(eq(portalSessions.token, raw))
+      .limit(1);
+    if (rows.length === 0) return null;
+    const row = rows[0];
+    if (row.expiresAt.getTime() <= Date.now()) {
+      db.delete(portalSessions).where(eq(portalSessions.token, raw)).catch(() => {});
+      return null;
+    }
+    const session: PortalSession = {
+      tenantId: row.tenantId,
+      username: row.username,
+      role: row.role,
+      expiresAt: row.expiresAt.getTime(),
+    };
+    cache.set(raw, session);
+    return session;
+  } catch {
+    return null;
+  }
+}
+
 export function revokePortalToken(token: string): void {
   cache.delete(token);
   db.delete(portalSessions).where(eq(portalSessions.token, token)).catch(() => {});

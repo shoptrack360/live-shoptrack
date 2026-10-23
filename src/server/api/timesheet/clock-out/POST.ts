@@ -3,7 +3,7 @@ import { db } from '../../../db/index.js';
 import { taskTimesheets } from '../../../db/schema.js';
 import { and, eq, isNotNull, ne } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -35,7 +35,7 @@ export default async function handler(req: Request, res: Response) {
     if (finalStatus === 'IN PROGRESS') {
       const rawHeader = req.headers['x-portal-token'];
       const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
-      const session = validatePortalToken(portalToken);
+      const session = await validatePortalTokenAsync(portalToken);
       const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role.toLowerCase()) : false;
 
       // Determine the identifier to check by — stamp for techs, name for admins

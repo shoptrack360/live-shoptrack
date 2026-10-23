@@ -8201,6 +8201,22 @@
       "classifiedAt": 1792521653078,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792521570791_file_Fw876lTbgP.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a time-clock application interface showing a clock-in form and paused tasks panel, provided as evidence of a recurring technical issue the user is reporting.",
+      "fileName": "screenshot-2026-10-23T02-57-53.jpg",
+      "classifiedAt": 1792724458168,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792724273505_file_QPsO7XiZBy.jpg"
     }
   ]
 }

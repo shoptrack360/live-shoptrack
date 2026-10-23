@@ -3,7 +3,7 @@ import { db } from '../../../db/index.js';
 import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications, ncrWorkflow, recNcrForms } from '../../../db/schema.js';
 import { eq, and, desc, isNull, or, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { checkActiveSessions, checkActiveSessionsByName } from '../../../lib/active-session-guard.js';
 
 function isExpired(dateStr: string | null): boolean {
@@ -31,7 +31,12 @@ export default async function handler(req: Request, res: Response) {
     // ── Resolve session once — used for role guard + admin bypass ────────────
     const rawHeader = req.headers['x-portal-token'];
     const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
-    const session = validatePortalToken(portalToken);
+    // Use async variant — guarantees the in-memory cache is fully loaded before
+    // checking, then falls back to a direct DB lookup. This prevents the race
+    // condition where the cache hasn't finished loading after a server restart,
+    // which caused isAdminRole to resolve false and blocked admin clock-ins with
+    // "Missing required fields: stampNumber".
+    const session = await validatePortalTokenAsync(portalToken);
 
     if (session && ['visitor', 'demo'].includes(session.role.toLowerCase())) {
       return res.status(403).json({ error: 'Read-only access. Clock-in is not permitted for visitor or demo accounts.', code: 'READ_ONLY' });
