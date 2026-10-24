@@ -1,7 +1,7 @@
 {
   "heading": "Platform Instructions",
   "subheading": "Reference guides for every user",
-  "subtitle": "Step-by-step guides for daily operations, module access, and platform features. Select any section to expand.",
+  "subtitle": "Step-by-step guides for daily operations, module access, bulk data imports, product structure, compliance records, and platform features. Select any section to expand.",
   "backLabel": "← Workspace",
   "breadcrumb": "/ Instructions",
   "SECTIONS": [
@@ -12,41 +12,46 @@
       "steps": [
         {
           "label": "admin / system — Full workspace + Admin Panel",
-          "detail": "Access to all workspace modules and the full Admin Panel. Suitable for internal managers and system administrators.",
-          "id": "vWwzy5CVXvZrAg2ZVZR9p"
+          "detail": "Access to all workspace modules and the full Admin Panel including all 9 tabs. Suitable for internal managers and system administrators. Admin accounts have no stamp number — stamp fields are bypassed automatically.",
+          "id": "WJac_hQ9kMfqlv3brJO0h"
+        },
+        {
+          "label": "owner — Full workspace + Admin Panel + owner credentials",
+          "detail": "Same access as admin/system, plus the ability to update owner credentials and access owner-only settings. Owner role is treated identically to admin/system for all module bypass rules.",
+          "id": "8W6SxuHqOrM4tkbq2Y4md"
         },
         {
           "label": "helpdesk — Read-only workspace + Support KB",
-          "detail": "Can view workspace data and access the Support tab in the Admin Panel. Cannot create, edit, or delete any records.",
-          "id": "-FnuguXxvUVQ4v0XnS1Xy"
+          "detail": "Can view workspace data and access the Support tab in the Admin Panel. Cannot create, edit, or delete any records. Used for IT support and first-line troubleshooting.",
+          "id": "11WwB6f_nibkbBxtDmKHi"
         },
         {
           "label": "tech — Task timesheets and task module",
-          "detail": "Access to the task timesheet entry module. Can log hours, mark rework, and view their own task assignments.",
-          "id": "Wq0GtCMJAd8rPGoD7ZI9k"
+          "detail": "Access to the task timesheet entry module. Can log hours, mark rework, and view their own task assignments. Requires a valid stamp number to clock in.",
+          "id": "Pc_X66_mNwJmXjClZ5jmT"
         },
         {
           "label": "qa — QA Tracker module",
-          "detail": "Access to the QA Tracker. Can submit inspections, capture approval photos, and view QA Live Data.",
-          "id": "FYEHrxiPOc8iZMitMcwO-"
+          "detail": "Access to the QA Tracker. Can submit inspections, capture approval photos, and view QA Live Data. Requires a valid stamp number for inspection submissions.",
+          "id": "WPiHiWXyvhbwcqsvgKOrw"
         },
         {
           "label": "receiving — Receiving Inspection module",
-          "detail": "Access to the Receiving Inspection module (Stage 1 of inventory workflow). Can log incoming parts and flag NCRs.",
-          "id": "0EQm0r37-jPfJ5eMbpZoK"
+          "detail": "Access to the Receiving Inspection module (Stage 1 of inventory workflow). Can log incoming parts, submit receiving inspections, and flag Receiving NCRs (RNCRs).",
+          "id": "76NW4TxZ_C_9wmwPrHXzF"
         },
         {
           "label": "stockroom — Stockroom movement module",
-          "detail": "Access to the Stockroom module (Stage 2 of inventory workflow). Can log kit movements and update stock status.",
-          "id": "GZR5cWZYa3_lDqso7xYU6"
+          "detail": "Access to the Stockroom module (Stage 2 of inventory workflow). Can log kit movements, update stock status, and view inventory levels.",
+          "id": "5UM18wXzAppodOW5EVObU"
         },
         {
           "label": "visitor — Demo sandbox (session-scoped)",
-          "detail": "Full module access but all data is session-scoped and does not persist. Used for demos and client previews. Data resets on logout.",
-          "id": "NnL3bgquY-HSASaMjAXrH"
+          "detail": "Full module access but all data is session-scoped and does not persist. Used for demos and client previews. Data resets on logout. Cannot start WO sessions or clock in to production modules.",
+          "id": "Z3d0JPKa0Y9C8b76zrUCG"
         }
       ],
-      "footer": "Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time."
+      "footer": "Roles are assigned during CSV import (users import mode) or manually in the User Access tab of the Admin Panel. A user can only hold one role at a time. Role changes take effect on the user's next login."
     },
     {
       "id": "biometric-login",
@@ -56,78 +61,748 @@
         {
           "label": "Step 1 — Log in normally with your Workspace ID and passcode",
           "detail": "Biometric registration requires an active portal session. Log in with your passcode first before registering a passkey.",
-          "id": "OcliByuweNM_aIvZvZiU6"
+          "id": "ZPv-goehnl9JiXlxllBSV"
         },
         {
           "label": "Step 2 — Click \"Register Passkey\" in the workspace header",
           "detail": "Once logged in, you will see a \"Register Passkey\" button in the top-right area of the workspace header (next to Lock Session). Click it to start the registration.",
-          "id": "V1PZltEzDNTeNaHRxLsNJ"
+          "id": "Docw5Ppd8JkR9Qh6kP5TX"
         },
         {
           "label": "Step 3 — Approve the biometric prompt on your device",
           "detail": "Your device will show a Face ID, Touch ID, or Windows Hello prompt. Approve it to register your passkey. The button will confirm \"Passkey Saved\" when complete.",
-          "id": "xwqT5N3TJNKVciYpwSVg3"
+          "id": "oHOdMGLVOdDVtYPT2D8SO"
         },
         {
           "label": "Step 4 — Next login: enter your Workspace ID, then tap \"Use Biometrics\"",
           "detail": "On your next login, type your Workspace ID. A \"Use Biometrics\" button will appear automatically below the Authorize button. Tap it and approve the biometric prompt — no passcode needed.",
-          "id": "WW5KbY03cwwhlZOhG8aH0"
+          "id": "noezEYaWepKKyWNHm6DEQ"
         },
         {
           "label": "Re-registering a passkey",
           "detail": "Each user can have one passkey at a time. If you register again (e.g. on a new device), the previous passkey is replaced. You can always fall back to your passcode if biometrics are unavailable.",
-          "id": "5ObTejAbZbLTHA5j42f-i"
+          "id": "w_fmE8djcUfHED3WIJ9YN"
         }
       ],
       "footer": "Passkeys are device-bound. A passkey registered on your phone will not work on a different device. Each device needs its own registration. The passcode login always remains available as a fallback."
     },
     {
-      "id": "qa-photo",
-      "title": "QA Inspection — Approval Photo Capture & Manager Access",
-      "subtitle": "Photo capture is optional and only available on APPROVED results. All photos are stored persistently and accessible to managers through the QA Activities report.",
+      "id": "task-timesheet",
+      "title": "Task Timesheet — Clocking In & Out",
+      "subtitle": "The Task Timesheet module records labor hours against specific aircraft serial numbers and task numbers. All entries are timestamped and tenant-scoped.",
+      "steps": [
+        {
+          "label": "Step 1 — Select your aircraft S/N and task number",
+          "detail": "From the workspace hub, open the Task Timesheet module. Select the aircraft serial number and task number you are working on. Both must exist in the system before you can clock in.",
+          "id": "Lam9Igm0CbJggZZf7-wa-"
+        },
+        {
+          "label": "Step 2 — Enter your name and stamp number",
+          "detail": "Enter your full name and your stamp number exactly as it appears on your badge. The system validates your stamp number against the user registry. Mismatches will be rejected.",
+          "id": "7nGdFfMz7Ivw8hbpaJgU5"
+        },
+        {
+          "label": "Step 3 — Select your work order (if applicable)",
+          "detail": "If your task is tied to a work order, select it from the dropdown. Work orders are pre-loaded by the Admin team via the WO & Rev import.",
+          "id": "_q-tfYzxfGEN4qhRZsBin"
+        },
+        {
+          "label": "Step 4 — Clock in",
+          "detail": "Tap Clock In. The system creates a timestamped IN PROGRESS record. You can only have one active session at a time — the system will block a second clock-in until you clock out.",
+          "id": "CDha2LMYMM_lVcT_i5Tiz"
+        },
+        {
+          "label": "Step 5 — Mark rework if applicable",
+          "detail": "If this session is rework (correcting a previously rejected task), toggle the Rework switch before clocking in. The system auto-detects the most recent QA REJECTED result for this aircraft + task and pre-checks the rework flag.",
+          "id": "3_1I0Lb6Gn0S9Cr6M6uV5"
+        },
+        {
+          "label": "Step 6 — Clock out",
+          "detail": "When finished, tap Clock Out. The system calculates total hours and updates the task planning record. Your entry moves to COMPLETE status and becomes available for QA inspection.",
+          "id": "aGY5U4M5uldg7PVsjIJ8B"
+        }
+      ],
+      "footer": "All timesheet records are permanent and auditable. Corrections to completed entries require Admin access via the Timesheet Rework Correct tool in the Admin Panel. Records feed directly into the KPI dashboard and compliance reports."
+    },
+    {
+      "id": "qa-inspection",
+      "title": "QA Inspection — Submitting Inspections & NCRs",
+      "subtitle": "The QA Tracker module manages inspection queues, approval workflows, and NCR initiation. All inspection records are permanently stored and auditable.",
       "steps": [
         {
           "label": "Step 1 — Open the QA Tracker and select an aircraft S/N",
-          "detail": "Navigate to the QA Tracker module from the Workspace Hub. Select the aircraft S/N you are inspecting from the list.",
-          "id": "idc5KAGQ68g2SCOZ_hmuc"
+          "detail": "Navigate to the QA Tracker module from the Workspace Hub. Select the aircraft S/N you are inspecting. The Queue tab shows all tasks with COMPLETE status awaiting QA review.",
+          "id": "wYZZqW5hBARJkj9n2bdDO"
         },
         {
-          "label": "Step 2 — Fill out the inspection form",
-          "detail": "Enter your inspector name, stamp number, and inspection type. Select the inspection result.",
-          "id": "Uqr4rJ-D28rroLt9j29hz"
+          "label": "Step 2 — Select the task and open the inspection form",
+          "detail": "Click the task row to open the inspection form. The form pre-fills the aircraft S/N, task number, and work order from the timesheet record.",
+          "id": "DgaPNsqsOjMNZBWrMlejx"
         },
         {
-          "label": "Step 3 — Set the result to APPROVED to reveal the photo section",
-          "detail": "When you select APPROVED, an optional \"Approval Photo\" section slides into view below the result field. If the result is not APPROVED, no photo section appears.",
-          "id": "3ckkAE35MRxNoPzwDHUSi"
+          "label": "Step 3 — Enter inspector name, stamp number, and inspection type",
+          "detail": "Enter your inspector name and stamp number. Select the inspection type: TASK (standard task inspection), WO_STEP (work order step), NCR (shop NCR review), or REC_NCR (receiving NCR review).",
+          "id": "o-_t6-qUQrLL4D4ETYrvk"
         },
         {
-          "label": "Step 4 — Capture or attach a photo (optional)",
-          "detail": "Tap \"Take Photo / Choose File.\" On mobile, this opens your device camera (rear-facing by default). On desktop, it opens a file picker. Select or capture your approval photo.",
-          "id": "-nNd_1eSaCg7OgNmOpLQj"
+          "label": "Step 4 — Set the result: APPROVED or REJECTED",
+          "detail": "Select APPROVED or REJECTED. If APPROVED, an optional photo capture section appears. If REJECTED, the task returns to the technician for rework and a new timesheet entry is required.",
+          "id": "uflFag6jN-vMobeJOC-4d"
         },
         {
-          "label": "Step 5 — Review the preview and remove if needed",
-          "detail": "A 72×72 thumbnail preview appears immediately. If you want a different photo, tap the red × Remove button to clear it and choose again.",
-          "id": "_R_n7Bm62FVXS27vrpSIC"
+          "label": "Step 5 — Raise an NCR if required",
+          "detail": "If the inspection reveals a nonconformance, toggle \"NCR Required\" and select the NCR type (SHOP or RECEIVING). The system auto-generates an NCR number and opens the NCR workflow.",
+          "id": "hYCmydGY2lYM5vmAmkpSP"
         },
         {
-          "label": "Step 6 — Submit the inspection",
-          "detail": "Tap Submit Inspection. If a photo is attached, the button shows \"Uploading Photo…\" first, then \"Submitting…\". Both steps complete automatically — do not close the modal during upload.",
-          "id": "XtV6dKwDRC0hKckEnBpf4"
+          "label": "Step 6 — Capture an approval photo (optional, APPROVED only)",
+          "detail": "On APPROVED results, tap \"Take Photo / Choose File\" to attach an approval photo. On mobile, this opens the rear-facing camera. Maximum photo size is 8 MB.",
+          "id": "OOrz266l1XkdEw_wNxjFF"
         },
         {
-          "label": "Step 7 — View the photo in the QA Activities report",
-          "detail": "After submission, the inspection appears in the QA Activities report under Reports. The Photo column shows a 36×36 thumbnail. Click it to open the full-size image in a new browser tab.",
-          "id": "MUFErTR__zvZl9oR5tgqx"
-        },
-        {
-          "label": "Manager access — how to find a specific photo",
-          "detail": "Managers access QA photos through the QA Activities report (Reports → QA Activities). Filter by aircraft S/N, task number, or date range to locate the inspection.",
-          "id": "HF_Q2v2j06g3E_7fOJqyv"
+          "label": "Step 7 — Submit the inspection",
+          "detail": "Tap Submit Inspection. The system writes the inspection record to qa_inspections and updates the source task's qaStatus. The record is immediately available in the QA Activities report.",
+          "id": "ocroCPIhUPoV8zk9QUgHM"
         }
       ],
-      "footer": "Photos are stored persistently on the server and are always accessible from the QA Activities report. Maximum photo size is 8 MB."
+      "footer": "QA inspection records satisfy AS9100 §8.6 (Release of Products and Services) and FAA Part 145 inspection documentation requirements. All records are permanently stored and accessible via the QA Activities report under Reports."
+    },
+    {
+      "id": "qa-photo",
+      "title": "QA Approval Photo — Capture & Manager Access",
+      "subtitle": "Photo capture is optional and only available on APPROVED results. All photos are stored persistently and accessible to managers through the QA Activities report.",
+      "steps": [
+        {
+          "label": "Capturing a photo during inspection",
+          "detail": "When the result is set to APPROVED, an optional \"Approval Photo\" section slides into view. Tap \"Take Photo / Choose File.\" On mobile, this opens your device camera (rear-facing by default). On desktop, it opens a file picker.",
+          "id": "xDvRjPAuzWCZr1N-Qdcux"
+        },
+        {
+          "label": "Reviewing and removing a photo",
+          "detail": "A 72×72 thumbnail preview appears immediately. If you want a different photo, tap the red × Remove button to clear it and choose again before submitting.",
+          "id": "4WHV15UeT86XgJJAJyla5"
+        },
+        {
+          "label": "Submitting with a photo attached",
+          "detail": "Tap Submit Inspection. The button shows \"Uploading Photo…\" first, then \"Submitting…\". Both steps complete automatically — do not close the modal during upload.",
+          "id": "hhCAFHQDb0jLOCKrKJt8f"
+        },
+        {
+          "label": "Manager access — viewing photos in QA Activities",
+          "detail": "After submission, the inspection appears in the QA Activities report under Reports. The Photo column shows a 36×36 thumbnail. Click it to open the full-size image in a new browser tab.",
+          "id": "6SVAPqpYknXk6rPIgMHMT"
+        },
+        {
+          "label": "Filtering to find a specific photo",
+          "detail": "In the QA Activities report, filter by aircraft S/N, task number, or date range to locate the inspection. All photos are stored persistently on the server and are always accessible.",
+          "id": "55JP-mAx0kYV8idaWnaC_"
+        }
+      ],
+      "footer": "Maximum photo size is 8 MB. Photos are stored persistently and are not deleted when records are archived. They remain accessible from the QA Activities report at all times."
+    },
+    {
+      "id": "ncr-process",
+      "title": "NCR Process — 6-Step Nonconformance Workflow",
+      "subtitle": "The NCR module manages the full nonconformance lifecycle from initiation through corrective action and QA closure. All steps are timestamped and signed — satisfying AS9100 §8.7 and FAA Part 145 requirements.",
+      "steps": [
+        {
+          "label": "Step 1 — Initiation: describe the nonconformance",
+          "detail": "The NCR is initiated by the QA inspector during inspection (via QA Tracker) or manually from the NCR module. The initiator records the aircraft S/N, task number, work order, NC type, severity, and a description of the nonconformance. Step 1 is signed and timestamped automatically.",
+          "id": "zwZCgryWU0Pt7LPg5P7zl"
+        },
+        {
+          "label": "Step 2 — Detailed description and MRB review",
+          "detail": "The MRB Engineer or designated reviewer adds a detailed nonconformance description and signs Step 2. This step documents the full scope of the nonconformance for disposition review.",
+          "id": "kdN2Og6Y2hkoJV85ybBAw"
+        },
+        {
+          "label": "Step 3 — Disposition and root cause",
+          "detail": "The disposition is set (Use As Is, Rework, Repair, Scrap, Return to Vendor, or other). Root cause category and description are recorded. Step 3 is signed by the responsible engineer.",
+          "id": "UcsUJJCzojDbp-kmfQWZP"
+        },
+        {
+          "label": "Step 4 — Corrective action and responsible party",
+          "detail": "The corrective action plan is documented, a responsible party is assigned, and a due date is set. Step 4 is signed to confirm the corrective action commitment.",
+          "id": "cJAL-b_HMvkC9HVNDHz1w"
+        },
+        {
+          "label": "Step 5 — Tech stamp and rework verification",
+          "detail": "After corrective action is completed, the technician stamps Step 5 to confirm the rework or repair was performed. This step links back to the timesheet rework entry.",
+          "id": "J1MPmDDY2qW-4MqC8V9BG"
+        },
+        {
+          "label": "Step 6 — QA closure and final approval",
+          "detail": "The QA inspector reviews the completed corrective action, stamps Step 6, and closes the NCR. The NCR status changes to CLOSED. Closed NCRs appear in the NCR Closure report and the KPI dashboard NCR count.",
+          "id": "h0H8Q1E-FXwxGevFZZWv8"
+        }
+      ],
+      "footer": "NCR records satisfy AS9100 §8.7 (Control of Nonconforming Outputs) and FAA Part 145.211 quality system requirements. All 6 steps are permanently stored with signer identity, timestamp, and tenant scope. NCRs cannot be deleted — only closed or superseded."
+    },
+    {
+      "id": "receiving-ncr",
+      "title": "Receiving NCR (RNCR) — Incoming Parts Nonconformance",
+      "subtitle": "Receiving NCRs are raised during the Receiving Inspection stage when incoming parts fail inspection. The RNCR workflow mirrors the shop NCR process but is keyed on PO number and part number.",
+      "steps": [
+        {
+          "label": "Step 1 — Log the received item in Receiving Inspection",
+          "detail": "Open the Receiving Inspection module. Enter the PO number, part number, kit number, and item description. Select the inspection result (Pass or Fail).",
+          "id": "eIzmkF09Y7cvtLGPBisGm"
+        },
+        {
+          "label": "Step 2 — Raise an RNCR on a failed item",
+          "detail": "If the item fails inspection, toggle \"Raise RNCR.\" The system auto-generates an RNCR number (format: RNCR-YYYY-NNNN) and creates the RNCR record linked to the receiving inspection.",
+          "id": "Zk1Pja9FwYDPjsd-DARFT"
+        },
+        {
+          "label": "Step 3 — Complete the RNCR disposition",
+          "detail": "The RNCR follows the same 6-step disposition workflow as a shop NCR: initiation → detailed description → disposition + root cause → corrective action → tech stamp → QA closure.",
+          "id": "bKAUgwS_6Qu2RZK65faY5"
+        },
+        {
+          "label": "Step 4 — Inventory impact",
+          "detail": "Parts under an open RNCR are quarantined in the inventory system. They cannot be moved to the stockroom until the RNCR is closed. Quarantine status is visible in the Inventory Tracker.",
+          "id": "5TjtquQEgTaArFK7yf8q2"
+        }
+      ],
+      "footer": "RNCR records satisfy AS9100 §8.4 (Control of Externally Provided Processes, Products and Services) and FAA Part 145 incoming inspection requirements. All RNCR records are permanently stored and accessible via the Rec NCR Log report."
+    },
+    {
+      "id": "inventory-workflow",
+      "title": "Inventory Workflow — Two-Stage Receiving to Stockroom",
+      "subtitle": "Inventory moves through two distinct stages: Stage 1 (Receiving Inspection) and Stage 2 (Stockroom). Each stage has its own role, module, and status set. Parts cannot skip stages.",
+      "steps": [
+        {
+          "label": "Stage 1 — Receiving Inspection (receiving role)",
+          "detail": "Incoming parts are logged in the Receiving Inspection module by users with the receiving role. Each item is assigned a PO number, part number, kit number, and inspection result. Failed items trigger an RNCR. Passed items move to In Stock status.",
+          "id": "2w6d4YhsXOur5WngKh7dZ"
+        },
+        {
+          "label": "Stage 2 — Stockroom Movement (stockroom role)",
+          "detail": "Parts in In Stock status are available for stockroom movement. Users with the stockroom role log kit movements: from Stock Room to Shop, Staging, or Quarantine. Each movement is timestamped and recorded.",
+          "id": "qLHnWMQht1g-dZ8sSVr31"
+        },
+        {
+          "label": "Inventory status definitions",
+          "detail": "In Stock: item is in the stock room and available. Temporarily Unavailable: item is in the shop or staging area. Re-purchase Needed: item is depleted. Quarantine: item is under an open RNCR and cannot be moved.",
+          "id": "2g0PdKPmUWxB2NDDAdWoj"
+        },
+        {
+          "label": "Kit ID updates",
+          "detail": "Kit IDs can be updated by stockroom users to reflect re-kitting or re-labeling. All Kit ID changes are logged in the audit trail with the previous and new values.",
+          "id": "jQwo51_ZVb7LfgcW-x9q_"
+        },
+        {
+          "label": "Inventory reports",
+          "detail": "The Inventory Tracker report shows current status for all parts. The Receiving Inspection report shows all Stage 1 entries. The Rec NCR Log shows all open and closed RNCRs. All reports are filterable by date range and status.",
+          "id": "ps475QNHcHaZ1Cs_WKvXm"
+        }
+      ],
+      "footer": "Inventory records satisfy AS9100 §8.5.4 (Preservation) and FAA Part 145 parts traceability requirements. All receiving and movement records are permanently stored with tenant scope, timestamps, and user identity."
+    },
+    {
+      "id": "bulk-import-overview",
+      "title": "Bulk Import — Overview & General Rules",
+      "subtitle": "The Admin Import tab supports 9 import modes. All imports use CSV format, are protected by the Admin PinGate, and are logged in the Snapshot History for audit traceability.",
+      "steps": [
+        {
+          "label": "How to access the Import tab",
+          "detail": "Log in to the Admin Panel (requires admin, system, or owner role). Navigate to the Import tab. Select the import mode from the dropdown. Each mode has its own required columns, max row limit, and behavior.",
+          "id": "ld0UQzx3lUd_wvRDkeIGo"
+        },
+        {
+          "label": "CSV format requirements",
+          "detail": "All imports use comma-separated values (CSV). The first row must be the header row with exact column names as shown in the template. Column names are case-sensitive. Extra columns are ignored. Missing required columns will fail validation before any rows are written.",
+          "id": "-4L_4yH4PhQq54SlkUqVW"
+        },
+        {
+          "label": "Downloading the template",
+          "detail": "Each import mode has a \"Download Template\" button that generates a correctly formatted CSV with the required headers. Use the template as your starting point — do not rename or reorder the header columns.",
+          "id": "r49RJj2zTWHMHB6iGlUYH"
+        },
+        {
+          "label": "Row limits per import",
+          "detail": "aircraft: 1,000 rows. tasks: 1,000 rows. users: 500 rows. inventory: 2,000 rows. task-planning: 2,000 rows. wo-rev: 2,000 rows. tooling-certs: 1,000 rows. employee-training: 1,000 rows. delivery-dates: 1,000 rows. Split large datasets into multiple files.",
+          "id": "ZCZynEhWMHSrZw653gYaa"
+        },
+        {
+          "label": "Snapshot History",
+          "detail": "Every successful import is recorded in the Snapshot History panel below the import form. Each snapshot shows the import mode, row count, timestamp, and the admin who ran it. Snapshots are permanent and satisfy AS9100 §7.5 documented information requirements.",
+          "id": "z6zANTQ-TmQG1l16NIxvP"
+        },
+        {
+          "label": "Upsert behavior",
+          "detail": "All import modes use upsert logic: if a record with the same key already exists, it is updated. If it does not exist, it is inserted. No records are deleted by an import. The unique key per mode is: aircraft → serialNumber; tasks → taskNumber; users → username; tooling-certs → toolId; employee-training → trainingId; inventory → kitNumber + poNumber; task-planning → aircraftNumber + taskNumber; wo-rev → woNumber; delivery-dates → serialNumber.",
+          "id": "mkooljlUrk-LxTvfC55P7"
+        }
+      ],
+      "footer": "All import operations are logged in the audit trail with the admin username, timestamp, row counts, and import mode. Import history is accessible via the Snapshot History panel and satisfies AS9100 §7.5 (Documented Information) traceability requirements."
+    },
+    {
+      "id": "import-aircraft",
+      "title": "Import Mode 1 — Aircraft (Serial Numbers)",
+      "subtitle": "Loads aircraft serial numbers into the aircraft registry. Required before task planning or timesheet entries can reference an aircraft.",
+      "steps": [
+        {
+          "label": "Required columns",
+          "detail": "serialNumber (required) — the aircraft serial number, e.g. \"S/N 1050\" or \"1050\". Must be unique per tenant.",
+          "id": "O9ysS6tAF2HSy0FNOrHNw"
+        },
+        {
+          "label": "Optional columns",
+          "detail": "model — aircraft model or type designation (e.g. \"737-800\"). description — free-text description. These fields are optional and can be left blank.",
+          "id": "1rN30Kl7FnzJMVprFsi9H"
+        },
+        {
+          "label": "Max rows",
+          "detail": "1,000 rows per import. For fleets larger than 1,000 aircraft, split into multiple CSV files and import sequentially.",
+          "id": "i3N1FP_BNNbW62UCWC7mY"
+        },
+        {
+          "label": "After import",
+          "detail": "Imported aircraft appear immediately in the Aircraft Registry panel below the import form. They are also available in the task timesheet and QA Tracker aircraft dropdowns. Aircraft cannot be deleted once timesheet records reference them — use the active flag to deactivate.",
+          "id": "ixDEamS3oI5lpaLxf5YV6"
+        }
+      ],
+      "footer": "Aircraft serial numbers are the primary key for task planning, timesheet records, QA inspections, and NCRs. Import aircraft before importing task planning or delivery dates."
+    },
+    {
+      "id": "import-tasks",
+      "title": "Import Mode 2 — Tasks (Task Number Registry)",
+      "subtitle": "Loads task numbers and revision levels into the task registry. Required before task planning or timesheet entries can reference a task.",
+      "steps": [
+        {
+          "label": "Required columns",
+          "detail": "taskNumber (required) — the task number, e.g. \"TASK-001\" or \"T-1050-A\". revLevel (required) — the current revision level, e.g. \"Rev A\" or \"Rev B\".",
+          "id": "n-rkZyhiZ0GzJ1kSk1DSS"
+        },
+        {
+          "label": "Optional columns",
+          "detail": "description — free-text description of the task. This field is optional.",
+          "id": "7oF1ry6sGnpyoSjMBAfVd"
+        },
+        {
+          "label": "Max rows",
+          "detail": "1,000 rows per import.",
+          "id": "CvVb-X8CqLy7Sz5FjNOlO"
+        },
+        {
+          "label": "Revision history",
+          "detail": "When a task's revLevel changes on re-import, the previous revision is recorded in the Task Rev History table. Revision history is accessible via the Admin Panel and satisfies AS9100 §8.5.2 (Identification and Traceability) requirements.",
+          "id": "eBrtMPp_xdazdB6p2xWaS"
+        },
+        {
+          "label": "After import",
+          "detail": "Imported tasks appear in the Task Registry panel and are available in the task timesheet and QA Tracker task dropdowns. Import tasks before importing task planning.",
+          "id": "h59p3echMbxK5kT1leRHt"
+        }
+      ],
+      "footer": "Task numbers and revision levels are the secondary key for all timesheet and QA records. Always import tasks before task planning. Revision level changes are tracked automatically."
+    },
+    {
+      "id": "import-users",
+      "title": "Import Mode 3 — Users",
+      "subtitle": "Loads user accounts into the portal. Passcodes are hashed at import using bcrypt (cost 12) — plain-text passcodes are never stored.",
+      "steps": [
+        {
+          "label": "Required columns",
+          "detail": "username (required) — the Workspace ID the user will type at login. badgeNumber (required) — the employee badge number. passcode (required) — the plain-text passcode; it is hashed immediately on import and never stored in plain text. role (required) — one of: admin, system, owner, helpdesk, tech, qa, receiving, stockroom, visitor.",
+          "id": "sSKrRwugxDBf12unNbteY"
+        },
+        {
+          "label": "Optional columns",
+          "detail": "stampNumber — the employee stamp number (required for tech and qa roles; leave blank for admin/system/owner/helpdesk). hireDate — hire date in MM/DD/YYYY format. department — department name.",
+          "id": "Bjq22vQHf1o9y0dKDK7EU"
+        },
+        {
+          "label": "Max rows",
+          "detail": "500 rows per import.",
+          "id": "s14D4NmxYa7zHvANlI408"
+        },
+        {
+          "label": "Security",
+          "detail": "Passcodes are hashed using bcrypt with cost factor 12 at the time of import. The plain-text passcode is never written to the database. Users can change their passcode via the Help Desk reset flow. Admins can reset passcodes from the User Access tab.",
+          "id": "40kGVceJ-yIL-wIEepdvB"
+        },
+        {
+          "label": "After import",
+          "detail": "Imported users appear in the User Access tab and can log in immediately. Users with tech or qa roles must have a stampNumber to clock in or submit inspections — accounts without a stamp number will be blocked at those steps.",
+          "id": "sPjxeasvWsVp6BURUhA26"
+        }
+      ],
+      "footer": "User imports are logged in the audit trail. Passcodes are hashed immediately — the import log never contains plain-text credentials. For security, distribute passcodes to users through a separate channel after import."
+    },
+    {
+      "id": "import-inventory",
+      "title": "Import Mode 4 — Inventory",
+      "subtitle": "Loads inventory items (kits and parts) into the inventory tracker. These records are the starting point for the two-stage receiving-to-stockroom workflow.",
+      "steps": [
+        {
+          "label": "Required columns",
+          "detail": "kitNumber (required) — the kit or part kit identifier. poNumber (required) — the purchase order number. Together, kitNumber + poNumber form the unique key.",
+          "id": "LtFWMhHg23_WDeqLyuJsX"
+        },
+        {
+          "label": "Optional columns",
+          "detail": "itemName — description of the item. partNumber — manufacturer or internal part number.",
+          "id": "gRIUmjQj5JMXkniu8GHZa"
+        },
+        {
+          "label": "Max rows",
+          "detail": "2,000 rows per import.",
+          "id": "lXb29QjYjFDJZPZN5XLnv"
+        },
+        {
+          "label": "Initial status",
+          "detail": "All imported inventory items start with In Stock status. Use the Receiving Inspection module to update status as items move through the workflow.",
+          "id": "rEA24xvg8OERduFGJe9S8"
+        }
+      ],
+      "footer": "Inventory records are the foundation of the parts traceability chain. Import inventory before beginning receiving inspection operations."
+    },
+    {
+      "id": "import-task-planning",
+      "title": "Import Mode 5 — Task Planning (Product Structure)",
+      "subtitle": "Loads the product structure baseline — planned hours, targets, and team assignments per task. This is the most critical import for planning and KPI accuracy.",
+      "steps": [
+        {
+          "label": "Required columns",
+          "detail": "taskNumber (required) — must match an existing task in the task registry. plannedHours (required) — format HH:MM:SS, e.g. \"120:00:00\" for 120 hours. target (required) — productivity target as a percentage, e.g. \"85.00%\".",
+          "id": "-m9rCTfzwYgFkm_VZcSG9"
+        },
+        {
+          "label": "Optional columns",
+          "detail": "revLevel — per-aircraft revision level override. team — team name (free text; teams are not a separate database table). plannedProductivity — planned productivity percentage override.",
+          "id": "pnCpqlGfWFFxO0ilYXMqB"
+        },
+        {
+          "label": "Product structure baseline vs. per-aircraft rows",
+          "detail": "Rows imported with a blank aircraftNumber field become the product structure baseline (template rows). These are the master planned hours for each task. Rows with a specific aircraftNumber are per-aircraft planning records. Import the baseline first, then use Assign Product Structure to stamp it to each aircraft.",
+          "id": "GXEnouiLez78Y5JzNX9_D"
+        },
+        {
+          "label": "Max rows",
+          "detail": "2,000 rows per import. For large product structures (e.g. 1,500 tasks), split into multiple files.",
+          "id": "bN05AEOqMQbnuIyv1cPqV"
+        },
+        {
+          "label": "plannedHours format",
+          "detail": "plannedHours must be in HH:MM:SS format (e.g. \"120:00:00\" for 120 hours, \"8:30:00\" for 8.5 hours). The system stores this as a varchar and converts to decimal hours for KPI calculations using TIME_TO_SEC / 3600.",
+          "id": "odvCUXImxQB7nZhj8rVi5"
+        }
+      ],
+      "footer": "Task planning records are the source of truth for productivity KPIs, planned vs. actual hour comparisons, and the KPI dashboard. Import task planning after aircraft and tasks are loaded. Always import the baseline (blank S/N) before assigning to aircraft."
+    },
+    {
+      "id": "product-structure",
+      "title": "Product Structure — Baseline & Aircraft Assignment",
+      "subtitle": "The product structure defines the planned hours and targets for every task. It is imported as a baseline (no aircraft S/N) and then stamped to each aircraft using the Assign Product Structure tool.",
+      "steps": [
+        {
+          "label": "What is the product structure baseline?",
+          "detail": "The product structure baseline is a set of task planning rows with a blank aircraftNumber field. These rows define the master planned hours, targets, and team assignments for each task — independent of any specific aircraft. Think of it as the engineering standard for the build.",
+          "id": "M-DEqgNb3PHuxfiwbNZGD"
+        },
+        {
+          "label": "Step 1 — Import the baseline via Task Planning import",
+          "detail": "Use Import Mode 5 (Task Planning) with the aircraftNumber column left blank. Import all tasks with their plannedHours, target, team, and plannedProductivity. These rows become the product structure template.",
+          "id": "jHu6ZYESCU030Dr0yV9w9"
+        },
+        {
+          "label": "Step 2 — Import aircraft serial numbers",
+          "detail": "Use Import Mode 1 (Aircraft) to load all aircraft serial numbers. Aircraft must exist in the registry before the product structure can be assigned to them.",
+          "id": "J40I2RLmbVoz8FUML7p6_"
+        },
+        {
+          "label": "Step 3 — Use Assign Product Structure to stamp to aircraft",
+          "detail": "In the Import tab, scroll to the Aircraft Registry panel. Select the aircraft serial numbers you want to assign the product structure to. Click \"Assign Product Structure.\" The system copies all baseline task rows to each selected aircraft — up to 1,500 tasks × 147 aircraft = 220,500 rows in a single operation.",
+          "id": "S8Fv4XseAbjZAOVtGDRpR"
+        },
+        {
+          "label": "What gets copied vs. what stays live",
+          "detail": "The assignment copies only planning fields: plannedHours, target, team, plannedProductivity. It never overwrites live tracker fields: actualHours, reworkHours, status, qaStatus. Re-assigning a product structure to an aircraft that already has planning rows updates the planning fields only — live progress is preserved.",
+          "id": "E8YX70B-tauvO2fkcOs_3"
+        },
+        {
+          "label": "Updating the product structure",
+          "detail": "To update planned hours or targets for a task, re-import the baseline with the corrected values, then re-run Assign Product Structure for the affected aircraft. Only the planning fields are updated — live data is not affected.",
+          "id": "6nfxSIes6s9PlN3ENj4xX"
+        }
+      ],
+      "footer": "The product structure is the engineering baseline for all productivity KPIs. It must be imported and assigned before the KPI dashboard can show meaningful planned vs. actual comparisons. The Assign Product Structure operation is idempotent — it is safe to run multiple times."
+    },
+    {
+      "id": "import-wo-rev",
+      "title": "Import Mode 6 — WO & Rev (Work Order Revisions)",
+      "subtitle": "Loads work order revision data including planned hours and targets per work order. Used for WO-level productivity tracking in the WO Tracker module.",
+      "steps": [
+        {
+          "label": "Required columns",
+          "detail": "woNumber (required) — work order number in MFG-XXXX format, e.g. \"MFG-0001\". revLevel (required) — revision level, e.g. \"Rev A\".",
+          "id": "CiOsbXL3JwMn9smGln9kd"
+        },
+        {
+          "label": "Optional columns",
+          "detail": "plannedHours — planned hours in HH:MM:SS format. target — productivity target percentage. team — team name. aircraftNumber — associated aircraft S/N. plannedProductivity — planned productivity percentage.",
+          "id": "8fAOXbJSi7A7VTMX9Wy3F"
+        },
+        {
+          "label": "Max rows",
+          "detail": "2,000 rows per import.",
+          "id": "2YJO7bf0geuHmcDTkcSar"
+        },
+        {
+          "label": "WO & Rev vs. Task Planning",
+          "detail": "WO & Rev rows are stored in the team_hours table keyed on woNumber. Task Planning rows are stored in the task_planning table keyed on aircraftNumber + taskNumber. They are separate planning dimensions — WO-level and task-level — and both feed the KPI dashboard.",
+          "id": "urTf4bOkdGCvZHJMuPckV"
+        }
+      ],
+      "footer": "WO & Rev records are the source of truth for work order productivity tracking. Import WO & Rev data before beginning WO Tracker sessions."
+    },
+    {
+      "id": "import-tooling-certs",
+      "title": "Import Mode 7 — Tooling Certifications",
+      "subtitle": "Loads tooling certification records including calibration dates and expiry dates. The system flags expired certifications automatically.",
+      "steps": [
+        {
+          "label": "Required columns",
+          "detail": "toolId (required) — unique tool identifier, e.g. \"TOOL-001\". toolName (required) — descriptive name of the tool.",
+          "id": "oL4ZIz0VhnEguDh2OXef7"
+        },
+        {
+          "label": "Optional columns",
+          "detail": "certificationDate — date of last calibration/certification in MM/DD/YYYY format. expiryDate — expiry date in MM/DD/YYYY format. certifiedBy — name of the certifying authority or person. description — free-text tool description.",
+          "id": "5jYMijzb-lnRQ4Wsxruao"
+        },
+        {
+          "label": "Max rows",
+          "detail": "1,000 rows per import.",
+          "id": "omBfapo5PXqYpAKwte5jg"
+        },
+        {
+          "label": "Expiry tracking",
+          "detail": "The system automatically flags tools with an expiryDate in the past as expired. Expired tools are highlighted in the Tooling Certifications view. The WO Tracker checks tooling cert status before allowing a WO session to start.",
+          "id": "3zsKsHZcw4WvtzxH3OaNp"
+        }
+      ],
+      "footer": "Tooling certification records satisfy AS9100 §7.1.5 (Monitoring and Measuring Resources) and FAA Part 145.109 (Equipment, Materials, and Data) requirements. All certification records are permanently stored and auditable."
+    },
+    {
+      "id": "import-employee-training",
+      "title": "Import Mode 8 — Employee Training Records",
+      "subtitle": "Loads employee training and qualification records. Supports task-specific training, course completions, and expiry tracking for compliance with AS9100 §7.2 and FAA Part 145.163.",
+      "steps": [
+        {
+          "label": "Required columns",
+          "detail": "trainingId (required) — unique training record identifier. employeeName (required) — full name of the employee. badgeNumber (required) — employee badge number. trainingType (required) — type of training, e.g. \"Initial\", \"Recurrent\", \"OJT\", \"Classroom\".",
+          "id": "3dCs0GxEKK9YrFCicDdaX"
+        },
+        {
+          "label": "Optional columns",
+          "detail": "taskNumber — task number this training qualifies the employee for. mfgWo — manufacturing work order associated with the training. department — employee department. courseName — name of the course or training program. completionDate — completion date in MM/DD/YYYY format. expiryDate — expiry date in MM/DD/YYYY format. instructor — instructor name. email — employee email address.",
+          "id": "AgiOBhGAza9_NmoERSaAD"
+        },
+        {
+          "label": "Max rows",
+          "detail": "1,000 rows per import.",
+          "id": "TBdaIo3D4Ubu_lbazfWlJ"
+        },
+        {
+          "label": "Expiry tracking",
+          "detail": "Training records with an expiryDate in the past are flagged as expired in the Planning module's Employee Training tab. Expired records are highlighted and can be filtered separately.",
+          "id": "wMspdojfnJnD7L6T3KODg"
+        },
+        {
+          "label": "Bulk management in the Planning module",
+          "detail": "After import, training records are managed in the Planning module's Employee Training tab. The tab supports search-first panels, bulk activation/deactivation, and individual record editing. New records can also be added manually without a CSV import.",
+          "id": "Xwf_AG_rEscz95bMEEzOy"
+        }
+      ],
+      "footer": "Employee training records satisfy AS9100 §7.2 (Competence) and FAA Part 145.163 (Training Requirements) documentation requirements. All records are permanently stored with tenant scope and are accessible via the Planning module and the Admin Panel."
+    },
+    {
+      "id": "import-delivery-dates",
+      "title": "Import Mode 9 — Delivery Dates",
+      "subtitle": "Loads promise delivery dates for aircraft serial numbers. Delivery dates appear in the aircraft registry and the KPI dashboard.",
+      "steps": [
+        {
+          "label": "Required columns",
+          "detail": "serialNumber (required) — must match an existing aircraft serial number in the registry. promiseDeliveryDate (required) — promised delivery date in MM/DD/YYYY format, e.g. \"05-10-2026\".",
+          "id": "YMDUQhZyaiEBGLvi2Sb_I"
+        },
+        {
+          "label": "Max rows",
+          "detail": "1,000 rows per import.",
+          "id": "d3gknL9aCaIoe5yLfRkuY"
+        },
+        {
+          "label": "After import",
+          "detail": "Delivery dates appear in the Aircraft Registry panel and on the KPI dashboard. They are used to calculate schedule performance and on-time delivery metrics.",
+          "id": "V7WjfbFz8OmPEhirgH8ap"
+        }
+      ],
+      "footer": "Delivery dates must be imported after aircraft serial numbers are loaded. Re-importing with updated dates overwrites the previous value for each aircraft."
+    },
+    {
+      "id": "kpi-dashboard",
+      "title": "KPI Dashboard — Performance, Workforce & Safety",
+      "subtitle": "The KPI Dashboard provides real-time and period-based metrics across three tabs: Performance, Workforce Attrition, and Safety & OSHA. Data is polled every 60 seconds.",
+      "steps": [
+        {
+          "label": "Performance tab — live metrics",
+          "detail": "The Performance tab shows live KPIs polled every 60 seconds: Productivity %, First Pass %, Rework Hours, and Open NCRs. These metrics are calculated from task_timesheets, task_planning, qa_inspections, and ncr_workflow records in real time.",
+          "id": "a5JQEPXYIDe9QXxDY7n4P"
+        },
+        {
+          "label": "Workforce Attrition tab",
+          "detail": "The Workforce Attrition tab shows headcount, new hires YTD, separations YTD, and attrition rate. Data is sourced from workforce_events records entered by admins via the Admin KPI Data tab. Event types: new_hire, voluntary, involuntary, retirement.",
+          "id": "nmxhO3CkuyJWhoGoy3T9I"
+        },
+        {
+          "label": "Safety & OSHA tab",
+          "detail": "The Safety & OSHA tab shows recordable incidents YTD, days without incident, near misses, and training compliance. Data is sourced from safety_events records entered by admins via the Admin KPI Data tab. Event types: recordable, lost_time, first_aid, near_miss, training_complete.",
+          "id": "AH0gXGjO1GEhj6xuuJroE"
+        },
+        {
+          "label": "Admin KPI Data tab — entering workforce and safety events",
+          "detail": "Admins enter workforce and safety events manually via the KPI Data tab in the Admin Panel. Each event is logged with employee name, badge number, department, event date, and notes. Events are low-frequency (one per hire, separation, or incident) — not bulk data.",
+          "id": "yxWURxFlAGXrIU_54fo0e"
+        },
+        {
+          "label": "Compliance use",
+          "detail": "The KPI dashboard satisfies AS9100 §9.1 (Monitoring, Measurement, Analysis and Evaluation) requirements. Safety metrics satisfy OSHA 300 log documentation requirements. Workforce metrics support AS9100 §7.1.2 (People) resource planning.",
+          "id": "IpOqT7WxN1YC15PFrxuvQ"
+        }
+      ],
+      "footer": "KPI data is tenant-scoped. All metrics reflect only the data for the current tenant. The Performance tab polls live — no page refresh needed. Workforce and Safety tabs reflect the most recent admin-entered events."
+    },
+    {
+      "id": "reports-compliance",
+      "title": "Reports — Compliance & Audit Use",
+      "subtitle": "ShopTrack 360 generates reports that satisfy FAA Part 145 and AS9100 documentation requirements. All reports are filterable by date range and auto-refresh every 30 seconds.",
+      "steps": [
+        {
+          "label": "QA Activities report — inspection records",
+          "detail": "Shows all QA inspections with inspector name, stamp number, inspection type, result, aircraft S/N, task number, and approval photo link. Satisfies AS9100 §8.6 and FAA Part 145 inspection record requirements. Filter by aircraft S/N, task number, or date range.",
+          "id": "FlfIF4ILided7jw-7GuTz"
+        },
+        {
+          "label": "Timesheet Summary report — labor traceability",
+          "detail": "Shows all completed timesheet entries with employee name, stamp number, aircraft S/N, task number, work order, hours, and rework flag. Satisfies FAA Part 145 maintenance record requirements and AS9100 §8.5.2 (Identification and Traceability).",
+          "id": "7r5dWVI2aODJryA-jHCBu"
+        },
+        {
+          "label": "NCR Log report — nonconformance records",
+          "detail": "Shows all open and closed shop NCRs with NCR number, aircraft S/N, task number, status, disposition, and corrective action. Satisfies AS9100 §8.7 (Control of Nonconforming Outputs) and FAA Part 145.211 quality system requirements.",
+          "id": "DVuaiqSGbQsebssu9_Pb4"
+        },
+        {
+          "label": "Rec NCR Log report — receiving nonconformance records",
+          "detail": "Shows all open and closed receiving NCRs with RNCR number, PO number, part number, status, and disposition. Satisfies AS9100 §8.4 (Control of Externally Provided Processes) requirements.",
+          "id": "PRH9voN15cHWrXRCFg4EP"
+        },
+        {
+          "label": "QA Live Data — real-time inspection status",
+          "detail": "Shows today's inspection activity with live counts of approved, rejected, and pending tasks. Refreshes automatically. Used for daily QA stand-ups and shift handover documentation.",
+          "id": "Gawgzl5m2GRcOGe8CCMjf"
+        },
+        {
+          "label": "Tooling Certifications report — calibration records",
+          "detail": "Shows all tooling records with certification date, expiry date, and certified-by. Expired tools are highlighted. Satisfies AS9100 §7.1.5 (Monitoring and Measuring Resources) and FAA Part 145.109 requirements.",
+          "id": "uJGuh8oJ1MrD7KTbuqTbC"
+        },
+        {
+          "label": "Employee Training report — qualification records",
+          "detail": "Shows all training records with employee name, training type, task number, completion date, and expiry date. Expired records are highlighted. Satisfies AS9100 §7.2 (Competence) and FAA Part 145.163 requirements.",
+          "id": "C3h_gc3AgMO_KwgZzBcE2"
+        }
+      ],
+      "footer": "All reports use the America/Los_Angeles timezone for date calculations. The default period filter is Last 7 Days. Reports auto-refresh every 30 seconds. Report data is tenant-scoped — only data for the current tenant is shown."
+    },
+    {
+      "id": "audit-trail",
+      "title": "Audit Trail & Records Retention",
+      "subtitle": "ShopTrack 360 maintains a permanent audit log of all create, update, and delete operations. Records cannot be deleted by users — only admins can archive records, and archiving is logged.",
+      "steps": [
+        {
+          "label": "What is logged",
+          "detail": "Every create, update, and delete operation on production records is logged in the audit_log table with: username, action type, entity type, entity ID, old value, new value, IP address, user agent, and timestamp. This includes user management, import operations, NCR updates, and admin actions.",
+          "id": "nPJjZET24cAAbOOWhnMW8"
+        },
+        {
+          "label": "Accessing the audit log",
+          "detail": "The audit log is accessible to admin, system, and owner roles via the Audit tab in the Admin Panel. Filter by username, action type, entity type, or date range. The audit log is read-only — entries cannot be edited or deleted.",
+          "id": "VauqgUkuxYiAYQmXA0dkO"
+        },
+        {
+          "label": "Records cannot be deleted by users",
+          "detail": "Timesheet records, QA inspections, NCRs, and receiving records cannot be deleted by portal users. Corrections to completed timesheet entries require Admin access via the Timesheet Rework Correct tool, and the correction is logged in the audit trail.",
+          "id": "9wunyvPwjoDRorC3oi2BT"
+        },
+        {
+          "label": "Tenant isolation",
+          "detail": "All records are tenant-scoped. Each tenant's data is isolated — no cross-tenant data access is possible through the portal. Tenant ID is enforced at the database query level on every read and write.",
+          "id": "1UpKhgL61IMWC5oSRJPwT"
+        },
+        {
+          "label": "Compliance use",
+          "detail": "The audit trail satisfies AS9100 §7.5 (Documented Information) requirements for record control and retention. It also satisfies FAA Part 145.211 quality system record requirements. The audit log is permanent and cannot be purged by tenant admins.",
+          "id": "fK4RWUWOb8qM76S2ci5pB"
+        }
+      ],
+      "footer": "The audit log is the authoritative record of all system activity. It is accessible to admin/system/owner roles only. For compliance audits, export the audit log from the Admin Panel Audit tab and filter by the relevant date range and entity type."
+    },
+    {
+      "id": "admin-panel-overview",
+      "title": "Admin Panel — Tab Overview",
+      "subtitle": "The Admin Panel is protected by a PinGate (separate from the workspace login). It contains 9 tabs covering all administrative functions.",
+      "steps": [
+        {
+          "label": "Records tab — timesheet and session management",
+          "detail": "View and manage all timesheet records. Fix stuck sessions (IN PROGRESS entries where the user is no longer clocked in). Use the Timesheet Rework Correct tool to correct completed entries. All corrections are logged.",
+          "id": "L2yU-hLbnsZMIdBWVg5oY"
+        },
+        {
+          "label": "Users tab — user account management",
+          "detail": "Add, edit, deactivate, and reactivate user accounts. Reset passcodes. Assign or change roles. View last login timestamps. All user changes are logged in the audit trail.",
+          "id": "ZowHiJ9JJA2C_OpIv1pnr"
+        },
+        {
+          "label": "Audit tab — audit log viewer",
+          "detail": "View the full audit log with filtering by username, action, entity type, and date range. Read-only. Accessible to admin/system/owner roles only.",
+          "id": "k9a9ldXyLiQ_ssasYRRJZ"
+        },
+        {
+          "label": "Import tab — bulk data import",
+          "detail": "Run all 9 import modes (aircraft, tasks, users, inventory, task-planning, wo-rev, tooling-certs, employee-training, delivery-dates). Download templates. View Snapshot History. Assign Product Structure to aircraft.",
+          "id": "tl_2gNJ4q67Ffjhss4qZD"
+        },
+        {
+          "label": "Support tab — help desk and issue log",
+          "detail": "View and manage support issues submitted by users. Accessible to helpdesk role as well as admin/system/owner.",
+          "id": "j4zS7RqQcT0WvcaEF7EEI"
+        },
+        {
+          "label": "Instructions tab — this page",
+          "detail": "Links to the platform instructions page (/instructions). Accessible to all admin roles.",
+          "id": "Yqa3OID9HdoQYSH0kiARD"
+        },
+        {
+          "label": "System Status tab — platform health",
+          "detail": "Shows real-time system status: database connectivity, Datastream sync status, BQ sync log, and server health. Accessible to admin/system/owner roles.",
+          "id": "E0lsFIItKVGSENmPsK1iV"
+        },
+        {
+          "label": "Tenants tab — multi-tenant management",
+          "detail": "Manage tenant records, planned productivity targets, NCR counter seeds, and tenant settings. Accessible to system and owner roles only.",
+          "id": "XFjeowXwOPxLVHJN1K0bx"
+        },
+        {
+          "label": "KPI Data tab — workforce and safety event entry",
+          "detail": "Log workforce events (new hires, separations, retirements) and safety events (recordables, near misses, training completions) for the KPI dashboard. Each event is logged with employee details, event date, and notes.",
+          "id": "l4Fb2Fq5Ll-5p-o0Dcf4H"
+        }
+      ],
+      "footer": "The Admin Panel PinGate is separate from the workspace login. Admin PIN is set via the Admin Auth endpoint. All Admin Panel actions are logged in the audit trail with the admin username and timestamp."
     },
     {
       "id": "module-overview-link",
@@ -137,15 +812,15 @@
         {
           "label": "Access the Module Overview",
           "detail": "Navigate to /support-kb from the workspace. The Module Overview contains detailed how-to guides for every module — Task Timesheet, WO Tracker, QA Tracker, NCR Process, Planning, Inventory, and more.",
-          "id": "azXwskhpkbMtfV6IPLysa"
+          "id": "ah6E8Ok855HG1L_wWuk5m"
         },
         {
           "label": "Use it for onboarding and training",
           "detail": "Share the Module Overview with new staff during onboarding. Each section covers the purpose of the module, who uses it, step-by-step instructions, and common troubleshooting tips.",
-          "id": "lPZ79Tpj6xHQLYoN5_6tB"
+          "id": "M4AuKJmPogUU_HbhaBqoQ"
         }
       ],
-      "footer": "For a visual map of how all modules connect and depend on each other, see the System Overview diagram."
+      "footer": "For a visual map of how all modules connect and depend on each other, see the System Overview diagram in the Admin Panel System Status tab."
     }
   ],
   "CATEGORIES": [
@@ -156,23 +831,85 @@
         "user-roles",
         "biometric-login"
       ],
-      "id": "hF_YPOIDhFylmec9P-3k3"
+      "id": "FVcrenti3dJNky5DlpK5D"
     },
     {
       "label": "Daily Operations",
       "color": "--portal-status-green",
       "sectionIds": [
+        "task-timesheet",
+        "qa-inspection",
         "qa-photo"
       ],
-      "id": "0xTiniqAq4vjZgMqH4R1D"
+      "id": "2MOu1U1Fyj_VBcG3TJcJK"
+    },
+    {
+      "label": "Nonconformance & Quality",
+      "color": "--portal-status-rose",
+      "sectionIds": [
+        "ncr-process",
+        "receiving-ncr"
+      ],
+      "id": "kf8rzcvCnBb7h6YwW3jtZ"
+    },
+    {
+      "label": "Inventory",
+      "color": "--portal-status-amber",
+      "sectionIds": [
+        "inventory-workflow"
+      ],
+      "id": "gDmIs4kiKQ2YFJnYZPytg"
+    },
+    {
+      "label": "Bulk Import & Data Loading",
+      "color": "--portal-status-purple",
+      "sectionIds": [
+        "bulk-import-overview",
+        "import-aircraft",
+        "import-tasks",
+        "import-users",
+        "import-inventory",
+        "import-task-planning",
+        "import-wo-rev",
+        "import-tooling-certs",
+        "import-employee-training",
+        "import-delivery-dates"
+      ],
+      "id": "RBLn1WrGApHj5N5Pk9RV5"
+    },
+    {
+      "label": "Product Structure & Planning",
+      "color": "--portal-status-neon-green",
+      "sectionIds": [
+        "product-structure",
+        "kpi-dashboard"
+      ],
+      "id": "cflggAtwgMVujiLlPnE9_"
+    },
+    {
+      "label": "Compliance & Records",
+      "color": "--portal-status-cyan",
+      "sectionIds": [
+        "reports-compliance",
+        "audit-trail"
+      ],
+      "id": "F2E1hIPN6WBLQBsw1bhS4"
+    },
+    {
+      "label": "Admin Panel",
+      "color": "--portal-status-amber",
+      "sectionIds": [
+        "admin-panel-overview"
+      ],
+      "id": "PL3XAJl_0DJes-S2LQvog"
     },
     {
       "label": "Module Overview",
-      "color": "--portal-status-cyan",
+      "color": "--primary",
       "sectionIds": [
         "module-overview-link"
       ],
-      "id": "u7RH_uE2VL0h-hO9lGzRP"
+      "id": "0QdlRZ907OG4ajK9M1JCB"
     }
   ]
 }
