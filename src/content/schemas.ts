@@ -564,8 +564,9 @@ export const schemas = {
         "id": z.string(),
         "icon": z.string(),
         "name": z.string(),
-        "what": z.string(),
-        "who": z.array(z.string())
+        "route": z.string(),
+        "who": z.array(z.string()),
+        "what": z.string()
       })),
       "OTHER_AREAS": z.array(z.object({
         "id": z.string(),

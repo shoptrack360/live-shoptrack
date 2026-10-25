@@ -19,6 +19,12 @@
       "desc": "Receiving staff who log incoming parts, run receiving inspections, and manage PO-level discrepancies."
     },
     {
+      "id": "stockroom",
+      "label": "Stockroom",
+      "cssVar": "--portal-status-neon-green",
+      "desc": "Stockroom staff who log kit movements from receiving to the shop floor. Stage 2 of the inventory workflow."
+    },
+    {
       "id": "mrb-eng",
       "label": "MRB / Eng",
       "cssVar": "--role-mrb",
@@ -35,6 +41,24 @@
       "label": "HR / Admin",
       "cssVar": "--role-hr",
       "desc": "HR and admin staff who manage user accounts, training records, and compliance exports."
+    },
+    {
+      "id": "admin-owner",
+      "label": "Admin / Owner",
+      "cssVar": "--portal-status-amber",
+      "desc": "Full platform access including the Admin Panel (all 9 tabs). admin, system, and owner roles share this access level. Admin accounts have no stamp number — stamp fields are bypassed automatically."
+    },
+    {
+      "id": "helpdesk",
+      "label": "Helpdesk",
+      "cssVar": "--portal-status-cyan",
+      "desc": "Read-only workspace access plus the Support tab in the Admin Panel. Used for IT support and first-line troubleshooting. Cannot create, edit, or delete records."
+    },
+    {
+      "id": "visitor",
+      "label": "Visitor",
+      "cssVar": "--muted-foreground",
+      "desc": "Demo sandbox role. Full module access but all data is session-scoped and does not persist. Resets on logout. Used for demos and client previews."
     }
   ],
   "TRACKERS": [
@@ -58,45 +82,45 @@
       "who": [
         "Shop / Tech"
       ],
-      "what": "Hours logged directly against work orders rather than individual tasks. Used when work spans multiple tasks under a single WO.",
-      "whyItMatters": "Gives management a WO-level view of labor without requiring task-by-task breakdown."
+      "what": "Technicians log hours against work order numbers. Feeds the WO Tracker and team-hours reports.",
+      "whyItMatters": "Provides WO-level labor visibility alongside task-level data from the Task Timesheet."
     },
     {
       "id": "indirect-hours",
       "icon": "🕐",
       "name": "Indirect Hours",
-      "route": "/timesheet (toggle)",
+      "route": "/indirect",
       "who": [
         "Shop / Tech",
         "Management"
       ],
-      "what": "Non-productive time categories: training, meetings, tooling, facility work. Logged separately from direct task hours.",
-      "whyItMatters": "Separates billable from non-billable time and feeds the productivity calculation in dashboards."
+      "what": "Logs non-production time: training, meetings, rework not tied to a specific task, and other indirect labor categories.",
+      "whyItMatters": "Captures the full labor picture — direct and indirect — for accurate productivity and overhead analysis."
     },
     {
       "id": "tooling-db",
       "icon": "🔧",
       "name": "Tooling DB",
-      "route": "/tooling",
+      "route": "/tooling-cert",
       "who": [
         "Shop / Tech",
         "Management"
       ],
-      "what": "Tracks calibrated tools — serial numbers, calibration dates, expiry, and assignment history.",
-      "whyItMatters": "Ensures technicians are only using in-calibration tools. Flags expired tools before they cause a finding."
+      "what": "Tooling certifications and calibration records. Populated via Admin bulk import. Tracks certification dates, expiry dates, and certifying authority.",
+      "whyItMatters": "Satisfies AS9100 §7.1.5 and FAA Part 145.109 tooling compliance requirements. Expired tools are flagged automatically."
     },
     {
       "id": "training-db",
       "icon": "🎓",
       "name": "Training DB",
-      "route": "/training",
+      "route": "/planning",
       "who": [
         "Shop / Tech",
         "HR / Admin",
         "Management"
       ],
-      "what": "Tracks employee training certifications, task qualifications, and expiry dates.",
-      "whyItMatters": "Prevents unqualified technicians from being assigned to tasks they are not certified for."
+      "what": "Employee training and qualification records. Populated via Admin bulk import or manual entry in the Planning module. Tracks task-specific qualifications, course completions, and expiry dates.",
+      "whyItMatters": "Satisfies AS9100 §7.2 and FAA Part 145.163 competence documentation requirements."
     },
     {
       "id": "qa-tracker",
@@ -107,8 +131,8 @@
         "QA",
         "Management"
       ],
-      "what": "QA inspectors log inspection results step-by-step: task, aircraft, result (approved/rejected), NCR flag, and photo evidence.",
-      "whyItMatters": "The authoritative record of every inspection. Feeds QA reports, NCR workflow, and the compliance export."
+      "what": "Inspection queue, search, and activity log. QA inspectors approve or reject completed tasks, capture approval photos, and raise NCRs from this module.",
+      "whyItMatters": "Satisfies AS9100 §8.6 and FAA Part 145 inspection record requirements. All inspection records are permanently stored."
     },
     {
       "id": "ncr-process",
@@ -120,8 +144,8 @@
         "MRB / Eng",
         "Management"
       ],
-      "what": "6-step NCR workflow: initiation, review, disposition, corrective action, verification, and closure. Each step is role-gated and re-authenticated.",
-      "whyItMatters": "Ensures every non-conformance is formally dispositioned and closed before the aircraft moves forward."
+      "what": "6-step nonconformance workflow: initiation → detailed description → disposition + root cause → corrective action → tech stamp → QA closure.",
+      "whyItMatters": "Satisfies AS9100 §8.7 and FAA Part 145.211 nonconformance record requirements. NCRs cannot be deleted — only closed or superseded."
     },
     {
       "id": "rec-inspection",
@@ -132,20 +156,20 @@
         "Receiving",
         "QA"
       ],
-      "what": "Logs incoming parts against POs: quantity, condition, inspection result, and any discrepancies found at receiving.",
-      "whyItMatters": "Catches defective or wrong parts before they reach the shop floor."
+      "what": "Stage 1 of the inventory workflow. Logs incoming parts, runs receiving inspections, and raises Receiving NCRs (RNCRs) on failed items.",
+      "whyItMatters": "Satisfies AS9100 §8.4 and FAA Part 145 incoming inspection requirements. Failed items are quarantined until the RNCR is closed."
     },
     {
       "id": "stockroom",
-      "icon": "🗄️",
+      "icon": "🏪",
       "name": "Stockroom",
       "route": "/stockroom",
       "who": [
         "Receiving",
         "Management"
       ],
-      "what": "Tracks parts in the stockroom: location, quantity on hand, and movement history.",
-      "whyItMatters": "Gives the shop real-time visibility into what parts are available without a physical stockroom visit."
+      "what": "Stage 2 of the inventory workflow. Logs kit movements from the stock room to the shop floor, staging, or quarantine.",
+      "whyItMatters": "Provides full parts traceability from receiving through shop floor use. All movements are timestamped and audit-logged."
     },
     {
       "id": "inventory",
@@ -156,122 +180,152 @@
         "Receiving",
         "Management"
       ],
-      "what": "Broader inventory view across all parts, bins, and locations. Supports cycle counts and discrepancy logging.",
-      "whyItMatters": "Keeps the parts database accurate so planners can schedule work against actual availability."
+      "what": "Current status view for all inventory items across both workflow stages. Shows In Stock, Temporarily Unavailable, Re-purchase Needed, and Quarantine statuses.",
+      "whyItMatters": "Single source of truth for parts availability. Referenced by the shop floor before starting tasks that require specific kits or parts."
     }
   ],
   "REPORTS": [
     {
       "id": "all-reports",
-      "icon": "📂",
+      "icon": "📑",
       "name": "All Reports",
-      "what": "Opens the full reports panel with all available report types, filters, and export options in one place.",
+      "route": "/reports",
       "who": [
         "Management",
         "QA",
-        "Receiving"
-      ]
+        "HR / Admin"
+      ],
+      "what": "Central reports hub. All reports auto-refresh every 30 seconds and are filterable by date range (default: Last 7 Days). Timezone: America/Los_Angeles."
     },
     {
       "id": "task-timesheet-report",
       "icon": "⚡",
       "name": "Task Timesheet",
-      "what": "All logged task hours across all aircraft and technicians. Filter by S/N, task number, work order, or date range.",
+      "route": "/reports",
       "who": [
-        "Management",
-        "QA"
-      ]
+        "Management"
+      ],
+      "what": "All completed timesheet entries with employee name, stamp number, aircraft S/N, task number, work order, hours, and rework flag. Satisfies FAA Part 145 maintenance record and AS9100 §8.5.2 traceability requirements."
     },
     {
       "id": "wo-timesheet-report",
-      "icon": "⏱️",
+      "icon": "📋",
       "name": "WO Timesheet",
-      "what": "Hours logged against work orders. Shows WO-level labor totals and technician breakdowns.",
+      "route": "/reports",
       "who": [
         "Management"
-      ]
+      ],
+      "what": "WO-level labor records with hours per work order. Feeds the WO Tracker productivity view."
     },
     {
       "id": "qa-task-report",
       "icon": "✅",
       "name": "QA Task Report",
-      "what": "QA inspection results by task and aircraft. Shows approved, rejected, and pending counts with inspector attribution.",
+      "route": "/reports",
       "who": [
         "QA",
         "Management"
-      ]
+      ],
+      "what": "QA inspection results by task, including inspector name, stamp, result, and approval photo link."
     },
     {
       "id": "qa-ncr-report",
-      "icon": "📋",
+      "icon": "⚠️",
       "name": "QA NCR Report",
-      "what": "NCRs that originated from QA inspections. Links NCR number, disposition, and resolution status.",
+      "route": "/reports",
       "who": [
         "QA",
-        "MRB / Eng",
         "Management"
-      ]
+      ],
+      "what": "NCR records sourced from the Datastream sync (qaNcrReports table). Note: portal NCR closures appear after the next Datastream sync cycle."
     },
     {
       "id": "ncr-log-report",
-      "icon": "⚠️",
+      "icon": "📝",
       "name": "NCR Log",
-      "what": "Full log of all shop NCRs — open, in-progress, and closed. Filterable by S/N, task, and status.",
+      "route": "/reports",
       "who": [
         "QA",
         "MRB / Eng",
         "Management"
-      ]
+      ],
+      "what": "All open and closed shop NCRs with NCR number, aircraft S/N, task number, status, disposition, and corrective action. Satisfies AS9100 §8.7 requirements."
     },
     {
       "id": "rec-ncr-log-report",
-      "icon": "🚚",
+      "icon": "📦",
       "name": "Rec NCR Log",
-      "what": "Non-conformances that originated from receiving inspections. Tied to PO numbers and supplier records.",
+      "route": "/reports",
       "who": [
         "Receiving",
         "QA",
         "Management"
-      ]
+      ],
+      "what": "All open and closed receiving NCRs with RNCR number, PO number, part number, status, and disposition. Satisfies AS9100 §8.4 requirements."
     },
     {
       "id": "actual-hours-report",
       "icon": "🕐",
       "name": "Actual Hours",
-      "what": "Planned vs. actual hours by aircraft and task. Shows where the shop is over or under on time.",
+      "route": "/reports",
       "who": [
         "Management"
-      ]
+      ],
+      "what": "Aggregated actual hours by aircraft S/N and task. Used for planned vs. actual productivity comparisons."
     },
     {
       "id": "qa-activities-report",
       "icon": "📸",
       "name": "QA Live Data",
-      "what": "Real-time QA inspection activity including photos, inspector notes, and approval timestamps.",
+      "route": "/reports",
       "who": [
         "QA",
         "Management"
-      ]
+      ],
+      "what": "Today's inspection activity with live counts of approved, rejected, and pending tasks. Hardcoded to daily view with a Today date badge. Used for daily QA stand-ups and shift handover."
     },
     {
       "id": "rec-inspection-report",
       "icon": "📦",
       "name": "Rec Inspection",
-      "what": "Full receiving inspection log — all POs, quantities, inspection results, and discrepancy notes.",
+      "route": "/reports",
       "who": [
         "Receiving",
-        "QA",
         "Management"
-      ]
+      ],
+      "what": "All Stage 1 receiving inspection entries with PO number, part number, kit number, and inspection result."
+    },
+    {
+      "id": "tooling-certs-report",
+      "icon": "🔧",
+      "name": "Tooling Certifications",
+      "route": "/reports",
+      "who": [
+        "Management",
+        "HR / Admin"
+      ],
+      "what": "All tooling records with certification date, expiry date, and certified-by. Expired tools are highlighted. Satisfies AS9100 §7.1.5 and FAA Part 145.109 requirements."
+    },
+    {
+      "id": "employee-training-report",
+      "icon": "🎓",
+      "name": "Employee Training",
+      "route": "/reports",
+      "who": [
+        "HR / Admin",
+        "Management"
+      ],
+      "what": "All training records with employee name, training type, task number, completion date, and expiry date. Expired records highlighted. Satisfies AS9100 §7.2 and FAA Part 145.163 requirements."
     },
     {
       "id": "mro-report",
-      "icon": "🛠️",
+      "icon": "✈️",
       "name": "MRO Report",
-      "what": "4-tab MRO operations dashboard covering shop timesheet, QA overview, labor distribution, and work order status.",
+      "route": "/reports",
       "who": [
         "Management"
-      ]
+      ],
+      "what": "Consolidated MRO operations view combining task hours, WO data, QA status, and NCR counts per aircraft."
     }
   ],
   "OTHER_AREAS": [
@@ -305,8 +359,8 @@
       "who": [
         "Management"
       ],
-      "what": "Three-tab KPI dashboard: rework hours, open NCRs, productivity, and first-pass QA rate. Includes a Demo Data badge until live data is fully wired.",
-      "note": "Currently shows demo data. Will switch to live MySQL data once client onboarding is complete."
+      "what": "Three-tab KPI dashboard. Performance tab is live — productivity %, first-pass %, rework hours, and open NCRs polled every 60 seconds from MySQL. Workforce Attrition and Safety & OSHA tabs show data from admin-entered workforce and safety events.",
+      "note": "Performance tab data is live. Workforce and Safety data is entered by admins via the KPI Data tab in the Admin Panel."
     },
     {
       "id": "admin",
@@ -314,11 +368,11 @@
       "name": "Admin Panel",
       "route": "/admin",
       "who": [
-        "HR / Admin",
-        "Management"
+        "Admin / Owner",
+        "Helpdesk"
       ],
-      "what": "User management, module access grants, bulk import, and system configuration. Accessible only to admin and planner roles.",
-      "note": "Admin actions are permanent and audit-logged. Use with care."
+      "what": "9-tab admin panel: Records, Users, Audit, Import (9 modes), Support, Instructions, System Status, Tenants, and KPI Data. Protected by a separate PinGate. Accessible to admin, system, and owner roles (all tabs) and helpdesk (Support tab only).",
+      "note": "All Admin Panel actions are permanent and audit-logged. The KPI Data tab is used to enter workforce events (new hires, separations) and safety events (recordables, near misses) that power the KPIs Dash."
     },
     {
       "id": "wo-planning",

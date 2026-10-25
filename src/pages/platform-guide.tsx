@@ -35,9 +35,13 @@ const ROLE_VAR: Record<string, string> = {
   'Shop / Tech': '--role-tech',
   'QA':          '--role-qa',
   'Receiving':   '--role-receiving',
-  'MRB / Eng':  '--role-mrb',
+  'MRB / Eng':   '--role-mrb',
   'Management':  '--role-management',
   'HR / Admin':  '--role-hr',
+  'Admin / Owner': '--portal-status-amber',
+  'Helpdesk':    '--portal-status-cyan',
+  'Stockroom':   '--portal-status-neon-green',
+  'Visitor':     '--muted-foreground',
 };
 
 // Inline badge styles helper — returns style object for a role string
