@@ -8217,6 +8217,22 @@
       "classifiedAt": 1792724458168,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792724273505_file_QPsO7XiZBy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a form step showing instructional text that the user is providing feedback on; they are requesting a correction to the label and noting redundant functionality.",
+      "fileName": "screenshot-2026-10-26T05-45-03.jpg",
+      "classifiedAt": 1792993582523,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1792993504024_file_4XV2hXdOJV.jpg"
     }
   ]
 }
