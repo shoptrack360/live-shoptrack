@@ -5,8 +5,8 @@
   "form": {
     "sectionLabel": "Clock In",
     "fields": {
-      "nameLabel": "Full Name",
-      "namePlaceholder": "Enter your full name",
+      "nameLabel": "Username",
+      "namePlaceholder": "Enter your username",
       "stampLabel": "Stamp Number",
       "stampPlaceholder": "Enter stamp number",
       "aircraftLabel": "Aircraft S/N",
@@ -16,13 +16,13 @@
     },
     "reworkOn": "Rework: ON",
     "reworkOff": "Rework: OFF",
-    "submittingLabel": "Clocking In…",
+    "submittingLabel": "Clocking In\u2026",
     "submitLabel": "Clock In"
   },
   "activeSessions": {
     "sectionLabel": "Active Sessions",
     "elapsedLabel": "Elapsed",
-    "clockingOutLabel": "Clocking Out…",
+    "clockingOutLabel": "Clocking Out\u2026",
     "emptyLabel": "No active sessions",
     "fields": {
       "aircraft": "Aircraft",
@@ -48,5 +48,5 @@
       "Status"
     ]
   },
-  "footer": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential"
+  "footer": "All actions are audit-logged \u00b7 ShopTrack 360 v3.2.0 \u00b7 Engineered by ShopTrack Soft \u00b7 Confidential"
 }
