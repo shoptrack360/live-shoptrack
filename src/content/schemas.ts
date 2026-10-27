@@ -678,7 +678,30 @@ export const schemas = {
       "backLabel": z.string(),
       "breadcrumb": z.string()
     }),
-    instructions: z.object({})
+    instructions: z.object({
+      "heading": z.string(),
+      "subheading": z.string(),
+      "subtitle": z.string(),
+      "backLabel": z.string(),
+      "breadcrumb": z.string(),
+      "SECTIONS": z.array(z.object({
+        "id": z.string(),
+        "title": z.string(),
+        "subtitle": z.string(),
+        "steps": z.array(z.object({
+          "label": z.string(),
+          "detail": z.string(),
+          "id": z.string()
+        })),
+        "footer": z.string()
+      })),
+      "CATEGORIES": z.array(z.object({
+        "label": z.string(),
+        "color": z.string(),
+        "sectionIds": z.array(z.string()),
+        "id": z.string()
+      }))
+    })
   }
 };
 export type Schemas = typeof schemas;

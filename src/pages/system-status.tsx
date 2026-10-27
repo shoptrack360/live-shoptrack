@@ -113,10 +113,10 @@ export default function SystemStatusPage() {
               <motion.div variants={fadeUp}
                 className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
                 {[
-                  { value: '33',    label: 'Database Tables' },
+                  { value: '36',    label: 'Database Tables' },
                   { value: '50–70s', label: 'G-Dash Poll Interval' },
                   { value: '25+',   label: 'Reports & Exports' },
-                  { value: '185+',  label: 'API Endpoints' },
+                  { value: '190+',  label: 'API Endpoints' },
                 ].map(s => (
                   <div key={s.label} className="rounded-lg px-4 py-3 text-center"
                     style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
@@ -491,6 +491,77 @@ export default function SystemStatusPage() {
             </motion.div>
           </motion.section>
 
+          {/* ── Product Line Architecture ── */}
+          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
+            <motion.div variants={fadeUp}>
+              <SectionLabel>Product Line Architecture</SectionLabel>
+              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+                Multi-program operations from a single tenant
+              </h2>
+              <p className="text-sm mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Product lines segment a tenant's operation by aircraft program (e.g. TF-200, TF-500).
+                Each aircraft, task, work order, and user can be assigned to a product line — enabling
+                program-level filtering across modules, dashboards, and reports without requiring
+                separate tenant accounts.
+              </p>
+            </motion.div>
+            <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              {[
+                { icon: '🏭', title: 'tenant_product_lines', body: 'Canonical product line config per tenant. Drives all dropdowns across the platform — Users tab chip picker, import templates, and module filters. Managed by owners via the System Status tab in the Admin Panel.' },
+                { icon: '✈️', title: 'product_line on aircraft, task_planning, work_orders, task_timesheets', body: 'VARCHAR(50) NULL column on four tables. Null = unassigned (visible to all users). Non-null = scoped to that program. Non-breaking migration — existing records default to null.' },
+                { icon: '👤', title: 'product_lines on users', body: 'VARCHAR(200) NULL column on the users table. Stores a comma-separated list of assigned product lines. Null = all lines (cross-program roles: QA, admin, owner). Managed via the Users tab chip picker.' },
+                { icon: '📥', title: 'Import template enrichment', body: 'Aircraft (Mode 1), Task Planning (Mode 5), and WO & Rev (Mode 6) import templates include an optional productLine column. Workforce Baseline (Mode 10) and Safety Baseline (Mode 11) are new import modes for KPI data load.' },
+              ].map(item => (
+                <motion.div key={item.title} variants={fadeUp}
+                  className="flex gap-3 px-4 py-4 rounded-lg"
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+                  <span className="text-xl shrink-0 mt-0.5">{item.icon}</span>
+                  <div>
+                    <div className="text-sm font-bold mb-1 font-mono" style={{ color: 'hsl(var(--primary))' }}>{item.title}</div>
+                    <div className="text-[12px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{item.body}</div>
+                  </div>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            {/* 7-phase rollout */}
+            <motion.div variants={fadeUp}>
+              <div className="text-[10px] font-bold tracking-widest uppercase mb-3 font-mono"
+                style={{ color: 'hsl(var(--primary))' }}>
+                7-Phase Rollout
+              </div>
+              <div className="flex flex-col gap-2">
+                {[
+                  { phase: 1, label: 'Schema migration',           status: 'live',    note: 'product_line on 4 tables · product_lines on users · tenant_product_lines table' },
+                  { phase: 2, label: 'Admin infrastructure',       status: 'live',    note: 'Product Lines config panel · Users tab chip picker · 3 API endpoints' },
+                  { phase: 3, label: 'Import template enrichment', status: 'live',    note: 'Optional productLine column on task-planning, wo-rev, aircraft · 2 new import modes' },
+                  { phase: 4, label: 'Admin KPI Data tab',         status: 'live',    note: 'Workforce + Safety event logs · Performance metrics · 9th admin tab' },
+                  { phase: 5, label: 'KPI dashboard live wiring',  status: 'live',    note: 'All 3 tabs live · Performance + Workforce + Safety · 60s poll' },
+                  { phase: 6, label: 'Module filtering',           status: 'pending', note: 'Clock-in dropdowns · Planning + Reports filters · ?line= param on monitors' },
+                  { phase: 7, label: 'GCP Datastream stream update', status: 'pending', note: 'Add workforce_events + safety_events to stream · 15-min GCP console step' },
+                ].map(p => (
+                  <div key={p.phase} className="flex items-start gap-3 px-3 py-2.5 rounded-lg"
+                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
+                    <div className="text-[10px] font-bold font-mono px-2 py-0.5 rounded shrink-0 mt-0.5"
+                      style={{
+                        background: p.status === 'live' ? 'hsl(var(--portal-status-green) / 0.12)' : 'hsl(var(--portal-status-amber, 38 92% 50%) / 0.12)',
+                        color: p.status === 'live' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-amber, 38 92% 50%))',
+                        border: `1px solid ${p.status === 'live' ? 'hsl(var(--portal-status-green) / 0.3)' : 'hsl(var(--portal-status-amber, 38 92% 50%) / 0.3)'}`,
+                      }}>
+                      {p.status === 'live' ? 'LIVE' : 'PENDING'}
+                    </div>
+                    <div>
+                      <div className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+                        Phase {p.phase} — {p.label}
+                      </div>
+                      <div className="text-[11px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{p.note}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          </motion.section>
+
           {/* ── Footer CTA ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
             <div className="rounded-2xl p-8 text-center"
@@ -521,7 +592,7 @@ export default function SystemStatusPage() {
         {/* Page footer */}
         <div className="border-t py-1 text-center text-[10px] shrink-0 whitespace-nowrap overflow-hidden text-ellipsis"
           style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
-          All actions are audit-logged &nbsp;·&nbsp; <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> v3.2.0 &nbsp;·&nbsp; Oct 19, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
+          All actions are audit-logged &nbsp;·&nbsp; <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> v3.2.0 &nbsp;·&nbsp; Oct 27, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
         </div>
       </main>
     </>
