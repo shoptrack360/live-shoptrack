@@ -12,7 +12,7 @@ import { STATUS_REPORT, STATUS_REPORT_DATE, STATUS_BADGE, SESSION_LOG } from '..
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface ModuleAccess {key: string;label: string;approved: boolean;}
 interface UserAccess {id: number;username: string;stampNumber: string;role: string;active: boolean;modules: ModuleAccess[];}
-interface UserRow {id: number;username: string;badgeNumber: string;stampNumber: string | null;hasPasscode: boolean;role: string;active: boolean;}
+interface UserRow {id: number;username: string;badgeNumber: string;stampNumber: string | null;hasPasscode: boolean;role: string;active: boolean;productLines: string | null;}
 
 type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants' | 'kpi-data';
 
@@ -807,6 +807,107 @@ function OwnerCredentialsPanel() {
 }
 
 // ── Tab: User Access (registry + module permissions) ──────────────────────────
+// ── ProductLineChips — inline chip picker for a user row ──────────────────────
+// Fetches the tenant's product lines and lets admin toggle which ones the user
+// is assigned to. null = all lines (cross-line roles like QA, admin, owner).
+
+function ProductLineChips({ userId, currentLines, onSaved }: {
+  userId: number;
+  currentLines: string | null;
+  onSaved: () => void;
+}) {
+  const [lines, setLines]     = useState<{ id: number; name: string; active: boolean }[]>([]);
+  const [saving, setSaving]   = useState(false);
+  const [open, setOpen]       = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    adminFetch('/api/admin/product-lines')
+      .then((r) => r.json())
+      .then((data: { id: number; name: string; active: boolean }[]) => setLines(data.filter((l) => l.active)));
+  }, [open]);
+
+  const assigned = currentLines ? currentLines.split(',').map((s) => s.trim()).filter(Boolean) : null;
+
+  async function toggle(name: string) {
+    const current = assigned ?? [];
+    const next = current.includes(name)
+      ? current.filter((n) => n !== name)
+      : [...current, name];
+    setSaving(true);
+    await adminFetch(`/api/admin/users/${userId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productLines: next.length > 0 ? next.join(',') : null }),
+    });
+    setSaving(false);
+    onSaved();
+  }
+
+  async function setAll() {
+    setSaving(true);
+    await adminFetch(`/api/admin/users/${userId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ productLines: null }),
+    });
+    setSaving(false);
+    onSaved();
+  }
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="text-[10px] font-mono px-2 py-0.5 rounded transition-all"
+        style={{ border: '1px solid hsl(var(--primary) / 0.25)', color: assigned ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))' }}>
+        {assigned ? assigned.join(', ') : 'All Lines'}
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-1.5 min-w-[140px]">
+      <div className="flex flex-wrap gap-1">
+        <button
+          onClick={setAll}
+          disabled={saving}
+          className="text-[10px] font-mono px-2 py-0.5 rounded transition-all"
+          style={{
+            border: '1px solid hsl(var(--primary) / 0.25)',
+            background: !assigned ? 'hsl(var(--primary) / 0.15)' : 'transparent',
+            color: !assigned ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+          }}>
+          All
+        </button>
+        {lines.map((l) => {
+          const on = assigned?.includes(l.name) ?? false;
+          return (
+            <button
+              key={l.id}
+              onClick={() => toggle(l.name)}
+              disabled={saving}
+              className="text-[10px] font-mono px-2 py-0.5 rounded transition-all"
+              style={{
+                border: `1px solid ${on ? 'hsl(var(--primary) / 0.5)' : 'hsl(var(--border))'}`,
+                background: on ? 'hsl(var(--primary) / 0.15)' : 'transparent',
+                color: on ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+              }}>
+              {l.name}
+            </button>
+          );
+        })}
+      </div>
+      <button
+        onClick={() => setOpen(false)}
+        className="text-[10px] font-mono self-start"
+        style={{ color: 'hsl(var(--muted-foreground))' }}>
+        Done
+      </button>
+    </div>
+  );
+}
+
 function UsersTab({ adminRole }: {adminRole: string;}) {
   // ── User registry ──
   const [rows, setRows] = useState<UserRow[]>([]);
@@ -999,14 +1100,14 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
             <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
               <thead>
                 <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
-                  {['Username', 'Badge #', 'Stamp #', 'Passcode', 'Role', 'Status', 'Actions'].map((h) =>
+                  {['Username', 'Badge #', 'Stamp #', 'Passcode', 'Role', 'Product Lines', 'Status', 'Actions'].map((h) =>
                 <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
                 )}
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 && !loadingUsers ?
-              <tr><td colSpan={7} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — use "+ Add User" above</td></tr> :
+              <tr><td colSpan={8} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — use "+ Add User" above</td></tr> :
               rows.map((r, i) =>
               <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                     {editUserId === r.id ?
@@ -1055,6 +1156,9 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
                         </td>
                         <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(r.role) }}>
                           {ROLE_LABELS[r.role] ?? r.role.toUpperCase()}
+                        </td>
+                        <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                          <ProductLineChips userId={r.id} currentLines={r.productLines} onSaved={loadUsers} />
                         </td>
                         <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: r.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
                           {r.active ? 'Active' : 'Inactive'}
@@ -1310,6 +1414,155 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, toke
           </form>
         </div>
       </motion.div>
+    </div>
+  );
+}
+
+// ── Product Lines Config Panel ─────────────────────────────────────────────────
+// Rendered inside SystemStatusTab — lets owners define the canonical product line
+// list for the tenant (e.g. "TF-200", "TF-500"). This list drives all dropdowns
+// across the platform: Users tab chip picker, import templates, module filters.
+
+interface ProductLine {
+  id: number;
+  name: string;
+  sortOrder: number;
+  active: boolean;
+}
+
+function ProductLinesPanel() {
+  const [lines, setLines]         = useState<ProductLine[]>([]);
+  const [loading, setLoading]     = useState(true);
+  const [newName, setNewName]     = useState('');
+  const [adding, setAdding]       = useState(false);
+  const [addMsg, setAddMsg]       = useState('');
+  const [togglingId, setTogglingId] = useState<number | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const r = await adminFetch('/api/admin/product-lines');
+      if (r.ok) setLines(await r.json());
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { void load(); }, [load]);
+
+  async function handleAdd() {
+    if (!newName.trim()) return;
+    setAdding(true); setAddMsg('');
+    try {
+      const r = await adminFetch('/api/admin/product-lines', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newName.trim() }),
+      });
+      const data = await r.json();
+      if (r.ok) {
+        setNewName('');
+        setAddMsg('Added');
+        setTimeout(() => setAddMsg(''), 2500);
+        void load();
+      } else {
+        setAddMsg(data.error ?? 'Failed');
+      }
+    } catch (e) {
+      setAddMsg(String(e));
+    } finally {
+      setAdding(false);
+    }
+  }
+
+  async function handleToggle(line: ProductLine) {
+    setTogglingId(line.id);
+    try {
+      await adminFetch(`/api/admin/product-lines/${line.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active: !line.active }),
+      });
+      void load();
+    } finally {
+      setTogglingId(null);
+    }
+  }
+
+  return (
+    <div className="rounded-xl border p-5 flex flex-col gap-4"
+      style={{ background: 'hsl(var(--primary) / 0.05)', borderColor: 'hsl(var(--primary) / 0.25)' }}>
+      <div>
+        <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>
+          🏭 Product Lines
+        </p>
+        <h2 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
+          Product Line Configuration
+        </h2>
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Define the canonical product lines for this tenant (e.g. <span className="font-mono">TF-200</span>, <span className="font-mono">TF-500</span>).
+          This list drives the product line dropdowns in the Users tab, import templates, and module filters.
+          Names are stored uppercase. Deactivating a line hides it from new assignments but preserves existing records.
+        </p>
+      </div>
+
+      {/* Existing lines */}
+      {loading ? (
+        <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+      ) : lines.length === 0 ? (
+        <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No product lines defined yet. Add the first one below.</p>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {lines.map((line) => (
+            <div key={line.id} className="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold font-mono"
+              style={{
+                background: line.active ? 'hsl(var(--primary) / 0.12)' : 'hsl(var(--muted))',
+                border: `1px solid ${line.active ? 'hsl(var(--primary) / 0.35)' : 'hsl(var(--border))'}`,
+                color: line.active ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
+              }}>
+              {line.name}
+              <button
+                onClick={() => handleToggle(line)}
+                disabled={togglingId === line.id}
+                className="ml-1 text-[10px] opacity-60 hover:opacity-100 transition-opacity"
+                title={line.active ? 'Deactivate' : 'Reactivate'}
+                style={{ color: 'inherit' }}>
+                {togglingId === line.id ? '…' : line.active ? '✕' : '↺'}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Add new */}
+      <div className="flex items-center gap-2 flex-wrap">
+        <input
+          type="text"
+          value={newName}
+          onChange={(e) => setNewName(e.target.value.toUpperCase())}
+          onKeyDown={(e) => e.key === 'Enter' && handleAdd()}
+          placeholder="e.g. TF-200"
+          maxLength={50}
+          className="text-sm font-mono rounded border px-3 py-1.5 outline-none w-36"
+          style={{
+            background: 'hsl(var(--background))',
+            border: '1px solid hsl(var(--primary) / 0.35)',
+            color: 'hsl(var(--foreground))',
+          }} />
+        <button
+          onClick={handleAdd}
+          disabled={adding || !newName.trim()}
+          className="px-4 py-1.5 rounded text-xs font-bold tracking-wider transition-all disabled:opacity-50"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+          {adding ? 'Adding…' : '+ Add Line'}
+        </button>
+        {addMsg && (
+          <span className="text-xs font-mono"
+            style={{ color: addMsg === 'Added' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+            {addMsg}
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -1597,6 +1850,9 @@ function SystemStatusTab() {
           }
         </div>
       </div>
+
+      {/* ── Product Lines Config ── */}
+      <ProductLinesPanel />
 
       {/* Header */}
       <div>
@@ -2264,7 +2520,8 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
 type ImportMode =
 'aircraft' | 'tasks' | 'users' |
 'inventory' | 'task-planning' | 'wo-rev' |
-'tooling-certs' | 'employee-training' | 'delivery-dates';
+'tooling-certs' | 'employee-training' | 'delivery-dates' |
+'workforce-baseline' | 'safety-baseline';
 
 interface RowResult {
   taskNumber?: string;username?: string;serialNumber?: string;
@@ -2284,22 +2541,27 @@ const MODE_ENDPOINT: Record<ImportMode, string> = {
   'tooling-certs': '/api/admin/import/tooling-certs',
   'employee-training': '/api/admin/import/employee-training',
   'delivery-dates': '/api/admin/import/delivery-dates',
+  'workforce-baseline': '/api/admin/import/workforce-baseline',
+  'safety-baseline': '/api/admin/import/safety-baseline',
 };
 const MODE_MAX_ROWS: Record<ImportMode, number> = {
   'aircraft': 1000, 'tasks': 1000, 'users': 500,
   'inventory': 2000, 'task-planning': 2000, 'wo-rev': 2000,
   'tooling-certs': 1000, 'employee-training': 1000, 'delivery-dates': 1000,
+  'workforce-baseline': 2000, 'safety-baseline': 2000,
 };
 const MODE_HEADERS: Record<ImportMode, string[]> = {
-  'aircraft': ['serialNumber', 'model'],
+  'aircraft': ['serialNumber', 'model', 'productLine'],
   'tasks': ['taskNumber', 'revLevel'],
   'users': ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'],
   'inventory': ['kitNumber', 'poNumber', 'itemName', 'partNumber'],
-  'task-planning': ['taskNumber', 'revLevel', 'plannedHours', 'target', 'team', 'plannedProductivity'],
-  'wo-rev': ['woNumber', 'revLevel', 'plannedHours', 'target', 'team', 'aircraftNumber', 'plannedProductivity'],
+  'task-planning': ['taskNumber', 'revLevel', 'plannedHours', 'target', 'team', 'plannedProductivity', 'productLine'],
+  'wo-rev': ['woNumber', 'revLevel', 'plannedHours', 'target', 'team', 'aircraftNumber', 'plannedProductivity', 'productLine'],
   'tooling-certs': ['toolId', 'toolName', 'certificationDate', 'expiryDate', 'certifiedBy'],
   'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'mfgWo', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email'],
   'delivery-dates': ['serialNumber', 'promiseDeliveryDate'],
+  'workforce-baseline': ['eventType', 'employeeName', 'badgeNumber', 'department', 'eventDate', 'notes'],
+  'safety-baseline': ['eventType', 'employeeName', 'badgeNumber', 'eventDate', 'description', 'daysLost', 'resolved'],
 };
 // Required columns per mode (subset of headers; rest are optional)
 const MODE_REQUIRED: Record<ImportMode, string[]> = {
@@ -2312,17 +2574,21 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
   'tooling-certs': ['toolId', 'toolName'],
   'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType'],
   'delivery-dates': ['serialNumber', 'promiseDeliveryDate'],
+  'workforce-baseline': ['eventType', 'employeeName', 'eventDate'],
+  'safety-baseline': ['eventType', 'employeeName', 'eventDate'],
 };
 const MODE_SAMPLE: Record<ImportMode, string> = {
-  'aircraft': 'serialNumber,model\n',
+  'aircraft': 'serialNumber,model,productLine\nTF200-SN-001,TF-200 Prototype,TF-200\nTF500-SN-001,TF-500 Alpha,TF-500\n',
   'tasks': 'taskNumber,revLevel\n',
   'users': 'username,badgeNumber,stampNumber,passcode,role\n',
   'inventory': 'kitNumber,poNumber,itemName,partNumber\n',
-  'task-planning': 'taskNumber,revLevel,plannedHours,target,team,plannedProductivity\n',
-  'wo-rev': 'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity\nMFG-0001,Rev A,12,85.00%,5,,85.00%\n',
+  'task-planning': 'taskNumber,revLevel,plannedHours,target,team,plannedProductivity,productLine\nT-5001,Rev A,120:00:00,90.00%,Structures,85.00%,TF-200\n',
+  'wo-rev': 'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity,productLine\nMFG-0001,Rev A,12,85.00%,5,,85.00%,TF-200\n',
   'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\n',
   'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,mfgWo,department,courseName,completionDate,expiryDate,instructor,email\n',
   'delivery-dates': 'serialNumber,promiseDeliveryDate\n1050,05-10-2026\n1051,06-15-2026\n',
+  'workforce-baseline': 'eventType,employeeName,badgeNumber,department,eventDate,notes\nnew_hire,Jane Rivera,1042,Structures,01-15-2026,Hired as structures tech\nvoluntary,Mark Chen,1087,Avionics,03-20-2026,Resigned\n',
+  'safety-baseline': 'eventType,employeeName,badgeNumber,eventDate,description,daysLost,resolved\nrecordable,John Torres,1055,02-10-2026,Laceration right hand,3,1\nnear_miss,Amy Park,1103,04-05-2026,Dropped tool near aircraft,0,1\n',
 };
 
 function modeResultKey(mode: ImportMode, r: RowResult): string | undefined {
@@ -3877,11 +4143,12 @@ function ImportTab() {
 
   const headers = MODE_HEADERS[mode];
 
-  // Mode button groups — 3 rows for visual grouping
+  // Mode button groups — 4 rows for visual grouping
   const modeRows: ImportMode[][] = [
   ['aircraft', 'tasks', 'users'],
   ['inventory', 'task-planning', 'wo-rev'],
-  ['tooling-certs', 'employee-training', 'delivery-dates']];
+  ['tooling-certs', 'employee-training', 'delivery-dates'],
+  ['workforce-baseline', 'safety-baseline']];
 
 
   // Per-mode label — inline so no named object holds user-visible strings
@@ -3894,18 +4161,22 @@ function ImportTab() {
     if (m === 'wo-rev') return '🔩 WO & Rev';
     if (m === 'tooling-certs') return '🔧 Tooling Certs';
     if (m === 'delivery-dates') return '📅 Delivery Dates';
+    if (m === 'workforce-baseline') return '👥 Workforce Baseline';
+    if (m === 'safety-baseline') return '🦺 Safety Baseline';
     return '🎓 Employee Training';
   }
 
   function modeNote(m: ImportMode): string {
-    if (m === 'aircraft') return 'Required: serialNumber | Optional: model. Existing serial numbers are skipped.';
+    if (m === 'aircraft') return 'Required: serialNumber | Optional: model, productLine (e.g. TF-200). Existing serial numbers are skipped.';
     if (m === 'tasks') return 'Required: taskNumber, revLevel. Existing tasks are updated; new tasks get a rev history seed row.';
     if (m === 'users') return 'Required: username, badgeNumber, passcode, role. stampNumber required for tech/inspector. Existing usernames are skipped.';
     if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber, aircraftNumber. Status, stock, and kitState are managed by the Inventory Tracker after import.';
-    if (m === 'task-planning') return 'Required: taskNumber. Optional: plannedHours, target, revLevel (e.g. "Rev B"), team, plannedProductivity. Template rows have no S/N — use Assign Product Structure to stamp them to an aircraft. Task # and Rev Level must match Template #2 (Tasks).';
-    if (m === 'wo-rev') return 'Required: woNumber (format: MFG-0001), revLevel (e.g. "Rev A"). Optional: plannedHours, target, team, aircraftNumber, plannedProductivity. One row per WO number.';
+    if (m === 'task-planning') return 'Required: taskNumber. Optional: plannedHours, target, revLevel (e.g. "Rev B"), team, plannedProductivity, productLine (e.g. TF-200). Template rows have no S/N — use Assign Product Structure to stamp them to an aircraft. Task # and Rev Level must match Template #2 (Tasks).';
+    if (m === 'wo-rev') return 'Required: woNumber (format: MFG-0001), revLevel (e.g. "Rev A"). Optional: plannedHours, target, team, aircraftNumber, plannedProductivity, productLine (e.g. TF-200). One row per WO number.';
     if (m === 'tooling-certs') return 'Required: toolId, toolName. Optional: certificationDate, expiryDate, certifiedBy. Dates: MM-DD-YYYY.';
     if (m === 'delivery-dates') return 'Required: serialNumber, promiseDeliveryDate. Updates the contracted delivery date on existing aircraft. Aircraft must already be registered. Date format: MM-DD-YYYY.';
+    if (m === 'workforce-baseline') return 'Bulk load historical workforce events for KPI Workforce Attrition tab. Required: eventType (new_hire|voluntary|involuntary|retirement|role_change), employeeName, eventDate (MM-DD-YYYY). Optional: badgeNumber, department, notes. Use for initial data load only — ongoing events are entered one at a time via the KPI Data tab.';
+    if (m === 'safety-baseline') return 'Bulk load historical safety/OSHA events for KPI Safety & OSHA tab. Required: eventType (recordable|lost_time|first_aid|near_miss|training_complete|property_damage), employeeName, eventDate (MM-DD-YYYY). Optional: badgeNumber, description, daysLost, resolved (0 or 1). Use for initial data load only — ongoing events are entered via the KPI Data tab.';
     return 'Required: trainingId, employeeName, badgeNumber, trainingType. Optional: taskNumber, department, courseName, completionDate, expiryDate, instructor, email.';
   }
 

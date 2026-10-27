@@ -30,6 +30,7 @@ interface WoRevRow {
   team?:                string;
   aircraftNumber?:      string;
   plannedProductivity?: string;
+  productLine?:         string; // e.g. "TF-200" — optional
 }
 
 interface RowResult {
@@ -61,6 +62,7 @@ export default async function handler(req: Request, res: Response) {
       const team                = raw.team?.toString().trim() || null;
       const aircraftNumber      = raw.aircraftNumber?.toString().trim() || null;
       const plannedProductivity = raw.plannedProductivity?.toString().trim() || null;
+      const productLine         = raw.productLine?.toString().trim().toUpperCase() || null;
       const key                 = woNumber || '(blank)';
 
       if (!woNumber) {
@@ -93,14 +95,18 @@ export default async function handler(req: Request, res: Response) {
             tenantId:    tenant.id,
             orderNumber: woNumber,
             revLevel:    revLevel ?? null,
+            productLine: productLine ?? null,
             active:      true,
           }).onDuplicateKeyUpdate({
-            set: { revLevel: sql`VALUES(rev_level)` },
+            set: {
+              revLevel:    sql`VALUES(rev_level)`,
+              productLine: sql`VALUES(product_line)`,
+            },
           });
         } else {
-          // Only update revLevel — don't overwrite customer/description set manually
+          // Only update revLevel + productLine — don't overwrite customer/description set manually
           await db.update(workOrders)
-            .set({ revLevel: revLevel ?? null })
+            .set({ revLevel: revLevel ?? null, ...(productLine !== null && { productLine }) })
             .where(and(
               eq(workOrders.tenantId,    tenant.id),
               eq(workOrders.orderNumber, woNumber),

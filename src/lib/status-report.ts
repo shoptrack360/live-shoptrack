@@ -4,10 +4,10 @@
  * Daily build report for the Admin → System Status tab.
  * Update this file each session — admin.tsx imports it directly.
  *
- * Last updated: October 4, 2026 — Rev 1.4 "Clean House"
+ * Last updated: October 27, 2026 — Rev 1.5 "Product Lines"
  */
 
-export const STATUS_REPORT_DATE = 'October 4, 2026 — Rev 1.4 "Clean House"';
+export const STATUS_REPORT_DATE = 'October 27, 2026 — Rev 1.5 "Product Lines"';
 
 // ── Session Log ────────────────────────────────────────────────────────────────
 // Add one row per session, newest first. Keep the last 7.
@@ -17,13 +17,13 @@ export interface SessionLogEntry {
 }
 
 export const SESSION_LOG: SessionLogEntry[] = [
+  { date: 'Oct 27', summary: 'Rev 1.5 "Product Lines" — Phase 1–3 + Admin infra · product_line column on task_planning / task_timesheets / aircraft / work_orders · product_lines on users · tenant_product_lines config table · Product Lines panel in System Status tab · Users tab product line chip picker · import templates enriched (task-planning, wo-rev, aircraft) · workforce-baseline + safety-baseline import modes · Instructions updated · System Status page updated · 0 open issues' },
+  { date: 'Oct 27', summary: 'Pre-build audit · Fixed missing next-id route registration for employee-training · Fixed Footer version stamp v3.0.0 → v3.2.0 · Fixed username label in Task Timesheet + WO Tracker login gates · Fixed instructions Step 2 "full name" → "username"' },
   { date: 'Oct 4',  summary: 'Rev 1.4 "Clean House" — PRE-DEMO · Planning report email fixed · COMPLIANCE_RECIPIENTS_1 configured (Slot 1 internal) + PLANNING_REPORT_EMAIL (Slot 2 client) · All systems green · 0 open issues · 8 secrets configured · nightly export healthy · BQ sync healthy' },
-  { date: 'Oct 4',  summary: 'Full pre-demo audit · KPIs-Dash badge → "Demo Data" · WO Planner renamed to WO Planning across all pages, headers, login screens, log views, form buttons, page titles, and system-status copy · Admin + Planning buttons color-consistent on workspace belt · MRO Demo header status buttons confirmed · System Status updated' },
+  { date: 'Oct 4',  summary: 'Full pre-demo audit · KPIs-Dash badge → "Demo Data" · WO Planner renamed to WO Planning · Admin + Planning buttons color-consistent · MRO Demo header status buttons confirmed · System Status updated' },
   { date: 'Oct 1',  summary: 'Nightly compliance export live · 11 tables · midnight UTC · 90-day archive · email delivery · AS9100 Rev D Clause 7.5 + FAA Part 145 · Instructions tab updated · System Status card added' },
   { date: 'Sep 30', summary: 'Admin PinGate session bypass fixed · role default changed from "admin" to "" · stale sessionStorage no longer grants silent access · System Status now always requires fresh owner login' },
   { date: 'Sep 29', summary: 'Inventory workflow Stage 1–3 complete · Rec Inspection + Stockroom Movement reports live · G-Dash & Pulse-Dash qty bucket charts · aircraft_summary sync · BQ schema v7 (18 tables)' },
-  { date: 'Sep 27', summary: 'SSR hydration flash eliminated · hydrated flag + CSS masking on passcode field · QR tab hidden on desktop' },
-  { date: 'Sep 26', summary: 'Custom domain shoptrack360.com connected · tenant_domains table + white-label domain verification' },
 ];
 
 // ── Status Sections ────────────────────────────────────────────────────────────
@@ -47,7 +47,7 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'Primary domain — shoptrack360.com',    status: 'live' },
       { item: 'Legacy domain — live-shoptrack.com',   status: 'live' },
       { item: 'Build',                                status: 'live',  note: 'Clean — 0 errors' },
-      { item: 'Published commit',                     status: 'live',  note: '1879206 — Rev 1.4 "Clean House"' },
+      { item: 'Published commit',                     status: 'live',  note: '8dfd73b — Rev 1.4 · Rev 1.5 in progress' },
     ],
   },
   {
@@ -57,11 +57,11 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: '17+ pages total',                                    status: 'live' },
       { item: '/gdash — G-Dash overhead monitor',                   status: 'live',  note: 'All 7 panels, 60s poll · stacked bar qty buckets' },
       { item: '/metrics — Pulse-Dash',                              status: 'live',  note: '7 KPI panels + 4 inventory pills · DO NOT MODIFY' },
-      { item: '/kpis-dash — KPIs Dashboard',                        status: 'live',  note: 'Demo Data badge · hardcoded snapshot · 3 tabs' },
+      { item: '/kpis-dash — KPIs Dashboard',                        status: 'live',  note: 'Performance tab live · Workforce + Safety tabs live-wired · 3 tabs' },
       { item: '/planning — Product Planning',                       status: 'live',  note: '4 tabs: Aircraft / Tasks / WOs / Records' },
-      { item: '/wo-template — WO Planning',                         status: 'live',  note: 'Renamed from WO Planner · 7-step workflow · button color matched to primary' },
-      { item: '/mro-demo — MRO Demo Dashboard',                     status: 'live',  note: '4-tab dark dashboard · hardcoded CSV data · linked from Reports green button · header: Live Sheets / Synced / Read-Only status buttons' },
-      { item: '/admin — Admin Panel',                               status: 'live',  note: '7 tabs · role + master key gated · System Status owner-only' },
+      { item: '/wo-template — WO Planning',                         status: 'live',  note: '7-step workflow · button color matched to primary' },
+      { item: '/mro-demo — MRO Demo Dashboard',                     status: 'live',  note: '4-tab dark dashboard · hardcoded CSV data · linked from Reports green button' },
+      { item: '/admin — Admin Panel',                               status: 'live',  note: '9 tabs · role + master key gated · System Status owner-only · KPI Data tab live' },
       { item: '/tenant-admin — Super-Admin Portal',                 status: 'live' },
       { item: '/inventory — Rec Inspection (Stage 1)',              status: 'live',  note: 'receiving role · writes receiving_inspection + inventory_tracker' },
       { item: '/stockroom — Stockroom (Stage 2)',                   status: 'live',  note: 'stockroom + admin roles · Confirm / Move to Shop / Move to Staging' },
@@ -75,16 +75,31 @@ export const STATUS_REPORT: ReportSection[] = [
     rows: [
       { item: 'MySQL — Drizzle ORM',                                        status: 'live',  note: 'Source of truth · all data tenant-scoped' },
       { item: 'BigQuery mirror — 18 tables',                                status: 'live',  note: 'Schema v7 · 60s sync · watermarks in-memory' },
+      { item: 'workforce_events table',                                     status: 'live',  note: 'Admin-entered · KPI Workforce Attrition tab data source' },
+      { item: 'safety_events table',                                        status: 'live',  note: 'Admin-entered · KPI Safety & OSHA tab data source' },
+      { item: 'performance_metrics table',                                  status: 'live',  note: 'One row per metric per tenant · upserted in place' },
+      { item: 'tenant_product_lines table',                                 status: 'live',  note: 'Canonical product line config per tenant · drives all dropdowns' },
+      { item: 'product_line column — task_planning, task_timesheets, aircraft, work_orders', status: 'live', note: 'VARCHAR(50) NULL · non-breaking · null = unassigned' },
+      { item: 'product_lines column — users',                               status: 'live',  note: 'VARCHAR(200) NULL · comma-separated · null = all lines' },
       { item: 'inventory_tracker — qty buckets',                            status: 'live',  note: 'qtyStockRoom / qtyShop / qtyStaging / qtyQuarantine' },
-      { item: 'stockroom_movement log',                                     status: 'live',  note: 'tenantId · inventoryId · action · quantity · movedBy · dateTime' },
-      { item: 'aircraft_summary sync — syncInventorySummary()',             status: 'live',  note: 'Fires after every inspect + stockroom move · SUMs all qty fields per S/N' },
-      { item: 'Nightly compliance export — 11 tables',                      status: 'live',  note: 'Midnight UTC · CSV per table · /private/exports/{tenantId}/YYYY-MM-DD/ · 90-day retention' },
-      { item: 'Compliance email delivery',                                  status: 'live',  note: 'Slot 1: COMPLIANCE_RECIPIENTS_1 (internal) · Slot 2: PLANNING_REPORT_EMAIL (client) · AS9100 Rev D Cl. 7.5 + FAA Part 145' },
-      { item: 'GET /api/admin/nightly-export/status',                       status: 'live',  note: 'Returns last run date, manifest, archive count, next scheduled run' },
-      { item: 'aircraft_summary.updated_at migration',                      status: 'fixed', note: 'db.execute(sql.raw()) + information_schema pre-check' },
-      { item: 'Tenant middleware — fail-closed on DB error',                status: 'fixed', note: 'Was fail-open to tenant 1 · Now returns 503 · No cross-tenant leak' },
+      { item: 'Nightly compliance export — 11 tables',                      status: 'live',  note: 'Midnight UTC · CSV per table · 90-day retention' },
+      { item: 'Compliance email delivery',                                  status: 'live',  note: 'Slot 1: COMPLIANCE_RECIPIENTS_1 · Slot 2: PLANNING_REPORT_EMAIL · AS9100 + FAA Part 145' },
       { item: 'BQ watermarks in-memory only',                               status: 'pending', note: '🟡 Server restart triggers 30-day backfill — persist to DB when possible' },
       { item: 'inventory_tracker missing tenant_id column',                 status: 'pending', note: 'Currently scoped via aircraft S/N join · should be added' },
+      { item: 'Add workforce_events + safety_events to Datastream stream',  status: 'pending', note: 'One-time GCP console step — new tables need explicit stream inclusion' },
+    ],
+  },
+  {
+    icon: '🏭',
+    title: 'Product Line Architecture',
+    rows: [
+      { item: 'Phase 1 — Schema migration',                                 status: 'live',  note: 'product_line on 4 tables · product_lines on users · tenant_product_lines table' },
+      { item: 'Phase 2 — Admin infrastructure',                             status: 'live',  note: 'Product Lines config panel in System Status · Users tab chip picker · 3 API endpoints' },
+      { item: 'Phase 3 — Import template enrichment',                       status: 'live',  note: 'Optional product_line column on task-planning, wo-rev, aircraft · workforce-baseline + safety-baseline modes' },
+      { item: 'Phase 4 — Admin KPI Data tab',                               status: 'live',  note: 'Workforce + Safety event logs · Performance metrics · 9th admin tab' },
+      { item: 'Phase 5 — KPI dashboard live wiring',                        status: 'live',  note: 'All 3 tabs live · Performance + Workforce + Safety · 60s poll' },
+      { item: 'Phase 6 — Module filtering',                                 status: 'pending', note: 'Aircraft/task dropdown filtering by product line at clock-in · Planning + Reports filters · ?line= param on monitors' },
+      { item: 'Phase 7 — GCP Datastream stream update',                     status: 'pending', note: 'Add workforce_events + safety_events to stream in GCP console · 15-min manual step' },
     ],
   },
   {
@@ -107,26 +122,24 @@ export const STATUS_REPORT: ReportSection[] = [
     rows: [
       { item: 'G-Dash — stacked bar qty buckets per aircraft',              status: 'live',  note: 'On Shelf (green) / In Shop (blue) / Staging (amber) / Quarantine (red)' },
       { item: 'Pulse-Dash — stacked bar qty buckets per aircraft',          status: 'live',  note: 'AircraftMetric interface patched · invStockRoom/invShop/invStaging fields added' },
-      { item: 'Pulse-Dash — 4 KPI inventory pills (fleet-wide totals)',     status: 'live',  note: 'Above chart · per-bucket fleet totals' },
-      { item: 'Pulse-Dash — custom tooltip (all 4 buckets + Total row)',    status: 'live',  note: 'Wider bars (36px)' },
-      { item: 'KPIs-Dash — Demo Data badge',                                status: 'fixed', note: 'Was "Hardcoded Snapshot" · renamed to "Demo Data" for client-facing clarity' },
-      { item: 'MRO Demo — header status buttons',                           status: 'live',  note: 'Live Sheets (blue + pulse) · Synced (green) · Read-Only (muted) · ← Workspace back button' },
+      { item: 'KPIs-Dash — Performance tab',                                status: 'live',  note: 'Live data · 60s poll · productivity, first-pass, rework, open NCRs' },
+      { item: 'KPIs-Dash — Workforce Attrition tab',                        status: 'live',  note: 'Live from workforce_events · headcount, new hires YTD, separations, attrition rate' },
+      { item: 'KPIs-Dash — Safety & OSHA tab',                              status: 'live',  note: 'Live from safety_events · recordables YTD, days without incident, near misses, training compliance' },
+      { item: 'MRO Demo — header status buttons',                           status: 'live',  note: 'Live Sheets (blue + pulse) · Synced (green) · Read-Only (muted)' },
     ],
   },
   {
     icon: '🔄',
     title: 'Pending / Next Steps',
     rows: [
+      { item: 'Phase 6 — Module filtering by product line',                 status: 'pending', note: 'Clock-in aircraft/task dropdowns · Planning filter · Reports filter · ?line= param on monitors' },
+      { item: 'Phase 7 — GCP Datastream stream update',                     status: 'pending', note: 'Add workforce_events + safety_events to stream · 15-min GCP console step' },
       { item: 'Update ReportsSection Looker Studio button URLs',            status: 'pending', note: 'Waiting on Looker Studio report URLs from user' },
       { item: 'Build Looker Studio reports',                                status: 'parked',  note: 'Scheduled — needed for G-Dash + ReportsSection buttons' },
       { item: 'GCP account consolidation under admin@shoptracksoft.com',    status: 'pending' },
-      { item: 'Migrate GCP service account to data@live-shoptrack.com',     status: 'pending' },
       { item: 'Persist BQ watermarks to DB (survive server restarts)',      status: 'pending', note: 'Currently in-memory only — restart triggers 30-day backfill' },
       { item: 'Add tenant_id column to inventory_tracker',                  status: 'pending', note: 'Currently scoped via aircraft S/N join' },
-      { item: 'Immutable audit log (FAA/AS9100/ITAR compliance)',            status: 'pending', note: 'Nightly export covers records retention · immutable log spec still needed for tamper-evidence' },
-      { item: 'resolveRevForSN → timesheet dropdowns + metrics',            status: 'pending' },
-      { item: 'Bulk aircraft S/N import endpoint',                          status: 'pending' },
-      { item: 'aircraft_summary hour columns (total_actual / rework / planned)', status: 'pending', note: 'Needed for Looker Studio' },
+      { item: 'Immutable audit log (FAA/AS9100/ITAR compliance)',            status: 'pending', note: 'Nightly export covers records retention · immutable log spec still needed' },
     ],
   },
 ];

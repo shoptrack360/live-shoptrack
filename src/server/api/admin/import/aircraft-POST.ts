@@ -25,9 +25,10 @@ import { logAudit } from '../../../lib/audit.js';
 const MAX_ROWS = 1000;
 
 interface AircraftImportRow {
-  serialNumber: string;
-  model?:       string | null;
-  description?: string | null;
+  serialNumber:  string;
+  model?:        string | null;
+  description?:  string | null;
+  productLine?:  string | null; // e.g. "TF-200" — optional
 }
 
 interface RowResult {
@@ -55,8 +56,9 @@ export default async function handler(req: Request, res: Response) {
       return {
         row: {
           serialNumber,
-          model:       raw.model?.toString().trim()       || null,
-          description: raw.description?.toString().trim() || null,
+          model:        raw.model?.toString().trim()                      || null,
+          description:  raw.description?.toString().trim()                || null,
+          productLine:  raw.productLine?.toString().trim().toUpperCase()  || null,
         },
       };
     });
@@ -100,8 +102,9 @@ export default async function handler(req: Request, res: Response) {
         await db.insert(aircraft).values({
           tenantId:     tenant.id,
           serialNumber: sn,
-          model:        v.row.model       ?? null,
-          description:  v.row.description ?? null,
+          model:        v.row.model        ?? null,
+          description:  v.row.description  ?? null,
+          productLine:  v.row.productLine  ?? null,
           active:       true,
         });
         results.push({ serialNumber: sn, status: 'inserted' });

@@ -36,6 +36,7 @@ import { migrateWorkOrdersRevLevel } from "./db/migrate-work-orders-rev-level.js
 import { migrateWorkOrdersColumns } from "./db/migrate-work-orders-columns.js";
 import { migrateBaselineSnapshots } from "./db/migrate-baseline-snapshots.js";
 import { migrateKpiEvents } from "./db/migrate-kpi-events.js";
+import { migrateProductLines } from "./db/migrate-product-lines.js";
 import adminKpiWorkforceEventsGet from "./api/admin/kpi/workforce-events/GET.js";
 import adminKpiWorkforceEventsPost from "./api/admin/kpi/workforce-events/POST.js";
 import adminKpiWorkforceEventsDelete from "./api/admin/kpi/workforce-events/[id]/DELETE.js";
@@ -111,6 +112,9 @@ import admin__users__get from "./api/admin/users/GET";
 import admin__users__post from "./api/admin/users/POST";
 import admin__users__id__delete from "./api/admin/users/[id]/DELETE";
 import admin__users__id__put from "./api/admin/users/[id]/PUT";
+import admin__product_lines__get from "./api/admin/product-lines/GET";
+import admin__product_lines__post from "./api/admin/product-lines/POST";
+import admin__product_lines__id__patch from "./api/admin/product-lines/[id]/PATCH";
 import admin__work_orders__get from "./api/admin/work-orders/GET";
 import admin__work_orders__post from "./api/admin/work-orders/POST";
 import admin__work_orders__id__delete from "./api/admin/work-orders/[id]/DELETE";
@@ -406,6 +410,9 @@ app.get("/api/admin/users", admin__users__get);
 app.post("/api/admin/users", admin__users__post);
 app.delete("/api/admin/users/:id", admin__users__id__delete);
 app.put("/api/admin/users/:id", admin__users__id__put);
+app.get("/api/admin/product-lines", admin__product_lines__get);
+app.post("/api/admin/product-lines", admin__product_lines__post);
+app.patch("/api/admin/product-lines/:id", admin__product_lines__id__patch);
 app.get("/api/admin/work-orders", admin__work_orders__get);
 app.post("/api/admin/work-orders", admin__work_orders__post);
 app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
@@ -578,6 +585,7 @@ void migrateWorkOrdersColumns();
 void migrateBaselineSnapshots();
 void migrateKpiEvents();
 void migratePerformanceIndexes();
+void migrateProductLines();
 void migrateWoRevToTeamHours();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
@@ -606,6 +614,8 @@ import admin__import__wo_rev_template__get from "./api/admin/import/wo-rev-templ
 import admin__import__tooling_certs__post from "./api/admin/import/tooling-certs-POST.js";
 import admin__import__employee_training__post from "./api/admin/import/employee-training-POST.js";
 import admin__import__delivery_dates__post from "./api/admin/import/delivery-dates-POST.js";
+import admin__import__workforce_baseline__post from "./api/admin/import/workforce-baseline-POST.js";
+import admin__import__safety_baseline__post from "./api/admin/import/safety-baseline-POST.js";
 import admin__registry__team_hours__get from "./api/admin/registry/team-hours-GET.js";
 import admin__registry__team_hours__delete from "./api/admin/registry/team-hours-DELETE.js";
 import admin__registry__tooling__get from "./api/admin/registry/tooling-GET.js";
@@ -640,6 +650,8 @@ app.get("/api/admin/import/wo-rev-template",     admin__import__wo_rev_template_
 app.post("/api/admin/import/tooling-certs",     admin__import__tooling_certs__post);
 app.post("/api/admin/import/employee-training", admin__import__employee_training__post);
 app.post("/api/admin/import/delivery-dates",    admin__import__delivery_dates__post);
+app.post("/api/admin/import/workforce-baseline", admin__import__workforce_baseline__post);
+app.post("/api/admin/import/safety-baseline",    admin__import__safety_baseline__post);
 app.get("/api/admin/registry/team-hours", admin__registry__team_hours__get);
 app.delete("/api/admin/registry/team-hours/:id", admin__registry__team_hours__delete);
 app.get("/api/admin/registry/tooling", admin__registry__tooling__get);

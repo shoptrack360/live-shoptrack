@@ -28,6 +28,7 @@ interface PlanningRow {
   plannedHours?:        string;
   target?:              string;
   plannedProductivity?: string;
+  productLine?:         string; // e.g. "TF-200" — optional, null = unassigned
 }
 
 interface RowResult {
@@ -61,6 +62,7 @@ export default async function handler(req: Request, res: Response) {
       const plannedHours        = raw.plannedHours?.toString().trim() || '0:00:00';
       const target              = raw.target?.toString().trim() || '90.00%';
       const plannedProductivity = raw.plannedProductivity?.toString().trim() || null;
+      const productLine         = raw.productLine?.toString().trim().toUpperCase() || null;
       const key                 = `${aircraftNumber || '(template)'}::${taskNumber || '(blank)'}`;
 
       if (!taskNumber) {
@@ -89,6 +91,7 @@ export default async function handler(req: Request, res: Response) {
             taskNumber,
             revLevel:            revLevel ?? null,
             team:                team ?? null,
+            productLine:         productLine ?? null,
             plannedHours,
             target,
             plannedProductivity: plannedProductivity ?? null,
@@ -96,6 +99,7 @@ export default async function handler(req: Request, res: Response) {
             set: {
               revLevel:            sql`VALUES(rev_level)`,
               team:                sql`VALUES(team)`,
+              productLine:         sql`VALUES(product_line)`,
               plannedHours:        sql`VALUES(planned_hours)`,
               target:              sql`VALUES(target)`,
               plannedProductivity: sql`VALUES(planned_productivity)`,
@@ -108,6 +112,7 @@ export default async function handler(req: Request, res: Response) {
             .set({
               revLevel:            revLevel ?? null,
               team:                team ?? null,
+              productLine:         productLine ?? null,
               plannedHours,
               target,
               plannedProductivity: plannedProductivity ?? null,

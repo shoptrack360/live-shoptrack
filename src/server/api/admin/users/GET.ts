@@ -18,13 +18,14 @@ export default async function handler(req: Request, res: Response) {
     }
 
     const rows = await db.select({
-      id:          users.id,
-      username:    users.username,
-      badgeNumber: users.badgeNumber,
-      stampNumber: users.stampNumber,
-      role:        users.role,
-      active:      users.active,
-      createdAt:   users.createdAt,
+      id:           users.id,
+      username:     users.username,
+      badgeNumber:  users.badgeNumber,
+      stampNumber:  users.stampNumber,
+      role:         users.role,
+      active:       users.active,
+      productLines: users.productLines,
+      createdAt:    users.createdAt,
     }).from(users)
       .where(eq(users.tenantId, tenant.id))
       .orderBy(asc(users.username));

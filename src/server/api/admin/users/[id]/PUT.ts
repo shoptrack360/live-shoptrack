@@ -12,13 +12,14 @@ export default async function handler(req: Request, res: Response) {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    const { username, badgeNumber, stampNumber, passcode, role, active } = req.body as {
-      username?:    string;
-      badgeNumber?: string;
-      stampNumber?: string;
-      passcode?:    string;
-      role?:        string;
-      active?:      boolean;
+    const { username, badgeNumber, stampNumber, passcode, role, active, productLines } = req.body as {
+      username?:     string;
+      badgeNumber?:  string;
+      stampNumber?:  string;
+      passcode?:     string;
+      role?:         string;
+      active?:       boolean;
+      productLines?: string | null;  // comma-separated e.g. "TF-200,TF-500"; null = all lines
     };
 
     // Fetch current state — scoped to this tenant
@@ -40,22 +41,24 @@ export default async function handler(req: Request, res: Response) {
     }
 
     await db.update(users).set({
-      ...(username     !== undefined && { username:     username.trim() }),
-      ...(badgeNumber  !== undefined && { badgeNumber:  badgeNumber.trim() }),
-      ...(stampNumber  !== undefined && { stampNumber:  stampNumber ? stampNumber.trim() || null : null }),
-      ...(passcodeHash !== undefined && { passcodeHash }),
-      ...(role         !== undefined && { role: role.trim() }),
-      ...(active       !== undefined && { active }),
+      ...(username      !== undefined && { username:     username.trim() }),
+      ...(badgeNumber   !== undefined && { badgeNumber:  badgeNumber.trim() }),
+      ...(stampNumber   !== undefined && { stampNumber:  stampNumber ? stampNumber.trim() || null : null }),
+      ...(passcodeHash  !== undefined && { passcodeHash }),
+      ...(role          !== undefined && { role: role.trim() }),
+      ...(active        !== undefined && { active }),
+      ...(productLines  !== undefined && { productLines: productLines ? productLines.trim() || null : null }),
     }).where(and(eq(users.id, id), eq(users.tenantId, tenant.id)));
 
     const rows = await db.select({
-      id:          users.id,
-      username:    users.username,
-      badgeNumber: users.badgeNumber,
-      stampNumber: users.stampNumber,
-      role:        users.role,
-      active:      users.active,
-      createdAt:   users.createdAt,
+      id:           users.id,
+      username:     users.username,
+      badgeNumber:  users.badgeNumber,
+      stampNumber:  users.stampNumber,
+      role:         users.role,
+      active:       users.active,
+      productLines: users.productLines,
+      createdAt:    users.createdAt,
     }).from(users).where(and(eq(users.id, id), eq(users.tenantId, tenant.id)));
 
     if (!rows.length) return res.status(404).json({ error: 'Not found' });

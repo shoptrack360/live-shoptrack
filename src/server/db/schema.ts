@@ -43,6 +43,7 @@ export const taskTimesheets = mysqlTable('task_timesheets', {
   taskNumber:  varchar('task_number', { length: 64 }).notNull(),
   workOrder:   varchar('work_order', { length: 64 }),
   taskRevLevel: varchar('task_rev_level', { length: 32 }),
+  productLine: varchar('product_line', { length: 50 }),                    // flows from task_planning at clock-in
   rework:      boolean('rework').notNull().default(false),
   // NCR hours tracking — null for regular task clock-ins
   ncrNumber:   varchar('ncr_number', { length: 32 }),
@@ -71,6 +72,9 @@ export const users = mysqlTable('users', {
   passcodeHash: varchar('passcode_hash', { length: 255 }).notNull(),
   role:         varchar('role', { length: 32 }).notNull().default('tech'),
   active:       boolean('active').notNull().default(true),
+  hireDate:     varchar('hire_date', { length: 32 }),                       // added by migrate-kpi-events
+  department:   varchar('department', { length: 128 }),                     // added by migrate-kpi-events
+  productLines: varchar('product_lines', { length: 200 }),                  // comma-separated, e.g. "TF-200,TF-500"; null = all lines
   createdAt:    timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_users_tenant').on(t.tenantId)]);
 
@@ -81,6 +85,7 @@ export const aircraft = mysqlTable('aircraft', {
   serialNumber:         varchar('serial_number', { length: 64 }).notNull().unique(),
   model:                varchar('model', { length: 128 }),
   description:          varchar('description', { length: 255 }),
+  productLine:          varchar('product_line', { length: 50 }),            // e.g. "TF-200"
   active:               boolean('active').notNull().default(true),
   promiseDeliveryDate:  varchar('promise_delivery_date', { length: 16 }),
   createdAt:            timestamp('created_at').defaultNow(),
@@ -118,6 +123,7 @@ export const workOrders = mysqlTable('work_orders', {
   orderNumber:  varchar('order_number', { length: 64 }).notNull(),
   customerName: varchar('customer_name', { length: 128 }),
   description:  varchar('description', { length: 255 }),
+  productLine:  varchar('product_line', { length: 50 }),                    // e.g. "TF-200"
   revLevel:     varchar('rev_level', { length: 32 }),
   active:       boolean('active').notNull().default(true),
   createdAt:    timestamp('created_at').defaultNow(),
@@ -707,6 +713,7 @@ export const taskPlanning = mysqlTable('task_planning', {
   taskNumber:           varchar('task_number', { length: 32 }).notNull(),
   revLevel:             varchar('rev_level', { length: 32 }),               // per-aircraft rev (e.g. "Rev B")
   team:                 varchar('team', { length: 64 }),
+  productLine:          varchar('product_line', { length: 50 }),            // e.g. "TF-200", "TF-500"
   actualHours:          varchar('actual_hours', { length: 16 }).notNull().default('0:00:00'),
   status:               varchar('status', { length: 64 }).notNull().default('Not Started'),
   qaStatus:             varchar('qa_status', { length: 64 }).notNull().default('Not Started'),
@@ -899,6 +906,22 @@ export const performanceMetrics = mysqlTable('performance_metrics', {
 }, t => [
   uniqueIndex('uq_perf_metric').on(t.tenantId, t.metricKey),
   index('idx_perf_metrics_tenant').on(t.tenantId),
+]);
+
+// ── Tenant Product Lines ──────────────────────────────────────────────────────
+// Canonical list of product lines per tenant (e.g. "TF-200", "TF-500").
+// Drives dropdowns in Admin Users tab, import templates, and module filters.
+// Managed via Admin → System Status tab → Product Lines config section.
+export const tenantProductLines = mysqlTable('tenant_product_lines', {
+  id:         int('id').primaryKey().autoincrement(),
+  tenantId:   int('tenant_id').notNull().default(1),
+  name:       varchar('name', { length: 50 }).notNull(),
+  sortOrder:  int('sort_order').notNull().default(0),
+  active:     boolean('active').notNull().default(true),
+  createdAt:  timestamp('created_at').defaultNow(),
+}, (t) => [
+  uniqueIndex('uq_tenant_product_line').on(t.tenantId, t.name),
+  index('idx_tenant_product_lines_tenant').on(t.tenantId),
 ]);
 
 export const auditLog = mysqlTable('audit_log', {
