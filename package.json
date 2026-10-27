@@ -15,7 +15,7 @@
     "audit": "better-npm-audit audit --level high --registry=https://registry.npmjs.org",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "type-check": "tsc --noEmit",
+    "type-check": "if [ -f scripts/airo-typecheck.mjs ]; then node scripts/airo-typecheck.mjs; else npx tsc --noEmit --pretty false; fi",
     "format": "prettier --write \"src/**/*.{ts,tsx,json,md}\"",
     "clean": "rm -rf dist node_modules/.vite",
     "reset": "npm run clean && npm install"
