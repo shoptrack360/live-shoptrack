@@ -29,7 +29,7 @@
     "@types/react-dom": "^19.0.2",
     "jsdom": "^26.1.0",
     "typescript": "^5.7.2",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "files": [
     "dist"

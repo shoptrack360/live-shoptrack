@@ -147,7 +147,7 @@ export async function raceOrSuperseded(
  *  - `#airo-dev-tools-styles`       — injected global <style> (injectDevToolsStyles.ts)
  *  - `#ai-select-pulse-keyframes`   — selection pulse <style> (selection-overlay.ts)
  *  - `#ai-select-overlay`, numbered — selection overlays (selection-overlay.ts)
- *  - `#airo-preview-font-link`      — injected google-fonts <link> (DevelopmentMode.tsx)
+ *  - `#airo-preview-font-link`      — injected google-fonts <link> (font-preview.ts)
  *  - `video[data-airo-video|bg-video]` — dev-tools media-preview <video> replacements
  *  - `.airo-section-toggle`         — injected compliance section-toggle control
  *  - `script[src*="fullstory.com"]` — off-localhost analytics script (fullstory-injector.ts)

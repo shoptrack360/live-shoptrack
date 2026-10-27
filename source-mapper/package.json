@@ -27,7 +27,7 @@
     "@types/babel__traverse": "^7.20.6",
     "typescript": "^5.7.2",
     "vite": "^6.4.3",
-    "vitest": "^4.1.11"
+    "vitest": "^4.1.12"
   },
   "files": [
     "dist"
