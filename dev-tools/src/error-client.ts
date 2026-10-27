@@ -3,6 +3,7 @@ import { postIframeBootingBeacon } from './iframe-booting';
 import { type BusEventType, type BusMessage, send } from './utils/eventBus';
 import { injectDevToolsStyles } from './utils/injectDevToolsStyles';
 import { isOriginAllowed } from './utils/postMessage';
+import { SR_ONLY_STYLE } from './utils/srOnly';
 import { setTranslations, t } from './utils/translations';
 import { createHmrCatchupReload } from './utils/hmr-catchup-reload';
 import { createHmrGateRelay } from './utils/hmr-gate-relay';
@@ -230,6 +231,40 @@ let processingStateHandler: ((event: MessageEvent) => void) | null = null;
 // compile error broke the initial mount.
 let sawCompileError = false;
 let recoveryReloadTimer: ReturnType<typeof setTimeout> | null = null;
+let copyStatusLiveRegion: HTMLDivElement | null = null;
+
+function ensureCopyStatusLiveRegion(): HTMLDivElement {
+  if (copyStatusLiveRegion && document.body.contains(copyStatusLiveRegion)) {
+    return copyStatusLiveRegion;
+  }
+  const el = document.createElement('div');
+  el.setAttribute('role', 'status');
+  el.setAttribute('aria-live', 'polite');
+  el.setAttribute('aria-atomic', 'true');
+  el.setAttribute('data-airo-copy-status', '');
+  Object.assign(el.style, SR_ONLY_STYLE);
+  el.textContent = '';
+  document.body.appendChild(el);
+  copyStatusLiveRegion = el;
+  return el;
+}
+
+function updateCopyStatusAnnouncement(): void {
+  const el = ensureCopyStatusLiveRegion();
+  const next = isStandalonePreview() && copiedToClipboard
+    ? t('devtools_error_overlay_copied', 'Copied')
+    : '';
+  if (el.textContent !== next) {
+    el.textContent = next;
+  }
+}
+
+function removeCopyStatusLiveRegion(): void {
+  if (copyStatusLiveRegion) {
+    copyStatusLiveRegion.remove();
+    copyStatusLiveRegion = null;
+  }
+}
 
 function removeErrorOverlay() {
   if (overlayElement) {
@@ -256,6 +291,7 @@ export function clearCompileError() {
     processingSyncTimer = null;
   }
   removeErrorOverlay();
+  removeCopyStatusLiveRegion();
 }
 
 /**
@@ -383,19 +419,37 @@ function maybeRecoverBlankPreview(): void {
   }, RECOVERY_RELOAD_GRACE_MS);
 }
 
+function createOverlayCheckIcon(): SVGSVGElement {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '16');
+  svg.setAttribute('height', '16');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('data-airo-copy-success', '');
+  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  path.setAttribute('d', 'M20 6 9 17l-5-5');
+  svg.appendChild(path);
+  return svg;
+}
+
 function createOverlayButton(
   text: string,
   variant: 'primary' | 'secondary',
   onClick: () => void,
-  opts: { disabled?: boolean } = {},
+  opts: { disabled?: boolean; success?: boolean } = {},
 ): HTMLButtonElement {
   const isPrimary = variant === 'primary';
   const disabled = Boolean(opts.disabled);
+  const success = Boolean(opts.success);
   const button = document.createElement('button');
   button.type = 'button';
   button.setAttribute('data-airo-dev-tools', '');
   button.disabled = disabled;
-  button.textContent = text;
   button.style.cssText = `
     background-color: ${isPrimary ? 'var(--color-primary)' : 'var(--color-surface)'};
     color: ${isPrimary ? 'var(--color-surface)' : 'var(--color-primary)'};
@@ -407,7 +461,14 @@ function createOverlayButton(
     font-size: 0.875rem;
     font-weight: 500;
     opacity: ${disabled ? '0.6' : '1'};
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
   `;
+  if (success) {
+    button.appendChild(createOverlayCheckIcon());
+  }
+  button.appendChild(document.createTextNode(text));
   if (!disabled) {
     button.addEventListener('click', onClick);
   }
@@ -437,18 +498,23 @@ function buildPlaceholderOverlay(): HTMLDivElement {
 /**
  * The actionable error overlay shown when the agent is idle and the compile
  * error is unresolved. Mirrors `AiroErrorBoundary`'s `MessageOverlay`: title,
- * intro + error details, and an "Ask Airo to Fix It" action (or a clipboard
+ * intro + error details, and a "Fix this issue" action (or a clipboard
  * affordance when the preview is loaded standalone).
  */
-function formatCompileOverlayMessage(parsed: ParsedViteError, standalone: boolean): string {
-  const intro = standalone
-    ? t('devtools_error_overlay_standalone_intro', 'Copy this error and paste it into Airo to get help.')
-    : t('devtools_error_overlay_intro', 'Airo caught an error and is ready to help sort it out.');
+function formatCompileOverlayIntro(standalone: boolean): string | undefined {
+  // Embedded: title + error detail + CTA carry the meaning; no soft intro.
+  if (!standalone) return undefined;
+  return t(
+    'devtools_error_overlay_standalone_intro',
+    'Copy the error message and use the chat to find a fix.',
+  );
+}
+
+function formatCompileOverlayDetail(parsed: ParsedViteError): string {
   const fallback = t('devtools_error_overlay_fallback_message', 'An unexpected error occurred');
-  const detail = parsed.file
+  return parsed.file
     ? `${parsed.message || fallback}\n\n${parsed.file}`
     : (parsed.message || fallback);
-  return `${intro}\n\n${detail}`;
 }
 
 function buildActionableOverlay(parsed: ParsedViteError): HTMLDivElement {
@@ -485,17 +551,34 @@ function buildActionableOverlay(parsed: ParsedViteError): HTMLDivElement {
   `;
 
   const title = document.createElement('h1');
-  title.textContent = t('devtools_error_overlay_title', 'Something hit a snag');
+  title.textContent = t('devtools_error_overlay_title', 'Airo caught an issue');
   title.style.cssText = 'font-size: 1.5rem; font-weight: 600; color: var(--color-text-primary); margin: 0;';
 
-  const message = document.createElement('pre');
-  message.textContent = formatCompileOverlayMessage(parsed, standalone);
-  message.style.cssText = `
-    color: var(--color-text-tertiary);
-    font-size: 0.875rem;
+  const introText = formatCompileOverlayIntro(standalone);
+  const message = introText ? document.createElement('p') : null;
+  if (message && introText) {
+    message.textContent = introText;
+    message.style.cssText = `
+      color: var(--color-text-tertiary);
+      font-size: 0.875rem;
+      margin: 0;
+      line-height: 1.4;
+    `;
+  }
+
+  const detail = document.createElement('pre');
+  detail.setAttribute('data-airo-error-detail', '');
+  detail.textContent = formatCompileOverlayDetail(parsed);
+  detail.style.cssText = `
+    color: var(--color-text-secondary);
+    background-color: var(--color-surface-hover);
+    font-size: 0.75rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     margin: 0;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
     white-space: pre-wrap;
-    font-family: inherit;
+    word-break: break-word;
     line-height: 1.4;
   `;
 
@@ -506,10 +589,11 @@ function buildActionableOverlay(parsed: ParsedViteError): HTMLDivElement {
     actions.appendChild(
       createOverlayButton(
         copiedToClipboard
-          ? t('devtools_error_overlay_copied', 'Copied — paste into Airo')
-          : t('devtools_error_overlay_copy', 'Copy Error for Airo'),
+          ? t('devtools_error_overlay_copied', 'Copied')
+          : t('devtools_error_overlay_copy', 'Copy message'),
         'primary',
         () => copyErrorToClipboard(parsed),
+        { success: copiedToClipboard },
       ),
     );
   } else {
@@ -517,7 +601,7 @@ function buildActionableOverlay(parsed: ParsedViteError): HTMLDivElement {
       createOverlayButton(
         isFixRequested
           ? t('devtools_error_overlay_processing', 'Processing...')
-          : t('devtools_error_overlay_ask_airo_fix', 'Ask Airo to Fix It'),
+          : t('devtools_error_overlay_ask_airo_fix', 'Fix this issue'),
         'primary',
         () => requestAgentFix(parsed),
         { disabled: isFixRequested },
@@ -526,7 +610,8 @@ function buildActionableOverlay(parsed: ParsedViteError): HTMLDivElement {
   }
 
   card.appendChild(title);
-  card.appendChild(message);
+  if (message) card.appendChild(message);
+  card.appendChild(detail);
   card.appendChild(actions);
   overlay.appendChild(card);
   return overlay;
@@ -542,6 +627,7 @@ function buildActionableOverlay(parsed: ParsedViteError): HTMLDivElement {
 function renderErrorOverlay() {
   if (!currentError) {
     removeErrorOverlay();
+    removeCopyStatusLiveRegion();
     return;
   }
   injectDevToolsStyles();
@@ -551,6 +637,11 @@ function renderErrorOverlay() {
     ? buildPlaceholderOverlay()
     : buildActionableOverlay(currentError);
   document.body.appendChild(overlayElement);
+  if (!showPlaceholder && isStandalonePreview()) {
+    updateCopyStatusAnnouncement();
+  } else {
+    removeCopyStatusLiveRegion();
+  }
 }
 
 function ensureProcessingStateListener() {

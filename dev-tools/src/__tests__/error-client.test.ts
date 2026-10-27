@@ -14,6 +14,7 @@ import {
   RENDER_SUCCESS_QUIET_WINDOW_MS,
   resetErrorClientForTest,
 } from '../error-client';
+import { resetTranslations, setTranslations } from '../utils/translations';
 
 const OVERLAY_ID = 'airo-error-overlay';
 
@@ -36,7 +37,7 @@ function overlay(): HTMLElement | null {
 
 function findButton(label: string): HTMLButtonElement | undefined {
   return Array.from(document.querySelectorAll<HTMLButtonElement>(`#${OVERLAY_ID} button`)).find(
-    (button) => button.textContent === label,
+    (button) => button.textContent?.trim() === label,
   );
 }
 
@@ -62,10 +63,12 @@ function broadcastProcessingState(isProcessing: boolean) {
 describe('error-client compile-error overlay', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    resetTranslations();
   });
 
   afterEach(() => {
     resetErrorClientForTest();
+    resetTranslations();
     vi.runOnlyPendingTimers();
     vi.useRealTimers();
     document.body.innerHTML = '';
@@ -95,11 +98,43 @@ describe('error-client compile-error overlay', () => {
 
       const el = overlay();
       expect(el).not.toBeNull();
-      expect(el!.textContent).toContain('Airo caught an error and is ready to help sort it out.');
+      expect(el!.textContent).not.toContain('Airo caught an error and is ready to help sort it out.');
+      expect(el!.textContent).toContain('Airo caught an issue');
       expect(el!.textContent).toContain('Unexpected token (3:10)');
       expect(el!.textContent).toContain('src/App.tsx:3:10');
-      expect(findButton('Ask Airo to Fix It')).toBeTruthy();
+      const detail = el!.querySelector('[data-airo-error-detail]');
+      expect(detail).not.toBeNull();
+      expect(detail!.tagName).toBe('PRE');
+      expect(detail!.textContent).toContain('Unexpected token (3:10)');
+      expect(el!.querySelector('p')).toBeNull();
+      expect(findButton('Fix this issue')).toBeTruthy();
       expect(findButton('Dismiss')).toBeTruthy();
+      // Copy status live region is standalone-only.
+      expect(document.querySelector('[data-airo-copy-status]')).toBeNull();
+    });
+
+    it('applies DEVTOOLS_TRANSLATIONS to the embedded fix CTA', () => {
+      makeEmbedded();
+      presentCompileError(makeParsedError());
+      broadcastProcessingState(false);
+      window.dispatchEvent(
+        new MessageEvent('message', {
+          data: {
+            type: 'DEVTOOLS_TRANSLATIONS',
+            translations: {
+              devtools_error_overlay_title: 'Titre traduit',
+              devtools_error_overlay_ask_airo_fix: 'Réparer ce problème',
+              devtools_error_overlay_intro: 'Intro ignored.',
+            },
+          },
+          origin: 'http://localhost:3000',
+        }),
+      );
+
+      const el = overlay();
+      expect(el!.textContent).toContain('Titre traduit');
+      expect(el!.textContent).not.toContain('Intro ignored.');
+      expect(findButton('Réparer ce problème')).toBeTruthy();
     });
 
     it('posts error-fix-user-requested and disables the button when the user asks Airo to fix', () => {
@@ -107,7 +142,7 @@ describe('error-client compile-error overlay', () => {
       presentCompileError(makeParsedError());
       broadcastProcessingState(false);
 
-      findButton('Ask Airo to Fix It')!.click();
+      findButton('Fix this issue')!.click();
 
       const fixCall = fakeParent.postMessage.mock.calls.find(
         ([message]) => (message as { type?: string })?.type === 'error-fix-user-requested',
@@ -149,19 +184,114 @@ describe('error-client compile-error overlay', () => {
 
       const el = overlay();
       expect(el).not.toBeNull();
+      expect(el!.textContent).toContain('Airo caught an issue');
+      expect(el!.textContent).toContain(
+        'Copy the error message and use the chat to find a fix.',
+      );
       expect(el!.textContent).toContain('Unexpected token (3:10)');
-      expect(findButton('Copy Error for Airo')).toBeTruthy();
+      expect(findButton('Copy message')).toBeTruthy();
       // No parent agent to ask, so the embedded fix button is absent.
-      expect(findButton('Ask Airo to Fix It')).toBeUndefined();
+      expect(findButton('Fix this issue')).toBeUndefined();
+      // Persistent live region sits beside the overlay, not inside it.
+      const liveRegion = document.querySelector('[data-airo-copy-status]');
+      expect(liveRegion).not.toBeNull();
+      expect(liveRegion!.textContent).toBe('');
+      expect(el!.contains(liveRegion)).toBe(false);
+      expect(liveRegion!.parentElement).toBe(document.body);
+    });
+
+    it('tears down the copy live region when the overlay switches to embedded placeholder', () => {
+      presentCompileError(makeParsedError());
+      expect(document.querySelector('[data-airo-copy-status]')).not.toBeNull();
+
+      makeEmbedded();
+      presentCompileError(makeParsedError());
+      broadcastProcessingState(true);
+
+      const el = overlay();
+      expect(el).not.toBeNull();
+      expect(el!.textContent).toBe('');
+      expect(document.querySelector(`#${OVERLAY_ID} button`)).toBeNull();
+      expect(document.querySelector('[data-airo-copy-status]')).toBeNull();
+    });
+
+    it('shows a checkmark on the copy button after a successful copy', async () => {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText },
+      });
+      presentCompileError(makeParsedError());
+
+      const liveRegionBefore = document.querySelector('[data-airo-copy-status]');
+      expect(liveRegionBefore).not.toBeNull();
+      expect(liveRegionBefore!.textContent).toBe('');
+      expect(overlay()!.contains(liveRegionBefore)).toBe(false);
+
+      const copyButton = findButton('Copy message');
+      expect(copyButton).toBeTruthy();
+      expect(copyButton!.querySelector('[data-airo-copy-success]')).toBeNull();
+
+      copyButton!.click();
+      await vi.waitFor(() => {
+        expect(findButton('Copied')).toBeTruthy();
+      });
+
+      const copiedButton = findButton('Copied');
+      expect(writeText).toHaveBeenCalled();
+      expect(copiedButton!.querySelector('[data-airo-copy-success]')).not.toBeNull();
+      const liveRegion = document.querySelector('[data-airo-copy-status]');
+      // Same DOM node across overlay rebuild so SR hears a text mutation.
+      expect(liveRegion).toBe(liveRegionBefore);
+      expect(overlay()!.contains(liveRegion)).toBe(false);
+      expect(liveRegion!.getAttribute('aria-live')).toBe('polite');
+      expect(liveRegion!.textContent).toBe('Copied');
+    });
+
+    it('keeps Copy message when clipboard write fails', async () => {
+      const writeText = vi.fn().mockRejectedValue(new Error('clipboard denied'));
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText },
+      });
+      presentCompileError(makeParsedError());
+
+      findButton('Copy message')!.click();
+      await vi.waitFor(() => {
+        expect(writeText).toHaveBeenCalled();
+      });
+
+      expect(findButton('Copy message')).toBeTruthy();
+      expect(findButton('Copied')).toBeUndefined();
+      expect(document.querySelector('[data-airo-copy-status]')?.textContent).toBe('');
+      expect(errorSpy).toHaveBeenCalled();
+    });
+
+    it('uses injected translations for standalone intro and copy CTA', () => {
+      setTranslations({
+        devtools_error_overlay_title: 'Titre traduit',
+        devtools_error_overlay_standalone_intro: 'Intro traduite pour le chat.',
+        devtools_error_overlay_copy: 'Copier le message',
+      });
+      presentCompileError(makeParsedError());
+
+      const el = overlay();
+      expect(el!.textContent).toContain('Titre traduit');
+      expect(el!.textContent).toContain('Intro traduite pour le chat.');
+      expect(findButton('Copier le message')).toBeTruthy();
+      expect(findButton('Fix this issue')).toBeUndefined();
     });
   });
 
   it('clearCompileError tears down the overlay', () => {
     presentCompileError(makeParsedError());
     expect(overlay()).not.toBeNull();
+    expect(document.querySelector('[data-airo-copy-status]')).not.toBeNull();
 
     clearCompileError();
     expect(overlay()).toBeNull();
+    expect(document.querySelector('[data-airo-copy-status]')).toBeNull();
   });
 
   describe('blank-preview recovery reload', () => {

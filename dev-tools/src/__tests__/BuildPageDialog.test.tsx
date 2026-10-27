@@ -55,7 +55,9 @@ describe('BuildPageDialog', () => {
 
   it('shows the page name formatted from the path', () => {
     render(<BuildPageDialog path="/services/detailing" onDismiss={vi.fn()} />);
-    expect(screen.getByText(/Detailing is planned for your project/)).not.toBeNull();
+    const body = screen.getByText(/Detailing is planned for your project/);
+    expect(body).not.toBeNull();
+    expect(body.tagName).toBe('P');
   });
 
   it('formats the root path as "This page"', () => {

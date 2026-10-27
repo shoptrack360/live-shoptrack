@@ -9,6 +9,11 @@ export function setTranslations(translationData: Record<string, string>): void {
   translations = { ...translations, ...translationData };
 }
 
+/** Clears injected translations (test isolation). */
+export function resetTranslations(): void {
+  translations = {};
+}
+
 /**
  * Translate a key, falling back to the provided default string.
  * Translations are provided by the parent app via setTranslations().

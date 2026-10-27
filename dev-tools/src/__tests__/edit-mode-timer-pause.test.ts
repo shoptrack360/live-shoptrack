@@ -14,16 +14,42 @@ async function loadFreshModule(): Promise<TimerPauseModule> {
   return await import('../utils/edit-mode-timer-pause')
 }
 
+/**
+ * The module under test replaces `window.setInterval`/`clearInterval`/`setTimeout`/
+ * `clearTimeout` on import and offers no uninstall, so the patch outlives the test file
+ * unless it is undone here. It must be: the wrappers capture the *fake* timer functions
+ * as their "real" ones, and `vi.useRealTimers()` then leaves jsdom holding a wrapper that
+ * calls into a fake that no longer exists. jsdom's own `window.close()` teardown calls
+ * `clearInterval`, so the next test file in the same worker dies with
+ * `ReferenceError: clearInterval is not defined` — a teardown error that fails the whole
+ * run while every individual test still reports as passing.
+ */
+const TIMER_GLOBALS: readonly ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] =
+  ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] as const;
+type TimerGlobal = (typeof TIMER_GLOBALS)[number];
+
 describe('edit-mode-timer-pause', () => {
   let mod: TimerPauseModule
+  const originalTimers: Map<TimerGlobal, PropertyDescriptor | undefined> = new Map()
 
   beforeEach(async () => {
     vi.useFakeTimers()
+    // Snapshot after useFakeTimers so restoring hands back exactly what vitest expects to
+    // see, rather than the pre-fake originals.
+    originalTimers.clear()
+    for (const name of TIMER_GLOBALS) {
+      originalTimers.set(name, Object.getOwnPropertyDescriptor(window, name))
+    }
     window.__airoEditModeActive = false
     mod = await loadFreshModule()
   })
 
   afterEach(() => {
+    for (const name of TIMER_GLOBALS) {
+      const descriptor: PropertyDescriptor | undefined = originalTimers.get(name)
+      if (descriptor) Object.defineProperty(window, name, descriptor)
+      else delete (window as unknown as Record<string, unknown>)[name]
+    }
     vi.useRealTimers()
     delete window.__airoEditModeActive
   })

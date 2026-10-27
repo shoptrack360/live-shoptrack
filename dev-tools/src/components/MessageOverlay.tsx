@@ -1,16 +1,22 @@
 import React from 'react';
 
+import { SR_ONLY_STYLE } from '../utils/srOnly';
+
 interface MessageOverlayProps {
   title: string;
-  message: string;
+  message?: string;
+  detail?: string;
   announceMessage?: boolean;
+  statusAnnouncement?: string;
   button: React.ReactNode;
 }
 
 function MessageOverlay({
   title,
   message,
+  detail,
   announceMessage = false,
+  statusAnnouncement,
   button
 }: MessageOverlayProps) {
   return (
@@ -55,20 +61,51 @@ function MessageOverlay({
           {title}
         </h1>
 
-        <pre
-          role={announceMessage ? 'status' : undefined}
-          style={{
-            color: 'var(--color-text-tertiary)',
-            fontSize: '0.875rem',
-            marginBottom: '1rem',
-            whiteSpace: 'pre-wrap',
-            fontFamily: 'inherit',
-            margin: 0,
-            lineHeight: '1.4',
-          }}
-        >
-          {message}
-        </pre>
+        {message ? (
+          <p
+            role={announceMessage ? 'status' : undefined}
+            style={{
+              color: 'var(--color-text-tertiary)',
+              fontSize: '0.875rem',
+              margin: 0,
+              lineHeight: '1.4',
+            }}
+          >
+            {message}
+          </p>
+        ) : null}
+
+        {detail ? (
+          <pre
+            data-airo-error-detail
+            style={{
+              color: 'var(--color-text-secondary)',
+              backgroundColor: 'var(--color-surface-hover)',
+              fontSize: '0.75rem',
+              fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
+              margin: 0,
+              padding: '0.5rem 0.75rem',
+              borderRadius: '0.375rem',
+              whiteSpace: 'pre-wrap',
+              wordBreak: 'break-word',
+              lineHeight: '1.4',
+            }}
+          >
+            {detail}
+          </pre>
+        ) : null}
+
+        {statusAnnouncement !== undefined ? (
+          <div
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+            data-airo-copy-status
+            style={SR_ONLY_STYLE}
+          >
+            {statusAnnouncement}
+          </div>
+        ) : null}
 
         <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', flexWrap: 'wrap' }}>
           {button}

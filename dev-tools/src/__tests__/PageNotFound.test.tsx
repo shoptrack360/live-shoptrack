@@ -70,6 +70,9 @@ describe('PageNotFound — single-shot CTA', () => {
     const { default: PageNotFound } = await import('../PageNotFound');
     render(<PageNotFound />);
 
+    const body = screen.getByText(/Hours is planned for your project/);
+    expect(body.tagName).toBe('P');
+
     act(() => {
       fireEvent.click(screen.getByText('Build this page'));
     });

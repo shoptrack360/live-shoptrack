@@ -428,14 +428,14 @@ export default class AiroErrorBoundary extends Component<Props, State> {
       // React re-renders children using current state, the broken
       // subtree mounts again, throws again, and componentDidCatch
       // fires in a loop until React's internal loop-breaker kicks in.
-      this.setState({ error, errorInfo, source: 'platform-suppressed', isFixing: false });
+      this.setState({ error, errorInfo, source: 'platform-suppressed', isFixing: false, copiedToClipboard: false });
       return;
     }
     console.error('Error caught by AiroErrorBoundary (render):', error, errorInfo);
     // Render errors always win over any outstanding async error — React
     // has invalidated the subtree so we must replace it with a fallback.
     this.hasActiveError = true;
-    this.setState({ error, errorInfo, source: 'render', isFixing: false });
+    this.setState({ error, errorInfo, source: 'render', isFixing: false, copiedToClipboard: false });
     this.notifyParentOfError(error, errorInfo);
   }
 
@@ -481,7 +481,7 @@ export default class AiroErrorBoundary extends Component<Props, State> {
     }
     console.error('Error caught by AiroErrorBoundary (async):', error);
     this.hasActiveError = true;
-    this.setState({ error, errorInfo: null, source: 'async', isFixing: false });
+    this.setState({ error, errorInfo: null, source: 'async', isFixing: false, copiedToClipboard: false });
   }
 
   /**
@@ -586,6 +586,7 @@ export default class AiroErrorBoundary extends Component<Props, State> {
       errorInfo: null,
       source: null,
       isFixing: false,
+      copiedToClipboard: false,
     });
   };
 
@@ -650,13 +651,18 @@ export default class AiroErrorBoundary extends Component<Props, State> {
     }
   };
 
-  private formatOverlayMessage(error: Error, standalone: boolean): string {
-    const intro = standalone
-      ? t('devtools_error_overlay_standalone_intro', 'Copy this error and paste it into Airo to get help.')
-      : t('devtools_error_overlay_intro', 'Airo caught an error and is ready to help sort it out.');
-    const detail = error.message
+  private formatOverlayIntro(standalone: boolean): string | undefined {
+    // Embedded: title + error detail + CTA carry the meaning; no soft intro.
+    if (!standalone) return undefined;
+    return t(
+      'devtools_error_overlay_standalone_intro',
+      'Copy the error message and use the chat to find a fix.',
+    );
+  }
+
+  private formatOverlayDetail(error: Error): string {
+    return error.message
       || t('devtools_error_overlay_fallback_message', 'An unexpected error occurred');
-    return `${intro}\n\n${detail}`;
   }
 
   render() {
@@ -689,8 +695,15 @@ export default class AiroErrorBoundary extends Component<Props, State> {
       <>
         {childrenIfAny}
         <MessageOverlay
-          title={t('devtools_error_overlay_title', 'Something hit a snag')}
-          message={this.formatOverlayMessage(error, standalone)}
+          announceMessage
+          title={t('devtools_error_overlay_title', 'Airo caught an issue')}
+          message={this.formatOverlayIntro(standalone)}
+          detail={this.formatOverlayDetail(error)}
+          statusAnnouncement={
+            standalone && copiedToClipboard
+              ? t('devtools_error_overlay_copied', 'Copied')
+              : ''
+          }
           button={
             standalone ? (
               <>
@@ -701,9 +714,10 @@ export default class AiroErrorBoundary extends Component<Props, State> {
                 />
                 <Button
                   text={copiedToClipboard
-                    ? t('devtools_error_overlay_copied', 'Copied — paste into Airo')
-                    : t('devtools_error_overlay_copy', 'Copy Error for Airo')}
+                    ? t('devtools_error_overlay_copied', 'Copied')
+                    : t('devtools_error_overlay_copy', 'Copy message')}
                   onClick={this.handleCopyErrorForAiro}
+                  success={copiedToClipboard}
                 />
               </>
             ) : (
@@ -716,7 +730,7 @@ export default class AiroErrorBoundary extends Component<Props, State> {
                 <Button
                   text={isFixing
                     ? t('devtools_error_overlay_processing', 'Processing...')
-                    : t('devtools_error_overlay_ask_airo_fix', 'Ask Airo to Fix It')}
+                    : t('devtools_error_overlay_ask_airo_fix', 'Fix this issue')}
                   onClick={this.handleAskAiroToFix}
                   loading={isFixing}
                 />

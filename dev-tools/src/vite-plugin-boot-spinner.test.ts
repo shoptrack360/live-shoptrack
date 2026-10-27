@@ -9,7 +9,8 @@ import { build, createServer, type ViteDevServer } from 'vite'
 // Boundary tests for the boot spinner (AIROBUILD-3857). The spinner must be
 // injected by the dev server (sibling after #app, CSS :empty gated) and must
 // NEVER appear in production build output — published customer sites carry
-// zero spinner bytes. Run explicitly in CI (docker-build-v8-template.yml);
+// zero spinner bytes. Covered by the general v8 unit-test step in
+// docker-build-v8-template.yml, which runs every test file in this template;
 // excluded from customer apps like every *.test.* file.
 const templateRoot: string = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 

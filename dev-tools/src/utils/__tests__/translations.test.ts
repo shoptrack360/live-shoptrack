@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
 // Import functions dynamically to allow module reset
 let setTranslations: (translations: Record<string, string>) => void;
+let resetTranslations: () => void;
 let t: (key: string, fallback: string) => string;
 
 describe('translations', () => {
@@ -13,6 +14,7 @@ describe('translations', () => {
     vi.resetModules();
     const module = await import('../translations');
     setTranslations = module.setTranslations;
+    resetTranslations = module.resetTranslations;
     t = module.t;
   });
 
@@ -41,11 +43,21 @@ describe('translations', () => {
       expect(t('key2', 'fallback2')).toBe('value2');
     });
 
-    it('overwrites existing translation keys', () => {
+    it('overwrites existing translations with the same key', () => {
       setTranslations({ key1: 'first' });
       setTranslations({ key1: 'second' });
 
       expect(t('key1', 'fallback')).toBe('second');
+    });
+  });
+
+  describe('resetTranslations', () => {
+    it('clears previously injected translations', () => {
+      setTranslations({ test_key: 'translated' });
+      expect(t('test_key', 'fallback')).toBe('translated');
+
+      resetTranslations();
+      expect(t('test_key', 'fallback')).toBe('fallback');
     });
   });
 
@@ -56,7 +68,7 @@ describe('translations', () => {
     });
 
     it('returns fallback when key does not exist', () => {
-      expect(t('missing_key', 'fallback value')).toBe('fallback value');
+      expect(t('missing_key', 'fallback')).toBe('fallback');
     });
 
     it('returns fallback for empty string translations', () => {

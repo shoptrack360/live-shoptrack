@@ -1,10 +1,12 @@
 import React from 'react';
+import { Check } from 'lucide-react';
 
 interface ButtonProps {
   text: string;
   onClick: () => void;
   variant?: 'primary' | 'secondary';
   loading?: boolean;
+  success?: boolean;
   type?: 'button' | 'submit' | 'reset';
 }
 
@@ -13,6 +15,7 @@ function Button({
   onClick,
   variant = 'primary',
   loading = false,
+  success = false,
   type = 'button',
 }: ButtonProps) {
   const isPrimary = variant === 'primary';
@@ -88,6 +91,7 @@ function Button({
           />
         </svg>
       )}
+      {!loading && success ? <Check width={16} height={16} aria-hidden="true" /> : null}
       {text}
       <style dangerouslySetInnerHTML={{
         __html: `

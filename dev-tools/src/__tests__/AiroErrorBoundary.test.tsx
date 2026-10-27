@@ -10,6 +10,7 @@ import AiroErrorBoundary, {
 } from '../AiroErrorBoundary';
 import { advanceCycleId, hasCurrentCycleErrored } from '../cycle-state';
 import { reset as resetClaims } from '../error-claims';
+import { resetTranslations, setTranslations } from '../utils/translations';
 
 type Boundary = InstanceType<typeof AiroErrorBoundary>;
 
@@ -124,12 +125,12 @@ describe('AiroErrorBoundary handleDismiss', () => {
     act(() => {
       window.dispatchEvent(new ErrorEvent('error', { error: err, message: 'user-async' }));
     });
-    expect(screen.getByText('Something hit a snag')).not.toBeNull();
+    expect(screen.getByText('Airo caught an issue')).not.toBeNull();
     expect(screen.getByText('child')).not.toBeNull();
     act(() => {
       fireEvent.click(screen.getByText('Dismiss'));
     });
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
     expect(screen.getByText('child')).not.toBeNull();
   });
 
@@ -158,7 +159,7 @@ describe('AiroErrorBoundary handleDismiss', () => {
     act(() => {
       vi.advanceTimersByTime(600);
     });
-    expect(screen.getByText('Something hit a snag')).not.toBeNull();
+    expect(screen.getByText('Airo caught an issue')).not.toBeNull();
     act(() => {
       fireEvent.click(screen.getByText('Dismiss'));
     });
@@ -216,8 +217,8 @@ describe('AiroErrorBoundary dev-tools suppression', () => {
     act(() => {
       window.dispatchEvent(new ErrorEvent('error', { error: err, message: 'dev-tools-async' }));
     });
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
-    expect(screen.queryByText('Ask Airo to Fix It')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
+    expect(screen.queryByText('Fix this issue')).toBeNull();
     expect(screen.queryByText('dev-tools-async')).toBeNull();
     expect(screen.getByText('child')).not.toBeNull();
   });
@@ -272,8 +273,8 @@ describe('AiroErrorBoundary dev-tools suppression', () => {
     act(() => {
       vi.advanceTimersByTime(600);
     });
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
-    expect(screen.queryByText('Ask Airo to Fix It')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
+    expect(screen.queryByText('Fix this issue')).toBeNull();
     const reportCall = postSpy.mock.calls.find(call => (call[0] as { type?: string })?.type === 'error-platform-report');
     const fixCall = postSpy.mock.calls.find(call => (call[0] as { type?: string })?.type === 'error-fix-request');
     expect(reportCall).not.toBeUndefined();
@@ -313,7 +314,7 @@ describe('AiroErrorBoundary dev-tools suppression', () => {
     act(() => {
       window.dispatchEvent(rejectionEvent);
     });
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
     expect(screen.queryByText('dev-tools-rejection')).toBeNull();
     expect(screen.getByText('child')).not.toBeNull();
     const reportCall = postSpy.mock.calls.find(call => (call[0] as { type?: string })?.type === 'error-platform-report');
@@ -364,7 +365,7 @@ describe('AiroErrorBoundary dev-tools suppression', () => {
     const fixCalls = postSpy.mock.calls.filter(call => (call[0] as { type?: string })?.type === 'error-fix-request');
     expect(reportCalls.length).toBe(1); // only componentDidCatch forwarded; re-dispatch short-circuited
     expect(fixCalls.length).toBe(0);
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
 
     errorSpy.mockRestore();
     warnSpy.mockRestore();
@@ -412,7 +413,7 @@ describe('AiroErrorBoundary dev-tools suppression', () => {
       boundary.handleHotUpdate();
     });
 
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
     expect(screen.queryByText('user-async-for-hmr')).toBeNull();
     expect(screen.getByText('child')).not.toBeNull();
     expect(boundary.hasActiveError).toBe(false);
@@ -492,12 +493,12 @@ describe('AiroErrorBoundary dev-tools suppression', () => {
 
     const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     act(() => {
-      fireEvent.click(screen.getByText('Ask Airo to Fix It'));
+      fireEvent.click(screen.getByText('Fix this issue'));
     });
 
     // Button stays disabled (shows 'Processing...' label because isFixing remains true).
     expect(screen.queryByText('Processing...')).not.toBeNull();
-    expect(screen.queryByText('Ask Airo to Fix It')).toBeNull();
+    expect(screen.queryByText('Fix this issue')).toBeNull();
     const diagnosticLogged = errorSpy.mock.calls.some(args => {
       const msg = typeof args[0] === 'string' ? args[0] : '';
       return msg.includes('SecurityError') && msg.includes('VITE_PARENT_ORIGIN');
@@ -611,7 +612,7 @@ describe('AiroErrorBoundary dev-tools suppression', () => {
     act(() => {
       window.dispatchEvent(new ErrorEvent('error', { error: platformErr, message: 'dev-tools-first' }));
     });
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
 
     // Step 2: genuine user async error afterwards.
     const userErr = makeError(
@@ -652,7 +653,7 @@ describe('AiroErrorBoundary dev-tools suppression', () => {
     act(() => {
       window.dispatchEvent(new ErrorEvent('error', { error: err, message: 'dev-tools-dist' }));
     });
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
     const reportCall = postSpy.mock.calls.find(call => (call[0] as { type?: string })?.type === 'error-platform-report');
     const fixCall = postSpy.mock.calls.find(call => (call[0] as { type?: string })?.type === 'error-fix-request');
     expect(reportCall).not.toBeUndefined();
@@ -735,7 +736,7 @@ describe('AiroErrorBoundary captureGlobalErrors', () => {
 
     // componentDidCatch is independent of window handlers, so the route
     // render error still surfaces and forwards.
-    expect(screen.getByText('Something hit a snag')).not.toBeNull();
+    expect(screen.getByText('Airo caught an issue')).not.toBeNull();
     const fixCall = postSpy.mock.calls.find(call => (call[0] as { type?: string })?.type === 'error-fix-request');
     expect(fixCall).not.toBeUndefined();
     errorSpy.mockRestore();
@@ -777,7 +778,7 @@ describe('AiroErrorBoundary captureGlobalErrors', () => {
     });
 
     // Inner boundary caught the render error: one overlay, one forward.
-    expect(screen.getAllByText('Something hit a snag')).toHaveLength(1);
+    expect(screen.getAllByText('Airo caught an issue')).toHaveLength(1);
     expect(screen.getByText('root-child')).not.toBeNull();
 
     // React 18 re-dispatches the same Error to window.onerror; the root
@@ -788,7 +789,7 @@ describe('AiroErrorBoundary captureGlobalErrors', () => {
 
     // Still exactly one overlay and one error-fix-request — the root's
     // window handler short-circuited on the shared claim.
-    expect(screen.getAllByText('Something hit a snag')).toHaveLength(1);
+    expect(screen.getAllByText('Airo caught an issue')).toHaveLength(1);
     const fixCalls = postSpy.mock.calls.filter(call => (call[0] as { type?: string })?.type === 'error-fix-request');
     expect(fixCalls.length).toBe(1);
 
@@ -934,7 +935,7 @@ describe('AiroErrorBoundary render-error recovery reload', () => {
     expect(reload).toHaveBeenCalledTimes(MAX_CONSECUTIVE_RECOVERY_RELOADS);
   });
 
-  it('resets the reload budget when the user explicitly clicks Ask Airo to Fix', () => {
+  it('resets the reload budget when the user explicitly clicks Fix this issue', () => {
     renderRenderError('retry-me');
     for (let attempt = 0; attempt < MAX_CONSECUTIVE_RECOVERY_RELOADS; attempt++) {
       finishAgentFix();
@@ -946,7 +947,7 @@ describe('AiroErrorBoundary render-error recovery reload', () => {
 
     // An explicit user retry clears the budget so the overlay reloads again.
     act(() => {
-      fireEvent.click(screen.getByText('Ask Airo to Fix It'));
+      fireEvent.click(screen.getByText('Fix this issue'));
     });
     finishAgentFix();
     act(() => {
@@ -979,12 +980,14 @@ describe('AiroErrorBoundary overlay copy', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     mockParentAvailable();
+    resetTranslations();
   });
 
   afterEach(() => {
     cleanup();
     vi.useRealTimers();
     vi.restoreAllMocks();
+    resetTranslations();
   });
 
   function showEmbeddedAsyncError(message: string) {
@@ -1005,25 +1008,105 @@ describe('AiroErrorBoundary overlay copy', () => {
     });
   }
 
-  it('prefixes embedded errors with the intro before the error message', () => {
+  it('shows embedded errors as title + detail with no soft intro', () => {
     showEmbeddedAsyncError('user-runtime-error');
-    const message = screen.getByText((_, element) => element?.tagName === 'PRE')?.textContent;
-    expect(message).toBe(
-      'Airo caught an error and is ready to help sort it out.\n\nuser-runtime-error',
-    );
-    expect(screen.getByText('Ask Airo to Fix It')).not.toBeNull();
-    expect(screen.queryByText('Copy Error for Airo')).toBeNull();
+    expect(screen.queryByText('Airo caught an error and is ready to help sort it out.')).toBeNull();
+    expect(screen.getByText('Airo caught an issue')).not.toBeNull();
+    const detail = screen.getByText('user-runtime-error');
+    expect(detail.tagName).toBe('PRE');
+    expect(detail.getAttribute('data-airo-error-detail')).not.toBeNull();
+    expect(screen.getByText('Fix this issue')).not.toBeNull();
+    expect(screen.queryByText('Copy message')).toBeNull();
   });
 
   it('shows standalone copy affordance and intro when there is no parent frame', () => {
     Object.defineProperty(window, 'parent', { configurable: true, value: window });
     showEmbeddedAsyncError('standalone-runtime-error');
-    const message = screen.getByText((_, element) => element?.tagName === 'PRE')?.textContent;
-    expect(message).toBe(
-      'Copy this error and paste it into Airo to get help.\n\nstandalone-runtime-error',
+    const intro = screen.getByText('Copy the error message and use the chat to find a fix.');
+    expect(intro).not.toBeNull();
+    expect(intro.getAttribute('role')).toBe('status');
+    const detail = screen.getByText('standalone-runtime-error');
+    expect(detail.tagName).toBe('PRE');
+    expect(detail.getAttribute('data-airo-error-detail')).not.toBeNull();
+    expect(screen.getByText('Copy message')).not.toBeNull();
+    expect(screen.queryByText('Fix this issue')).toBeNull();
+  });
+
+  it('shows a checkmark on the standalone copy button after a successful copy', async () => {
+    Object.defineProperty(window, 'parent', { configurable: true, value: window });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    showEmbeddedAsyncError('standalone-copy-success');
+    const copyButton = screen.getByText('Copy message').closest('button');
+    expect(copyButton).not.toBeNull();
+    expect(copyButton!.querySelector('.lucide-check')).toBeNull();
+
+    await act(async () => {
+      fireEvent.click(copyButton!);
+    });
+
+    expect(writeText).toHaveBeenCalled();
+    const copiedButton = screen.getByRole('button', { name: 'Copied' });
+    expect(copiedButton.querySelector('.lucide-check')).not.toBeNull();
+    const liveRegion = document.querySelector('[data-airo-copy-status]');
+    expect(liveRegion).not.toBeNull();
+    expect(liveRegion!.getAttribute('aria-live')).toBe('polite');
+    expect(liveRegion!.textContent).toBe('Copied');
+  });
+
+  it('clears copied state before a subsequent error after dismissing', async () => {
+    Object.defineProperty(window, 'parent', { configurable: true, value: window });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+
+    showEmbeddedAsyncError('standalone-copy-reset');
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Copy message' }));
+    });
+    expect(screen.getByRole('button', { name: 'Copied' })).not.toBeNull();
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    });
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+
+    const nextError = makeError(
+      'Error: standalone-next-error\n    at handler (http://localhost:3000/src/MyComp.tsx:5:3)',
+      'standalone-next-error',
     );
-    expect(screen.getByText('Copy Error for Airo')).not.toBeNull();
-    expect(screen.queryByText('Ask Airo to Fix It')).toBeNull();
+    act(() => {
+      window.dispatchEvent(new ErrorEvent('error', { error: nextError, message: nextError.message }));
+    });
+    expect(screen.getByRole('button', { name: 'Copy message' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+  });
+
+  it('keeps Copy message when clipboard write fails', async () => {
+    Object.defineProperty(window, 'parent', { configurable: true, value: window });
+    const writeText = vi.fn().mockRejectedValue(new Error('clipboard denied'));
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    });
+    showEmbeddedAsyncError('standalone-copy-failure');
+
+    const copyButton = screen.getByRole('button', { name: 'Copy message' });
+    await act(async () => {
+      fireEvent.click(copyButton);
+    });
+
+    expect(writeText).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Copy message' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+    expect(document.querySelector('[data-airo-copy-status]')?.textContent).toBe('');
+    expect(errorSpy).toHaveBeenCalled();
   });
 
   it('applies DEVTOOLS_TRANSLATIONS to overlay strings', () => {
@@ -1035,8 +1118,9 @@ describe('AiroErrorBoundary overlay copy', () => {
             type: 'DEVTOOLS_TRANSLATIONS',
             translations: {
               devtools_error_overlay_title: 'Title from parent',
+              // Embedded no longer renders intro; ensure an injected intro key is ignored.
               devtools_error_overlay_intro: 'Intro from parent.',
-              devtools_error_overlay_ask_airo_fix: 'Ask Airo to Fix It',
+              devtools_error_overlay_ask_airo_fix: 'Réparer ce problème',
             },
           },
           origin: 'http://localhost:3000',
@@ -1044,8 +1128,26 @@ describe('AiroErrorBoundary overlay copy', () => {
       );
     });
     expect(screen.getByText('Title from parent')).not.toBeNull();
-    expect(screen.getByText('Intro from parent.\n\ntranslated-runtime-error')).not.toBeNull();
-    expect(screen.getByText('Ask Airo to Fix It')).not.toBeNull();
+    expect(screen.queryByText('Intro from parent.')).toBeNull();
+    expect(screen.getByText('translated-runtime-error')).not.toBeNull();
+    expect(screen.getByText('Réparer ce problème')).not.toBeNull();
+  });
+
+  it('uses injected translations for standalone intro and copy CTA', () => {
+    // Standalone has no parent postMessage path; translations can still be
+    // injected into the shared dictionary (e.g. before mount). Prove the
+    // locked standalone keys resolve through `t()`.
+    Object.defineProperty(window, 'parent', { configurable: true, value: window });
+    setTranslations({
+      devtools_error_overlay_title: 'Titre traduit',
+      devtools_error_overlay_standalone_intro: 'Intro traduite pour le chat.',
+      devtools_error_overlay_copy: 'Copier le message',
+    });
+    showEmbeddedAsyncError('translated-standalone');
+    expect(screen.getByText('Titre traduit')).not.toBeNull();
+    expect(screen.getByText('Intro traduite pour le chat.')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Copier le message' })).not.toBeNull();
+    expect(screen.queryByText('Fix this issue')).toBeNull();
   });
 });
 
@@ -1053,6 +1155,7 @@ describe('AiroErrorBoundary cycle-state integration', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     mockParentAvailable();
+    resetTranslations();
     // `cycle-state` is a module-level singleton shared across this whole
     // test file; advance past whatever a prior test left behind so each
     // test here starts with `hasCurrentCycleErrored() === false`.
@@ -1063,6 +1166,7 @@ describe('AiroErrorBoundary cycle-state integration', () => {
     cleanup();
     vi.useRealTimers();
     vi.restoreAllMocks();
+    resetTranslations();
   });
 
   it('flags the cycle as errored via componentDidCatch even for a suppressed dev-tools-origin render error', () => {
@@ -1084,7 +1188,7 @@ describe('AiroErrorBoundary cycle-state integration', () => {
 
     // Suppressed from the overlay, but the cycle must still be flagged —
     // a render-success beacon must not fire for a turn that genuinely threw.
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
     expect(hasCurrentCycleErrored()).toBe(true);
     errorSpy.mockRestore();
   });
@@ -1106,7 +1210,7 @@ describe('AiroErrorBoundary cycle-state integration', () => {
       vi.advanceTimersByTime(600);
     });
 
-    expect(screen.getByText('Something hit a snag')).not.toBeNull();
+    expect(screen.getByText('Airo caught an issue')).not.toBeNull();
     expect(hasCurrentCycleErrored()).toBe(true);
     errorSpy.mockRestore();
   });
@@ -1128,7 +1232,7 @@ describe('AiroErrorBoundary cycle-state integration', () => {
       window.dispatchEvent(new ErrorEvent('error', { error: err, message: 'dev-tools-async' }));
     });
 
-    expect(screen.queryByText('Something hit a snag')).toBeNull();
+    expect(screen.queryByText('Airo caught an issue')).toBeNull();
     expect(hasCurrentCycleErrored()).toBe(true);
   });
 
@@ -1149,7 +1253,7 @@ describe('AiroErrorBoundary cycle-state integration', () => {
       window.dispatchEvent(new ErrorEvent('error', { error: err, message: 'user-async' }));
     });
 
-    expect(screen.getByText('Something hit a snag')).not.toBeNull();
+    expect(screen.getByText('Airo caught an issue')).not.toBeNull();
     expect(hasCurrentCycleErrored()).toBe(true);
   });
 
