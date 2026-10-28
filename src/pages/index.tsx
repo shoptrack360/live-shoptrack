@@ -1465,12 +1465,6 @@ export default function HomePage() {
                         </div>
                       </SectionBand>
 
-                      {/* Delivery — full width */}
-                      <SectionBand label="Delivery" moduleCount={1} accent={accentPlan}>
-                        <div className="grid grid-cols-1 gap-1">
-                          <SectionTile Icon={Truck} label="Delivery Readiness" desc="Open QA items per aircraft S/N before delivery" accent={accentPlan} onClick={() => navigate('/delivery-readiness')} />
-                        </div>
-                      </SectionBand>
                     </div>
 
                   </div>{/* end desktop-only */}

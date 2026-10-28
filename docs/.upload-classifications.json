@@ -8302,6 +8302,34 @@
       "classifiedAt": 1793169391355,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793169100147_file_ppV8JN0vlc.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FF1493",
+        "#00FF41",
+        "#00FFFF",
+        "#1a1a1a",
+        "#FFB800"
+      ],
+      "extractedPages": [
+        "Delivery",
+        "FAQs",
+        "Admin",
+        "Passkey",
+        "Logout"
+      ],
+      "summary": "A screenshot of a delivery management dashboard showing a dark-themed UI with a left navigation rail, color-coded sections (Delivery Readiness, All Reports, Task Timesheet, Actual Hours), and specific page structure. The user is referencing this design to inform modifications to their delivery readiness page.",
+      "fileName": "screenshot-2026-10-28T17-07-11.jpg",
+      "classifiedAt": 1793207476217,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793207232366_file_C4tmZslMnJ.jpg"
     }
   ]
 }
