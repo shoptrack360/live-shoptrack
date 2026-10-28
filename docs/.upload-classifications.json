@@ -8233,6 +8233,27 @@
       "classifiedAt": 1792993582523,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1792993504024_file_4XV2hXdOJV.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00A8E8",
+        "#1A1A1A",
+        "#FF6B35",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a support/admin dashboard interface showing a dark-themed UI with navigation tabs, support sections, and issue logging functionality. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-10-28T02-36-20.jpg",
+      "classifiedAt": 1793154987731,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793154980969_file_dH3rF6FEwh.jpg"
     }
   ]
 }
