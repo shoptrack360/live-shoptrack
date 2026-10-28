@@ -189,4 +189,60 @@ export const NEW_SECTIONS: InstructionSection[] = [
     ],
     footer: 'G-Dash and Pulse Dash are accessible to any valid portal token holder. If these monitors should be restricted to management roles, contact the platform administrator.',
   },
+  {
+    id: 'product-line-workflow',
+    title: 'Multi-Product Line Setup — Step-by-Step Workflow',
+    subtitle: 'Configure product lines, tag aircraft, assign users, and verify that each role sees only their authorized aircraft. Run these steps in order for a clean multi-line environment.',
+    steps: [
+      {
+        label: 'Step 1 — Define your product lines in System Status',
+        detail: 'Go to Admin Panel → System Status tab → scroll to the "Product Lines" card. Click "+ Add Product Line" and enter the name of each line (e.g. TF-200, TF-300, Legacy). Each line must be marked Active before it appears in dropdowns elsewhere. Add all lines before proceeding — you can always add more later, but tagging aircraft is easier when all lines exist up front.',
+      },
+      {
+        label: 'Step 2 — Tag each aircraft S/N to its product line',
+        detail: 'Go to Admin Panel → Import tab → scroll down to the Aircraft Registry panel and click Manage Aircraft. Each row now shows a "Product Line" column. Click the assign link on any row to open the inline editor. If product lines were defined in Step 1, a dropdown appears — select the correct line. If no lines are configured yet, a free-text input appears instead. Save with the checkmark. Repeat for every aircraft. Aircraft with no product line assigned are visible to all users regardless of their line assignment.',
+      },
+      {
+        label: 'Step 3 — Assign product lines to users',
+        detail: 'Go to Admin Panel → Users tab → open the user table. Each user row has a "Product Lines" chip area. Click Edit on a user, then use the product line chip selector to assign one or more lines. A user assigned to TF-200 will only see TF-200 aircraft in the Task Timesheet, WO Tracker, and Planning modules. Leave the field blank (or assign all lines) to give a user unrestricted access across all lines — this is the correct setting for admin, system, and manager roles.',
+      },
+      {
+        label: 'Step 4 — Verify the session storage value on login',
+        detail: 'When a user logs in, the portal writes their assigned product lines to sessionStorage under the key lst_portal_product_lines as a comma-separated string (e.g. "TF-200,TF-300"). Users with no line restriction have this key absent or null. You can verify this in the browser DevTools → Application → Session Storage → your domain. This is the value that all module aircraft filters read at runtime — if it is correct here, the filters will be correct everywhere.',
+      },
+      {
+        label: 'Step 5 — Test the Task Timesheet filter',
+        detail: 'Log in as a user assigned to a single product line (e.g. TF-200 only). Open the Task Timesheet module. The aircraft S/N dropdown should show only TF-200 aircraft. If aircraft from other lines appear, confirm the user product line assignment was saved in Step 3 and that those aircraft were tagged in Step 2. Aircraft with no product line tag are always visible to all users — tag them to restrict them.',
+      },
+      {
+        label: 'Step 6 — Test the WO Tracker and Planning module filters',
+        detail: 'Still logged in as the single-line user, open the WO Tracker and Planning modules. Both read the same lst_portal_product_lines session key and apply the same aircraft filter. Confirm only TF-200 aircraft appear in each module S/N selectors and data tables.',
+      },
+      {
+        label: 'Step 7 — Verify admin and manager roles see all lines',
+        detail: 'Log in as an admin or system role user who has no product line restriction. Open the Task Timesheet, WO Tracker, and Planning modules. All aircraft from all product lines should be visible. If an admin is unexpectedly restricted, check that their product line assignment in the Users tab is blank (unrestricted) — not set to a specific line.',
+      },
+      {
+        label: 'Step 8 — Test the KPIs Dashboard line filter',
+        detail: 'Open the KPIs Dashboard (/kpis-dash). The Performance tab has a "Product Line" filter dropdown in the header. Select a specific line to scope all KPI metrics (productivity, first-pass rate, rework hours, open NCRs) to that line aircraft only. Select "All Lines" to see the aggregate across the full fleet. Confirm the numbers change when switching lines — if they do not, verify that aircraft are tagged correctly in Step 2.',
+      },
+      {
+        label: 'Step 9 — Test the G-Dash and Metrics filters',
+        detail: 'Open the G-Dash (/gdash) and Metrics module. Both support a product line filter in their respective headers. Confirm that selecting a line scopes the displayed data to only that line aircraft. The filter state is not persisted between sessions — users select their line each time they open the dashboard.',
+      },
+      {
+        label: 'Step 10 — Confirm Reports are scoped correctly',
+        detail: 'Open Reports and run a report for a specific product line user. The report data should reflect only the aircraft that user is authorized to see. Admin-generated reports with no line filter will include all aircraft across all lines. If a report shows unexpected aircraft, check the session product line key (Step 4) and the aircraft tagging (Step 2).',
+      },
+      {
+        label: 'Adding a new product line mid-operation',
+        detail: 'New product lines can be added at any time from System Status → Product Lines. After adding the line, go to the Aircraft Registry and tag any new aircraft to it (Step 2), then assign the new line to the relevant users (Step 3). Existing users and aircraft are not affected — only newly tagged aircraft and newly assigned users will see the change. No server restart or re-import is required.',
+      },
+      {
+        label: 'Removing or deactivating a product line',
+        detail: 'To stop a product line from appearing in dropdowns, mark it Inactive in System Status → Product Lines. Inactive lines no longer appear in the Aircraft Registry assignment dropdown or the user assignment chip selector. Aircraft already tagged to that line retain their tag — they will not appear in any user filtered view until the line is reactivated or the aircraft are re-tagged to an active line. Do not delete a line that still has aircraft tagged to it — those aircraft will become untagged and visible to all users.',
+      },
+    ],
+    footer: 'The product line layer is additive — it does not change how any module works for users with no line restriction. Admin, system, and owner roles always see all aircraft regardless of line assignment. The filter is enforced at the session level: if lst_portal_product_lines is absent or null, the user sees everything.',
+  },
 ];

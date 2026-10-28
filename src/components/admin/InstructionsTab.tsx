@@ -488,7 +488,7 @@ const CATEGORIES: Category[] = [
   {
     label: 'Administration',
     color: '--portal-status-amber',
-    sectionIds: ['user-registry-admin', 'registry-panels'],
+    sectionIds: ['user-registry-admin', 'registry-panels', 'product-line-workflow'],
   },
   {
     label: 'Onboarding & Setup',
