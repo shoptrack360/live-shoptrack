@@ -516,6 +516,131 @@ function ReworkCorrectionPanel() {
   );
 }
 
+
+// ── Per-Table Clear Panel ──────────────────────────────────────────────────────
+interface TableClearDef {
+  key: string;
+  label: string;
+  icon: string;
+  note: string;
+}
+
+const TABLE_CLEAR_DEFS: TableClearDef[] = [
+  { key: 'aircraft',           icon: '✈',  label: 'Aircraft Registry',   note: 'Removes all aircraft S/N records. Clears product line tags.' },
+  { key: 'users',              icon: '👤', label: 'Users',               note: 'Removes all user accounts for this tenant. Cannot be undone.' },
+  { key: 'tasks',              icon: '📋', label: 'Tasks',               note: 'Removes all task template records.' },
+  { key: 'task_planning',      icon: '📊', label: 'Task Planning',       note: 'Removes all task-planning rows (WO assignments, planned hours).' },
+  { key: 'task_timesheets',    icon: '⏱',  label: 'Timesheets',          note: 'Removes all timesheet clock-in/out records.' },
+  { key: 'work_orders',        icon: '🔩', label: 'Work Orders',         note: 'Removes all WO and revision records.' },
+  { key: 'wo_timesheets',      icon: '🕐', label: 'WO Timesheets',       note: 'Removes WO-level timesheet entries.' },
+  { key: 'tooling_certs',      icon: '🔧', label: 'Tooling Certs',       note: 'Removes all tooling certification records.' },
+  { key: 'employee_training',  icon: '🎓', label: 'Employee Training',   note: 'Removes all training completion records.' },
+  { key: 'inventory',          icon: '📦', label: 'Inventory',           note: 'Removes all inventory tracker rows.' },
+  { key: 'qa_ncr_reports',     icon: '🔍', label: 'QA / NCR Reports',    note: 'Removes QA NCR report records (unscoped — affects all tenants).' },
+  { key: 'ncr_log',            icon: '📝', label: 'NCR Log',             note: 'Removes shop NCR log entries (unscoped).' },
+  { key: 'rec_ncr_log',        icon: '📝', label: 'Receiving NCR Log',   note: 'Removes receiving NCR log entries (unscoped).' },
+  { key: 'receiving_inspection', icon: '🔎', label: 'Receiving Inspection', note: 'Removes all receiving inspection records (unscoped).' },
+  { key: 'workforce_events',   icon: '👥', label: 'Workforce Events',    note: 'Removes all workforce KPI event records.' },
+  { key: 'safety_events',      icon: '🦺', label: 'Safety Events',       note: 'Removes all safety & OSHA KPI event records.' },
+];
+
+function ClearDataPanel() {
+  const [confirmKey, setConfirmKey] = useState<string | null>(null);
+  const [clearing, setClearing] = useState<string | null>(null);
+  const [results, setResults] = useState<Record<string, { ok: boolean; message: string }>>({});
+
+  async function handleClearTable(key: string) {
+    setClearing(key);
+    try {
+      const r = await adminFetch('/api/admin/clear-table', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ table: key }),
+      });
+      const data = await r.json() as { ok?: boolean; message?: string; error?: string };
+      setResults((prev) => ({ ...prev, [key]: { ok: r.ok, message: data.message ?? data.error ?? (r.ok ? 'Done.' : 'Failed.') } }));
+    } catch (e) {
+      setResults((prev) => ({ ...prev, [key]: { ok: false, message: String(e) } }));
+    }
+    setClearing(null);
+    setConfirmKey(null);
+  }
+
+  return (
+    <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.35)', background: 'hsl(var(--portal-status-amber) / 0.03)' }}>
+      <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+        🗑 Clear Individual Tables
+      </p>
+      <p className="text-xs mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        Select which table to clear. Each button requires a confirmation step. Aircraft registry and users are included here — use with caution.
+      </p>
+      <div className="grid gap-2" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))' }}>
+        {TABLE_CLEAR_DEFS.map((def) => {
+          const res = results[def.key];
+          const isConfirming = confirmKey === def.key;
+          const isClearing = clearing === def.key;
+          return (
+            <div
+              key={def.key}
+              className="rounded p-3 flex flex-col gap-1.5"
+              style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border))' }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+                  {def.icon} {def.label}
+                </span>
+                {!isConfirming && !res && (
+                  <button
+                    onClick={() => setConfirmKey(def.key)}
+                    className="px-2.5 py-1 rounded text-[10px] font-bold tracking-wider whitespace-nowrap transition-all"
+                    style={{ background: 'hsl(var(--portal-status-red) / 0.1)', color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.35)' }}
+                  >
+                    Clear
+                  </button>
+                )}
+                {isConfirming && (
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      onClick={() => void handleClearTable(def.key)}
+                      disabled={isClearing}
+                      className="px-2.5 py-1 rounded text-[10px] font-bold tracking-wider whitespace-nowrap transition-all"
+                      style={{ background: isClearing ? 'hsl(var(--portal-status-red) / 0.4)' : 'hsl(var(--portal-status-red))', color: 'hsl(var(--primary-foreground))', cursor: isClearing ? 'not-allowed' : 'pointer' }}
+                    >
+                      {isClearing ? '…' : 'Confirm'}
+                    </button>
+                    <button
+                      onClick={() => setConfirmKey(null)}
+                      className="px-2 py-1 rounded text-[10px] font-semibold"
+                      style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                )}
+                {res && (
+                  <button
+                    onClick={() => setResults((prev) => { const n = { ...prev }; delete n[def.key]; return n; })}
+                    className="px-2 py-1 rounded text-[10px] font-semibold"
+                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+                  >
+                    Dismiss
+                  </button>
+                )}
+              </div>
+              <p className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{def.note}</p>
+              {res && (
+                <p className="text-[10px] font-semibold" style={{ color: res.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))' }}>
+                  {res.ok ? '✓' : '✗'} {res.message}
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 // ── Tab: Records (Admin audit log — user & access changes only) ────────────────
 function RecordsTab() {
   const [history, setHistory] = useState<HistoryRow[]>([]);
@@ -4347,6 +4472,9 @@ function ImportTab() {
 
       {/* ── Import Guide ── */}
       <ImportGuide />
+
+      {/* ── Per-Table Clear ── */}
+      <ClearDataPanel />
 
       {/* ── Clear All Planning Data ── */}
       <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--portal-status-red) / 0.35)', background: 'hsl(var(--portal-status-red) / 0.04)' }}>

@@ -78,6 +78,7 @@ import admin__baseline_snapshot__id__get from "./api/admin/baseline-snapshot/[id
 import admin__bq_create_views__post from "./api/admin/bq-create-views/POST";
 import admin__bq_sync_status__get from "./api/admin/bq-sync-status/GET";
 import admin__clear_planning_data__post from "./api/admin/clear-planning-data/POST";
+import admin__clear_table__post from "./api/admin/clear-table/POST";
 import admin__compliance_report__post from "./api/admin/compliance-report/POST";
 import admin__employee_training__get from "./api/admin/employee-training/GET";
 import admin__employee_training__post from "./api/admin/employee-training/POST";
@@ -379,6 +380,7 @@ app.get("/api/admin/baseline-snapshot/:id", admin__baseline_snapshot__id__get);
 app.post("/api/admin/bq-create-views", admin__bq_create_views__post);
 app.get("/api/admin/bq-sync-status", admin__bq_sync_status__get);
 app.post("/api/admin/clear-planning-data", admin__clear_planning_data__post);
+app.post("/api/admin/clear-table", admin__clear_table__post);
 app.post("/api/admin/compliance-report", admin__compliance_report__post);
 app.get("/api/admin/employee-training", admin__employee_training__get);
 app.post("/api/admin/employee-training", admin__employee_training__post);
