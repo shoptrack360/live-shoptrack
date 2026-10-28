@@ -1,0 +1,20 @@
+{
+  "pageTitle": "Delivery Readiness",
+  "eyebrow": "ShopTrack 360",
+  "eyebrowAccent": "360",
+  "loginTitle": "Delivery Readiness",
+  "loginSubtitle": "WORKSPACE ✓ → MODULE 2",
+  "stampLabel": "Stamp Number",
+  "stampPlaceholder": "e.g. 1042",
+  "passcodeLabel": "Passcode",
+  "enterButton": "Enter Module",
+  "filterLabel": "FILTER",
+  "snPlaceholder": "Aircraft S/N…",
+  "allTimeLabel": "All Time",
+  "weeklyLabel": "7 Days",
+  "monthlyLabel": "30 Days",
+  "noItemsTitle": "No open items found",
+  "noItemsBody": "All aircraft are clear for delivery.",
+  "sendQaButton": "Send to QA",
+  "footerText": "ShopTrack 360 · Delivery Readiness · v3.2.0"
+}

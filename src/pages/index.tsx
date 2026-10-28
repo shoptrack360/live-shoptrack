@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, User, Shield, Cpu, Building2, Database, Gauge, HelpCircle, LogOut, Share2 } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, User, Shield, Cpu, Building2, Database, Gauge, HelpCircle, LogOut, Share2, Truck } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ContactModal from '@/components/ContactModal';
@@ -239,6 +239,14 @@ function LeftRail({
 
       {/* Action buttons */}
       <div className="flex flex-col gap-1.5 px-4 pt-3 pb-2 mb-10" style={{ borderTop: '1px solid hsl(var(--primary) / 0.12)' }}>
+        <button type="button" onClick={() => navigate('/delivery-readiness')}
+          className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+          style={{ border: '1px solid hsl(var(--portal-status-rose) / 0.4)', color: 'hsl(var(--portal-status-rose))', background: 'transparent' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-rose) / 0.08)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+          <Truck size={11} strokeWidth={1.8} />
+          Delivery
+        </button>
         <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
           className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
           style={{ border: '1px solid hsl(var(--portal-status-cyan) / 0.4)', color: 'hsl(var(--portal-status-cyan))', background: 'transparent' }}
@@ -1454,6 +1462,13 @@ export default function HomePage() {
                           <SectionTile Icon={Zap}          label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} onClick={() => navigate('/reports?report=task-timesheet')} />
                           <SectionTile Icon={Clock}        label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} onClick={() => navigate('/reports?report=actual-hours')} />
                           <SectionTile Icon={CheckSquare}  label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} onClick={() => navigate('/reports?report=qa-activities')} />
+                        </div>
+                      </SectionBand>
+
+                      {/* Delivery — full width */}
+                      <SectionBand label="Delivery" moduleCount={1} accent={accentPlan}>
+                        <div className="grid grid-cols-1 gap-1">
+                          <SectionTile Icon={Truck} label="Delivery Readiness" desc="Open QA items per aircraft S/N before delivery" accent={accentPlan} onClick={() => navigate('/delivery-readiness')} />
                         </div>
                       </SectionBand>
                     </div>

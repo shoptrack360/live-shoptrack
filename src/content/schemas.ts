@@ -701,6 +701,26 @@ export const schemas = {
         "sectionIds": z.array(z.string()),
         "id": z.string()
       }))
+    }),
+    delivery_readiness: z.object({
+      "pageTitle": z.string(),
+      "eyebrow": z.string(),
+      "eyebrowAccent": z.string(),
+      "loginTitle": z.string(),
+      "loginSubtitle": z.string(),
+      "stampLabel": z.string(),
+      "stampPlaceholder": z.string(),
+      "passcodeLabel": z.string(),
+      "enterButton": z.string(),
+      "filterLabel": z.string(),
+      "snPlaceholder": z.string(),
+      "allTimeLabel": z.string(),
+      "weeklyLabel": z.string(),
+      "monthlyLabel": z.string(),
+      "noItemsTitle": z.string(),
+      "noItemsBody": z.string(),
+      "sendQaButton": z.string(),
+      "footerText": z.string()
     })
   }
 };

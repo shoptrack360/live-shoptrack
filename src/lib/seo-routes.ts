@@ -7,7 +7,8 @@
  * path edit would be overwritten on the next routes.tsx change). For sync
  * to pick up a route, its `path` must be a literal string starting with "/";
  * template literals and identifier refs are skipped, and dynamic-param routes
- * like "/products/:id" are excluded.
+ * like "/products/:id" are excluded. The legal pages "/privacy" and "/terms"
+ * are never listed here.
  *
  * The only fields safe to hand-edit are the per-entry metadata below, after a
  * sync:
@@ -60,6 +61,7 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/platform-guide", changefreq: "monthly", priority: 0.8 },
   { path: "/reports", changefreq: "monthly", priority: 0.8 },
   { path: "/mro-demo", changefreq: "monthly", priority: 0.8 },
+  { path: "/delivery-readiness", changefreq: "monthly", priority: 0.8 },
   { path: "/system-overview", changefreq: "monthly", priority: 0.8 },
   { path: "/instructions", changefreq: "monthly", priority: 0.8 },
 ];
