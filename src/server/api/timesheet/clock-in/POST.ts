@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications, ncrWorkflow, recNcrForms } from '../../../db/schema.js';
+import { taskTimesheets, qaInspections, employeeTraining, toolingCertifications, ncrWorkflow, recNcrForms, auditLog } from '../../../db/schema.js';
 import { eq, and, desc, isNull, or, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
@@ -120,6 +120,21 @@ export default async function handler(req: Request, res: Response) {
 
       const insertId = Number(result[0].insertId);
       const [row] = await db.select().from(taskTimesheets).where(eq(taskTimesheets.id, insertId)).limit(1);
+
+      // Audit log — shop-ncr clock-in
+      try {
+        await db.insert(auditLog).values({
+          tenantId:   tenant.id,
+          username:   String(name).trim().toLowerCase(),
+          action:     'CLOCK_IN',
+          entityType: 'task_timesheets',
+          entityId:   String(logId),
+          newValue:   JSON.stringify({ ncrNumber: String(ncrNumber).trim(), mode: 'shop-ncr', rework: true }),
+          ipAddress:  req.ip ?? null,
+          userAgent:  req.headers['user-agent']?.slice(0, 512) ?? null,
+        });
+      } catch { /* non-fatal */ }
+
       return res.status(201).json(row);
     }
 
@@ -173,6 +188,21 @@ export default async function handler(req: Request, res: Response) {
 
       const insertId = Number(result[0].insertId);
       const [row] = await db.select().from(taskTimesheets).where(eq(taskTimesheets.id, insertId)).limit(1);
+
+      // Audit log — rec-ncr clock-in
+      try {
+        await db.insert(auditLog).values({
+          tenantId:   tenant.id,
+          username:   String(name).trim().toLowerCase(),
+          action:     'CLOCK_IN',
+          entityType: 'task_timesheets',
+          entityId:   String(logId),
+          newValue:   JSON.stringify({ recNcrNumber: String(recNcrNumber).trim(), mode: 'rec-ncr', rework: true }),
+          ipAddress:  req.ip ?? null,
+          userAgent:  req.headers['user-agent']?.slice(0, 512) ?? null,
+        });
+      } catch { /* non-fatal */ }
+
       return res.status(201).json(row);
     }
 
@@ -322,6 +352,25 @@ export default async function handler(req: Request, res: Response) {
       .from(taskTimesheets)
       .where(eq(taskTimesheets.id, insertId))
       .limit(1);
+
+    // ── Audit log — clock-in event ────────────────────────────────────────────
+    try {
+      await db.insert(auditLog).values({
+        tenantId:   tenant.id,
+        username:   String(name).trim().toLowerCase(),
+        action:     'CLOCK_IN',
+        entityType: 'task_timesheets',
+        entityId:   String(logId),
+        newValue:   JSON.stringify({
+          aircraftNumber: String(aircraftNumber).trim(),
+          taskNumber:     String(taskNumber).trim(),
+          rework:         isRework,
+          mode:           'task',
+        }),
+        ipAddress:  req.ip ?? null,
+        userAgent:  req.headers['user-agent']?.slice(0, 512) ?? null,
+      });
+    } catch { /* non-fatal — don't fail the clock-in */ }
 
     return res.status(201).json(row);
   } catch (error) {

@@ -27,6 +27,7 @@ import {
   ncrWorkflow,
   recNcrForms,
   qaInspections,
+  auditLog,
 } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -288,6 +289,32 @@ export default async function handler(req: Request, res: Response) {
       notes: notes ? String(notes).trim() : null,
       photoUrl: photoUrl ? String(photoUrl).trim() : null,
     });
+
+    // ── Audit log — QA inspection event ─────────────────────────────────────
+    try {
+      await db.insert(auditLog).values({
+        tenantId:   tenant.id,
+        username:   String(inspectorName).trim(),
+        action:     'QA_INSPECT',
+        entityType: inspectionType === 'TASK' ? 'task_timesheets'
+                  : inspectionType === 'WO_STEP' ? 'wo_tracker'
+                  : inspectionType === 'NCR' ? 'ncr_workflow'
+                  : 'rec_ncr_forms',
+        entityId:   String(sourceId),
+        newValue:   JSON.stringify({
+          inspectionId,
+          result,
+          inspectionType,
+          aircraftSN,
+          taskNumber,
+          workOrderNumber,
+          ncrNumber,
+          notes: notes ?? null,
+        }),
+        ipAddress:  req.ip ?? null,
+        userAgent:  req.headers['user-agent']?.slice(0, 512) ?? null,
+      });
+    } catch { /* non-fatal */ }
 
     return res.status(201).json({
       ok: true,

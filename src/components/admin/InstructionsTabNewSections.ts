@@ -1,0 +1,192 @@
+/**
+ * Additional instruction sections injected into InstructionsTab.
+ * Kept in a separate file to avoid apostrophe escaping issues in the main TSX.
+ */
+
+export interface InstructionStep {
+  label: string;
+  detail: string;
+}
+
+export interface InstructionSection {
+  id: string;
+  title: string;
+  subtitle: string;
+  steps: InstructionStep[];
+  footer?: string;
+}
+
+export const NEW_SECTIONS: InstructionSection[] = [
+  {
+    id: 'kpi-baseline-import',
+    title: 'KPI Baseline Import \u2014 Workforce & Safety Historical Data',
+    subtitle: 'Two additional import modes load historical KPI data for the Workforce Attrition and Safety & OSHA dashboard tabs. These are one-time baseline loads \u2014 ongoing events are entered individually via Admin \u2192 KPI Data.',
+    steps: [
+      {
+        label: 'Workforce Baseline import (workforce-baseline)',
+        detail: 'Use this mode to bulk-load historical workforce events (hires, separations, retirements) before the client goes live. Required columns: eventType (new_hire | voluntary | involuntary | retirement | role_change), employeeName, eventDate (MM-DD-YYYY). Optional: badgeNumber, department, notes. Max 2,000 rows per import. This populates the workforce_events table, which drives the Workforce Attrition KPI tab.',
+      },
+      {
+        label: 'Safety Baseline import (safety-baseline)',
+        detail: 'Use this mode to bulk-load historical safety and OSHA events before go-live. Required columns: eventType (recordable | lost_time | first_aid | near_miss | training_complete | property_damage), employeeName, eventDate (MM-DD-YYYY). Optional: badgeNumber, description, daysLost, resolved (0 or 1). Max 2,000 rows. This populates the safety_events table, which drives the Safety & OSHA KPI tab.',
+      },
+      {
+        label: 'When to run these imports',
+        detail: 'Run workforce-baseline and safety-baseline after the core 9-step onboarding import is complete. They are not required for the platform to function \u2014 the KPI tabs will show live data from day one even with no historical baseline. The baseline imports are only needed if the client wants historical trend data to appear from the start.',
+      },
+      {
+        label: 'Ongoing event entry after go-live',
+        detail: 'After the baseline is loaded, do not use bulk import for new events. All ongoing workforce and safety events are entered one at a time through Admin \u2192 KPI Data tab. The KPI Data tab has a Log Event form for each event type and a scrollable history table. Bulk import is for initial data load only.',
+      },
+      {
+        label: 'eventDate format',
+        detail: 'Both import modes require dates in MM-DD-YYYY format (e.g. 03-15-2026). The import parser converts this to YYYY-MM-DD for storage. If the client provides dates in a different format, convert them before uploading. Malformed dates will cause that row to be skipped and reported in the import result summary.',
+      },
+    ],
+    footer: 'After running either KPI baseline import, navigate to the KPIs Dashboard \u2192 Workforce Attrition or Safety & OSHA tab to verify the data loaded correctly.',
+  },
+  {
+    id: 'ncr-workflow',
+    title: 'NCR Workflow \u2014 Shop NCR & Receiving NCR',
+    subtitle: 'Two types of Non-Conformance Reports: Shop NCR (manufacturing defects) and Receiving NCR (incoming parts). Both follow a locked 6-step workflow with named signatories at each step.',
+    steps: [
+      {
+        label: 'Shop NCR vs Receiving NCR',
+        detail: 'Shop NCRs (NCR-XXXX) are opened for defects found during manufacturing or assembly. Receiving NCRs (RNCR-XXXX) are opened for defects found on incoming parts during receiving inspection. Both types follow the same 6-step workflow but are tracked in separate tables and use separate number sequences.',
+      },
+      {
+        label: 'Step 1 \u2014 Initiation',
+        detail: 'The NCR is opened with: aircraft S/N, task number, work order (optional), drawing number, kit number, part number, PO number, description of the non-conformance, and the initiating employee name. The NCR is assigned a unique sequential number (NCR-XXXX or RNCR-XXXX) and status is set to OPEN.',
+      },
+      {
+        label: 'Step 2 \u2014 MRB Review',
+        detail: 'The Material Review Board engineer reviews the NCR and records their name, date, and disposition (Use As Is, Rework, Scrap, Return to Vendor, etc.). This step must be completed before corrective action can begin.',
+      },
+      {
+        label: 'Step 3 \u2014 Corrective Action Plan',
+        detail: 'The written corrective action plan is documented \u2014 what will be done to correct the non-conformance and prevent recurrence. Signed by the responsible party with date.',
+      },
+      {
+        label: 'Step 4 \u2014 Correction Execution',
+        detail: 'The corrective action is carried out. Workers can clock NCR hours against an open NCR from the Task Timesheet module (shop-ncr or rec-ncr clock mode). These hours are linked to the NCR number and appear in the Actual Hours report.',
+      },
+      {
+        label: 'Step 5 \u2014 QA Verification',
+        detail: 'A QA inspector verifies that the corrective action was completed correctly. Records their name and date. This step confirms the work meets the required standard before closure.',
+      },
+      {
+        label: 'Step 6 \u2014 Closure (QA Inspection)',
+        detail: 'The final QA inspection closes the NCR. The inspector submits an APPROVED or REJECTED result through the QA Tracker. APPROVED sets status to CLOSED and triggers a compliance email. REJECTED sets status to REJECTED \u2014 the NCR must be re-addressed and re-inspected. Re-inspection after rejection is fully supported; the QA Tracker allows multiple inspections on the same NCR.',
+      },
+      {
+        label: 'Supersession',
+        detail: 'If an NCR needs to be replaced by a new NCR, use the Supersede function. The old NCR is marked VOID and linked to the new NCR. Hours clocked against the old NCR remain attached to it and do not automatically transfer to the superseding NCR.',
+      },
+      {
+        label: 'NCR number sequences and counter seeds',
+        detail: 'NCR numbers auto-increment from the higher of: the current MAX in the database, or the ncrCounterSeed set on the tenant. Counter seeds are configured in Admin \u2192 Tenants and allow legacy numbering to continue from where a client\'s previous system left off.',
+      },
+    ],
+    footer: 'NCR closure emails are sent automatically to the configured compliance recipients when Step 6 is completed. The email includes the full NCR summary: aircraft S/N, task, disposition, corrective action, inspector name, and result.',
+  },
+  {
+    id: 'qa-tracker-guide',
+    title: 'QA Tracker \u2014 Queue, Search, and Inspection Log',
+    subtitle: 'The QA Tracker is where QA inspectors review completed task timesheet rows, submit inspection results, and view inspection history. Three tabs: Queue, Search, Inspection Log.',
+    steps: [
+      {
+        label: 'Queue tab \u2014 pending inspections',
+        detail: 'The Queue tab shows all task timesheet rows with qaStatus = PENDING_QA, grouped by aircraft S/N. A row enters the queue automatically when a worker clocks out with status COMPLETE. The inspector selects a row, chooses a result (APPROVED, REJECTED, or CONDITIONAL), optionally adds notes and a photo, and submits.',
+      },
+      {
+        label: 'APPROVED result',
+        detail: 'The task row qaStatus is set to APPROVED. The worker\'s next clock-in on the same aircraft+task will not auto-flag rework (unless a prior COMPLETE row exists for a different reason).',
+      },
+      {
+        label: 'REJECTED result',
+        detail: 'The task row qaStatus is set to REJECTED. The next time the worker clocks in on the same aircraft+task, the rework toggle is automatically checked. The worker completes the rework and clocks out again \u2014 the new row enters the QA queue for re-inspection.',
+      },
+      {
+        label: 'Re-inspection after rejection',
+        detail: 'After a REJECTED result, the worker performs rework and clocks out again. The new COMPLETE row enters the queue as a fresh PENDING_QA item. The inspector inspects the new row. Both the original rejection and the new approval are recorded in the qa_inspections table, giving a full inspection history for that task.',
+      },
+      {
+        label: 'CONDITIONAL result',
+        detail: 'Used when the work is acceptable with conditions \u2014 a minor deviation that is documented but does not require rework. The qaStatus is set to CONDITIONAL. The inspector should add a note describing the condition. CONDITIONAL rows do not trigger rework on the next clock-in.',
+      },
+      {
+        label: 'Search tab',
+        detail: 'Search completed inspections by aircraft S/N, task number, or date range. Shows the full inspection record including inspector name, stamp, result, notes, and photo (if captured).',
+      },
+      {
+        label: 'Inspection Log tab',
+        detail: 'A chronological log of all inspections from the qa_inspections table, newest first. Includes all inspection types: TASK, WO_STEP, NCR, and REC_NCR. Use this for a full audit trail of all QA activity.',
+      },
+      {
+        label: 'Admin and system role bypass',
+        detail: 'Admin, system, and owner roles can submit inspections without a QA role. This allows managers to inspect in an emergency or to correct a stuck queue item. The bypass is logged in the audit trail.',
+      },
+    ],
+    footer: 'QA inspection results feed directly into the KPIs Dashboard Performance tab: First Pass % is computed from the ratio of APPROVED results to total inspections.',
+  },
+  {
+    id: 'kpis-dashboard-guide',
+    title: 'KPIs Dashboard \u2014 Performance, Workforce Attrition, Safety & OSHA',
+    subtitle: 'The KPIs Dashboard (/kpis-dash) shows three tabs of live operational metrics, polled every 60 seconds. All values are tenant-scoped.',
+    steps: [
+      {
+        label: 'Performance Scorecard tab',
+        detail: 'Four live KPI cards: Productivity % (planned hours / actual hours x 100), First Pass % (QA approvals / total inspections), Rework Hours (sum of total_hours where rework = true on COMPLETE timesheets), and Open NCRs (count of OPEN ncr_workflow rows). All four are polled every 60 seconds from GET /api/portal/kpis. The same values power the left rail gauges on the workspace homepage.',
+      },
+      {
+        label: 'Workforce Attrition tab',
+        detail: 'Four KPI cards: Current Headcount (active users with role = tech), New Hires YTD (workforce_events with eventType = new_hire, current year), Separations YTD (voluntary + involuntary + retirement events), and Annual Attrition Rate (separations / headcount x 100). A department breakdown grid shows headcount by department. Industry average benchmark (18.2%) is shown for context.',
+      },
+      {
+        label: 'Safety & OSHA tab',
+        detail: 'Four KPI cards: Recordables YTD (safety_events with eventType = recordable), Days Without Incident (days since the last recordable or lost_time event \u2014 shows "\u2014" if no such event exists yet), Near Misses YTD, and Training Completions YTD. An OSHA benchmark table shows industry reference rates for context.',
+      },
+      {
+        label: 'Data entry for Workforce and Safety KPIs',
+        detail: 'Workforce and safety events are entered one at a time through Admin \u2192 KPI Data tab. For initial historical data load, use the workforce-baseline and safety-baseline bulk import modes (see KPI Baseline Import section).',
+      },
+      {
+        label: 'Poll interval and refresh',
+        detail: 'All three tabs poll their respective API endpoints every 60 seconds. The last-refreshed timestamp is shown in the tab header. If the poll fails, the last known values are retained \u2014 no error is shown to avoid false alarms on brief network interruptions.',
+      },
+    ],
+    footer: 'The KPIs Dashboard is designed for management review. For real-time overhead display, use the G-Dash (/gdash) or Pulse Dash (/metrics) monitors instead.',
+  },
+  {
+    id: 'gdash-pulse-guide',
+    title: 'G-Dash & Pulse Dash \u2014 Overhead Real-Time Monitors',
+    subtitle: 'Two overhead display monitors designed for large screens on the shop floor. Both poll every 60 seconds and use localStorage token persistence so they stay visible after a browser restart.',
+    steps: [
+      {
+        label: 'G-Dash (/gdash) \u2014 Operations overview',
+        detail: 'The G-Dash shows a real-time overview of all active operations: MetricsSummary (productivity, rework, NCRs), TechLog (active and recent timesheets), NCR Log, QA NCR status, QA Activities, Receiving NCR log, and Tooling Cert status. A flash indicator briefly highlights any panel that received new data since the last poll.',
+      },
+      {
+        label: 'Pulse Dash (/metrics) \u2014 Per-aircraft metrics grid',
+        detail: 'The Pulse Dash shows a grid of per-aircraft metric cards: productivity, task status breakdown, QA approval rate, inventory bucket counts, total hours, and contracted delivery date. Data is polled every 60 seconds from GET /api/metrics/summary.',
+      },
+      {
+        label: 'Product line filter \u2014 ?line= URL parameter',
+        detail: 'Both monitors support a ?line= URL parameter to filter all data to a single product line. Example: /gdash?line=TF-200 shows only data for aircraft in the TF-200 product line. Bookmark the filtered URL on the overhead display so it always shows the correct line.',
+      },
+      {
+        label: 'localStorage token persistence',
+        detail: 'Unlike other modules that use sessionStorage (tab-scoped), the G-Dash and Pulse Dash use localStorage for the portal token. This means the monitors stay authenticated across browser restarts \u2014 important for overhead displays that may be rebooted overnight.',
+      },
+      {
+        label: 'Setting up an overhead display',
+        detail: 'Log in to the workspace on the overhead display browser. Navigate to /gdash or /metrics. Optionally append ?line=YOUR_LINE to filter by product line. Bookmark the URL. The monitor will stay authenticated via localStorage and auto-refresh every 60 seconds. No further interaction is needed.',
+      },
+      {
+        label: 'Sticky header',
+        detail: 'Both monitors have a sticky header (intentional exception to the standard module header pattern). The header stays visible while scrolling through long data tables, keeping the module name, last-refresh time, and product line filter visible at all times.',
+      },
+    ],
+    footer: 'G-Dash and Pulse Dash are accessible to any valid portal token holder. If these monitors should be restricted to management roles, contact the platform administrator.',
+  },
+];

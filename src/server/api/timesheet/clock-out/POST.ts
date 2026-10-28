@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets } from '../../../db/schema.js';
+import { taskTimesheets, auditLog } from '../../../db/schema.js';
 import { and, eq, isNotNull, ne } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
@@ -89,6 +89,25 @@ export default async function handler(req: Request, res: Response) {
       .from(taskTimesheets)
       .where(eq(taskTimesheets.id, Number(id)))
       .limit(1);
+
+    // ── Audit log — clock-out / pause event ───────────────────────────────────
+    try {
+      await db.insert(auditLog).values({
+        tenantId:   tenant.id,
+        username:   existing.name,
+        action:     finalStatus === 'COMPLETE' ? 'CLOCK_OUT' : 'CLOCK_PAUSE',
+        entityType: 'task_timesheets',
+        entityId:   existing.logId,
+        newValue:   JSON.stringify({
+          aircraftNumber: existing.aircraftNumber,
+          taskNumber:     existing.taskNumber,
+          totalHours,
+          status:         finalStatus,
+        }),
+        ipAddress:  req.ip ?? null,
+        userAgent:  req.headers['user-agent']?.slice(0, 512) ?? null,
+      });
+    } catch { /* non-fatal */ }
 
     return res.json(updated);
   } catch (error) {

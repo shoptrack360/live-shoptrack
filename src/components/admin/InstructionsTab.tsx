@@ -1,14 +1,9 @@
 import { useState } from 'react';
 import { ChevronDown, ChevronRight, BookOpen } from 'lucide-react';
+import { NEW_SECTIONS, type InstructionSection } from './InstructionsTabNewSections';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
-interface Section {
-  id: string;
-  title: string;
-  subtitle: string;
-  steps: { label: string; detail: string }[];
-  footer?: string;
-}
+type Section = InstructionSection;
 
 interface InstructionsTabProps {
   adminRole?: string; // retained for future use
@@ -463,7 +458,8 @@ const SECTIONS: Section[] = [
       }
     ],
     footer: 'For a visual map of how all modules connect and depend on each other, see the System Overview diagram on the Platform Guide page.'
-  }
+  },
+  ...NEW_SECTIONS,
 ];
 
 // ── Category definitions ───────────────────────────────────────────────────────
@@ -482,12 +478,12 @@ const CATEGORIES: Category[] = [
   {
     label: 'Daily Operations',
     color: '--portal-status-green',
-    sectionIds: ['qa-photo'],           // QA Tracker / photo workflow lives here; Task/NCR/Receiving stubs below
+    sectionIds: ['qa-photo', 'qa-tracker-guide', 'ncr-workflow'],
   },
   {
     label: 'Planning & Management',
     color: '--portal-status-purple',
-    sectionIds: [],                     // KPIs / Reports — no dedicated section yet; category header still renders
+    sectionIds: ['kpis-dashboard-guide', 'gdash-pulse-guide'],
   },
   {
     label: 'Administration',
@@ -497,7 +493,7 @@ const CATEGORIES: Category[] = [
   {
     label: 'Onboarding & Setup',
     color: '--portal-status-cyan',
-    sectionIds: ['onboarding', 'onboarding-phases', 'training-ids'],
+    sectionIds: ['onboarding', 'onboarding-phases', 'training-ids', 'kpi-baseline-import'],
   },
   {
     label: 'Compliance & Security',
