@@ -38,6 +38,7 @@ import { migrateBaselineSnapshots } from "./db/migrate-baseline-snapshots.js";
 import { migrateKpiEvents } from "./db/migrate-kpi-events.js";
 import { migrateProductLines } from "./db/migrate-product-lines.js";
 import { migrateDeliveryWorkforce } from "./db/migrate-delivery-workforce.js";
+import { migrateNcrOrigin } from "./db/migrate-ncr-origin.js";
 import { startDeliveryReadinessCron } from "./api/portal/delivery-readiness/cron.js";
 import adminKpiWorkforceEventsGet from "./api/admin/kpi/workforce-events/GET.js";
 import adminKpiWorkforceEventsPost from "./api/admin/kpi/workforce-events/POST.js";
@@ -596,6 +597,7 @@ void migratePerformanceIndexes();
 void migrateProductLines();
 void migrateDeliveryWorkforce();
 void migrateWoRevToTeamHours();
+void migrateNcrOrigin();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

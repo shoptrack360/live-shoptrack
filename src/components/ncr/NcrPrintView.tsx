@@ -113,7 +113,7 @@ function buildShopHtml(ncr: ShopNcr, mode: 'step4' | 'step6'): string {
   const sec1 = `
     <table class="band-blue">
       <tr class="sec-hdr"><td colspan="4">Section 1 — Condition Report &nbsp;<span style="font-weight:400;font-size:10px;">(Inspector)</span></td></tr>
-      <tr>${kv('Aircraft S/N', ncr.aircraftSN)}${kv('Task #', ncr.taskNumber)}</tr>
+      <tr>${kv('Aircraft S/N', ncr.aircraftSN || '—')}${kv('Task #', ncr.taskNumber || '—')}</tr>
       <tr>${kv('Work Order #', ncr.workOrder)}${kv('Reported By', ncr.initiatedBy)}</tr>
       <tr>${kv('NC Type', ncr.ncType)}${kv('Severity', ncr.severity)}</tr>
       <tr>${kv('Date Initiated', formatDT(ncr.createdAt))}${kv('NCR #', ncrNum)}</tr>

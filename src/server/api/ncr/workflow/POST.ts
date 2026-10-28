@@ -53,12 +53,23 @@ export default async function handler(req: Request, res: Response) {
 
     // ── Shop NCR ──────────────────────────────────────────────────────────────
     const {
-      aircraftSN, taskNumber, workOrder,
+      aircraftSN, taskNumber, workOrder, ncrOrigin,
       ncDescription, ncType, severity, initiatedBy,
     } = fields as Record<string, string>;
 
-    if (!aircraftSN || !taskNumber || !initiatedBy) {
-      return res.status(400).json({ error: 'Missing required fields' });
+    const origin = (ncrOrigin === 'component_mfg') ? 'component_mfg' : 'aircraft_work';
+    const isMfg  = origin === 'component_mfg';
+
+    // Aircraft Work: Aircraft S/N + Task # required
+    // Component MFG: WO # required; Aircraft S/N and Task # optional
+    if (isMfg) {
+      if (!workOrder || !initiatedBy) {
+        return res.status(400).json({ error: 'Work Order # and Initiated By are required for Component MFG NCRs' });
+      }
+    } else {
+      if (!aircraftSN || !taskNumber || !initiatedBy) {
+        return res.status(400).json({ error: 'Aircraft S/N, Task #, and Initiated By are required for Aircraft Work NCRs' });
+      }
     }
 
     const year = new Date().getFullYear();
@@ -67,8 +78,9 @@ export default async function handler(req: Request, res: Response) {
     const [result] = await db.insert(ncrWorkflow).values({
       tenantId: tenant.id,
       ncrNumber,
-      aircraftSN,
-      taskNumber,
+      ncrOrigin: origin,
+      aircraftSN: aircraftSN || (isMfg ? 'STOCK' : ''),
+      taskNumber: taskNumber || null,
       workOrder: workOrder || null,
       ncDescription: ncDescription || null,
       ncType: ncType || null,
@@ -90,7 +102,7 @@ export default async function handler(req: Request, res: Response) {
         action: 'NCR_CREATE',
         entityType: 'ncr_workflow',
         entityId: String(insertId),
-        newValue: JSON.stringify({ ncrNumber, aircraftSN, taskNumber }).slice(0, 500),
+        newValue: JSON.stringify({ ncrNumber, ncrOrigin: origin, aircraftSN, taskNumber, workOrder }).slice(0, 500),
       });
     } catch { /* non-fatal */ }
 

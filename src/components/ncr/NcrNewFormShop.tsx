@@ -1,10 +1,14 @@
 /**
  * NcrNewFormShop — Step 1 creation form for Shop NCRs (NCR-XXXX).
- * Fields: Aircraft S/N, Task #, Work Order #
+ *
+ * NCR Origin selector drives required fields:
+ *   Aircraft Work        — Aircraft S/N (req) + Task # (req) + WO # (opt)
+ *   Component MFG / Stock — WO # (req) + Aircraft S/N (opt) + Task # (opt)
+ *
  * Only inspector | admin may reach this.
  */
 import { useState, useEffect } from 'react';
-import type { NcrSession } from './types';
+import type { NcrSession, NcrOrigin } from './types';
 
 interface Props {
   session: NcrSession;
@@ -40,9 +44,12 @@ export default function NcrNewFormShop({ session, onCreated, onCancel }: Props) 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  const [ncrOrigin, setNcrOrigin] = useState<NcrOrigin>('aircraft_work');
   const [aircraftSN, setAircraftSN] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
   const [workOrder, setWorkOrder] = useState('');
+
+  const isMfg = ncrOrigin === 'component_mfg';
 
   useEffect(() => {
     fetch('/api/ncr/next-number?type=shop')
@@ -53,9 +60,16 @@ export default function NcrNewFormShop({ session, onCreated, onCancel }: Props) 
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!aircraftSN.trim() || !taskNumber.trim()) {
-      setError('Aircraft S/N and Task # are required.');
-      return;
+    if (isMfg) {
+      if (!workOrder.trim()) {
+        setError('Work Order # is required for Component MFG / Build-to-Stock NCRs.');
+        return;
+      }
+    } else {
+      if (!aircraftSN.trim() || !taskNumber.trim()) {
+        setError('Aircraft S/N and Task # are required for Aircraft Work NCRs.');
+        return;
+      }
     }
     setError('');
     setSubmitting(true);
@@ -66,8 +80,9 @@ export default function NcrNewFormShop({ session, onCreated, onCancel }: Props) 
         body: JSON.stringify({
           type: 'shop',
           ncrNumber: nextNum,
-          aircraftSN: aircraftSN.trim(),
-          taskNumber: taskNumber.trim(),
+          ncrOrigin,
+          aircraftSN: aircraftSN.trim() || (isMfg ? 'STOCK' : ''),
+          taskNumber: taskNumber.trim() || null,
           workOrder: workOrder.trim() || null,
           initiatedBy: session.username,
         }),
@@ -125,28 +140,63 @@ export default function NcrNewFormShop({ session, onCreated, onCancel }: Props) 
             </span>
           </div>
 
+          {/* NCR Origin selector */}
+          <div className="flex flex-col gap-1.5">
+            <label className="text-xs font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              NCR Origin <span style={{ color: 'hsl(var(--destructive))' }}>*</span>
+            </label>
+            <div className="flex gap-2 flex-wrap">
+              {([
+                { value: 'aircraft_work',  label: 'Aircraft Work',              desc: 'Serialized aircraft — S/N + Task # required' },
+                { value: 'component_mfg',  label: 'Component MFG / Build-to-Stock', desc: 'WO # required — no aircraft S/N yet' },
+              ] as { value: NcrOrigin; label: string; desc: string }[]).map(opt => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setNcrOrigin(opt.value)}
+                  className="flex flex-col items-start px-3 py-2 rounded-lg text-left flex-1 min-w-[160px]"
+                  style={{
+                    border: ncrOrigin === opt.value
+                      ? '1.5px solid hsl(var(--primary))'
+                      : '1px solid hsl(var(--border) / 0.4)',
+                    background: ncrOrigin === opt.value
+                      ? 'hsl(var(--primary) / 0.08)'
+                      : 'hsl(var(--muted) / 0.4)',
+                  }}
+                >
+                  <span className="text-xs font-semibold" style={{ color: ncrOrigin === opt.value ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>
+                    {opt.label}
+                  </span>
+                  <span className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{opt.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Field label="Aircraft S/N" required>
+            <Field label={isMfg ? 'Aircraft S/N (optional — leave blank if unassigned)' : 'Aircraft S/N'} required={!isMfg}>
               <input
-                required
-                autoFocus
+                required={!isMfg}
+                autoFocus={!isMfg}
                 value={aircraftSN}
                 onChange={e => setAircraftSN(e.target.value)}
-                placeholder="e.g. 12345"
+                placeholder={isMfg ? 'Leave blank or enter STOCK' : 'e.g. 12345'}
                 style={inp}
               />
             </Field>
-            <Field label="Task #" required>
+            <Field label={isMfg ? 'Task # (optional)' : 'Task #'} required={!isMfg}>
               <input
-                required
+                required={!isMfg}
+                autoFocus={isMfg}
                 value={taskNumber}
                 onChange={e => setTaskNumber(e.target.value)}
                 placeholder="e.g. T-4421"
                 style={inp}
               />
             </Field>
-            <Field label="Work Order # (optional)">
+            <Field label={isMfg ? 'Work Order #' : 'Work Order # (optional)'} required={isMfg}>
               <input
+                required={isMfg}
                 value={workOrder}
                 onChange={e => setWorkOrder(e.target.value)}
                 placeholder="e.g. WO-8801"

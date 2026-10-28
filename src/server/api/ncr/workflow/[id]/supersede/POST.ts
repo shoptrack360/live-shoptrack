@@ -66,7 +66,7 @@ export default async function handler(req: Request, res: Response) {
     const [result] = await db.insert(ncrWorkflow).values({
       ncrNumber: newNumber,
       aircraftSN: orig.aircraftSN,
-      taskNumber: orig.taskNumber,
+      taskNumber: orig.taskNumber ?? null,
       workOrder: orig.workOrder,
       ncDescription: (step1Fields.ncDescription as string) || null,
       ncType: (step1Fields.ncType as string) || orig.ncType,

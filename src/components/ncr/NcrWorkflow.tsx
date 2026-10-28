@@ -396,6 +396,10 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
   const [signError, setSignError] = useState('');
   const [confirmStep, setConfirmStep] = useState<number | null>(null);
 
+  // NCR Origin — drives Step 1 display
+  const shopNcrRef = !isRec ? (ncr as ShopNcr) : null;
+  const isMfgOrigin = shopNcrRef?.ncrOrigin === 'component_mfg';
+
   // Email send state — tracks per-mode send status ('idle'|'sending'|'sent'|'error')
   const [emailStep4Status, setEmailStep4Status] = useState<'idle'|'sending'|'sent'|'error'>('idle');
   const [emailClosedStatus, setEmailClosedStatus] = useState<'idle'|'sending'|'sent'|'error'>('idle');
@@ -698,11 +702,33 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
             <FieldRow label="Quantity"><ReadonlyField value={String((ncr as RecNcr).quantity)} /></FieldRow>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <FieldRow label="NCR #"><ReadonlyField value={(ncr as ShopNcr).ncrNumber} /></FieldRow>
-            <FieldRow label="Aircraft S/N"><ReadonlyField value={(ncr as ShopNcr).aircraftSN} /></FieldRow>
-            <FieldRow label="Task #"><ReadonlyField value={(ncr as ShopNcr).taskNumber} /></FieldRow>
-            <FieldRow label="Work Order #"><ReadonlyField value={(ncr as ShopNcr).workOrder} /></FieldRow>
+          <div className="flex flex-col gap-3">
+            {/* Origin badge */}
+            <div>
+              <span
+                className="text-[10px] font-bold px-2 py-0.5 rounded"
+                style={{
+                  background: isMfgOrigin ? 'hsl(var(--portal-status-amber) / 0.15)' : 'hsl(var(--primary) / 0.1)',
+                  color: isMfgOrigin ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--primary))',
+                  border: isMfgOrigin ? '1px solid hsl(var(--portal-status-amber) / 0.35)' : '1px solid hsl(var(--primary) / 0.25)',
+                }}
+              >
+                {isMfgOrigin ? '⚙ Component MFG / Build-to-Stock' : '✈ Aircraft Work'}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <FieldRow label="NCR #"><ReadonlyField value={(ncr as ShopNcr).ncrNumber} /></FieldRow>
+              {!isMfgOrigin && (
+                <FieldRow label="Aircraft S/N"><ReadonlyField value={(ncr as ShopNcr).aircraftSN} /></FieldRow>
+              )}
+              {isMfgOrigin && (ncr as ShopNcr).aircraftSN && (ncr as ShopNcr).aircraftSN !== 'STOCK' && (
+                <FieldRow label="Aircraft S/N (assigned)"><ReadonlyField value={(ncr as ShopNcr).aircraftSN} /></FieldRow>
+              )}
+              {(ncr as ShopNcr).taskNumber && (
+                <FieldRow label="Task #"><ReadonlyField value={(ncr as ShopNcr).taskNumber} /></FieldRow>
+              )}
+              <FieldRow label="Work Order #"><ReadonlyField value={(ncr as ShopNcr).workOrder} /></FieldRow>
+            </div>
           </div>
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">

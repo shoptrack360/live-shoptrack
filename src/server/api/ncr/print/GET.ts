@@ -130,7 +130,7 @@ function buildShopHtml(r: typeof ncrWorkflow.$inferSelect, printedAt: string): s
         </div>
         <div class="identity-meta">
           Aircraft S/N: <strong>${fmt(r.aircraftSN)}</strong>
-          &nbsp;·&nbsp; Task: <strong>${fmt(r.taskNumber)}</strong>
+          &nbsp;·&nbsp; Task: <strong>${fmt(r.taskNumber ?? '—')}</strong>
           &nbsp;·&nbsp; WO: <strong>${fmt(r.workOrder)}</strong>
         </div>
         <div class="identity-meta">
@@ -149,7 +149,7 @@ function buildShopHtml(r: typeof ncrWorkflow.$inferSelect, printedAt: string): s
     ${stepCard(1, 'NC Identification', 'Inspector / QA',
       twoCol('NCR NUMBER', r.ncrNumber, 'NC TYPE', r.ncType) +
       twoCol('SEVERITY', r.severity, 'AIRCRAFT S/N', r.aircraftSN) +
-      twoCol('TASK NUMBER', r.taskNumber, 'WORK ORDER', r.workOrder) +
+      twoCol('TASK NUMBER', r.taskNumber ?? '—', 'WORK ORDER', r.workOrder) +
       oneCol('NON-CONFORMANCE DESCRIPTION', r.ncDescription),
       r.step1SignedBy, r.step1SignedAt
     )}

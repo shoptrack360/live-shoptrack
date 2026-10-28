@@ -4,7 +4,7 @@
  * Only inspector | admin may reach this.
  */
 import { useState, useEffect } from 'react';
-import type { NcrSession, NcrType } from './types';
+import type { NcrSession, NcrType, NcrOrigin } from './types';
 
 interface Props {
   session: NcrSession;
@@ -21,9 +21,11 @@ export default function NcrNewForm({ session, ncrType, onCreated, onCancel }: Pr
   const [error, setError] = useState('');
 
   // Shop fields
+  const [ncrOrigin, setNcrOrigin] = useState<NcrOrigin>('aircraft_work');
   const [aircraftSN, setAircraftSN] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
   const [workOrder, setWorkOrder] = useState('');
+  const isMfg = ncrOrigin === 'component_mfg';
 
   // Rec fields
   const [poNumber, setPoNumber] = useState('');
@@ -62,8 +64,9 @@ export default function NcrNewForm({ session, ncrType, onCreated, onCancel }: Pr
         : {
             type: 'shop',
             ncrNumber: nextNum,
-            aircraftSN: aircraftSN.trim(),
-            taskNumber: taskNumber.trim(),
+            ncrOrigin,
+            aircraftSN: aircraftSN.trim() || (isMfg ? 'STOCK' : ''),
+            taskNumber: taskNumber.trim() || null,
             workOrder: workOrder.trim() || null,
             initiatedBy: session.username,
           };
@@ -176,14 +179,36 @@ export default function NcrNewForm({ session, ncrType, onCreated, onCancel }: Pr
               </>
             ) : (
               <>
-                <Field label="Aircraft S/N *">
-                  <input required value={aircraftSN} onChange={e => setAircraftSN(e.target.value)} style={inp} />
+                {/* NCR Origin selector */}
+                <div className="col-span-full flex flex-col gap-1.5">
+                  <label className="text-xs font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    NCR Origin <span style={{ color: 'hsl(var(--destructive))' }}>*</span>
+                  </label>
+                  <div className="flex gap-2 flex-wrap">
+                    {([
+                      { value: 'aircraft_work' as const, label: 'Aircraft Work', desc: 'S/N + Task # required' },
+                      { value: 'component_mfg' as const, label: 'Component MFG / Build-to-Stock', desc: 'WO # required' },
+                    ]).map(opt => (
+                      <button key={opt.value} type="button" onClick={() => setNcrOrigin(opt.value)}
+                        className="flex flex-col items-start px-3 py-2 rounded-lg text-left flex-1 min-w-[140px]"
+                        style={{
+                          border: ncrOrigin === opt.value ? '1.5px solid hsl(var(--primary))' : '1px solid hsl(var(--border) / 0.4)',
+                          background: ncrOrigin === opt.value ? 'hsl(var(--primary) / 0.08)' : 'hsl(var(--muted) / 0.4)',
+                        }}>
+                        <span className="text-xs font-semibold" style={{ color: ncrOrigin === opt.value ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>{opt.label}</span>
+                        <span className="text-[10px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{opt.desc}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <Field label={isMfg ? 'Aircraft S/N (optional)' : 'Aircraft S/N *'}>
+                  <input required={!isMfg} value={aircraftSN} onChange={e => setAircraftSN(e.target.value)} style={inp} />
                 </Field>
-                <Field label="Task # *">
-                  <input required value={taskNumber} onChange={e => setTaskNumber(e.target.value)} style={inp} />
+                <Field label={isMfg ? 'Task # (optional)' : 'Task # *'}>
+                  <input required={!isMfg} value={taskNumber} onChange={e => setTaskNumber(e.target.value)} style={inp} />
                 </Field>
-                <Field label="Work Order # (optional)">
-                  <input value={workOrder} onChange={e => setWorkOrder(e.target.value)} style={inp} />
+                <Field label={isMfg ? 'Work Order # *' : 'Work Order # (optional)'}>
+                  <input required={isMfg} value={workOrder} onChange={e => setWorkOrder(e.target.value)} style={inp} />
                 </Field>
               </>
             )}

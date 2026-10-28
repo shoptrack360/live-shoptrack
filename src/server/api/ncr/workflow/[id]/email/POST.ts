@@ -92,7 +92,7 @@ export default async function handler(req: Request, res: Response) {
       summaryLines = [
         `NCR #:               ${r.ncrNumber}`,
         `Aircraft S/N:        ${r.aircraftSN}`,
-        `Task #:              ${r.taskNumber}`,
+        `Task #:              ${r.taskNumber ?? '—'}`,
         `Work Order:          ${r.workOrder ?? '—'}`,
         `NC Type:             ${r.ncType ?? '—'}`,
         `Severity:            ${r.severity ?? '—'}`,

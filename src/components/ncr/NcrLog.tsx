@@ -70,7 +70,7 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
       const shop = r as ShopNcr;
       return (
         (!fSN   || shop.aircraftSN?.toLowerCase().includes(fSN.toLowerCase())) &&
-        (!fTask || shop.taskNumber?.toLowerCase().includes(fTask.toLowerCase())) &&
+        (!fTask || (shop.taskNumber ?? '').toLowerCase().includes(fTask.toLowerCase())) &&
         (!fWO   || (shop.workOrder ?? '').toLowerCase().includes(fWO.toLowerCase()))
       );
     });
@@ -252,7 +252,7 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
                     ) : (
                       <>
                         <Td>{(row as ShopNcr).aircraftSN}</Td>
-                        <Td>{(row as ShopNcr).taskNumber}</Td>
+                        <Td>{(row as ShopNcr).taskNumber ?? '—'}</Td>
                         <Td>{(row as ShopNcr).workOrder ?? '—'}</Td>
                       </>
                     )}

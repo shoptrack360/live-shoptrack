@@ -4,6 +4,13 @@
 
 export type NcrType = 'shop' | 'rec';
 
+/**
+ * NCR Origin — drives required fields on the initiation form.
+ *   aircraft_work  — serialized aircraft work; Aircraft S/N + Task # required
+ *   component_mfg  — build-to-stock component MFG WO; WO # required, no S/N yet
+ */
+export type NcrOrigin = 'aircraft_work' | 'component_mfg';
+
 export type NcrRole =
   | 'inspector'
   | 'manufacturing_engineer'
@@ -22,8 +29,9 @@ export interface NcrSession {
 export interface ShopNcr {
   id: number;
   ncrNumber: string;
+  ncrOrigin: NcrOrigin | null;
   aircraftSN: string;
-  taskNumber: string;
+  taskNumber: string | null;
   workOrder: string | null;
   ncDescription: string | null;
   ncType: string | null;
