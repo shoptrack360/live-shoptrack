@@ -14,7 +14,7 @@ interface ModuleAccess {key: string;label: string;approved: boolean;}
 interface UserAccess {id: number;username: string;stampNumber: string;role: string;active: boolean;modules: ModuleAccess[];}
 interface UserRow {id: number;username: string;badgeNumber: string;stampNumber: string | null;hasPasscode: boolean;role: string;active: boolean;productLines: string | null;}
 
-type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants' | 'kpi-data';
+type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants' | 'kpi-data' | 'product-lines';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -1865,9 +1865,6 @@ function SystemStatusTab() {
           }
         </div>
       </div>
-
-      {/* ── Product Lines Config ── */}
-      <ProductLinesPanel />
 
       {/* Header */}
       <div>
@@ -5417,7 +5414,7 @@ export default function AdminPage() {
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<AdminTab>(() => {
     const qTab = searchParams.get('tab') as AdminTab | null;
-    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'system-status', 'import', 'support', 'instructions', 'tenants', 'kpi-data'];
+    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'system-status', 'import', 'support', 'instructions', 'tenants', 'kpi-data', 'product-lines'];
     if (qTab && validTabs.includes(qTab)) return qTab;
     return (sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab) ?? 'records';
   });
@@ -5443,7 +5440,7 @@ export default function AdminPage() {
 
   // Redirect away from tabs the current role cannot see
   const ownerOnly: AdminTab[]            = ['system-status'];
-  const ownerSystemAdminOnly: AdminTab[] = ['tenants'];
+  const ownerSystemAdminOnly: AdminTab[] = ['tenants', 'product-lines'];
   const effectiveTab: AdminTab =
     (adminRole !== 'owner' && ownerOnly.includes(tab)) ||
     (!['owner', 'system', 'admin'].includes(adminRole) && ownerSystemAdminOnly.includes(tab))
@@ -5541,6 +5538,7 @@ export default function AdminPage() {
             {effectiveTab === 'instructions' && <InstructionsTab adminRole={adminRole} />}
             {effectiveTab === 'tenants' && <TenantsAdminTab adminRole={adminRole} />}
             {effectiveTab === 'kpi-data' && <KpiDataTab adminRole={adminRole} />}
+            {effectiveTab === 'product-lines' && <ProductLinesPanel />}
             {effectiveTab === 'system-status' && (
             sysStatusUnlocked ?
             <SystemStatusTab /> :

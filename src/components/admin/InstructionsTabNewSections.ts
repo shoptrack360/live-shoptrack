@@ -195,8 +195,8 @@ export const NEW_SECTIONS: InstructionSection[] = [
     subtitle: 'Configure product lines, tag aircraft, assign users, and verify that each role sees only their authorized aircraft. Run these steps in order for a clean multi-line environment.',
     steps: [
       {
-        label: 'Step 1 — Define your product lines in System Status',
-        detail: 'Go to Admin Panel → System Status tab → scroll to the "Product Lines" card. Click "+ Add Product Line" and enter the name of each line (e.g. TF-200, TF-300, Legacy). Each line must be marked Active before it appears in dropdowns elsewhere. Add all lines before proceeding — you can always add more later, but tagging aircraft is easier when all lines exist up front.',
+        label: 'Step 1 — Define your product lines in the Product Lines tab',
+        detail: 'Go to Admin Panel → Product Lines tab. Click "+ Add Product Line" and enter the name of each line (e.g. TF-200, TF-300, Legacy). Each line must be marked Active before it appears in dropdowns elsewhere. Add all lines before proceeding — you can always add more later, but tagging aircraft is easier when all lines exist up front.',
       },
       {
         label: 'Step 2 — Tag each aircraft S/N to its product line',
@@ -236,11 +236,11 @@ export const NEW_SECTIONS: InstructionSection[] = [
       },
       {
         label: 'Adding a new product line mid-operation',
-        detail: 'New product lines can be added at any time from System Status → Product Lines. After adding the line, go to the Aircraft Registry and tag any new aircraft to it (Step 2), then assign the new line to the relevant users (Step 3). Existing users and aircraft are not affected — only newly tagged aircraft and newly assigned users will see the change. No server restart or re-import is required.',
+        detail: 'New product lines can be added at any time from Admin Panel → Product Lines tab. After adding the line, go to the Aircraft Registry and tag any new aircraft to it (Step 2), then assign the new line to the relevant users (Step 3). Existing users and aircraft are not affected — only newly tagged aircraft and newly assigned users will see the change. No server restart or re-import is required.',
       },
       {
         label: 'Removing or deactivating a product line',
-        detail: 'To stop a product line from appearing in dropdowns, mark it Inactive in System Status → Product Lines. Inactive lines no longer appear in the Aircraft Registry assignment dropdown or the user assignment chip selector. Aircraft already tagged to that line retain their tag — they will not appear in any user filtered view until the line is reactivated or the aircraft are re-tagged to an active line. Do not delete a line that still has aircraft tagged to it — those aircraft will become untagged and visible to all users.',
+        detail: 'To stop a product line from appearing in dropdowns, mark it Inactive in Admin Panel → Product Lines tab. Inactive lines no longer appear in the Aircraft Registry assignment dropdown or the user assignment chip selector. Aircraft already tagged to that line retain their tag — they will not appear in any user filtered view until the line is reactivated or the aircraft are re-tagged to an active line. Do not delete a line that still has aircraft tagged to it — those aircraft will become untagged and visible to all users.',
       },
     ],
     footer: 'The product line layer is additive — it does not change how any module works for users with no line restriction. Admin, system, and owner roles always see all aircraft regardless of line assignment. The filter is enforced at the session level: if lst_portal_product_lines is absent or null, the user sees everything.',

@@ -44,6 +44,11 @@
       "id": "kpi-data",
       "label": "KPI Data",
       "icon": "📊"
+    },
+    {
+      "id": "product-lines",
+      "label": "Product Lines",
+      "icon": "🏭"
     }
   ],
   "authGate": {
