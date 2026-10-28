@@ -8351,6 +8351,22 @@
       "classifiedAt": 1793215238120,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793215220048_file_XRQn25XX1z.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a 'Clear All Planning Data' dialog box from a software interface, showing a warning message about data deletion and a clear data button. The user is asking clarifying questions about the feature's behavior and suggesting UI improvements.",
+      "fileName": "screenshot-2026-10-28T20-29-41.jpg",
+      "classifiedAt": 1793219508565,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793219382493_file_1L_6AaQXY0.jpg"
     }
   ]
 }
