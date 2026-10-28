@@ -8383,6 +8383,38 @@
       "classifiedAt": 1793220862191,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793220829408_file_C_10Rj372K.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a form interface showing client data entry fields (name, email, legacy number seeds) with a blue 'Send Data Request' button. User is asking for process clarification, not requesting any site changes.",
+      "fileName": "screenshot-2026-10-28T20-56-13.jpg",
+      "classifiedAt": 1793221151391,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793220974127_file_NpcnIYbomV.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A technical specification document describing an Aircraft Import process with required and optional data fields (serialNumber, model, productLine, deliveryDate) and a CSV template download option. The user is asking for clarification on process differences and correctness, not requesting any site build or asset generation.",
+      "fileName": "screenshot-2026-10-28T20-56-38.jpg",
+      "classifiedAt": 1793221151524,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793220999033_file_dL1YT_3qyP.jpg"
     }
   ]
 }
