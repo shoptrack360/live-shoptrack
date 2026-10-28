@@ -2787,17 +2787,96 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
   'safety-baseline': ['eventType', 'employeeName', 'eventDate'],
 };
 const MODE_SAMPLE: Record<ImportMode, string> = {
-  'aircraft': '# Aircraft Serial Numbers\n# Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (YYYY-MM-DD)\n# Existing serial numbers are updated; new serial numbers are inserted.\nserialNumber,model,productLine,deliveryDate\nTF200-SN-001,TF-200 Prototype,TF-200,2026-12-15\nTF500-SN-001,TF-500 Alpha,TF-500,2027-03-01\n',
-  'tasks': 'taskNumber,revLevel\n',
-  'users': 'username,badgeNumber,stampNumber,passcode,role\n',
-  'inventory': 'kitNumber,poNumber,itemName,partNumber\n',
-  'task-planning': 'taskNumber,revLevel,plannedHours,target,team,plannedProductivity,productLine,estimatedHours\nT-5001,Rev A,120:00:00,90.00%,Structures,85.00%,TF-200,8.5\n',
-  'wo-rev': 'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity,productLine\nMFG-0001,Rev A,12,85.00%,5,,85.00%,TF-200\n',
-  'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\n',
-  'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,mfgWo,department,courseName,completionDate,expiryDate,instructor,email\n',
-  'delivery-dates': 'serialNumber,promiseDeliveryDate\n1050,05-10-2026\n1051,06-15-2026\n',
-  'workforce-baseline': 'eventType,employeeName,badgeNumber,department,eventDate,notes\nnew_hire,Jane Rivera,1042,Structures,01-15-2026,Hired as structures tech\nvoluntary,Mark Chen,1087,Avionics,03-20-2026,Resigned\n',
-  'safety-baseline': 'eventType,employeeName,badgeNumber,eventDate,description,daysLost,resolved\nrecordable,John Torres,1055,02-10-2026,Laceration right hand,3,1\nnear_miss,Amy Park,1103,04-05-2026,Dropped tool near aircraft,0,1\n',
+  'aircraft':
+    '# Aircraft Serial Numbers\n' +
+    '# Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (YYYY-MM-DD)\n' +
+    '# Existing serial numbers are updated; new serial numbers are inserted.\n' +
+    'serialNumber,model,productLine,deliveryDate\n' +
+    'TF200-SN-001,TF-200 Prototype,TF-200,2026-12-15\n' +
+    'TF500-SN-001,TF-500 Alpha,TF-500,2027-03-01\n',
+
+  'tasks':
+    '# Task Templates\n' +
+    '# Required: taskNumber, revLevel | No optional columns.\n' +
+    '# Existing task numbers are updated with the new rev level; new task numbers are inserted.\n' +
+    'taskNumber,revLevel\n' +
+    'T-5001,Rev A\n' +
+    'T-5002,Rev B\n',
+
+  'users':
+    '# User Accounts\n' +
+    '# Required: username, badgeNumber, passcode, role | Optional: stampNumber (required for tech/inspector roles)\n' +
+    '# Valid roles: tech, inspector, qa, admin, owner. Existing usernames are skipped — update users manually.\n' +
+    'username,badgeNumber,stampNumber,passcode,role\n' +
+    'jsmith,1042,S-042,changeme123,tech\n' +
+    'mjones,1087,,changeme123,qa\n',
+
+  'inventory':
+    '# Inventory / Kit Tracker\n' +
+    '# Required: kitNumber, poNumber | Optional: itemName, partNumber, aircraftNumber\n' +
+    '# Status, stock, and kitState are managed by the Inventory Tracker after import.\n' +
+    'kitNumber,poNumber,itemName,partNumber,aircraftNumber\n' +
+    'KIT-001,PO-2026-001,Hydraulic Seal Kit,HSK-4400,TF200-SN-001\n' +
+    'KIT-002,PO-2026-002,Avionics Harness,,\n',
+
+  'task-planning':
+    '# Task Planning (Template Rows — no aircraft S/N)\n' +
+    '# Required: taskNumber, plannedHours (HH:MM:SS), target (e.g. 90.00%) | Optional: revLevel, team, plannedProductivity, productLine, estimatedHours\n' +
+    '# Run "Assign Product Structure" after import to stamp rows to an aircraft S/N.\n' +
+    '# taskNumber and revLevel must match Template #2 (Tasks).\n' +
+    'taskNumber,revLevel,plannedHours,target,team,plannedProductivity,productLine,estimatedHours\n' +
+    'T-5001,Rev A,120:00:00,90.00%,Structures,85.00%,TF-200,8.5\n' +
+    'T-5002,Rev B,80:00:00,88.00%,Avionics,82.00%,TF-500,6.0\n',
+
+  'wo-rev':
+    '# Work Orders & Revisions\n' +
+    '# Required: woNumber (format MFG-0001), revLevel (e.g. Rev A) | Optional: plannedHours, target, team, aircraftNumber, plannedProductivity, productLine\n' +
+    '# One row per WO number. Existing WO numbers are updated.\n' +
+    'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity,productLine\n' +
+    'MFG-0001,Rev A,12,85.00%,Structures,TF200-SN-001,85.00%,TF-200\n' +
+    'MFG-0002,Rev B,8,90.00%,Avionics,,88.00%,TF-500\n',
+
+  'tooling-certs':
+    '# Tooling Certifications\n' +
+    '# Required: toolId, toolName | Optional: certificationDate, expiryDate (MM-DD-YYYY), certifiedBy\n' +
+    '# Existing toolId records are updated; new toolId records are inserted.\n' +
+    'toolId,toolName,certificationDate,expiryDate,certifiedBy\n' +
+    'TOOL-001,Torque Wrench 3/8",01-15-2026,01-15-2027,J. Smith\n' +
+    'TOOL-002,Calibrated Micrometer,03-01-2026,03-01-2027,M. Jones\n',
+
+  'employee-training':
+    '# Employee Training Records\n' +
+    '# Required: trainingId, employeeName, badgeNumber, trainingType | Optional: taskNumber, mfgWo, department, courseName, completionDate, expiryDate, instructor, email\n' +
+    '# Dates: MM-DD-YYYY. Existing trainingId records are skipped.\n' +
+    'trainingId,employeeName,badgeNumber,trainingType,taskNumber,mfgWo,department,courseName,completionDate,expiryDate,instructor,email\n' +
+    'TR-001,Jane Rivera,1042,task,T-5001,,Structures,Composite Repair,01-20-2026,01-20-2027,R. Torres,jrivera@example.com\n' +
+    'TR-002,Mark Chen,1087,general,,,Avionics,FOD Awareness,02-10-2026,,S. Park,\n',
+
+  'delivery-dates':
+    '# Aircraft Delivery Dates\n' +
+    '# Required: serialNumber, promiseDeliveryDate (MM-DD-YYYY)\n' +
+    '# Aircraft must already be registered. Updates the contracted delivery date on existing aircraft.\n' +
+    'serialNumber,promiseDeliveryDate\n' +
+    'TF200-SN-001,12-15-2026\n' +
+    'TF500-SN-001,03-01-2027\n',
+
+  'workforce-baseline':
+    '# Workforce Events — Baseline Load\n' +
+    '# Required: eventType, employeeName, eventDate (MM-DD-YYYY) | Optional: badgeNumber, department, notes\n' +
+    '# Valid eventTypes: new_hire, voluntary, involuntary, retirement\n' +
+    '# Use for initial data load only — ongoing events are entered via the KPI Data tab.\n' +
+    'eventType,employeeName,badgeNumber,department,eventDate,notes\n' +
+    'new_hire,Jane Rivera,1042,Structures,01-15-2026,Hired as structures tech\n' +
+    'voluntary,Mark Chen,1087,Avionics,03-20-2026,Resigned\n',
+
+  'safety-baseline':
+    '# Safety & OSHA Events — Baseline Load\n' +
+    '# Required: eventType, employeeName, eventDate (MM-DD-YYYY) | Optional: badgeNumber, description, daysLost, resolved (0 or 1)\n' +
+    '# Valid eventTypes: recordable, lost_time, first_aid, near_miss, training_complete, property_damage\n' +
+    '# Use for initial data load only — ongoing events are entered via the KPI Data tab.\n' +
+    'eventType,employeeName,badgeNumber,eventDate,description,daysLost,resolved\n' +
+    'recordable,John Torres,1055,02-10-2026,Laceration right hand,3,1\n' +
+    'near_miss,Amy Park,1103,04-05-2026,Dropped tool near aircraft,0,1\n',
 };
 
 function modeResultKey(mode: ImportMode, r: RowResult): string | undefined {
