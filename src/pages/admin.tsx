@@ -1577,7 +1577,7 @@ function SystemStatusGate({ onUnlock }: {onUnlock: () => void;}) {
     setLoading(true);
     setErr('');
     try {
-      const res = await adminFetch('/api/admin/admin-auth', {
+      const res = await fetch('/api/admin/admin-auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), passcode: pass.trim() }),
