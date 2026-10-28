@@ -16,12 +16,13 @@ export default async function handler(req: Request, res: Response) {
     if (!before.length) return res.status(404).json({ error: 'Not found' });
     const prev = before[0];
 
-    const { serialNumber, model, description, active, promiseDeliveryDate, changedBy } = req.body as {
+    const { serialNumber, model, description, active, promiseDeliveryDate, productLine, changedBy } = req.body as {
       serialNumber?: string;
       model?: string;
       description?: string;
       active?: boolean;
       promiseDeliveryDate?: string | null;
+      productLine?: string | null;
       changedBy?: string;
     };
 
@@ -31,6 +32,7 @@ export default async function handler(req: Request, res: Response) {
       ...(description !== undefined && { description: description.trim() || null }),
       ...(active !== undefined && { active }),
       ...(promiseDeliveryDate !== undefined && { promiseDeliveryDate: promiseDeliveryDate?.trim() || null }),
+      ...(productLine !== undefined && { productLine: productLine?.trim() || null }),
     }).where(and(eq(aircraft.id, id), eq(aircraft.tenantId, tenant.id)));
 
     const rows = await db.select().from(aircraft)

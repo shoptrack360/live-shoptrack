@@ -449,6 +449,11 @@ export default function HomePage() {
       if (data.stampNumber != null) {
         sessionStorage.setItem('lst_portal_stamp', data.stampNumber);
       }
+      if (data.productLines != null) {
+        sessionStorage.setItem('lst_portal_product_lines', data.productLines);
+      } else {
+        sessionStorage.removeItem('lst_portal_product_lines');
+      }
       if (data.token) {
         sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         localStorage.setItem(SESSION_TOKEN_KEY, data.token); // persist for G-Dash overhead monitor
@@ -489,6 +494,11 @@ export default function HomePage() {
       if (data.stampNumber != null) {
         sessionStorage.setItem('lst_portal_stamp', data.stampNumber);
       }
+      if (data.productLines != null) {
+        sessionStorage.setItem('lst_portal_product_lines', data.productLines);
+      } else {
+        sessionStorage.removeItem('lst_portal_product_lines');
+      }
       if (data.token) {
         sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         localStorage.setItem(SESSION_TOKEN_KEY, data.token);
@@ -507,6 +517,7 @@ export default function HomePage() {
     sessionStorage.removeItem(SESSION_ROLE_KEY);
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
     sessionStorage.removeItem('lst_portal_stamp');
+    sessionStorage.removeItem('lst_portal_product_lines');
     localStorage.removeItem(SESSION_TOKEN_KEY);
     setAuthorized(false);
     setUsername('');
@@ -552,6 +563,11 @@ export default function HomePage() {
       sessionStorage.setItem(SESSION_ROLE_KEY, (result.role ?? '').toLowerCase());
       if (result.stampNumber != null) {
         sessionStorage.setItem('lst_portal_stamp', result.stampNumber as string);
+      }
+      if ((result as { productLines?: string | null }).productLines != null) {
+        sessionStorage.setItem('lst_portal_product_lines', (result as { productLines?: string | null }).productLines as string);
+      } else {
+        sessionStorage.removeItem('lst_portal_product_lines');
       }
       if (result.token) {
         sessionStorage.setItem(SESSION_TOKEN_KEY, result.token);

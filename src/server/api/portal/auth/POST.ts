@@ -91,7 +91,9 @@ export default async function handler(req: Request, res: Response) {
     // Admin and system roles never carry a stamp — force null regardless of DB value
     const normalizedRole = user.role.toLowerCase();
     const stampOut = ['admin', 'system'].includes(normalizedRole) ? null : (user.stampNumber ?? null);
-    res.json({ ok: true, username: user.username, role: normalizedRole, stampNumber: stampOut, token });
+    // productLines: comma-separated list of assigned product lines (null = all lines)
+    const productLinesOut = user.productLines ?? null;
+    res.json({ ok: true, username: user.username, role: normalizedRole, stampNumber: stampOut, productLines: productLinesOut, token });
   } catch (err) {
     res.status(500).json({ error: 'AUTH_ERROR', message: String(err) });
   }

@@ -3584,7 +3584,7 @@ function AssignProductStructurePanel() {
   );
 }
 
-interface AircraftRow {id: number;serialNumber: string;model: string | null;active: boolean;promiseDeliveryDate: string | null;createdAt: string | null;}
+interface AircraftRow {id: number;serialNumber: string;model: string | null;active: boolean;productLine: string | null;promiseDeliveryDate: string | null;createdAt: string | null;}
 
 function AircraftRegistryPanel() {
   const [rows, setRows] = useState<AircraftRow[]>([]);
@@ -3599,6 +3599,10 @@ function AircraftRegistryPanel() {
   const [editingDelivery, setEditingDelivery] = useState<number | null>(null);
   const [deliveryDraft, setDeliveryDraft] = useState('');
   const [savingDelivery, setSavingDelivery] = useState<number | null>(null);
+  const [editingProductLine, setEditingProductLine] = useState<number | null>(null);
+  const [productLineDraft, setProductLineDraft] = useState('');
+  const [savingProductLine, setSavingProductLine] = useState<number | null>(null);
+  const [availableProductLines, setAvailableProductLines] = useState<string[]>([]);
 
   async function load() {
     setLoading(true);setError('');
@@ -3610,7 +3614,18 @@ function AircraftRegistryPanel() {
     setLoading(false);
   }
 
-  function handleOpen() {if (!open) {setOpen(true);load();} else {setOpen(false);}}
+  function handleOpen() {
+    if (!open) {
+      setOpen(true);
+      load();
+      adminFetch('/api/admin/product-lines')
+        .then(r => r.json())
+        .then((plRows: { name: string; active: boolean }[]) => setAvailableProductLines(plRows.filter(pl => pl.active).map(pl => pl.name)))
+        .catch(() => { /* best-effort */ });
+    } else {
+      setOpen(false);
+    }
+  }
 
   async function handleDelete(row: AircraftRow) {
     setDeleting(row.id);setError('');
@@ -3653,6 +3668,23 @@ function AircraftRegistryPanel() {
       setEditingDelivery(null);
     } catch (e) {setError(String(e));}
     setSavingDelivery(null);
+  }
+
+  async function handleSaveProductLine(row: AircraftRow) {
+    setSavingProductLine(row.id); setError('');
+    const pl = productLineDraft.trim() || null;
+    try {
+      const res = await adminFetch('/api/admin/aircraft/' + row.id, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ productLine: pl }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Update failed');
+      setRows((prev) => prev.map((r) => r.id === row.id ? { ...r, productLine: pl } : r));
+      setEditingProductLine(null);
+    } catch (e) { setError(String(e)); }
+    setSavingProductLine(null);
   }
 
   const filtered = rows.filter((r) => {
@@ -3733,6 +3765,7 @@ function AircraftRegistryPanel() {
                   <tr style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Aircraft S/N</th>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Model</th>
+                    <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Product Line</th>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Delivery Date</th>
                     <th className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Status</th>
                     <th className="px-3 py-2 text-left font-semibold border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>Actions</th>
@@ -3743,6 +3776,51 @@ function AircraftRegistryPanel() {
               <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.02)', opacity: row.active ? 1 : 0.6 }}>
                       <td className="px-3 py-1.5 border-r border-b font-mono font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--foreground))' }}>{row.serialNumber}</td>
                       <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--muted-foreground))' }}>{row.model || '—'}</td>
+                      <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', minWidth: '140px' }}>
+                        {editingProductLine === row.id ? (
+                          <div className="flex items-center gap-1">
+                            {availableProductLines.length > 0 ? (
+                              <select
+                                value={productLineDraft}
+                                onChange={(e) => setProductLineDraft(e.target.value)}
+                                className="rounded border px-2 py-0.5 text-xs font-mono"
+                                style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))', outline: 'none' }}
+                                autoFocus>
+                                <option value="">— none —</option>
+                                {availableProductLines.map(pl => <option key={pl} value={pl}>{pl}</option>)}
+                              </select>
+                            ) : (
+                              <input
+                                value={productLineDraft}
+                                onChange={(e) => setProductLineDraft(e.target.value)}
+                                placeholder="e.g. TF-200"
+                                className="rounded border px-2 py-0.5 text-xs font-mono w-24"
+                                style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))', outline: 'none' }}
+                                onKeyDown={(e) => { if (e.key === 'Enter') void handleSaveProductLine(row); if (e.key === 'Escape') setEditingProductLine(null); }}
+                                autoFocus
+                              />
+                            )}
+                            <button onClick={() => void handleSaveProductLine(row)} disabled={savingProductLine === row.id}
+                              className="px-2 py-0.5 rounded text-[10px] font-bold"
+                              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: savingProductLine === row.id ? 0.6 : 1 }}>
+                              {savingProductLine === row.id ? '…' : '✓'}
+                            </button>
+                            <button onClick={() => setEditingProductLine(null)}
+                              className="px-2 py-0.5 rounded text-[10px]"
+                              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+                              ✕
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            onClick={() => { setEditingProductLine(row.id); setProductLineDraft(row.productLine || ''); }}
+                            className="text-xs font-mono hover:underline text-left w-full"
+                            style={{ color: row.productLine ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))' }}
+                            title="Click to assign product line">
+                            {row.productLine || '— assign'}
+                          </button>
+                        )}
+                      </td>
                       <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', minWidth: '160px' }}>
                         {editingDelivery === row.id ? (
                           <div className="flex items-center gap-1">
