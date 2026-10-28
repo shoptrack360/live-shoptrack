@@ -34,26 +34,23 @@ function aircraftCsv(): string {
 
 function tasksCsv(): string {
   return [
-    '# Tasks',
-    '# Required: taskNumber, revLevel',
-    '# revLevel = current baseline rev (e.g. Rev A). Future rev changes are managed in the Planning section.',
-    '# Existing tasks are updated; new tasks are inserted with a rev history seed row.',
+    '# Task Templates',
+    '# Required: taskNumber, revLevel | No optional columns.',
+    '# Existing task numbers are updated with the new rev level; new task numbers are inserted.',
     'taskNumber,revLevel',
     'T-5001,Rev A',
-    'T-5002,Rev C',
+    'T-5002,Rev B',
   ].join('\n') + '\n';
 }
 
 function usersCsv(): string {
   return [
-    '# Users',
-    '# Required: username, badgeNumber, passcode, role',
-    '# stampNumber required for tech/inspector roles.',
-    '# Roles: tech | inspector | qa | receiving | planner | helpdesk',
-    '# Existing usernames are skipped.',
+    '# User Accounts',
+    '# Required: username, badgeNumber, passcode, role | Optional: stampNumber (required for tech/inspector roles)',
+    '# Valid roles: tech, inspector, qa, admin, owner. Existing usernames are skipped — update users manually.',
     'username,badgeNumber,stampNumber,passcode,role',
-    'jsmith,B-1001,S-201,Welcome1!,tech',
-    'mjones,B-1002,,Welcome1!,planner',
+    'jsmith,1042,S-042,changeme123,tech',
+    'mjones,1087,,changeme123,qa',
   ].join('\n') + '\n';
 }
 
@@ -100,24 +97,22 @@ function woRevCsv(): string {
 function toolingCertsCsv(): string {
   return [
     '# Tooling Certifications',
-    '# Required: toolId, toolName',
-    '# Optional: certificationDate, expiryDate, certifiedBy',
-    '# Dates format: MM-DD-YYYY',
+    '# Required: toolId, toolName | Optional: certificationDate, expiryDate (MM-DD-YYYY), certifiedBy',
+    '# Existing toolId records are updated; new toolId records are inserted.',
     'toolId,toolName,certificationDate,expiryDate,certifiedBy',
-    'TOOL-001,Torque Wrench 50Nm,01-15-2026,01-15-2027,J. Smith',
-    'TOOL-002,Rivet Gun Model X,03-01-2026,03-01-2027,M. Jones',
+    'TOOL-001,Torque Wrench 3/8",01-15-2026,01-15-2027,J. Smith',
+    'TOOL-002,Calibrated Micrometer,03-01-2026,03-01-2027,M. Jones',
   ].join('\n') + '\n';
 }
 
 function employeeTrainingCsv(): string {
   return [
-    '# Employee Training & Certifications',
-    '# Required: trainingId, employeeName, badgeNumber, trainingType',
-    '# Optional: taskNumber, department, courseName, completionDate, expiryDate, instructor, email',
-    '# Dates format: MM-DD-YYYY',
-    'trainingId,employeeName,badgeNumber,trainingType,taskNumber,department,courseName,completionDate,expiryDate,instructor,email',
-    'TR-001,John Smith,B-1001,OJT,T-5001,Structures,Wing Assembly Basics,01-10-2026,01-10-2028,M. Williams,jsmith@example.com',
-    'TR-002,Mary Jones,B-1002,Certification,,Avionics,Avionics Safety,02-15-2026,02-15-2027,K. Brown,',
+    '# Employee Training Records',
+    '# Required: trainingId, employeeName, badgeNumber, trainingType | Optional: taskNumber, mfgWo, department, courseName, completionDate, expiryDate, instructor, email',
+    '# Dates: MM-DD-YYYY. Existing trainingId records are skipped.',
+    'trainingId,employeeName,badgeNumber,trainingType,taskNumber,mfgWo,department,courseName,completionDate,expiryDate,instructor,email',
+    'TR-001,Jane Rivera,1042,task,T-5001,,Structures,Composite Repair,01-20-2026,01-20-2027,R. Torres,jrivera@example.com',
+    'TR-002,Mark Chen,1087,general,,,Avionics,FOD Awareness,02-10-2026,,S. Park,',
   ].join('\n') + '\n';
 }
 
