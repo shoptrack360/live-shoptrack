@@ -2789,11 +2789,11 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
 const MODE_SAMPLE: Record<ImportMode, string> = {
   'aircraft':
     '# Aircraft Serial Numbers\n' +
-    '# Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (YYYY-MM-DD)\n' +
+    '# Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (MM-DD-YYYY)\n' +
     '# Existing serial numbers are updated; new serial numbers are inserted.\n' +
     'serialNumber,model,productLine,deliveryDate\n' +
-    'TF200-SN-001,TF-200 Prototype,TF-200,2026-12-15\n' +
-    'TF500-SN-001,TF-500 Alpha,TF-500,2027-03-01\n',
+    'TF200-SN-001,TF-200 Prototype,TF-200,12-15-2026\n' +
+    'TF500-SN-001,TF-500 Alpha,TF-500,03-01-2027\n',
 
   'tasks':
     '# Task Templates\n' +
@@ -4533,7 +4533,7 @@ function ImportTab() {
   }
 
   function modeNote(m: ImportMode): string {
-    if (m === 'aircraft') return 'Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (YYYY-MM-DD — scheduled delivery date, used in Delivery Readiness dashboard). Existing serial numbers are skipped.';
+    if (m === 'aircraft') return 'Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (MM-DD-YYYY — scheduled delivery date, used in Delivery Readiness dashboard). Existing serial numbers are updated.';
     if (m === 'tasks') return 'Required: taskNumber, revLevel. Existing tasks are updated; new tasks get a rev history seed row.';
     if (m === 'users') return 'Required: username, badgeNumber, passcode, role. stampNumber required for tech/inspector. Existing usernames are skipped.';
     if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber, aircraftNumber. Status, stock, and kitState are managed by the Inventory Tracker after import.';

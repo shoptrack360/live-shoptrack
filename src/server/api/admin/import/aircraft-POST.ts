@@ -24,12 +24,13 @@ import { logAudit } from '../../../lib/audit.js';
 
 const MAX_ROWS = 1000;
 
-// Convert YYYY-MM-DD → MM-DD-YYYY (registry format). Passes through anything else unchanged.
+// Normalise date to MM-DD-YYYY (registry format).
+// Accepts MM-DD-YYYY directly, or converts YYYY-MM-DD if supplied.
 function toMmDdYyyy(val: string | null | undefined): string | null {
   if (!val) return null;
-  const m = val.match(/^(d{4})-(d{2})-(d{2})$/);
-  if (m) return `${m[2]}-${m[3]}-${m[1]}`;
-  return val; // already MM-DD-YYYY or other — pass through
+  const iso = val.match(/^(d{4})-(d{2})-(d{2})$/);
+  if (iso) return `${iso[2]}-${iso[3]}-${iso[1]}`;
+  return val; // already MM-DD-YYYY — pass through
 }
 
 interface AircraftImportRow {

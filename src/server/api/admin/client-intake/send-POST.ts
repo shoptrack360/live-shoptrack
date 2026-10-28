@@ -24,11 +24,11 @@ import { logAudit } from '../../../lib/audit.js';
 function aircraftCsv(): string {
   return [
     '# Aircraft Serial Numbers',
-    '# Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (YYYY-MM-DD)',
+    '# Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (MM-DD-YYYY)',
     '# Existing serial numbers are updated; new serial numbers are inserted.',
     'serialNumber,model,productLine,deliveryDate',
-    'TF200-SN-001,TF-200 Prototype,TF-200,2026-12-15',
-    'TF500-SN-001,TF-500 Alpha,TF-500,2027-03-01',
+    'TF200-SN-001,TF-200 Prototype,TF-200,12-15-2026',
+    'TF500-SN-001,TF-500 Alpha,TF-500,03-01-2027',
   ].join('\n') + '\n';
 }
 
