@@ -8495,6 +8495,22 @@
       "classifiedAt": 1793229894351,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793229890064_file_wPIIE0_5TQ.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A tabular data document (appears to be a reference or audit log with date codes and identifiers) provided as context for a troubleshooting discussion. The user's prompt indicates this is evidence that a system or process was functioning correctly, suggesting the issue lies elsewhere in the workflow.",
+      "fileName": "screenshot-2026-10-28T23-28-10.jpg",
+      "classifiedAt": 1793230144605,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793230090908_file_vEysmd_vVM.jpg"
     }
   ]
 }
