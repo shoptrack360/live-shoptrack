@@ -24,12 +24,11 @@ import { logAudit } from '../../../lib/audit.js';
 function aircraftCsv(): string {
   return [
     '# Aircraft Serial Numbers',
-    '# Required: serialNumber | Optional: model',
-    '# Existing serial numbers are skipped (use the Aircraft tab to edit).',
-    'serialNumber,model',
-    '1050,737-800',
-    '1051,737-800',
-    '1052,737-900',
+    '# Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (YYYY-MM-DD)',
+    '# Existing serial numbers are updated; new serial numbers are inserted.',
+    'serialNumber,model,productLine,deliveryDate',
+    'TF200-SN-001,TF-200 Prototype,TF-200,2026-12-15',
+    'TF500-SN-001,TF-500 Alpha,TF-500,2027-03-01',
   ].join('\n') + '\n';
 }
 
@@ -60,57 +59,41 @@ function usersCsv(): string {
 
 function inventoryCsv(): string {
   return [
-    '# Inventory (Kit/PO Baseline)',
-    '# Required: aircraftNumber, kitNumber, poNumber',
-    '# Optional: itemName (defaults to kitNumber), partNumber (informational only)',
-    '# Status, stock, and kitState are managed by the Inventory Tracker — do not include them here.',
-    '# Existing aircraft+kit combinations are skipped.',
-    'aircraftNumber,kitNumber,poNumber,itemName,partNumber',
-    '1050,KIT-001,PO-9001,Hydraulic Actuator Kit,HYD-ACT-001',
-    '1050,KIT-002,PO-9002,Landing Gear Seal Kit,',
+    '# Inventory / Kit Tracker',
+    '# Required: kitNumber, poNumber | Optional: itemName, partNumber, aircraftNumber',
+    '# Status, stock, and kitState are managed by the Inventory Tracker after import.',
+    'kitNumber,poNumber,itemName,partNumber,aircraftNumber',
+    'KIT-001,PO-2026-001,Hydraulic Seal Kit,HSK-4400,TF200-SN-001',
+    'KIT-002,PO-2026-002,Avionics Harness,,',
   ].join('\n') + '\n';
 }
 
 function taskPlanningCsv(): string {
   return [
     '# Task Planning Baseline (Template #5)',
-    '# Required: taskNumber',
-    '# Optional: revLevel, plannedHours, target, team, plannedProductivity',
-    '#',
+    '# Required: taskNumber | Optional: revLevel, plannedHours, target, team, plannedProductivity, productLine, estimatedHours',
     '# IMPORTANT: These are TEMPLATE rows — do NOT include an aircraftNumber column.',
-    '# After import, use "Assign Product Structure" in the Admin panel to copy',
-    '# these rows to a specific aircraft serial number.',
-    '#',
-    '# taskNumber must match a task in Template #2 (Tasks).',
-    '# revLevel must match the rev level in Template #2 (e.g. Rev A).',
-    '# plannedHours format: HH:MM:SS or whole number (e.g. 120 or 120:00:00)',
-    '# target format: percentage (e.g. 90.00% or 90)',
-    '# team: numeric team number (e.g. 5)',
-    '# plannedProductivity: percentage (e.g. 85.00% or 85)',
-    'taskNumber,revLevel,plannedHours,target,team,plannedProductivity',
-    'T-5001,Rev A,120:00:00,90.00%,5,85.00%',
-    'T-5002,Rev A,80:00:00,92.00%,3,88.00%',
+    '# After import, use "Assign Product Structure" in the Admin panel to copy these rows to a specific aircraft serial number.',
+    '# taskNumber and revLevel must match Template #2 (Tasks).',
+    '# plannedHours format: HH:MM:SS (e.g. 120:00:00) | target/plannedProductivity: percentage (e.g. 90.00%)',
+    '# productLine: e.g. TF-200, TF-500 | estimatedHours: decimal (e.g. 8.5)',
+    'taskNumber,revLevel,plannedHours,target,team,plannedProductivity,productLine,estimatedHours',
+    'T-5001,Rev A,120:00:00,90.00%,5,85.00%,TF-200,8.5',
+    'T-5002,Rev B,80:00:00,88.00%,3,82.00%,TF-500,6.0',
   ].join('\n') + '\n';
 }
 
 function woRevCsv(): string {
   return [
     '# WO & Rev Planning Baseline (Template #6)',
-    '# Required: woNumber, revLevel',
-    '# Optional: plannedHours, target, team, aircraftNumber, plannedProductivity',
-    '#',
-    '# woNumber format: MFG-0001 (zero-padded 4-digit number)',
-    '# revLevel: e.g. Rev A, Rev B',
-    '# plannedHours format: HH:MM:SS or whole number (e.g. 120 or 120:00:00)',
-    '# target format: percentage (e.g. 90.00% or 90)',
-    '# team: numeric team number (e.g. 5) — leave blank if not applicable',
-    '# aircraftNumber: serial number (e.g. 1050) — leave blank if not applicable',
-    '# plannedProductivity: percentage (e.g. 85.00% or 85)',
-    '#',
-    '# One row per WO number. woNumber is the unique key — duplicates will be skipped.',
-    'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity',
-    'MFG-0001,Rev A,120:00:00,90.00%,5,1050,85.00%',
-    'MFG-0002,Rev A,80:00:00,92.00%,3,,88.00%',
+    '# Required: woNumber, revLevel | Optional: plannedHours, target, team, aircraftNumber, plannedProductivity, productLine',
+    '# woNumber format: MFG-0001 (zero-padded 4-digit number) | revLevel: e.g. Rev A, Rev B',
+    '# plannedHours: HH:MM:SS (e.g. 12:00:00) | target/plannedProductivity: percentage (e.g. 85.00%)',
+    '# aircraftNumber: serial number — leave blank if not applicable | productLine: e.g. TF-200, TF-500',
+    '# One row per WO number. Existing WO numbers are updated.',
+    'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity,productLine',
+    'MFG-0001,Rev A,12:00:00,85.00%,5,TF200-SN-001,85.00%,TF-200',
+    'MFG-0002,Rev A,8:00:00,85.00%,3,,85.00%,TF-500',
   ].join('\n') + '\n';
 }
 

@@ -8447,6 +8447,22 @@
       "classifiedAt": 1793222310205,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793222302464_file_OraKzugdvI.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data request form showing client information fields (name, email, legacy number seeds, NCR/WO tracking numbers) and a submission button. The user is referencing this process for feedback/validation, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-10-28T21-32-55.jpg",
+      "classifiedAt": 1793223310509,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793223176336_file_aHJfreShhr.jpg"
     }
   ]
 }
