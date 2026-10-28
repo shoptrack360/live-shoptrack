@@ -139,11 +139,12 @@ function RailClock() {
 }
 
 function LeftRail({
-  liveKpis, onLock, onAdmin, onPasskey, passkeyStatus, passkeyMsg,
+  liveKpis, onLock, onAdmin, onDelivery, onPasskey, passkeyStatus, passkeyMsg,
 }: {
   liveKpis: { reworkHours: string | number; openNcrs: number; productivityPct: number | null; firstPassPct: number | null } | null;
   onLock: () => void;
   onAdmin: () => void;
+  onDelivery: () => void;
   onPasskey: () => void;
   passkeyStatus: 'idle' | 'loading' | 'ok' | 'error';
   passkeyMsg: string;
@@ -239,7 +240,7 @@ function LeftRail({
 
       {/* Action buttons */}
       <div className="flex flex-col gap-1.5 px-4 pt-3 pb-2 mb-10" style={{ borderTop: '1px solid hsl(var(--primary) / 0.12)' }}>
-        <button type="button" onClick={() => navigate('/delivery-readiness')}
+        <button type="button" onClick={onDelivery}
           className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
           style={{ border: '1px solid hsl(var(--portal-status-rose) / 0.4)', color: 'hsl(var(--portal-status-rose))', background: 'transparent' }}
           onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-rose) / 0.08)'; }}
@@ -317,11 +318,16 @@ function LeftRailWrapper({
     else { window.dispatchEvent(new CustomEvent('portal:denied', { detail: 'Admin requires admin authorization.' })); }
   }
 
+  function handleDelivery() {
+    navigate('/delivery-readiness');
+  }
+
   return (
     <LeftRail
       liveKpis={liveKpis}
       onLock={onLock}
       onAdmin={handleAdmin}
+      onDelivery={handleDelivery}
       onPasskey={handlePasskey}
       passkeyStatus={passkeyStatus}
       passkeyMsg={passkeyMsg}
