@@ -8270,6 +8270,22 @@
       "classifiedAt": 1793155379053,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793155325790_file_8Oe7LJGf4l.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an existing reports dashboard interface showing layout, navigation structure, and filter UI patterns to serve as a visual reference for building a new reports page with similar functionality and design.",
+      "fileName": "screenshot-2026-10-28T05-31-12.jpg",
+      "classifiedAt": 1793165491674,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793165473328_file_hFWWd9o3e1.jpg"
     }
   ]
 }
