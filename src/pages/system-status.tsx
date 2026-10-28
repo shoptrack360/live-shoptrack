@@ -51,6 +51,28 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
+interface SectionHeaderProps {
+  label: string;
+  title: string;
+  body?: string;
+  accentColor?: string;
+}
+function SectionHeader({ label, title, body, accentColor = 'hsl(var(--primary))' }: SectionHeaderProps) {
+  return (
+    <div className="flex gap-4 items-stretch mb-8">
+      <div className="w-1 rounded-full shrink-0" style={{ background: accentColor }} />
+      <div>
+        <div className="text-xs font-bold tracking-widest mb-2"
+          style={{ color: 'hsl(var(--primary))', textTransform: 'uppercase', letterSpacing: '0.12em' }}>
+          {label}
+        </div>
+        <h2 className="text-2xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>{title}</h2>
+        {body && <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>{body}</p>}
+      </div>
+    </div>
+  );
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 export default function SystemStatusPage() {
   const navigate     = useNavigate();
@@ -111,17 +133,19 @@ export default function SystemStatusPage() {
 
               {/* Stat strip */}
               <motion.div variants={fadeUp}
-                className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-8">
+                className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-8">
                 {[
-                  { value: '36',    label: 'Database Tables' },
-                  { value: '50–70s', label: 'G-Dash Poll Interval' },
-                  { value: '25+',   label: 'Reports & Exports' },
-                  { value: '190+',  label: 'API Endpoints' },
+                  { value: '36',    label: 'Database Tables',      sub: 'MySQL source of truth' },
+                  { value: '190+',  label: 'API Endpoints',        sub: 'Fully typed & validated' },
+                  { value: '25+',   label: 'Reports & Exports',    sub: 'On-demand & scheduled' },
+                  { value: '13',    label: 'Tables Exported Nightly', sub: 'Compliance archive' },
+                  { value: '60s',   label: 'BigQuery Sync Cadence', sub: 'Delta-only pipeline' },
                 ].map(s => (
-                  <div key={s.label} className="rounded-lg px-4 py-3 text-center"
-                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
-                    <div className="text-xl font-bold" style={{ color: 'hsl(var(--primary))' }}>{s.value}</div>
-                    <div className="text-[11px] mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.label}</div>
+                  <div key={s.label} className="rounded-xl px-4 py-4 flex flex-col gap-0.5"
+                    style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.18)' }}>
+                    <div className="text-2xl font-bold leading-none" style={{ color: 'hsl(var(--primary))' }}>{s.value}</div>
+                    <div className="text-[11px] font-semibold mt-1" style={{ color: 'hsl(var(--foreground))' }}>{s.label}</div>
+                    <div className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.sub}</div>
                   </div>
                 ))}
               </motion.div>
@@ -134,15 +158,12 @@ export default function SystemStatusPage() {
           {/* ── Data Flow ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <motion.div variants={fadeUp}>
-              <SectionLabel>Data Flow</SectionLabel>
-              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                Two pipelines, one platform
-              </h2>
-              <p className="text-sm mb-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Internal shop floor operations flow directly from MySQL to native dashboards — no sync lag,
-                no external dependency. Company-wide client reporting flows through BigQuery to Looker Studio
-                on a separate 60-second sync cadence.
-              </p>
+              <SectionHeader
+                label="Data Flow"
+                title="Two pipelines, one platform"
+                body="Internal shop floor operations flow directly from MySQL to native dashboards — no sync lag, no external dependency. Company-wide client reporting flows through BigQuery to Looker Studio on a separate 60-second sync cadence."
+                accentColor="hsl(var(--accent))"
+              />
             </motion.div>
 
             {/* Lane 1 — Internal ops */}
@@ -207,14 +228,12 @@ export default function SystemStatusPage() {
           {/* ── Stack Cards ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <motion.div variants={fadeUp}>
-              <SectionLabel>Technology Stack</SectionLabel>
-              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                Purpose-built, not off-the-shelf
-              </h2>
-              <p className="text-sm mb-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Every layer of the stack was chosen for reliability, performance, and long-term maintainability.
-                No bloated SaaS middleware — just clean, direct integrations.
-              </p>
+              <SectionHeader
+                label="Technology Stack"
+                title="Purpose-built, not off-the-shelf"
+                body="Every layer of the stack was chosen for reliability, performance, and long-term maintainability. No bloated SaaS middleware — just clean, direct integrations."
+                accentColor="hsl(var(--secondary))"
+              />
             </motion.div>
             <motion.div variants={stagger}
               className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -248,14 +267,17 @@ export default function SystemStatusPage() {
 
           {/* ── Modules ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-            <motion.div variants={fadeUp}>
-              <SectionLabel>Operational Modules</SectionLabel>
-              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                11 integrated modules, one portal
-              </h2>
-              <p className="text-sm mb-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Each module is role-gated, fully audited, and feeds data into the BigQuery analytics pipeline.
-              </p>
+            <motion.div variants={fadeUp} className="flex gap-4 items-stretch mb-8">
+              <div className="w-1 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-purple, 270 70% 60%))' }} />
+              <div>
+                <SectionLabel>Operational Modules</SectionLabel>
+                <h2 className="text-2xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+                  11 integrated modules, one portal
+                </h2>
+                <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Each module is role-gated, fully audited, and feeds data into the BigQuery analytics pipeline.
+                </p>
+              </div>
             </motion.div>
             <motion.div variants={stagger}
               className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -276,15 +298,12 @@ export default function SystemStatusPage() {
           {/* ── SaaS Architecture ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <motion.div variants={fadeUp}>
-              <SectionLabel>SaaS Architecture</SectionLabel>
-              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                Multi-tenant by design
-              </h2>
-              <p className="text-sm mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                The platform is architected as a true multi-tenant SaaS product. Each client organization
-                is a fully isolated tenant — their data, users, and configuration are completely separate
-                from every other account on the platform.
-              </p>
+              <SectionHeader
+                label="SaaS Architecture"
+                title="Multi-tenant by design"
+                body="The platform is architected as a true multi-tenant SaaS product. Each client organization is a fully isolated tenant — their data, users, and configuration are completely separate from every other account on the platform."
+                accentColor="hsl(var(--accent))"
+              />
             </motion.div>
             <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {[
@@ -323,15 +342,12 @@ export default function SystemStatusPage() {
           {/* ── Scalability & Performance ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
             <motion.div variants={fadeUp}>
-              <SectionLabel>Scalability &amp; Performance</SectionLabel>
-              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                Built to grow with your operation
-              </h2>
-              <p className="text-sm mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                The database layer is engineered to maintain consistent query performance as data volume
-                grows across multiple tenants and locations. Compound indexes on the highest-volume tables
-                ensure reports and dashboards stay fast whether you have one site or ten.
-              </p>
+              <SectionHeader
+                label="Scalability & Performance"
+                title="Built to grow with your operation"
+                body="The database layer is engineered to maintain consistent query performance as data volume grows across multiple tenants and locations. Compound indexes on the highest-volume tables ensure reports and dashboards stay fast whether you have one site or ten."
+                accentColor="hsl(var(--secondary))"
+              />
             </motion.div>
             <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
@@ -381,32 +397,141 @@ export default function SystemStatusPage() {
 
           {/* ── Audit & Compliance ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-            <motion.div variants={fadeUp}>
-              <SectionLabel>Audit & Compliance</SectionLabel>
-              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                Every action is recorded
-              </h2>
-              <p className="text-sm mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                The platform maintains an immutable audit log of every write operation — who did what,
-                when, from which IP address, and what changed. This log is scoped per tenant and
-                accessible to administrators in real time.
-              </p>
+
+            {/* Section header with accent bar */}
+            <motion.div variants={fadeUp} className="flex gap-4 items-stretch mb-8">
+              <div className="w-1 rounded-full shrink-0" style={{ background: 'hsl(var(--primary))' }} />
+              <div>
+                <SectionLabel>Audit &amp; Compliance</SectionLabel>
+                <h2 className="text-2xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+                  Every action is recorded. Every record is preserved.
+                </h2>
+                <p className="text-sm max-w-3xl" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  The platform maintains an immutable audit log of every write operation — who did what,
+                  when, from which IP address, and what changed. All production records are retained
+                  per regulatory requirements and delivered automatically to designated compliance recipients.
+                </p>
+              </div>
             </motion.div>
+
+            {/* Regulatory framework badge strip */}
+            <motion.div variants={fadeUp}
+              className="rounded-xl px-6 py-5 mb-8 flex flex-wrap gap-3 items-center"
+              style={{ background: 'hsl(var(--primary) / 0.05)', border: '1px solid hsl(var(--primary) / 0.18)' }}>
+              <div className="text-[11px] font-bold tracking-widest uppercase mr-2"
+                style={{ color: 'hsl(var(--primary))', letterSpacing: '0.1em' }}>
+                Regulatory Alignment
+              </div>
+              {[
+                { label: 'FAA Part 145',   sub: 'Repair Station Records' },
+                { label: 'FAA Part 21',    sub: 'Production Approval' },
+                { label: 'AS9100 Rev D',   sub: 'Clause 7.5 — Documented Information' },
+                { label: 'ITAR',           sub: 'Access Control & Data Protection' },
+                { label: 'Client QA Manual', sub: 'Traceability & NCR Workflow' },
+              ].map(b => (
+                <div key={b.label}
+                  className="flex flex-col px-3 py-2 rounded-lg"
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                  <span className="text-[11px] font-bold" style={{ color: 'hsl(var(--primary))' }}>{b.label}</span>
+                  <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{b.sub}</span>
+                </div>
+              ))}
+            </motion.div>
+
+            {/* Nightly Records Retention — featured callout */}
+            <motion.div variants={fadeUp}
+              className="rounded-xl p-6 mb-6"
+              style={{ background: 'hsl(var(--card))', border: '2px solid hsl(var(--primary) / 0.25)' }}>
+              <div className="flex items-start gap-4">
+                <div className="shrink-0 w-12 h-12 rounded-xl flex items-center justify-center text-2xl"
+                  style={{ background: 'hsl(var(--primary) / 0.1)', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+                  🗄️
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
+                    <div className="text-base font-bold" style={{ color: 'hsl(var(--foreground))' }}>
+                      Nightly Compliance Export &amp; Records Retention
+                    </div>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded font-mono"
+                      style={{ background: 'hsl(var(--portal-status-green) / 0.12)', color: 'hsl(var(--portal-status-green))', border: '1px solid hsl(var(--portal-status-green) / 0.3)' }}>
+                      AUTOMATED · NIGHTLY
+                    </span>
+                  </div>
+                  <p className="text-[12px] mb-4" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                    Every night at midnight UTC, the platform automatically exports the complete dataset for every active tenant —
+                    all 13 operational tables — to individual CSV files and a single multi-sheet Excel workbook.
+                    The workbook is emailed to the designated compliance inbox and the client QA lead.
+                    A 90-day rolling archive is maintained on-platform in encrypted persistent storage.
+                    This process requires no manual intervention and runs continuously in the background.
+                  </p>
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {[
+                      {
+                        label: 'Tables Exported Nightly',
+                        value: '13',
+                        detail: 'Task Timesheets · Work Orders · QA Inspections · QA Task Approvals · NCR Log · NCR Workflow · Rec NCR Forms · Receiving Inspection · Tooling Certifications · Employee Training · Task Planning · Stockroom Movement · Inventory Tracker',
+                      },
+                      {
+                        label: 'Delivery',
+                        value: '2 Recipients',
+                        detail: 'Compliance inbox (primary archive) + Client QA lead (secondary). Multi-sheet .xlsx workbook attached. Delivered by 12:05 AM UTC every night.',
+                      },
+                      {
+                        label: 'On-Platform Retention',
+                        value: '90 Days',
+                        detail: 'Daily snapshots stored at /private/exports/{tenantId}/YYYY-MM-DD/. Folders older than 90 days are pruned automatically. BigQuery provides unlimited long-term analytical retention.',
+                      },
+                    ].map(stat => (
+                      <div key={stat.label} className="rounded-lg px-4 py-3"
+                        style={{ background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border))' }}>
+                        <div className="text-[10px] font-bold tracking-widest uppercase mb-1"
+                          style={{ color: 'hsl(var(--primary))', letterSpacing: '0.08em' }}>
+                          {stat.label}
+                        </div>
+                        <div className="text-lg font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>{stat.value}</div>
+                        <div className="text-[11px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{stat.detail}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-4 pt-4 flex flex-wrap gap-2" style={{ borderTop: '1px solid hsl(var(--border))' }}>
+                    <div className="text-[10px] font-bold tracking-widest uppercase mr-1"
+                      style={{ color: 'hsl(var(--muted-foreground))', letterSpacing: '0.08em' }}>
+                      Designed for:
+                    </div>
+                    {[
+                      'FAA Part 145 — Repair Station Records Retention',
+                      'FAA Part 21 — Production Approval Records',
+                      'AS9100 Rev D Clause 7.5 — Documented Information Protection',
+                    ].map(tag => (
+                      <span key={tag} className="text-[10px] px-2 py-0.5 rounded font-mono"
+                        style={{ background: 'hsl(var(--primary) / 0.08)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Standard compliance cards */}
             <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
-                { icon: '📝', title: 'Immutable Audit Log', body: 'All create, update, and delete operations are logged with user identity, timestamp, IP address, and before/after values. Logs cannot be edited or deleted.' },
-                { icon: '📧', title: 'Compliance Email Notifications', body: 'NCR closures, Rec-NCR completions, and WO Planning sign-offs automatically trigger compliance email notifications to designated recipients.' },
+                { icon: '📝', title: 'Immutable Audit Log', body: 'All create, update, and delete operations are logged with user identity, timestamp, IP address, and before/after values. Logs cannot be edited or deleted by any role — including system and owner.' },
+                { icon: '📧', title: 'Compliance Email Notifications', body: 'NCR closures, Rec-NCR completions, and WO Planning sign-offs automatically trigger compliance email notifications to designated recipients — in addition to the nightly full-dataset export.' },
                 { icon: '🔑', title: 'Role-Based Access Control', body: 'Eight distinct roles — Tech, QA, Receiving, Stockroom, Helpdesk, Admin, System, and Owner — with strict module gating. Users can only access the modules their role and the Module Access Matrix permit.' },
                 { icon: '⏱️', title: 'Session Management', body: 'Portal sessions expire after 8 hours. A 10-minute inactivity timeout locks the session automatically with a visible 60-second countdown warning. Module-level secondary authentication adds an additional layer for sensitive operations.' },
-                { icon: '✈️', title: 'FAA Traceability', body: 'Every time entry, inspection, NCR, and WO action is tied to a technician stamp number, aircraft serial number, and work order — providing the full traceability chain required for FAA-regulated MRO operations.' },
-                { icon: '📋', title: 'AS9100 Rev D Support', body: 'The NCR 6-step workflow, WO sign-off chain, employee training records, and tooling certification tracking are designed to support AS9100 Rev D quality management system requirements.' },
+                { icon: '✈️', title: 'FAA Traceability Chain', body: 'Every time entry, inspection, NCR, and WO action is tied to a technician stamp number, aircraft serial number, and work order — providing the complete traceability chain required for FAA Part 145 and Part 21 regulated operations.' },
+                { icon: '📋', title: 'AS9100 Rev D Quality System', body: 'The NCR 6-step workflow, WO sign-off chain, employee training records, and tooling certification tracking are designed to support AS9100 Rev D quality management system requirements and client QA manual procedures.' },
                 { icon: '🛡️', title: 'ITAR Access Controls', body: 'Role and module gating prevents unauthorized access to controlled technical data. Visitor and demo accounts are enforced read-only at the API layer — not just the UI — ensuring no controlled data can be written or exported by unauthorized users.' },
                 { icon: '👁️', title: 'Visitor / Demo Read-Only Enforcement', body: 'Visitor and demo roles are blocked from all write operations at the server level. Clock-in, WO start, and all state-changing endpoints validate the portal token and return 403 for these roles regardless of UI state.' },
               ].map(item => (
                 <motion.div key={item.title} variants={fadeUp}
                   className="flex gap-3 px-4 py-4 rounded-lg"
                   style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>
-                  <span className="text-xl shrink-0 mt-0.5">{item.icon}</span>
+                  <div className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-base mt-0.5"
+                    style={{ background: 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.15)' }}>
+                    {item.icon}
+                  </div>
                   <div>
                     <div className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>{item.title}</div>
                     <div className="text-[12px]" style={{ color: 'hsl(var(--muted-foreground))' }}>{item.body}</div>
@@ -418,11 +543,14 @@ export default function SystemStatusPage() {
 
           {/* ── Deployment ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-            <motion.div variants={fadeUp}>
-              <SectionLabel>Deployment & Reliability</SectionLabel>
-              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                Always on, always current
-              </h2>
+            <motion.div variants={fadeUp} className="flex gap-4 items-stretch mb-8">
+              <div className="w-1 rounded-full shrink-0" style={{ background: 'hsl(var(--primary))' }} />
+              <div>
+                <SectionLabel>Deployment &amp; Reliability</SectionLabel>
+                <h2 className="text-2xl font-bold" style={{ color: 'hsl(var(--foreground))' }}>
+                  Always on, always current
+                </h2>
+              </div>
             </motion.div>
             <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
@@ -446,15 +574,18 @@ export default function SystemStatusPage() {
 
           {/* ── Client Onboarding Roadmap ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-            <motion.div variants={fadeUp}>
-              <SectionLabel>Client Onboarding Roadmap</SectionLabel>
-              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                From signed agreement to fully operational
-              </h2>
-              <p className="text-sm mb-8" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                A new client can be provisioned, trained, and live on the platform in a single session.
-                The following seven steps cover everything from tenant creation through go-live handoff.
-              </p>
+            <motion.div variants={fadeUp} className="flex gap-4 items-stretch mb-8">
+              <div className="w-1 rounded-full shrink-0" style={{ background: 'hsl(var(--accent))' }} />
+              <div>
+                <SectionLabel>Client Onboarding Roadmap</SectionLabel>
+                <h2 className="text-2xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+                  From signed agreement to fully operational
+                </h2>
+                <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  A new client can be provisioned, trained, and live on the platform in a single session.
+                  The following seven steps cover everything from tenant creation through go-live handoff.
+                </p>
+              </div>
             </motion.div>
             <motion.div variants={stagger} className="flex flex-col gap-4">
               {system_status.ONBOARDING_STEPS.map(step => (
@@ -493,17 +624,20 @@ export default function SystemStatusPage() {
 
           {/* ── Product Line Architecture ── */}
           <motion.section initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
-            <motion.div variants={fadeUp}>
-              <SectionLabel>Product Line Architecture</SectionLabel>
-              <h2 className="text-xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                Multi-program operations from a single tenant
-              </h2>
-              <p className="text-sm mb-6" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Product lines segment a tenant's operation by aircraft program (e.g. TF-200, TF-500).
-                Each aircraft, task, work order, and user can be assigned to a product line — enabling
-                program-level filtering across modules, dashboards, and reports without requiring
-                separate tenant accounts.
-              </p>
+            <motion.div variants={fadeUp} className="flex gap-4 items-stretch mb-8">
+              <div className="w-1 rounded-full shrink-0" style={{ background: 'hsl(var(--secondary))' }} />
+              <div>
+                <SectionLabel>Product Line Architecture</SectionLabel>
+                <h2 className="text-2xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
+                  Multi-program operations from a single tenant
+                </h2>
+                <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  Product lines segment a tenant's operation by aircraft program (e.g. TF-200, TF-500).
+                  Each aircraft, task, work order, and user can be assigned to a product line — enabling
+                  program-level filtering across modules, dashboards, and reports without requiring
+                  separate tenant accounts.
+                </p>
+              </div>
             </motion.div>
             <motion.div variants={stagger} className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               {[
