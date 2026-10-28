@@ -220,13 +220,14 @@ function buildRecHtml(r: typeof recNcrForms.$inferSelect, printedAt: string): st
         </div>
         <div class="identity-meta">
           PO #: <strong>${fmt(r.poNumber)}</strong>
-          &nbsp;·&nbsp; Kit #: <strong>${fmt(r.kitNumber)}</strong>
-          &nbsp;·&nbsp; Part #: <strong>${fmt(r.partNumber)}</strong>
+          &nbsp;·&nbsp; ${r.recPath === 'part' ? 'Part #' : 'Kit #'}: <strong>${fmt(r.recPath === 'part' ? r.partNumber : r.kitNumber)}</strong>
+          ${r.recPath === 'part' && r.lotNumber ? `&nbsp;·&nbsp; Lot #: <strong>${fmt(r.lotNumber)}</strong>` : ''}
         </div>
         <div class="identity-meta">
           Initiated By: <strong>${fmt(r.initiatedBy)}</strong>
           &nbsp;·&nbsp; Type: <strong>${fmt(r.ncType)}</strong>
-          &nbsp;·&nbsp; Qty: <strong>${fmt(r.quantity)}</strong>
+          &nbsp;·&nbsp; Qty: <strong>${fmt(String(r.quantity))}</strong>
+          &nbsp;·&nbsp; <span style="font-size:9px;opacity:0.7;">${r.recPath === 'part' ? 'PART-BASED' : 'KIT-BASED'}</span>
         </div>
       </div>
       <div class="identity-right">
@@ -239,10 +240,10 @@ function buildRecHtml(r: typeof recNcrForms.$inferSelect, printedAt: string): st
     <!-- Step 1 -->
     ${stepCard(1, 'Receiving Identification', 'Inspector / QA',
       twoCol('RNCR NUMBER', r.recNcrNumber, 'NC TYPE', r.ncType) +
-      twoCol('SEVERITY', r.severity, 'QUANTITY', r.quantity) +
-      twoCol('PO NUMBER', r.poNumber, 'KIT NUMBER', r.kitNumber) +
-      twoCol('PART NUMBER', r.partNumber, 'PART DESCRIPTION', r.partDescription) +
-      twoCol('LOT NUMBER', r.lotNumber, 'SERIAL NUMBER', r.serialNumber) +
+      twoCol('SEVERITY', r.severity, 'QUANTITY', String(r.quantity)) +
+      twoCol('PO NUMBER', r.poNumber, r.recPath === 'part' ? 'PART NUMBER' : 'KIT NUMBER', r.recPath === 'part' ? r.partNumber : r.kitNumber) +
+      twoCol('PART DESCRIPTION', r.partDescription, r.recPath === 'part' ? 'LOT NUMBER' : 'RECEIVING TYPE', r.recPath === 'part' ? (r.lotNumber ?? '—') : 'Kit-based') +
+      twoCol('SERIAL NUMBER', r.serialNumber, 'RECEIVING TYPE', r.recPath === 'part' ? 'Part-based' : 'Kit-based') +
       oneCol('NON-CONFORMANCE DESCRIPTION', r.ncDescription),
       r.step1SignedBy, r.step1SignedAt
     )}

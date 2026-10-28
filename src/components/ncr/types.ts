@@ -72,8 +72,9 @@ export interface RecNcr {
   id: number;
   recNcrNumber: string;
   poNumber: string;
-  kitNumber: string;
-  partNumber: string;
+  recPath: 'kit' | 'part';
+  kitNumber: string | null;
+  partNumber: string | null;
   partDescription: string | null;
   lotNumber: string | null;
   serialNumber: string | null;

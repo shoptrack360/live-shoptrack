@@ -1,7 +1,7 @@
 /**
  * NcrLog — shows the list of all NCRs (shop or receiving).
  * Allows creating a new NCR or opening an existing one.
- * Filters: Shop → S/N, Task #, WO #  |  Rec → PO #, Kit #, Part #
+ * Filters: Shop → S/N, Task #, WO #  |  Rec → PO #, Kit # (kit-path), Part # (part-path)
  */
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import type { NcrSession, NcrType, ShopNcr, RecNcr, AnyNcr } from './types';
@@ -70,7 +70,8 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
       const shop = r as ShopNcr;
       return (
         (!fSN   || shop.aircraftSN?.toLowerCase().includes(fSN.toLowerCase())) &&
-        (!fTask || (shop.taskNumber ?? '').toLowerCase().includes(fTask.toLowerCase())) &&
+        (!fTask || (shop.taskNumber ?? '').toLowerCase().includes(fTask.toLowerCase()))
+ &&
         (!fWO   || (shop.workOrder ?? '').toLowerCase().includes(fWO.toLowerCase()))
       );
     });
@@ -188,8 +189,8 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
                 {isRec ? (
                   <>
                     <Th>PO #</Th>
-                    <Th>Kit #</Th>
-                    <Th>Part #</Th>
+                    <Th>Kit # / Part #</Th>
+                    <Th>Type</Th>
                     <Th>Qty</Th>
                   </>
                 ) : (
@@ -245,8 +246,8 @@ export default function NcrLog({ session, ncrType, onOpen, onNew }: Props) {
                     {isRec ? (
                       <>
                         <Td>{(row as RecNcr).poNumber}</Td>
-                        <Td>{(row as RecNcr).kitNumber}</Td>
-                        <Td>{(row as RecNcr).partNumber}</Td>
+                        <Td>{(row as RecNcr).recPath === 'part' ? ((row as RecNcr).partNumber ?? '—') : ((row as RecNcr).kitNumber ?? '—')}</Td>
+                        <Td>{(row as RecNcr).recPath === 'part' ? 'Part' : 'Kit'}</Td>
                         <Td>{(row as RecNcr).quantity}</Td>
                       </>
                     ) : (

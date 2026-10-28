@@ -25,19 +25,26 @@ export default async function handler(req: Request, res: Response) {
 
     if (type === 'rec') {
       const {
-        recNcrNumber, poNumber, kitNumber, partNumber, partDescription,
+        recNcrNumber, poNumber, recPath, kitNumber, partNumber, partDescription,
         lotNumber, serialNumber, quantity, initiatedBy, ncType, severity, ncDescription,
       } = fields as Record<string, string>;
 
-      if (!recNcrNumber || !poNumber || !kitNumber || !partNumber || !initiatedBy) {
+      const path = recPath === 'part' ? 'part' : 'kit';
+
+      if (!recNcrNumber || !poNumber || !initiatedBy) {
         return res.status(400).json({ error: 'Missing required fields' });
       }
+      if (path === 'kit'  && !kitNumber)  return res.status(400).json({ error: 'Kit # is required for kit-based RNCRs' });
+      if (path === 'part' && !partNumber) return res.status(400).json({ error: 'Part # is required for part-based RNCRs' });
 
       const [result] = await db.insert(recNcrForms).values({
         tenantId: tenant.id,
-        recNcrNumber, poNumber, kitNumber, partNumber,
+        recNcrNumber, poNumber,
+        recPath: path,
+        kitNumber:  path === 'kit'  ? kitNumber  : null,
+        partNumber: path === 'part' ? partNumber : null,
         partDescription: partDescription || null,
-        lotNumber: lotNumber || null,
+        lotNumber: path === 'part' ? (lotNumber || null) : null,
         serialNumber: serialNumber || null,
         quantity: Number(quantity) || 1,
         initiatedBy,

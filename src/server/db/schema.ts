@@ -413,8 +413,9 @@ export const recNcrForms = mysqlTable('rec_ncr_forms', {
   tenantId:             int('tenant_id').notNull().default(1),
   recNcrNumber:         varchar('rec_ncr_number', { length: 32 }).notNull().unique(),
   poNumber:             varchar('po_number', { length: 64 }).notNull(),
-  kitNumber:            varchar('kit_number', { length: 64 }).notNull(),
-  partNumber:           varchar('part_number', { length: 64 }).notNull(),
+  recPath:              varchar('rec_path', { length: 16 }).notNull().default('kit'), // 'kit' | 'part'
+  kitNumber:            varchar('kit_number', { length: 64 }),   // required when recPath='kit'
+  partNumber:           varchar('part_number', { length: 64 }),  // required when recPath='part'
   partDescription:      varchar('part_description', { length: 255 }),
   lotNumber:            varchar('lot_number', { length: 64 }),
   serialNumber:         varchar('serial_number', { length: 64 }),

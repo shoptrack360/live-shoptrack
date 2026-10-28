@@ -692,14 +692,27 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
       <Section step={1} ncr={ncr} isSuperseded={isSuperseded}>
         {isRec ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {/* Path badge */}
+            <div className="col-span-full">
+              <span
+                className="text-[10px] font-bold px-2 py-0.5 rounded"
+                style={{
+                  background: (ncr as RecNcr).recPath !== 'part' ? 'hsl(var(--primary) / 0.1)' : 'hsl(var(--portal-status-green) / 0.12)',
+                  color:      (ncr as RecNcr).recPath !== 'part' ? 'hsl(var(--primary))' : 'hsl(var(--portal-status-green))',
+                  border:     (ncr as RecNcr).recPath !== 'part' ? '1px solid hsl(var(--primary) / 0.25)' : '1px solid hsl(var(--portal-status-green) / 0.3)',
+                }}
+              >
+                {(ncr as RecNcr).recPath !== 'part' ? 'KIT-BASED' : 'PART-BASED'}
+              </span>
+            </div>
             <FieldRow label="RNCR #"><ReadonlyField value={(ncr as RecNcr).recNcrNumber} /></FieldRow>
             <FieldRow label="PO #"><ReadonlyField value={(ncr as RecNcr).poNumber} /></FieldRow>
-            <FieldRow label="Kit #"><ReadonlyField value={(ncr as RecNcr).kitNumber} /></FieldRow>
-            <FieldRow label="Part #"><ReadonlyField value={(ncr as RecNcr).partNumber} /></FieldRow>
-            <FieldRow label="Part Description"><ReadonlyField value={(ncr as RecNcr).partDescription} /></FieldRow>
-            <FieldRow label="Lot #"><ReadonlyField value={(ncr as RecNcr).lotNumber} /></FieldRow>
-            <FieldRow label="Serial #"><ReadonlyField value={(ncr as RecNcr).serialNumber} /></FieldRow>
+            {(ncr as RecNcr).recPath !== 'part' && <FieldRow label="Kit #"><ReadonlyField value={(ncr as RecNcr).kitNumber} /></FieldRow>}
+            {(ncr as RecNcr).recPath === 'part' && <FieldRow label="Part #"><ReadonlyField value={(ncr as RecNcr).partNumber} /></FieldRow>}
+            {(ncr as RecNcr).partDescription && <FieldRow label="Part Description"><ReadonlyField value={(ncr as RecNcr).partDescription} /></FieldRow>}
             <FieldRow label="Quantity"><ReadonlyField value={String((ncr as RecNcr).quantity)} /></FieldRow>
+            {(ncr as RecNcr).recPath === 'part' && (ncr as RecNcr).lotNumber && <FieldRow label="Lot #"><ReadonlyField value={(ncr as RecNcr).lotNumber} /></FieldRow>}
+            {(ncr as RecNcr).serialNumber && <FieldRow label="Serial #"><ReadonlyField value={(ncr as RecNcr).serialNumber} /></FieldRow>}
           </div>
         ) : (
           <div className="flex flex-col gap-3">
