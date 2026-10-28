@@ -8254,6 +8254,22 @@
       "classifiedAt": 1793154987731,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793154980969_file_dH3rF6FEwh.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a system status login page showing a restricted access authentication dialog. The user is sharing this to report a credential issue, not to use it as a site asset.",
+      "fileName": "screenshot-2026-10-28T02-42-05.jpg",
+      "classifiedAt": 1793155379053,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793155325790_file_8Oe7LJGf4l.jpg"
     }
   ]
 }
