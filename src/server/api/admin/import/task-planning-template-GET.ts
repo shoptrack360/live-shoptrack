@@ -18,13 +18,14 @@ const HEADERS = [
   'target',
   'team',
   'plannedProductivity',
+  'productLine',         // optional — product line (e.g. TF-200, TF-500)
   'estimatedHours',      // optional — decimal (e.g. 8.6); dashboard use only
 ];
 
 const SAMPLE_ROWS = [
-  ['01-0300', 'Rev A', '12', '85.00%', '5', '85.00%', '8.5'],
-  ['01-0400', 'Rev A', '5',  '85.00%', '5', '85.00%', '4.0'],
-  ['',        '',      '',   '',        '',  '',        ''   ],
+  ['T-5001', 'Rev A', '120:00:00', '90.00%', '5', '85.00%', 'TF-200', '8.5'],
+  ['T-5002', 'Rev B', '80:00:00',  '88.00%', '3', '82.00%', 'TF-500', '6.0'],
+  ['',       '',      '',           '',       '',  '',        '',       ''   ],
 ];
 
 export default function handler(_req: Request, res: Response) {

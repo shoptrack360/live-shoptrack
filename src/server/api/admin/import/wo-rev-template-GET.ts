@@ -18,14 +18,15 @@ const HEADERS = [
   'team',
   'aircraftNumber',
   'plannedProductivity',
+  'productLine',         // optional — product line (e.g. TF-200, TF-500)
 ];
 
-// Sample rows: woNumber | revLevel | plannedHours | target | team (opt) | aircraftNumber (opt) | plannedProductivity
+// Sample rows: woNumber | revLevel | plannedHours | target | team (opt) | aircraftNumber (opt) | plannedProductivity | productLine (opt)
 const SAMPLE_ROWS = [
-  ['MFG-0001', 'Rev A', '12', '85.00%', '5',  '1050', '85.00%'],
-  ['MFG-0002', 'Rev A', '8',  '85.00%', '3',  '',     '85.00%'],
-  ['MFG-0003', 'Rev B', '20', '90.00%', '',   '',     '90.00%'],
-  ['',         '',      '',   '',        '',   '',     ''       ],
+  ['MFG-0001', 'Rev A', '12', '85.00%', '5',  'TF200-SN-001', '85.00%', 'TF-200'],
+  ['MFG-0002', 'Rev A', '8',  '85.00%', '3',  '',             '85.00%', 'TF-500'],
+  ['MFG-0003', 'Rev B', '20', '90.00%', '',   '',             '90.00%', ''      ],
+  ['',         '',      '',   '',        '',   '',             '',       ''      ],
 ];
 
 export default function handler(_req: Request, res: Response) {
