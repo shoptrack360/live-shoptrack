@@ -8286,6 +8286,22 @@
       "classifiedAt": 1793165491674,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793165473328_file_hFWWd9o3e1.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR (Non-Conformance Report) workflow form showing Step 1 with fields for Aircraft S/N, Task #, and Work Order #. User is asking a clarification question about the business logic and validation rules of this process, not requesting any website build or design work.",
+      "fileName": "screenshot-2026-10-28T06-31-39.jpg",
+      "classifiedAt": 1793169391355,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793169100147_file_ppV8JN0vlc.jpg"
     }
   ]
 }
