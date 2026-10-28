@@ -1,9 +1,18 @@
+import { randomUUID } from 'node:crypto';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { HmrContext, ModuleNode, Plugin, ViteDevServer, WebSocketClient } from 'vite';
+
+import {
+  HMR_BOOT_PATH,
+  HMR_LIVENESS_PING_EVENT,
+  HMR_LIVENESS_PONG_EVENT,
+} from './hmr-boot-path';
 
 type WsSocket = WebSocketClient['socket'];
 
 // Safety fallback: clear the gate if the turn-end signal never arrives.
 const GATE_TIMEOUT_MS: number = 5 * 60 * 1000;
+const HMR_LIVENESS_PROBE_ID_MAX_LENGTH: number = 128;
 
 // Absolute ceiling on how long an inline edit may hold the gate before the
 // preview is force-recovered (AIROBUILD-7781 finding #1). Without this, the
@@ -38,6 +47,7 @@ const MAX_EDIT_HOLD_MS: number = 20 * 60 * 1000;
  * client disconnects (its socket is dropped from both sets).
  */
 export function hmrGatePlugin(): Plugin {
+  const bootId: string = randomUUID();
   const activeClients: Set<WsSocket> = new Set<WsSocket>();
   // Clients with an inline edit currently open/saving. Consulted only by the
   // safety timer; it never suppresses HMR on its own (handleHotUpdate still
@@ -132,6 +142,12 @@ export function hmrGatePlugin(): Plugin {
     apply: 'serve',
 
     configureServer(server: ViteDevServer): (() => void) | void {
+      server.middlewares.use(HMR_BOOT_PATH, (_request: IncomingMessage, response: ServerResponse): void => {
+        response.setHeader('Content-Type', 'application/json');
+        response.setHeader('Cache-Control', 'no-store');
+        response.end(JSON.stringify({ bootId, heartbeatSupported: true }));
+      });
+
       server.ws.on('airo:hmr-gate', (data: { active?: boolean }, client: WebSocketClient) => {
         if (data?.active) {
           activateForClient(server, client.socket);
@@ -139,6 +155,19 @@ export function hmrGatePlugin(): Plugin {
           deactivateForClient(server, client.socket);
         }
       });
+
+      server.ws.on(
+        HMR_LIVENESS_PING_EVENT,
+        (data: { probeId?: unknown }, client: WebSocketClient): void => {
+          const probeId: unknown = data?.probeId;
+          if (
+            typeof probeId !== 'string' ||
+            probeId.length === 0 ||
+            probeId.length > HMR_LIVENESS_PROBE_ID_MAX_LENGTH
+          ) return;
+          client.send(HMR_LIVENESS_PONG_EVENT, { probeId });
+        },
+      );
 
       // The client reports whether an inline edit is open/saving so the safety
       // timer above can tell a long edit from a vanished client.

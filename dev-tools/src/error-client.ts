@@ -1,4 +1,5 @@
 import { advanceCycleId, getCurrentCycleId, hasCurrentCycleErrored, markCurrentCycleErrored } from './cycle-state';
+import { initHmrLiveness } from './hmr-liveness';
 import { postIframeBootingBeacon } from './iframe-booting';
 import { type BusEventType, type BusMessage, send } from './utils/eventBus';
 import { injectDevToolsStyles } from './utils/injectDevToolsStyles';
@@ -827,6 +828,8 @@ export function handlePreviewBeforeFullReload(): void {
 
 // Hook into Vite HMR for errors during development
 if (import.meta.env.MODE === 'development' && import.meta.hot) {
+  const disposeHmrLiveness: () => void = initHmrLiveness(import.meta.hot);
+
   const handleHmrError = (data: any) => {
     const parsed = parseViteError(data);
     console.error('Vite compile error:', parsed.file ? `${parsed.message} (${parsed.file})` : parsed.message);
@@ -969,6 +972,7 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
 
   // Clean up listeners on module disposal to prevent accumulation
   import.meta.hot.dispose(() => {
+    disposeHmrLiveness();
     clearCompileError();
     if (recoveryReloadTimer !== null) {
       clearTimeout(recoveryReloadTimer);

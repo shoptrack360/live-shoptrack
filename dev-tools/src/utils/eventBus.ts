@@ -251,6 +251,7 @@ export type BusManualEditActionPayload =
   | BusManualEditActionClear;
 
 // ── Event map ─────────────────────────────────────────────────────────────
+export type HmrStaleTrigger = "load" | "parent-request";
 
 export interface BusEventMap {
   TRACK_EVENT: {
@@ -357,6 +358,9 @@ export interface BusEventMap {
   CONFORM_REQUEST: { data: ConformTarget; requestId: string };
   DOM_SNAPSHOT_RESPONSE: { requestId: string; routes: RouteSnapshot[] };
   HMR_EVENT: { kind: "update" | "full-reload" | "error"; timestamp: number; paths?: string[]; reason?: string; error?: string };
+  HMR_STALE: { serverChanged: boolean; staleMs: number; trigger: HmrStaleTrigger };
+  HMR_RELOAD_SAFE: { requestId: string };
+  HMR_LIVENESS_PROBE_FAILED: { reason: string; trigger: HmrStaleTrigger };
   /**
    * The preview is about to show new files. Sent on every `vite:beforeUpdate`
    * and `vite:beforeFullReload`. Unlike `HMR_EVENT`, this does not wait for

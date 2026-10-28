@@ -1,12 +1,25 @@
 // @vitest-environment node
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  HMR_BOOT_PATH,
+  HMR_LIVENESS_PING_EVENT,
+  HMR_LIVENESS_PONG_EVENT,
+} from './hmr-boot-path'
 import { hmrGatePlugin } from './vite-hmr-gate-plugin'
 import type { Plugin, ViteDevServer } from 'vite'
 
 type MockSocket = { once: ReturnType<typeof vi.fn> }
-type MockWsClient = { socket: MockSocket }
+type MockWsClient = { socket: MockSocket; send: ReturnType<typeof vi.fn> }
 type WsHandler = (data: { active?: boolean }, client: MockWsClient) => void
+type HeartbeatHandler = (data: { probeId?: unknown }, client: MockWsClient) => void
+type MiddlewareHandler = (
+  request: object,
+  response: {
+    setHeader: ReturnType<typeof vi.fn>
+    end: ReturnType<typeof vi.fn>
+  },
+) => void
 
 function makeServer(): { server: ViteDevServer; wsSend: ReturnType<typeof vi.fn>; wsOn: ReturnType<typeof vi.fn>; loggerWarn: ReturnType<typeof vi.fn> } {
   const wsSend = vi.fn()
@@ -22,11 +35,12 @@ function makeServer(): { server: ViteDevServer; wsSend: ReturnType<typeof vi.fn>
 
 function makeWsClient(): { client: MockWsClient; triggerClose: () => void } {
   let closeHandler: (() => void) | null = null
+  const send: ReturnType<typeof vi.fn> = vi.fn()
   const once = vi.fn((_event: string, handler: () => void): void => {
     if (_event === 'close') closeHandler = handler
   })
   const triggerClose = (): void => { if (closeHandler) closeHandler() }
-  return { client: { socket: { once } }, triggerClose }
+  return { client: { socket: { once }, send }, triggerClose }
 }
 
 function getPlugin(): Plugin & {
@@ -40,6 +54,14 @@ function getWsHandler(wsOn: ReturnType<typeof vi.fn>): WsHandler {
   const call = wsOn.mock.calls.find(([event]: [string]) => event === 'airo:hmr-gate')
   if (!call) throw new Error('airo:hmr-gate WS handler not registered')
   return call[1] as WsHandler
+}
+
+function getHeartbeatHandler(wsOn: ReturnType<typeof vi.fn>): HeartbeatHandler {
+  const call: unknown[] | undefined = wsOn.mock.calls.find(
+    ([event]: [string]): boolean => event === HMR_LIVENESS_PING_EVENT,
+  )
+  if (!call) throw new Error('HMR heartbeat WS handler not registered')
+  return call[1] as HeartbeatHandler
 }
 
 describe('hmrGatePlugin', () => {
@@ -63,6 +85,72 @@ describe('hmrGatePlugin', () => {
     const plugin = getPlugin()
     plugin.configureServer(server)
     expect(wsOn).toHaveBeenCalledWith('airo:hmr-gate', expect.any(Function))
+  })
+
+  it('registers the HMR heartbeat WS handler in configureServer', () => {
+    const { server, wsOn } = makeServer()
+    const plugin = getPlugin()
+    plugin.configureServer(server)
+    expect(wsOn).toHaveBeenCalledWith(HMR_LIVENESS_PING_EVENT, expect.any(Function))
+  })
+
+  it('returns a heartbeat pong to the client that sent the ping', () => {
+    const { server, wsOn } = makeServer()
+    const plugin = getPlugin()
+    plugin.configureServer(server)
+    const { client } = makeWsClient()
+
+    getHeartbeatHandler(wsOn)({ probeId: 'probe-1' }, client)
+
+    expect(client.send).toHaveBeenCalledWith(
+      HMR_LIVENESS_PONG_EVENT,
+      { probeId: 'probe-1' },
+    )
+  })
+
+  it.each([
+    { label: 'empty', probeId: '' },
+    { label: 'non-string', probeId: 42 },
+    { label: 'overlong', probeId: 'x'.repeat(129) },
+  ])('ignores a heartbeat ping with an $label probe ID', ({ probeId }: {
+    label: string
+    probeId: unknown
+  }) => {
+    const { server, wsOn } = makeServer()
+    const plugin = getPlugin()
+    plugin.configureServer(server)
+    const { client } = makeWsClient()
+
+    getHeartbeatHandler(wsOn)({ probeId }, client)
+
+    expect(client.send).not.toHaveBeenCalled()
+  })
+
+  it('serves one stable boot ID for the lifetime of the plugin', () => {
+    const { server } = makeServer()
+    const plugin = getPlugin()
+    plugin.configureServer(server)
+    const middlewareUse: ReturnType<typeof vi.fn> =
+      server.middlewares.use as unknown as ReturnType<typeof vi.fn>
+    const middlewareCall: [string, MiddlewareHandler] | undefined =
+      middlewareUse.mock.calls.find(([path]: [string]): boolean => path === HMR_BOOT_PATH)
+    if (!middlewareCall) throw new Error('HMR boot middleware not registered')
+    const handler: MiddlewareHandler = middlewareCall[1]
+
+    const firstResponse = { setHeader: vi.fn(), end: vi.fn() }
+    const secondResponse = { setHeader: vi.fn(), end: vi.fn() }
+    handler({}, firstResponse)
+    handler({}, secondResponse)
+
+    const firstBody: { bootId: string; heartbeatSupported: boolean } =
+      JSON.parse(String(firstResponse.end.mock.calls[0][0]))
+    const secondBody: { bootId: string; heartbeatSupported: boolean } =
+      JSON.parse(String(secondResponse.end.mock.calls[0][0]))
+    expect(firstBody.bootId).not.toBe('')
+    expect(secondBody.bootId).toBe(firstBody.bootId)
+    expect(firstBody.heartbeatSupported).toBe(true)
+    expect(firstResponse.setHeader).toHaveBeenCalledWith('Content-Type', 'application/json')
+    expect(firstResponse.setHeader).toHaveBeenCalledWith('Cache-Control', 'no-store')
   })
 
   describe('handleHotUpdate', () => {
