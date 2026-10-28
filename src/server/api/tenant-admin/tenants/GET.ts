@@ -18,6 +18,7 @@ export default async function handler(_req: Request, res: Response) {
       SELECT
         t.id, t.slug, t.name, t.plan, t.active, t.created_at,
         t.itar_controlled, t.contact_email,
+        t.qa_email, t.admin_email, t.shop_email,
         COUNT(u.id) AS user_count
       FROM tenants t
       LEFT JOIN users u ON u.tenant_id = t.id AND u.active = 1

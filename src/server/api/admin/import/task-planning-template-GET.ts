@@ -18,12 +18,13 @@ const HEADERS = [
   'target',
   'team',
   'plannedProductivity',
+  'estimatedHours',      // optional — decimal (e.g. 8.6); dashboard use only
 ];
 
 const SAMPLE_ROWS = [
-  ['01-0300', 'Rev A', '12', '85.00%', '5', '85.00%'],
-  ['01-0400', 'Rev A', '5',  '85.00%', '5', '85.00%'],
-  ['',        '',      '',   '',        '',  ''       ],
+  ['01-0300', 'Rev A', '12', '85.00%', '5', '85.00%', '8.5'],
+  ['01-0400', 'Rev A', '5',  '85.00%', '5', '85.00%', '4.0'],
+  ['',        '',      '',   '',        '',  '',        ''   ],
 ];
 
 export default function handler(_req: Request, res: Response) {

@@ -37,6 +37,8 @@ import { migrateWorkOrdersColumns } from "./db/migrate-work-orders-columns.js";
 import { migrateBaselineSnapshots } from "./db/migrate-baseline-snapshots.js";
 import { migrateKpiEvents } from "./db/migrate-kpi-events.js";
 import { migrateProductLines } from "./db/migrate-product-lines.js";
+import { migrateDeliveryWorkforce } from "./db/migrate-delivery-workforce.js";
+import { startDeliveryReadinessCron } from "./api/portal/delivery-readiness/cron.js";
 import adminKpiWorkforceEventsGet from "./api/admin/kpi/workforce-events/GET.js";
 import adminKpiWorkforceEventsPost from "./api/admin/kpi/workforce-events/POST.js";
 import adminKpiWorkforceEventsDelete from "./api/admin/kpi/workforce-events/[id]/DELETE.js";
@@ -46,6 +48,9 @@ import adminKpiSafetyEventsDelete from "./api/admin/kpi/safety-events/[id]/DELET
 import adminKpiPerformanceMetricsGet from "./api/admin/kpi/performance-metrics/GET.js";
 import adminKpiPerformanceMetricsPost from "./api/admin/kpi/performance-metrics/POST.js";
 import portalKpisWorkforceGet from "./api/portal/kpis/workforce/GET.js";
+import portalDeliveryReadinessGet from "./api/portal/delivery-readiness/GET.js";
+import portalDeliveryReadinessSendQaPost from "./api/portal/delivery-readiness/send-qa/POST.js";
+import portalDeliveryEventsGet from "./api/portal/delivery-events/GET.js";
 import portalKpisSafetyGet from "./api/portal/kpis/safety/GET.js";
 import portalKpisPerformanceGet from "./api/portal/kpis/performance/GET.js";
 import { migratePerformanceIndexes } from "./db/migrate-performance-indexes.js";
@@ -462,6 +467,9 @@ app.get("/api/portal/kpis", portal__kpis__get);
 app.get("/api/portal/kpis/performance", portal__kpis__performance__get);
 app.get("/api/portal/kpis/safety", portal__kpis__safety__get);
 app.get("/api/portal/kpis/workforce", portal__kpis__workforce__get);
+app.get("/api/portal/delivery-readiness", portalDeliveryReadinessGet);
+app.post("/api/portal/delivery-readiness/send-qa", portalDeliveryReadinessSendQaPost);
+app.get("/api/portal/delivery-events", portalDeliveryEventsGet);
 app.get("/api/portal/module-access", portal__module_access__get);
 app.post("/api/portal/passkey/auth-options", portal__passkey__auth_options__post);
 app.post("/api/portal/passkey/auth-verify", portal__passkey__auth_verify__post);
@@ -586,6 +594,7 @@ void migrateBaselineSnapshots();
 void migrateKpiEvents();
 void migratePerformanceIndexes();
 void migrateProductLines();
+void migrateDeliveryWorkforce();
 void migrateWoRevToTeamHours();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
@@ -663,6 +672,7 @@ app.delete("/api/admin/registry/users/:id", admin__registry__users__delete);
 startDailyReportScheduler();
 void startBqSyncScheduler();
 startNightlyExportScheduler();
+startDeliveryReadinessCron();
 
 // Error middleware must be registered AFTER the routes it protects; Express
 // only passes errors to middleware defined later in the stack.

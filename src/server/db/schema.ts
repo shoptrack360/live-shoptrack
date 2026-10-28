@@ -26,6 +26,9 @@ export const tenants = mysqlTable('tenants', {
   rncrCounterSeed:      int('rncr_counter_seed').notNull().default(0),
   woCounterSeed:        int('wo_counter_seed').notNull().default(0),
   active:               boolean('active').notNull().default(true),
+  qaEmail:              varchar('qa_email', { length: 255 }),                  // QA lead email for delivery-readiness alerts
+  adminEmail:           varchar('admin_email', { length: 255 }),               // Admin contact email
+  shopEmail:            varchar('shop_email', { length: 255 }),                // Shop floor contact email
   createdAt:            timestamp('created_at').defaultNow(),
 });
 
@@ -88,6 +91,7 @@ export const aircraft = mysqlTable('aircraft', {
   productLine:          varchar('product_line', { length: 50 }),            // e.g. "TF-200"
   active:               boolean('active').notNull().default(true),
   promiseDeliveryDate:  varchar('promise_delivery_date', { length: 16 }),
+  deliveryDate:         varchar('delivery_date', { length: 10 }),              // YYYY-MM-DD — from import, used in delivery-readiness
   createdAt:            timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_aircraft_tenant').on(t.tenantId)]);
 
@@ -724,6 +728,7 @@ export const taskPlanning = mysqlTable('task_planning', {
   productivity:         varchar('productivity', { length: 16 }),
   plannedProductivity:  varchar('planned_productivity', { length: 16 }),
   target:               varchar('target', { length: 16 }).notNull().default('90.00%'),
+  estimatedHours:       decimal('estimated_hours', { precision: 8, scale: 2 }),  // dashboard use only — from import
   createdAt:            timestamp('created_at').defaultNow(),
 }, (t) => [
   index('idx_task_planning_tenant').on(t.tenantId),
@@ -922,6 +927,25 @@ export const tenantProductLines = mysqlTable('tenant_product_lines', {
 }, (t) => [
   uniqueIndex('uq_tenant_product_line').on(t.tenantId, t.name),
   index('idx_tenant_product_lines_tenant').on(t.tenantId),
+]);
+
+// ── Delivery Events ───────────────────────────────────────────────────────────
+// One row per aircraft S/N per tenant. Tracks scheduled delivery date, actual
+// delivery stamp (when all open items close), and missed-delivery flag.
+// Written by the delivery-readiness cron and the QA approval close-out logic.
+export const deliveryEvents = mysqlTable('delivery_events', {
+  id:                  int('id').primaryKey().autoincrement(),
+  tenantId:            int('tenant_id').notNull().default(1),
+  aircraftSn:          varchar('aircraft_sn', { length: 64 }).notNull(),
+  scheduledDate:       varchar('scheduled_date', { length: 10 }),              // YYYY-MM-DD from aircraft.delivery_date
+  actualDeliveryDate:  varchar('actual_delivery_date', { length: 10 }),        // stamped when all items close
+  missedDelivery:      int('missed_delivery').notNull().default(0),            // 1 = missed
+  missedDate:          varchar('missed_date', { length: 10 }),                 // next calendar day after scheduled_date
+  createdAt:           timestamp('created_at').defaultNow(),
+  updatedAt:           timestamp('updated_at').defaultNow(),
+}, (t) => [
+  index('idx_delivery_events_tenant').on(t.tenantId),
+  uniqueIndex('uq_delivery_events_sn').on(t.tenantId, t.aircraftSn),
 ]);
 
 export const auditLog = mysqlTable('audit_log', {

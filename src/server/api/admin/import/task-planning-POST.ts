@@ -29,6 +29,7 @@ interface PlanningRow {
   target?:              string;
   plannedProductivity?: string;
   productLine?:         string; // e.g. "TF-200" — optional, null = unassigned
+  estimatedHours?:      string | number; // optional decimal — dashboard use only
 }
 
 interface RowResult {
@@ -63,6 +64,10 @@ export default async function handler(req: Request, res: Response) {
       const target              = raw.target?.toString().trim() || '90.00%';
       const plannedProductivity = raw.plannedProductivity?.toString().trim() || null;
       const productLine         = raw.productLine?.toString().trim().toUpperCase() || null;
+      const estimatedHoursRaw   = raw.estimatedHours != null ? String(raw.estimatedHours).trim() : null;
+      const estimatedHours      = estimatedHoursRaw && !isNaN(parseFloat(estimatedHoursRaw))
+        ? String(parseFloat(estimatedHoursRaw))
+        : null;
       const key                 = `${aircraftNumber || '(template)'}::${taskNumber || '(blank)'}`;
 
       if (!taskNumber) {
@@ -95,6 +100,7 @@ export default async function handler(req: Request, res: Response) {
             plannedHours,
             target,
             plannedProductivity: plannedProductivity ?? null,
+            estimatedHours:      estimatedHours as unknown as null,
           }).onDuplicateKeyUpdate({
             set: {
               revLevel:            sql`VALUES(rev_level)`,
@@ -103,6 +109,7 @@ export default async function handler(req: Request, res: Response) {
               plannedHours:        sql`VALUES(planned_hours)`,
               target:              sql`VALUES(target)`,
               plannedProductivity: sql`VALUES(planned_productivity)`,
+              estimatedHours:      sql`VALUES(estimated_hours)`,
             },
           });
           results.push({ key, team, status: 'inserted' });
@@ -116,6 +123,7 @@ export default async function handler(req: Request, res: Response) {
               plannedHours,
               target,
               plannedProductivity: plannedProductivity ?? null,
+              estimatedHours:      estimatedHours as unknown as null,
             })
             .where(and(
               eq(taskPlanning.tenantId,       tenant.id),

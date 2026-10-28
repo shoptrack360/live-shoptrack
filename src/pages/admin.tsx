@@ -2290,6 +2290,7 @@ interface TenantRow {
   id: number; slug: string; name: string; plan: string;
   active: number | boolean; itar_controlled: number | boolean;
   created_at: string; user_count: number;
+  qa_email?: string | null; admin_email?: string | null; shop_email?: string | null;
 }
 
 function TenantsAdminTab({ adminRole }: { adminRole: string }) {
@@ -2297,6 +2298,10 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
   const [loading, setLoading]     = useState(false);
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [emailEditId, setEmailEditId] = useState<number | null>(null);
+  const [emailForm, setEmailForm] = useState({ qa_email: '', admin_email: '', shop_email: '' });
+  const [emailSaving, setEmailSaving] = useState(false);
+  const [emailMsg, setEmailMsg] = useState('');
 
   // Create form state
   const [form, setForm] = useState({ name: '', slug: '', plan: 'starter', ownerUsername: '', ownerBadge: '', ownerPasscode: '', itarControlled: false });
@@ -2344,6 +2349,30 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
   }
 
   const planColor = (p: string) => p === 'enterprise' ? '--audit-purple' : p === 'professional' ? '--primary' : '--muted-foreground';
+
+  async function handleEmailSave(tenantId: number) {
+    setEmailSaving(true); setEmailMsg('');
+    try {
+      const r = await adminFetch(`/api/tenant-admin/tenants/${tenantId}`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          qa_email:    emailForm.qa_email.trim()    || null,
+          admin_email: emailForm.admin_email.trim() || null,
+          shop_email:  emailForm.shop_email.trim()  || null,
+        }),
+      });
+      if (!r.ok) { const d = await r.json(); setEmailMsg(`✕ ${d.message ?? 'Failed'}`); return; }
+      setEmailMsg('✓ Saved');
+      setEmailEditId(null);
+      load();
+    } finally { setEmailSaving(false); }
+  }
+
+  function openEmailEdit(t: TenantRow) {
+    setEmailEditId(t.id);
+    setEmailForm({ qa_email: t.qa_email ?? '', admin_email: t.admin_email ?? '', shop_email: t.shop_email ?? '' });
+    setEmailMsg('');
+  }
 
   return (
     <div>
@@ -2451,14 +2480,14 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
           <table className="w-full border-collapse" style={{ minWidth: 820 }}>
             <thead>
               <tr style={{ background: 'hsl(var(--muted) / 0.6)' }}>
-                {['ID', 'Name', 'Slug', 'Plan', 'Users', 'Status', 'Created', 'ITAR', 'Actions'].map(h => (
+                {['ID', 'Name', 'Slug', 'Plan', 'Users', 'Status', 'Created', 'ITAR', 'Contact Emails', 'Actions'].map(h => (
                   <th key={h} className="px-3 py-2 text-left border-b" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))', borderColor: 'hsl(var(--border))' }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {tenants.length === 0 && (
-                <tr><td colSpan={9} className="px-4 py-6 text-center text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No workspaces yet.</td></tr>
+                <tr><td colSpan={10} className="px-4 py-6 text-center text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No workspaces yet.</td></tr>
               )}
               {tenants.map(t => {
                 const isActive = Boolean(t.active);
@@ -2490,6 +2519,49 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
                         ? <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={{ background: 'hsl(var(--audit-warning) / 0.15)', color: 'hsl(var(--audit-warning))', border: '1px solid hsl(var(--audit-warning) / 0.4)' }}>⚠ ITAR</span>
                         : <span className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
                       }
+                    </td>
+                    {/* Contact Emails */}
+                    <td className="px-3 py-2 border-b" style={{ borderColor: 'hsl(var(--border))', minWidth: 200 }}>
+                      {emailEditId === t.id ? (
+                        <div className="flex flex-col gap-1.5">
+                          {(['qa_email', 'admin_email', 'shop_email'] as const).map(field => (
+                            <input key={field} type="email" placeholder={field.replace('_email', '@domain.com')}
+                              value={emailForm[field]}
+                              onChange={e => setEmailForm(f => ({ ...f, [field]: e.target.value }))}
+                              className="w-full px-2 py-1 rounded text-[10px] font-mono border"
+                              style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }} />
+                          ))}
+                          {emailMsg && <p className="text-[10px] font-semibold" style={{ color: emailMsg.startsWith('✓') ? 'hsl(var(--audit-success))' : 'hsl(var(--audit-danger))' }}>{emailMsg}</p>}
+                          <div className="flex gap-1">
+                            <button onClick={() => handleEmailSave(t.id)} disabled={emailSaving}
+                              className="px-2 py-1 rounded text-[10px] font-bold disabled:opacity-50"
+                              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+                              {emailSaving ? '…' : 'Save'}
+                            </button>
+                            <button onClick={() => { setEmailEditId(null); setEmailMsg(''); }}
+                              className="px-2 py-1 rounded text-[10px]"
+                              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))', border: '1px solid hsl(var(--border))' }}>
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col gap-0.5">
+                          {t.qa_email    && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>QA: {t.qa_email}</span>}
+                          {t.admin_email && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--primary))' }}>Admin: {t.admin_email}</span>}
+                          {t.shop_email  && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Shop: {t.shop_email}</span>}
+                          {!t.qa_email && !t.admin_email && !t.shop_email && (
+                            <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
+                          )}
+                          {adminRole === 'owner' && (
+                            <button onClick={() => openEmailEdit(t)}
+                              className="mt-0.5 px-2 py-0.5 rounded text-[10px] font-semibold self-start"
+                              style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+                              ✎ Edit
+                            </button>
+                          )}
+                        </div>
+                      )}
                     </td>
                     <td className="px-3 py-2 border-b" style={{ borderColor: 'hsl(var(--border))' }}>
                       {t.id !== 1 && (
@@ -2566,11 +2638,11 @@ const MODE_MAX_ROWS: Record<ImportMode, number> = {
   'workforce-baseline': 2000, 'safety-baseline': 2000,
 };
 const MODE_HEADERS: Record<ImportMode, string[]> = {
-  'aircraft': ['serialNumber', 'model', 'productLine'],
+  'aircraft': ['serialNumber', 'model', 'productLine', 'deliveryDate'],
   'tasks': ['taskNumber', 'revLevel'],
   'users': ['username', 'badgeNumber', 'stampNumber', 'passcode', 'role'],
   'inventory': ['kitNumber', 'poNumber', 'itemName', 'partNumber'],
-  'task-planning': ['taskNumber', 'revLevel', 'plannedHours', 'target', 'team', 'plannedProductivity', 'productLine'],
+  'task-planning': ['taskNumber', 'revLevel', 'plannedHours', 'target', 'team', 'plannedProductivity', 'productLine', 'estimatedHours'],
   'wo-rev': ['woNumber', 'revLevel', 'plannedHours', 'target', 'team', 'aircraftNumber', 'plannedProductivity', 'productLine'],
   'tooling-certs': ['toolId', 'toolName', 'certificationDate', 'expiryDate', 'certifiedBy'],
   'employee-training': ['trainingId', 'employeeName', 'badgeNumber', 'trainingType', 'taskNumber', 'mfgWo', 'department', 'courseName', 'completionDate', 'expiryDate', 'instructor', 'email'],
@@ -2593,11 +2665,11 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
   'safety-baseline': ['eventType', 'employeeName', 'eventDate'],
 };
 const MODE_SAMPLE: Record<ImportMode, string> = {
-  'aircraft': 'serialNumber,model,productLine\nTF200-SN-001,TF-200 Prototype,TF-200\nTF500-SN-001,TF-500 Alpha,TF-500\n',
+  'aircraft': 'serialNumber,model,productLine,deliveryDate\nTF200-SN-001,TF-200 Prototype,TF-200,2026-12-15\nTF500-SN-001,TF-500 Alpha,TF-500,2027-03-01\n',
   'tasks': 'taskNumber,revLevel\n',
   'users': 'username,badgeNumber,stampNumber,passcode,role\n',
   'inventory': 'kitNumber,poNumber,itemName,partNumber\n',
-  'task-planning': 'taskNumber,revLevel,plannedHours,target,team,plannedProductivity,productLine\nT-5001,Rev A,120:00:00,90.00%,Structures,85.00%,TF-200\n',
+  'task-planning': 'taskNumber,revLevel,plannedHours,target,team,plannedProductivity,productLine,estimatedHours\nT-5001,Rev A,120:00:00,90.00%,Structures,85.00%,TF-200,8.5\n',
   'wo-rev': 'woNumber,revLevel,plannedHours,target,team,aircraftNumber,plannedProductivity,productLine\nMFG-0001,Rev A,12,85.00%,5,,85.00%,TF-200\n',
   'tooling-certs': 'toolId,toolName,certificationDate,expiryDate,certifiedBy\n',
   'employee-training': 'trainingId,employeeName,badgeNumber,trainingType,taskNumber,mfgWo,department,courseName,completionDate,expiryDate,instructor,email\n',
@@ -4182,11 +4254,11 @@ function ImportTab() {
   }
 
   function modeNote(m: ImportMode): string {
-    if (m === 'aircraft') return 'Required: serialNumber | Optional: model, productLine (e.g. TF-200). Existing serial numbers are skipped.';
+    if (m === 'aircraft') return 'Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (YYYY-MM-DD — scheduled delivery date, used in Delivery Readiness dashboard). Existing serial numbers are skipped.';
     if (m === 'tasks') return 'Required: taskNumber, revLevel. Existing tasks are updated; new tasks get a rev history seed row.';
     if (m === 'users') return 'Required: username, badgeNumber, passcode, role. stampNumber required for tech/inspector. Existing usernames are skipped.';
     if (m === 'inventory') return 'Required: kitNumber, poNumber. Optional: itemName, partNumber, aircraftNumber. Status, stock, and kitState are managed by the Inventory Tracker after import.';
-    if (m === 'task-planning') return 'Required: taskNumber. Optional: plannedHours, target, revLevel (e.g. "Rev B"), team, plannedProductivity, productLine (e.g. TF-200). Template rows have no S/N — use Assign Product Structure to stamp them to an aircraft. Task # and Rev Level must match Template #2 (Tasks).';
+    if (m === 'task-planning') return 'Required: taskNumber. Optional: plannedHours, target, revLevel (e.g. "Rev B"), team, plannedProductivity, productLine (e.g. TF-200), estimatedHours (decimal, e.g. 8.6 — dashboard use only for productivity/capacity calculations). Template rows have no S/N — use Assign Product Structure to stamp them to an aircraft. Task # and Rev Level must match Template #2 (Tasks).';
     if (m === 'wo-rev') return 'Required: woNumber (format: MFG-0001), revLevel (e.g. "Rev A"). Optional: plannedHours, target, team, aircraftNumber, plannedProductivity, productLine (e.g. TF-200). One row per WO number.';
     if (m === 'tooling-certs') return 'Required: toolId, toolName. Optional: certificationDate, expiryDate, certifiedBy. Dates: MM-DD-YYYY.';
     if (m === 'delivery-dates') return 'Required: serialNumber, promiseDeliveryDate. Updates the contracted delivery date on existing aircraft. Aircraft must already be registered. Date format: MM-DD-YYYY.';
