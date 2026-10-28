@@ -24,6 +24,14 @@ import { logAudit } from '../../../lib/audit.js';
 
 const MAX_ROWS = 1000;
 
+// Convert YYYY-MM-DD → MM-DD-YYYY (registry format). Passes through anything else unchanged.
+function toMmDdYyyy(val: string | null | undefined): string | null {
+  if (!val) return null;
+  const m = val.match(/^(d{4})-(d{2})-(d{2})$/);
+  if (m) return `${m[2]}-${m[3]}-${m[1]}`;
+  return val; // already MM-DD-YYYY or other — pass through
+}
+
 interface AircraftImportRow {
   serialNumber:          string;
   model?:                string | null;
@@ -62,7 +70,7 @@ export default async function handler(req: Request, res: Response) {
           description:  raw.description?.toString().trim()                || null,
           productLine:  raw.productLine?.toString().trim().toUpperCase()  || null,
           deliveryDate:        raw.deliveryDate?.toString().trim()              || null,
-          promiseDeliveryDate: (raw.promiseDeliveryDate ?? raw.deliveryDate)?.toString().trim() || null,
+          promiseDeliveryDate: toMmDdYyyy((raw.promiseDeliveryDate ?? raw.deliveryDate)?.toString().trim()),
         },
       };
     });

@@ -8479,6 +8479,22 @@
       "classifiedAt": 1793229350966,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793229280662_file_QLQ98fyuau.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a database or admin interface showing a table with product models, product lines, delivery dates, and status fields. The user is asking for help troubleshooting a date publishing issue.",
+      "fileName": "screenshot-2026-10-28T23-24-49.jpg",
+      "classifiedAt": 1793229894351,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793229890064_file_wPIIE0_5TQ.jpg"
     }
   ]
 }
