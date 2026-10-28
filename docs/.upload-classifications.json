@@ -8543,6 +8543,22 @@
       "classifiedAt": 1793231183482,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793231179272_file_sL--SoFAP9.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A task template specification table defining task numbers and revision levels (Rev A, Rev B). The user's prompt suggests confusion about where product selection content should appear, indicating this spec may be incomplete or misaligned with their site structure needs.",
+      "fileName": "screenshot-2026-10-28T23-47-14.jpg",
+      "classifiedAt": 1793231245054,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793231179272_file_sL--SoFAP9.jpg"
     }
   ]
 }
