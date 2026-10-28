@@ -2787,7 +2787,7 @@ const MODE_REQUIRED: Record<ImportMode, string[]> = {
   'safety-baseline': ['eventType', 'employeeName', 'eventDate'],
 };
 const MODE_SAMPLE: Record<ImportMode, string> = {
-  'aircraft': 'serialNumber,model,productLine,deliveryDate\nTF200-SN-001,TF-200 Prototype,TF-200,2026-12-15\nTF500-SN-001,TF-500 Alpha,TF-500,2027-03-01\n',
+  'aircraft': '# Aircraft Serial Numbers\n# Required: serialNumber | Optional: model, productLine (e.g. TF-200), deliveryDate (YYYY-MM-DD)\n# Existing serial numbers are updated; new serial numbers are inserted.\nserialNumber,model,productLine,deliveryDate\nTF200-SN-001,TF-200 Prototype,TF-200,2026-12-15\nTF500-SN-001,TF-500 Alpha,TF-500,2027-03-01\n',
   'tasks': 'taskNumber,revLevel\n',
   'users': 'username,badgeNumber,stampNumber,passcode,role\n',
   'inventory': 'kitNumber,poNumber,itemName,partNumber\n',
