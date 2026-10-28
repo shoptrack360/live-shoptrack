@@ -8559,6 +8559,22 @@
       "classifiedAt": 1793231245054,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793231179272_file_sL--SoFAP9.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A task template specification showing task numbering and revision level structure for product line management. The user is asking for clarification on how to use it, not requesting it be placed on a website.",
+      "fileName": "screenshot-2026-10-28T23-50-38.jpg",
+      "classifiedAt": 1793231451908,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793231438800_file_tOYkZ8S4mw.jpg"
     }
   ]
 }
