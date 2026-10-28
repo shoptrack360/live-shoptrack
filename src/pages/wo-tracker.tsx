@@ -117,13 +117,28 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
   const [dropdownsLoading, setDropdownsLoading] = useState(true);
   const [stepsLoading, setStepsLoading] = useState(false);
 
+  // Read the user's assigned product lines from session — same logic as Task Timesheet.
+  // Single assigned line → pass ?line= to filter aircraft. Admins always see all.
+  const sessionProductLines = typeof window !== 'undefined'
+    ? (sessionStorage.getItem('lst_portal_product_lines') ?? '')
+    : '';
+  const assignedLines = sessionProductLines
+    ? sessionProductLines.split(',').map((s: string) => s.trim()).filter(Boolean)
+    : [];
+  const lineParam = !isAdminRole && assignedLines.length === 1
+    ? encodeURIComponent(assignedLines[0])
+    : '';
+
   // Reload WO list when mode changes
   useEffect(() => {
     setDropdownsLoading(true);
     setWorkOrderNumber('');
     setStepOptions([]);
     setStepNumber('');
-    fetch(`/api/wo-tracker/dropdowns?type=${woMode}`)
+    const url = lineParam
+      ? '/api/wo-tracker/dropdowns?type=' + woMode + '&line=' + lineParam
+      : '/api/wo-tracker/dropdowns?type=' + woMode;
+    fetch(url)
       .then(r => r.ok ? r.json() : Promise.reject())
       .then((data: { workOrders: string[]; aircraft: string[] }) => {
         setWoOptions(data.workOrders);
@@ -131,6 +146,8 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
       })
       .catch(() => { /* keep empty */ })
       .finally(() => setDropdownsLoading(false));
+  // lineParam is stable for the component lifetime (session-derived)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [woMode]);
 
   // When WO changes, fetch that WO's available planned steps

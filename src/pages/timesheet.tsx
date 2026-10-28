@@ -132,9 +132,25 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [dropdownsLoading, setDropdownsLoading] = useState(true);
   const [tasksLoading, setTasksLoading] = useState(false);
 
+  // Read the user's assigned product lines from session (comma-separated or null = all).
+  // If exactly one product line is assigned, pass it as ?line= to filter aircraft.
+  // Multiple lines or empty = no filter (show all). Admins always see all.
+  const sessionProductLines = typeof window !== 'undefined'
+    ? (sessionStorage.getItem('lst_portal_product_lines') ?? '')
+    : '';
+  const assignedLines = sessionProductLines
+    ? sessionProductLines.split(',').map((s: string) => s.trim()).filter(Boolean)
+    : [];
+  const lineParam = !isAdminRole && assignedLines.length === 1
+    ? encodeURIComponent(assignedLines[0])
+    : '';
+
   // Initial load — fetch aircraft list + static task list (no S/N yet)
   useEffect(() => {
-    fetch('/api/timesheet/dropdowns')
+    const url = lineParam
+      ? '/api/timesheet/dropdowns?line=' + lineParam
+      : '/api/timesheet/dropdowns';
+    fetch(url)
       .then(r => r.ok ? r.json() : Promise.reject())
       .then((data: { aircraft: string[]; tasks: string[] }) => {
         setAircraftOptions(data.aircraft);
@@ -142,6 +158,8 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       })
       .catch(() => { /* keep empty — user can still type */ })
       .finally(() => setDropdownsLoading(false));
+  // lineParam is derived from session storage at mount — stable for the component lifetime
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Re-fetch task list with S/N-resolved rev levels whenever aircraft selection changes
@@ -150,7 +168,10 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
     setTaskNumber(''); // clear stale task selection
     if (!sn) return;
     setTasksLoading(true);
-    fetch(`/api/timesheet/dropdowns?aircraftSN=${encodeURIComponent(sn)}`)
+    const url = lineParam
+      ? '/api/timesheet/dropdowns?aircraftSN=' + encodeURIComponent(sn) + '&line=' + lineParam
+      : '/api/timesheet/dropdowns?aircraftSN=' + encodeURIComponent(sn);
+    fetch(url)
       .then(r => r.ok ? r.json() : Promise.reject())
       .then((data: { tasks: string[] }) => {
         setTaskOptions(data.tasks);

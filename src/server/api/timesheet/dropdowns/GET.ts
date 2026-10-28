@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { aircraft, tasks } from '../../../db/schema.js';
-import { asc, eq, and } from 'drizzle-orm';
+import { asc, eq, and, or, isNull } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
 
@@ -12,10 +12,27 @@ export default async function handler(req: Request, res: Response) {
     // Optional: caller passes ?aircraftSN=S/N%201052 to get S/N-resolved rev levels
     const rawSN = typeof req.query.aircraftSN === 'string' ? req.query.aircraftSN.trim() : '';
 
+    // Optional: ?line=TF-200 — filter aircraft to a specific product line.
+    // null/missing = show all (admin bypass or user assigned to all lines).
+    const lineFilter = typeof req.query.line === 'string' && req.query.line.trim()
+      ? req.query.line.trim().toUpperCase()
+      : null;
+
+    const aircraftWhere = lineFilter
+      ? and(
+          eq(aircraft.tenantId, tenant.id),
+          eq(aircraft.active, 1 as unknown as boolean),
+          or(
+            eq(aircraft.productLine, lineFilter),
+            isNull(aircraft.productLine),
+          ),
+        )
+      : and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean));
+
     const [aircraftRows, taskRows] = await Promise.all([
       db.select({ serialNumber: aircraft.serialNumber })
         .from(aircraft)
-        .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)))
+        .where(aircraftWhere)
         .orderBy(asc(aircraft.serialNumber)),
       db.select({ taskNumber: tasks.taskNumber, revLevel: tasks.revLevel })
         .from(tasks)

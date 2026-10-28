@@ -1,13 +1,18 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { workOrders, aircraft, woTemplates } from '../../../db/schema.js';
-import { asc, eq, and } from 'drizzle-orm';
+import { asc, eq, and, or, isNull } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
     const woType = (req.query.type as string | undefined) ?? 'task';
+
+    // Optional: ?line=TF-200 — filter aircraft to a specific product line.
+    const lineFilter = typeof req.query.line === 'string' && req.query.line.trim()
+      ? req.query.line.trim().toUpperCase()
+      : null;
 
     if (woType === 'mro') {
       // MRO WOs and their N Numbers come from wo_templates where woType = 'mro'
@@ -36,6 +41,14 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // Default: task WOs from work_orders table
+    const aircraftWhere = lineFilter
+      ? and(
+          eq(aircraft.tenantId, tenant.id),
+          eq(aircraft.active, 1 as unknown as boolean),
+          or(eq(aircraft.productLine, lineFilter), isNull(aircraft.productLine)),
+        )
+      : and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean));
+
     const [woRows, aircraftRows] = await Promise.all([
       db.select({ orderNumber: workOrders.orderNumber })
         .from(workOrders)
@@ -43,7 +56,7 @@ export default async function handler(req: Request, res: Response) {
         .orderBy(asc(workOrders.orderNumber)),
       db.select({ serialNumber: aircraft.serialNumber })
         .from(aircraft)
-        .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)))
+        .where(aircraftWhere)
         .orderBy(asc(aircraft.serialNumber)),
     ]);
 

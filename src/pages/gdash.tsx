@@ -20,7 +20,7 @@
  * Pulse-Dash is NOT modified.
  */
 import { useState, useEffect, useMemo, useRef } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -332,6 +332,9 @@ function EmptyState({ message, icon: Icon = Activity }: { message: string; icon?
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function GDashPage() {
   const navigate  = useNavigate();
+  const [searchParams] = useSearchParams();
+  // Optional ?line=TF-200 query param — filters all data to a specific product line
+  const lineParam = searchParams.get('line') ?? undefined;
   const [authed,   setAuthed]   = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [snFilter, setSnFilter] = useState('');
@@ -344,7 +347,7 @@ export default function GDashPage() {
     if (token) setAuthed(true);
   }, []);
 
-  const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useGDash(authed);
+  const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useGDash(authed, lineParam);
   const { tools: redTaggedTools }             = useRedTaggedTools(authed);
 
   if (!hydrated) return null;

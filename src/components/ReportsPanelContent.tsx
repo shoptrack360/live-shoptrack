@@ -194,6 +194,20 @@ export default function ReportsPanelContent({
   woTemplateEnabled?: boolean;
 }) {
   const navigate = useNavigate();
+  // Product line filter — loaded from tenant_product_lines once per mount
+  const [productLines, setProductLines] = useState<string[]>([]);
+  const [lineFilter, setLineFilter] = useState('');
+
+  useEffect(() => {
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+    fetch('/api/admin/product-lines', { headers: token ? { 'X-Portal-Token': token } : {} })
+      .then(r => r.ok ? r.json() : [])
+      .then((rows: { name: string; active: number | boolean }[]) => {
+        setProductLines(rows.filter(r => r.active).map(r => r.name));
+      })
+      .catch(() => { /* product lines are best-effort */ });
+  }, []);
+
   const [activeReport, setActiveReport] = useState<ReportId>(() => {
     if (initialReport && REPORTS.some((r) => r.id === initialReport)) {
       return initialReport as ReportId;
@@ -201,7 +215,7 @@ export default function ReportsPanelContent({
     return 'task-timesheet';
   });
   const [activePeriod, setActivePeriod] = useState<PeriodId>('last7');
-  const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
+  const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '', line: '' });
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
   const [shortcutMode, setShortcutMode] = useState(false);
@@ -236,7 +250,7 @@ export default function ReportsPanelContent({
 
   const activeReportDef = REPORTS.find((r) => r.id === activeReport) ?? REPORTS[0];
   const hasAnyFilter =
-    filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0) > 0;
+    filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0) + (lineFilter ? 1 : 0) > 0;
 
   function addChip(key: keyof Omit<FilterState, 'date'>, value: string) {
     setFilters((f) => ({ ...f, [key]: [...(f[key] as string[]), value] }));
@@ -248,7 +262,8 @@ export default function ReportsPanelContent({
     setFilters((f) => ({ ...f, [key]: [] }));
   }
   function clearAll() {
-    setFilters({ sn: [], task: [], wo: [], po: [], date: '' });
+    setFilters({ sn: [], task: [], wo: [], po: [], date: '', line: '' });
+    setLineFilter('');
   }
 
   async function sendComplianceReport() {
@@ -475,6 +490,35 @@ export default function ReportsPanelContent({
               {activeReportDef.filters.includes('task') && <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" suggestions={taskSuggestions} />}
               {activeReportDef.filters.includes('wo') && <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" suggestions={woSuggestions} />}
               {activeReportDef.filters.includes('po') && <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" />}
+              {productLines.length > 0 && (activeReportDef.filters.includes('sn') || activeReportDef.filters.includes('wo')) && (
+                <div className="flex flex-col gap-1">
+                  <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Product Line</label>
+                  <div className="relative rounded-sm" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', minHeight: '32px' }}>
+                    <select
+                      value={lineFilter}
+                      onChange={(e) => {
+                        setLineFilter(e.target.value);
+                        setFilters((f) => ({ ...f, line: e.target.value }));
+                      }}
+                      className="w-full h-full bg-transparent text-[10px] font-mono outline-none px-2 py-1 pr-6 appearance-none"
+                      style={{ color: lineFilter ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))', cursor: 'pointer' }}
+                    >
+                      <option value="">All lines</option>
+                      {productLines.map(pl => (
+                        <option key={pl} value={pl} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>{pl}</option>
+                      ))}
+                    </select>
+                    {lineFilter && (
+                      <button type="button"
+                        onClick={() => { setLineFilter(''); setFilters((f) => ({ ...f, line: '' })); }}
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 transition-opacity"
+                        aria-label="Clear product line filter">
+                        <X size={9} style={{ color: 'hsl(var(--portal-status-red))' }} />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
             {hasAnyFilter && <span className="text-[9px] font-mono mt-1 block" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>}
           </div>

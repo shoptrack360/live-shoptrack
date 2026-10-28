@@ -55,7 +55,7 @@ export interface MetricsSummary {
 const POLL_MS = 60_000;
 const TOKEN_KEY = 'lst_portal_token';
 
-export function useMetrics(enabled: boolean) {
+export function useMetrics(enabled: boolean, line?: string) {
   const [data, setData] = useState<MetricsSummary | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,7 +71,8 @@ export function useMetrics(enabled: boolean) {
       const token = typeof window !== 'undefined' ? sessionStorage.getItem(TOKEN_KEY) : null;
       const headers: Record<string, string> = {};
       if (token) headers['x-portal-token'] = token;
-      const res = await fetch('/api/metrics/summary', { headers });
+      const url = line ? '/api/metrics/summary?line=' + encodeURIComponent(line) : '/api/metrics/summary';
+      const res = await fetch(url, { headers });
       if (!res.ok) {
         setError('Failed to load metrics');
         return;
@@ -93,7 +94,8 @@ export function useMetrics(enabled: boolean) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  // line is included in the closure via the url variable above
+  }, [line]);
 
   useEffect(() => {
     if (!enabled) return;

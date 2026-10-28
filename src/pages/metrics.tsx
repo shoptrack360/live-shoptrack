@@ -15,7 +15,7 @@
  *   7. S/N Delivery Overview — KPI cards
  */
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -313,6 +313,9 @@ function ProductivityGauge({ actual, target }: { actual: number; target: number 
 
 export default function MetricsPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  // Optional ?line=TF-200 query param — filters metrics to a specific product line
+  const lineParam = searchParams.get('line') ?? undefined;
   const [authed, setAuthed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [snFilter, setSnFilter] = useState('');
@@ -326,7 +329,7 @@ export default function MetricsPage() {
     if (token) setAuthed(true);
   }, []);
 
-  const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useMetrics(authed);
+  const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useMetrics(authed, lineParam);
   const { tools: redTaggedTools } = useRedTaggedTools(authed);
 
   // ── Auth gate ──────────────────────────────────────────────────────────────

@@ -537,7 +537,7 @@ export default function SystemStatusPage() {
                   { phase: 3, label: 'Import template enrichment', status: 'live',    note: 'Optional productLine column on task-planning, wo-rev, aircraft · 2 new import modes' },
                   { phase: 4, label: 'Admin KPI Data tab',         status: 'live',    note: 'Workforce + Safety event logs · Performance metrics · 9th admin tab' },
                   { phase: 5, label: 'KPI dashboard live wiring',  status: 'live',    note: 'All 3 tabs live · Performance + Workforce + Safety · 60s poll' },
-                  { phase: 6, label: 'Module filtering',           status: 'pending', note: 'Clock-in dropdowns · Planning + Reports filters · ?line= param on monitors' },
+                  { phase: 6, label: 'Module filtering',           status: 'live',    note: 'Clock-in dropdowns · Planning + Reports filters · ?line= param on monitors' },
                   { phase: 7, label: 'GCP Datastream stream update', status: 'pending', note: 'Add workforce_events + safety_events to stream · 15-min GCP console step' },
                 ].map(p => (
                   <div key={p.phase} className="flex items-start gap-3 px-3 py-2.5 rounded-lg"

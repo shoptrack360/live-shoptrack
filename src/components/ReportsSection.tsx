@@ -209,6 +209,7 @@ interface FilterState {
   wo: string[];
   po: string[];
   date: string; // YYYY-MM-DD, empty = no filter
+  line: string; // product line, empty = all
 }
 
 type PeriodId = 'all-time' | 'daily' | 'last7' | 'weekly' | 'cum-monthly' | 'cum-yearly';
@@ -1809,7 +1810,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
   const [open, setOpen] = useState(false);
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
   const [activePeriod, setActivePeriod] = useState<PeriodId>('last7');
-  const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '' });
+  const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '', line: '' });
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
   // true when opened via a shortcut button — hides pill nav, shows direct report view

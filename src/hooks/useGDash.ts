@@ -132,7 +132,7 @@ async function fetchJson<T>(url: string): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export function useGDash(enabled: boolean) {
+export function useGDash(enabled: boolean, line?: string) {
   const [data,        setData]        = useState<GDashData | null>(null);
   const [loading,     setLoading]     = useState(false);
   const [error,       setError]       = useState<string | null>(null);
@@ -145,6 +145,8 @@ export function useGDash(enabled: boolean) {
 
   const fetchAll = useCallback(async () => {
     try {
+      // Build optional ?line= suffix for endpoints that support product line filtering
+      const lq = line ? '&line=' + encodeURIComponent(line) : '';
       // Use allSettled so a single failing endpoint shows stale data + error banner
       // instead of blanking the entire overhead monitor
       const [
@@ -156,12 +158,12 @@ export function useGDash(enabled: boolean) {
         recNcrResult,
         toolingCertsResult,
       ] = await Promise.allSettled([
-        fetchJson<MetricsSummary>('/api/metrics/summary'),
-        fetchJson<TechLogRow[]>('/api/timesheet/tech-log?period=daily'),
-        fetchJson<NcrLogRow[]>('/api/reports/ncr-log'),
-        fetchJson<QaNcrRow[]>('/api/reports/qa-ncr'),
-        fetchJson<QaActivityRow[]>('/api/reports/qa-activities?period=daily'),
-        fetchJson<RecNcrRow[]>('/api/reports/rec-ncr?period=daily'),
+        fetchJson<MetricsSummary>('/api/metrics/summary' + (lq ? '?' + lq.slice(1) : '')),
+        fetchJson<TechLogRow[]>('/api/timesheet/tech-log?period=daily' + lq),
+        fetchJson<NcrLogRow[]>('/api/reports/ncr-log' + (lq ? '?' + lq.slice(1) : '')),
+        fetchJson<QaNcrRow[]>('/api/reports/qa-ncr' + (lq ? '?' + lq.slice(1) : '')),
+        fetchJson<QaActivityRow[]>('/api/reports/qa-activities?period=daily' + lq),
+        fetchJson<RecNcrRow[]>('/api/reports/rec-ncr?period=daily' + lq),
         fetchJson<ToolingCertRow[]>('/api/admin/tooling-certs'),
       ]);
 

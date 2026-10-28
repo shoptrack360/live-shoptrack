@@ -12,7 +12,7 @@ import { planning } from 'virtual:content';
 const SESSION_KEY = 'lst_planning_planner';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
-interface AircraftRow   { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; }
+interface AircraftRow   { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; productLine?: string | null; }
 interface TaskRow       { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; teams?: string; }
 interface WorkOrderRow  { id: number; orderNumber: string; customerName: string | null; description: string | null; revLevel: string | null; active: boolean; }
 interface HistoryRow    {
@@ -128,6 +128,19 @@ function AircraftTab({ planner }: { planner: string }) {
   const [editModel, setEditModel] = useState('');
   const [editDesc, setEditDesc] = useState('');
   const [showReport, setShowReport] = useState(false);
+  // Product line filter — populated from tenant_product_lines
+  const [lineFilter, setLineFilter]     = useState('');
+  const [productLines, setProductLines] = useState<string[]>([]);
+
+  useEffect(() => {
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+    fetch('/api/admin/product-lines', { headers: token ? { 'X-Portal-Token': token } : {} })
+      .then(r => r.ok ? r.json() : [])
+      .then((pl: { name: string; active: number | boolean }[]) => {
+        setProductLines(pl.filter(p => p.active).map(p => p.name));
+      })
+      .catch(() => { /* best-effort */ });
+  }, []);
 
   const load = useCallback(() => {
     setLoading(true);
@@ -176,9 +189,22 @@ function AircraftTab({ planner }: { planner: string }) {
         {err && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
         <PrimaryBtn onClick={handleAdd} disabled={adding}>{adding ? 'Adding…' : '+ Add Aircraft'}</PrimaryBtn>
       </div>
-      <div className="flex items-center justify-between mb-2">
+      <div className="flex items-center justify-between mb-2 gap-3 flex-wrap">
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>{loading ? 'Loading…' : `${rows.length} aircraft`}</p>
-        <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
+        <div className="flex items-center gap-2">
+          {productLines.length > 0 && (
+            <select
+              value={lineFilter}
+              onChange={e => setLineFilter(e.target.value)}
+              className="text-[10px] font-mono rounded-sm px-2 py-1 outline-none"
+              style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: lineFilter ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}
+            >
+              <option value="">All product lines</option>
+              {productLines.map(pl => <option key={pl} value={pl}>{pl}</option>)}
+            </select>
+          )}
+          <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
+        </div>
       </div>
       <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
         <table className="text-xs w-full border-collapse" style={{ minWidth: '600px' }}>
@@ -192,7 +218,7 @@ function AircraftTab({ planner }: { planner: string }) {
           <tbody>
             {rows.length === 0 && !loading ? (
               <tr><td colSpan={5} className="px-4 py-6 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>No aircraft yet — add one above</td></tr>
-            ) : rows.map((r, i) => (
+            ) : rows.filter(r => !lineFilter || r.productLine === lineFilter).map((r, i) => (
               <tr key={r.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
                 {editId === r.id ? (
                   <>
