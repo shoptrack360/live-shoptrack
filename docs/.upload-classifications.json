@@ -8431,6 +8431,22 @@
       "classifiedAt": 1793221349455,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793220829408_file_C_10Rj372K.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a form interface showing an email send failure error. User is asking for troubleshooting help, not requesting any site build or design work.",
+      "fileName": "screenshot-2026-10-28T21-18-22.jpg",
+      "classifiedAt": 1793222310205,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793222302464_file_OraKzugdvI.jpg"
     }
   ]
 }
