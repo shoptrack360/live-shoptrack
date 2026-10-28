@@ -25,11 +25,12 @@ import { logAudit } from '../../../lib/audit.js';
 const MAX_ROWS = 1000;
 
 interface AircraftImportRow {
-  serialNumber:  string;
-  model?:        string | null;
-  description?:  string | null;
-  productLine?:  string | null; // e.g. "TF-200" — optional
-  deliveryDate?: string | null; // YYYY-MM-DD — optional, dashboard use
+  serialNumber:          string;
+  model?:                string | null;
+  description?:          string | null;
+  productLine?:          string | null; // e.g. "TF-200" — optional
+  deliveryDate?:         string | null; // YYYY-MM-DD — maps to promiseDeliveryDate
+  promiseDeliveryDate?:  string | null; // alias accepted directly
 }
 
 interface RowResult {
@@ -60,7 +61,8 @@ export default async function handler(req: Request, res: Response) {
           model:        raw.model?.toString().trim()                      || null,
           description:  raw.description?.toString().trim()                || null,
           productLine:  raw.productLine?.toString().trim().toUpperCase()  || null,
-          deliveryDate: raw.deliveryDate?.toString().trim()               || null,
+          deliveryDate:        raw.deliveryDate?.toString().trim()              || null,
+          promiseDeliveryDate: (raw.promiseDeliveryDate ?? raw.deliveryDate)?.toString().trim() || null,
         },
       };
     });
@@ -107,7 +109,8 @@ export default async function handler(req: Request, res: Response) {
           model:        v.row.model        ?? null,
           description:  v.row.description  ?? null,
           productLine:  v.row.productLine  ?? null,
-          deliveryDate: v.row.deliveryDate ?? null,
+          deliveryDate:        v.row.deliveryDate        ?? null,
+          promiseDeliveryDate: v.row.promiseDeliveryDate ?? null,
           active:       true,
         });
         results.push({ serialNumber: sn, status: 'inserted' });
