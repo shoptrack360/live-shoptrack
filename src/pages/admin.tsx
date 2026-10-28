@@ -1264,8 +1264,6 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
 
 // ── System Status Tab ──────────────────────────────────────────────────────────
 const SYS_STATUS_SESSION_KEY = 'lst_admin_sys_status';
-const SYS_STATUS_USER = 'admin';
-const SYS_STATUS_PASS = 'eF2@irplane';
 
 // ── PinGate — Admin login gate ─────────────────────────────────────────────────
 function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, token: string) => void }) {
@@ -1572,17 +1570,34 @@ function SystemStatusGate({ onUnlock }: {onUnlock: () => void;}) {
   const [pass, setPass] = useState('');
   const [err, setErr] = useState('');
   const [shaking, setShaking] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (username.trim() === SYS_STATUS_USER && pass.trim() === SYS_STATUS_PASS) {
-      sessionStorage.setItem(SYS_STATUS_SESSION_KEY, '1');
-      onUnlock();
-    } else {
-      setErr('Invalid credentials');
-      setPass('');
+    setLoading(true);
+    setErr('');
+    try {
+      const res = await adminFetch('/api/admin/admin-auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: username.trim(), passcode: pass.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.role === 'owner') {
+        sessionStorage.setItem(SYS_STATUS_SESSION_KEY, '1');
+        onUnlock();
+      } else {
+        setErr(data.message ?? 'Invalid credentials');
+        setPass('');
+        setShaking(true);
+        setTimeout(() => setShaking(false), 500);
+      }
+    } catch {
+      setErr('Connection error — try again');
       setShaking(true);
       setTimeout(() => setShaking(false), 500);
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -1635,10 +1650,10 @@ function SystemStatusGate({ onUnlock }: {onUnlock: () => void;}) {
           {err && <p className="text-xs text-center" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
           <button
             type="submit"
+            disabled={loading}
             className="w-full py-2.5 rounded text-xs font-bold tracking-[0.2em] uppercase font-mono transition-all"
-            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: 'pointer' }}>
-            
-            ⚡ Authorize
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', cursor: loading ? 'wait' : 'pointer', opacity: loading ? 0.7 : 1 }}>
+            {loading ? '…' : '⚡ Authorize'}
           </button>
         </form>
       </div>
