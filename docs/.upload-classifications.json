@@ -8527,6 +8527,22 @@
       "classifiedAt": 1793230785547,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793230682998_file_xBIR5BTv8S.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A task template specification document defining task numbering and revision level requirements (T-5001 Rev A, T-5002 Rev B). Provides structural/administrative guidance for task management.",
+      "fileName": "screenshot-2026-10-28T23-46-18.jpg",
+      "classifiedAt": 1793231183482,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793231179272_file_sL--SoFAP9.jpg"
     }
   ]
 }
