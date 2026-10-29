@@ -704,11 +704,11 @@ export default function HomePage() {
                           key={label}
                           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-semibold tracking-[0.06em]"
                           style={{
-                            border: '1px solid hsl(var(--accent) / 0.5)',
+                            border: '1px solid hsl(var(--logo-green) / 0.5)',
                             color: 'hsl(var(--foreground))',
-                            background: 'hsl(var(--accent) / 0.06)',
+                            background: 'hsl(var(--logo-green) / 0.06)',
                           }}>
-                          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--accent))' }} />
+                          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--logo-green))' }} />
                           {label}
                         </span>
                       ))}
