@@ -8609,6 +8609,26 @@
       "storedUploadFilename": "e8miftci25_1793234168782_file_bBx5OBDLKY.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/sn-delete-issue-1"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0099ff",
+        "#ff3333",
+        "#1a1a1a"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a UI panel showing a search interface and a delete action with S/N identifier. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-10-29T00-44-36.jpg",
+      "classifiedAt": 1793234681438,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793234676865_file_xlOEABJpOI.jpg"
     }
   ]
 }
