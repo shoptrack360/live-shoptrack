@@ -717,7 +717,7 @@ export default function HomePage() {
                             size={10}
                             strokeWidth={2.5}
                             className="shrink-0"
-                            style={{ color: 'hsl(var(--accent))' }}
+                            style={{ color: 'hsl(var(--logo-green))' }}
                           />
                           {label}
                         </span>
