@@ -16,6 +16,7 @@ import { isOriginAllowed } from "../utils/postMessage";
 import type { HoveredElement } from "../hooks/useImageHoverDetection";
 import { Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Expand, Image, MousePointerClick, Move, Pencil, Sparkles, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { isClickable, isTextElement, isTextBlockElement, isListElement, isTextFixSaveable } from "../utils/element-detection";
+import { findEditableContainer } from "../utils/text-editing-helpers";
 import { findSelectableContainerAncestor, isSelectableContainer } from "../utils/container-selection";
 import { classifyDeleteStrategy, dispatchElementDelete, type DeleteStrategy } from "../utils/delete-strategy";
 import { followClickableElement, resolveFollowTarget } from "../utils/link-follow";
@@ -151,6 +152,7 @@ interface ElementHoverBarProps {
   onDismiss?: () => void;
   saveStatus: SaveStatus;
   nonTextBarEnabled?: boolean;
+  cmsInlineEditEnabled?: boolean;
 }
 
 export default function ElementHoverBar({
@@ -165,6 +167,7 @@ export default function ElementHoverBar({
   onDismiss,
   saveStatus,
   nonTextBarEnabled = false,
+  cmsInlineEditEnabled = false,
 }: ElementHoverBarProps) {
   const { element } = hoveredElement;
   const isImage = hoveredElement.type === "image";
@@ -232,13 +235,27 @@ export default function ElementHoverBar({
   const fix = useTextFix(saveStatus);
   const speech = useSpeechBridge();
 
-  // Outline overlay + pointer cursor on the hovered element.
+  // Text a click would open for inline editing shows the insertion cursor; every
+  // other anchor (images, containers, read-only or dynamic text) keeps the pointer.
+  // Must resolve through the click path's resolver so the cue matches the click.
+  const hoverCursor: "text" | "pointer" = useMemo(
+    (): "text" | "pointer" =>
+      hoveredElement.type === "content" && findEditableContainer(element, cmsInlineEditEnabled) !== null ? "text" : "pointer",
+    [hoveredElement.type, element, cmsInlineEditEnabled],
+  );
+  useEffect(() => {
+    element.style.cursor = hoverCursor;
+    return () => {
+      element.style.cursor = "";
+    };
+  }, [element, hoverCursor]);
+
+  // Outline overlay on the hovered element.
   // Uses a fixed-position div so the outline stays visible even when
   // useTextEditing hides the element (visibility:hidden) for Lexical editing.
   const outlineRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     ensureHoverPulseKeyframes();
-    element.style.cursor = "pointer";
     const overlay = document.createElement("div");
     overlay.setAttribute("data-airo-dev-tools", "");
     overlay.setAttribute("data-airo-hover-overlay", "");
@@ -273,7 +290,6 @@ export default function ElementHoverBar({
     return () => {
       overlay.remove();
       outlineRef.current = null;
-      element.style.cursor = "";
       window.removeEventListener("scroll", updatePos, true);
       window.removeEventListener("resize", updatePos);
       elementResizeObserver.disconnect();

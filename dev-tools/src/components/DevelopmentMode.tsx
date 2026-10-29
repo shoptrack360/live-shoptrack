@@ -1664,6 +1664,7 @@ export default function DevelopmentMode() {
           onDismiss={isContainerSelectActive ? clearToolbarAnchor : undefined}
           saveStatus={saveStatus}
           nonTextBarEnabled={isNonTextBarEnabled}
+          cmsInlineEditEnabled={cmsInlineEditEnabled}
         />
       )}
       {isContainerSelectActive && isEditModeActive && !isManagedDoc && !toolbarMode && effectiveElement && pointerPosition && !(isMultiSelectActive && effectiveElement.element.hasAttribute("data-ai-selected-num")) ? (

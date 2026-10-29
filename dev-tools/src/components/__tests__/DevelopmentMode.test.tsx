@@ -15,6 +15,7 @@ const openToolbarFor = vi.fn();
 
 let hoverBarProps: {
   onSelectParent?: (container: HTMLElement) => void;
+  cmsInlineEditEnabled?: boolean;
 } | null = null;
 
 let hoveredElement: HoveredElement;
@@ -63,6 +64,7 @@ vi.mock('../../hooks/usePreviewEditInteraction', () => ({
 vi.mock('../ElementHoverBar', () => ({
   default: function ElementHoverBarStub(props: {
     onSelectParent?: (container: HTMLElement) => void;
+    cmsInlineEditEnabled?: boolean;
   }): ReactElement {
     hoverBarProps = props;
     return createElement('div', { 'data-testid': 'element-hover-bar-stub' });
@@ -215,6 +217,20 @@ describe('DevelopmentMode EDIT_MODE_ENABLED containerSelectEnabled wiring', () =
     expect(openToolbarFor).toHaveBeenCalledWith({
       type: 'container',
       element: section,
+    });
+  });
+
+  it('forwards cmsInlineEditEnabled from EDIT_MODE_ENABLED to the hover bar', async () => {
+    render(createElement(DevelopmentMode));
+
+    dispatchEditModeEnabled({ cmsInlineEditEnabled: true });
+    await waitFor(() => {
+      expect(hoverBarProps?.cmsInlineEditEnabled).toBe(true);
+    });
+
+    dispatchEditModeEnabled({ cmsInlineEditEnabled: false });
+    await waitFor(() => {
+      expect(hoverBarProps?.cmsInlineEditEnabled).toBe(false);
     });
   });
 

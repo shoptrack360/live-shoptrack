@@ -54,7 +54,8 @@ vi.mock('../../utils/device', () => ({
   isTouchDevice: vi.fn(() => false),
 }));
 
-vi.mock('../../utils/element-detection', () => ({
+vi.mock('../../utils/element-detection', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../utils/element-detection')>()),
   isClickable: vi.fn(() => false),
   isTextElement: vi.fn(() => false),
   isTextBlockElement: vi.fn(() => false),
@@ -183,6 +184,111 @@ beforeEach(() => {
   vi.stubGlobal('ResizeObserver', class ResizeObserver {
     observe = vi.fn();
     disconnect = vi.fn();
+  });
+});
+
+function makeTextElement(attrs: Record<string, string>): HTMLElement {
+  const paragraph: HTMLElement = document.createElement('p');
+  paragraph.textContent = 'Welcome to our studio';
+  Object.entries(attrs).forEach(([key, value]) => paragraph.setAttribute(key, value));
+  document.body.appendChild(paragraph);
+  return paragraph;
+}
+
+function renderContentHover(element: HTMLElement, cmsInlineEditEnabled: boolean) {
+  return render(
+    createElement(ElementHoverBar, {
+      hoveredElement: { type: 'content', element },
+      isMultiSelectActive: false,
+      toolbarMode: false,
+      setToolbarMode: vi.fn(),
+      onMouseEnter: vi.fn(),
+      onMouseLeave: vi.fn(),
+      saveStatus: 'idle',
+      cmsInlineEditEnabled,
+    })
+  );
+}
+
+describe('ElementHoverBar - hover cursor', () => {
+  it('shows the text cursor over source-mapped editable text', () => {
+    const paragraph: HTMLElement = makeTextElement({ 'data-dev-file': 'src/pages/index.tsx', 'data-dev-editable': 'text' });
+
+    renderContentHover(paragraph, false);
+
+    expect(paragraph.style.cursor).toBe('text');
+  });
+
+  it('shows the text cursor over content-bound text only when CMS inline editing is on', () => {
+    const control: HTMLElement = makeTextElement({ 'data-dev-content-key': 'hero.title' });
+    const { unmount } = renderContentHover(control, false);
+    expect(control.style.cursor).toBe('pointer');
+    unmount();
+
+    const treatment: HTMLElement = makeTextElement({ 'data-dev-content-key': 'hero.title' });
+    renderContentHover(treatment, true);
+    expect(treatment.style.cursor).toBe('text');
+  });
+
+  it('shows the text cursor over an inline-only heading that a click opens for editing', () => {
+    const wrapper: HTMLElement = document.createElement('div');
+    const heading: HTMLElement = document.createElement('i');
+    heading.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    heading.textContent = 'Crafted with care';
+    wrapper.appendChild(heading);
+    document.body.appendChild(wrapper);
+
+    renderContentHover(heading, false);
+
+    expect(heading.style.cursor).toBe('text');
+  });
+
+  it('shows the text cursor over a block with a manual line break, matching the click resolver', () => {
+    // The hover anchor is always the absorbed block (deferToAbsorber bubbles an
+    // inline child like <span>/<strong> up to its nearest p/h*/li/etc. ancestor
+    // before ElementHoverBar ever sees it), never the raw inline child a click
+    // can land on. findEditableContainer already resolves that block directly —
+    // reaching the same "editable" outcome resolveEditableContainer/findBrSegment
+    // give a click landing anywhere inside it, including on either side of the
+    // <br>. No bare-text-node caret lookup (findBrSegment's wrapBareTextNode) is
+    // needed to answer the cursor's yes/no question.
+    const heading: HTMLElement = document.createElement('h1');
+    heading.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    heading.setAttribute('data-dev-editable', 'text');
+    heading.innerHTML = 'Hello<br /><span>World</span>';
+    document.body.appendChild(heading);
+
+    renderContentHover(heading, false);
+
+    expect(heading.style.cursor).toBe('text');
+  });
+
+  it('keeps the pointer over read-only content text even when CMS inline editing is on', () => {
+    const paragraph: HTMLElement = makeTextElement({
+      'data-dev-content-key': 'directory.items[0].name',
+      'data-dev-content-readonly': '',
+    });
+
+    renderContentHover(paragraph, true);
+
+    expect(paragraph.style.cursor).toBe('pointer');
+  });
+
+  it('keeps the pointer over an image anchor', () => {
+    const img: HTMLElement = makeImageElement();
+
+    renderHoverBar(makeImageHover(img));
+
+    expect(img.style.cursor).toBe('pointer');
+  });
+
+  it('clears the cursor when the hover bar unmounts', () => {
+    const paragraph: HTMLElement = makeTextElement({ 'data-dev-file': 'src/pages/index.tsx', 'data-dev-editable': 'text' });
+    const { unmount } = renderContentHover(paragraph, false);
+
+    unmount();
+
+    expect(paragraph.style.cursor).toBe('');
   });
 });
 
