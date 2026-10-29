@@ -36,6 +36,8 @@ export const seoRoutes: SeoRoute[] = [
   { path: "/wo-tracker", changefreq: "monthly", priority: 0.8 },
   { path: "/admin", changefreq: "monthly", priority: 0.8 },
   { path: "/planning", changefreq: "monthly", priority: 0.8 },
+  { path: "/planning/tf-product-structure", changefreq: "monthly", priority: 0.5 },
+  { path: "/planning/qd-product-structure", changefreq: "monthly", priority: 0.5 },
   { path: "/ncr", changefreq: "monthly", priority: 0.8 },
   { path: "/qa-tracker", changefreq: "monthly", priority: 0.8 },
   { path: "/receiving", changefreq: "monthly", priority: 0.8 },

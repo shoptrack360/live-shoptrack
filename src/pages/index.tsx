@@ -3,7 +3,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, User, Shield, Cpu, Building2, Database, Gauge, HelpCircle, LogOut, Share2, Truck } from 'lucide-react';
+import { Zap, AlertTriangle, ShieldCheck, ClipboardCheck, Wrench, GraduationCap, ClipboardList, Package, Clock, CheckSquare, FilePen, QrCode, KeyRound, ChevronDown, Warehouse, Fingerprint, BarChart2, Activity, MonitorDot, TrendingUp, Coffee, ChevronRight, UserCog, Settings2, BookOpen, BookMarked, User, Shield, Cpu, Building2, Database, Gauge, HelpCircle, LogOut, Share2, Truck, Layers } from 'lucide-react';
 
 import WorkspaceView from '@/components/WorkspaceView';
 import ContactModal from '@/components/ContactModal';
@@ -1408,10 +1408,12 @@ export default function HomePage() {
                         </div>
                       </SectionBand>
 
-                      <SectionBand label="Planning" moduleCount={2} accent={accentPlan}>
+                      <SectionBand label="Planning" moduleCount={4} accent={accentPlan}>
                         <div className="grid grid-cols-2 gap-1">
-                          <SectionTile Icon={ClipboardList} label="Product Planning" accent={accentPlan} onClick={() => navigate('/planning')} />
-                          <SectionTile Icon={FilePen}       label="WO Planning"      accent={accentPlan} onClick={() => navigate('/wo-template')} />
+                          <SectionTile Icon={ClipboardList} label="Product Planning"    accent={accentPlan} onClick={() => navigate('/planning')} />
+                          <SectionTile Icon={FilePen}       label="WO Planning"         accent={accentPlan} onClick={() => navigate('/wo-template')} />
+                          <SectionTile Icon={Layers}        label="TF-200 Prod. Struct." accent={accentPlan} onClick={() => navigate('/planning/tf-product-structure')} />
+                          <SectionTile Icon={Layers}        label="QD-400 Prod. Struct." accent={accentPlan} onClick={() => navigate('/planning/qd-product-structure')} />
                         </div>
                       </SectionBand>
                     </div>

@@ -36,6 +36,7 @@ import { migrateWorkOrdersRevLevel } from "./db/migrate-work-orders-rev-level.js
 import { migrateWorkOrdersColumns } from "./db/migrate-work-orders-columns.js";
 import { migrateBaselineSnapshots } from "./db/migrate-baseline-snapshots.js";
 import { migrateKpiEvents } from "./db/migrate-kpi-events.js";
+import { migrateProductStructures } from "./db/migrate-product-structures.js";
 import { migrateProductLines } from "./db/migrate-product-lines.js";
 import { migrateDeliveryWorkforce } from "./db/migrate-delivery-workforce.js";
 import { migrateNcrOrigin } from "./db/migrate-ncr-origin.js";
@@ -599,6 +600,7 @@ void migrateWorkOrdersRevLevel();
 void migrateWorkOrdersColumns();
 void migrateBaselineSnapshots();
 void migrateKpiEvents();
+void migrateProductStructures();
 void migratePerformanceIndexes();
 void migrateProductLines();
 void migrateDeliveryWorkforce();
@@ -616,6 +618,12 @@ import admin__registry__task_planning__get from "./api/admin/registry/task-plann
 import admin__registry__task_planning__patch from "./api/admin/registry/task-planning-PATCH.js";
 import admin__registry__task_planning__delete from "./api/admin/registry/task-planning-DELETE.js";
 import admin__registry__task_planning__by_sn__delete from "./api/admin/registry/task-planning-by-sn-DELETE.js";
+import planning__ps__get from "./api/planning/product-structure-GET.js";
+import planning__ps__post from "./api/planning/product-structure-POST.js";
+import planning__ps__delete from "./api/planning/product-structure-DELETE.js";
+import planning__ps__baseline from "./api/planning/product-structure-baseline-POST.js";
+import planning__ps__rev_update from "./api/planning/product-structure-rev-update-POST.js";
+import planning__ps_records__get from "./api/planning/ps-records-GET.js";
 import admin__registry__tasks__get from "./api/admin/registry/tasks-GET.js";
 import admin__registry__tasks__delete from "./api/admin/registry/tasks-DELETE.js";
 import admin__import__aircraft__post from "./api/admin/import/aircraft-POST.js";
@@ -649,6 +657,14 @@ app.delete("/api/admin/registry/inventory/:id", admin__registry__inventory__dele
 app.get("/api/admin/registry/task-planning", admin__registry__task_planning__get);
 app.patch("/api/admin/registry/task-planning/:id", admin__registry__task_planning__patch);
 app.delete("/api/admin/registry/task-planning/by-sn/:sn", admin__registry__task_planning__by_sn__delete);
+
+// ── Product Structure (Planning module) ───────────────────────────────────────
+app.get("/api/planning/product-structure",          planning__ps__get);
+app.post("/api/planning/product-structure",         planning__ps__post);
+app.delete("/api/planning/product-structure/:id",   planning__ps__delete);
+app.post("/api/planning/product-structure/baseline",    planning__ps__baseline);
+app.post("/api/planning/product-structure/rev-update",  planning__ps__rev_update);
+app.get("/api/planning/ps-records",                 planning__ps_records__get);
 app.delete("/api/admin/registry/task-planning/:id", admin__registry__task_planning__delete);
 app.get("/api/admin/registry/tasks", admin__registry__tasks__get);
 app.delete("/api/admin/registry/tasks/:id", admin__registry__tasks__delete);

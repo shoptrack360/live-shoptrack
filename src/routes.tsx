@@ -10,6 +10,8 @@ import AdminPage from './pages/admin';
 // production bundles.
 import ProdNotFoundPage from './pages/_404';
 import PlanningPage from './pages/planning';
+import TfProductStructurePage from './pages/tf-product-structure';
+import QdProductStructurePage from './pages/qd-product-structure';
 import NcrPage from './pages/ncr';
 import WoTrackerPage from './pages/wo-tracker';
 import QaTrackerPage from './pages/qa-tracker';
@@ -64,6 +66,14 @@ export const routes: RouteObject[] = [
   {
     path: '/planning',
     element: <PlanningPage />,
+  },
+  {
+    path: '/planning/tf-product-structure',
+    element: <TfProductStructurePage />,
+  },
+  {
+    path: '/planning/qd-product-structure',
+    element: <QdProductStructurePage />,
   },
   {
     path: '/ncr',

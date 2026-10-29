@@ -313,6 +313,47 @@ export const stockroomMovement = mysqlTable('stockroom_movement', {
   index('idx_stockroom_movement_inventory').on(t.inventoryId),
 ]);
 
+
+// ── Product Structures ────────────────────────────────────────────────────────
+// One row per (tenant, productLine, aircraftNumber) — the live PS assignment.
+// baselinedAt is set when the first baseline stamp is run for this S/N.
+export const productStructures = mysqlTable('product_structures', {
+  id:              int('id').primaryKey().autoincrement(),
+  tenantId:        int('tenant_id').notNull().default(1),
+  productLine:     varchar('product_line', { length: 50 }).notNull(),   // 'TF-200' | 'QD-400'
+  aircraftNumber:  varchar('aircraft_number', { length: 64 }).notNull(),
+  model:           varchar('model', { length: 64 }),
+  baselinedAt:     timestamp('baselined_at'),
+  baselinedBy:     varchar('baselined_by', { length: 64 }),
+  taskCount:       int('task_count').notNull().default(0),
+  status:          varchar('status', { length: 32 }).notNull().default('pending'), // 'pending' | 'baselined'
+  createdAt:       timestamp('created_at').defaultNow(),
+  updatedAt:       timestamp('updated_at').defaultNow().onUpdateNow(),
+}, (t) => [
+  index('idx_product_structures_tenant').on(t.tenantId),
+  uniqueIndex('idx_product_structures_unique').on(t.tenantId, t.productLine, t.aircraftNumber),
+]);
+
+// ── PS Records (immutable baseline + rev-change log) ─────────────────────────
+// Every baseline stamp and every rev-effectivity change writes a row here.
+// eventType: 'baseline' | 'rev_change' | 'import_snapshot'
+export const psRecords = mysqlTable('ps_records', {
+  id:              int('id').primaryKey().autoincrement(),
+  tenantId:        int('tenant_id').notNull().default(1),
+  eventType:       varchar('event_type', { length: 32 }).notNull(),
+  productLine:     varchar('product_line', { length: 50 }),
+  aircraftNumber:  varchar('aircraft_number', { length: 64 }),
+  taskNumber:      varchar('task_number', { length: 64 }),
+  fromRev:         varchar('from_rev', { length: 32 }),
+  toRev:           varchar('to_rev', { length: 32 }),
+  effectiveSn:     varchar('effective_sn', { length: 64 }),  // S/N from which new rev is effective
+  taskCount:       int('task_count'),
+  snapshotJson:    text('snapshot_json'),                    // full task list JSON for baseline/import events
+  performedBy:     varchar('performed_by', { length: 64 }),
+  notes:           varchar('notes', { length: 255 }),
+  createdAt:       timestamp('created_at').defaultNow(),
+}, (t) => [index('idx_ps_records_tenant').on(t.tenantId)]);
+
 // ── Planning History (audit log) ───────────────────────────────────────────────
 // Every mutation to aircraft, tasks, or work orders after the baseline is recorded here.
 export const planningHistory = mysqlTable('planning_history', {
