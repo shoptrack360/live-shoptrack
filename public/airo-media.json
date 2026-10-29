@@ -290,5 +290,9 @@
   "debug/sn-delete-issue-1": {
     "mediaType": "image",
     "currentUrl": "/airo-assets/uploads/debug-sn-delete-issue-1-d6e8721a.jpg"
+  },
+  "debug/sn-delete-issue-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-sn-delete-issue-2-19566f64.jpg"
   }
 }

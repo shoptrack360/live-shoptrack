@@ -1228,5 +1228,19 @@
     },
     "uploadContentHash": "eb87a353fab6307f12704a3f88ad1ace27c618a748ad1e18603dbfe83b87563d",
     "caption": "database table rows identification numbers"
+  },
+  "debug/sn-delete-issue-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-sn-delete-issue-2-19566f64.jpg",
+    "searchQuery": "delete all rows by serial number interface",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-29T00:45:39.689Z",
+    "lastUpdated": "2026-10-29T00:45:39.689Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-sn-delete-issue-2-19566f64.jpg": "e8miftci25_1793234676865_file_xlOEABJpOI.jpg"
+    },
+    "uploadContentHash": "07640b9db4d7db852a0a38ec8484d89d598dc8be7da394327196e385bfa8b8ec",
+    "caption": "delete all rows by serial number interface"
   }
 }
