@@ -11,6 +11,7 @@ import {
   MAX_CONSECUTIVE_RECOVERY_RELOADS,
   presentCompileError,
   RECOVERY_RELOAD_GRACE_MS,
+  RENDER_SUCCESS_MOUNT_WAIT_MS,
   RENDER_SUCCESS_QUIET_WINDOW_MS,
   resetErrorClientForTest,
 } from '../error-client';
@@ -514,6 +515,108 @@ describe('error-client compile-error overlay', () => {
       advanceCycleId();
 
       vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS);
+
+      expect(renderSuccessCalls(fakeParent).length).toBe(0);
+    });
+
+    function emptyAppRoot(): HTMLElement {
+      const appEl = document.createElement('div');
+      appEl.id = 'app';
+      document.body.appendChild(appEl);
+      return appEl;
+    }
+
+    it('posts render-success once #app mounts after the quiet window', async () => {
+      const appEl = emptyAppRoot();
+      const fakeParent = makeEmbedded();
+      vi.resetModules();
+      await import('../error-client');
+      const { getCurrentCycleId } = await import('../cycle-state');
+      const cycleId = getCurrentCycleId();
+
+      vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS);
+      expect(renderSuccessCalls(fakeParent).length).toBe(0);
+
+      appEl.appendChild(document.createElement('main'));
+      await Promise.resolve();
+      expect(renderSuccessCalls(fakeParent).length).toBe(0);
+      vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS);
+
+      const calls = renderSuccessCalls(fakeParent);
+      expect(calls.length).toBe(1);
+      expect(calls[0][0]).toEqual({ type: 'render-success', cycleId });
+    });
+
+    it('does NOT post for a cycle superseded while waiting for mount', async () => {
+      const appEl = emptyAppRoot();
+      const fakeParent = makeEmbedded();
+      vi.resetModules();
+      await import('../error-client');
+      const { advanceCycleId } = await import('../cycle-state');
+
+      vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS);
+      advanceCycleId();
+      appEl.appendChild(document.createElement('main'));
+      await Promise.resolve();
+
+      expect(renderSuccessCalls(fakeParent).length).toBe(0);
+    });
+
+    it('does NOT post when the cycle errors before the late mount', async () => {
+      const appEl = emptyAppRoot();
+      const fakeParent = makeEmbedded();
+      vi.resetModules();
+      await import('../error-client');
+      const { markCurrentCycleErrored } = await import('../cycle-state');
+
+      vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS);
+      markCurrentCycleErrored();
+      appEl.appendChild(document.createElement('main'));
+      await Promise.resolve();
+
+      expect(renderSuccessCalls(fakeParent).length).toBe(0);
+    });
+
+    it('does NOT post when the cycle errors within the quiet window after a late mount', async () => {
+      const appEl = emptyAppRoot();
+      const fakeParent = makeEmbedded();
+      vi.resetModules();
+      await import('../error-client');
+      const { markCurrentCycleErrored } = await import('../cycle-state');
+
+      vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS);
+      appEl.appendChild(document.createElement('main'));
+      await Promise.resolve();
+      markCurrentCycleErrored();
+      vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS);
+
+      expect(renderSuccessCalls(fakeParent).length).toBe(0);
+    });
+
+    it('does NOT post when #app empties again within the quiet window after a late mount', async () => {
+      const appEl = emptyAppRoot();
+      const fakeParent = makeEmbedded();
+      vi.resetModules();
+      await import('../error-client');
+
+      vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS);
+      appEl.appendChild(document.createElement('main'));
+      await Promise.resolve();
+      appEl.replaceChildren();
+      vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS);
+
+      expect(renderSuccessCalls(fakeParent).length).toBe(0);
+    });
+
+    it('stops waiting after RENDER_SUCCESS_MOUNT_WAIT_MS when #app never mounts', async () => {
+      const appEl = emptyAppRoot();
+      const fakeParent = makeEmbedded();
+      vi.resetModules();
+      await import('../error-client');
+
+      vi.advanceTimersByTime(RENDER_SUCCESS_QUIET_WINDOW_MS + RENDER_SUCCESS_MOUNT_WAIT_MS);
+      appEl.appendChild(document.createElement('main'));
+      await Promise.resolve();
 
       expect(renderSuccessCalls(fakeParent).length).toBe(0);
     });

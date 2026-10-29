@@ -64,13 +64,39 @@ function beginNewRenderCycle(): void {
  */
 export const RENDER_SUCCESS_QUIET_WINDOW_MS = 1000;
 
+/**
+ * Backstop for waiting on a late first mount of `#app` after the quiet
+ * window. Matches the file's other "wait for #app to mount" backstops.
+ */
+export const RENDER_SUCCESS_MOUNT_WAIT_MS = 30000;
+
 let renderSuccessTimer: ReturnType<typeof setTimeout> | null = null;
+let renderSuccessMountObserver: MutationObserver | null = null;
+let renderSuccessMountBackstop: ReturnType<typeof setTimeout> | null = null;
+
+function cancelPendingRenderSuccess(): void {
+  if (renderSuccessTimer !== null) {
+    clearTimeout(renderSuccessTimer);
+    renderSuccessTimer = null;
+  }
+  if (renderSuccessMountBackstop !== null) {
+    clearTimeout(renderSuccessMountBackstop);
+    renderSuccessMountBackstop = null;
+  }
+  if (renderSuccessMountObserver !== null) {
+    renderSuccessMountObserver.disconnect();
+    renderSuccessMountObserver = null;
+  }
+}
 
 /**
  * Schedule a `render-success` beacon for `cycleId` after a quiet window,
- * provided no error has been recorded for that cycle and the app has
- * mounted by then. Called after the initial module-load cycle (covers
- * cold load / full reload) and after every successful HMR update.
+ * provided no error has been recorded for that cycle. If `#app` has not
+ * mounted yet when the window ends, wait for its first mount (up to
+ * `RENDER_SUCCESS_MOUNT_WAIT_MS`), then apply a fresh quiet window from
+ * that mount instead of skipping the load. Called
+ * after the initial module-load cycle (covers cold load / full reload)
+ * and after every successful HMR update.
  *
  * This is a positive counterpart to the existing error-only beacon
  * pipeline: the server-side post-stream validator uses it to require
@@ -81,19 +107,49 @@ let renderSuccessTimer: ReturnType<typeof setTimeout> | null = null;
  * already has.
  */
 function scheduleRenderSuccessCheck(cycleId: number): void {
-  if (renderSuccessTimer !== null) {
-    clearTimeout(renderSuccessTimer);
-  }
+  cancelPendingRenderSuccess();
   renderSuccessTimer = setTimeout(() => {
     renderSuccessTimer = null;
-    if (cycleId !== getCurrentCycleId() || hasCurrentCycleErrored() || !appHasMounted()) {
+    const isStaleOrErrored = (): boolean =>
+      cycleId !== getCurrentCycleId() || hasCurrentCycleErrored();
+    const post = (): void => {
+      if (isStaleOrErrored() || !appHasMounted()) {
+        return;
+      }
+      try {
+        postToParent({ type: 'render-success', cycleId });
+      } catch (err) {
+        console.error('Failed to announce render success to parent:', err);
+      }
+    };
+    if (isStaleOrErrored()) {
       return;
     }
-    try {
-      postToParent({ type: 'render-success', cycleId });
-    } catch (err) {
-      console.error('Failed to announce render success to parent:', err);
+    if (appHasMounted()) {
+      post();
+      return;
     }
+    const appEl = document.getElementById('app');
+    if (appEl === null) {
+      return;
+    }
+    renderSuccessMountObserver = new MutationObserver(() => {
+      if (!appHasMounted()) {
+        return;
+      }
+      // Give the late mount its own quiet window so an error from its
+      // first effects can still flag the cycle before we report it clean.
+      cancelPendingRenderSuccess();
+      renderSuccessTimer = setTimeout(() => {
+        renderSuccessTimer = null;
+        post();
+      }, RENDER_SUCCESS_QUIET_WINDOW_MS);
+    });
+    renderSuccessMountObserver.observe(appEl, { childList: true });
+    renderSuccessMountBackstop = setTimeout(
+      cancelPendingRenderSuccess,
+      RENDER_SUCCESS_MOUNT_WAIT_MS
+    );
   }, RENDER_SUCCESS_QUIET_WINDOW_MS);
 }
 
@@ -306,6 +362,7 @@ export function resetErrorClientForTest() {
   isAgentProcessing = false;
   hasProcessingSync = false;
   sawCompileError = false;
+  cancelPendingRenderSuccess();
   if (recoveryReloadTimer !== null) {
     clearTimeout(recoveryReloadTimer);
     recoveryReloadTimer = null;

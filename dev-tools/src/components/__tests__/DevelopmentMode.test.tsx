@@ -333,3 +333,90 @@ describe('DevelopmentMode theme preview message wiring', () => {
     });
   });
 });
+
+describe('DevelopmentMode font preview message wiring', () => {
+  const FONT_PREVIEW: Record<string, unknown> = {
+    headerFont: { name: 'Playfair Display', weights: ['400', '700'] },
+    bodyFont: { name: 'Lato', weights: ['400'] },
+  };
+
+  beforeEach(() => {
+    cleanup();
+    document.body.innerHTML = '';
+    document.documentElement.style.cssText = '';
+    document.getElementById('airo-preview-font-link')?.remove();
+    hoverBarProps = null;
+    toolbarMode = false;
+    pointerPosition = { x: 40, y: 80 };
+
+    const heading: HTMLElement = document.createElement('h1');
+    heading.textContent = 'Hello';
+    document.body.appendChild(heading);
+    hoveredElement = { type: 'content', element: heading };
+
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class IntersectionObserver {
+        observe = vi.fn();
+        unobserve = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    vi.stubGlobal(
+      'ResizeObserver',
+      class ResizeObserver {
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    document.documentElement.style.cssText = '';
+    document.getElementById('airo-preview-font-link')?.remove();
+    localStorage.clear();
+  });
+
+  it.each([
+    { clearType: 'CLEAR_FONT_PREVIEW' },
+    { clearType: 'REVERT_FONT' },
+  ])('applies a font preview and clears it with $clearType', async ({ clearType }: { clearType: string }) => {
+    render(createElement(DevelopmentMode));
+
+    dispatchThemeMessage('PREVIEW_FONT', FONT_PREVIEW);
+
+    await waitFor(() => {
+      expect(document.documentElement.style.getPropertyValue('--font-heading')).toContain('Playfair Display');
+    });
+    expect(document.getElementById('airo-preview-font-link')).not.toBeNull();
+
+    dispatchThemeMessage(clearType);
+
+    await waitFor(() => {
+      expect(document.documentElement.style.getPropertyValue('--font-heading')).toBe('');
+    });
+    expect(document.documentElement.style.getPropertyValue('--font-sans')).toBe('');
+    expect(document.getElementById('airo-preview-font-link')).toBeNull();
+  });
+
+  it('leaves unrelated inline styles alone and logs no error when no font preview is active', async () => {
+    const errorSpy: ReturnType<typeof vi.spyOn> = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      render(createElement(DevelopmentMode));
+      document.documentElement.style.setProperty('--primary', '#3366cc');
+
+      dispatchThemeMessage('CLEAR_FONT_PREVIEW');
+      // Messages are handled in order, so once this preview lands the clear above has been handled.
+      dispatchThemeMessage('PREVIEW_FONT', FONT_PREVIEW);
+
+      await waitFor(() => {
+        expect(document.documentElement.style.getPropertyValue('--font-heading')).toContain('Playfair Display');
+      });
+      expect(document.documentElement.style.getPropertyValue('--primary')).toBe('#3366cc');
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+});

@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "vite.preview.config.mjs",
+    "src/preview-config/**/*",
+    "src/vite-preview-config.test.ts",
+    "src/preview-launch.test.ts"
+  ]
+}

@@ -1563,7 +1563,7 @@ export default function DevelopmentMode() {
           } catch (fontError) {
             console.error('[DevTools] Font preview failed:', fontError)
           }
-        } else if (event.data?.type === 'REVERT_FONT') {
+        } else if (event.data?.type === 'REVERT_FONT' || event.data?.type === 'CLEAR_FONT_PREVIEW') {
           try {
             revertFontPreview()
           } catch (fontError) {
