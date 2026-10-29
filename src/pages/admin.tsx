@@ -3092,7 +3092,7 @@ function TaskPlanningRegistry() {
   async function handleDeleteBySn(sn: string) {
     setDeleting(sn); setError('');
     try {
-      const res = await fetch(`/api/admin/registry/task-planning/by-sn/${encodeURIComponent(sn)}`, { method: 'DELETE' });
+      const res = await adminFetch(`/api/admin/registry/task-planning/by-sn/${encodeURIComponent(sn)}`, { method: 'DELETE' });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Delete failed');
       setRows((prev) => prev.filter((r) => r.aircraftNumber !== sn));
