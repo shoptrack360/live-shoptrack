@@ -693,35 +693,37 @@ export default function HomePage() {
                     </p>
                   </div>
 
-                  {/* Compliance badges — pill/chip style */}
-                  <div className="flex flex-col gap-2.5">
-                    <p className="text-[9px] tracking-[0.25em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--gateway-panel-text-label))' }}>
-                      Compliance Ready
-                    </p>
-                    <div className="flex flex-col gap-1.5">
-                      {([
-                        { label: 'FAA Part 21 Ready',  Icon: ShieldCheck },
-                        { label: 'FAA Part 145 Ready', Icon: Shield },
-                        { label: 'AS9100 Ready',       Icon: ClipboardCheck },
-                        { label: 'TLS Encrypted',      Icon: KeyRound },
-                      ] as { label: string; Icon: React.ElementType }[]).map(({ label, Icon }) => (
-                        <span
-                          key={label}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-semibold tracking-[0.06em]"
-                          style={{
-                            color: 'hsl(var(--logo-green))',
-                            background: 'hsl(var(--logo-green) / 0.06)',
-                          }}>
-                          <Icon
-                            size={10}
-                            strokeWidth={2.5}
-                            className="shrink-0"
-                            style={{ color: 'hsl(var(--logo-green))' }}
-                          />
-                          {label}
-                        </span>
-                      ))}
-                    </div>
+
+                </div>
+
+                {/* Compliance chips — horizontal row above footer */}
+                <div className="relative z-10 flex flex-col gap-2">
+                  <p className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--gateway-panel-text-label))' }}>
+                    Compliance Ready
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {([
+                      { label: 'FAA Part 21 Ready',  Icon: ShieldCheck },
+                      { label: 'FAA Part 145 Ready', Icon: Shield },
+                      { label: 'AS9100 Ready',       Icon: ClipboardCheck },
+                      { label: 'TLS Encrypted',      Icon: KeyRound },
+                    ] as { label: string; Icon: React.ElementType }[]).map(({ label, Icon }) => (
+                      <span
+                        key={label}
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-semibold tracking-[0.06em]"
+                        style={{
+                          color: 'hsl(var(--logo-green))',
+                          background: 'hsl(var(--logo-green) / 0.06)',
+                        }}>
+                        <Icon
+                          size={10}
+                          strokeWidth={2.5}
+                          className="shrink-0"
+                          style={{ color: 'hsl(var(--logo-green))' }}
+                        />
+                        {label}
+                      </span>
+                    ))}
                   </div>
                 </div>
 
