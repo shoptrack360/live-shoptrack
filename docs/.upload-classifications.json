@@ -8575,6 +8575,22 @@
       "classifiedAt": 1793231451908,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793231438800_file_tOYkZ8S4mw.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Planning Registry interface showing task records with S/N, revision, team, planned hours, and status columns. User is asking a clarification question about the data, not requesting any site build or design work.",
+      "fileName": "screenshot-2026-10-29T00-20-28.jpg",
+      "classifiedAt": 1793233234777,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793233229090_file_j90ZvHEcQD.jpg"
     }
   ]
 }
