@@ -89,35 +89,35 @@
     {
       "id": "task-timesheet",
       "title": "Task Timesheet — Clocking In & Out",
-      "subtitle": "The Task Timesheet module records labor hours against specific aircraft serial numbers and task numbers. All entries are timestamped and tenant-scoped.",
+      "subtitle": "The Task Timesheet module records labor hours against aircraft S/Ns and task numbers. It has four clock modes: Task (standard), Shop NCR, Rec NCR, and Indirect Hours.",
       "steps": [
         {
-          "label": "Step 1 — Select your aircraft S/N and task number",
-          "detail": "From the workspace hub, open the Task Timesheet module. Select the aircraft serial number and task number you are working on. Both must exist in the system before you can clock in.",
+          "label": "Four clock modes",
+          "detail": "Task: standard labor against an aircraft S/N and task number. Shop NCR: time logged against a shop non-conformance record. Rec NCR: time logged against a receiving NCR. Indirect: non-production hours (training, meetings, overhead). Select the mode tab at the top of the clock-in form before filling in fields.",
           "id": "Lam9Igm0CbJggZZf7-wa-"
         },
         {
-          "label": "Step 2 — Enter your username and stamp number",
-          "detail": "Enter your username and your stamp number exactly as it appears on your badge. The system validates your stamp number against the user registry. Mismatches will be rejected.",
+          "label": "Step 1 — Your name and stamp number",
+          "detail": "Your username pre-fills from your session. Your stamp number is read automatically from your session — it is not manually entered. Admin and system roles show 'no stamp' and are not required to have one.",
           "id": "7nGdFfMz7Ivw8hbpaJgU5"
         },
         {
-          "label": "Step 3 — Select your work order (if applicable)",
-          "detail": "If your task is tied to a work order, select it from the dropdown. Work orders are pre-loaded by the Admin team via the WO & Rev import.",
+          "label": "Step 2 — Select aircraft S/N and task number",
+          "detail": "Select the aircraft serial number from the dropdown. The task dropdown then updates to show tasks with their current Rev level for that S/N. If you are assigned to a specific product line, the aircraft dropdown is pre-filtered to your line. Both aircraft and task must exist in the registry.",
           "id": "_q-tfYzxfGEN4qhRZsBin"
         },
         {
-          "label": "Step 4 — Clock in",
-          "detail": "Tap Clock In. The system creates a timestamped IN PROGRESS record. You can only have one active session at a time — the system will block a second clock-in until you clock out.",
+          "label": "Step 3 — Mark rework if applicable",
+          "detail": "If this session is rework (correcting a previously rejected task), toggle the Rework switch before clocking in. The system auto-detects the most recent QA REJECTED result for this aircraft + task and pre-checks the rework flag.",
           "id": "CDha2LMYMM_lVcT_i5Tiz"
         },
         {
-          "label": "Step 5 — Mark rework if applicable",
-          "detail": "If this session is rework (correcting a previously rejected task), toggle the Rework switch before clocking in. The system auto-detects the most recent QA REJECTED result for this aircraft + task and pre-checks the rework flag.",
+          "label": "Step 4 — Clock in",
+          "detail": "Tap Clock In. The system creates a timestamped IN PROGRESS record. You can have a maximum of two active sessions at a time — the system will block a third clock-in until you clock out of one.",
           "id": "3_1I0Lb6Gn0S9Cr6M6uV5"
         },
         {
-          "label": "Step 6 — Clock out",
+          "label": "Step 5 — Clock out",
           "detail": "When finished, tap Clock Out. The system calculates total hours and updates the task planning record. Your entry moves to COMPLETE status and becomes available for QA inspection.",
           "id": "aGY5U4M5uldg7PVsjIJ8B"
         }
@@ -646,7 +646,7 @@
     {
       "id": "admin-panel-overview",
       "title": "Admin Panel — Tabs & Access Levels",
-      "subtitle": "The Admin Panel has 10 tabs. Access is role-gated — admin, system, and owner roles can access all tabs; helpdesk role sees only the Support tab. A PinGate passcode is required on every session.",
+      "subtitle": "The Admin Panel has 10 tabs. A PinGate passcode is required on every session. Most tabs are accessible to admin, system, and owner roles. System Status is owner-only. Tenants and Product Lines are accessible to admin, system, and owner. Helpdesk sees only the Support tab.",
       "steps": [
         {
           "label": "Records tab",
@@ -655,7 +655,7 @@
         },
         {
           "label": "Users tab",
-          "detail": "Add, edit, activate, and deactivate user accounts. Assign roles, stamp numbers, and product line assignments. Reset passcodes.",
+          "detail": "Add, edit, activate, and deactivate user accounts. Columns: username, badge number, stamp number, passcode status, role, product lines, active status. Actions per row: Edit (username, badge, stamp, role), Reset Passcode, Deactivate/Activate. Product line assignment is managed inline via the chip picker. All changes are logged to the audit trail.",
           "id": "admin-users"
         },
         {
@@ -680,7 +680,7 @@
         },
         {
           "label": "System Status tab",
-          "detail": "Owner-only. View the live system architecture report, configure product lines, and manage tenant settings.",
+          "detail": "Owner-only. View the live system architecture report, nightly compliance export status, and server diagnostics. Product line configuration has moved to the dedicated Product Lines tab.",
           "id": "admin-system-status"
         },
         {
@@ -708,7 +708,7 @@
       "steps": [
         {
           "label": "Task Timesheet",
-          "detail": "Role: tech. Clock in/out against aircraft S/N + task number. Supports rework flagging, WO association, NCR number, PO number, kit number, and part number.",
+          "detail": "Role: tech (admin bypass available). Four modes: Task (standard labor against aircraft S/N + task), Shop NCR, Rec NCR, and Indirect Hours. Stamp number is read from session — not manually entered. Aircraft dropdown filters by assigned product line. Supports rework flagging, NCR number, PO number, kit number, and part number.",
           "id": "mod-timesheet"
         },
         {
@@ -722,8 +722,8 @@
           "id": "mod-ncr"
         },
         {
-          "label": "WO Tracker / WO Planning",
-          "detail": "Role: tech, admin. 7-step work order workflow. Tracks WO sessions, rev levels, and team hours.",
+          "label": "WO Tracker",
+          "detail": "Role: tech (admin bypass available). Two modes: Task WO (clock against a work order + aircraft S/N + step) and MRO WO (clock against an MRO work order with optional A/C N Number). Step dropdown loads from the selected work order. Supports rework flagging. Feeds Reports and KPI Dashboard.",
           "id": "mod-wo"
         },
         {
