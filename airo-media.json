@@ -1214,5 +1214,18 @@
     },
     "uploadContentHash": "125a5086d87896bda5e6eccc2451487773041071e65116fea02d2db7f0016ea4",
     "caption": "learning development training database interface"
+  },
+  "debug/sn-delete-issue-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-sn-delete-issue-1-d6e8721a.jpg",
+    "searchQuery": "",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-10-29T00:38:52.755Z",
+    "lastUpdated": "2026-10-29T00:38:52.755Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-sn-delete-issue-1-d6e8721a.jpg": "e8miftci25_1793234168782_file_bBx5OBDLKY.jpg"
+    },
+    "uploadContentHash": "eb87a353fab6307f12704a3f88ad1ace27c618a748ad1e18603dbfe83b87563d"
   }
 }
