@@ -698,7 +698,7 @@ export default function HomePage() {
                     <p className="text-[9px] tracking-[0.25em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--gateway-panel-text-label))' }}>
                       Compliance Ready
                     </p>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-col gap-1.5">
                       {([
                         { label: 'FAA Part 21 Ready',  Icon: ShieldCheck },
                         { label: 'FAA Part 145 Ready', Icon: Shield },
