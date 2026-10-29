@@ -699,7 +699,12 @@ export default function HomePage() {
                       Compliance Ready
                     </p>
                     <div className="flex flex-wrap gap-2">
-                      {(['FAA Part 21 Ready', 'FAA Part 145 Ready', 'AS9100 Ready', 'TLS Encrypted'] as string[]).map((label) => (
+                      {([
+                        { label: 'FAA Part 21 Ready',  Icon: ShieldCheck },
+                        { label: 'FAA Part 145 Ready', Icon: Shield },
+                        { label: 'AS9100 Ready',       Icon: ClipboardCheck },
+                        { label: 'TLS Encrypted',      Icon: KeyRound },
+                      ] as { label: string; Icon: React.ElementType }[]).map(({ label, Icon }) => (
                         <span
                           key={label}
                           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-semibold tracking-[0.06em]"
@@ -708,7 +713,12 @@ export default function HomePage() {
                             color: 'hsl(var(--logo-green))',
                             background: 'hsl(var(--logo-green) / 0.06)',
                           }}>
-                          <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--accent))' }} />
+                          <Icon
+                            size={10}
+                            strokeWidth={2.5}
+                            className="shrink-0"
+                            style={{ color: 'hsl(var(--accent))' }}
+                          />
                           {label}
                         </span>
                       ))}
