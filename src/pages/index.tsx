@@ -697,7 +697,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Compliance chips — horizontal row above footer */}
-                <div className="relative z-10 flex flex-col gap-2">
+                <div className="relative z-10 flex flex-col gap-2 mt-6">
                   <p className="text-[9px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--gateway-panel-text-label))' }}>
                     Compliance Ready
                   </p>
