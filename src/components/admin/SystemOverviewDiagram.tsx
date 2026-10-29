@@ -56,7 +56,7 @@ const MODULES: Module[] = [
     sublabel: 'Planning',
     tier: 2,
     color: '--portal-status-purple',
-    desc: 'Work order and task planning. Depends on aircraft, tasks, and users being imported first. Drives task assignment and scheduled hours.',
+    desc: 'Work order and task planning. Depends on aircraft, tasks, and users being imported first. Drives task assignment and scheduled hours. Includes Product Structure pages (TF-200 & QD-400) for S/N assignment, Rev control, and baseline records.',
     feeds: ['timesheet', 'wo'],
   },
   {
@@ -128,7 +128,7 @@ const MODULES: Module[] = [
     sublabel: 'Reporting',
     tier: 5,
     color: '--portal-status-neon-green',
-    desc: 'Live KPI dashboard — productivity, first-pass yield, rework hours, open NCRs, workforce attrition, and safety metrics.',
+    desc: 'Live KPI dashboard — productivity, first-pass yield, rework hours, open NCRs, workforce attrition (from workforce_events), and safety & OSHA metrics (from safety_events). Workforce and Safety tabs are fed by Admin → KPI Data tab entries and optional baseline imports.',
     feeds: [],
   },
 ];

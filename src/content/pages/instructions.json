@@ -12,7 +12,7 @@
       "steps": [
         {
           "label": "admin / system — Full workspace + Admin Panel",
-          "detail": "Access to all workspace modules and the full Admin Panel including all 9 tabs. Suitable for internal managers and system administrators. Admin accounts have no stamp number — stamp fields are bypassed automatically.",
+          "detail": "Access to all workspace modules and the full Admin Panel including all 10 tabs (Records, Users, Audit, Import, Support, Instructions, System Status, Tenants, KPI Data, Product Lines). Suitable for internal managers and system administrators. Admin accounts have no stamp number — stamp fields are bypassed automatically.",
           "id": "WJac_hQ9kMfqlv3brJO0h"
         },
         {
@@ -322,31 +322,31 @@
     },
     {
       "id": "product-structure",
-      "title": "Product Structure — Baseline & Aircraft Assignment",
-      "subtitle": "The product structure defines the planned hours and targets for every task. It is imported as a baseline (no aircraft S/N) and then stamped to each aircraft using the Assign Product Structure tool.",
+      "title": "Product Structure — TF-200 & QD-400 Dedicated Pages",
+      "subtitle": "Two dedicated Product Structure pages under Planning manage S/N assignment, task Rev control, and baseline records for the TF-200 and QD-400 product lines. Access requires the planner passcode.",
       "steps": [
         {
-          "label": "What is the product structure baseline?",
-          "detail": "The product structure baseline is a set of task planning rows with a blank aircraftNumber field. These rows define the master planned hours, targets, and team assignments for each task — independent of any specific aircraft. Think of it as the engineering standard for the build.",
+          "label": "Accessing the Product Structure pages",
+          "detail": "From the workspace homepage, scroll to the Planning section. Two tiles link to the product structure pages: TF-200 Prod. Struct. and QD-400 Prod. Struct. Both require the planner passcode to enter — the same passcode used for the Product Planning module.",
           "id": "M-DEqgNb3PHuxfiwbNZGD"
         },
         {
-          "label": "Step 1 — Import the baseline via Task Planning import",
-          "detail": "Use Import Mode 5 (Task Planning) with the aircraftNumber column left blank. Import all tasks with their plannedHours, target, team, and plannedProductivity. These rows become the product structure template.",
+          "label": "Tab 1 — S/N Assignment",
+          "detail": "Assign aircraft serial numbers from the registry to the product line. Only S/Ns already registered in the Aircraft Registry can be assigned. After assigning, click Baseline to stamp all template tasks for that product line to the S/N. Status shows PENDING until baselined, then BASELINED. Baselining is a write-once operation.",
           "id": "jHu6ZYESCU030Dr0yV9w9"
         },
         {
-          "label": "Step 2 — Import aircraft serial numbers",
-          "detail": "Use Import Mode 1 (Aircraft) to load all aircraft serial numbers. Aircraft must exist in the registry before the product structure can be assigned to them.",
+          "label": "Tab 2 — Rev Control",
+          "detail": "Select a baselined S/N to view its full task list with current Rev levels. Tasks whose Rev lags behind the master task registry show a warning indicator. Click Update Rev on any task to record a new Rev level with S/N effectivity — the new Rev applies to that S/N and all higher S/Ns in the product line. The update is logged to the PS Records tab.",
           "id": "J40I2RLmbVoz8FUML7p6_"
         },
         {
-          "label": "Step 3 — Use Assign Product Structure to stamp to aircraft",
-          "detail": "In the Import tab, scroll to the Aircraft Registry panel. Select the aircraft serial numbers you want to assign the product structure to. Click \"Assign Product Structure.\" The system copies all baseline task rows to each selected aircraft — up to 1,500 tasks × 147 aircraft = 220,500 rows in a single operation.",
+          "label": "Tab 3 — PS Records",
+          "detail": "Immutable log of every baseline stamp and Rev change for the product line. Each entry records: event type (baseline or rev_change), S/N, task number, Rev change (from to), effective S/N, task count, who performed it, and timestamp. This log cannot be edited or deleted.",
           "id": "S8Fv4XseAbjZAOVtGDRpR"
         },
         {
-          "label": "What gets copied vs. what stays live",
+          "label": "Prerequisite — import template tasks first",
           "detail": "The assignment copies only planning fields: plannedHours, target, team, plannedProductivity. It never overwrites live tracker fields: actualHours, reworkHours, status, qaStatus. Re-assigning a product structure to an aircraft that already has planning rows updates the planning fields only — live progress is preserved.",
           "id": "E8YX70B-tauvO2fkcOs_3"
         },
@@ -645,8 +645,8 @@
     },
     {
       "id": "admin-panel-overview",
-      "title": "Admin Panel — Tab Overview",
-      "subtitle": "The Admin Panel is protected by a role gate (admin, system, or owner) plus a master key PIN. The System Status tab requires owner credentials.",
+      "title": "Admin Panel — Tabs & Access Levels",
+      "subtitle": "The Admin Panel has 10 tabs. Access is role-gated — admin, system, and owner roles can access all tabs; helpdesk role sees only the Support tab. A PinGate passcode is required on every session.",
       "steps": [
         {
           "label": "Records tab",
@@ -690,11 +690,16 @@
         },
         {
           "label": "KPI Data tab",
-          "detail": "Enter workforce events (hires, separations) and safety/OSHA events for the KPI dashboard. Each event is logged with employee name, badge number, department, date, and notes. Low-frequency entry — one event per incident or personnel change.",
+          "detail": "Enter workforce events (new hires, separations, retirements, role changes) and safety/OSHA events (recordables, near misses, lost time, training completions) for the KPI Dashboard. Each event is logged with employee name, badge number, department, date, and notes. Admin, system, and owner roles.",
           "id": "admin-kpi-data"
+        },
+        {
+          "label": "Product Lines tab",
+          "detail": "Add, activate, and deactivate product line definitions for the tenant (e.g. TF-200, QD-400). Product lines configured here appear in import templates, user assignment pickers, and module filter dropdowns. Admin, system, and owner roles.",
+          "id": "admin-product-lines"
         }
       ],
-      "footer": "The Admin Panel requires a valid admin, system, or owner role plus a master key PIN on every session. The System Status tab additionally requires owner credentials (username + passcode). All Admin Panel actions are logged in the audit trail."
+      "footer": "The Admin Panel requires a valid admin, system, or owner role plus a PinGate passcode on every session. All Admin Panel actions are logged in the audit trail."
     },
     {
       "id": "module-overview-link",
@@ -723,7 +728,7 @@
         },
         {
           "label": "Planning Module",
-          "detail": "Role: admin. Four tabs: Aircraft registry, Task registry, WO registry, Records. Manage the product structure baseline and aircraft assignments.",
+          "detail": "Role: admin (planner passcode). Includes Product Planning (task registry, WO registry, employee training), WO Planning, TF-200 Product Structure (S/N assignment, Rev control, PS Records), and QD-400 Product Structure. Product Structure pages require the planner passcode.",
           "id": "mod-planning"
         },
         {

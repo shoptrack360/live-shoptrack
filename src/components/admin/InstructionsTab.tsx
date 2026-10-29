@@ -18,7 +18,7 @@ const SECTIONS: Section[] = [
     steps: [
       {
         label: 'Step 1 — Receive the completed CSV files from the client',
-        detail: 'The client will reply to the data request email with up to 9 completed CSV files attached. Save them to a folder on your computer before proceeding. The Delivery Dates file (Step 10) is optional — only needed if contracted delivery dates are being tracked.'
+        detail: 'The client will reply to the data request email with up to 9 core CSV files attached (Aircraft, Tasks, Users, Inventory, Task Planning, WO & Rev, Tooling Certs, Employee Training, and optionally Delivery Dates). Save them to a folder on your computer before proceeding. KPI baseline files (workforce-baseline, safety-baseline) are separate optional imports run after the core 9 — see the KPI Baseline Import section. The Delivery Dates file (Step 10) is optional — only needed if contracted delivery dates are being tracked.'
       },
       {
         label: 'Step 2 — Import Aircraft first',
@@ -118,7 +118,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Phase 3 — Bulk Import (The seeding event)',
-        detail: 'Run the imports through Admin → Import tab in the correct order (see the CSV Import Workflow section above). This populates: the users table (stamp numbers, names, roles), employee training records (which feed the training hard block on clock-in), tooling cert records (which feed the tooling-cert module), and all other module data included in the templates. Once this step completes, stamp numbers are immediately active — trained employees can clock in and untrained ones are blocked in real time. No additional activation step is needed. Exit condition: all 9 registry panels verified clean.'
+        detail: 'Run the imports through Admin → Import tab in the correct order (see the CSV Import Workflow section above). This populates: the users table (stamp numbers, names, roles), employee training records (which feed the training hard block on clock-in), tooling cert records (which feed the tooling-cert module), and all other module data included in the templates. Once this step completes, stamp numbers are immediately active — trained employees can clock in and untrained ones are blocked in real time. No additional activation step is needed. If the client has historical KPI data (workforce events, safety events), run the optional workforce-baseline and safety-baseline imports after the core 9 — see the KPI Baseline Import section. Exit condition: all 9 core registry panels verified clean.'
       },
       {
         label: 'Phase 4 — Baseline Snapshot',
@@ -198,7 +198,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'admin / system — Full workspace + Admin Panel',
-        detail: 'Access to all workspace modules and the full Admin Panel, except System Status and Owner Credentials. Suitable for internal managers and system administrators.'
+        detail: 'Access to all workspace modules and the full Admin Panel, except System Status and Owner Credentials. Includes the KPI Data tab (for logging workforce and safety events) and the Product Lines tab (for managing product line definitions). Suitable for internal managers and system administrators.'
       },
       {
         label: 'helpdesk — Read-only workspace + Support KB',
@@ -370,6 +370,34 @@ const SECTIONS: Section[] = [
       }
     ],
     footer: 'All user changes (add, edit, role change, passcode reset, activate/deactivate) are written to the audit log automatically. Module access toggles are not currently audit-logged — this is a known gap.'
+  },
+  {
+    id: 'product-line-workflow',
+    title: 'Product Structure — TF-200 & QD-400 Product Lines',
+    subtitle: 'Two dedicated Product Structure pages under Planning manage S/N assignment, task Rev control, and baseline records for the TF-200 and QD-400 product lines.',
+    steps: [
+      {
+        label: 'Accessing Product Structure pages',
+        detail: 'From the workspace homepage, scroll to the Planning section. Two tiles link to the product structure pages: "TF-200 Prod. Struct." and "QD-400 Prod. Struct." Both require the planner passcode to enter — the same passcode used for the Product Planning module.',
+      },
+      {
+        label: 'Tab 1 — S/N Assignment',
+        detail: 'Assign aircraft serial numbers from the registry to the product line. Only S/Ns already registered in the Aircraft Registry can be assigned. After assigning, click ⚡ Baseline to stamp all template tasks for that product line to the S/N. Status shows PENDING until baselined, then BASELINED. A baselined S/N cannot be re-baselined — it is a write-once operation.',
+      },
+      {
+        label: 'Tab 2 — Rev Control',
+        detail: 'Select a baselined S/N to view its full task list with current Rev levels. Tasks whose Rev lags behind the master task registry show a ⚠ warning. Click "Update Rev" on any task to record a new Rev level with S/N effectivity — the new Rev applies to that S/N and all higher S/Ns in the product line. The update is logged to the PS Records tab.',
+      },
+      {
+        label: 'Tab 3 — PS Records',
+        detail: 'Immutable log of every baseline stamp and Rev change for the product line. Each entry records: event type (baseline or rev_change), S/N, task number, Rev change (from → to), effective S/N, task count, who performed it, and timestamp. This log cannot be edited or deleted — it is the audit trail for product structure changes.',
+      },
+      {
+        label: 'KPI Data tab — Admin Panel',
+        detail: 'The Admin Panel has a KPI Data tab (accessible to admin, system, and owner roles). It contains two sections: Workforce Events log and Safety Events log. Each section has a "Log Event" form for entering individual events (new hires, separations, recordable incidents, near misses, etc.) and a scrollable history table. This is the ongoing entry path after the initial KPI baseline import is complete.',
+      },
+    ],
+    footer: 'Product Structure pages are product-line-scoped — TF-200 data is completely separate from QD-400 data. The planner passcode is shared between the Product Planning module and both Product Structure pages.',
   },
   {
     id: 'registry-panels',
