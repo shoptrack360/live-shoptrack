@@ -8591,6 +8591,22 @@
       "classifiedAt": 1793233234777,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793233229090_file_j90ZvHEcQD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot showing a data table or list with two rows (TF-200-0059, TF-200-0060) and a note indicating 120 total rows with 1 S/Ns column. The user is asking for identification only, with no directive to use it in the site build.",
+      "fileName": "screenshot-2026-10-29T00-36-08.jpg",
+      "classifiedAt": 1793234187872,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793234168782_file_bBx5OBDLKY.jpg"
     }
   ]
 }
