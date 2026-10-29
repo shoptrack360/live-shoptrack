@@ -110,6 +110,105 @@ describe('registerUnbuiltLinkInterceptListener', () => {
     window.removeEventListener('unbuilt-page-click', dispatchListener);
   });
 
+  it('does not prevent default or open the build-page dialog for an Edit-mode body link', async () => {
+    setRoutePaths(['/', '/about']);
+    const { registerUnbuiltLinkInterceptListener } = await import('../register-unbuilt-link-intercept');
+    unregister = registerUnbuiltLinkInterceptListener();
+    await flushMicrotasks();
+
+    window.__airoEditModeActive = true;
+    document.body.innerHTML = '<main><a href="/menu">Menu</a></main>';
+    const anchor = document.querySelector('a') as HTMLAnchorElement;
+    // Bubble listener on the anchor: stopPropagation during capture blocks it.
+    // A capture listener on document would run even when the intercept stops
+    // the event, so it cannot detect that regression.
+    const editorListener = vi.fn();
+    anchor.addEventListener('click', editorListener);
+    const dispatchListener = vi.fn();
+    window.addEventListener('unbuilt-page-click', dispatchListener);
+
+    const event = clickEvent();
+    anchor.dispatchEvent(event);
+
+    expect(editorListener).toHaveBeenCalledTimes(1);
+    expect(event.defaultPrevented).toBe(false);
+    expect(dispatchListener).not.toHaveBeenCalled();
+
+    anchor.removeEventListener('click', editorListener);
+    window.removeEventListener('unbuilt-page-click', dispatchListener);
+    delete window.__airoEditModeActive;
+  });
+
+  it('still offers to build an unbuilt body link on a managed privacy page in Edit mode', async () => {
+    setRoutePaths(['/', '/about', '/privacy']);
+    const { registerUnbuiltLinkInterceptListener } = await import('../register-unbuilt-link-intercept');
+    unregister = registerUnbuiltLinkInterceptListener();
+    await flushMicrotasks();
+
+    window.__airoEditModeActive = true;
+    window.history.replaceState(null, '', '/privacy');
+    document.body.innerHTML =
+      '<main><span data-field="email" data-editable="true">a@example.com</span><a href="/menu">Menu</a></main>';
+    const anchor = document.querySelector('a') as HTMLAnchorElement;
+    const dispatchListener = vi.fn();
+    window.addEventListener('unbuilt-page-click', dispatchListener);
+
+    const event = clickEvent();
+    anchor.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(dispatchListener).toHaveBeenCalledTimes(1);
+    expect((dispatchListener.mock.calls[0][0] as CustomEvent<{ path: string }>).detail.path).toBe('/menu');
+
+    window.removeEventListener('unbuilt-page-click', dispatchListener);
+    delete window.__airoEditModeActive;
+  });
+
+  it('lets an Edit-mode click through on a privacy page that has no compliance markup', async () => {
+    setRoutePaths(['/', '/about', '/privacy']);
+    const { registerUnbuiltLinkInterceptListener } = await import('../register-unbuilt-link-intercept');
+    unregister = registerUnbuiltLinkInterceptListener();
+    await flushMicrotasks();
+
+    window.__airoEditModeActive = true;
+    window.history.replaceState(null, '', '/privacy');
+    document.body.innerHTML = '<main><a href="/menu">Menu</a></main>';
+    const anchor = document.querySelector('a') as HTMLAnchorElement;
+    const dispatchListener = vi.fn();
+    window.addEventListener('unbuilt-page-click', dispatchListener);
+
+    const event = clickEvent();
+    anchor.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(false);
+    expect(dispatchListener).not.toHaveBeenCalled();
+
+    window.removeEventListener('unbuilt-page-click', dispatchListener);
+    delete window.__airoEditModeActive;
+  });
+
+  it('still offers to build an unbuilt nav link while Edit mode is on', async () => {
+    setRoutePaths(['/', '/about']);
+    const { registerUnbuiltLinkInterceptListener } = await import('../register-unbuilt-link-intercept');
+    unregister = registerUnbuiltLinkInterceptListener();
+    await flushMicrotasks();
+
+    window.__airoEditModeActive = true;
+    document.body.innerHTML = '<nav><a href="/menu">Menu</a></nav>';
+    const anchor = document.querySelector('a') as HTMLAnchorElement;
+    const dispatchListener = vi.fn();
+    window.addEventListener('unbuilt-page-click', dispatchListener);
+
+    const event = clickEvent();
+    anchor.dispatchEvent(event);
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(dispatchListener).toHaveBeenCalledTimes(1);
+
+    window.removeEventListener('unbuilt-page-click', dispatchListener);
+    delete window.__airoEditModeActive;
+  });
+
   it('does not intercept a click on a registered link', async () => {
     setRoutePaths(['/', '/about']);
     const { registerUnbuiltLinkInterceptListener } = await import('../register-unbuilt-link-intercept');

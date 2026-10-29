@@ -11,7 +11,12 @@ import {
   type RouteAuthority,
 } from './unbuilt-link-rule';
 import type { UnbuiltPageClickDetail } from './unbuilt-page-click-detail';
-import { isInsideSiteNavigation } from './utils/element-detection';
+import {
+  hasManagedDocMarkup,
+  isInsideNavSurface,
+  isInsideSiteNavigation,
+  isManagedPath,
+} from './utils/element-detection';
 import { extractDevContext } from './utils/element-helpers';
 import type { BusDevContext } from './utils/eventBus';
 import { isFramedByBuilder } from './utils/postMessage';
@@ -126,6 +131,19 @@ export function registerUnbuiltLinkInterceptListener(): () => void {
     const anchor: HTMLAnchorElement | null = resolveAnchor(event.target);
     if (!anchor) return;
     if (!opensInCurrentContext(anchor)) return;
+
+    // Edit mode owns the click on a body link when the inline editor is
+    // mounted: the editor changes the words, and the href stays put. The
+    // editor is not mounted on a managed privacy or terms page
+    // (DevelopmentMode passes isEditModeActive && !isManagedDoc), so that
+    // click still offers to build a missing page. A nav link is not
+    // text-editable either, so an unbuilt nav destination still offers to
+    // build the page.
+    const editorOwnsClick: boolean =
+      window.__airoEditModeActive === true &&
+      !isInsideNavSurface(anchor) &&
+      !(isManagedPath() && hasManagedDocMarkup());
+    if (editorOwnsClick) return;
 
     const routeAuthority: RouteAuthority | null = registry.current();
     if (routeAuthority === null) return;

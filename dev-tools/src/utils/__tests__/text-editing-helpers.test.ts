@@ -85,6 +85,13 @@ describe("findEditableContainer", () => {
     expect(findEditableContainer(p, true)).toBe(p);
   });
 
+  it("edits a body link's own element, leaving the href on that element", () => {
+    const root = html('<main><a href="/menu" data-dev-file="Test.tsx" data-dev-editable="text">Menu</a></main>');
+    const anchor = root.querySelector("a")!;
+    expect(findEditableContainer(anchor, true)).toBe(anchor);
+    expect(anchor.getAttribute("href")).toBe("/menu");
+  });
+
   it("walks up through inline tags to find container", () => {
     const root = html('<p data-dev-file="Test.tsx" data-dev-editable="text"><strong>Bold</strong></p>');
     const strong = root.querySelector("strong")!;
