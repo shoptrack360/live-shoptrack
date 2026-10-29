@@ -8606,7 +8606,9 @@
       "fileName": "screenshot-2026-10-29T00-36-08.jpg",
       "classifiedAt": 1793234187872,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1793234168782_file_bBx5OBDLKY.jpg"
+      "storedUploadFilename": "e8miftci25_1793234168782_file_bBx5OBDLKY.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/sn-delete-issue-1"
     }
   ]
 }

@@ -3154,8 +3154,8 @@ function TaskPlanningRegistry() {
     setSaving(false);
   }
 
-  // Unique S/Ns present in current data
-  const uniqueSns = Array.from(new Set(rows.map((r) => r.aircraftNumber))).sort();
+  // Unique S/Ns present in current data — exclude blank (template rows)
+  const uniqueSns = Array.from(new Set(rows.map((r) => r.aircraftNumber))).filter(sn => sn !== '').sort();
   const filtered = rows.filter((r) => {
     const q = search.toLowerCase();
     return r.aircraftNumber.toLowerCase().includes(q) || r.taskNumber.toLowerCase().includes(q) || (r.team ?? '').toLowerCase().includes(q) || (r.revLevel ?? '').toLowerCase().includes(q);

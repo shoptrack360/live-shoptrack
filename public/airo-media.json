@@ -286,5 +286,9 @@
   "debug/panels-current-state": {
     "mediaType": "image",
     "currentUrl": "/airo-assets/uploads/debug-panels-current-state-8aaba466.jpg"
+  },
+  "debug/sn-delete-issue-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-sn-delete-issue-1-d6e8721a.jpg"
   }
 }
