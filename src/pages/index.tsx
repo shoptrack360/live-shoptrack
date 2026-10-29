@@ -709,7 +709,6 @@ export default function HomePage() {
                           key={label}
                           className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-semibold tracking-[0.06em]"
                           style={{
-                            border: '1px solid hsl(var(--logo-green) / 0.5)',
                             color: 'hsl(var(--logo-green))',
                             background: 'hsl(var(--logo-green) / 0.06)',
                           }}>
