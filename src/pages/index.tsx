@@ -648,7 +648,7 @@ export default function HomePage() {
               {/* ── Left panel — branding ── */}
               <div
                 className="w-[55%] flex flex-col justify-between px-12 py-10 relative overflow-hidden"
-                style={{ background: 'hsl(var(--gateway-panel-bg))' }}>
+                style={{ background: 'hsl(var(--gw-left-panel))' }}>
 
                 {/* Subtle grid overlay */}
                 <div
@@ -732,7 +732,7 @@ export default function HomePage() {
               {/* ── Right panel — login form ── */}
               <div
                 className="flex-1 flex flex-col justify-between px-10 py-10"
-                style={{ background: 'hsl(var(--background))' }}>
+                style={{ background: 'hsl(var(--m1-shell))' }}>
 
                 {/* Vertically centered form block */}
                 <div className="flex-1 flex flex-col items-center justify-center">
