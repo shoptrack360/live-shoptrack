@@ -324,7 +324,44 @@ async function emitVirtualModule(
 
   if (hasSchemas) {
     lines.push(`import { schemas } from '${schemasImportPath}';`);
-    lines.push(`const identity = { parse: (v) => v };`);
+    // A schema that requires a field the document lacks must not take the server down at import:
+    // log the fixed namespace and a count (keys and paths are customer-authored, so never those)
+    // and serve the raw document. Only that class falls back, and only when the walk below can
+    // prove the schema tree holds no refinement: a missing key aborts its object and zod skips
+    // every refinement on that path, and skills register refinements as the sole guard on URL
+    // sinks. The walk fails closed: a node type it does not know how to descend (lazy, pipeline,
+    // branded, ...) counts as unsafe, and so does .catch(), which swallows a failed rule and so
+    // hides it from the issue list.
+    // Helper names carry `$`, which no content name may contain, so no alias binding can collide.
+    lines.push(
+      `const $LEAF = new Set(["ZodString", "ZodNumber", "ZodBoolean", "ZodLiteral", "ZodEnum", "ZodNativeEnum", "ZodDate", "ZodNull", "ZodUndefined", "ZodAny", "ZodUnknown", "ZodNever"]);`,
+      `const $WRAP = new Set(["ZodOptional", "ZodNullable", "ZodDefault", "ZodReadonly"]);`,
+      `const $mayFallBack = (s, seen = new Set()) => {`,
+      `  if (!s || typeof s !== "object" || seen.has(s)) return !!s;`,
+      `  seen.add(s);`,
+      `  const d = s._def ?? {};`,
+      `  const t = d.typeName;`,
+      `  if ($LEAF.has(t)) return true;`,
+      `  if ($WRAP.has(t)) return $mayFallBack(d.innerType, seen);`,
+      `  if (t === "ZodArray" || t === "ZodSet") return $mayFallBack(d.type ?? d.valueType, seen);`,
+      `  if (t === "ZodObject") { const shape = typeof d.shape === "function" ? d.shape() : d.shape; return Object.values(shape ?? {}).every((c) => $mayFallBack(c, seen)) && (!d.catchall || d.catchall._def?.typeName === "ZodNever" || $mayFallBack(d.catchall, seen)); }`,
+      `  if (t === "ZodTuple") return (d.items ?? []).every((c) => $mayFallBack(c, seen)) && (!d.rest || $mayFallBack(d.rest, seen));`,
+      `  if (t === "ZodRecord" || t === "ZodMap") return $mayFallBack(d.keyType, seen) && $mayFallBack(d.valueType, seen);`,
+      `  if (t === "ZodUnion" || t === "ZodDiscriminatedUnion") { const opts = Array.isArray(d.options) ? d.options : d.options instanceof Map ? [...d.options.values()] : []; return opts.every((c) => $mayFallBack(c, seen)); }`,
+      `  if (t === "ZodIntersection") return $mayFallBack(d.left, seen) && $mayFallBack(d.right, seen);`,
+      `  return false;`,
+      `};`,
+      `const $parseContent = (schema, value, namespace) => {`,
+      `  if (!schema) return value;`,
+      `  try { return schema.parse(value); } catch (err) {`,
+      `    const issues = Array.isArray(err?.issues) ? err.issues : [];`,
+      `    const onlyMissing = issues.length > 0 && issues.every((i) => i.code === "invalid_type" && i.received === "undefined");`,
+      `    if (!onlyMissing || !$mayFallBack(schema)) throw err;`,
+      `    console.error("content.schema.mismatch", { namespace, missingFields: issues.length });`,
+      `    return value;`,
+      `  }`,
+      `};`,
+    );
   }
   lines.push('');
 
@@ -339,7 +376,7 @@ async function emitVirtualModule(
     const literal: string = await readLiteral(siteEntry);
     lines.push(
       hasSchemas
-        ? `export const site = (schemas.site ?? identity).parse(${literal});`
+        ? `export const site = $parseContent(schemas.site, ${literal}, "site");`
         : `export const site = ${literal};`,
     );
   }
@@ -361,14 +398,18 @@ async function emitVirtualModule(
         ? ` ?? schemas.${entry.bareName}`
         : '';
       const expr: string = hasSchemas
-        ? `(schemas.${subdir}?.${entry.bareName}${flatFallback} ?? identity).parse(${literal})`
+        ? `$parseContent(schemas.${subdir}?.${entry.bareName}${flatFallback}, ${literal}, ${JSON.stringify(subdir)})`
         : literal;
       props.push(`  ${JSON.stringify(entry.bareName)}: ${expr},`);
 
       // A name that is unambiguous but not a legal binding (a JS reserved word) stays reachable
-      // through the namespace object without an alias.
+      // through the namespace object without an alias. The alias is exported under a `$` local so
+      // a content name like `Set` or `schemas` never shadows a global or import the module uses.
       if (aliasable.has(entry.bareName)) {
-        aliasLines.push(`export const ${entry.bareName} = ${subdir}.${entry.bareName};`);
+        aliasLines.push(
+          `const $alias_${entry.bareName} = ${subdir}.${entry.bareName};`,
+          `export { $alias_${entry.bareName} as ${entry.bareName} };`,
+        );
       }
     }
 
