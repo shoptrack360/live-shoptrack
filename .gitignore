@@ -85,3 +85,6 @@ pids
 .airo/qa-runs/
 .airo/qa-report.json
 .airo/security-report.json
+
+# Site-template manifest: written by /prepare-template and carried by the template zip; not source
+.airo/template-manifest.json
