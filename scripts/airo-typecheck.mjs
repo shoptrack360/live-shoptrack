@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
-import { copyFileSync, mkdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -9,6 +9,8 @@ import path from 'node:path';
 // Each compiler writes its own copy. Publishing with rename prevents concurrent
 // checks from reading a partially written file; TypeScript validates the inputs
 // again on every invocation, including when an older concurrent check finishes last.
+// Any check the compiler finishes publishes its state, including one that reports type
+// errors: the compiler records diagnostics, so the next check reports them again.
 /** @returns {number} */
 function typecheck() {
   /** @type {string} */
@@ -50,7 +52,8 @@ function typecheck() {
       compiler, '--noEmit', '--pretty', 'false', '--incremental', '--tsBuildInfoFile', pending,
     ], { cwd: root, stdio: 'inherit' });
     if (result.error) throw new Error('Could not start the TypeScript compiler', { cause: result.error });
-    if (result.status === 0) renameSync(pending, cache);
+    // A signal (null status) means the compiler was killed and may have left partial state.
+    if (result.status !== null && existsSync(pending)) renameSync(pending, cache);
     return result.status ?? 1;
   } finally {
     rmSync(pending, { force: true });
