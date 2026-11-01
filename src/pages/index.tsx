@@ -351,7 +351,9 @@ export default function HomePage() {
   // page load for users who already had a valid session.
   const [username, setUsername] = useState<string>(() => {
     if (typeof window === 'undefined') return '';
-    return sessionStorage.getItem(SESSION_KEY) ?? '';
+    const stored = sessionStorage.getItem(SESSION_KEY);
+    const storedToken = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    return (stored && storedToken) ? stored : '';
   });
   const [passcode, setPasscode] = useState('');
   const [authorized, setAuthorized] = useState<boolean>(() => {
