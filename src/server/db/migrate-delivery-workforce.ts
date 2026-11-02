@@ -7,10 +7,11 @@
  * Changes:
  *   1. task_planning.estimated_hours   DECIMAL(8,2) NULL
  *   2. aircraft.delivery_date          VARCHAR(10)  NULL  (YYYY-MM-DD)
- *   3. tenants.qa_email                VARCHAR(255) NULL
+   *   3. tenants.qa_email                VARCHAR(255) NULL
  *   4. tenants.admin_email             VARCHAR(255) NULL
  *   5. tenants.shop_email              VARCHAR(255) NULL
- *   6. delivery_events table           (CREATE IF NOT EXISTS)
+ *   6. tenants.system_email            VARCHAR(255) NULL
+ *   7. delivery_events table           (CREATE IF NOT EXISTS)
  */
 
 import { getDatabaseCredentials } from './config.js';
@@ -65,11 +66,12 @@ export async function migrateDeliveryWorkforce(): Promise<void> {
       console.log('[migrate-delivery-workforce] aircraft.delivery_date already exists');
     }
 
-    // ── 3–5. tenants email columns ────────────────────────────────────────────
+    // ── 3–6. tenants email columns ────────────────────────────────────────────
     const tenantCols: Array<{ col: string; comment: string }> = [
-      { col: 'qa_email',    comment: 'QA lead email — delivery-readiness alerts' },
-      { col: 'admin_email', comment: 'Admin contact email' },
-      { col: 'shop_email',  comment: 'Shop floor contact email' },
+      { col: 'qa_email',     comment: 'QA lead email — delivery-readiness alerts, NCR notifications, nightly export' },
+      { col: 'admin_email',  comment: 'Admin contact email' },
+      { col: 'shop_email',   comment: 'Shop floor — delivery-readiness alerts, NCR notifications + PDF' },
+      { col: 'system_email', comment: '360 Helpdesk (ShopTrack internal) — stored contact, no automated sends' },
     ];
     for (const { col, comment } of tenantCols) {
       if (!(await colExists('tenants', col))) {
@@ -84,7 +86,7 @@ export async function migrateDeliveryWorkforce(): Promise<void> {
       }
     }
 
-    // ── 6. delivery_events table ──────────────────────────────────────────────
+    // ── 7. delivery_events table ──────────────────────────────────────────────
     await conn.execute(`
       CREATE TABLE IF NOT EXISTS delivery_events (
         id                    INT          NOT NULL AUTO_INCREMENT PRIMARY KEY,

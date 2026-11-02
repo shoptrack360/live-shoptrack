@@ -33,15 +33,18 @@ export default async function handler(req: Request, res: Response) {
     }
     const sn = aircraftSn.trim();
 
-    // ── Get tenant qaEmail ────────────────────────────────────────────────────
+    // ── Get tenant emails ─────────────────────────────────────────────────────
     const tenantRows = extractRows(await db.execute(sql.raw(
-      `SELECT qa_email, name FROM tenants WHERE id = ${tenant.id} LIMIT 1`
+      `SELECT qa_email, shop_email, name FROM tenants WHERE id = ${tenant.id} LIMIT 1`
     )));
-    const qaEmail = String(tenantRows[0]?.qa_email ?? '').trim();
+    const qaEmail   = String(tenantRows[0]?.qa_email   ?? '').trim();
+    const shopEmail = String(tenantRows[0]?.shop_email ?? '').trim();
     const tenantName = String(tenantRows[0]?.name ?? 'ShopTrack 360');
 
-    if (!qaEmail) {
-      return res.status(400).json({ error: 'NO_QA_EMAIL', message: 'No QA email configured for this workspace. Set it in Admin → Tenants.' });
+    // Build recipient list: QA + Shop (deduplicated), at least one required
+    const recipients = [...new Set([qaEmail, shopEmail].filter(e => e.length > 0))];
+    if (recipients.length === 0) {
+      return res.status(400).json({ error: 'NO_QA_EMAIL', message: 'No QA or Shop email configured for this workspace. Set them in Admin → Tenants.' });
     }
 
     // ── Get aircraft delivery date ────────────────────────────────────────────
@@ -109,12 +112,12 @@ This report was sent from ShopTrack 360 Delivery Readiness.
 `;
 
     await sendEmail({
-      to:      qaEmail,
+      to:      recipients,
       subject,
       text:    body,
     });
 
-    res.json({ ok: true, sentTo: qaEmail, totalOpen, aircraftSn: sn });
+    res.json({ ok: true, sentTo: recipients, totalOpen, aircraftSn: sn });
   } catch (err) {
     res.status(500).json({ error: 'Failed to send QA email', message: String(err) });
   }

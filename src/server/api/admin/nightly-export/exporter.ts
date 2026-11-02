@@ -182,7 +182,7 @@ export interface ExportResult {
 }
 
 export async function runNightlyExport(): Promise<ExportResult[]> {
-  const allTenants = await db.select({ id: tenants.id, name: tenants.name, active: tenants.active }).from(tenants);
+  const allTenants = await db.select({ id: tenants.id, name: tenants.name, active: tenants.active, qa_email: tenants.qaEmail }).from(tenants);
   const activeTenants = allTenants.filter(t => t.active);
 
   const results: ExportResult[] = [];
@@ -255,10 +255,12 @@ export async function runNightlyExport(): Promise<ExportResult[]> {
 
       // ── Email delivery ───────────────────────────────────────────────────────
       // Slot 1: dedicated compliance inbox (COMPLIANCE_RECIPIENTS_1)
-      // Slot 2: client QA lead / secondary (PLANNING_REPORT_EMAIL)
+      // Slot 2: global secondary (PLANNING_REPORT_EMAIL)
+      // Slot 3: per-tenant QA email (tenant.qa_email) — in addition to slot 2
       const slot1 = getSecret('COMPLIANCE_RECIPIENTS_1');
       const slot2 = getSecret('PLANNING_REPORT_EMAIL');
-      const recipients: string[] = [slot1, slot2]
+      const slot3 = typeof tenant.qa_email === 'string' ? tenant.qa_email.trim() : '';
+      const recipients: string[] = [slot1, slot2, slot3]
         .filter((r): r is string => typeof r === 'string' && r.trim().length > 0)
         .map(r => r.trim());
 

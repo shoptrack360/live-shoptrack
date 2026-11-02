@@ -13,12 +13,13 @@ export default async function handler(req: Request, res: Response) {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'INVALID_ID' });
 
-    const { name, plan, active, contact_email, qa_email, admin_email, shop_email } = req.body as {
+    const { name, plan, active, contact_email, qa_email, admin_email, shop_email, system_email } = req.body as {
       name?: string; plan?: string; active?: boolean;
       contact_email?: string | null;
       qa_email?: string | null;
       admin_email?: string | null;
       shop_email?: string | null;
+      system_email?: string | null;
     };
 
     // Fetch before state using parameterised query
@@ -38,6 +39,7 @@ export default async function handler(req: Request, res: Response) {
     if (qa_email      !== undefined) updates.qa_email      = qa_email?.trim()      || null;
     if (admin_email   !== undefined) updates.admin_email   = admin_email?.trim()   || null;
     if (shop_email    !== undefined) updates.shop_email    = shop_email?.trim()    || null;
+    if (system_email  !== undefined) updates.system_email  = system_email?.trim()  || null;
 
     if (!Object.keys(updates).length) return res.status(400).json({ error: 'NO_FIELDS' });
 

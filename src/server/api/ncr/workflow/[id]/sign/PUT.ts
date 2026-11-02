@@ -11,7 +11,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../../../db/index.js';
-import { ncrWorkflow, recNcrForms } from '../../../../../db/schema.js';
+import { ncrWorkflow, recNcrForms, tenants } from '../../../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { sendEmail } from '../../../../../email.js';
 import { getComplianceRecipients } from '../../../../../lib/compliance-recipients.js';
@@ -22,9 +22,16 @@ async function sendNcrClosureEmail(
   signedBy: string,
   stampNumber: string | undefined,
   closedAt: Date,
+  tenantQaEmail?: string | null,
+  tenantShopEmail?: string | null,
 ) {
   try {
-    const recipients = getComplianceRecipients();
+    // Compliance recipients (global) + tenant QA + tenant Shop
+    const base = getComplianceRecipients();
+    const extra = [tenantQaEmail, tenantShopEmail]
+      .filter((e): e is string => typeof e === 'string' && e.trim().length > 0)
+      .map(e => e.trim());
+    const recipients = [...new Set([...base, ...extra])];
 
     // Fetch the full record for context
     let ncrNum = '';
@@ -264,7 +271,25 @@ export default async function handler(req: Request, res: Response) {
         console.error('[ncr/sign] Log sync failed:', String(syncErr));
       }
 
-      void sendNcrClosureEmail(type, id, signedBy, stampNumber, now);
+      // Fetch tenant emails for per-tenant routing (non-fatal if missing)
+      let tenantQaEmail: string | null = null;
+      let tenantShopEmail: string | null = null;
+      try {
+        const ncrRow = type === 'rec'
+          ? (await db.select({ tenantId: recNcrForms.tenantId }).from(recNcrForms).where(eq(recNcrForms.id, id)).limit(1))[0]
+          : (await db.select({ tenantId: ncrWorkflow.tenantId }).from(ncrWorkflow).where(eq(ncrWorkflow.id, id)).limit(1))[0];
+        if (ncrRow?.tenantId) {
+          const tRows = await db.select({ qaEmail: tenants.qaEmail, shopEmail: tenants.shopEmail })
+            .from(tenants).where(eq(tenants.id, ncrRow.tenantId)).limit(1);
+          if (tRows.length) {
+            tenantQaEmail   = tRows[0].qaEmail   ?? null;
+            tenantShopEmail = tRows[0].shopEmail ?? null;
+          }
+        }
+      } catch (tenantErr) {
+        console.warn('[ncr/sign] Could not fetch tenant emails:', String(tenantErr));
+      }
+      void sendNcrClosureEmail(type, id, signedBy, stampNumber, now, tenantQaEmail, tenantShopEmail);
     }
 
     res.json({ ok: true });

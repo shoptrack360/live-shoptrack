@@ -26,9 +26,10 @@ export const tenants = mysqlTable('tenants', {
   rncrCounterSeed:      int('rncr_counter_seed').notNull().default(0),
   woCounterSeed:        int('wo_counter_seed').notNull().default(0),
   active:               boolean('active').notNull().default(true),
-  qaEmail:              varchar('qa_email', { length: 255 }),                  // QA lead email for delivery-readiness alerts
+  qaEmail:              varchar('qa_email', { length: 255 }),                  // QA lead email — delivery-readiness alerts, NCR notifications, nightly export
   adminEmail:           varchar('admin_email', { length: 255 }),               // Admin contact email
-  shopEmail:            varchar('shop_email', { length: 255 }),                // Shop floor contact email
+  shopEmail:            varchar('shop_email', { length: 255 }),                // Shop floor — delivery-readiness alerts, NCR notifications + PDF
+  systemEmail:          varchar('system_email', { length: 255 }),              // 360 Helpdesk (ShopTrack internal) — stored contact, no automated sends
   createdAt:            timestamp('created_at').defaultNow(),
 });
 

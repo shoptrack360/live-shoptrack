@@ -2416,7 +2416,7 @@ interface TenantRow {
   id: number; slug: string; name: string; plan: string;
   active: number | boolean; itar_controlled: number | boolean;
   created_at: string; user_count: number;
-  qa_email?: string | null; admin_email?: string | null; shop_email?: string | null;
+  qa_email?: string | null; admin_email?: string | null; shop_email?: string | null; system_email?: string | null;
 }
 
 function TenantsAdminTab({ adminRole }: { adminRole: string }) {
@@ -2425,7 +2425,7 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
   const [confirmId, setConfirmId] = useState<number | null>(null);
   const [showCreate, setShowCreate] = useState(false);
   const [emailEditId, setEmailEditId] = useState<number | null>(null);
-  const [emailForm, setEmailForm] = useState({ qa_email: '', admin_email: '', shop_email: '' });
+  const [emailForm, setEmailForm] = useState({ qa_email: '', admin_email: '', shop_email: '', system_email: '' });
   const [emailSaving, setEmailSaving] = useState(false);
   const [emailMsg, setEmailMsg] = useState('');
 
@@ -2482,9 +2482,10 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
       const r = await adminFetch(`/api/tenant-admin/tenants/${tenantId}`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          qa_email:    emailForm.qa_email.trim()    || null,
-          admin_email: emailForm.admin_email.trim() || null,
-          shop_email:  emailForm.shop_email.trim()  || null,
+          qa_email:     emailForm.qa_email.trim()     || null,
+          admin_email:  emailForm.admin_email.trim()  || null,
+          shop_email:   emailForm.shop_email.trim()   || null,
+          system_email: emailForm.system_email.trim() || null,
         }),
       });
       if (!r.ok) { const d = await r.json(); setEmailMsg(`✕ ${d.message ?? 'Failed'}`); return; }
@@ -2496,7 +2497,7 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
 
   function openEmailEdit(t: TenantRow) {
     setEmailEditId(t.id);
-    setEmailForm({ qa_email: t.qa_email ?? '', admin_email: t.admin_email ?? '', shop_email: t.shop_email ?? '' });
+    setEmailForm({ qa_email: t.qa_email ?? '', admin_email: t.admin_email ?? '', shop_email: t.shop_email ?? '', system_email: t.system_email ?? '' });
     setEmailMsg('');
   }
 
@@ -2606,7 +2607,7 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
           <table className="w-full border-collapse" style={{ minWidth: 820 }}>
             <thead>
               <tr style={{ background: 'hsl(var(--muted) / 0.6)' }}>
-                {['ID', 'Name', 'Slug', 'Plan', 'Users', 'Status', 'Created', 'ITAR', 'Contact Emails', 'Actions'].map(h => (
+                {['ID', 'Name', 'Slug', 'Plan', 'Users', 'Status', 'Created', 'ITAR', 'Contact Emails (QA / Admin / Shop / System)', 'Actions'].map(h => (
                   <th key={h} className="px-3 py-2 text-left border-b" style={{ fontSize: 10, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'hsl(var(--muted-foreground))', borderColor: 'hsl(var(--border))' }}>{h}</th>
                 ))}
               </tr>
@@ -2650,7 +2651,7 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
                     <td className="px-3 py-2 border-b" style={{ borderColor: 'hsl(var(--border))', minWidth: 200 }}>
                       {emailEditId === t.id ? (
                         <div className="flex flex-col gap-1.5">
-                          {(['qa_email', 'admin_email', 'shop_email'] as const).map(field => (
+                          {(['qa_email', 'admin_email', 'shop_email', 'system_email'] as const).map(field => (
                             <input key={field} type="email" placeholder={field.replace('_email', '@domain.com')}
                               value={emailForm[field]}
                               onChange={e => setEmailForm(f => ({ ...f, [field]: e.target.value }))}
@@ -2673,10 +2674,11 @@ function TenantsAdminTab({ adminRole }: { adminRole: string }) {
                         </div>
                       ) : (
                         <div className="flex flex-col gap-0.5">
-                          {t.qa_email    && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>QA: {t.qa_email}</span>}
-                          {t.admin_email && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--primary))' }}>Admin: {t.admin_email}</span>}
-                          {t.shop_email  && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Shop: {t.shop_email}</span>}
-                          {!t.qa_email && !t.admin_email && !t.shop_email && (
+                          {t.qa_email     && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>QA: {t.qa_email}</span>}
+                          {t.admin_email  && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--primary))' }}>Admin: {t.admin_email}</span>}
+                          {t.shop_email   && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Shop: {t.shop_email}</span>}
+                          {t.system_email && <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-cyan))' }}>System: {t.system_email}</span>}
+                          {!t.qa_email && !t.admin_email && !t.shop_email && !t.system_email && (
                             <span className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
                           )}
                           {adminRole === 'owner' && (
