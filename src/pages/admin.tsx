@@ -1047,8 +1047,8 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   const [resetTarget, setResetTarget] = useState<UserRow | null>(null);
 
   const [showAddForm, setShowAddForm] = useState(false);
-  const [showUserTable, setShowUserTable] = useState(false);
-  const [showMatrix, setShowMatrix] = useState(false);
+  const [showUserTable, setShowUserTable] = useState(true);
+  const [showMatrix, setShowMatrix] = useState(true);
 
   // ── Inline edit state ──
   const [editUserId, setEditUserId] = useState<number | null>(null);
