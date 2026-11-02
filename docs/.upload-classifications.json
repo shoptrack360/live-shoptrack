@@ -8647,6 +8647,38 @@
       "classifiedAt": 1793632017686,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793632011873_file_LQAX0v7jcL.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a JavaScript application error showing a TypeError related to reading properties of undefined. The user is providing this as evidence of a technical bug they are reporting, not as a design or content asset for the website build.",
+      "fileName": "screenshot-2026-11-02T15-23-26.jpg",
+      "classifiedAt": 1793633187330,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793632011873_file_LQAX0v7jcL.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a user management dashboard (SHOPTRACK 360) showing an empty user registry. The user is providing this as evidence of a technical issue—missing users in the system—and is not requesting it be placed on a website or used as a design reference.",
+      "fileName": "screenshot-2026-11-02T15-22-51.jpg",
+      "classifiedAt": 1793633187357,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793632971391_file_TCB-6HnQoL.jpg"
     }
   ]
 }
