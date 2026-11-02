@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useId, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { HoverBarButton } from "./HoverBar";
+import { ToolbarPopover } from "./ToolbarPopover";
 import { t } from "../utils/translations";
 import { addStyleEditListener, StyleMessageEventType } from "../utils/elementStyleListeners";
 import { extractDevContext, generatePreciseSelector, getElementClassName } from "../utils/element-helpers";
@@ -57,6 +58,8 @@ function parseComputedColor(computed: string): string | null {
 export default function TextColorButton({ selectedElement, isOpen, onOpenChange, popoverPlacement = "below" }: TextColorButtonProps) {
   const [themeColors, setThemeColors] = useState<string[]>([]);
   const [, forceRender] = useState(0);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const popoverId: string = useId();
 
   // Snapshot of the element's inline color when the picker opens.
   // Used by handleColorChange's listener to roll back on agent failure.
@@ -212,8 +215,10 @@ export default function TextColorButton({ selectedElement, isOpen, onOpenChange,
   }, [selectedElement]);
 
   return (
-    <div style={{ position: "relative", display: "flex", alignItems: "stretch" }}>
+    <div ref={anchorRef} style={{ position: "relative", display: "flex", alignItems: "stretch", flexShrink: 0 }}>
       <HoverBarButton
+        expanded={isOpen}
+        controls={popoverId}
         onClick={toggleMenu}
         title={t("devtools_text_color_title", "Text color")}
         suppressTooltip={isOpen}
@@ -230,25 +235,14 @@ export default function TextColorButton({ selectedElement, isOpen, onOpenChange,
         }
         active={isOpen}
       />
-      {isOpen && (
-        <div
-          data-airo-dev-tools=""
-          style={{
-            position: "absolute",
-            ...(popoverPlacement === "above"
-              ? { bottom: "calc(100% + 4px)" }
-              : { top: "calc(100% + 4px)" }),
-            left: 0,
-          }}
-        >
-          <ColorPicker
-            value={currentColor}
-            onChange={handleColorPreview}
-            onChangeEnd={handleColorChange}
-            themeColors={themeColors}
-          />
-        </div>
-      )}
+      <ToolbarPopover id={popoverId} onClose={toggleMenu} open={isOpen} anchorRef={anchorRef} placement={popoverPlacement}>
+        <ColorPicker
+          value={currentColor}
+          onChange={handleColorPreview}
+          onChangeEnd={handleColorChange}
+          themeColors={themeColors}
+        />
+      </ToolbarPopover>
     </div>
   );
 }

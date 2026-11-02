@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useId, useCallback, useEffect, useRef, useState } from "react";
 import { ALargeSmall, Minus, Plus } from "lucide-react";
 import { HoverBarButton } from "./HoverBar";
+import { ToolbarPopover, TOOLBAR_POPOVER_ROW_PROPS } from "./ToolbarPopover";
 import { t } from "../utils/translations";
 import { addStyleEditListener, StyleMessageEventType } from "../utils/elementStyleListeners";
 import { extractDevContext, generatePreciseSelector } from "../utils/element-helpers";
@@ -29,6 +30,7 @@ interface TextSizeStepperButtonProps {
 export default function TextSizeStepperButton({ selectedElement, isOpen, onOpenChange, onApply, capTagName }: TextSizeStepperButtonProps) {
   const [, forceRender] = useState(0);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const popoverId: string = useId();
 
   // Use the COMPUTED font-size as the source of truth for "current size."
   // classList scanning misses three real cases this component hits:
@@ -59,6 +61,7 @@ export default function TextSizeStepperButton({ selectedElement, isOpen, onOpenC
     const onMouseDown = (e: MouseEvent) => {
       const target = e.target as Node | null;
       if (containerRef.current && target && containerRef.current.contains(target)) return;
+      if (target instanceof Element && target.closest("[data-airo-toolbar-popover]")) return;
       onOpenChange(false);
     };
     document.addEventListener("mousedown", onMouseDown);
@@ -165,39 +168,36 @@ export default function TextSizeStepperButton({ selectedElement, isOpen, onOpenC
   }, [applySize, stepUpTarget]);
 
   return (
-    <div ref={containerRef} className="relative flex items-stretch">
+    <div ref={containerRef} className="relative flex items-stretch" style={{ flexShrink: 0 }}>
       <HoverBarButton
+        expanded={isOpen}
+        controls={popoverId}
         onClick={() => onOpenChange(!isOpen)}
         title={t("devtools_text_size_title", "Text size")}
         suppressTooltip={isOpen}
         icon={<ALargeSmall width={15} height={15} />}
         active={isOpen}
       />
-      {isOpen && (
-        <div
-          data-airo-dev-tools=""
-          className="flex gap-1 p-1 rounded-xl absolute bg-white"
-          style={{
-            top: "calc(100% + 4px)",
-            left: 0,
-            border: "1px solid rgba(0,0,0,0.1)",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-          }}
-        >
-          <HoverBarButton
-            onClick={handleDecrement}
-            title={t("devtools_text_size_decrement_title", "Decrease text size")}
-            icon={<Minus width={15} height={15} />}
-            disabled={atMin}
-          />
-          <HoverBarButton
-            onClick={handleIncrement}
-            title={t("devtools_text_size_increment_title", "Increase text size")}
-            icon={<Plus width={15} height={15} />}
-            disabled={atMax}
-          />
-        </div>
-      )}
+      <ToolbarPopover
+        id={popoverId}
+        onClose={(): void => onOpenChange(false)}
+        open={isOpen}
+        anchorRef={containerRef}
+        {...TOOLBAR_POPOVER_ROW_PROPS}
+      >
+        <HoverBarButton
+          onClick={handleDecrement}
+          title={t("devtools_text_size_decrement_title", "Decrease text size")}
+          icon={<Minus width={15} height={15} />}
+          disabled={atMin}
+        />
+        <HoverBarButton
+          onClick={handleIncrement}
+          title={t("devtools_text_size_increment_title", "Increase text size")}
+          icon={<Plus width={15} height={15} />}
+          disabled={atMax}
+        />
+      </ToolbarPopover>
     </div>
   );
 }

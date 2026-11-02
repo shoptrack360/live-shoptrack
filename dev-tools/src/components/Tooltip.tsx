@@ -226,6 +226,12 @@ export function Tooltip({
     }, hideDelayMs);
   };
 
+  const handleTriggerMouseMove = function handleTriggerMouseMove(): void {
+    if (showTimeoutRef.current) return;
+    if (openRef.current && !hideTimeoutRef.current) return;
+    handleTriggerShow();
+  };
+
   const handleContainerBlur = function handleContainerBlur(e: React.FocusEvent<HTMLDivElement>) {
     const related = e.relatedTarget as Node | null;
     if (related && e.currentTarget.contains(related)) return;
@@ -272,7 +278,7 @@ export function Tooltip({
     <div
       ref={triggerRef}
       className="airo-tooltip-root"
-      onMouseEnter={handleTriggerShow}
+      onMouseMove={handleTriggerMouseMove}
       onMouseLeave={handleTriggerHide}
       onFocus={handleTriggerShow}
       onBlur={handleContainerBlur}

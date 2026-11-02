@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { createElement } from 'react';
 import FontFamilyButton from '../FontFamilyButton';
 
@@ -39,11 +39,13 @@ vi.mock('../../utils/getFontList', () => ({
       { label: 'Heading — Playfair Display', value: '"Playfair Display", serif' },
       { label: 'Body — Inter', value: 'Inter, sans-serif' },
     ],
+    recent: [],
     custom: [
       { label: 'Georgia', value: 'Georgia, serif' },
     ],
   })),
   recordRecentFont: vi.fn(),
+  primaryFontName: vi.fn((fontFamily: string) => fontFamily.split(',')[0]?.replace(/["']/g, '').trim() ?? ''),
 }));
 
 vi.mock('../../utils/eventBus', () => ({
@@ -214,7 +216,7 @@ describe('FontFamilyButton', () => {
   describe('empty font list', () => {
     it('shows "No fonts available" when getFontList returns empty', async () => {
       const { getFontList } = await import('../../utils/getFontList');
-      (getFontList as ReturnType<typeof vi.fn>).mockReturnValueOnce({ theme: [], custom: [] });
+      (getFontList as ReturnType<typeof vi.fn>).mockReturnValue({ theme: [], recent: [], custom: [] });
 
       const el = makeHeading();
       const onOpenChange = vi.fn();
@@ -223,14 +225,24 @@ describe('FontFamilyButton', () => {
 
       // Re-render as open to display the dropdown
       cleanup();
-      (getFontList as ReturnType<typeof vi.fn>).mockReturnValueOnce({ theme: [], custom: [] });
       render(createElement(FontFamilyButton, { selectedElement: el, isOpen: true, onOpenChange }));
-      expect(screen.getByText('No fonts available')).not.toBeNull();
+      expect(await screen.findByText('No fonts available')).not.toBeNull();
+
+      (getFontList as ReturnType<typeof vi.fn>).mockReturnValue({
+        theme: [
+          { label: 'Heading — Playfair Display', value: '"Playfair Display", serif' },
+          { label: 'Body — Inter', value: 'Inter, sans-serif' },
+        ],
+        recent: [],
+        custom: [
+          { label: 'Georgia', value: 'Georgia, serif' },
+        ],
+      });
     });
   });
 
   describe('popoverPlacement', () => {
-    it('positions the font picker above when popoverPlacement is "above"', () => {
+    it('positions the font picker above when popoverPlacement is "above"', async () => {
       const el = makeHeading();
       render(createElement(FontFamilyButton, {
         selectedElement: el,
@@ -238,13 +250,17 @@ describe('FontFamilyButton', () => {
         onOpenChange: vi.fn(),
         popoverPlacement: 'above',
       }));
-      // FontPicker renders a list; find its wrapper via the data-airo-dev-tools attribute
-      const pickerWrapper = document.querySelector('[data-airo-dev-tools]') as HTMLElement;
-      expect(pickerWrapper.style.bottom).toBe('calc(100% + 4px)');
+      const pickerWrapper = await waitFor(() => {
+        const node = document.querySelector('[data-airo-toolbar-popover]') as HTMLElement | null;
+        expect(node?.style.bottom).toBeTruthy();
+        return node!;
+      });
+      expect(pickerWrapper.style.position).toBe('fixed');
       expect(pickerWrapper.style.top).toBe('');
+      expect(document.body.contains(pickerWrapper)).toBe(true);
     });
 
-    it('positions the font picker below when popoverPlacement is "below"', () => {
+    it('positions the font picker below when popoverPlacement is "below"', async () => {
       const el = makeHeading();
       render(createElement(FontFamilyButton, {
         selectedElement: el,
@@ -252,20 +268,28 @@ describe('FontFamilyButton', () => {
         onOpenChange: vi.fn(),
         popoverPlacement: 'below',
       }));
-      const pickerWrapper = document.querySelector('[data-airo-dev-tools]') as HTMLElement;
-      expect(pickerWrapper.style.top).toBe('calc(100% + 4px)');
+      const pickerWrapper = await waitFor(() => {
+        const node = document.querySelector('[data-airo-toolbar-popover]') as HTMLElement | null;
+        expect(node?.style.top).toBeTruthy();
+        return node!;
+      });
+      expect(pickerWrapper.style.position).toBe('fixed');
       expect(pickerWrapper.style.bottom).toBe('');
     });
 
-    it('defaults to below when popoverPlacement is not provided', () => {
+    it('defaults to below when popoverPlacement is not provided', async () => {
       const el = makeHeading();
       render(createElement(FontFamilyButton, {
         selectedElement: el,
         isOpen: true,
         onOpenChange: vi.fn(),
       }));
-      const pickerWrapper = document.querySelector('[data-airo-dev-tools]') as HTMLElement;
-      expect(pickerWrapper.style.top).toBe('calc(100% + 4px)');
+      const pickerWrapper = await waitFor(() => {
+        const node = document.querySelector('[data-airo-toolbar-popover]') as HTMLElement | null;
+        expect(node?.style.top).toBeTruthy();
+        return node!;
+      });
+      expect(pickerWrapper.style.position).toBe('fixed');
     });
   });
 });

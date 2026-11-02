@@ -31,7 +31,7 @@ describe("Tooltip", function tooltipTests() {
       ),
     );
 
-    fireEvent.mouseEnter(document.querySelector(".airo-tooltip-root")!);
+    fireEvent.mouseMove(document.querySelector(".airo-tooltip-root")!);
     await act(async () => {
       vi.runAllTimers();
       await Promise.resolve();
@@ -40,6 +40,56 @@ describe("Tooltip", function tooltipTests() {
     const bubble = document.body.querySelector(".airo-tooltip-bubble");
     expect(bubble).not.toBeNull();
     expect(bubble?.textContent).toContain("Toggle bold");
+  });
+
+  it("waits for pointer movement when a trigger appears beneath a stationary pointer", async function layoutEnter() {
+    render(<Tooltip content="Dismiss selection"><button>Dismiss</button></Tooltip>);
+    const root: Element = document.querySelector(".airo-tooltip-root")!;
+
+    fireEvent.mouseEnter(root);
+    await act(async (): Promise<void> => {
+      vi.runAllTimers();
+    });
+    expect(document.querySelector(".airo-tooltip-bubble")).toBeNull();
+
+    fireEvent.mouseMove(root);
+    await act(async (): Promise<void> => {
+      vi.runAllTimers();
+    });
+    expect(document.querySelector(".airo-tooltip-bubble")?.textContent).toContain("Dismiss selection");
+  });
+
+  it("shows the tooltip on keyboard focus without pointer movement", async function keyboardFocus() {
+    render(<Tooltip content="Dismiss selection"><button>Dismiss</button></Tooltip>);
+    fireEvent.focus(document.querySelector("button")!);
+    await act(async (): Promise<void> => {
+      vi.runAllTimers();
+    });
+    expect(document.querySelector(".airo-tooltip-bubble")?.textContent).toContain("Dismiss selection");
+  });
+
+  it("does not restart the show delay while the pointer moves within the trigger", async function movingPointerDelay() {
+    render(<Tooltip content="Delayed" delayMs={200}><button>D</button></Tooltip>);
+    const root: Element = document.querySelector(".airo-tooltip-root")!;
+    fireEvent.mouseMove(root);
+    act((): void => { vi.advanceTimersByTime(100); });
+    fireEvent.mouseMove(root);
+    await act(async (): Promise<void> => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(document.querySelector(".airo-tooltip-bubble")).not.toBeNull();
+  });
+
+  it("cancels a pending hide when the pointer moves back over the trigger", async function reenterBeforeHide() {
+    render(<Tooltip content="Dismiss selection" hideDelayMs={200}><button>Dismiss</button></Tooltip>);
+    const root: Element = document.querySelector(".airo-tooltip-root")!;
+    fireEvent.mouseMove(root);
+    await act(async (): Promise<void> => { vi.runAllTimers(); });
+    fireEvent.mouseLeave(root);
+    act((): void => { vi.advanceTimersByTime(100); });
+    fireEvent.mouseMove(root);
+    await act(async (): Promise<void> => { vi.runAllTimers(); });
+    expect(document.querySelector(".airo-tooltip-bubble")).not.toBeNull();
   });
 
   it("does not show bubble while disabled", function disabledSuppresses() {
@@ -51,7 +101,7 @@ describe("Tooltip", function tooltipTests() {
       ),
     );
 
-    fireEvent.mouseEnter(document.querySelector(".airo-tooltip-root")!);
+    fireEvent.mouseMove(document.querySelector(".airo-tooltip-root")!);
     act(() => {
       vi.runAllTimers();
     });
@@ -68,7 +118,7 @@ describe("Tooltip", function tooltipTests() {
       ),
     );
 
-    fireEvent.mouseEnter(document.querySelector(".airo-tooltip-root")!);
+    fireEvent.mouseMove(document.querySelector(".airo-tooltip-root")!);
     await act(async () => {
       vi.advanceTimersByTime(199);
       await Promise.resolve();
@@ -92,7 +142,7 @@ describe("Tooltip", function tooltipTests() {
     );
 
     const root = document.querySelector(".airo-tooltip-root")!;
-    fireEvent.mouseEnter(root);
+    fireEvent.mouseMove(root);
     await act(async () => {
       vi.runAllTimers();
       await Promise.resolve();
@@ -160,7 +210,7 @@ describe("Tooltip", function tooltipTests() {
         toJSON: () => ({}),
       });
 
-      fireEvent.mouseEnter(root);
+      fireEvent.mouseMove(root);
       await act(async () => {
         vi.runAllTimers();
         await Promise.resolve();
@@ -205,7 +255,7 @@ describe("Tooltip", function tooltipTests() {
         toJSON: () => ({}),
       });
 
-      fireEvent.mouseEnter(root);
+      fireEvent.mouseMove(root);
       await act(async () => {
         vi.runAllTimers();
         await Promise.resolve();
@@ -236,7 +286,7 @@ describe("Tooltip", function tooltipTests() {
         ),
       );
 
-      fireEvent.mouseEnter(document.querySelector(".airo-tooltip-root")!);
+      fireEvent.mouseMove(document.querySelector(".airo-tooltip-root")!);
       await act(async () => {
         vi.runAllTimers();
         await Promise.resolve();

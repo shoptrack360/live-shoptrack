@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useId, useCallback, useEffect, useRef, useState } from "react";
 import { HoverBarButton } from "./HoverBar";
+import { ToolbarPopover } from "./ToolbarPopover";
 import { t } from "../utils/translations";
 import { safePostMessage } from "../utils/postMessage";
 import { addStyleEditListener, StyleMessageEventType } from "../utils/elementStyleListeners";
@@ -27,6 +28,8 @@ interface FontFamilyButtonProps {
 export default function FontFamilyButton({ selectedElement, isOpen, onOpenChange, popoverPlacement = "below" }: FontFamilyButtonProps) {
   const [fontList, setFontList] = useState<FontList>({ theme: [], recent: [], custom: [] });
   const [activeFont, setActiveFont] = useState<string>("");
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const popoverId: string = useId();
 
   // Immutable snapshot of the font when the picker opened — used for rollback on failure.
   const originalFontRef = useRef<string>("");
@@ -53,6 +56,15 @@ export default function FontFamilyButton({ selectedElement, isOpen, onOpenChange
     if (!selectedElement) return;
     return () => revertPickerState(selectedElement);
   }, [selectedElement, revertPickerState]);
+
+  // Controlled `isOpen` (and tests that mount already-open) still need the font list.
+  useEffect(() => {
+    if (!isOpen) return;
+    setFontList(getFontList());
+    if (selectedElement) {
+      setActiveFont(getComputedStyle(selectedElement).fontFamily);
+    }
+  }, [isOpen, selectedElement]);
 
   const closePicker = useCallback(() => {
     revertPickerState(selectedElement);
@@ -132,33 +144,23 @@ export default function FontFamilyButton({ selectedElement, isOpen, onOpenChange
   }, [selectedElement, onOpenChange]);
 
   return (
-    <div style={{ position: "relative", display: "flex", alignItems: "stretch" }}>
+    <div ref={anchorRef} style={{ position: "relative", display: "flex", alignItems: "stretch", flexShrink: 0 }}>
       <HoverBarButton
+        expanded={isOpen}
+        controls={popoverId}
         onClick={toggleMenu}
         title={t("devtools_font_family_title", "Font family")}
         icon={<Type width={15} height={15} />}
         active={isOpen}
       />
-      {isOpen && (
-        <div
-          data-airo-dev-tools=""
-          style={{
-            position: "absolute",
-            ...(popoverPlacement === "above"
-              ? { bottom: "calc(100% + 4px)" }
-              : { top: "calc(100% + 4px)" }),
-            left: "50%",
-            transform: "translateX(-50%)",
-          }}
-        >
-          <FontPicker
-            fontList={fontList}
-            activeFont={activeFont}
-            onSelect={handleFontSelect}
-            onClickOutside={closePicker}
-          />
-        </div>
-      )}
+      <ToolbarPopover id={popoverId} onClose={closePicker} open={isOpen} anchorRef={anchorRef} placement={popoverPlacement} align="center">
+        <FontPicker
+          fontList={fontList}
+          activeFont={activeFont}
+          onSelect={handleFontSelect}
+          onClickOutside={closePicker}
+        />
+      </ToolbarPopover>
     </div>
   );
 }

@@ -1,7 +1,8 @@
-import { useCallback, useState } from "react";
+import { useId, useCallback, useRef, useState } from "react";
 import { AlignCenter, AlignJustify, AlignLeft, AlignRight } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { HoverBarButton } from "./HoverBar";
+import { ToolbarPopover, TOOLBAR_POPOVER_ROW_PROPS } from "./ToolbarPopover";
 import { t } from "../utils/translations";
 import { addStyleEditListener, StyleMessageEventType } from "../utils/elementStyleListeners";
 import { extractDevContext, generatePreciseSelector } from "../utils/element-helpers";
@@ -66,6 +67,8 @@ export default function TextAlignButton({ selectedElement, isOpen, onOpenChange 
   // Used to re-render after we mutate classList directly so the icon and
   // active state reflect the new alignment without waiting on the parent.
   const [, forceRender] = useState(0);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const popoverId: string = useId();
 
   const currentTextAlign: TextAlign | null = getTextAlign(selectedElement);
   const CurrentIcon = currentTextAlign ? ALIGN_ICONS[currentTextAlign] : AlignLeft;
@@ -122,39 +125,36 @@ export default function TextAlignButton({ selectedElement, isOpen, onOpenChange 
   );
 
   return (
-    <div className="relative flex items-stretch">
+    <div ref={anchorRef} className="relative flex items-stretch" style={{ flexShrink: 0 }}>
       <HoverBarButton
+        expanded={isOpen}
+        controls={popoverId}
         onClick={() => onOpenChange(!isOpen)}
         title={t("devtools_text_align_title", "Text alignment")}
         suppressTooltip={isOpen}
         icon={<CurrentIcon width={15} height={15} />}
         active={isOpen || !!currentTextAlign}
       />
-      {isOpen && (
-        <div
-          data-airo-dev-tools=""
-          className="flex gap-1 p-1 rounded-xl absolute bg-white"
-          style={{
-            top: "calc(100% + 4px)",
-            left: 0,
-            border: "1px solid rgba(0,0,0,0.1)",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-          }}
-        >
-          {Object.values(TextAlign).map((align) => {
-            const Icon = ALIGN_ICONS[align];
-            return (
-              <HoverBarButton
-                key={align}
-                onClick={() => handleTextAlignChange(currentTextAlign === align ? null : align)}
-                title={t(`devtools_align_${align}_title`, `Align ${align}`)}
-                icon={<Icon width={15} height={15} />}
-                active={currentTextAlign === align}
-              />
-            );
-          })}
-        </div>
-      )}
+      <ToolbarPopover
+        id={popoverId}
+        onClose={(): void => onOpenChange(false)}
+        open={isOpen}
+        anchorRef={anchorRef}
+        {...TOOLBAR_POPOVER_ROW_PROPS}
+      >
+        {Object.values(TextAlign).map((align) => {
+          const Icon = ALIGN_ICONS[align];
+          return (
+            <HoverBarButton
+              key={align}
+              onClick={() => handleTextAlignChange(currentTextAlign === align ? null : align)}
+              title={t(`devtools_align_${align}_title`, `Align ${align}`)}
+              icon={<Icon width={15} height={15} />}
+              active={currentTextAlign === align}
+            />
+          );
+        })}
+      </ToolbarPopover>
     </div>
   );
 }

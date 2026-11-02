@@ -63,6 +63,40 @@ beforeEach(() => {
 });
 
 describe('TextSizeStepperButton', () => {
+  describe('popover interactions', () => {
+    it('keeps the portaled menu open through a pointer press and applies the size change', () => {
+      const paragraph: HTMLElement = makeParagraph('text-base');
+      const view: ReturnType<typeof render> = render(createElement(Controlled, { selectedElement: paragraph }));
+      fireEvent.click(screen.getByRole('button', { name: 'Text size' }));
+      const increase: HTMLElement = screen.getByRole('button', { name: 'Increase text size' });
+      expect(view.container.contains(increase)).toBe(false);
+
+      fireEvent.mouseDown(increase);
+      expect(screen.getByRole('button', { name: 'Increase text size' })).toBe(increase);
+      fireEvent.click(increase);
+
+      expect(screen.getByRole('button', { name: 'Increase text size' })).toBe(increase);
+      expect(paragraph.classList.contains('text-lg')).toBe(true);
+      expect(paragraph.classList.contains('text-base')).toBe(false);
+      expect(safePostMessage).toHaveBeenCalledWith(window.parent, expect.objectContaining({
+        type: StyleMessageEventType.UPDATED,
+        data: expect.objectContaining({ property: 'fontSize', value: 'text-lg' }),
+      }));
+    });
+
+    it('closes the menu on a pointer press outside the control', () => {
+      const paragraph: HTMLElement = makeParagraph('text-base');
+      render(createElement(Controlled, { selectedElement: paragraph }));
+      fireEvent.click(screen.getByRole('button', { name: 'Text size' }));
+      expect(screen.getByRole('button', { name: 'Increase text size' })).toBeTruthy();
+
+      fireEvent.mouseDown(paragraph);
+
+      expect(screen.queryByRole('button', { name: 'Increase text size' })).toBeNull();
+      expect(paragraph.className).toBe('text-base');
+    });
+  });
+
   describe('tracking', () => {
     it('fires devtools.toolbar.text_size_up click on increment', () => {
       const paragraph = makeParagraph('text-base');

@@ -1,14 +1,15 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, fireEvent, cleanup } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { render, fireEvent, cleanup, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { QuickEditBar } from '../QuickEditBar';
+import { setTranslations } from '../../utils/translations';
 
-vi.mock('../../utils/translations', () => ({
-  t: vi.fn((_: string, fallback: string) => fallback),
-}));
+vi.mock('../../utils/translations', async () => {
+  return await vi.importActual<typeof import('../../utils/translations')>('../../utils/translations');
+});
 
 interface SpeechController {
   isSupported: boolean;
@@ -43,7 +44,23 @@ beforeEach(() => {
   document.body.innerHTML = '';
 });
 
+afterEach(() => {
+  setTranslations({ devtools_quick_edit_mic_start: '', devtools_quick_edit_mic_stop: '' });
+});
+
 describe('QuickEditBar', () => {
+  it('caps its minimum width at the solid shell maximum', () => {
+    render(
+      createElement(QuickEditBar, {
+        onSubmit: vi.fn(),
+        onDismiss: vi.fn(),
+      }),
+    );
+
+    const shell = document.querySelector('.edit-mode-hover-bar')?.parentElement as HTMLElement | null;
+    expect(shell?.style.minWidth).toBe('min(320px, 90%)');
+  });
+
   describe('mic button rendering', () => {
     it('does not render mic button when speech prop is omitted', () => {
       render(
@@ -81,6 +98,32 @@ describe('QuickEditBar', () => {
   });
 
   describe('mic button title and aria-pressed', () => {
+    it('uses translated microphone labels for both listening states', () => {
+      setTranslations({
+        devtools_quick_edit_mic_start: 'Translated start listening',
+        devtools_quick_edit_mic_stop: 'Translated stop listening',
+      });
+      render(
+        createElement(QuickEditBar, {
+          onSubmit: vi.fn(),
+          onDismiss: vi.fn(),
+          speech: makeSpeech({ isListening: false }),
+        }),
+      );
+
+      expect(getMicButton()!.title).toBe('Translated start listening');
+
+      cleanup();
+      render(
+        createElement(QuickEditBar, {
+          onSubmit: vi.fn(),
+          onDismiss: vi.fn(),
+          speech: makeSpeech({ isListening: true }),
+        }),
+      );
+      expect(getMicButton()!.title).toBe('Translated stop listening');
+    });
+
     it('reflects isListening=false: "Start listening" and aria-pressed=false', () => {
       render(
         createElement(QuickEditBar, {
@@ -269,8 +312,7 @@ describe('QuickEditBar', () => {
         createElement(QuickEditBar, { onSubmit, onDismiss, speech }),
       );
 
-      // X button is the one with title="Dismiss"
-      const dismissBtn = document.querySelector('button[title="Dismiss"]') as HTMLButtonElement;
+      const dismissBtn: HTMLElement = screen.getByRole('button', { name: 'Dismiss' });
       expect(dismissBtn).not.toBeNull();
       fireEvent.click(dismissBtn);
 

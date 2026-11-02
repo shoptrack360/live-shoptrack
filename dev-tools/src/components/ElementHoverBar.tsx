@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { type BusAiEditContextPayload, type BusElementInfo, type BusManualEditActionPayload, send } from "../utils/eventBus";
 import { setCarouselSlotEdit, setCarouselToolbarPause } from "../utils/carousel-slot-edit";
 import { hasActiveCarouselTimers } from "../utils/edit-mode-timer-pause";
@@ -14,7 +14,7 @@ import {
 import { isMediaReplaceSessionActive } from "../utils/media-replace-session";
 import { isOriginAllowed } from "../utils/postMessage";
 import type { HoveredElement } from "../hooks/useImageHoverDetection";
-import { Bookmark, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Expand, Image, MousePointerClick, Move, Pencil, Sparkles, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Expand, Image, MessageSquarePlus, MousePointerClick, Move, Pencil, Sparkles, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
 import { isClickable, isTextElement, isTextBlockElement, isListElement, isTextFixSaveable } from "../utils/element-detection";
 import { findEditableContainer } from "../utils/text-editing-helpers";
 import { findSelectableContainerAncestor, isSelectableContainer } from "../utils/container-selection";
@@ -27,14 +27,16 @@ import {
   EDGE_MARGIN,
   ESTIMATED_NON_TEXT_BAR_WIDTH,
   getHoverBarViewport,
+  HOVER_BAR_REPOSITIONED_EVENT,
   HOVER_BAR_VIEWPORT_CHANGE_EVENT,
   OUTLINE_PAD,
   type PlacedBarStyle,
+  type ShellSize,
   type VerticalPlacement,
 } from "../utils/hover-bar-placement";
 import { trackEventBus } from "../utils/eventBus";
 import { t } from "../utils/translations";
-import { HoverBar, HoverBarButton } from "./HoverBar";
+import { HoverBar, HoverBarButton, HoverBarDivider } from "./HoverBar";
 import { LinkFollowBar } from "./LinkFollowBar";
 import { QuickEditBar } from "./QuickEditBar";
 import { TextFixPopover } from "./TextFixPopover";
@@ -133,11 +135,30 @@ function ensureHoverPulseKeyframes(): void {
           0 0 5px rgba(255,255,255,0.33);
       }
     }
+    @keyframes airoToolbarPropertiesIn {
+      from { opacity: 0; transform: translateX(12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes airoToolbarAskIn {
+      from { opacity: 0; transform: translateX(-12px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    [data-airo-toolbar-view="properties"] { animation: airoToolbarPropertiesIn 180ms ease-out; }
+    [data-airo-toolbar-view="ask"] { animation: airoToolbarAskIn 180ms ease-out; }
     @media (prefers-reduced-motion: reduce) {
+      [data-airo-toolbar-view] { animation: none !important; }
       [data-airo-hover-overlay] { animation: none !important; }
     }
   `;
   document.head.appendChild(style);
+}
+
+function toolbarShellElement(): HTMLElement | null {
+  const row: Element | null = document.querySelector(".edit-mode-hover-bar");
+  if (!(row instanceof HTMLElement)) return null;
+  const parent: HTMLElement | null = row.parentElement;
+  if (parent instanceof HTMLElement && parent.style.position === "fixed") return parent;
+  return row;
 }
 
 interface ElementHoverBarProps {
@@ -152,6 +173,7 @@ interface ElementHoverBarProps {
   onDismiss?: () => void;
   saveStatus: SaveStatus;
   nonTextBarEnabled?: boolean;
+  askAiroToolbarEnabled?: boolean;
   cmsInlineEditEnabled?: boolean;
 }
 
@@ -167,6 +189,7 @@ export default function ElementHoverBar({
   onDismiss,
   saveStatus,
   nonTextBarEnabled = false,
+  askAiroToolbarEnabled = false,
   cmsInlineEditEnabled = false,
 }: ElementHoverBarProps) {
   const { element } = hoveredElement;
@@ -192,7 +215,10 @@ export default function ElementHoverBar({
   const isImageLoopRendered = isForegroundImage && isLoopRenderedElement(element);
   const existingLink = isForegroundImage && !isBackdrop ? findEnclosingLink(element) : null;
 
-  const [quickEditMode, setQuickEditMode] = useState(false);
+  const [quickEditMode, setQuickEditMode] = useState<boolean>(askAiroToolbarEnabled && !isCommerceMutationBlocked);
+  const [quickEditDraft, setQuickEditDraft] = useState<string>("");
+  const toolbarViewRef = useRef<HTMLDivElement | null>(null);
+  const focusPropertiesOnSwitchRef = useRef<boolean>(false);
   const [clickActionMode, setClickActionMode] = useState(false);
   const [repositionMode, setRepositionMode] = useState(false);
   const [mediaEditLocked, setMediaEditLocked] = useState(false);
@@ -219,7 +245,7 @@ export default function ElementHoverBar({
     }),
     [openMenu],
   );
-  // Context built when Sparkles is clicked — sent only when Quick Edit is submitted
+  // Element context is sent only when the prompt is submitted.
   const pendingContextRef = useRef<BusAiEditContextPayload | null>(null);
   // Capture the element reference when toolbar opens so actions use the correct element
   // even if hover moves away (e.g., mouse enters toolbar, causing parent to track a new hover)
@@ -300,7 +326,8 @@ export default function ElementHoverBar({
   // owned by useImageHoverDetection so resetting it here would race click
   // commits and close the bar on first click.
   useEffect(() => {
-    setQuickEditMode(false);
+    setQuickEditMode(askAiroToolbarEnabled && !isCommerceMutationBlocked);
+    setQuickEditDraft("");
     setClickActionMode(false);
     setRepositionMode(false);
     setOpenMenu(null);
@@ -311,12 +338,24 @@ export default function ElementHoverBar({
     // Dep on `fix.reset` (a stable useCallback), NOT `fix` — the hook returns
     // a fresh object every render, so depending on `fix` would re-run this
     // effect every render and close the toolbar before it's visible.
-  }, [element, fix.reset]);
+  }, [element, fix.reset, askAiroToolbarEnabled, isCommerceMutationBlocked]);
+
+  useEffect((): void => {
+    if (askAiroToolbarEnabled && toolbarMode) setQuickEditMode(!isCommerceMutationBlocked);
+  }, [toolbarMode, askAiroToolbarEnabled, isCommerceMutationBlocked]);
+
+  useLayoutEffect((): void => {
+    if (!focusPropertiesOnSwitchRef.current) return;
+    focusPropertiesOnSwitchRef.current = false;
+    if (askAiroToolbarEnabled && toolbarMode && !quickEditMode) {
+      toolbarViewRef.current?.focus({ preventScroll: true });
+    }
+  }, [toolbarMode, quickEditMode, askAiroToolbarEnabled]);
 
   // Notify parent when toolbar or quick edit is active so it can freeze the element
   useEffect(() => {
-    onQuickEditModeChange?.(toolbarMode || quickEditMode || clickActionMode || repositionMode);
-  }, [toolbarMode, quickEditMode, clickActionMode, repositionMode, onQuickEditModeChange]);
+    onQuickEditModeChange?.(toolbarMode || (!askAiroToolbarEnabled && quickEditMode) || clickActionMode || repositionMode);
+  }, [toolbarMode, quickEditMode, askAiroToolbarEnabled, clickActionMode, repositionMode, onQuickEditModeChange]);
 
   // Toolbar-view impression: fires once per appearance. Deps are [toolbarMode]
   // so this fires on open, not on element retarget within an open toolbar.
@@ -361,7 +400,7 @@ export default function ElementHoverBar({
 
   // Dismiss toolbar/quick edit when clicking outside the bar, the element, or editor overlays
   useEffect(() => {
-    if (!toolbarMode && !quickEditMode && !clickActionMode && !repositionMode) return;
+    if (!toolbarMode && (askAiroToolbarEnabled || !quickEditMode) && !clickActionMode && !repositionMode) return;
     const handleClickOutside = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (target.closest(".edit-mode-hover-bar")) return;
@@ -398,7 +437,7 @@ export default function ElementHoverBar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
     // Dep on `fix.reset` (stable useCallback), not `fix` — see the
     // element-change effect above for the explanation.
-  }, [toolbarMode, quickEditMode, clickActionMode, repositionMode, element, fix.reset]);
+  }, [toolbarMode, quickEditMode, askAiroToolbarEnabled, clickActionMode, repositionMode, element, fix.reset]);
 
   const isLoopRendered: boolean = isLoopRenderedElement(element);
   const boundFormatElement: HTMLElement | null = !isImage ? findFormatOverrideElement(element) : null;
@@ -408,7 +447,8 @@ export default function ElementHoverBar({
   const fixEligible: boolean = elementIsText && (targetEl.textContent || "").trim().length > 2 && isTextFixSaveable(targetEl);
   const showListControl: boolean = !isCommerceMutationBlocked && !isLoopRendered && isListElement(element);
   const hasEditingControls: boolean = elementIsText || isBoundTextFormatEligible || showImageActions || showListControl;
-  const isNonTextBarMode: boolean = nonTextBarEnabled && !hasEditingControls;
+
+  const isNonTextBarMode: boolean = !askAiroToolbarEnabled && nonTextBarEnabled && !hasEditingControls && !isCommerceMutationBlocked;
 
   // Track toolbar/popover position, updating on scroll/resize so it follows
   // the element. Both surfaces share the same computed style so the popover
@@ -426,38 +466,22 @@ export default function ElementHoverBar({
   // Direction child popovers should open — separate for color (shorter) and font (taller).
   const [colorPickerPlacement, setColorPickerPlacement] = useState<VerticalPlacement>("below");
   const [fontPickerPlacement, setFontPickerPlacement] = useState<VerticalPlacement>("below");
+  const shellSizeRef = useRef<ShellSize | null>(null);
+  const repositionRef = useRef<() => void>(() => {});
   useEffect(() => {
     const GAP = 8;
     // Derived from ColorPicker's maxHeight.
     const COLOR_PICKER_HEIGHT = 280;
     // Derived from FontPicker's maxHeight style (360px)
     const FONT_PICKER_HEIGHT = 360;
-    const update = () => {
+    const update = (): void => {
       const bounds = clipBoundsToParent(element);
       const rect = element.getBoundingClientRect();
       const viewport = getHoverBarViewport();
-      // Clamp on each bar's measured width, not its estimate. The image toolbar with
-      // container selection renders ~460px against a 350px estimate and the link bar's
-      // own maxWidth allows 360px against 280px, so clamping on the estimate left their
-      // outermost controls outside the viewport at either edge. The non-text group keeps
-      // its estimate, which NON_TEXT_BAR_GROUP_STYLES already enforces as its width.
-      const measuredToolbarWidth: number = isNonTextBarMode
-        ? 0
-        : (document.querySelector(".edit-mode-hover-bar")?.getBoundingClientRect().width ?? 0);
-      const measuredLinkBarWidth: number =
-        document.querySelector(".edit-mode-link-follow-bar")?.getBoundingClientRect().width ?? 0;
-      const estimatedBarWidth: number | undefined = measuredToolbarWidth > 0
-        ? measuredToolbarWidth
-        : isNonTextBarMode
-          ? ESTIMATED_NON_TEXT_BAR_WIDTH
-          : undefined;
-      const toolbar: PlacedBarStyle = computeHoverBarStyle(bounds, viewport, estimatedBarWidth);
-      const linkBar: PlacedBarStyle = computeLinkFollowBarStyle(
-        bounds,
-        toolbar.placement,
-        viewport,
-        measuredLinkBarWidth > 0 ? measuredLinkBarWidth : undefined,
-      );
+      const measuredLinkBarWidth: number = document.querySelector(".edit-mode-link-follow-bar")?.getBoundingClientRect().width ?? 0;
+      const shell: ShellSize | undefined = shellSizeRef.current ?? undefined;
+      const toolbar: PlacedBarStyle = computeHoverBarStyle(bounds, viewport, isNonTextBarMode ? ESTIMATED_NON_TEXT_BAR_WIDTH : shell ?? (askAiroToolbarEnabled && quickEditMode ? { width: 400, height: 48 } : undefined));
+      const linkBar: PlacedBarStyle = computeLinkFollowBarStyle(bounds, toolbar.placement, viewport, measuredLinkBarWidth > 0 ? measuredLinkBarWidth : undefined, shell?.height);
       setBarStyle(toolbar.style);
       setLinkBarStyle(linkBar.style);
       setLinkBarPlacement(linkBar.placement);
@@ -467,7 +491,9 @@ export default function ElementHoverBar({
       // 2. Else if enough space above → show above
       // 3. Else (neither fits) → show below (better to clip at bottom than top)
       const placedAbove = toolbar.placement === "above";
-      const barHeight = document.querySelector('.edit-mode-hover-bar')?.getBoundingClientRect().height ?? 44;
+      const barHeight: number = shell?.height
+        ?? document.querySelector('.edit-mode-hover-bar')?.getBoundingClientRect().height
+        ?? 48;
       const barBottomY = placedAbove
         ? (rect.top - GAP - OUTLINE_PAD) // bar translateY(-100%) makes this its bottom edge
         : (rect.bottom + GAP + OUTLINE_PAD + barHeight);
@@ -493,18 +519,56 @@ export default function ElementHoverBar({
       observedBars.add(node);
       elementResizeObserver.observe(node);
     };
+    repositionRef.current = update;
     update();
     window.addEventListener("scroll", update, true);
     window.addEventListener("resize", update);
     window.addEventListener(HOVER_BAR_VIEWPORT_CHANGE_EVENT, update);
     elementResizeObserver.observe(element);
     return () => {
+      repositionRef.current = () => {};
       window.removeEventListener("scroll", update, true);
       window.removeEventListener("resize", update);
       window.removeEventListener(HOVER_BAR_VIEWPORT_CHANGE_EVENT, update);
       elementResizeObserver.disconnect();
     };
-  }, [element, isNonTextBarMode]);
+  }, [element, quickEditMode, isNonTextBarMode, askAiroToolbarEnabled]);
+
+  useLayoutEffect(() => {
+    shellSizeRef.current = null;
+    const shell: HTMLElement | null = toolbarShellElement();
+    if (!shell) return;
+
+    const applyMeasuredShell = (): void => {
+      const box: DOMRect = shell.getBoundingClientRect();
+      if (box.width <= 0 || box.height <= 0) return;
+      const prev: ShellSize | null = shellSizeRef.current;
+      if (
+        prev !== null
+        && Math.abs(prev.width - box.width) < 1
+        && Math.abs(prev.height - box.height) < 1
+      ) {
+        return;
+      }
+      shellSizeRef.current = { width: box.width, height: box.height };
+      repositionRef.current();
+    };
+
+    applyMeasuredShell();
+    const observer: ResizeObserver = new ResizeObserver(applyMeasuredShell);
+    observer.observe(shell);
+    return () => observer.disconnect();
+  }, [element, toolbarMode, quickEditMode, clickActionMode, repositionMode, fix.state.status]);
+
+  const barPositionRef = useRef<{ top?: string | number; left?: string | number }>({});
+  useLayoutEffect(function notifyPortaledMenusAfterPositionCommit(): void {
+    const prev: { top?: string | number; left?: string | number } = barPositionRef.current;
+    const nextTop: React.CSSProperties["top"] = barStyle.top;
+    const nextLeft: React.CSSProperties["left"] = barStyle.left;
+    barPositionRef.current = { top: nextTop, left: nextLeft };
+    if (prev.top === nextTop && prev.left === nextLeft) return;
+    window.dispatchEvent(new Event(HOVER_BAR_REPOSITIONED_EVENT));
+  }, [barStyle]);
 
   const handleReplace = useCallback(() => {
     const el = toolbarElementRef.current;
@@ -694,14 +758,25 @@ export default function ElementHoverBar({
 
   // Sparkles: build context locally and open Quick Edit — no selection overlay,
   // no postMessage until the user submits the prompt
-  const handleEditWithAI = useCallback(() => {
+  const handleEditWithAI = useCallback((): void => {
     if (isCommerceMutationBlocked) return;
 
     trackEventBus.click("devtools.toolbar.sparkles");
     pendingContextRef.current = buildContextData();
     setToolbarMode(false);
     setQuickEditMode(true);
-  }, [buildContextData, isCommerceMutationBlocked]);
+  }, [buildContextData, isCommerceMutationBlocked, setToolbarMode]);
+
+  const handleShowProperties = useCallback((): void => {
+    focusPropertiesOnSwitchRef.current = true;
+    setOpenMenu(null);
+    setQuickEditMode(false);
+  }, []);
+
+  const handleBackToAiro = useCallback((): void => {
+    setOpenMenu(null);
+    setQuickEditMode(true);
+  }, []);
 
   // AIROBUILD-1556: same context-capture pattern as Sparkles, opens popover.
   const handleEditClickAction = useCallback(() => {
@@ -911,20 +986,30 @@ export default function ElementHoverBar({
   }, [repositionMode, applyRepositionNudge, handleRepositionSave, handleRepositionCancel, flashRepoButton]);
 
   const handleQuickEditSubmit = useCallback((prompt: string) => {
+    if (isCommerceMutationBlocked) return;
     trackEventBus.click("devtools.toolbar.quick_edit_submit");
     const contextData: BusAiEditContextPayload | null = pendingContextRef.current ?? buildContextData();
     if (contextData) send({ type: "EDIT_WITH_AI", data: contextData });
     pendingContextRef.current = null;
     send({ type: "QUICK_EDIT_SEND", data: { prompt } });
+    setQuickEditDraft("");
     setQuickEditMode(false);
-    if (isNonTextBarMode) setToolbarMode(false);
-  }, [buildContextData, setToolbarMode, isNonTextBarMode]);
+    if (askAiroToolbarEnabled || isNonTextBarMode) setToolbarMode(false);
+  }, [buildContextData, setToolbarMode, askAiroToolbarEnabled, isNonTextBarMode, isCommerceMutationBlocked]);
 
   const handleQuickEditDismiss = useCallback(() => {
     trackEventBus.click("devtools.toolbar.quick_edit_dismiss");
+    setQuickEditDraft("");
     setQuickEditMode(false);
-    if (isNonTextBarMode) setToolbarMode(false);
-  }, [setToolbarMode, isNonTextBarMode]);
+    if (!askAiroToolbarEnabled) {
+      if (isNonTextBarMode) setToolbarMode(false);
+      return;
+    }
+    setToolbarMode(false);
+    pendingContextRef.current = null;
+    clearSelectionOverlay();
+    onDismiss?.();
+  }, [setToolbarMode, onDismiss, askAiroToolbarEnabled, isNonTextBarMode]);
 
   const handleClickActionSubmit = useCallback(
     (prompt: string, source?: string, action?: BusManualEditActionPayload) => {
@@ -1003,7 +1088,7 @@ export default function ElementHoverBar({
     onDismiss();
   }, [onDismiss]);
 
-  if (quickEditMode) {
+  if (!askAiroToolbarEnabled && quickEditMode) {
     return (
       <QuickEditBar
         style={barStyle}
@@ -1080,7 +1165,7 @@ export default function ElementHoverBar({
     <HoverBarButton
       onClick={handleReference}
       title={t("devtools_reference_title", "Add as reference")}
-      icon={<Bookmark width={15} height={15} />}
+      icon={<MessageSquarePlus width={15} height={15} />}
     />
   );
 
@@ -1121,11 +1206,30 @@ export default function ElementHoverBar({
     );
   }
 
+
   return (
     <>
       {linkFollowBar}
-      <HoverBar style={barStyle} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
-        {repositionMode ? (
+      <HoverBar style={barStyle} appearance="solid" ariaLabel={quickEditMode && !repositionMode ? t("devtools_ask_airo", "Ask Airo") : repositionMode ? t("devtools_reposition_toolbar_label", "Reposition image") : isImage ? t("devtools_image_toolbar_label", "Image tools") : elementIsText ? t("devtools_text_toolbar_label", "Text formatting") : t("devtools_element_toolbar_label", "Element tools")} onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+        <div
+          key={quickEditMode && !repositionMode ? "ask" : "properties"}
+          ref={toolbarViewRef}
+          tabIndex={-1}
+          data-airo-toolbar-view={askAiroToolbarEnabled ? (quickEditMode && !repositionMode ? "ask" : "properties") : undefined}
+          style={{ display: "flex", alignItems: "center", gap: "4px", outline: "none", minWidth: quickEditMode && !repositionMode ? "min(400px, calc(90vw - 12px))" : undefined }}
+        >
+        {quickEditMode && !repositionMode ? (
+          <QuickEditBar
+            embedded
+            autoFocus={!element.ownerDocument.activeElement?.closest('[contenteditable]:not([contenteditable="false"])')}
+            draft={quickEditDraft}
+            onDraftChange={setQuickEditDraft}
+            onSubmit={handleQuickEditSubmit}
+            onDismiss={handleQuickEditDismiss}
+            onProperties={handleShowProperties}
+            speech={speech}
+          />
+        ) : repositionMode ? (
           <>
                   <HoverBarButton
                     onClick={() => applyRepositionNudge(-PAN_STEP, 0, 0)}
@@ -1155,7 +1259,7 @@ export default function ElementHoverBar({
                     disabled={!canDown}
                     active={activeRepoButton === "down"}
                   />
-                  <span style={{ width: "1px", height: "20px", background: "rgba(0,0,0,0.15)", alignSelf: "center" }} />
+                  <HoverBarDivider />
                   <HoverBarButton
                     onClick={() => applyRepositionNudge(0, 0, ZOOM_STEP)}
                     title={t("devtools_reposition_zoom_in", "Zoom in")}
@@ -1180,7 +1284,7 @@ export default function ElementHoverBar({
                       testId="reposition-show-full-image-button"
                     />
                   )}
-            <span style={{ width: "1px", height: "20px", background: "rgba(0,0,0,0.15)", alignSelf: "center" }} />
+            <HoverBarDivider />
             <HoverBarButton
               onClick={handleRepositionSave}
               title={t("devtools_reposition_done", "Done")}
@@ -1195,6 +1299,17 @@ export default function ElementHoverBar({
           </>
         ) : (
           <>
+            {askAiroToolbarEnabled && !isCommerceMutationBlocked && (
+              <>
+                <HoverBarButton
+                  onClick={handleBackToAiro}
+                  title={t("devtools_back_to_airo", "Back to Ask Airo")}
+                  icon={<ChevronLeft width={20} height={20} />}
+                  testId="element-back-to-airo"
+                />
+                <HoverBarDivider />
+              </>
+            )}
             {parentContainer && (
               <HoverBarButton
                 onClick={handleSelectParent}
@@ -1243,11 +1358,12 @@ export default function ElementHoverBar({
             )}
             {elementIsText && (
               <>
+                <FontFamilyButton selectedElement={targetEl} {...menuController("font")} popoverPlacement={fontPickerPlacement} />
+                <HoverBarDivider />
                 <BoldButton selectedElement={targetEl} />
                 <ItalicButton selectedElement={targetEl} />
                 <TextColorButton selectedElement={targetEl} {...menuController("color")} popoverPlacement={colorPickerPlacement} />
                 <TextSizeStepperButton selectedElement={targetEl} {...menuController("size")} />
-                <FontFamilyButton selectedElement={targetEl} {...menuController("font")} popoverPlacement={fontPickerPlacement} />
                 {isTextBlockElement(element) && (
                   <TextAlignButton selectedElement={targetEl} {...menuController("align")} />
                 )}
@@ -1255,12 +1371,14 @@ export default function ElementHoverBar({
               </>
             )}
             {showListControl && <ListTypeButton selectedElement={targetEl} {...menuController("list")} />}
+            {(hasEditingControls || showDeleteAction) && <HoverBarDivider />}
             {referenceButton}
-            {!isCommerceMutationBlocked && (
+            {!askAiroToolbarEnabled && !isCommerceMutationBlocked && (
               <HoverBarButton
                 onClick={handleEditWithAI}
-                title={t("devtools_edit_with_ai", "Edit with Airo")}
-                icon={<Sparkles width={15} height={15} style={{ color: "var(--color-accent-purple)" }} />}
+                title={t("devtools_ask_airo", "Ask Airo")}
+                label={t("devtools_ask_airo", "Ask Airo")}
+                icon={<Sparkles width={15} height={15} />}
               />
             )}
             {onDismiss && (
@@ -1276,6 +1394,7 @@ export default function ElementHoverBar({
             )}
           </>
         )}
+        </div>
       </HoverBar>
     </>
   );

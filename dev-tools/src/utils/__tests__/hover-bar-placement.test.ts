@@ -15,7 +15,7 @@ import {
 
 const GAP = 8;
 const OUTLINE_PAD = 8;
-const ESTIMATED_TOOLBAR_HEIGHT = 40;
+const ESTIMATED_TOOLBAR_HEIGHT = 48;
 const BAR_STACK_GAP = 6;
 const EDGE_MARGIN = 16;
 const ESTIMATED_LINK_BAR_HEIGHT = 32;
@@ -42,6 +42,121 @@ function bounds(overrides: Partial<Bounds> & Pick<Bounds, 'top' | 'bottom'>): Bo
 
 describe('hover-bar-placement', function packageTests() {
   describe('#computeHoverBarStyle', function hoverBarStyleTests() {
+    it('keeps a left-aligned shell inside a narrow viewport', function narrowViewportShell() {
+      const narrow: Viewport = { width: 375, height: 800 };
+      const anchorLeft = 100;
+      const result = computeHoverBarStyle(
+        bounds({ top: 250, bottom: 274, left: anchorLeft, width: 40 }),
+        narrow,
+      );
+      const left = Number.parseFloat(String(result.style.left));
+      const boundedWidth = Math.min(350, narrow.width * 0.9);
+
+      expect(left).toBe(narrow.width - EDGE_MARGIN - boundedWidth);
+      expect(left).toBeLessThan(anchorLeft);
+      expect(left).toBeGreaterThanOrEqual(EDGE_MARGIN);
+      expect(left + boundedWidth).toBeLessThanOrEqual(narrow.width - EDGE_MARGIN);
+    });
+
+    it('clamps both edges of a full-width toolbar anchored at right 260', function clampsFullWidthShellAnchoredAt260() {
+      const narrow: Viewport = { width: 375, height: 800 };
+      const shellWidth = Math.min(350, narrow.width * 0.9);
+      const anchorRight = 260;
+      const result = computeHoverBarStyle(
+        bounds({ top: 250, bottom: 274, left: anchorRight - 20, width: 20, right: anchorRight }),
+        narrow,
+      );
+      const anchoredRight = Number.parseFloat(String(result.style.left));
+
+      expect(result.style.transform).toBe('translate(-100%, -100%)');
+      expect(anchoredRight - shellWidth).toBe(EDGE_MARGIN);
+      expect(anchoredRight).toBeLessThanOrEqual(narrow.width - EDGE_MARGIN);
+    });
+
+    it('keeps an overflowing right-anchored shell inside the viewport', function clampsOverflowingRightAnchoredShell() {
+      const narrow: Viewport = { width: 375, height: 800 };
+      const boundedWidth = Math.min(350, narrow.width * 0.9);
+      const result = computeHoverBarStyle(
+        bounds({ top: 250, bottom: 274, left: 190, width: 20, right: 210 }),
+        narrow,
+      );
+      const rightEdge = Number.parseFloat(String(result.style.left));
+
+      expect(result.style.transform).toBe('translate(-100%, -100%)');
+      expect(rightEdge - boundedWidth).toBeGreaterThanOrEqual(EDGE_MARGIN);
+      expect(rightEdge).toBeLessThanOrEqual(narrow.width - EDGE_MARGIN);
+      expect(rightEdge).toBe(EDGE_MARGIN + boundedWidth);
+    });
+
+    it('pins the left edge when a right-anchored shell is wider than the viewport', function pinsLeftWhenShellExceedsViewport() {
+      const tiny: Viewport = { width: 200, height: 800 };
+      const result = computeHoverBarStyle(
+        bounds({ top: 250, bottom: 274, left: 100, width: 20, right: 120 }),
+        tiny,
+      );
+
+      expect(result.style.left).toBe(`${EDGE_MARGIN}px`);
+      expect(result.style.transform).toBe('translate(0, -100%)');
+    });
+
+    it('keeps right anchoring when a narrow target sits near the right edge', function keepsRightAnchorNearRightEdge() {
+      const narrow: Viewport = { width: 375, height: 800 };
+      const boundedWidth = Math.min(350, narrow.width * 0.9);
+      const result = computeHoverBarStyle(
+        bounds({ top: 250, bottom: 274, left: 280, width: 40, right: 320 }),
+        narrow,
+      );
+      const rightEdge = Number.parseFloat(String(result.style.left));
+
+      expect(result.style.transform).toBe('translate(-100%, -100%)');
+      expect(rightEdge - boundedWidth).toBeGreaterThanOrEqual(EDGE_MARGIN);
+      expect(rightEdge).toBeLessThanOrEqual(narrow.width - EDGE_MARGIN);
+    });
+
+    it('pulls a right-anchored toolbar back to the viewport edge', function pinsRightAnchorInsideViewport() {
+      const narrow: Viewport = { width: 375, height: 800 };
+      const result = computeHoverBarStyle(
+        bounds({ top: 250, bottom: 274, left: 360, width: 40, right: 400 }),
+        narrow,
+      );
+
+      expect(result.style.left).toBe(`${narrow.width - EDGE_MARGIN}px`);
+      expect(result.style.transform).toBe('translate(-100%, -100%)');
+    });
+
+    it('clamps a toolbar wider than 350px near a desktop viewport edge', function wideDesktopToolbarNearEdge() {
+      const desktop: Viewport = { width: 1280, height: 800 };
+      const shellWidth = 466;
+      const center = 220;
+      const elementWidth = 40;
+      const result = computeHoverBarStyle(
+        bounds({
+          top: 250,
+          bottom: 274,
+          left: center - elementWidth / 2,
+          width: elementWidth,
+        }),
+        desktop,
+        { width: shellWidth, height: 48 },
+      );
+      const left = Number.parseFloat(String(result.style.left));
+      const transform = String(result.style.transform);
+      const visualLeft = transform.includes('-50%')
+        ? left - shellWidth / 2
+        : transform.includes('translate(-100%') || transform.includes('translateX(-100%)')
+          ? left - shellWidth
+          : left;
+
+      expect(visualLeft).toBeGreaterThanOrEqual(EDGE_MARGIN);
+      expect(visualLeft + shellWidth).toBeLessThanOrEqual(desktop.width - EDGE_MARGIN);
+    });
+
+    it('leaves a fitting toolbar on its anchor', function fittingToolbarStaysOnAnchor() {
+      const result = computeHoverBarStyle(bounds({ top: 250, bottom: 274, left: 100, width: 40 }), viewport);
+
+      expect(result.style.left).toBe('100px');
+    });
+
     it('places toolbar above when there is clearance', function aboveClearance() {
       const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 250, bottom: 274 }), viewport);
       expect(result.placement).toBe('above');
@@ -56,9 +171,9 @@ describe('hover-bar-placement', function packageTests() {
     });
 
     it('places toolbar below when bottom space exactly fits the toolbar', function exactBottomFit() {
-      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 50, bottom: 728 }), viewport);
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 50, bottom: 720 }), viewport);
       expect(result.placement).toBe('below');
-      expect(result.style.top).toBe('744px');
+      expect(result.style.top).toBe('736px');
     });
 
     it('places toolbar above when bottom space cannot fit the toolbar', function flipFromClippedBottom() {
@@ -130,7 +245,7 @@ describe('hover-bar-placement', function packageTests() {
     });
 
     it('keeps a right-edge element toolbar inside the viewport', function rightEdgeStaysInside() {
-      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 300, bottom: 320, left: 1150, width: 40 }), viewport);
+      const result: PlacedBarStyle = computeHoverBarStyle(bounds({ top: 300, bottom: 320, left: 1150, width: 40 }), viewport, 350);
       const renderedCenter: number = Number.parseFloat(String(result.style.left));
       expect(renderedCenter + 350 / 2).toBeLessThanOrEqual(viewport.width - EDGE_MARGIN);
     });
@@ -216,6 +331,19 @@ describe('hover-bar-placement', function packageTests() {
       expect(String(link.style.transform)).toMatch(/-100%/);
     });
 
+    it('stacks the link bar using the measured toolbar height', function measuredToolbarHeight() {
+      const elementBounds = bounds({ top: 20, bottom: 44 });
+      const measuredHeight = 60;
+      const toolbar = computeHoverBarStyle(elementBounds, viewport);
+      const link = computeLinkFollowBarStyle(elementBounds, toolbar.placement, viewport, undefined, measuredHeight);
+      const toolbarTop = elementBounds.bottom + GAP + OUTLINE_PAD;
+      const linkTop = Number.parseFloat(String(link.style.top));
+
+      expect(toolbar.placement).toBe('below');
+      expect(link.placement).toBe('below');
+      expect(linkTop).toBe(toolbarTop + measuredHeight + BAR_STACK_GAP);
+    });
+
     it('stacks link bar below toolbar when toolbar is below and no room above', function stackBelowToolbar() {
       const elementBounds = bounds({ top: 20, bottom: 44 });
       const toolbar = computeHoverBarStyle(elementBounds, viewport);
@@ -254,8 +382,8 @@ describe('hover-bar-placement', function packageTests() {
 
       expect(toolbar.placement).toBe('above');
       expect(link.placement).toBe('above');
-      // Stacked above toolbar: aboveElementAnchor (744) - ESTIMATED_TOOLBAR_HEIGHT (40) - BAR_STACK_GAP (6) = 698
-      expect(link.style.top).toBe('698px');
+      // Stacked above toolbar: aboveElementAnchor (744) - toolbar height (48) - BAR_STACK_GAP (6) = 690
+      expect(link.style.top).toBe('690px');
       expect(String(link.style.transform)).toMatch(/-100%/);
     });
   });

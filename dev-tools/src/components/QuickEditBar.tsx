@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
-import { ArrowUp, Mic, X } from "lucide-react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowUp, Mic, SlidersHorizontal, X } from "lucide-react";
+import { SOLID_SHELL_MAX_WIDTH_RATIO } from "../utils/hover-bar-placement";
 import { t } from "../utils/translations";
-import { HoverBar } from "./HoverBar";
+import { HoverBar, HoverBarButton } from "./HoverBar";
 
 interface SpeechController {
   isSupported: boolean;
@@ -10,29 +11,15 @@ interface SpeechController {
   toggle: () => void;
 }
 
-const DISMISS_BTN_STYLES: React.CSSProperties = {
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  width: "24px",
-  height: "24px",
-  padding: "0",
-  background: "none",
-  border: "none",
-  cursor: "pointer",
-  color: "#9ca3af",
-  borderRadius: "5px",
-  flexShrink: 0,
-};
-
 const INPUT_STYLES: React.CSSProperties = {
   flex: "1",
   minWidth: "0",
   border: "none",
   outline: "none",
   background: "transparent",
-  fontSize: "13px",
-  color: "#111827",
+  fontSize: "14px",
+  lineHeight: "1.25",
+  color: "#1a1a1a",
   fontFamily: "system-ui, sans-serif",
 };
 
@@ -40,12 +27,12 @@ const SEND_BTN_STYLES: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  width: "28px",
-  height: "28px",
+  width: "36px",
+  height: "36px",
   padding: "0",
   background: "#111827",
   border: "none",
-  borderRadius: "7px",
+  borderRadius: "8px",
   cursor: "pointer",
   color: "#fff",
   flexShrink: 0,
@@ -55,11 +42,11 @@ const MIC_BTN_BASE_STYLES: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   justifyContent: "center",
-  width: "28px",
-  height: "28px",
+  width: "36px",
+  height: "36px",
   padding: "0",
   border: "1px solid #e5e7eb",
-  borderRadius: "7px",
+  borderRadius: "8px",
   cursor: "pointer",
   flexShrink: 0,
 };
@@ -75,6 +62,11 @@ interface QuickEditBarProps {
    *  false, the mic button is not rendered. */
   speech?: SpeechController;
   showDismiss?: boolean;
+  embedded?: boolean;
+  autoFocus?: boolean;
+  onProperties?: () => void;
+  draft?: string;
+  onDraftChange?: (value: string) => void;
 }
 
 export function QuickEditBar({
@@ -85,14 +77,24 @@ export function QuickEditBar({
   onMouseLeave,
   speech,
   showDismiss = true,
-}: QuickEditBarProps) {
-  const [value, setValue] = useState<string>("");
+  embedded = false,
+  autoFocus = true,
+  onProperties,
+  draft,
+  onDraftChange,
+}: QuickEditBarProps): React.ReactElement {
+  const [localValue, setLocalValue] = useState<string>("");
+  const value: string = draft ?? localValue;
+  const setValue: (next: string) => void = useCallback((next: string): void => {
+    setLocalValue(next);
+    onDraftChange?.(next);
+  }, [onDraftChange]);
   const inputRef = useRef<HTMLInputElement>(null);
   const baseTextRef = useRef<string>("");
 
   useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
+    if (autoFocus) inputRef.current?.focus();
+  }, [autoFocus]);
 
   // Append speech transcript to whatever the user had typed before starting.
   // Mirrors ChatInput's textBeforeListeningRef behavior.
@@ -106,7 +108,7 @@ export function QuickEditBar({
     const base = baseTextRef.current;
     const separator = base && !base.endsWith(" ") ? " " : "";
     setValue(base + separator + speech.transcript);
-  }, [speech?.isListening, speech?.transcript]);
+  }, [speech?.isListening, speech?.transcript, setValue]);
 
   // Stop speech on every unmount path (mic UI lives here, so unmount = no
   // off-switch). Ref so the cleanup reads the latest controller.
@@ -131,37 +133,20 @@ export function QuickEditBar({
   const showMic = Boolean(speech?.isSupported);
   const isListening = Boolean(speech?.isListening);
 
-  return (
-    <HoverBar
-      style={{
-        alignItems: "center",
-        padding: "4px 4px 4px 8px",
-        minWidth: "320px",
-        gap: "4px",
-        background: "rgba(255,255,255,0.95)",
-        animation: "none",
-        ...style,
-      }}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-    >
+  const controls: React.ReactNode = (
+    <>
       {showDismiss && (
-        <button
-          type="button"
-          data-airo-dev-tools=""
+        <HoverBarButton
           title={t("devtools_quick_edit_dismiss", "Dismiss")}
-          style={DISMISS_BTN_STYLES}
-          onMouseEnter={(e) => { e.currentTarget.style.color = "#374151"; }}
-          onMouseLeave={(e) => { e.currentTarget.style.color = "#9ca3af"; }}
-          onClick={(e) => { e.stopPropagation(); handleDismiss(); }}
-        >
-          <X width={14} height={14} />
-        </button>
+          icon={<X width={20} height={20} />}
+          onClick={handleDismiss}
+        />
       )}
       <input
         ref={inputRef}
         data-airo-dev-tools=""
         type="text"
+        aria-label={t("devtools_quick_edit_placeholder", "Tell me how to change this...")}
         value={value}
         onChange={(e) => { setValue(e.target.value); }}
         placeholder={t("devtools_quick_edit_placeholder", "Tell me how to change this...")}
@@ -184,8 +169,8 @@ export function QuickEditBar({
           aria-pressed={isListening}
           title={
             isListening
-              ? t("devtools_quick_edit_stop_listening", "Stop voice recording")
-              : t("devtools_quick_edit_start_listening", "Start voice recording")
+              ? t("devtools_quick_edit_mic_stop", "Stop listening")
+              : t("devtools_quick_edit_mic_start", "Start listening")
           }
           style={{
             ...MIC_BTN_BASE_STYLES,
@@ -194,7 +179,7 @@ export function QuickEditBar({
           }}
           onClick={(e) => { e.stopPropagation(); speech!.toggle(); }}
         >
-          <Mic width={14} height={14} />
+          <Mic width={20} height={20} />
         </button>
       )}
       <button
@@ -204,8 +189,30 @@ export function QuickEditBar({
         style={SEND_BTN_STYLES}
         onClick={(e) => { e.stopPropagation(); handleSubmit(); }}
       >
-        <ArrowUp width={14} height={14} />
+        <ArrowUp width={20} height={20} />
       </button>
+      {onProperties && (
+        <HoverBarButton
+          testId="element-properties-button"
+          title={t("devtools_properties_title", "Properties")}
+          icon={<SlidersHorizontal width={20} height={20} />}
+          onClick={onProperties}
+        />
+      )}
+    </>
+  );
+
+  if (embedded) return <>{controls}</>;
+
+  return (
+    <HoverBar
+      appearance="solid"
+      ariaLabel={t("devtools_quick_edit_toolbar_label", "Quick edit")}
+      style={{ alignItems: "center", minWidth: `min(320px, ${SOLID_SHELL_MAX_WIDTH_RATIO * 100}%)`, animation: "none", ...style }}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+    >
+      {controls}
     </HoverBar>
   );
 }

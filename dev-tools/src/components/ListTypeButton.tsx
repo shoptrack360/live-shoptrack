@@ -1,7 +1,8 @@
-import { useCallback, useState } from "react";
+import { useId, useCallback, useRef, useState } from "react";
 import { List, ListOrdered } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { HoverBarButton } from "./HoverBar";
+import { ToolbarPopover, TOOLBAR_POPOVER_ROW_PROPS } from "./ToolbarPopover";
 import { t } from "../utils/translations";
 import { addStyleEditListener, StyleMessageEventType } from "../utils/elementStyleListeners";
 import { extractDevContext, generatePreciseSelector } from "../utils/element-helpers";
@@ -42,6 +43,8 @@ interface ListTypeButtonProps {
  */
 export default function ListTypeButton({ selectedElement, isOpen, onOpenChange }: ListTypeButtonProps) {
   const [, forceRender] = useState(0);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const popoverId: string = useId();
 
   const currentListType: ListType | null = getListType(selectedElement);
   const CurrentIcon = currentListType ? LIST_TYPE_ICONS[currentListType] : List;
@@ -99,39 +102,36 @@ export default function ListTypeButton({ selectedElement, isOpen, onOpenChange }
   );
 
   return (
-    <div className="relative flex items-stretch">
+    <div ref={anchorRef} className="relative flex items-stretch" style={{ flexShrink: 0 }}>
       <HoverBarButton
+        expanded={isOpen}
+        controls={popoverId}
         onClick={() => onOpenChange(!isOpen)}
         title={t("devtools_list_type_title", "List type")}
         suppressTooltip={isOpen}
         icon={<CurrentIcon width={15} height={15} />}
         active={isOpen || !!currentListType}
       />
-      {isOpen && (
-        <div
-          data-airo-dev-tools=""
-          className="flex gap-1 p-1 rounded-xl absolute bg-white"
-          style={{
-            top: "calc(100% + 4px)",
-            left: 0,
-            border: "1px solid rgba(0,0,0,0.1)",
-            boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-          }}
-        >
-          {Object.values(ListType).map((type) => {
-            const Icon = LIST_TYPE_ICONS[type];
-            return (
-              <HoverBarButton
-                key={type}
-                onClick={() => handleListTypeChange(currentListType === type ? null : type)}
-                title={t(`devtools_list_type_${type}_title`, `List ${type}`)}
-                icon={<Icon width={15} height={15} />}
-                active={currentListType === type}
-              />
-            );
-          })}
-        </div>
-      )}
+      <ToolbarPopover
+        id={popoverId}
+        onClose={(): void => onOpenChange(false)}
+        open={isOpen}
+        anchorRef={anchorRef}
+        {...TOOLBAR_POPOVER_ROW_PROPS}
+      >
+        {Object.values(ListType).map((type) => {
+          const Icon = LIST_TYPE_ICONS[type];
+          return (
+            <HoverBarButton
+              key={type}
+              onClick={() => handleListTypeChange(currentListType === type ? null : type)}
+              title={t(`devtools_list_type_${type}_title`, `List ${type}`)}
+              icon={<Icon width={15} height={15} />}
+              active={currentListType === type}
+            />
+          );
+        })}
+      </ToolbarPopover>
     </div>
   );
 }

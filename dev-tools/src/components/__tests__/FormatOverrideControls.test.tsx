@@ -54,7 +54,7 @@ describe('FormatOverrideControls', () => {
     const element = makeBoundElement();
     render(<FormatOverrideControls selectedElement={element} colorMenu={{ isOpen: false, onOpenChange: vi.fn() }} />);
 
-    fireEvent.click(screen.getByTitle('Toggle bold'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle bold' }));
 
     expect(element.style.fontWeight).toBe('700');
     expect(safePostMessage).toHaveBeenCalledWith(window.parent, {
@@ -81,7 +81,7 @@ describe('FormatOverrideControls', () => {
     const formatted = element.querySelector('[data-airo-formatted-bound-text]') as HTMLElement;
     render(<FormatOverrideControls selectedElement={element} colorMenu={{ isOpen: false, onOpenChange: vi.fn() }} />);
 
-    fireEvent.click(screen.getByTitle('Toggle italic'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle italic' }));
 
     expect(formatted.style.fontStyle).toBe('italic');
     expect(safePostMessage).toHaveBeenCalledWith(window.parent, expect.objectContaining({
@@ -134,7 +134,7 @@ describe('FormatOverrideControls', () => {
     });
     render(<FormatOverrideControls selectedElement={element} colorMenu={{ isOpen: false, onOpenChange: vi.fn() }} />);
 
-    fireEvent.click(screen.getByTitle('Toggle bold'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle bold' }));
     expect(element.style.fontWeight).toBe('700');
     expect(safePostMessage).toHaveBeenLastCalledWith(window.parent, expect.objectContaining({
       data: expect.objectContaining({ marks: { bold: true, italic: false, color: null } }),
@@ -148,7 +148,7 @@ describe('FormatOverrideControls', () => {
 
     expect(element.style.fontWeight).toBe('');
     vi.mocked(safePostMessage).mockClear();
-    fireEvent.click(screen.getByTitle('Toggle bold'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle bold' }));
 
     expect(safePostMessage).toHaveBeenLastCalledWith(window.parent, expect.objectContaining({
       data: expect.objectContaining({ marks: { bold: true, italic: false, color: null } }),
@@ -164,7 +164,7 @@ describe('FormatOverrideControls', () => {
     });
     render(<FormatOverrideControls selectedElement={element} colorMenu={{ isOpen: false, onOpenChange: vi.fn() }} />);
 
-    fireEvent.click(screen.getByTitle('Toggle bold'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle bold' }));
     expect(element.style.fontWeight).toBe('700');
 
     act(() => {
@@ -173,7 +173,7 @@ describe('FormatOverrideControls', () => {
 
     expect(element.style.fontWeight).toBe('');
     vi.mocked(safePostMessage).mockClear();
-    fireEvent.click(screen.getByTitle('Toggle bold'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle bold' }));
 
     expect(safePostMessage).toHaveBeenLastCalledWith(window.parent, expect.objectContaining({
       data: expect.objectContaining({ marks: { bold: true, italic: false, color: null } }),
@@ -189,7 +189,7 @@ describe('FormatOverrideControls', () => {
     });
     render(<FormatOverrideControls selectedElement={element} colorMenu={{ isOpen: false, onOpenChange: vi.fn() }} />);
 
-    fireEvent.click(screen.getByTitle('Toggle bold'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle bold' }));
 
     act(() => {
       handler?.({
@@ -198,7 +198,7 @@ describe('FormatOverrideControls', () => {
     });
 
     vi.mocked(safePostMessage).mockClear();
-    fireEvent.click(screen.getByTitle('Toggle italic'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle italic' }));
 
     expect(safePostMessage).toHaveBeenLastCalledWith(window.parent, expect.objectContaining({
       data: expect.objectContaining({ marks: { bold: true, italic: true, color: null } }),
@@ -219,8 +219,8 @@ describe('FormatOverrideControls', () => {
       });
     render(<FormatOverrideControls selectedElement={element} colorMenu={{ isOpen: false, onOpenChange: vi.fn() }} />);
 
-    fireEvent.click(screen.getByTitle('Toggle bold'));
-    fireEvent.click(screen.getByTitle('Toggle italic'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle bold' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle italic' }));
 
     expect(safePostMessage).toHaveBeenLastCalledWith(window.parent, expect.objectContaining({
       data: expect.objectContaining({ marks: { bold: true, italic: true, color: null } }),
@@ -232,11 +232,11 @@ describe('FormatOverrideControls', () => {
       } as MessageEvent);
     });
 
-    expect(screen.getByTitle('Toggle bold').style.color).toBe('rgb(37, 99, 235)');
-    expect(screen.getByTitle('Toggle italic').style.color).toBe('rgb(37, 99, 235)');
+    expect(screen.getByRole('button', { name: 'Toggle bold' }).style.color).toBe('rgb(37, 99, 235)');
+    expect(screen.getByRole('button', { name: 'Toggle italic' }).style.color).toBe('rgb(37, 99, 235)');
 
     vi.mocked(safePostMessage).mockClear();
-    fireEvent.click(screen.getByTitle('Toggle italic'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle italic' }));
 
     expect(safePostMessage).toHaveBeenLastCalledWith(window.parent, expect.objectContaining({
       data: expect.objectContaining({ marks: { bold: true, italic: false, color: null } }),
@@ -302,7 +302,7 @@ describe('FormatOverrideControls', () => {
     const element = makeBoundElement();
     render(<FormatOverrideControls selectedElement={element} colorMenu={{ isOpen: false, onOpenChange: vi.fn() }} />);
 
-    fireEvent.click(screen.getByTitle('Toggle bold'));
+    fireEvent.click(screen.getByRole('button', { name: 'Toggle bold' }));
     expect(element.style.fontWeight).toBe('700');
 
     act(() => {

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useId, useCallback, useEffect, useRef, useState } from "react";
 import { Bold, Italic, X } from "lucide-react";
 
 import ColorPicker from "./ColorPicker";
 import { HoverBarButton } from "./HoverBar";
 import TextSizeStepperButton from "./TextSizeStepperButton";
+import { ToolbarPopover } from "./ToolbarPopover";
 import { applyOptimisticFormatPreview } from "../utils/formatOverridePreview";
 import { t } from "../utils/translations";
 import { send } from "../utils/eventBus";
@@ -46,6 +47,8 @@ export default function FormatOverrideControls({ selectedElement, colorMenu, pop
   const [marks, setMarks] = useState<ResolvedFormatOverrideMarks>(() => readInitialMarks(selectedElement));
   const marksRef = useRef(marks);
   const latestEditRef = useRef(0);
+  const colorAnchorRef = useRef<HTMLDivElement>(null);
+  const popoverId: string = useId();
   const [themeColors, setThemeColors] = useState<string[]>([]);
   const [sizeMenuOpen, setSizeMenuOpen] = useState(false);
 
@@ -144,8 +147,10 @@ export default function FormatOverrideControls({ selectedElement, colorMenu, pop
         icon={<Italic width={15} height={15} />}
         active={marks.italic}
       />
-      <div style={{ position: "relative", display: "flex", alignItems: "stretch" }}>
+      <div ref={colorAnchorRef} style={{ position: "relative", display: "flex", alignItems: "stretch", flexShrink: 0 }}>
         <HoverBarButton
+          expanded={colorMenu.isOpen}
+          controls={popoverId}
           onClick={toggleColorMenu}
           title={t("devtools_text_color_title", "Text color")}
           icon={
@@ -161,48 +166,37 @@ export default function FormatOverrideControls({ selectedElement, colorMenu, pop
           }
           active={colorMenu.isOpen}
         />
-        {colorMenu.isOpen && (
-          <div
-            data-airo-dev-tools=""
-            style={{
-              position: "absolute",
-              ...(popoverPlacement === "above"
-                ? { bottom: "calc(100% + 4px)" }
-                : { top: "calc(100% + 4px)" }),
-              left: 0,
-            }}
+        <ToolbarPopover id={popoverId} onClose={toggleColorMenu} open={colorMenu.isOpen} anchorRef={colorAnchorRef} placement={popoverPlacement}>
+          <ColorPicker
+            value={marks.color || DEFAULT_COLOR}
+            onChange={() => undefined}
+            onChangeEnd={changeColor}
+            themeColors={themeColors}
           >
-            <ColorPicker
-              value={marks.color || DEFAULT_COLOR}
-              onChange={() => undefined}
-              onChangeEnd={changeColor}
-              themeColors={themeColors}
-            >
-              {marks.color && (
-                <button
-                  type="button"
-                  aria-label={clearColorTitle}
-                  title={clearColorTitle}
-                  onClick={clearColor}
-                  style={{
-                    width: "28px",
-                    height: "28px",
-                    borderRadius: "4px",
-                    border: "1px solid #e5e7eb",
-                    background: "#fff",
-                    color: "#374151",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <X width={14} height={14} />
-                </button>
-              )}
-            </ColorPicker>
-          </div>
-        )}
+            {marks.color && (
+              <button
+                type="button"
+                aria-label={clearColorTitle}
+                title={clearColorTitle}
+                onClick={clearColor}
+                style={{
+                  width: "28px",
+                  height: "28px",
+                  borderRadius: "4px",
+                  border: "1px solid #e5e7eb",
+                  background: "#fff",
+                  color: "#374151",
+                  cursor: "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <X width={14} height={14} />
+              </button>
+            )}
+          </ColorPicker>
+        </ToolbarPopover>
       </div>
       <TextSizeStepperButton
         selectedElement={sizeTarget}

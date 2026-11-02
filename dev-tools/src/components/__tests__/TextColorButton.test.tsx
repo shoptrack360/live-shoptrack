@@ -2,7 +2,7 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react';
 import { createElement as reactCreateElement, useState } from 'react';
 import TextColorButton from '../TextColorButton';
 
@@ -270,7 +270,7 @@ describe('TextColorButton', () => {
   });
 
   describe('popoverPlacement', () => {
-    it('positions the color picker above when popoverPlacement is "above"', () => {
+    it('positions the color picker above when popoverPlacement is "above"', async () => {
       const paragraph = makeParagraph();
       render(reactCreateElement(TextColorButton, {
         selectedElement: paragraph,
@@ -278,12 +278,17 @@ describe('TextColorButton', () => {
         onOpenChange: vi.fn(),
         popoverPlacement: 'above',
       }));
-      const pickerWrapper = screen.getByTestId('color-picker').parentElement!;
-      expect(pickerWrapper.style.bottom).toBe('calc(100% + 4px)');
+      const pickerWrapper = await waitFor(() => {
+        const el = screen.getByTestId('color-picker').parentElement;
+        expect(el?.style.bottom).toBeTruthy();
+        return el!;
+      });
+      expect(pickerWrapper.style.position).toBe('fixed');
       expect(pickerWrapper.style.top).toBe('');
+      expect(document.body.contains(pickerWrapper)).toBe(true);
     });
 
-    it('positions the color picker below when popoverPlacement is "below"', () => {
+    it('positions the color picker below when popoverPlacement is "below"', async () => {
       const paragraph = makeParagraph();
       render(reactCreateElement(TextColorButton, {
         selectedElement: paragraph,
@@ -291,20 +296,29 @@ describe('TextColorButton', () => {
         onOpenChange: vi.fn(),
         popoverPlacement: 'below',
       }));
-      const pickerWrapper = screen.getByTestId('color-picker').parentElement!;
-      expect(pickerWrapper.style.top).toBe('calc(100% + 4px)');
+      const pickerWrapper = await waitFor(() => {
+        const el = screen.getByTestId('color-picker').parentElement;
+        expect(el?.style.top).toBeTruthy();
+        return el!;
+      });
+      expect(pickerWrapper.style.position).toBe('fixed');
       expect(pickerWrapper.style.bottom).toBe('');
+      expect(document.body.contains(pickerWrapper)).toBe(true);
     });
 
-    it('defaults to below when popoverPlacement is not provided', () => {
+    it('defaults to below when popoverPlacement is not provided', async () => {
       const paragraph = makeParagraph();
       render(reactCreateElement(TextColorButton, {
         selectedElement: paragraph,
         isOpen: true,
         onOpenChange: vi.fn(),
       }));
-      const pickerWrapper = screen.getByTestId('color-picker').parentElement!;
-      expect(pickerWrapper.style.top).toBe('calc(100% + 4px)');
+      const pickerWrapper = await waitFor(() => {
+        const el = screen.getByTestId('color-picker').parentElement;
+        expect(el?.style.top).toBeTruthy();
+        return el!;
+      });
+      expect(pickerWrapper.style.position).toBe('fixed');
     });
   });
 });
