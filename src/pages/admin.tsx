@@ -1047,8 +1047,8 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   const [resetTarget, setResetTarget] = useState<UserRow | null>(null);
 
   const [showAddForm, setShowAddForm] = useState(false);
-  const [showUserTable, setShowUserTable] = useState(true);
-  const [showMatrix, setShowMatrix] = useState(true);
+  const [showUserTable, setShowUserTable] = useState(false);
+  const [showMatrix, setShowMatrix] = useState(false);
 
   // ── Inline edit state ──
   const [editUserId, setEditUserId] = useState<number | null>(null);
@@ -1065,6 +1065,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
     setLoadingUsers(true);
     adminFetch('/api/admin/users').then((r) => r.json()).then((data: UserRow[]) => {
       // newest first — highest id = most recently inserted
+      if (!Array.isArray(data)) { setRows([]); return; }
       setRows([...data].sort((a, b) => b.id - a.id));
     }).finally(() => setLoadingUsers(false));
   }, []);
@@ -1142,7 +1143,10 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
 
   const loadAccess = useCallback(() => {
     setLoadingAccess(true);
-    adminFetch('/api/admin/access').then((r) => r.json()).then(setAccessData).finally(() => setLoadingAccess(false));
+    adminFetch('/api/admin/access').then((r) => r.json()).then((data) => {
+      if (data && Array.isArray(data.users)) setAccessData(data);
+      else setAccessData(null);
+    }).finally(() => setLoadingAccess(false));
   }, []);
   useEffect(() => {loadAccess();}, [loadAccess]);
 
