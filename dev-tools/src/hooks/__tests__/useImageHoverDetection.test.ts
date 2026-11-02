@@ -7,6 +7,7 @@ import { createRef } from 'react';
 
 import { isNonRetainingContainerAnchor, resolveAnchorInRect, resolveHoverableAnchor, useImageHoverDetection } from '../useImageHoverDetection';
 import { setContainerSelectEnabled } from '../../utils/container-selection';
+import { resolveFollowTarget } from '../../utils/link-follow';
 
 type EditingState = { editingElement: HTMLElement | null; saveStatus?: string };
 
@@ -90,6 +91,168 @@ describe('useImageHoverDetection click path', () => {
 
     expect(result.current.hoveredElement?.type).toBe('content');
     expect(result.current.hoveredElement?.element).toBe(h1);
+    expect(result.current.toolbarMode).toBe(true);
+  });
+
+  it('anchors a bound price span on itself instead of its parent li', () => {
+    const li = document.createElement('li');
+    const heading = document.createElement('h3');
+    heading.textContent = 'Dish name';
+    const span = document.createElement('span');
+    span.setAttribute('data-dev-content-key', 'menu.items[0].price');
+    span.textContent = '$12';
+    li.append(heading, span);
+    document.body.appendChild(li);
+
+    const editingRef = makeEditingRef();
+    const { result } = renderHook(() => useImageHoverDetection(true, editingRef));
+
+    fireClick(span);
+
+    expect(result.current.hoveredElement?.type).toBe('content');
+    expect(result.current.hoveredElement?.element).toBe(span);
+    expect(result.current.hoveredElement?.element).not.toBe(li);
+    expect(result.current.toolbarMode).toBe(true);
+  });
+
+  it('anchors a bound price span on itself when a saved formatting override wraps it in an unkeyed inner span', () => {
+    // Mirrors FormattedBoundText's runtime output: the keyed <span> stays on
+    // the JSX element the source mapper attributed, and the format override
+    // wraps the bound expression itself in a second, unkeyed <span> inside it.
+    const li = document.createElement('li');
+    const heading = document.createElement('h3');
+    heading.textContent = 'Dish name';
+    const keyedSpan = document.createElement('span');
+    keyedSpan.setAttribute('data-dev-content-key', 'menu.items[0].price');
+    const formattedInner = document.createElement('span');
+    formattedInner.setAttribute('data-airo-formatted-bound-text', 'true');
+    formattedInner.textContent = '$12';
+    keyedSpan.appendChild(formattedInner);
+    li.append(heading, keyedSpan);
+    document.body.appendChild(li);
+
+    const editingRef = makeEditingRef();
+    const { result } = renderHook(() => useImageHoverDetection(true, editingRef));
+
+    fireClick(formattedInner);
+
+    expect(result.current.hoveredElement?.type).toBe('content');
+    expect(result.current.hoveredElement?.element).toBe(keyedSpan);
+    expect(result.current.hoveredElement?.element).not.toBe(li);
+    expect(result.current.toolbarMode).toBe(true);
+  });
+
+  it('still defers to the card when a formatting wrapper sits inside a readonly or unresolved key', () => {
+    const li = document.createElement('li');
+    const readonlySpan = document.createElement('span');
+    readonlySpan.setAttribute('data-dev-content-key', 'menu.items[0].price');
+    readonlySpan.setAttribute('data-dev-content-readonly', '');
+    const formattedInner = document.createElement('span');
+    formattedInner.setAttribute('data-airo-formatted-bound-text', 'true');
+    formattedInner.textContent = '$12';
+    readonlySpan.appendChild(formattedInner);
+    li.appendChild(readonlySpan);
+    document.body.appendChild(li);
+
+    const editingRef = makeEditingRef();
+    const { result } = renderHook(() => useImageHoverDetection(true, editingRef));
+
+    fireClick(formattedInner);
+
+    expect(result.current.hoveredElement?.element).toBe(li);
+    expect(result.current.toolbarMode).toBe(true);
+  });
+
+  it('anchors a bound span inside a link on itself, and the link follow target still resolves', () => {
+    const link = document.createElement('a');
+    link.setAttribute('href', '/menu');
+    const span = document.createElement('span');
+    span.setAttribute('data-dev-content-key', 'menu.items[0].price');
+    span.textContent = '$12';
+    link.appendChild(span);
+    document.body.appendChild(link);
+
+    const editingRef = makeEditingRef();
+    const { result } = renderHook(() => useImageHoverDetection(true, editingRef));
+
+    fireClick(span);
+
+    expect(result.current.hoveredElement?.element).toBe(span);
+    expect(result.current.hoveredElement?.element).not.toBe(link);
+    expect(resolveFollowTarget(span)).toMatchObject({ kind: 'link', href: expect.stringMatching(/\/menu$/) });
+  });
+
+  it('anchors a bound span inside a paragraph on itself', () => {
+    const paragraph = document.createElement('p');
+    const span = document.createElement('span');
+    span.setAttribute('data-dev-content-key', 'home.hero.title');
+    span.textContent = 'Welcome';
+    paragraph.appendChild(span);
+    document.body.appendChild(paragraph);
+
+    const editingRef = makeEditingRef();
+    const { result } = renderHook(() => useImageHoverDetection(true, editingRef));
+
+    fireClick(span);
+
+    expect(result.current.hoveredElement?.element).toBe(span);
+    expect(result.current.hoveredElement?.element).not.toBe(paragraph);
+  });
+
+  it('anchors a resolvable content-key template span on itself', () => {
+    const ul = document.createElement('ul');
+    ul.setAttribute('data-dev-content-list', 'menu.items');
+    const li = document.createElement('li');
+    li.setAttribute('data-dev-content-list-index', '0');
+    const span = document.createElement('span');
+    span.setAttribute('data-dev-content-key-template', 'menu.items[].price');
+    span.textContent = '$12';
+    li.appendChild(span);
+    ul.appendChild(li);
+    document.body.appendChild(ul);
+
+    const editingRef = makeEditingRef();
+    const { result } = renderHook(() => useImageHoverDetection(true, editingRef));
+
+    fireClick(span);
+
+    expect(result.current.hoveredElement?.element).toBe(span);
+    expect(result.current.hoveredElement?.element).not.toBe(li);
+    expect(result.current.toolbarMode).toBe(true);
+  });
+
+  it('defers a readonly content key inside an li to the card', () => {
+    const li = document.createElement('li');
+    const span = document.createElement('span');
+    span.setAttribute('data-dev-content-key', 'menu.items[0].price');
+    span.setAttribute('data-dev-content-readonly', '');
+    span.textContent = '$12';
+    li.appendChild(span);
+    document.body.appendChild(li);
+
+    const editingRef = makeEditingRef();
+    const { result } = renderHook(() => useImageHoverDetection(true, editingRef));
+
+    fireClick(span);
+
+    expect(result.current.hoveredElement?.element).toBe(li);
+    expect(result.current.toolbarMode).toBe(true);
+  });
+
+  it('defers an unresolvable content-key template inside an li to the card', () => {
+    const li = document.createElement('li');
+    const span = document.createElement('span');
+    span.setAttribute('data-dev-content-key-template', 'menu.items[].price');
+    span.textContent = '$12';
+    li.appendChild(span);
+    document.body.appendChild(li);
+
+    const editingRef = makeEditingRef();
+    const { result } = renderHook(() => useImageHoverDetection(true, editingRef));
+
+    fireClick(span);
+
+    expect(result.current.hoveredElement?.element).toBe(li);
     expect(result.current.toolbarMode).toBe(true);
   });
 

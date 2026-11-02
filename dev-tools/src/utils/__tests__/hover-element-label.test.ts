@@ -44,6 +44,7 @@ describe('getHoverElementLabel', () => {
 
   it('labels common content tags with friendly names', () => {
     expect(getHoverElementLabel(content('p'))).toBe('Paragraph');
+    expect(getHoverElementLabel(content('span'))).toBe('Text');
     expect(getHoverElementLabel(content('a'))).toBe('Link');
     expect(getHoverElementLabel(content('button'))).toBe('Button');
     expect(getHoverElementLabel(content('li'))).toBe('List item');
@@ -65,7 +66,6 @@ describe('getHoverElementLabel', () => {
   });
 
   it('capitalizes unknown content tags', () => {
-    expect(getHoverElementLabel(content('span'))).toBe('Span');
     expect(getHoverElementLabel(content('figcaption'))).toBe('Figcaption');
   });
 

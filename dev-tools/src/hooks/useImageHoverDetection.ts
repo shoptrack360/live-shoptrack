@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
 import { isContainerSelectEnabled, isSelectableContainer } from "../utils/container-selection";
-import { isDevToolsElement, isContentElement, hasDirectTextContent, detectImage, getMediaSlotPath, isInsideNavSurface, resolveConformTarget } from "../utils/element-detection";
+import { isDevToolsElement, isContentElement, hasDirectTextContent, detectImage, getMediaSlotPath, isInsideNavSurface, resolveConformTarget, resolveOwnContentKey } from "../utils/element-detection";
 import { isTouchDevice } from "../utils/device";
 import { trackEventBus } from "../utils/eventBus";
 import { isOriginAllowed } from "../utils/postMessage";
@@ -48,6 +48,21 @@ const DIRECT_IMAGE_TAGS = ["img", "video", "picture", "canvas", "svg"];
 function deferToAbsorber(el: HTMLElement): HTMLElement {
   const tag = el.tagName.toLowerCase();
   if (!INLINE_DEFER_TAGS.includes(tag)) return el;
+  // An authored <Text> field keeps the toolbar on itself. A saved formatting
+  // override (FormattedBoundText) wraps the bound expression in its own
+  // unkeyed <span>, so a click on that inner span must still find the keyed
+  // field above it — walk up through inline wrappers (the loop naturally
+  // stops at the enclosing absorber, since none of its tags are inline-defer
+  // tags) before falling back. resolveOwnContentKey returns null for a
+  // readonly key and for a template the ancestor list context cannot
+  // resolve, so an ancestor like that is skipped and the walk continues.
+  for (
+    let current: HTMLElement | null = el;
+    current && INLINE_DEFER_TAGS.includes(current.tagName.toLowerCase());
+    current = current.parentElement
+  ) {
+    if (resolveOwnContentKey(current) !== null) return current;
+  }
   const absorber = el.closest(ABSORBER_SELECTOR);
   if (!absorber || absorber === el) return el;
   return absorber as HTMLElement;

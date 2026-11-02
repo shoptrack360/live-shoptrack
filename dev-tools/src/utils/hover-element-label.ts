@@ -37,6 +37,8 @@ export function getHoverElementLabel(anchor: HoveredElement): string {
       return t('devtools_hover_label_heading_6', 'Heading 6');
     case 'p':
       return t('devtools_hover_label_paragraph', 'Paragraph');
+    case 'span':
+      return t('devtools_hover_label_text', 'Text');
     case 'a':
       return t('devtools_hover_label_link', 'Link');
     case 'button':
