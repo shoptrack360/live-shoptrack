@@ -88,7 +88,16 @@
     --portal-status-purple: 270 100% 70%;
     --portal-status-cyan: 192 85% 48%;
     --portal-status-rose: 340 82% 58%;
-    --portal-status-neon-green: 130 70% 32%;
+    --ncr-print-bg: 0 0% 100%;
+  --ncr-print-surface: 0 0% 98%;
+  --ncr-print-ink: 0 0% 7%;
+  --ncr-print-label: 0 0% 40%;
+  --ncr-print-muted: 0 0% 53%;
+  --ncr-print-faint: 0 0% 67%;
+  --ncr-print-border: 0 0% 87%;
+  --ncr-print-dark-bar: 0 0% 10%;
+  --ncr-print-step2: 28 80% 52%;
+  --portal-status-neon-green: 130 70% 32%;
 
     /* Metrics dashboard surface tokens */
     --metrics-bg: 222 47% 6%;

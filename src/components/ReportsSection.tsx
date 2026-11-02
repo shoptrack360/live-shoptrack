@@ -1316,14 +1316,7 @@ function LoadingRow() {
 
 // ─── NCR Form Sample ──────────────────────────────────────────────────────────
 
-const ncrInputStyle: React.CSSProperties = {
-  width: '100%', background: 'hsl(var(--card))',
-  border: '1px solid hsl(var(--primary) / 0.3)', borderRadius: '2px',
-  padding: '6px 10px', fontSize: '11px', fontFamily: 'monospace',
-  color: 'hsl(var(--foreground))', outline: 'none', pointerEvents: 'none', opacity: 0.7
-};
-const ncrSelectStyle: React.CSSProperties = { ...ncrInputStyle, cursor: 'default' };
-const ncrTextareaStyle: React.CSSProperties = { ...ncrInputStyle, resize: 'none', minHeight: '72px' };
+
 
 function NcrSection({ title, open, onToggle, children
 
@@ -1371,12 +1364,39 @@ function NcrField({ label, children, full }: {label: string;children: React.Reac
 
 }
 
-export function NcrFormReport() {
+// ─── Tile 1: Interactive Electronic Form (sample — no save) ───────────────────
+
+interface NcrFormState {
+  ncrNumber: string; date: string; aircraftSN: string; taskNumber: string;
+  workOrder: string; initiatedBy: string;
+  ncDescription: string; ncType: string; severity: string;
+  disposition: string; mrbEngineer: string; dispositionNotes: string;
+  rootCauseCategory: string; rootCauseDescription: string;
+  correctiveAction: string; responsibleParty: string; dueDate: string; completionDate: string;
+  techStamp: string; qaApprovalStamp: string; approvalDate: string; ncrStatus: string;
+}
+
+const EMPTY_NCR: NcrFormState = {
+  ncrNumber: '', date: '', aircraftSN: '', taskNumber: '', workOrder: '', initiatedBy: '',
+  ncDescription: '', ncType: '', severity: '',
+  disposition: '', mrbEngineer: '', dispositionNotes: '',
+  rootCauseCategory: '', rootCauseDescription: '',
+  correctiveAction: '', responsibleParty: '', dueDate: '', completionDate: '',
+  techStamp: '', qaApprovalStamp: '', approvalDate: '', ncrStatus: '',
+};
+
+const liveInputStyle: React.CSSProperties = {
+  width: '100%', background: 'hsl(var(--card))',
+  border: '1px solid hsl(var(--primary) / 0.3)', borderRadius: '2px',
+  padding: '6px 10px', fontSize: '11px', fontFamily: 'monospace',
+  color: 'hsl(var(--foreground))', outline: 'none',
+};
+const liveSelectStyle: React.CSSProperties = { ...liveInputStyle, cursor: 'pointer' };
+const liveTextareaStyle: React.CSSProperties = { ...liveInputStyle, resize: 'vertical' as const, minHeight: '72px' };
+
+function ElectronicNcrForm({ onBack }: { onBack: () => void }) {
   const [form, setForm] = useState<NcrFormState>(EMPTY_NCR);
   const [sections, setSections] = useState({ s1: true, s2: false, s3: false, s4: false, s5: false });
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [submitError, setSubmitError] = useState<string | null>(null);
 
   function setField(key: keyof NcrFormState, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -1385,119 +1405,69 @@ export function NcrFormReport() {
     setSections((s) => ({ ...s, [key]: !s[key] }));
   }
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSubmitting(true);
-    setSubmitError(null);
-    try {
-      const res = await fetch('/api/reports/ncr-form', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form)
-      });
-      if (!res.ok) throw new Error(await res.text());
-      setSubmitted(true);
-      setForm(EMPTY_NCR);
-      setSections({ s1: true, s2: false, s3: false, s4: false, s5: false });
-    } catch (err) {
-      setSubmitError(String(err));
-    } finally {
-      setSubmitting(false);
-    }
-  }
-
-  function handleReset() {
-    setForm(EMPTY_NCR);
-    setSubmitted(false);
-    setSubmitError(null);
-    setSections({ s1: true, s2: false, s3: false, s4: false, s5: false });
-  }
-
   return (
     <div className="pl-5 pr-8 py-4 max-w-4xl mx-auto">
-      <div className="flex items-center justify-between mb-4">
-        <div>
+      <div className="flex items-center gap-3 mb-4">
+        <button type="button" onClick={onBack}
+          className="flex items-center gap-1 text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-1 rounded-sm"
+          style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', background: 'transparent', cursor: 'pointer' }}>
+          <ChevronDown size={10} style={{ transform: 'rotate(90deg)' }} /> Back
+        </button>
+        <div className="flex-1">
           <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>
-            Non-Conformance Report
-          </p>
-          <p className="text-[9px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-            Complete all sections · All fields are audit-logged
+            Electronic NCR Form
           </p>
         </div>
-        {submitted &&
-        <span className="text-[9px] font-mono px-2 py-1 rounded-sm"
-        style={{ background: 'hsl(var(--portal-status-green) / 0.15)', color: 'hsl(var(--portal-status-green))', border: '1px solid hsl(var(--portal-status-green) / 0.4)' }}>
-            ✓ Submitted
-          </span>
-        }
+        <span className="text-[8px] font-mono px-2 py-1 rounded-sm tracking-[0.15em] uppercase"
+          style={{ background: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.4)' }}>
+          Sample — Data not saved
+        </span>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-
-        {/* Header fields */}
+      <div className="flex flex-col gap-3">
         <div className="border rounded-sm p-4 grid grid-cols-2 md:grid-cols-3 gap-4"
-        style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--background))' }}>
-          <NcrField label="NCR #">
-            <input style={ncrInputStyle} value={form.ncrNumber} onChange={(e) => setField('ncrNumber', e.target.value)} placeholder="NCR-0001" />
-          </NcrField>
-          <NcrField label="Date">
-            <input type="date" style={ncrInputStyle} value={form.date} onChange={(e) => setField('date', e.target.value)} />
-          </NcrField>
-          <NcrField label="Aircraft S/N">
-            <input style={ncrInputStyle} value={form.aircraftSN} onChange={(e) => setField('aircraftSN', e.target.value)} placeholder="e.g. SN-1042" />
-          </NcrField>
-          <NcrField label="Task #">
-            <input style={ncrInputStyle} value={form.taskNumber} onChange={(e) => setField('taskNumber', e.target.value)} placeholder="e.g. T-5003" />
-          </NcrField>
-          <NcrField label="Work Order #">
-            <input style={ncrInputStyle} value={form.workOrder} onChange={(e) => setField('workOrder', e.target.value)} placeholder="e.g. WO-2201" />
-          </NcrField>
-          <NcrField label="Initiated By">
-            <input style={ncrInputStyle} value={form.initiatedBy} onChange={(e) => setField('initiatedBy', e.target.value)} placeholder="Name / Stamp #" />
-          </NcrField>
+          style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--background))' }}>
+          <NcrField label="NCR #"><input style={liveInputStyle} value={form.ncrNumber} onChange={(e) => setField('ncrNumber', e.target.value)} placeholder="NCR-0001" /></NcrField>
+          <NcrField label="Date"><input type="date" style={liveInputStyle} value={form.date} onChange={(e) => setField('date', e.target.value)} /></NcrField>
+          <NcrField label="Aircraft S/N"><input style={liveInputStyle} value={form.aircraftSN} onChange={(e) => setField('aircraftSN', e.target.value)} placeholder="e.g. SN-1042" /></NcrField>
+          <NcrField label="Task #"><input style={liveInputStyle} value={form.taskNumber} onChange={(e) => setField('taskNumber', e.target.value)} placeholder="e.g. T-5003" /></NcrField>
+          <NcrField label="Work Order #"><input style={liveInputStyle} value={form.workOrder} onChange={(e) => setField('workOrder', e.target.value)} placeholder="e.g. WO-2201" /></NcrField>
+          <NcrField label="Initiated By"><input style={liveInputStyle} value={form.initiatedBy} onChange={(e) => setField('initiatedBy', e.target.value)} placeholder="Name / Stamp #" /></NcrField>
         </div>
 
-        {/* Section 1 */}
         <NcrSection title="Section 1 — Non-Conformance Description" open={sections.s1} onToggle={() => toggleSection('s1')}>
           <NcrField label="NC Type">
-            <select style={ncrSelectStyle} value={form.ncType} onChange={(e) => setField('ncType', e.target.value)}>
+            <select style={liveSelectStyle} value={form.ncType} onChange={(e) => setField('ncType', e.target.value)}>
               <option value="">— Select —</option>
               <option>Dimensional</option><option>Material</option><option>Process</option>
               <option>Documentation</option><option>Workmanship</option><option>Other</option>
             </select>
           </NcrField>
           <NcrField label="Severity">
-            <select style={ncrSelectStyle} value={form.severity} onChange={(e) => setField('severity', e.target.value)}>
-              <option value="">— Select —</option>
-              <option>Critical</option><option>Major</option><option>Minor</option>
+            <select style={liveSelectStyle} value={form.severity} onChange={(e) => setField('severity', e.target.value)}>
+              <option value="">— Select —</option><option>Critical</option><option>Major</option><option>Minor</option>
             </select>
           </NcrField>
           <NcrField label="Description of Non-Conformance" full>
-            <textarea style={ncrTextareaStyle} value={form.ncDescription} onChange={(e) => setField('ncDescription', e.target.value)} placeholder="Describe the non-conformance in detail…" />
+            <textarea style={liveTextareaStyle} value={form.ncDescription} onChange={(e) => setField('ncDescription', e.target.value)} placeholder="Describe the non-conformance in detail…" />
           </NcrField>
         </NcrSection>
 
-        {/* Section 2 */}
         <NcrSection title="Section 2 — Disposition" open={sections.s2} onToggle={() => toggleSection('s2')}>
           <NcrField label="Disposition">
-            <select style={ncrSelectStyle} value={form.disposition} onChange={(e) => setField('disposition', e.target.value)}>
+            <select style={liveSelectStyle} value={form.disposition} onChange={(e) => setField('disposition', e.target.value)}>
               <option value="">— Select —</option>
               <option>Use As Is</option><option>Rework</option><option>Repair</option>
               <option>Scrap</option><option>Return to Vendor</option><option>MRB Review</option>
             </select>
           </NcrField>
-          <NcrField label="MRB Engineer">
-            <input style={ncrInputStyle} value={form.mrbEngineer} onChange={(e) => setField('mrbEngineer', e.target.value)} placeholder="Name (if MRB required)" />
-          </NcrField>
-          <NcrField label="Disposition Notes" full>
-            <textarea style={ncrTextareaStyle} value={form.dispositionNotes} onChange={(e) => setField('dispositionNotes', e.target.value)} placeholder="Additional disposition details…" />
-          </NcrField>
+          <NcrField label="MRB Engineer"><input style={liveInputStyle} value={form.mrbEngineer} onChange={(e) => setField('mrbEngineer', e.target.value)} placeholder="Name (if MRB required)" /></NcrField>
+          <NcrField label="Disposition Notes" full><textarea style={liveTextareaStyle} value={form.dispositionNotes} onChange={(e) => setField('dispositionNotes', e.target.value)} placeholder="Additional disposition details…" /></NcrField>
         </NcrSection>
 
-        {/* Section 3 */}
         <NcrSection title="Section 3 — Root Cause Analysis" open={sections.s3} onToggle={() => toggleSection('s3')}>
           <NcrField label="Root Cause Category">
-            <select style={ncrSelectStyle} value={form.rootCauseCategory} onChange={(e) => setField('rootCauseCategory', e.target.value)}>
+            <select style={liveSelectStyle} value={form.rootCauseCategory} onChange={(e) => setField('rootCauseCategory', e.target.value)}>
               <option value="">— Select —</option>
               <option>Human Error</option><option>Process Failure</option><option>Equipment / Tooling</option>
               <option>Material / Supplier</option><option>Design / Engineering</option>
@@ -1505,76 +1475,223 @@ export function NcrFormReport() {
             </select>
           </NcrField>
           <div />
-          <NcrField label="Root Cause Description" full>
-            <textarea style={ncrTextareaStyle} value={form.rootCauseDescription} onChange={(e) => setField('rootCauseDescription', e.target.value)} placeholder="Describe the identified root cause…" />
-          </NcrField>
+          <NcrField label="Root Cause Description" full><textarea style={liveTextareaStyle} value={form.rootCauseDescription} onChange={(e) => setField('rootCauseDescription', e.target.value)} placeholder="Describe the identified root cause…" /></NcrField>
         </NcrSection>
 
-        {/* Section 4 */}
         <NcrSection title="Section 4 — Corrective Action" open={sections.s4} onToggle={() => toggleSection('s4')}>
-          <NcrField label="Responsible Party">
-            <input style={ncrInputStyle} value={form.responsibleParty} onChange={(e) => setField('responsibleParty', e.target.value)} placeholder="Name / Department" />
-          </NcrField>
-          <NcrField label="Due Date">
-            <input type="date" style={ncrInputStyle} value={form.dueDate} onChange={(e) => setField('dueDate', e.target.value)} />
-          </NcrField>
-          <NcrField label="Completion Date">
-            <input type="date" style={ncrInputStyle} value={form.completionDate} onChange={(e) => setField('completionDate', e.target.value)} />
-          </NcrField>
+          <NcrField label="Responsible Party"><input style={liveInputStyle} value={form.responsibleParty} onChange={(e) => setField('responsibleParty', e.target.value)} placeholder="Name / Department" /></NcrField>
+          <NcrField label="Due Date"><input type="date" style={liveInputStyle} value={form.dueDate} onChange={(e) => setField('dueDate', e.target.value)} /></NcrField>
+          <NcrField label="Completion Date"><input type="date" style={liveInputStyle} value={form.completionDate} onChange={(e) => setField('completionDate', e.target.value)} /></NcrField>
           <div />
-          <NcrField label="Corrective Action Taken" full>
-            <textarea style={ncrTextareaStyle} value={form.correctiveAction} onChange={(e) => setField('correctiveAction', e.target.value)} placeholder="Describe the corrective action taken or planned…" />
-          </NcrField>
+          <NcrField label="Corrective Action Taken" full><textarea style={liveTextareaStyle} value={form.correctiveAction} onChange={(e) => setField('correctiveAction', e.target.value)} placeholder="Describe the corrective action taken or planned…" /></NcrField>
         </NcrSection>
 
-        {/* Section 5 */}
         <NcrSection title="Section 5 — Approvals &amp; Status" open={sections.s5} onToggle={() => toggleSection('s5')}>
-          <NcrField label="Tech Stamp">
-            <input style={ncrInputStyle} value={form.techStamp} onChange={(e) => setField('techStamp', e.target.value)} placeholder="Technician stamp #" />
-          </NcrField>
-          <NcrField label="QA Approval Stamp">
-            <input style={ncrInputStyle} value={form.qaApprovalStamp} onChange={(e) => setField('qaApprovalStamp', e.target.value)} placeholder="QA stamp #" />
-          </NcrField>
-          <NcrField label="Approval Date">
-            <input type="date" style={ncrInputStyle} value={form.approvalDate} onChange={(e) => setField('approvalDate', e.target.value)} />
-          </NcrField>
+          <NcrField label="Tech Stamp"><input style={liveInputStyle} value={form.techStamp} onChange={(e) => setField('techStamp', e.target.value)} placeholder="Technician stamp #" /></NcrField>
+          <NcrField label="QA Approval Stamp"><input style={liveInputStyle} value={form.qaApprovalStamp} onChange={(e) => setField('qaApprovalStamp', e.target.value)} placeholder="QA stamp #" /></NcrField>
+          <NcrField label="Approval Date"><input type="date" style={liveInputStyle} value={form.approvalDate} onChange={(e) => setField('approvalDate', e.target.value)} /></NcrField>
           <NcrField label="NCR Status">
-            <select style={ncrSelectStyle} value={form.ncrStatus} onChange={(e) => setField('ncrStatus', e.target.value)}>
+            <select style={liveSelectStyle} value={form.ncrStatus} onChange={(e) => setField('ncrStatus', e.target.value)}>
               <option value="">— Select —</option>
               <option>Open</option><option>In Review</option><option>Closed</option><option>Rejected</option>
             </select>
           </NcrField>
         </NcrSection>
 
-        {submitError &&
-        <p className="text-[10px] font-mono px-3 py-2 rounded-sm"
-        style={{ background: 'hsl(var(--portal-status-red) / 0.1)', color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.3)' }}>
-            {submitError}
-          </p>
-        }
-
         <div className="flex items-center gap-3 pt-1 pb-4">
-          <button type="submit" disabled={submitting}
-          className="px-5 py-2 rounded-sm text-[10px] font-mono font-bold tracking-[0.12em] uppercase"
-          style={{
-            background: submitting ? 'hsl(var(--primary) / 0.4)' : 'hsl(var(--primary))',
-            color: 'hsl(var(--primary-foreground))', border: 'none',
-            cursor: submitting ? 'not-allowed' : 'pointer'
-          }}>
-            {submitting ? 'Submitting…' : 'Submit NCR'}
-          </button>
-          <button type="button" onClick={handleReset}
-          className="px-4 py-2 rounded-sm text-[10px] font-mono tracking-[0.12em] uppercase"
-          style={{
-            background: 'transparent', color: 'hsl(var(--muted-foreground))',
-            border: '1px solid hsl(var(--primary) / 0.2)', cursor: 'pointer'
-          }}>
+          <button type="button" onClick={() => { setForm(EMPTY_NCR); setSections({ s1: true, s2: false, s3: false, s4: false, s5: false }); }}
+            className="px-4 py-2 rounded-sm text-[10px] font-mono tracking-[0.12em] uppercase"
+            style={{ background: 'transparent', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)', cursor: 'pointer' }}>
             Clear Form
           </button>
+          <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+            No data is saved in sample mode
+          </span>
         </div>
-      </form>
-    </div>);
+      </div>
+    </div>
+  );
+}
 
+// ─── Tile 2: Hard Copy / Print Sample ─────────────────────────────────────────
+
+const STEP_COLORS_PRINT: Record<number, { bg: string; text: string }> = {
+  1: { bg: 'hsl(var(--portal-status-red))', text: 'hsl(var(--ncr-print-bg))' },
+  2: { bg: 'hsl(var(--ncr-print-step2))', text: 'hsl(var(--ncr-print-bg))' },
+  3: { bg: 'hsl(var(--portal-status-purple))', text: 'hsl(var(--ncr-print-bg))' },
+  4: { bg: 'hsl(var(--primary))', text: 'hsl(var(--primary-foreground))' },
+  5: { bg: 'hsl(var(--portal-status-green))', text: 'hsl(var(--ncr-print-bg))' },
+  6: { bg: 'hsl(var(--portal-status-neon-green))', text: 'hsl(var(--ncr-print-dark-bar))' },
+};
+
+function PrintField({ label, wide }: { label: string; wide?: boolean }) {
+  return (
+    <div style={{ gridColumn: wide ? '1 / -1' : undefined, marginBottom: '8px' }}>
+      <div style={{ fontSize: '8px', fontFamily: 'monospace', textTransform: 'uppercase' as const, letterSpacing: '0.15em', color: 'hsl(var(--ncr-print-label))', marginBottom: '2px' }}>{label}</div>
+      <div style={{ borderBottom: '1px solid hsl(var(--ncr-print-border))', minHeight: '20px', width: '100%' }} />
+    </div>
+  );
+}
+
+function PrintStep({ num, title, role, fields }: { num: number; title: string; role: string; fields: { label: string; wide?: boolean }[] }) {
+  const color = STEP_COLORS_PRINT[num] ?? { bg: 'hsl(var(--muted))', text: 'hsl(var(--foreground))' };
+  return (
+    <div style={{ border: '1px solid hsl(var(--ncr-print-border))', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
+      <div style={{ background: color.bg, color: color.text, padding: '6px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <span style={{ fontSize: '10px', fontFamily: 'monospace', fontWeight: 700, textTransform: 'uppercase' as const, letterSpacing: '0.1em' }}>Step {num} — {title}</span>
+        <span style={{ fontSize: '9px', fontFamily: 'monospace', opacity: 0.85 }}>{role}</span>
+      </div>
+      <div style={{ padding: '10px 14px', background: 'hsl(var(--ncr-print-surface))', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '6px 16px' }}>
+        {fields.map((f) => <PrintField key={f.label} label={f.label} wide={f.wide} />)}
+        <div style={{ gridColumn: '1 / -1', marginTop: '4px' }}>
+          <div style={{ fontSize: '8px', fontFamily: 'monospace', textTransform: 'uppercase' as const, letterSpacing: '0.15em', color: 'hsl(var(--ncr-print-label))', marginBottom: '2px' }}>Signature / Stamp</div>
+          <div style={{ borderBottom: '1px solid hsl(var(--ncr-print-border))', minHeight: '20px', width: '100%' }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HardCopyNcrForm({ onBack }: { onBack: () => void }) {
+  return (
+    <div className="pl-5 pr-8 py-4 max-w-4xl mx-auto">
+      <div className="flex items-center gap-3 mb-4">
+        <button type="button" onClick={onBack}
+          className="flex items-center gap-1 text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-1 rounded-sm"
+          style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', background: 'transparent', cursor: 'pointer' }}>
+          <ChevronDown size={10} style={{ transform: 'rotate(90deg)' }} /> Back
+        </button>
+        <div className="flex-1">
+          <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>
+            Hard Copy NCR Form — Print Sample
+          </p>
+        </div>
+        <button type="button" onClick={() => window.print()}
+          className="flex items-center gap-1.5 text-[9px] font-mono tracking-[0.15em] uppercase px-3 py-1.5 rounded-sm"
+          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', border: 'none', cursor: 'pointer' }}>
+          <Printer size={11} /> Print
+        </button>
+      </div>
+
+      <div style={{ background: 'hsl(var(--ncr-print-bg))', border: '1px solid hsl(var(--ncr-print-border))', borderRadius: '4px', padding: '20px 24px', color: 'hsl(var(--ncr-print-ink))' }}>
+        <div style={{ background: 'hsl(var(--ncr-print-dark-bar))', color: 'hsl(var(--ncr-print-bg))', textAlign: 'center' as const, padding: '4px 8px', fontSize: '8px', fontFamily: 'monospace', letterSpacing: '0.2em', textTransform: 'uppercase' as const, marginBottom: '14px', borderRadius: '2px' }}>
+          ITAR Controlled — Authorized Personnel Only — Export Controlled Document
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px', paddingBottom: '10px', borderBottom: '2px solid hsl(var(--primary))' }}>
+          <div>
+            <div style={{ fontSize: '20px', fontFamily: 'monospace', fontWeight: 700, letterSpacing: '0.05em', color: 'hsl(var(--primary))' }}>NCR-SAMPLE-001</div>
+            <div style={{ fontSize: '9px', fontFamily: 'monospace', color: 'hsl(var(--ncr-print-muted))', marginTop: '4px' }}>
+              Aircraft S/N: _____________ &nbsp;·&nbsp; Task: _____________ &nbsp;·&nbsp; WO: _____________
+            </div>
+            <div style={{ fontSize: '9px', fontFamily: 'monospace', color: 'hsl(var(--ncr-print-muted))', marginTop: '2px' }}>
+              Initiated By: _________________________ &nbsp;·&nbsp; Type: _____________
+            </div>
+          </div>
+          <div style={{ textAlign: 'right' as const }}>
+            <div style={{ display: 'inline-block', background: 'hsl(var(--ncr-print-step2))', color: 'hsl(var(--ncr-print-bg))', padding: '3px 10px', borderRadius: '2px', fontSize: '10px', fontFamily: 'monospace', fontWeight: 700, letterSpacing: '0.1em' }}>OPEN</div>
+            <div style={{ fontSize: '8px', fontFamily: 'monospace', color: 'hsl(var(--ncr-print-faint))', marginTop: '4px' }}>Step 1 of 6</div>
+            <div style={{ fontSize: '8px', fontFamily: 'monospace', color: 'hsl(var(--ncr-print-faint))', marginTop: '2px' }}>SHOP NCR</div>
+          </div>
+        </div>
+
+        <PrintStep num={1} title="NC Identification" role="Inspector / QA" fields={[
+          { label: 'NCR Number' }, { label: 'NC Type' },
+          { label: 'Severity' }, { label: 'Aircraft S/N' },
+          { label: 'Task Number' }, { label: 'Work Order' },
+          { label: 'Non-Conformance Description', wide: true },
+        ]} />
+        <PrintStep num={2} title="Detailed Investigation" role="Inspector / QA" fields={[
+          { label: 'Detailed Description', wide: true },
+        ]} />
+        <PrintStep num={3} title="Root Cause & Disposition" role="Engineering / QA" fields={[
+          { label: 'Root Cause Category' }, { label: 'Disposition' },
+          { label: 'Root Cause Description', wide: true },
+          { label: 'Disposition Notes', wide: true },
+        ]} />
+        <PrintStep num={4} title="Corrective Action / Mfg Plan" role="Manufacturing Engineer" fields={[
+          { label: 'Responsible Party' }, { label: 'Due Date' },
+          { label: 'Corrective Action', wide: true },
+        ]} />
+        <PrintStep num={5} title="Tech Execution" role="Technician" fields={[
+          { label: 'Tech Stamp' }, { label: 'Completion Date' },
+          { label: 'Execution Notes', wide: true },
+        ]} />
+        <PrintStep num={6} title="QA Final Approval" role="QA Manager" fields={[
+          { label: 'QA Approval Stamp' }, { label: 'Approval Date' },
+          { label: 'Final Disposition', wide: true },
+        ]} />
+
+        <div style={{ marginTop: '12px', paddingTop: '8px', borderTop: '1px solid hsl(var(--ncr-print-border))', display: 'flex', justifyContent: 'space-between', fontSize: '8px', fontFamily: 'monospace', color: 'hsl(var(--ncr-print-faint))' }}>
+          <span>ShopTrack 360 — NCR Form Rev. A</span>
+          <span>SAMPLE ONLY — NOT A CONTROLLED DOCUMENT</span>
+          <span>Printed: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main NcrFormReport: tile selector ────────────────────────────────────────
+
+export function NcrFormReport() {
+  const [view, setView] = useState<'tiles' | 'electronic' | 'hardcopy'>('tiles');
+
+  if (view === 'electronic') return <ElectronicNcrForm onBack={() => setView('tiles')} />;
+  if (view === 'hardcopy') return <HardCopyNcrForm onBack={() => setView('tiles')} />;
+
+  return (
+    <div className="pl-5 pr-8 py-4 max-w-4xl mx-auto">
+      <div className="mb-6">
+        <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold mb-1" style={{ color: 'hsl(var(--primary))' }}>
+          NCR Form Sample
+        </p>
+        <p className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+          Select a form type to preview. No data is saved in either view.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <button type="button" onClick={() => setView('electronic')}
+          className="text-left rounded-sm border p-5 flex flex-col gap-3"
+          style={{ borderColor: 'hsl(var(--primary) / 0.25)', background: 'hsl(var(--card))', cursor: 'pointer' }}>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center w-8 h-8 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.12)' }}>
+              <FilePen size={16} style={{ color: 'hsl(var(--primary))' }} />
+            </div>
+            <span className="text-[10px] tracking-[0.2em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>
+              Electronic Form
+            </span>
+          </div>
+          <p className="text-[10px] font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Interactive on-screen NCR form. All fields are live and editable — explore the full digital workflow. Data is not saved.
+          </p>
+          <div className="flex items-center gap-1 text-[9px] font-mono" style={{ color: 'hsl(var(--primary) / 0.7)' }}>
+            Open Electronic Form <ChevronDown size={10} style={{ transform: 'rotate(-90deg)' }} />
+          </div>
+        </button>
+
+        <button type="button" onClick={() => setView('hardcopy')}
+          className="text-left rounded-sm border p-5 flex flex-col gap-3"
+          style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.35)', background: 'hsl(var(--card))', cursor: 'pointer' }}>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center w-8 h-8 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.12)' }}>
+              <Printer size={16} style={{ color: 'hsl(var(--portal-status-amber))' }} />
+            </div>
+            <span className="text-[10px] tracking-[0.2em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+              Hard Copy / Print
+            </span>
+          </div>
+          <p className="text-[10px] font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Blank print-ready NCR form showing all 6 steps. Mirrors the physical paper form used on the shop floor. Printable.
+          </p>
+          <div className="flex items-center gap-1 text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-amber) / 0.8)' }}>
+            Open Print Sample <ChevronDown size={10} style={{ transform: 'rotate(-90deg)' }} />
+          </div>
+        </button>
+      </div>
+    </div>
+  );
 }
 
 // ─── Stockroom Movement Report ────────────────────────────────────────────────
