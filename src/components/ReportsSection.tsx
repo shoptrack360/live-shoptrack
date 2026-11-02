@@ -238,7 +238,7 @@ export const REPORTS: ReadonlyArray<{
 { id: 'qa-activities', label: 'QA Live Data', Icon: CheckSquare, filters: ['sn', 'task', 'wo'] },
 { id: 'rec-inspection', label: 'Rec Inspection', Icon: Truck, filters: ['sn', 'po'] },
 { id: 'stockroom-movement', label: 'Stockroom Movement', Icon: Warehouse, filters: [] },
-{ id: 'ncr-form', label: 'NCR Form', Icon: FilePen, filters: [] },
+{ id: 'ncr-form', label: 'NCR Form Sample', Icon: FilePen, filters: [] },
 { id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },
 { id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] },
 { id: 'team-hours-rollup', label: 'Team Hours Rollup', Icon: Users, filters: [] }];
@@ -1314,35 +1314,16 @@ function LoadingRow() {
 
 }
 
-// ─── NCR Form ─────────────────────────────────────────────────────────────────
-
-interface NcrFormState {
-  ncrNumber: string;date: string;aircraftSN: string;taskNumber: string;
-  workOrder: string;initiatedBy: string;
-  ncDescription: string;ncType: string;severity: string;
-  disposition: string;mrbEngineer: string;dispositionNotes: string;
-  rootCauseCategory: string;rootCauseDescription: string;
-  correctiveAction: string;responsibleParty: string;dueDate: string;completionDate: string;
-  techStamp: string;qaApprovalStamp: string;approvalDate: string;ncrStatus: string;
-}
-
-const EMPTY_NCR: NcrFormState = {
-  ncrNumber: '', date: '', aircraftSN: '', taskNumber: '', workOrder: '', initiatedBy: '',
-  ncDescription: '', ncType: '', severity: '',
-  disposition: '', mrbEngineer: '', dispositionNotes: '',
-  rootCauseCategory: '', rootCauseDescription: '',
-  correctiveAction: '', responsibleParty: '', dueDate: '', completionDate: '',
-  techStamp: '', qaApprovalStamp: '', approvalDate: '', ncrStatus: ''
-};
+// ─── NCR Form Sample ──────────────────────────────────────────────────────────
 
 const ncrInputStyle: React.CSSProperties = {
   width: '100%', background: 'hsl(var(--card))',
   border: '1px solid hsl(var(--primary) / 0.3)', borderRadius: '2px',
   padding: '6px 10px', fontSize: '11px', fontFamily: 'monospace',
-  color: 'hsl(var(--foreground))', outline: 'none'
+  color: 'hsl(var(--foreground))', outline: 'none', pointerEvents: 'none', opacity: 0.7
 };
-const ncrSelectStyle: React.CSSProperties = { ...ncrInputStyle, cursor: 'pointer' };
-const ncrTextareaStyle: React.CSSProperties = { ...ncrInputStyle, resize: 'vertical', minHeight: '72px' };
+const ncrSelectStyle: React.CSSProperties = { ...ncrInputStyle, cursor: 'default' };
+const ncrTextareaStyle: React.CSSProperties = { ...ncrInputStyle, resize: 'none', minHeight: '72px' };
 
 function NcrSection({ title, open, onToggle, children
 
