@@ -19,6 +19,7 @@ vi.mock('../../utils/postMessage', () => ({
 }))
 
 import AnnotationMode from '../AnnotationMode'
+import { VISUAL_OVERLAYS } from '../../visual-edit/overlays'
 
 function getOverlay(): SVGSVGElement {
   const overlay = document.querySelector('[data-airo-annotation-overlay="true"]') as SVGSVGElement | null
@@ -82,6 +83,15 @@ beforeEach(function setup() {
 })
 
 describe('AnnotationMode', function annotationModeTests() {
+  it('keeps one annotation pointer surface and excludes its controls from visual capture', (): void => {
+    render(createElement(AnnotationMode, { isActive: true }))
+
+    expect(document.querySelectorAll('[data-airo-annotation-overlay="true"]')).toHaveLength(1)
+    dragSelection(getOverlay(), 10, 10, 110, 110)
+    expect(getQuickEditInput().closest(VISUAL_OVERLAYS)).not.toBeNull()
+    expect(getOverlay().matches(VISUAL_OVERLAYS)).toBe(true)
+  })
+
   it('emits ANNOTATION_SELECTION_CREATED after drag and QuickEditBar submit', function dragSubmit() {
     render(createElement(AnnotationMode, { isActive: true }))
 

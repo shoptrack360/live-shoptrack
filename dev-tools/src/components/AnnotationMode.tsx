@@ -470,6 +470,7 @@ export default function AnnotationMode({ isActive }: AnnotationModeProps) {
       )}
       {createPortal(
         <div
+          data-airo-visual-overlay="annotation-controls"
           style={{
             position: 'absolute',
             top: 0,

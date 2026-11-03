@@ -1,3 +1,4 @@
+import { installVisualReceiver } from '../visual-edit/install'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { safePostMessage, isOriginAllowed } from '../utils/postMessage'
 import { send } from '../utils/eventBus'
@@ -1602,6 +1603,7 @@ export default function DevelopmentMode() {
     }
 
     window.addEventListener('message', handleMessage)
+    const disposeVisualReceiver: () => void = installVisualReceiver()
 
     // Notify parent that iframe is ready for state restoration
     if (window.parent !== window) {
@@ -1622,6 +1624,7 @@ export default function DevelopmentMode() {
       history.pushState = originalPushState
       history.replaceState = originalReplaceState
       window.removeEventListener('message', handleMessage)
+      disposeVisualReceiver()
       // Safety net: an iframe unmount/reload mid-freeze must never leave the page stuck paused.
       uninstallHoverScopedFreeze()
       window.removeEventListener('scroll', handleScroll)

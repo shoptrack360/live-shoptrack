@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { build, createServer, type ViteDevServer } from 'vite'
+import { build, createServer, type UserConfig, type ViteDevServer } from 'vite'
 
 // Boundary tests for the boot spinner (AIROBUILD-3857). The spinner must be
 // injected by the dev server (sibling after #app, CSS :empty gated) and must
@@ -21,6 +21,21 @@ describe('boot spinner injection boundary', () => {
       mode: 'development',
       logLevel: 'silent',
       server: { middlewareMode: true },
+      plugins: [{
+        name: 'html-boundary-without-module-warmup',
+        enforce: 'post',
+        config(config: UserConfig): void {
+          // These tests exercise HTML injection. Background module transforms can
+          // race Vite teardown; keep the real plugins without starting that work.
+          // Mutate here because inline array overrides merge with template values.
+          config.optimizeDeps = { ...config.optimizeDeps, noDiscovery: true, include: [] }
+          config.server = {
+            ...config.server,
+            preTransformRequests: false,
+            warmup: { clientFiles: [], ssrFiles: [] },
+          }
+        },
+      }],
     })
     try {
       const shellHtml: string = await readFile(path.join(templateRoot, 'index.html'), 'utf8')

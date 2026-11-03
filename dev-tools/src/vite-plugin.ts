@@ -1,5 +1,6 @@
 import type { HtmlTagDescriptor, Plugin } from 'vite'
 import { V7_CONFIG } from '../v7-config'
+import { createSourceRevisionTracker } from './visual-edit/source-revision'
 
 const STATIC_MAIN_ENTRY_RE =
   /<script\b(?=[^>]*\btype=["']module["'])(?=[^>]*\bsrc=["']\/src\/main\.tsx["'])[^>]*>\s*<\/script>/i;
@@ -202,20 +203,26 @@ const RAF_GATE_INSTALLER_TAG: HtmlTagDescriptor = {
  * V7 version: Uses v7-specific configuration for import paths and entry points
  */
 export function devToolsInjectorPlugin(): Plugin {
+  const visualSource: ReturnType<typeof createSourceRevisionTracker> = createSourceRevisionTracker()
   return {
+    configureServer: visualSource.configure,
     name: 'dev-tools-injector',
     apply: 'serve', // Only apply in development mode
     enforce: 'pre', // Run before other plugins
     transformIndexHtml: {
       order: 'pre',
-      handler(html) {
+      async handler(html) {
         return {
           html: html.replace(STATIC_MAIN_ENTRY_RE, DEV_RETRY_MAIN_ENTRY),
-          tags: [RAF_GATE_INSTALLER_TAG, ...BOOT_SPINNER_TAGS]
+          tags: [RAF_GATE_INSTALLER_TAG, ...BOOT_SPINNER_TAGS, ...await visualSource.html()]
         }
       }
     },
-    transform(code, id) {
+    transform: {
+      // Hook ordering precedes React/Babel even though both plugins use enforce: pre.
+      order: 'pre',
+      handler(code: string, id: string, options?: { ssr?: boolean }): string | null {
+      if (!options?.ssr) visualSource.transformed(code, id)
       // Use v7-specific entry points
       const isEntryPoint = V7_CONFIG.entryPoints.some(entry => id.includes(entry)) ||
                           (V7_CONFIG.hasEntryClient && id.includes('entry-client.tsx'))
@@ -243,6 +250,7 @@ export function devToolsInjectorPlugin(): Plugin {
       }
       
       return null
+      }
     }
   }
 }
