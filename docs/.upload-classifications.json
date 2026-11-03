@@ -8695,6 +8695,22 @@
       "classifiedAt": 1793670081821,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793669920231_file_t2r-gYAvsY.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an employee training log report interface showing current filtering and data display. The user is providing this as a reference to discuss UX improvements for handling larger datasets (500+ employees).",
+      "fileName": "screenshot-2026-11-03T02-50-31.jpg",
+      "classifiedAt": 1793674296559,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793674231374_file_Yu6eqLnAEw.jpg"
     }
   ]
 }

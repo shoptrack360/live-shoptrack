@@ -1268,31 +1268,167 @@ interface EmployeeTrainingRow {
 export function EmployeeTrainingLogReport() {
   const { data, loading } = useReportData<EmployeeTrainingRow[]>('/api/admin/employee-training');
   const rows = data ?? [];
+
+  const [empFilter, setEmpFilter] = useState('');
+  const [selected, setSelected]   = useState<string | null>(null);
+
   if (loading) return <LoadingRow />;
+
+  // Build unique employee list from all records
+  const empMap = new Map<string, { name: string; badge: string | null; count: number; expiredCount: number }>();
+  for (const r of rows) {
+    const key = r.employeeName;
+    const existing = empMap.get(key);
+    const expired = r.expiryDate ? new Date(r.expiryDate) < new Date() : false;
+    if (existing) {
+      existing.count++;
+      if (expired) existing.expiredCount++;
+    } else {
+      empMap.set(key, { name: r.employeeName, badge: r.badgeNumber, count: 1, expiredCount: expired ? 1 : 0 });
+    }
+  }
+  const employees = Array.from(empMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+
+  const q = empFilter.trim().toLowerCase();
+  const filteredEmps = q
+    ? employees.filter(e => e.name.toLowerCase().includes(q) || (e.badge ?? '').toLowerCase().includes(q))
+    : employees;
+
+  // Detail view — records for selected employee
+  if (selected !== null) {
+    const empRows = rows.filter(r => r.employeeName === selected);
+    const expired = empRows.filter(r => r.expiryDate && new Date(r.expiryDate) < new Date());
+    const emp = empMap.get(selected);
+    return (
+      <div>
+        {/* Back + header */}
+        <div className="flex items-center gap-3 px-4 py-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+          <button
+            onClick={() => setSelected(null)}
+            className="text-[10px] font-mono px-2.5 py-1 rounded-sm transition-colors duration-100"
+            style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}
+            onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)')}
+            onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
+            ← All Employees
+          </button>
+          <div className="flex-1">
+            <p className="text-xs font-bold font-mono" style={{ color: 'hsl(var(--foreground))' }}>{selected}</p>
+            {emp?.badge && <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #{emp.badge}</p>}
+          </div>
+          <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm" style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+            {empRows.length} record{empRows.length !== 1 ? 's' : ''}
+          </span>
+          {expired.length > 0 && (
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm font-semibold"
+              style={{ background: 'hsl(var(--destructive) / 0.12)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.3)' }}>
+              {expired.length} expired
+            </span>
+          )}
+        </div>
+        <ReportTable
+          columns={['Training ID', 'Task #', 'Course', 'Type', 'Department', 'Completed', 'Expires', 'Active']}
+          empty={empRows.length === 0}>
+          {empRows.map((row, ri) => {
+            const isExpired = row.expiryDate && new Date(row.expiryDate) < new Date();
+            return (
+              <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+                <RowNum n={ri} />
+                <TCell color="hsl(var(--muted-foreground))">{row.trainingId}</TCell>
+                <TCell color="hsl(var(--primary))">{row.taskNumber ?? '—'}</TCell>
+                <TCell>{row.courseName ?? '—'}</TCell>
+                <TCell>{row.trainingType ?? '—'}</TCell>
+                <TCell>{row.department ?? '—'}</TCell>
+                <TCell>{row.completionDate ? fmtDate(row.completionDate) : '—'}</TCell>
+                <TCell color={isExpired ? 'hsl(var(--portal-status-red))' : row.expiryDate ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.expiryDate ? fmtDate(row.expiryDate) : '—'}</TCell>
+                <TCell color={row.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.active ? 'Yes' : 'No'}</TCell>
+              </tr>
+            );
+          })}
+        </ReportTable>
+      </div>
+    );
+  }
+
+  // Employee picker view
   return (
-    <ReportTable
-      columns={['Training ID', 'Employee', 'Badge #', 'Department', 'Task #', 'Course', 'Type', 'Completed', 'Expires', 'Active']}
-      empty={rows.length === 0}>
-      {rows.map((row, ri) => {
-        const expired = row.expiryDate && new Date(row.expiryDate) < new Date();
-        return (
-          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-            <RowNum n={ri} />
-            <TCell color="hsl(var(--muted-foreground))">{row.trainingId}</TCell>
-            <TCell bold>{row.employeeName}</TCell>
-            <TCell>{row.badgeNumber ?? '—'}</TCell>
-            <TCell>{row.department ?? '—'}</TCell>
-            <TCell color="hsl(var(--primary))">{row.taskNumber ?? '—'}</TCell>
-            <TCell>{row.courseName ?? '—'}</TCell>
-            <TCell>{row.trainingType ?? '—'}</TCell>
-            <TCell>{row.completionDate ? fmtDate(row.completionDate) : '—'}</TCell>
-            <TCell color={expired ? 'hsl(var(--portal-status-red))' : row.expiryDate ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.expiryDate ? fmtDate(row.expiryDate) : '—'}</TCell>
-            <TCell color={row.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))'}>{row.active ? 'Yes' : 'No'}</TCell>
-          </tr>);
+    <div>
+      {/* Search bar */}
+      <div className="px-4 py-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+        <div className="flex items-center gap-2 px-3 py-2 rounded-sm"
+          style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.25)' }}>
+          <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+            style={{ color: 'hsl(var(--primary))' }}>
+            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
+          </svg>
+          <input
+            type="text"
+            value={empFilter}
+            onChange={e => setEmpFilter(e.target.value)}
+            placeholder={`Search ${employees.length} employee${employees.length !== 1 ? 's' : ''} by name or stamp #…`}
+            className="flex-1 bg-transparent text-xs font-mono outline-none"
+            style={{ color: 'hsl(var(--foreground))' }}
+          />
+          {empFilter && (
+            <button onClick={() => setEmpFilter('')}
+              className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm"
+              style={{ color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--muted))' }}>
+              ✕
+            </button>
+          )}
+        </div>
+        {q && (
+          <p className="text-[10px] font-mono mt-1.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            {filteredEmps.length} result{filteredEmps.length !== 1 ? 's' : ''} for "{empFilter}"
+          </p>
+        )}
+      </div>
 
-      })}
-    </ReportTable>);
-
+      {/* Employee list */}
+      {filteredEmps.length === 0 ? (
+        <p className="text-xs font-mono text-center py-10" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {q ? `No employees matching "${empFilter}"` : 'No training records found'}
+        </p>
+      ) : (
+        <div>
+          {filteredEmps.map((emp, i) => (
+            <button
+              key={emp.name}
+              onClick={() => setSelected(emp.name)}
+              className="w-full flex items-center gap-4 px-4 py-3 text-left transition-colors duration-100"
+              style={{
+                background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)',
+                borderBottom: '1px solid hsl(var(--primary) / 0.06)',
+                cursor: 'pointer',
+              }}
+              onMouseEnter={e => (e.currentTarget.style.background = 'hsl(var(--primary) / 0.06)')}
+              onMouseLeave={e => (e.currentTarget.style.background = i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)')}>
+              <span className="text-[10px] font-mono w-6 text-right shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                {i + 1}
+              </span>
+              <span className="flex-1 text-xs font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+                {emp.name}
+              </span>
+              {emp.badge && (
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm shrink-0"
+                  style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+                  #{emp.badge}
+                </span>
+              )}
+              {emp.expiredCount > 0 && (
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-sm shrink-0 font-semibold"
+                  style={{ background: 'hsl(var(--destructive) / 0.12)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.25)' }}>
+                  {emp.expiredCount} expired
+                </span>
+              )}
+              <span className="text-[10px] font-mono shrink-0" style={{ color: 'hsl(var(--primary))' }}>
+                {emp.count} record{emp.count !== 1 ? 's' : ''} →
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function PlaceholderReport({ label }: {label: string;}) {return (
