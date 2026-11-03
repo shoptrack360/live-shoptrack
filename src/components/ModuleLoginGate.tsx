@@ -460,6 +460,17 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
       //   the real role is resolved fresh from the DB.
       const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
       const isReadOnlyPortal = ['visitor', 'demo'].includes(portalRole);
+      const isSuperuser = ['owner', 'system', 'admin'].includes(portalRole);
+
+      // Superuser (owner/system/admin): bypass ALL module gates — no passcode, no cached
+      // session check. Write a module session so navigating back also skips the gate.
+      if (isSuperuser) {
+        sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: portal.toLowerCase(), role: portalRole }));
+        setModuleAuthed(true);
+        onAuth(portal.toLowerCase(), portalRole, stamp);
+        setReady(true);
+        return;
+      }
 
       // Visitor/demo: bypass the module passcode gate entirely — no cached session needed.
       // Write a module session so subsequent navigations also skip the gate.
