@@ -1882,7 +1882,260 @@ td.val-wide { background: #fff; }
   if (win) { win.document.write(html); win.document.close(); }
 }
 
+// ─── WO Electronic Form (sample — no save) ───────────────────────────────────
+
+interface WoFormState {
+  woNumber: string; woType: string; aircraftSN: string; taskNumber: string;
+  revLevel: string; plannedDate: string; initiatedBy: string;
+  // S1
+  woDescription: string; s1SignedBy: string; s1Date: string;
+  // S2
+  estimatedHours: string; maintenanceManual: string; scopeNotes: string;
+  chapters: string; drawings: string; specialTooling: string; s2SignedBy: string; s2Date: string;
+  // S3
+  parts: string; partsNotes: string; materialCertsRequired: string; s3SignedBy: string; s3Date: string;
+  // S4
+  actualHours: string; techStamp: string; completionNotes: string; s4SignedBy: string; s4Date: string;
+  // S5
+  qa1Result: string; qa1Notes: string; qa1Stamp: string; s5SignedBy: string; s5Date: string;
+  // S6
+  qaFinalResult: string; qaFinalNotes: string; qaFinalStamp: string; s6SignedBy: string; s6Date: string;
+  // S7
+  closeOutNotes: string; s7SignedBy: string; s7Date: string;
+}
+
+const EMPTY_WO: WoFormState = {
+  woNumber: '', woType: 'mro', aircraftSN: '', taskNumber: '', revLevel: '', plannedDate: '', initiatedBy: '',
+  woDescription: '', s1SignedBy: '', s1Date: '',
+  estimatedHours: '', maintenanceManual: '', scopeNotes: '', chapters: '', drawings: '', specialTooling: '', s2SignedBy: '', s2Date: '',
+  parts: '', partsNotes: '', materialCertsRequired: '', s3SignedBy: '', s3Date: '',
+  actualHours: '', techStamp: '', completionNotes: '', s4SignedBy: '', s4Date: '',
+  qa1Result: '', qa1Notes: '', qa1Stamp: '', s5SignedBy: '', s5Date: '',
+  qaFinalResult: '', qaFinalNotes: '', qaFinalStamp: '', s6SignedBy: '', s6Date: '',
+  closeOutNotes: '', s7SignedBy: '', s7Date: '',
+};
+
+// Reuse NcrSection/NcrField/liveInputStyle/liveTextareaStyle/liveSelectStyle from above
+
+function ElectronicWoForm({ onBack }: { onBack: () => void }) {
+  const [form, setForm] = useState<WoFormState>(EMPTY_WO);
+  const [sections, setSections] = useState({ s1: true, s2: false, s3: false, s4: false, s5: false, s6: false, s7: false });
+
+  function setField(key: keyof WoFormState, value: string) {
+    setForm((f) => ({ ...f, [key]: value }));
+  }
+  function toggleSection(key: keyof typeof sections) {
+    setSections((s) => ({ ...s, [key]: !s[key] }));
+  }
+
+  return (
+    <div className="pl-5 pr-8 py-4 max-w-4xl mx-auto">
+      <div className="flex items-center gap-3 mb-4">
+        <button type="button" onClick={onBack}
+          className="flex items-center gap-1 text-[9px] font-mono tracking-[0.15em] uppercase px-2 py-1 rounded-sm"
+          style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', background: 'transparent', cursor: 'pointer' }}>
+          <ChevronDown size={10} style={{ transform: 'rotate(90deg)' }} /> Back
+        </button>
+        <div className="flex-1">
+          <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>
+            Electronic WO Planning Form
+          </p>
+        </div>
+        <span className="text-[8px] font-mono px-2 py-1 rounded-sm tracking-[0.15em] uppercase"
+          style={{ background: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.4)' }}>
+          Sample — Data not saved
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-3">
+        {/* Header fields */}
+        <div className="border rounded-sm p-4 grid grid-cols-2 md:grid-cols-3 gap-4"
+          style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--background))' }}>
+          <NcrField label="WO Planning #">
+            <input style={liveInputStyle} value={form.woNumber} onChange={(e) => setField('woNumber', e.target.value)} placeholder="WOP-0001" />
+          </NcrField>
+          <NcrField label="WO Type">
+            <select style={liveSelectStyle} value={form.woType} onChange={(e) => setField('woType', e.target.value)}>
+              <option value="mro">MRO / Maintenance</option>
+              <option value="mfg">Manufacturing / Production</option>
+            </select>
+          </NcrField>
+          <NcrField label="Aircraft S/N">
+            <input style={liveInputStyle} value={form.aircraftSN} onChange={(e) => setField('aircraftSN', e.target.value)} placeholder="e.g. SN-1042" />
+          </NcrField>
+          <NcrField label="Task #">
+            <input style={liveInputStyle} value={form.taskNumber} onChange={(e) => setField('taskNumber', e.target.value)} placeholder="e.g. T-5003" />
+          </NcrField>
+          <NcrField label="Rev Level">
+            <input style={liveInputStyle} value={form.revLevel} onChange={(e) => setField('revLevel', e.target.value)} placeholder="e.g. Rev A" />
+          </NcrField>
+          <NcrField label="Planned Date">
+            <input type="date" style={liveInputStyle} value={form.plannedDate} onChange={(e) => setField('plannedDate', e.target.value)} />
+          </NcrField>
+          <NcrField label="Initiated By" full>
+            <input style={liveInputStyle} value={form.initiatedBy} onChange={(e) => setField('initiatedBy', e.target.value)} placeholder="Name / Stamp #" />
+          </NcrField>
+        </div>
+
+        {/* Section 1 */}
+        <NcrSection title="Section 1 — Work Order Description" open={sections.s1} onToggle={() => toggleSection('s1')}>
+          <NcrField label="WO Description" full>
+            <textarea style={liveTextareaStyle} value={form.woDescription} onChange={(e) => setField('woDescription', e.target.value)} placeholder="Describe the work order scope and objectives…" />
+          </NcrField>
+          <NcrField label="Signed By (Engineering / Planner)">
+            <input style={liveInputStyle} value={form.s1SignedBy} onChange={(e) => setField('s1SignedBy', e.target.value)} placeholder="Name / Stamp #" />
+          </NcrField>
+          <NcrField label="Sign-Off Date">
+            <input type="date" style={liveInputStyle} value={form.s1Date} onChange={(e) => setField('s1Date', e.target.value)} />
+          </NcrField>
+        </NcrSection>
+
+        {/* Section 2 */}
+        <NcrSection title="Section 2 — Scope, References &amp; Tooling" open={sections.s2} onToggle={() => toggleSection('s2')}>
+          <NcrField label="Estimated Hours">
+            <input style={liveInputStyle} value={form.estimatedHours} onChange={(e) => setField('estimatedHours', e.target.value)} placeholder="e.g. 4.5" />
+          </NcrField>
+          <NcrField label="Maintenance Manual">
+            <input style={liveInputStyle} value={form.maintenanceManual} onChange={(e) => setField('maintenanceManual', e.target.value)} placeholder="Manual ref #" />
+          </NcrField>
+          <NcrField label="Scope / Planned Steps" full>
+            <textarea style={liveTextareaStyle} value={form.scopeNotes} onChange={(e) => setField('scopeNotes', e.target.value)} placeholder="List planned steps or scope notes…" />
+          </NcrField>
+          <NcrField label="Chapters">
+            <input style={liveInputStyle} value={form.chapters} onChange={(e) => setField('chapters', e.target.value)} placeholder="e.g. Ch. 5, Ch. 12" />
+          </NcrField>
+          <NcrField label="Drawings">
+            <input style={liveInputStyle} value={form.drawings} onChange={(e) => setField('drawings', e.target.value)} placeholder="Drawing numbers" />
+          </NcrField>
+          <NcrField label="Special Tooling">
+            <input style={liveInputStyle} value={form.specialTooling} onChange={(e) => setField('specialTooling', e.target.value)} placeholder="Tool IDs / descriptions" />
+          </NcrField>
+          <NcrField label="Signed By (Engineering / Planner)">
+            <input style={liveInputStyle} value={form.s2SignedBy} onChange={(e) => setField('s2SignedBy', e.target.value)} placeholder="Name / Stamp #" />
+          </NcrField>
+          <NcrField label="Sign-Off Date">
+            <input type="date" style={liveInputStyle} value={form.s2Date} onChange={(e) => setField('s2Date', e.target.value)} />
+          </NcrField>
+        </NcrSection>
+
+        {/* Section 3 */}
+        <NcrSection title="Section 3 — Parts &amp; Materials" open={sections.s3} onToggle={() => toggleSection('s3')}>
+          <NcrField label="Material Certs Required">
+            <select style={liveSelectStyle} value={form.materialCertsRequired} onChange={(e) => setField('materialCertsRequired', e.target.value)}>
+              <option value="">— Select —</option>
+              <option>Yes</option><option>No</option><option>N/A</option>
+            </select>
+          </NcrField>
+          <div />
+          <NcrField label="Parts List" full>
+            <textarea style={liveTextareaStyle} value={form.parts} onChange={(e) => setField('parts', e.target.value)} placeholder="Part #, description, quantity (one per line)…" />
+          </NcrField>
+          <NcrField label="Parts Notes" full>
+            <textarea style={{ ...liveTextareaStyle, minHeight: '48px' }} value={form.partsNotes} onChange={(e) => setField('partsNotes', e.target.value)} placeholder="Additional parts / materials notes…" />
+          </NcrField>
+          <NcrField label="Signed By (Parts / Stores)">
+            <input style={liveInputStyle} value={form.s3SignedBy} onChange={(e) => setField('s3SignedBy', e.target.value)} placeholder="Name / Stamp #" />
+          </NcrField>
+          <NcrField label="Sign-Off Date">
+            <input type="date" style={liveInputStyle} value={form.s3Date} onChange={(e) => setField('s3Date', e.target.value)} />
+          </NcrField>
+        </NcrSection>
+
+        {/* Section 4 */}
+        <NcrSection title="Section 4 — Work Execution &amp; Completion" open={sections.s4} onToggle={() => toggleSection('s4')}>
+          <NcrField label="Actual Hours">
+            <input style={liveInputStyle} value={form.actualHours} onChange={(e) => setField('actualHours', e.target.value)} placeholder="e.g. 3.75" />
+          </NcrField>
+          <NcrField label="Tech Stamp">
+            <input style={liveInputStyle} value={form.techStamp} onChange={(e) => setField('techStamp', e.target.value)} placeholder="Technician stamp #" />
+          </NcrField>
+          <NcrField label="Completion Notes" full>
+            <textarea style={liveTextareaStyle} value={form.completionNotes} onChange={(e) => setField('completionNotes', e.target.value)} placeholder="Step-by-step execution notes, completion summary…" />
+          </NcrField>
+          <NcrField label="Signed By (Technician)">
+            <input style={liveInputStyle} value={form.s4SignedBy} onChange={(e) => setField('s4SignedBy', e.target.value)} placeholder="Name / Stamp #" />
+          </NcrField>
+          <NcrField label="Sign-Off Date">
+            <input type="date" style={liveInputStyle} value={form.s4Date} onChange={(e) => setField('s4Date', e.target.value)} />
+          </NcrField>
+        </NcrSection>
+
+        {/* Section 5 */}
+        <NcrSection title="Section 5 — QA Inspection #1" open={sections.s5} onToggle={() => toggleSection('s5')}>
+          <NcrField label="QA Result">
+            <select style={liveSelectStyle} value={form.qa1Result} onChange={(e) => setField('qa1Result', e.target.value)}>
+              <option value="">— Select —</option>
+              <option>Approved</option><option>Approved with Comments</option><option>Rejected</option>
+            </select>
+          </NcrField>
+          <NcrField label="QA Stamp">
+            <input style={liveInputStyle} value={form.qa1Stamp} onChange={(e) => setField('qa1Stamp', e.target.value)} placeholder="QA stamp #" />
+          </NcrField>
+          <NcrField label="QA Notes" full>
+            <textarea style={liveTextareaStyle} value={form.qa1Notes} onChange={(e) => setField('qa1Notes', e.target.value)} placeholder="QA inspection findings and notes…" />
+          </NcrField>
+          <NcrField label="Signed By (QA Inspector)">
+            <input style={liveInputStyle} value={form.s5SignedBy} onChange={(e) => setField('s5SignedBy', e.target.value)} placeholder="Name / Stamp #" />
+          </NcrField>
+          <NcrField label="Sign-Off Date">
+            <input type="date" style={liveInputStyle} value={form.s5Date} onChange={(e) => setField('s5Date', e.target.value)} />
+          </NcrField>
+        </NcrSection>
+
+        {/* Section 6 */}
+        <NcrSection title="Section 6 — QA Final Sign-Off" open={sections.s6} onToggle={() => toggleSection('s6')}>
+          <NcrField label="Final QA Result">
+            <select style={liveSelectStyle} value={form.qaFinalResult} onChange={(e) => setField('qaFinalResult', e.target.value)}>
+              <option value="">— Select —</option>
+              <option>Approved</option><option>Approved with Comments</option><option>Rejected</option>
+            </select>
+          </NcrField>
+          <NcrField label="QA Final Stamp">
+            <input style={liveInputStyle} value={form.qaFinalStamp} onChange={(e) => setField('qaFinalStamp', e.target.value)} placeholder="QA stamp #" />
+          </NcrField>
+          <NcrField label="Final QA Notes" full>
+            <textarea style={liveTextareaStyle} value={form.qaFinalNotes} onChange={(e) => setField('qaFinalNotes', e.target.value)} placeholder="Final QA sign-off notes…" />
+          </NcrField>
+          <NcrField label="Signed By (QA Final)">
+            <input style={liveInputStyle} value={form.s6SignedBy} onChange={(e) => setField('s6SignedBy', e.target.value)} placeholder="Name / Stamp #" />
+          </NcrField>
+          <NcrField label="Sign-Off Date">
+            <input type="date" style={liveInputStyle} value={form.s6Date} onChange={(e) => setField('s6Date', e.target.value)} />
+          </NcrField>
+        </NcrSection>
+
+        {/* Section 7 */}
+        <NcrSection title="Section 7 — Supervisor Close-Out" open={sections.s7} onToggle={() => toggleSection('s7')}>
+          <NcrField label="Close-Out Notes" full>
+            <textarea style={liveTextareaStyle} value={form.closeOutNotes} onChange={(e) => setField('closeOutNotes', e.target.value)} placeholder="Supervisor close-out notes and final remarks…" />
+          </NcrField>
+          <NcrField label="Signed By (Supervisor)">
+            <input style={liveInputStyle} value={form.s7SignedBy} onChange={(e) => setField('s7SignedBy', e.target.value)} placeholder="Name / Stamp #" />
+          </NcrField>
+          <NcrField label="Sign-Off Date">
+            <input type="date" style={liveInputStyle} value={form.s7Date} onChange={(e) => setField('s7Date', e.target.value)} />
+          </NcrField>
+        </NcrSection>
+
+        {/* Reset */}
+        <div className="flex justify-end pt-1">
+          <button type="button"
+            onClick={() => { setForm(EMPTY_WO); setSections({ s1: true, s2: false, s3: false, s4: false, s5: false, s6: false, s7: false }); }}
+            className="text-[9px] font-mono tracking-[0.15em] uppercase px-3 py-1.5 rounded-sm transition-colors"
+            style={{ color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.3)', background: 'transparent', cursor: 'pointer' }}>
+            Reset Form
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function WoFormReport() {
+  const [view, setView] = useState<'tiles' | 'electronic' | 'hardcopy'>('tiles');
+
+  if (view === 'electronic') return <ElectronicWoForm onBack={() => setView('tiles')} />;
+
   return (
     <div className="pl-5 pr-8 py-4 max-w-4xl mx-auto">
       <div className="mb-6">
@@ -1890,26 +2143,47 @@ export function WoFormReport() {
           WO Form Sample
         </p>
         <p className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
-          Blank print-ready Work Order Planning form showing all 7 sections. No data is saved.
+          Select a form type to preview. No data is saved in either view.
         </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <button type="button" onClick={openBlankWoForm}
+        {/* Electronic tile */}
+        <button type="button" onClick={() => setView('electronic')}
           className="text-left rounded-sm border p-5 flex flex-col gap-3"
           style={{ borderColor: 'hsl(var(--primary) / 0.25)', background: 'hsl(var(--card))', cursor: 'pointer' }}>
           <div className="flex items-center gap-2">
             <div className="flex items-center justify-center w-8 h-8 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.12)' }}>
-              <Printer size={16} style={{ color: 'hsl(var(--primary))' }} />
+              <FilePen size={16} style={{ color: 'hsl(var(--primary))' }} />
             </div>
             <span className="text-[10px] tracking-[0.2em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>
+              Electronic Form
+            </span>
+          </div>
+          <p className="text-[10px] font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Interactive on-screen WO Planning form. All 7 sections are live and editable — explore the full digital workflow. Data is not saved.
+          </p>
+          <div className="flex items-center gap-1 text-[9px] font-mono" style={{ color: 'hsl(var(--primary) / 0.7)' }}>
+            Open Electronic Form <ChevronDown size={10} style={{ transform: 'rotate(-90deg)' }} />
+          </div>
+        </button>
+
+        {/* Hard copy tile */}
+        <button type="button" onClick={openBlankWoForm}
+          className="text-left rounded-sm border p-5 flex flex-col gap-3"
+          style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.35)', background: 'hsl(var(--card))', cursor: 'pointer' }}>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center w-8 h-8 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.12)' }}>
+              <Printer size={16} style={{ color: 'hsl(var(--portal-status-amber))' }} />
+            </div>
+            <span className="text-[10px] tracking-[0.2em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--portal-status-amber))' }}>
               Hard Copy / Print
             </span>
           </div>
           <p className="text-[10px] font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
             Blank print-ready WO Planning form showing all 7 sections — Description, Scope, Parts, Execution, QA #1, QA Final, and Supervisor Close-Out. Mirrors the physical paper form. Printable.
           </p>
-          <div className="flex items-center gap-1 text-[9px] font-mono" style={{ color: 'hsl(var(--primary) / 0.7)' }}>
+          <div className="flex items-center gap-1 text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-amber) / 0.8)' }}>
             Open Print Sample <ChevronDown size={10} style={{ transform: 'rotate(-90deg)' }} />
           </div>
         </button>
