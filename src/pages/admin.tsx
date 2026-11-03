@@ -5934,7 +5934,7 @@ export default function AdminPage() {
   }
 
   const [sysStatusUnlocked, setSysStatusUnlocked] = useState(
-    () => sessionStorage.getItem(SYS_STATUS_SESSION_KEY) === '1'
+    () => adminRole === 'owner' || sessionStorage.getItem(SYS_STATUS_SESSION_KEY) === '1'
   );
 
   if (!planner || !adminRole) return <PinGate onUnlock={handleUnlock} />;
