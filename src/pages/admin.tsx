@@ -34,13 +34,15 @@ const ROLE_LABELS: Record<string, string> = {
   portal: 'Portal',
   system: 'System',
   demo: 'Demo',
-  visitor: 'Visitor'
+  visitor: 'Visitor',
+  kiosk: 'Kiosk',
 };
 
 // Roles that do not require a badge number
-const NO_BADGE_ROLES = ['demo', 'visitor', 'system'];
+const NO_BADGE_ROLES = ['demo', 'visitor', 'system', 'kiosk'];
 
 function roleColor(role: string): string {
+  if (role === 'kiosk') return 'hsl(var(--portal-status-cyan))';
   if (role === 'admin') return 'hsl(var(--primary))';
   if (role === 'helpdesk') return 'hsl(var(--secondary))';
   if (role === 'planner') return 'hsl(var(--portal-status-green))';
@@ -1831,6 +1833,11 @@ function SystemStatusTab() {
   const [seedSaving, setSeedSaving] = useState(false);
   const [seedMsg, setSeedMsg] = useState('');
 
+  // ── Kiosk Auto-Return ────────────────────────────────────────────────────────
+  const [kioskAutoReturn, setKioskAutoReturn] = useState(false);
+  const [kioskSaving, setKioskSaving] = useState(false);
+  const [kioskMsg, setKioskMsg] = useState('');
+
   useEffect(() => {
     adminFetch('/api/admin/tenant-settings')
     .then((r) => r.json())
@@ -1841,9 +1848,27 @@ function SystemStatusTab() {
       setNcrSeed(String(d.ncrCounterSeed ?? 0));
       setRncrSeed(String(d.rncrCounterSeed ?? 0));
       setWoSeed(String(d.woCounterSeed ?? 0));
+      setKioskAutoReturn(Boolean(d.kioskAutoReturn));
     }).
-    catch(() => {setBenchmark(85);setBenchmarkInput('85');});
+    catch(() => { setBenchmark(85); setBenchmarkInput('85'); });
   }, []);
+
+  async function saveKioskAutoReturn(val: boolean) {
+    setKioskSaving(true); setKioskMsg('');
+    const res = await adminFetch('/api/admin/tenant-settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ kioskAutoReturn: val }),
+    });
+    if (res.ok) {
+      setKioskAutoReturn(val);
+      setKioskMsg('Saved');
+      setTimeout(() => setKioskMsg(''), 2500);
+    } else {
+      setKioskMsg('Save failed');
+    }
+    setKioskSaving(false);
+  }
 
   async function saveBenchmark() {
     const val = parseInt(benchmarkInput, 10);
@@ -2278,6 +2303,64 @@ function SystemStatusTab() {
               <span>{note}</span>
             </div>
           ))}
+        </div>
+      </div>
+
+      {/* ── Kiosk Auto-Return Setting ─────────────────────────────────────────── */}
+      <div className="rounded-xl border p-5 flex flex-col gap-4"
+        style={{ background: 'hsl(var(--portal-status-cyan) / 0.05)', borderColor: 'hsl(var(--portal-status-cyan) / 0.25)' }}>
+        <div>
+          <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--portal-status-cyan))' }}>
+            🖥️ Kiosk Mode Setting
+          </p>
+          <h2 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
+            Auto-Return to Kiosk Session After User Logout
+          </h2>
+          <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Controls what happens on a shared kiosk device after a named user logs out of their own session.
+          </p>
+          <div className="flex flex-col gap-2 text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <div className="flex items-start gap-2">
+              <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--portal-status-green))' }}>ON</span>
+              <span>After a named user logs out, the device automatically restores the kiosk workspace — the next walk-up user sees the workspace open and ready.</span>
+            </div>
+            <div className="flex items-start gap-2">
+              <span className="shrink-0 font-bold" style={{ color: 'hsl(var(--muted-foreground))' }}>OFF</span>
+              <span>After a named user logs out, the device drops to the gateway login screen. An authorized person must manually log in with the kiosk credential to restore the always-open workspace.</span>
+            </div>
+          </div>
+        </div>
+        <div className="flex items-center gap-4 flex-wrap">
+          <button
+            onClick={() => saveKioskAutoReturn(!kioskAutoReturn)}
+            disabled={kioskSaving}
+            className="flex items-center gap-3 px-4 py-2 rounded-lg text-xs font-bold tracking-wider transition-all disabled:opacity-50"
+            style={{
+              background: kioskAutoReturn ? 'hsl(var(--portal-status-green) / 0.15)' : 'hsl(var(--muted) / 0.4)',
+              border: kioskAutoReturn ? '1px solid hsl(var(--portal-status-green) / 0.4)' : '1px solid hsl(var(--border))',
+              color: kioskAutoReturn ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))',
+            }}>
+            <span
+              className="w-8 h-4 rounded-full relative transition-all"
+              style={{ background: kioskAutoReturn ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.4)' }}>
+              <span
+                className="absolute top-0.5 w-3 h-3 rounded-full transition-all"
+                style={{ background: 'hsl(var(--background))', left: kioskAutoReturn ? '17px' : '2px' }} />
+            </span>
+            {kioskAutoReturn ? 'ON — Auto-return to kiosk' : 'OFF — Drop to gateway login'}
+          </button>
+          {kioskMsg && (
+            <span className="text-xs font-mono" style={{ color: kioskMsg === 'Saved' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+              {kioskMsg}
+            </span>
+          )}
+        </div>
+        <div className="rounded-lg p-3 text-[11px]"
+          style={{ background: 'hsl(var(--muted) / 0.3)', border: '1px solid hsl(var(--border))' }}>
+          <p className="font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span className="font-bold" style={{ color: 'hsl(var(--portal-status-cyan))' }}>Note:</span>{' '}
+            The kiosk credential is a user with role <span className="font-mono font-bold">kiosk</span> in the User Registry — no stamp number, no module access on its own. Module logins on kiosk sessions always show a blank username field so each individual user enters their own credentials.
+          </p>
         </div>
       </div>
 

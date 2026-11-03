@@ -30,6 +30,7 @@ export const tenants = mysqlTable('tenants', {
   adminEmail:           varchar('admin_email', { length: 255 }),               // Admin contact email
   shopEmail:            varchar('shop_email', { length: 255 }),                // Shop floor — delivery-readiness alerts, NCR notifications + PDF
   systemEmail:          varchar('system_email', { length: 255 }),              // 360 Helpdesk (ShopTrack internal) — stored contact, no automated sends
+  kioskAutoReturn:      boolean('kiosk_auto_return').notNull().default(false),  // ON = auto-restore kiosk workspace after named user logout; OFF = drop to gateway
   createdAt:            timestamp('created_at').defaultNow(),
 });
 

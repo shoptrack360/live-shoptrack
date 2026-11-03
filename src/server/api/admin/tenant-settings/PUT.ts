@@ -12,11 +12,13 @@ export default async function handler(req: Request, res: Response) {
       ncrCounterSeed,
       rncrCounterSeed,
       woCounterSeed,
+      kioskAutoReturn,
     } = req.body as {
       plannedProductivity?: number;
       ncrCounterSeed?:      number;
       rncrCounterSeed?:     number;
       woCounterSeed?:       number;
+      kioskAutoReturn?:     boolean;
     };
 
     // Build update payload — only include fields that were sent
@@ -25,6 +27,7 @@ export default async function handler(req: Request, res: Response) {
       ncrCounterSeed:      number;
       rncrCounterSeed:     number;
       woCounterSeed:       number;
+      kioskAutoReturn:     boolean;
     }> = {};
 
     if (plannedProductivity !== undefined) {
@@ -49,6 +52,10 @@ export default async function handler(req: Request, res: Response) {
       const v = Math.max(0, Math.round(Number(woCounterSeed)));
       if (isNaN(v)) return res.status(400).json({ error: 'woCounterSeed must be a non-negative integer' });
       update.woCounterSeed = v;
+    }
+
+    if (kioskAutoReturn !== undefined) {
+      update.kioskAutoReturn = Boolean(kioskAutoReturn);
     }
 
     if (Object.keys(update).length === 0) {

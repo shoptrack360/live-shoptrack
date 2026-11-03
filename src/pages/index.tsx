@@ -460,6 +460,12 @@ export default function HomePage() {
         sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         localStorage.setItem(SESSION_TOKEN_KEY, data.token); // persist for G-Dash overhead monitor
       }
+      // Kiosk flag — suppresses username pre-fill on module login screens
+      if (data.isKiosk) {
+        sessionStorage.setItem('lst_portal_kiosk', '1');
+      } else {
+        sessionStorage.removeItem('lst_portal_kiosk');
+      }
       // Clear passcode before flipping authorized so the field is empty when
       // the login form unmounts — prevents Chrome's save-password prompt.
       setPasscode('');
@@ -515,7 +521,8 @@ export default function HomePage() {
   }
 
   function handleLock() {
-    sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem('lst_portal_kiosk');
     sessionStorage.removeItem(SESSION_ROLE_KEY);
     sessionStorage.removeItem(SESSION_TOKEN_KEY);
     sessionStorage.removeItem('lst_portal_stamp');
