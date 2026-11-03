@@ -13,7 +13,11 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useNavigate } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { ArrowLeft, RefreshCw, BarChart2, LayoutDashboard, ShieldCheck, Users } from 'lucide-react';
+import { ArrowLeft, RefreshCw, BarChart2, LayoutDashboard, ShieldCheck, Users, TrendingUp } from 'lucide-react';
+import {
+  BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, Legend,
+} from 'recharts';
 import { kpis_dash } from 'virtual:content';
 
 const SESSION_TOKEN_KEY_PORTAL = 'lst_portal_token';
@@ -527,10 +531,190 @@ function SafetyTab({ active }: { active: boolean }) {
 
 
 
+
+// ── History Tab ───────────────────────────────────────────────────────────────
+
+interface HistoryData {
+  months: string[];
+  laborHours:  { month: string; actualHours: number; reworkHours: number }[];
+  ncrActivity: { month: string; opened: number; closed: number }[];
+  workforce:   { month: string; newHires: number; separations: number }[];
+  safety:      { month: string; recordables: number; nearMisses: number; lostTime: number; firstAid: number }[];
+}
+
+type MonthRange = 6 | 12 | 24;
+
+function shortMonth(m: string): string {
+  const [year, mon] = m.split('-');
+  const d = new Date(Number(year), Number(mon) - 1, 1);
+  return d.toLocaleString('en-US', { month: 'short' }) + " '" + year.slice(2);
+}
+
+function HistoryTab({ active }: { active: boolean }) {
+  const [range, setRange]     = useState<MonthRange>(12);
+  const [data, setData]       = useState<HistoryData | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError]     = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!active) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token');
+    fetch(`/api/portal/kpis/history?months=${range}`, {
+      headers: token ? { 'X-Portal-Token': token } : {},
+    })
+      .then((r) => r.ok ? r.json() as Promise<HistoryData> : Promise.reject(r.status))
+      .then((d) => { if (!cancelled) { setData(d); setLoading(false); } })
+      .catch(() => { if (!cancelled) { setError('Failed to load history data'); setLoading(false); } });
+    return () => { cancelled = true; };
+  }, [active, range]);
+
+  const tooltipStyle: React.CSSProperties = {
+    backgroundColor: CG.surf, border: `1px solid ${CG.border}`,
+    borderRadius: 6, fontSize: 11, fontFamily: 'monospace', color: CG.fg,
+  };
+
+  const axisStyle = { fontSize: 10, fontFamily: 'monospace', fill: CG.dim };
+
+  const laborData  = (data?.laborHours  ?? []).map((r) => ({ ...r, month: shortMonth(r.month) }));
+  const ncrData    = (data?.ncrActivity ?? []).map((r) => ({ ...r, month: shortMonth(r.month) }));
+  const wfData     = (data?.workforce   ?? []).map((r) => ({ ...r, month: shortMonth(r.month) }));
+  const safetyData = (data?.safety      ?? []).map((r) => ({ ...r, month: shortMonth(r.month) }));
+
+  const hasLabor   = laborData.some((r)  => r.actualHours > 0 || r.reworkHours > 0);
+  const hasNcr     = ncrData.some((r)    => r.opened > 0 || r.closed > 0);
+  const hasWf      = wfData.some((r)     => r.newHires > 0 || r.separations > 0);
+  const hasSafety  = safetyData.some((r) => r.recordables > 0 || r.nearMisses > 0 || r.lostTime > 0 || r.firstAid > 0);
+
+  return (
+    <div className="flex flex-col gap-5">
+      {/* Range selector */}
+      <div className="flex items-center gap-3">
+        <span className="text-[11px] font-mono" style={{ color: CG.muted }}>Show:</span>
+        {([6, 12, 24] as MonthRange[]).map((m) => (
+          <button
+            key={m}
+            onClick={() => setRange(m)}
+            className="text-[11px] font-mono px-3 py-1 rounded"
+            style={{
+              background: range === m ? `hsl(var(--metrics-chart-teal) / 0.15)` : 'transparent',
+              border: `1px solid ${range === m ? CG.teal : CG.border}`,
+              color: range === m ? CG.teal : CG.muted,
+              cursor: 'pointer',
+            }}
+          >
+            {m} months
+          </button>
+        ))}
+        {loading && <span className="text-[10px] font-mono ml-2" style={{ color: CG.muted }}>Loading…</span>}
+        {error   && <span className="text-[10px] font-mono ml-2" style={{ color: CG.red }}>{error}</span>}
+      </div>
+
+      {/* Charts grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+        {/* 1 — Labor Hours Trend */}
+        <div className="rounded-xl p-5 flex flex-col gap-3" style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
+          <p className="text-[11px] font-mono tracking-[0.14em] uppercase" style={{ color: CG.muted }}>
+            Labor Hours — Actual vs Rework
+          </p>
+          {!hasLabor && !loading ? (
+            <p className="text-[12px] font-mono text-center py-8" style={{ color: CG.dim }}>No timesheet data for this period</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={laborData} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={CG.border} />
+                <XAxis dataKey="month" tick={axisStyle} />
+                <YAxis tick={axisStyle} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Legend wrapperStyle={{ fontSize: 10, fontFamily: 'monospace' }} />
+                <Bar dataKey="actualHours" name="Actual Hrs" fill={CG.blue}   radius={[3,3,0,0]} />
+                <Bar dataKey="reworkHours" name="Rework Hrs" fill={CG.red}    radius={[3,3,0,0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+        {/* 2 — NCR Activity */}
+        <div className="rounded-xl p-5 flex flex-col gap-3" style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
+          <p className="text-[11px] font-mono tracking-[0.14em] uppercase" style={{ color: CG.muted }}>
+            NCR Activity — Opened vs Closed
+          </p>
+          {!hasNcr && !loading ? (
+            <p className="text-[12px] font-mono text-center py-8" style={{ color: CG.dim }}>No QA inspection data for this period</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={ncrData} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={CG.border} />
+                <XAxis dataKey="month" tick={axisStyle} />
+                <YAxis tick={axisStyle} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Legend wrapperStyle={{ fontSize: 10, fontFamily: 'monospace' }} />
+                <Line type="monotone" dataKey="opened" name="Opened" stroke={CG.amber} strokeWidth={2} dot={{ r: 3 }} />
+                <Line type="monotone" dataKey="closed" name="Closed" stroke={CG.green} strokeWidth={2} dot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+        {/* 3 — Workforce Events */}
+        <div className="rounded-xl p-5 flex flex-col gap-3" style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
+          <p className="text-[11px] font-mono tracking-[0.14em] uppercase" style={{ color: CG.muted }}>
+            Workforce — New Hires vs Separations
+          </p>
+          {!hasWf && !loading ? (
+            <p className="text-[12px] font-mono text-center py-8" style={{ color: CG.dim }}>No workforce events logged for this period</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={wfData} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={CG.border} />
+                <XAxis dataKey="month" tick={axisStyle} />
+                <YAxis tick={axisStyle} allowDecimals={false} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Legend wrapperStyle={{ fontSize: 10, fontFamily: 'monospace' }} />
+                <Bar dataKey="newHires"    name="New Hires"    fill={CG.green}  radius={[3,3,0,0]} />
+                <Bar dataKey="separations" name="Separations"  fill={CG.purple} radius={[3,3,0,0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+        {/* 4 — Safety Events */}
+        <div className="rounded-xl p-5 flex flex-col gap-3" style={{ background: CG.surf, border: `1px solid ${CG.border}` }}>
+          <p className="text-[11px] font-mono tracking-[0.14em] uppercase" style={{ color: CG.muted }}>
+            Safety Events by Type
+          </p>
+          {!hasSafety && !loading ? (
+            <p className="text-[12px] font-mono text-center py-8" style={{ color: CG.dim }}>No safety events logged for this period</p>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={safetyData} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke={CG.border} />
+                <XAxis dataKey="month" tick={axisStyle} />
+                <YAxis tick={axisStyle} allowDecimals={false} />
+                <Tooltip contentStyle={tooltipStyle} />
+                <Legend wrapperStyle={{ fontSize: 10, fontFamily: 'monospace' }} />
+                <Bar dataKey="recordables" name="Recordable" fill={CG.red}    radius={[3,3,0,0]} />
+                <Bar dataKey="nearMisses"  name="Near Miss"  fill={CG.amber}  radius={[3,3,0,0]} />
+                <Bar dataKey="lostTime"    name="Lost Time"  fill={CG.purple} radius={[3,3,0,0]} />
+                <Bar dataKey="firstAid"    name="First Aid"  fill={CG.teal}   radius={[3,3,0,0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+      </div>
+    </div>
+  );
+}
+
 const TABS: { id: TabId; label: string; icon: React.ReactNode; accentColor: string }[] = [
-  { id: 'performance', label: 'Performance Scorecard', icon: <BarChart2 size={13} />,  accentColor: CG.blue   },
-  { id: 'workforce',   label: 'Workforce Attrition',   icon: <Users size={13} />,       accentColor: CG.purple },
-  { id: 'safety',      label: 'Safety & OSHA',         icon: <ShieldCheck size={13} />, accentColor: CG.green  },
+  { id: 'performance', label: 'Performance Scorecard', icon: <BarChart2 size={13} />,   accentColor: CG.blue   },
+  { id: 'workforce',   label: 'Workforce Attrition',   icon: <Users size={13} />,        accentColor: CG.purple },
+  { id: 'safety',      label: 'Safety & OSHA',         icon: <ShieldCheck size={13} />,  accentColor: CG.green  },
+  { id: 'history',     label: 'Monthly History',       icon: <TrendingUp size={13} />,   accentColor: CG.teal   },
 ];
 
 // ── Main page ─────────────────────────────────────────────────────────────────
@@ -709,6 +893,7 @@ export default function KpisDashPage() {
         {activeTab === 'performance' && <PerformanceTab live={liveKpis} loading={kpiLoading} />}
         {activeTab === 'workforce'   && <WorkforceTab active={activeTab === 'workforce'} />}
         {activeTab === 'safety'      && <SafetyTab active={activeTab === 'safety'} />}
+        {activeTab === 'history'     && <HistoryTab active={activeTab === 'history'} />}
       </div>
     </div>
   );
