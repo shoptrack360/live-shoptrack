@@ -1714,7 +1714,7 @@ function SystemStatusGate({ onUnlock }: {onUnlock: () => void;}) {
         body: JSON.stringify({ username: username.trim(), passcode: pass.trim() }),
       });
       const data = await res.json();
-      if (res.ok && data.role === 'owner') {
+      if (res.ok && ['owner', 'system', 'admin'].includes(data.role)) {
         sessionStorage.setItem(SYS_STATUS_SESSION_KEY, '1');
         onUnlock();
       } else {
@@ -1767,7 +1767,8 @@ function SystemStatusGate({ onUnlock }: {onUnlock: () => void;}) {
             className="w-full px-4 py-2.5 rounded text-sm font-mono border outline-none bg-transparent"
             style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
             autoFocus
-            autoComplete="off" />
+            autoComplete="new-password"
+            name="sys-status-username" />
           
           <input
             type="password"
@@ -1776,7 +1777,8 @@ function SystemStatusGate({ onUnlock }: {onUnlock: () => void;}) {
             onChange={(e) => {setPass(e.target.value);setErr('');}}
             className="w-full px-4 py-2.5 rounded text-sm font-mono border outline-none bg-transparent"
             style={{ borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
-            autoComplete="current-password" />
+            autoComplete="new-password"
+            name="sys-status-passcode" />
           
           {err && <p className="text-xs text-center" style={{ color: 'hsl(var(--destructive))' }}>{err}</p>}
           <button
