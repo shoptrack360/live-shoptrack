@@ -2435,8 +2435,8 @@ function DemoDataPanel() {
   const border = 'hsl(var(--border))';
 
   return (
-    <div className="rounded-xl border p-5 flex flex-col gap-4"
-      style={{ background: 'hsl(var(--portal-status-amber) / 0.06)', borderColor: 'hsl(var(--portal-status-amber) / 0.3)' }}>
+    <div className="rounded-xl p-5 flex flex-col gap-4"
+      style={{ background: 'hsl(var(--portal-status-amber) / 0.08)', border: '2px solid hsl(var(--portal-status-amber) / 0.6)' }}>
 
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-2">

@@ -8796,6 +8796,22 @@
       "classifiedAt": 1793739223091,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793739218104_file_IZpYfpxDN0.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a kiosk mode settings interface showing auto-return behavior controls and platform owner reference section. User is asking for feedback and clarification about UI elements, not requesting placement on a website.",
+      "fileName": "screenshot-2026-11-03T21-13-33.jpg",
+      "classifiedAt": 1793740467689,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793740413218_file_j8umCxf9MN.jpg"
     }
   ]
 }
