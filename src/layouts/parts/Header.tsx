@@ -62,7 +62,7 @@ export default function Header() {
   if (isSelfManaged) return null;
 
   const isHome      = location.pathname === '/';
-  const canSeeAdmin = isLoggedIn && (role === 'admin' || role === 'planner');
+  const canSeeAdmin = isLoggedIn && ['admin', 'owner', 'system'].includes(role);
 
   return (
     <header
