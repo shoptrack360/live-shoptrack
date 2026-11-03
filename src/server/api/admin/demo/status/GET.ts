@@ -3,8 +3,8 @@
  * Returns whether demo data is currently active. Admin/owner/system only.
  */
 import type { Request, Response } from 'express';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
-import { getDemoStatus } from '../../../db/seed-demo.js';
+import { validatePortalToken } from '../../../../lib/portal-sessions.js';
+import { getDemoStatus } from '../../../../db/seed-demo.js';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   const session = validatePortalToken(req.headers['x-portal-token'] as string | undefined);
