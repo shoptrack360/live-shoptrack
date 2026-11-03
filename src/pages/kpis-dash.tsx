@@ -571,12 +571,19 @@ function HistoryTab({ active }: { active: boolean }) {
     return () => { cancelled = true; };
   }, [active, range]);
 
+  // Match G-Dash chart styling exactly
   const tooltipStyle: React.CSSProperties = {
-    backgroundColor: CG.surf, border: `1px solid ${CG.border}`,
-    borderRadius: 6, fontSize: 11, fontFamily: 'monospace', color: CG.fg,
+    backgroundColor: CG.surf,
+    border: `1px solid ${CG.border}`,
+    borderRadius: 6,
+    color: CG.fg,
+    fontSize: 12,
+    fontFamily: 'monospace',
   };
-
-  const axisStyle = { fontSize: 10, fontFamily: 'monospace', fill: CG.dim };
+  const tickX   = { fontSize: 11, fill: CG.mid, fontFamily: 'monospace' } as const;
+  const tickY   = { fontSize: 11, fill: CG.dim, fontFamily: 'monospace' } as const;
+  const gridClr = CG.border;
+  const legStyle = { fontSize: 12, fontFamily: 'monospace', color: CG.mid };
 
   const laborData  = (data?.laborHours  ?? []).map((r) => ({ ...r, month: shortMonth(r.month) }));
   const ncrData    = (data?.ncrActivity ?? []).map((r) => ({ ...r, month: shortMonth(r.month) }));
@@ -623,17 +630,19 @@ function HistoryTab({ active }: { active: boolean }) {
           {!hasLabor && !loading ? (
             <p className="text-[12px] font-mono text-center py-8" style={{ color: CG.dim }}>No timesheet data for this period</p>
           ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={laborData} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={CG.border} />
-                <XAxis dataKey="month" tick={axisStyle} />
-                <YAxis tick={axisStyle} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend wrapperStyle={{ fontSize: 10, fontFamily: 'monospace' }} />
-                <Bar dataKey="actualHours" name="Actual Hrs" fill={CG.blue}   radius={[3,3,0,0]} />
-                <Bar dataKey="reworkHours" name="Rework Hrs" fill={CG.red}    radius={[3,3,0,0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div style={{ width: '100%', height: 260 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={laborData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridClr} vertical={false} />
+                  <XAxis dataKey="month" tick={tickX} />
+                  <YAxis tick={tickY} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
+                  <Legend iconType="square" iconSize={10} wrapperStyle={legStyle} />
+                  <Bar dataKey="actualHours" name="Actual Hrs" fill={CG.blue}  maxBarSize={40} radius={[3,3,0,0]} />
+                  <Bar dataKey="reworkHours" name="Rework Hrs" fill={CG.red}   maxBarSize={40} radius={[3,3,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </div>
 
@@ -645,17 +654,19 @@ function HistoryTab({ active }: { active: boolean }) {
           {!hasNcr && !loading ? (
             <p className="text-[12px] font-mono text-center py-8" style={{ color: CG.dim }}>No QA inspection data for this period</p>
           ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <LineChart data={ncrData} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={CG.border} />
-                <XAxis dataKey="month" tick={axisStyle} />
-                <YAxis tick={axisStyle} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend wrapperStyle={{ fontSize: 10, fontFamily: 'monospace' }} />
-                <Line type="monotone" dataKey="opened" name="Opened" stroke={CG.amber} strokeWidth={2} dot={{ r: 3 }} />
-                <Line type="monotone" dataKey="closed" name="Closed" stroke={CG.green} strokeWidth={2} dot={{ r: 3 }} />
-              </LineChart>
-            </ResponsiveContainer>
+            <div style={{ width: '100%', height: 260 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridClr} vertical={false} />
+                  <XAxis dataKey="month" tick={tickX} />
+                  <YAxis tick={tickY} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
+                  <Legend iconType="square" iconSize={10} wrapperStyle={legStyle} />
+                  <Line type="monotone" dataKey="opened" name="Opened" stroke={CG.amber} strokeWidth={2} dot={{ r: 3, fill: CG.amber }} />
+                  <Line type="monotone" dataKey="closed" name="Closed" stroke={CG.green} strokeWidth={2} dot={{ r: 3, fill: CG.green }} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </div>
 
@@ -667,17 +678,19 @@ function HistoryTab({ active }: { active: boolean }) {
           {!hasWf && !loading ? (
             <p className="text-[12px] font-mono text-center py-8" style={{ color: CG.dim }}>No workforce events logged for this period</p>
           ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={wfData} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={CG.border} />
-                <XAxis dataKey="month" tick={axisStyle} />
-                <YAxis tick={axisStyle} allowDecimals={false} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend wrapperStyle={{ fontSize: 10, fontFamily: 'monospace' }} />
-                <Bar dataKey="newHires"    name="New Hires"    fill={CG.green}  radius={[3,3,0,0]} />
-                <Bar dataKey="separations" name="Separations"  fill={CG.purple} radius={[3,3,0,0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div style={{ width: '100%', height: 260 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={wfData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridClr} vertical={false} />
+                  <XAxis dataKey="month" tick={tickX} />
+                  <YAxis tick={tickY} allowDecimals={false} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'transparent' }} />
+                  <Legend iconType="square" iconSize={10} wrapperStyle={legStyle} />
+                  <Bar dataKey="newHires"    name="New Hires"   fill={CG.green}  maxBarSize={40} radius={[3,3,0,0]} />
+                  <Bar dataKey="separations" name="Separations" fill={CG.purple} maxBarSize={40} radius={[3,3,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </div>
 
@@ -689,19 +702,21 @@ function HistoryTab({ active }: { active: boolean }) {
           {!hasSafety && !loading ? (
             <p className="text-[12px] font-mono text-center py-8" style={{ color: CG.dim }}>No safety events logged for this period</p>
           ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <BarChart data={safetyData} margin={{ top: 4, right: 8, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke={CG.border} />
-                <XAxis dataKey="month" tick={axisStyle} />
-                <YAxis tick={axisStyle} allowDecimals={false} />
-                <Tooltip contentStyle={tooltipStyle} />
-                <Legend wrapperStyle={{ fontSize: 10, fontFamily: 'monospace' }} />
-                <Bar dataKey="recordables" name="Recordable" fill={CG.red}    radius={[3,3,0,0]} />
-                <Bar dataKey="nearMisses"  name="Near Miss"  fill={CG.amber}  radius={[3,3,0,0]} />
-                <Bar dataKey="lostTime"    name="Lost Time"  fill={CG.purple} radius={[3,3,0,0]} />
-                <Bar dataKey="firstAid"    name="First Aid"  fill={CG.teal}   radius={[3,3,0,0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div style={{ width: '100%', height: 260 }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={safetyData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke={gridClr} vertical={false} />
+                  <XAxis dataKey="month" tick={tickX} />
+                  <YAxis tick={tickY} allowDecimals={false} />
+                  <Tooltip contentStyle={tooltipStyle} cursor={{ fill: 'transparent' }} />
+                  <Legend iconType="square" iconSize={10} wrapperStyle={legStyle} />
+                  <Bar dataKey="recordables" name="Recordable" fill={CG.red}    maxBarSize={40} radius={[3,3,0,0]} />
+                  <Bar dataKey="nearMisses"  name="Near Miss"  fill={CG.amber}  maxBarSize={40} radius={[3,3,0,0]} />
+                  <Bar dataKey="lostTime"    name="Lost Time"  fill={CG.purple} maxBarSize={40} radius={[3,3,0,0]} />
+                  <Bar dataKey="firstAid"    name="First Aid"  fill={CG.teal}   maxBarSize={40} radius={[3,3,0,0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </div>
 
