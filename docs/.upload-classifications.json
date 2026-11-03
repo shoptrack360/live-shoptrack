@@ -8780,6 +8780,22 @@
       "classifiedAt": 1793738582528,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793738572710_file_6CwDRvAGWD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a code editor or documentation interface with syntax-highlighted text. The user is asking for help locating a specific UI element (demo mode button) within the image.",
+      "fileName": "screenshot-2026-11-03T20-53-37.jpg",
+      "classifiedAt": 1793739223091,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793739218104_file_IZpYfpxDN0.jpg"
     }
   ]
 }
