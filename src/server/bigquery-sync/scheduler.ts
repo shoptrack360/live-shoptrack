@@ -23,6 +23,8 @@ const SYNC_INTERVAL_MS = 60_000; // 1 minute
 const BACKFILL_DAYS = 30;
 
 // ── Watermark map: tableId → last synced Date ──────────────────────────────────
+// Loaded from bq_watermarks DB table on startup; persisted after each sync.
+// Falls back to 30-day backfill for any table not yet in the DB.
 const watermarks = new Map<string, Date>();
 
 function getWatermark(tableId: string): Date {
@@ -32,6 +34,39 @@ function getWatermark(tableId: string): Date {
     watermarks.set(tableId, d);
   }
   return watermarks.get(tableId)!;
+}
+
+/** Load all watermarks from DB into the in-memory map. */
+async function loadWatermarksFromDb(): Promise<void> {
+  try {
+    const [rows] = await getPool().execute<mysql.RowDataPacket[]>(
+      'SELECT table_id, watermark FROM bq_watermarks'
+    );
+    for (const row of rows) {
+      const d = row.watermark instanceof Date ? row.watermark : new Date(row.watermark as string);
+      if (!isNaN(d.getTime())) {
+        watermarks.set(row.table_id as string, d);
+      }
+    }
+    console.log(`[bq-sync] Loaded ${rows.length} watermarks from DB`);
+  } catch (err) {
+    console.warn('[bq-sync] Could not load watermarks from DB (will use 30-day backfill):', String(err));
+  }
+}
+
+/** Persist a single watermark to DB after a successful sync. */
+async function persistWatermark(tableId: string, ts: Date): Promise<void> {
+  try {
+    await getPool().execute(
+      `INSERT INTO bq_watermarks (table_id, watermark)
+       VALUES (?, ?)
+       ON DUPLICATE KEY UPDATE watermark = VALUES(watermark)`,
+      [tableId, ts]
+    );
+  } catch (err) {
+    // Non-fatal — next cycle will re-persist
+    console.warn(`[bq-sync] Could not persist watermark for ${tableId}:`, String(err));
+  }
 }
 
 // ── Shared pool for raw queries ────────────────────────────────────────────────
@@ -152,6 +187,7 @@ async function syncTable(def: typeof TABLE_DEFS[0]): Promise<number> {
     }
   }
   watermarks.set(def.bqTableId, latest);
+  void persistWatermark(def.bqTableId, latest);
 
   return rows.length;
 }
@@ -194,6 +230,9 @@ export async function startBqSyncScheduler(): Promise<void> {
   }
 
   console.log(`[bq-sync] Starting 1-minute BigQuery sync (dataset: ${DATASET_ID})`);
+
+  // Load persisted watermarks from DB before first cycle so we don't re-backfill on restart
+  await loadWatermarksFromDb();
 
   // Init tables first, then start the interval
   try {

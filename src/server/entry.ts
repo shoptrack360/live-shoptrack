@@ -41,6 +41,7 @@ import { migrateProductLines } from "./db/migrate-product-lines.js";
 import { migrateDeliveryWorkforce } from "./db/migrate-delivery-workforce.js";
 import { migrateNcrOrigin } from "./db/migrate-ncr-origin.js";
 import { migrateRecNcrPath } from "./db/migrate-rec-ncr-path.js";
+import { migrateBqWatermarks } from "./db/migrate-bq-watermarks.js";
 import { startDeliveryReadinessCron } from "./api/portal/delivery-readiness/cron.js";
 import adminKpiWorkforceEventsGet from "./api/admin/kpi/workforce-events/GET.js";
 import adminKpiWorkforceEventsPost from "./api/admin/kpi/workforce-events/POST.js";
@@ -607,6 +608,7 @@ void migrateDeliveryWorkforce();
 void migrateWoRevToTeamHours();
 void migrateNcrOrigin();
 void migrateRecNcrPath();
+void migrateBqWatermarks();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

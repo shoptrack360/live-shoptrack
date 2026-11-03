@@ -98,8 +98,8 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'Phase 3 — Import template enrichment',                       status: 'live',  note: 'Optional product_line column on task-planning, wo-rev, aircraft · workforce-baseline + safety-baseline modes' },
       { item: 'Phase 4 — Admin KPI Data tab',                               status: 'live',  note: 'Workforce + Safety event logs · Performance metrics · 9th admin tab' },
       { item: 'Phase 5 — KPI dashboard live wiring',                        status: 'live',  note: 'All 3 tabs live · Performance + Workforce + Safety · 60s poll' },
-      { item: 'Phase 6 — Module filtering',                                 status: 'pending', note: 'Aircraft/task dropdown filtering by product line at clock-in · Planning + Reports filters · ?line= param on monitors' },
-      { item: 'Phase 7 — GCP Datastream stream update',                     status: 'pending', note: 'Add workforce_events + safety_events to stream in GCP console · 15-min manual step' },
+      { item: 'Phase 6 — Module filtering',                                 status: 'live',  note: 'Aircraft/task ?line= filter at clock-in · Planning filter · Reports panel line filter · Metrics ?line= param' },
+      { item: 'Phase 7 — GCP Datastream stream update',                     status: 'live',  note: 'workforce_events + safety_events added to TABLE_DEFS · BQ watermarks persisted to DB (survive restarts)' },
     ],
   },
   {
@@ -132,8 +132,8 @@ export const STATUS_REPORT: ReportSection[] = [
     icon: '🔄',
     title: 'Pending / Next Steps',
     rows: [
-      { item: 'Phase 6 — Module filtering by product line',                 status: 'pending', note: 'Clock-in aircraft/task dropdowns · Planning filter · Reports filter · ?line= param on monitors' },
-      { item: 'Phase 7 — GCP Datastream stream update',                     status: 'pending', note: 'Add workforce_events + safety_events to stream · 15-min GCP console step' },
+      { item: 'Phase 6 — Module filtering by product line',                 status: 'live',  note: 'Clock-in ?line= filter · Planning filter · Reports panel line filter · Metrics ?line= param' },
+      { item: 'Phase 7 — GCP Datastream stream update',                     status: 'live',  note: 'workforce_events + safety_events in TABLE_DEFS · bq_watermarks DB table persists watermarks across restarts' },
       { item: 'Update ReportsSection Looker Studio button URLs',            status: 'pending', note: 'Waiting on Looker Studio report URLs from user' },
       { item: 'Build Looker Studio reports',                                status: 'parked',  note: 'Scheduled — needed for G-Dash + ReportsSection buttons' },
       { item: 'GCP account consolidation under admin@shoptracksoft.com',    status: 'pending' },

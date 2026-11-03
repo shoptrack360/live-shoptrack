@@ -605,6 +605,62 @@ export const TABLE_DEFS: TableDef[] = [
     }),
   },
 
+  // workforce_events
+  {
+    bqTableId: 'workforce_events',
+    schema: { fields: [
+      { name: 'id',            type: 'INTEGER' },
+      { name: 'tenant_id',     type: 'INTEGER' },
+      { name: 'event_type',    type: 'STRING' },
+      { name: 'employee_name', type: 'STRING' },
+      { name: 'badge_number',  type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'department',    type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'event_date',    type: 'STRING' },
+      { name: 'notes',         type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'created_at',    type: 'TIMESTAMP', mode: 'NULLABLE' },
+    ]},
+    mysqlQuery: `SELECT * FROM workforce_events WHERE created_at > ? ORDER BY created_at ASC LIMIT 500`,
+    toRow: (r) => ({
+      insertId: `we-${r.id}`,
+      json: {
+        id: num(r.id), tenant_id: num(r.tenant_id),
+        event_type: str(r.event_type), employee_name: str(r.employee_name),
+        badge_number: str(r.badge_number), department: str(r.department),
+        event_date: str(r.event_date), notes: str(r.notes),
+        created_at: ts(r.created_at),
+      },
+    }),
+  },
+
+  // safety_events
+  {
+    bqTableId: 'safety_events',
+    schema: { fields: [
+      { name: 'id',            type: 'INTEGER' },
+      { name: 'tenant_id',     type: 'INTEGER' },
+      { name: 'event_type',    type: 'STRING' },
+      { name: 'employee_name', type: 'STRING' },
+      { name: 'badge_number',  type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'event_date',    type: 'STRING' },
+      { name: 'description',   type: 'STRING',    mode: 'NULLABLE' },
+      { name: 'days_lost',     type: 'INTEGER',   mode: 'NULLABLE' },
+      { name: 'resolved',      type: 'BOOLEAN' },
+      { name: 'created_at',    type: 'TIMESTAMP', mode: 'NULLABLE' },
+    ]},
+    mysqlQuery: `SELECT * FROM safety_events WHERE created_at > ? ORDER BY created_at ASC LIMIT 500`,
+    toRow: (r) => ({
+      insertId: `se-${r.id}`,
+      json: {
+        id: num(r.id), tenant_id: num(r.tenant_id),
+        event_type: str(r.event_type), employee_name: str(r.employee_name),
+        badge_number: str(r.badge_number), event_date: str(r.event_date),
+        description: str(r.description),
+        days_lost: r.days_lost != null ? num(r.days_lost) : null,
+        resolved: bool(r.resolved), created_at: ts(r.created_at),
+      },
+    }),
+  },
+
   // employee_training
   {
     bqTableId: 'employee_training',
