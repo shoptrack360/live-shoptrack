@@ -8748,6 +8748,22 @@
       "classifiedAt": 1793728649486,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793728469334_file_tE6SXWedxA.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a React application error message. User is documenting a login/timesheet access issue, likely for troubleshooting or reference during site development.",
+      "fileName": "screenshot-2026-11-03T18-08-11.jpg",
+      "classifiedAt": 1793729319168,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793729291569_file_Ac7jU-bEdH.jpg"
     }
   ]
 }

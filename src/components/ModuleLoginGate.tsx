@@ -431,6 +431,17 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
   const [moduleAuthed, setModuleAuthed] = useState(false);
   const [ready, setReady] = useState(false);
 
+  // Kiosk: clear module session on unmount so the next user must re-login.
+  // Must be declared here — before any conditional returns — to satisfy the
+  // Rules of Hooks (hooks must run unconditionally on every render).
+  // Named users: isKiosk is false so the cleanup is a no-op.
+  useEffect(() => {
+    if (!isKiosk) return;
+    return () => {
+      sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
+    };
+  }, [isKiosk, mod]);
+
   useEffect(() => {
     // SSR-safe: read sessionStorage only on client
     const portal = sessionStorage.getItem(PORTAL_SESSION_KEY);
@@ -536,16 +547,6 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
       />
     );
   }
-
-  // Kiosk: clear module session on unmount (navigation away) so the next user
-  // must re-login. Named users: module session persists for the gateway session.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!isKiosk) return;
-    return () => {
-      sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
-    };
-  }, [isKiosk, mod]);
 
   // Both steps passed — render the tracker
   return <>{children}</>;
