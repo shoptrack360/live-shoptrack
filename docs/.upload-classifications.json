@@ -8831,6 +8831,22 @@
       "classifiedAt": 1793740802730,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793740680404_file_oFA9TwzaV2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack 360 admin interface showing the Demo Data management panel with load/clear options and status information. User is referencing this to report or discuss a demo data loading issue.",
+      "fileName": "screenshot-2026-11-03T21-57-54.jpg",
+      "classifiedAt": 1793743099974,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793743074769_file_tcj4dTZPoM.jpg"
     }
   ]
 }
