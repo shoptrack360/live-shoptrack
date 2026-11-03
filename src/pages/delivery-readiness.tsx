@@ -348,7 +348,9 @@ export default function DeliveryReadinessPage() {
     }
   }
 
-  if (!username) return <LoginGate onAuth={(u) => setUsername(u)} />;
+  if (!username) {
+    return <LoginGate onAuth={(u) => setUsername(u)} />;
+  }
 
   const totalAircraft = items.length;
   const clearCount    = items.filter(i => i.totalOpen === 0).length;
