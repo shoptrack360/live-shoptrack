@@ -37,15 +37,18 @@
     "sectionLabel": "Timesheet Log",
     "emptyLabel": "No records found",
     "columns": [
+      "#",
+      "Log ID",
       "Name",
       "Stamp",
       "Aircraft",
       "Task",
+      "Rework",
       "Time In",
       "Time Out",
       "Total",
-      "Rework",
-      "Status"
+      "Status",
+      "QA"
     ]
   },
   "footer": "All actions are audit-logged \u00b7 ShopTrack 360 v3.2.0 \u00b7 Engineered by ShopTrack Soft \u00b7 Confidential"

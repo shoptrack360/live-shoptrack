@@ -8867,6 +8867,38 @@
       "classifiedAt": 1793743337378,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793743285206_file_Ke0raTY7A8.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a timesheet log table showing a UI alignment issue where the TOTAL header is misaligned over the REWORK column, provided as a reference for correcting the column header layout.",
+      "fileName": "screenshot-2026-11-03T22-09-40.jpg",
+      "classifiedAt": 1793743851932,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793743780506_file_2fL8navItL.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a timesheet log table showing aircraft maintenance tasks with misaligned column headers. The user is reporting a UI bug and requesting a correction to the header layout.",
+      "fileName": "screenshot-2026-11-03T22-08-56.jpg",
+      "classifiedAt": 1793743852911,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793743736374_file_JxhzB0mfE4.jpg"
     }
   ]
 }

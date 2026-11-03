@@ -1300,7 +1300,7 @@ export default function TimesheetPage() {
                       {allRows.length === 0 ? (
                         <tr>
                           <td
-                            colSpan={11}
+                            colSpan={13}
                             className="px-4 py-8 text-center"
                             style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
                           >
