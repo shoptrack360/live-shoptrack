@@ -32,6 +32,7 @@ import {
   ToolingCertStatusReport,
   EmployeeTrainingLogReport,
   NcrFormReport,
+  WoFormReport,
   TeamHoursRollupReport,
   REPORTS,
 } from '@/components/ReportsSection';
@@ -307,6 +308,7 @@ export default function ReportsPanelContent({
       case 'tooling-cert-status': return <ToolingCertStatusReport />;
       case 'employee-training-log': return <EmployeeTrainingLogReport />;
       case 'ncr-form': return <NcrFormReport />;
+      case 'wo-form': return <WoFormReport />;
       case 'team-hours-rollup': return <TeamHoursRollupReport />;
       default: return <PlaceholderReport label={activeReportDef.label} />;
     }
@@ -326,7 +328,7 @@ export default function ReportsPanelContent({
     { group: 'NCR', ids: ['ncr-log'] },
     { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
     { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
-    { group: 'Forms', ids: ['ncr-form'] },
+    { group: 'Forms', ids: ['ncr-form', 'wo-form'] },
   ] as { group: string; ids: string[] }[];
 
   const DASH_LINKS = [

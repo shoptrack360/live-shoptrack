@@ -239,6 +239,7 @@ export const REPORTS: ReadonlyArray<{
 { id: 'rec-inspection', label: 'Rec Inspection', Icon: Truck, filters: ['sn', 'po'] },
 { id: 'stockroom-movement', label: 'Stockroom Movement', Icon: Warehouse, filters: [] },
 { id: 'ncr-form', label: 'NCR Form Sample', Icon: FilePen, filters: [] },
+{ id: 'wo-form', label: 'WO Form Sample', Icon: ClipboardList, filters: [] },
 { id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },
 { id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] },
 { id: 'team-hours-rollup', label: 'Team Hours Rollup', Icon: Users, filters: [] }];
@@ -1694,6 +1695,229 @@ export function NcrFormReport() {
   );
 }
 
+// ─── WO Form Sample ──────────────────────────────────────────────────────────
+
+function openBlankWoForm(): void {
+  const ORIGIN = typeof window !== 'undefined' ? window.location.origin : '';
+  const LST_LOGO = `${ORIGIN}/airo-assets/images/logo/horizontal`;
+  const CLIENT_LOGO = `${ORIGIN}/airo-assets/images/ncr-template/client-logo`;
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Work Order Planning — Blank Sample</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, sans-serif; font-size: 10.5px; color: #111; background: #fff; padding: 28px 32px; }
+.page { max-width: 800px; margin: 0 auto; }
+.action-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.btn { padding: 7px 20px; border-radius: 4px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.btn-close { background: #f3f4f6; color: #374151; border: 1px solid #d1d5db; }
+.btn-print { background: #0ea5e9; color: #fff; border: none; }
+.doc-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border: 2px solid #111; margin-bottom: 0; }
+.logo-cell { padding: 8px 12px; border-right: 1px solid #555; }
+.logo-cell img { height: 44px; object-fit: contain; display: block; }
+.title-cell { text-align: center; padding: 8px 16px; }
+.title-cell .doc-title { font-size: 15px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.title-cell .doc-subtitle { font-size: 10px; color: #555; margin-top: 2px; }
+.client-cell { padding: 8px 12px; border-left: 1px solid #555; text-align: right; display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; }
+.client-logo-img { height: 44px; object-fit: contain; max-width: 140px; }
+.client-logo-placeholder { width: 120px; height: 44px; border: 1px dashed #bbb; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #bbb; letter-spacing: 0.05em; }
+.meta-row { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; border: 2px solid #111; border-top: none; margin-bottom: 0; }
+.meta-cell { padding: 4px 10px; font-size: 10px; border-right: 1px solid #555; }
+.meta-cell:last-child { border-right: none; }
+.meta-label { font-weight: 700; text-transform: uppercase; font-size: 9px; color: #555; }
+.meta-value { font-size: 12px; font-weight: 700; color: #0ea5e9; }
+table { width: 100%; border-collapse: collapse; border: 2px solid #111; border-top: none; margin-bottom: 0; font-size: 10.5px; }
+table + table { border-top: none; }
+.sec-hdr td { font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 5px 10px; color: #fff; border: none; }
+.band-blue .sec-hdr td { background: #0ea5e9; }
+.band-indigo .sec-hdr td { background: #4f46e5; }
+.band-yellow .sec-hdr td { background: #d97706; }
+.band-teal .sec-hdr td { background: #0d9488; }
+.band-cyan .sec-hdr td { background: #0891b2; }
+.band-green .sec-hdr td { background: #059669; }
+.band-slate .sec-hdr td { background: #475569; }
+td { border: 1px solid #bbb; padding: 4px 8px; vertical-align: top; }
+td.lbl { font-weight: 700; font-size: 9.5px; text-transform: uppercase; color: #444; white-space: nowrap; width: 130px; background: #f7f7f7; }
+td.val { background: #fff; }
+td.val-wide { background: #fff; }
+.text-area { min-height: 48px; padding: 6px 8px; background: #fff; white-space: pre-wrap; word-break: break-word; font-size: 10.5px; }
+.sig-hdr td { background: #e5e7eb; font-weight: 700; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.04em; color: #333; padding: 3px 8px; border: 1px solid #bbb; }
+.sig-data td { padding: 5px 8px; font-size: 10px; border: 1px solid #bbb; background: #fff; }
+.sig-data .sig-name-line { border-bottom: 1px solid #555; min-height: 22px; margin-bottom: 2px; }
+.sig-data .sig-sub { font-size: 9px; color: #666; }
+.wet-sig-section { border: 2px solid #111; border-top: none; padding: 12px 16px 16px; }
+.wet-sig-title { font-size: 9.5px; font-weight: 700; text-transform: uppercase; color: #555; letter-spacing: 0.05em; margin-bottom: 10px; }
+.wet-sig-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.wet-sig-col .line { border-bottom: 1px solid #333; height: 26px; margin-bottom: 3px; }
+.wet-sig-col .label { font-size: 9px; font-weight: 700; text-transform: uppercase; color: #555; }
+.wet-sig-col .sub { font-size: 9px; color: #888; }
+.doc-footer { border: 2px solid #111; border-top: 1px solid #bbb; display: flex; justify-content: space-between; align-items: center; padding: 4px 10px; font-size: 9px; color: #888; }
+@media print { .action-bar { display: none !important; } body { padding: 10px 14px; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="action-bar">
+    <span style="font-size:11px;font-weight:700;color:#0ea5e9;letter-spacing:0.05em;">WORK ORDER PLANNING — BLANK SAMPLE</span>
+    <span style="display:flex;gap:8px;">
+      <button class="btn btn-close" onclick="window.close()">Close</button>
+      <button class="btn btn-print" onclick="window.print()">Print / Save PDF</button>
+    </span>
+  </div>
+  <div class="doc-header">
+    <div class="logo-cell"><img src="${LST_LOGO}" alt="ShopTrack 360" /></div>
+    <div class="title-cell">
+      <div class="doc-title">Work Order Planning</div>
+      <div class="doc-subtitle">MRO / Manufacturing</div>
+    </div>
+    <div class="client-cell">
+      <img class="client-logo-img" src="${CLIENT_LOGO}" alt="Client Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" />
+      <div class="client-logo-placeholder" style="display:none;">CLIENT LOGO</div>
+    </div>
+  </div>
+  <div class="meta-row">
+    <div class="meta-cell"><div class="meta-label">WO Planning #</div><div class="meta-value" style="color:#bbb;">___________</div></div>
+    <div class="meta-cell"><div class="meta-label">Aircraft S/N</div><div class="meta-value" style="color:#bbb;">___________</div></div>
+    <div class="meta-cell"><div class="meta-label">Task #</div><div class="meta-value" style="color:#bbb;">___________</div></div>
+    <div class="meta-cell"><div class="meta-label">Initiated By</div><div class="meta-value" style="color:#bbb;">___________</div></div>
+  </div>
+  <table class="band-blue">
+    <tr class="sec-hdr"><td colspan="4">Section 1 — Work Order Description</td></tr>
+    <tr><td class="lbl">WO Type</td><td class="val">MRO / Manufacturing</td><td class="lbl">Planned Date</td><td class="val"></td></tr>
+    <tr><td colspan="4" class="text-area" style="min-height:56px;"><em style="color:#bbb;">Work order description / scope summary...</em></td></tr>
+    <tr class="sig-hdr"><td colspan="4">Section 1 Sign-Off — Engineering / Planner</td></tr>
+    <tr class="sig-data">
+      <td style="width:33%;"><div class="sig-name-line"></div><div class="sig-sub">Name / Signature</div></td>
+      <td style="width:22%;"><div class="sig-name-line"></div><div class="sig-sub">Stamp #</div></td>
+      <td style="width:22%;"><div class="sig-name-line"></div><div class="sig-sub">Date</div></td>
+      <td style="width:23%;"><div class="sig-name-line"></div><div class="sig-sub">Initials</div></td>
+    </tr>
+  </table>
+  <table class="band-indigo">
+    <tr class="sec-hdr"><td colspan="4">Section 2 — Scope, References &amp; Tooling</td></tr>
+    <tr><td class="lbl">Estimated Hours</td><td class="val"></td><td class="lbl">Maintenance Manual</td><td class="val"></td></tr>
+    <tr><td colspan="4" class="text-area" style="min-height:40px;"><em style="color:#bbb;">Planned steps / scope notes...</em></td></tr>
+    <tr><td class="lbl">Chapters</td><td class="val-wide" colspan="3"></td></tr>
+    <tr><td class="lbl">Drawings</td><td class="val-wide" colspan="3"></td></tr>
+    <tr><td class="lbl">Special Tooling</td><td class="val-wide" colspan="3"></td></tr>
+    <tr class="sig-hdr"><td colspan="4">Section 2 Sign-Off — Engineering / Planner</td></tr>
+    <tr class="sig-data">
+      <td><div class="sig-name-line"></div><div class="sig-sub">Name / Signature</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Stamp #</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Date</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Initials</div></td>
+    </tr>
+  </table>
+  <table class="band-yellow">
+    <tr class="sec-hdr"><td colspan="4">Section 3 — Parts &amp; Materials</td></tr>
+    <tr><td class="lbl">Material Certs Required</td><td class="val-wide" colspan="3"></td></tr>
+    <tr><td colspan="4" class="text-area" style="min-height:56px;"><em style="color:#bbb;">Parts list: part number, description, quantity...</em></td></tr>
+    <tr class="sig-hdr"><td colspan="4">Section 3 Sign-Off — Parts / Stores</td></tr>
+    <tr class="sig-data">
+      <td><div class="sig-name-line"></div><div class="sig-sub">Name / Signature</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Stamp #</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Date</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Initials</div></td>
+    </tr>
+  </table>
+  <table class="band-teal">
+    <tr class="sec-hdr"><td colspan="4">Section 4 — Work Execution &amp; Completion</td></tr>
+    <tr><td class="lbl">Actual Hours</td><td class="val"></td><td class="lbl">Tech Stamp</td><td class="val"></td></tr>
+    <tr><td colspan="4" class="text-area" style="min-height:56px;"><em style="color:#bbb;">Step-by-step execution notes, tech stamps per step...</em></td></tr>
+    <tr><td colspan="4" class="text-area" style="min-height:40px;"><em style="color:#bbb;">Completion notes...</em></td></tr>
+    <tr class="sig-hdr"><td colspan="4">Section 4 Sign-Off — Technician</td></tr>
+    <tr class="sig-data">
+      <td><div class="sig-name-line"></div><div class="sig-sub">Name / Signature</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Stamp #</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Date</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Initials</div></td>
+    </tr>
+  </table>
+  <table class="band-cyan">
+    <tr class="sec-hdr"><td colspan="4">Section 5 — QA Inspection #1</td></tr>
+    <tr><td class="lbl">QA Result</td><td class="val"></td><td class="lbl">QA Stamp</td><td class="val"></td></tr>
+    <tr><td colspan="4" class="text-area" style="min-height:40px;"><em style="color:#bbb;">QA inspection notes...</em></td></tr>
+    <tr class="sig-hdr"><td colspan="4">Section 5 Sign-Off — QA Inspector</td></tr>
+    <tr class="sig-data">
+      <td><div class="sig-name-line"></div><div class="sig-sub">Name / Signature</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Stamp #</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Date</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Initials</div></td>
+    </tr>
+  </table>
+  <table class="band-green">
+    <tr class="sec-hdr"><td colspan="4">Section 6 — QA Final Sign-Off</td></tr>
+    <tr><td class="lbl">Final QA Result</td><td class="val"></td><td class="lbl">QA Stamp</td><td class="val"></td></tr>
+    <tr><td colspan="4" class="text-area" style="min-height:40px;"><em style="color:#bbb;">Final QA notes...</em></td></tr>
+    <tr class="sig-hdr"><td colspan="4">Section 6 Sign-Off — QA Final</td></tr>
+    <tr class="sig-data">
+      <td><div class="sig-name-line"></div><div class="sig-sub">Name / Signature</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Stamp #</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Date</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Initials</div></td>
+    </tr>
+  </table>
+  <table class="band-slate">
+    <tr class="sec-hdr"><td colspan="4">Section 7 — Supervisor Close-Out</td></tr>
+    <tr><td class="lbl">Close-Out Notes</td><td class="val-wide" colspan="3"></td></tr>
+    <tr class="sig-hdr"><td colspan="4">Section 7 Sign-Off — Supervisor</td></tr>
+    <tr class="sig-data">
+      <td><div class="sig-name-line"></div><div class="sig-sub">Name / Signature</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Stamp #</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Date</div></td>
+      <td><div class="sig-name-line"></div><div class="sig-sub">Initials</div></td>
+    </tr>
+  </table>
+  <div class="doc-footer">
+    <span>ShopTrack 360 — Work Order Planning Form</span>
+    <span>BLANK SAMPLE — No data saved</span>
+    <span>Printed: ${new Date().toLocaleDateString('en-US')}</span>
+  </div>
+</div>
+</body>
+</html>`;
+  const win = window.open('', '_blank');
+  if (win) { win.document.write(html); win.document.close(); }
+}
+
+export function WoFormReport() {
+  return (
+    <div className="pl-5 pr-8 py-4 max-w-4xl mx-auto">
+      <div className="mb-6">
+        <p className="text-[10px] tracking-[0.25em] uppercase font-mono font-semibold mb-1" style={{ color: 'hsl(var(--primary))' }}>
+          WO Form Sample
+        </p>
+        <p className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>
+          Blank print-ready Work Order Planning form showing all 7 sections. No data is saved.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <button type="button" onClick={openBlankWoForm}
+          className="text-left rounded-sm border p-5 flex flex-col gap-3"
+          style={{ borderColor: 'hsl(var(--primary) / 0.25)', background: 'hsl(var(--card))', cursor: 'pointer' }}>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center justify-center w-8 h-8 rounded-sm" style={{ background: 'hsl(var(--primary) / 0.12)' }}>
+              <Printer size={16} style={{ color: 'hsl(var(--primary))' }} />
+            </div>
+            <span className="text-[10px] tracking-[0.2em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--primary))' }}>
+              Hard Copy / Print
+            </span>
+          </div>
+          <p className="text-[10px] font-mono leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Blank print-ready WO Planning form showing all 7 sections — Description, Scope, Parts, Execution, QA #1, QA Final, and Supervisor Close-Out. Mirrors the physical paper form. Printable.
+          </p>
+          <div className="flex items-center gap-1 text-[9px] font-mono" style={{ color: 'hsl(var(--primary) / 0.7)' }}>
+            Open Print Sample <ChevronDown size={10} style={{ transform: 'rotate(-90deg)' }} />
+          </div>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─── Stockroom Movement Report ────────────────────────────────────────────────
 
 interface StockroomMovementRow {
@@ -2141,7 +2365,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                   { group: 'NCR', ids: ['ncr-log'] },
                   { group: 'Receiving', ids: ['rec-ncr', 'rec-inspection', 'inventory', 'stockroom-movement'] },
                   { group: 'Compliance', ids: ['tooling-cert-status', 'employee-training-log'] },
-                  { group: 'Forms', ids: ['ncr-form'] },
+                  { group: 'Forms', ids: ['ncr-form', 'wo-form'] },
                 ] as { group: string; ids: string[] }[]).map(({ group, ids }) => (
                   <div key={group} className="px-3 pt-4 pb-1">
                     <p className="text-[8px] tracking-[0.25em] uppercase font-mono mb-1.5 px-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>{group}</p>
