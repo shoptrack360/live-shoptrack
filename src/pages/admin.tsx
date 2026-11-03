@@ -5931,13 +5931,13 @@ export default function AdminPage() {
   }
 
   const [sysStatusUnlocked, setSysStatusUnlocked] = useState(
-    () => ['owner', 'system'].includes(adminRole) || sessionStorage.getItem(SYS_STATUS_SESSION_KEY) === '1'
+    () => adminRole === 'owner' || sessionStorage.getItem(SYS_STATUS_SESSION_KEY) === '1'
   );
 
   if (!planner || !adminRole) return <PinGate onUnlock={handleUnlock} />;
 
   // Redirect away from tabs the current role cannot see
-  const ownerOnly: AdminTab[]            = []; // owner+system both see all tabs
+  const ownerOnly: AdminTab[]            = ['system-status'];
   const ownerSystemAdminOnly: AdminTab[] = ['tenants', 'product-lines'];
   const effectiveTab: AdminTab =
     (adminRole !== 'owner' && ownerOnly.includes(tab)) ||
@@ -5950,7 +5950,7 @@ export default function AdminPage() {
   ) as Record<AdminTab, {icon: string;label: string;}>;
 
   const visibleTabs = (Object.entries(TAB_META) as [AdminTab, {icon: string;label: string;}][]).filter(([id]) => {
-    if (id === 'system-status' || id === 'demo-data') return ['owner', 'system'].includes(adminRole);
+    if (id === 'system-status' || id === 'demo-data') return adminRole === 'owner';
     if (ownerSystemAdminOnly.includes(id as AdminTab)) return ['owner', 'system', 'admin'].includes(adminRole);
     return true;
   });
