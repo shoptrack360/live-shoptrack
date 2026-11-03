@@ -8812,6 +8812,25 @@
       "classifiedAt": 1793740467689,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793740413218_file_j8umCxf9MN.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "Admin/users page",
+        "Admin/System page"
+      ],
+      "summary": "Screenshot of a kiosk mode setting interface showing auto-return behavior options. User is referencing this as context for admin configuration tasks, not for display on a website.",
+      "fileName": "screenshot-2026-11-03T21-18-00.jpg",
+      "classifiedAt": 1793740802730,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793740680404_file_oFA9TwzaV2.jpg"
     }
   ]
 }

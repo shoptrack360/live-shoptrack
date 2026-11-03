@@ -14,7 +14,7 @@ interface ModuleAccess {key: string;label: string;approved: boolean;}
 interface UserAccess {id: number;username: string;stampNumber: string;role: string;active: boolean;modules: ModuleAccess[];}
 interface UserRow {id: number;username: string;badgeNumber: string;stampNumber: string | null;hasPasscode: boolean;role: string;active: boolean;productLines: string | null;}
 
-type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants' | 'kpi-data' | 'product-lines';
+type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants' | 'kpi-data' | 'product-lines' | 'demo-data';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -2365,9 +2365,6 @@ function SystemStatusTab() {
           </p>
         </div>
       </div>
-
-      {/* ── Demo Data ───────────────────────────────────────────────────────── */}
-      <DemoDataPanel />
 
       {/* ── Owner Reference Card ─────────────────────────────────────────────── */}
       <OwnerReferenceCard />
@@ -5915,7 +5912,7 @@ export default function AdminPage() {
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<AdminTab>(() => {
     const qTab = searchParams.get('tab') as AdminTab | null;
-    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'system-status', 'import', 'support', 'instructions', 'tenants', 'kpi-data', 'product-lines'];
+    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'system-status', 'import', 'support', 'instructions', 'tenants', 'kpi-data', 'product-lines', 'demo-data'];
     if (qTab && validTabs.includes(qTab)) return qTab;
     return (sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab) ?? 'records';
   });
@@ -5953,7 +5950,7 @@ export default function AdminPage() {
   ) as Record<AdminTab, {icon: string;label: string;}>;
 
   const visibleTabs = (Object.entries(TAB_META) as [AdminTab, {icon: string;label: string;}][]).filter(([id]) => {
-    if (id === 'system-status') return adminRole === 'owner';
+    if (id === 'system-status' || id === 'demo-data') return adminRole === 'owner';
     if (ownerSystemAdminOnly.includes(id as AdminTab)) return ['owner', 'system', 'admin'].includes(adminRole);
     return true;
   });
@@ -6040,6 +6037,7 @@ export default function AdminPage() {
             {effectiveTab === 'tenants' && <TenantsAdminTab adminRole={adminRole} />}
             {effectiveTab === 'kpi-data' && <KpiDataTab adminRole={adminRole} />}
             {effectiveTab === 'product-lines' && <ProductLinesPanel />}
+            {effectiveTab === 'demo-data' && <DemoDataPanel />}
             {effectiveTab === 'system-status' && (
             sysStatusUnlocked ?
             <SystemStatusTab /> :
