@@ -8764,6 +8764,22 @@
       "classifiedAt": 1793729319168,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793729291569_file_Ac7jU-bEdH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a system status login page showing a restricted access dialog. User is providing this as evidence of a login issue, not requesting it be placed on their website.",
+      "fileName": "screenshot-2026-11-03T20-42-52.jpg",
+      "classifiedAt": 1793738582528,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793738572710_file_6CwDRvAGWD.jpg"
     }
   ]
 }
