@@ -8732,6 +8732,22 @@
       "classifiedAt": 1793728109191,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793728085857_file_DXwdL0sVa_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a login/authentication interface showing a \"Delivery Readiness\" module with a stamp number field displaying \"Mike M\" instead of the expected admin user. The user is reporting a bug or regression issue with the login system after recent changes.",
+      "fileName": "screenshot-2026-11-03T17-54-29.jpg",
+      "classifiedAt": 1793728649486,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793728469334_file_tE6SXWedxA.jpg"
     }
   ]
 }

@@ -113,7 +113,7 @@ function LoginGate({ onAuth }: { onAuth: (username: string) => void }) {
               {isKiosk ? 'Username' : 'Stamp Number'}
               {isKiosk && <span className="ml-1 text-[9px] tracking-widest" style={{ color: amber }}>KIOSK — ENTER YOUR USERNAME</span>}
             </label>
-            <input autoFocus value={stamp} onChange={e => setStamp(e.target.value)}
+            <input autoFocus autoComplete="off" value={stamp} onChange={e => setStamp(e.target.value)}
               placeholder={isKiosk ? 'Your username' : 'e.g. 1042'}
               style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))', borderRadius: '4px', padding: '10px 12px', fontSize: '13px', width: '100%', outline: 'none', boxShadow: '0 0 0 0px hsl(var(--primary))', transition: 'box-shadow 150ms ease' }}
               onFocus={e => { e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.35)'; }}
@@ -121,7 +121,7 @@ function LoginGate({ onAuth }: { onAuth: (username: string) => void }) {
           </div>
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold" style={{ color: 'hsl(var(--primary))' }}>Passcode</label>
-            <input type="password" value={passcode} onChange={e => setPasscode(e.target.value)} placeholder="••••••" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))', borderRadius: '4px', padding: '10px 12px', fontSize: '13px', width: '100%', outline: 'none', boxShadow: '0 0 0 0px hsl(var(--primary))', transition: 'box-shadow 150ms ease' }}
+            <input type="password" autoComplete="new-password" value={passcode} onChange={e => setPasscode(e.target.value)} placeholder="••••••" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))', borderRadius: '4px', padding: '10px 12px', fontSize: '13px', width: '100%', outline: 'none', boxShadow: '0 0 0 0px hsl(var(--primary))', transition: 'box-shadow 150ms ease' }}
               onFocus={e => { e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.35)'; }}
               onBlur={e => { e.currentTarget.style.boxShadow = '0 0 0 0px hsl(var(--primary))'; }} />
           </div>
