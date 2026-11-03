@@ -1,0 +1,184 @@
+Why MRO not loading?
+
+HTTP 401 means authFetch is sending the request but the server is rejecting it as unauthenticated. Let me check the MRO API handler's session validation.
+
+
+Worked on 2 items
+The handler looks correct — getSessionUser returning null is the issue. Let me check what getSessionUser does and how the portal session is stored vs. what it looks for:
+
+
+Worked on 3 items
+The client and server code both look correct. The issue is almost certainly a stale/expired portal session — the token in localStorage/sessionStorage has expired (8-hour TTL) or was cleared. The server finds no valid session row and returns 401.
+
+This is not a code bug — it's the expected behavior when the session expires. The fix is to log back in.
+
+What's happening: The portal token stored in your browser has expired or been cleared. authFetch sends it as X-Portal-Token, the server looks it up in portal_sessions, finds it expired or missing, and returns 401.
+
+To fix it: Go back to the portal login page (/) and log in again. Once you clock in, a fresh 8-hour token is issued and MRO Ops will load normally.
+
+If you're seeing this happen frequently (sessions expiring mid-session), I can extend the TTL or add an auto-refresh mechanism — just let me know.
+
+Validate Code
+No new imports were added in the last edit — the revert only changed state types, logic, and JSX within the existing component. All imports are unchanged from the previously confirmed valid set. Nothing to fix.
+
+The screenshot confirms the 401 — your portal session has expired. The fix is straightforward:
+
+Go back to / and log in again. The portal token has an 8-hour TTL. Once you clock in, a fresh token is issued and MRO Ops will load normally.
+
+If this is happening mid-shift (within 8 hours of login), there's a secondary cause worth checking — the token may have been cleared from localStorage by a hard refresh or browser privacy setting. After logging back in, if it happens again quickly, let me know and I can add a session auto-refresh mechanism to extend the TTL silently before it expires.
+
+Completed for free in 84ms
+
+
+Would adding auto-refresh to the system be hard on the site's speed or performance?
+
+Not hard at all, and the performance impact is negligible. Here's why:
+
+What auto-refresh would do:
+
+~5 minutes before the 8-hour token expires, silently call a /api/portal/refresh endpoint
+Server issues a new token, client swaps it in localStorage — one tiny DB write
+No page reload, no re-fetch of module data, no visible disruption
+Performance cost:
+
+One lightweight HTTP request every ~8 hours per active session
+The refresh endpoint would be a simple UPDATE portal_sessions SET expires_at = NOW() + INTERVAL '8 hours', token = $newToken WHERE token = $old — sub-millisecond DB hit
+No polling loop — a single setTimeout calculated from the stored stamp, so it fires exactly once per session and only if the tab stays open
+The only real consideration:
+
+If the user closes the tab and reopens it after expiry, the timer never fires — they'd still need to log back in. To cover that case, you'd also add a check on page load: if token expires within 30 minutes, refresh immediately on mount.
+Want me to build it? It would touch:
+
+A new POST /api/portal/refresh endpoint
+A small usePortalTokenRefresh() hook called once in the dashboard layout
+Completed in 25ms
+
+
+Would that affect users who operate 24/7 at some capacity?
+
+No, not at all. Here's why it's safe for 24/7 operations:
+
+How the timer works:
+
+On login, the stamp is written to localStorage with an expiry timestamp
+A single setTimeout is calculated: (expiresAt - Date.now()) - 5 minutes
+It fires once, silently calls /api/portal/refresh, swaps the token in place
+The new token gets another 8 hours — the timer resets
+For a tech working a 12-hour overnight shift:
+
+Login at 18:00 → token expires at 02:00
+Auto-refresh fires at 01:55 → new token expires at 09:55
+They work uninterrupted the entire shift — never see a 401
+The only gap — tab closed between shifts:
+
+If someone closes the browser at 23:00 and reopens at 06:00, the setTimeout never fired
+On mount, a load-time check catches this: if expiresAt - Date.now() < 30 minutes, refresh immediately
+If already expired, they log back in — same as today, but now it only happens if they were genuinely away for 8+ hours
+What it does NOT do:
+
+No polling loop running every few minutes
+No background worker or service worker
+No impact on API performance — one refresh call per session, per 8 hours
+For a 24/7 shop with rotating shifts, this effectively means nobody ever gets logged out mid-shift as long as the tab stays open. The only login prompt is the first clock-in of a new shift, which is already part of the workflow.
+
+Want me to build it?
+
+Completed in 23ms
+
+
+Let's look at this workflow and see if it's correct. #1: Does a laptop at the workstation keyuske stay on, and is 360 workspace open for all users? Or is the 360 gateway open at all times and waiting for a user login to get into the workspace, so the user can log in to one of the modules? The mobile view is much easier because it's only for shop and QA activities without all the extra stuff. Also, clients will most likely have their own company webpage for internal use, and it is open at all times in the Keyaskes PC browser; the 360 has a button on the page that users can select to access the gateway and workspace to use the modules. Please confirm.
+
+
+Show full message
+This is exactly the right way to think about the deployment workflow. Let me confirm what you're describing and how it maps to what's built.
+
+Your workflow as I understand it — confirm or correct:
+
+Desktop (Workstation / Kiosk PC)
+
+Client's internal company webpage is open at all times in the browser
+That page has a "ShopTrack 360" button that navigates to the portal gateway (/)
+The gateway login screen is always waiting — no one is "logged in" at the OS level
+A tech walks up, clicks the button, enters their stamp/badge → clocks in → lands in the Operations Workspace (/dashboard)
+They open a module, do their work, and walk away
+The next tech walks up and does the same — the gateway is back at the login screen (or times out back to it)
+Mobile (Phone / Tablet)
+
+Scoped to shop floor and QA activities only — no admin, no leadership reports, no planning tools
+Lighter interface, faster to navigate with gloves or one hand
+Same portal login, but lands on a mobile-optimized module view
+Client Integration
+
+Client hosts their own internal intranet/webpage
+ShopTrack 360 is embedded as a linked button — not a separate app they have to find
+The 360 gateway URL is what that button points to
+What this means for the system:
+
+Session timeout behavior matters — after inactivity, the workspace should redirect back to / automatically, not sit on a stale dashboard. Is that currently wired?
+
+The auto-refresh we discussed becomes even more important here — if a tech logs in at 06:00 and works a 10-hour shift without closing the tab, the 8-hour token expiry would kick them out mid-shift. Auto-refresh solves that cleanly.
+
+Mobile scope — is the mobile view already built, or is that a planned module? That would be its own focused interface separate from the full workspace.
+
+The gateway button on the client's page — that's just a link/button pointing to your deployed URL. No integration work needed on your end beyond making sure the URL is stable (custom domain).
+
+Does this match your vision exactly, or are there pieces I have wrong?
+
+Completed in 36ms
+
+
+You are correct for most parts. The mobile process is correct since it is a personal device and not shared. So the user logs in to the gate and sees the two modules in a workspace view, clocks in, and either logs out or keeps it open; the session should log out after 15 minutes of inactivity. The Kiosk and Rec Inspection and wearhouse is different, some of the PCs will be used by different users so the session can not stay open for lets say 8 hours, bcuse that sestion was logedin at gateway by a user with his credentionals, So, lets look at all of this, becuse of AS9100, FAA, QA manual and ITAR, data securitey and process.
+
+
+Show full message
+This is exactly the right conversation to have before building the auto-refresh. The compliance requirements completely change the session strategy depending on the surface. Let me lay out what I'm hearing and map it to the right behavior for each context.
+
+The Three Distinct Session Contexts
+
+1. Mobile — Personal Device
+
+User owns the device, not shared
+Login at gateway → sees their assigned modules → clocks in
+15-minute inactivity timeout is appropriate
+Auto-refresh makes sense here — if they're actively working, session stays alive; if they walk away, it expires and protects their credentials
+On return: re-authenticate at gateway, clock back in
+2. Kiosk / Shop Floor PC — Shared Device
+
+Multiple techs use the same machine across a shift
+This is the critical one for AS9100 / FAA / ITAR
+A session opened by Tech A cannot stay open when Tech A walks away — the next person at the keyboard would be operating under Tech A's identity and stamp authority
+Required behavior: short inactivity timeout (5–10 minutes max), then hard return to the gateway login screen
+Auto-refresh would be wrong here — it would keep Tech A's session alive even when they've walked away
+Each tech logs in, does their work, and either manually logs out or the session expires back to the gateway
+3. Receiving Inspection / Warehouse PC — Shared Device
+
+Same shared-device concern as kiosk
+Receiving inspectors sign off on parts — their stamp authority is on the line
+FAA and AS9100 both require that the person performing the action is the person authenticated at the time of the action
+Same short inactivity timeout, hard return to gateway
+No auto-refresh
+What This Means for the System
+
+The session strategy needs to be surface-aware, not one-size-fits-all:
+
+Surface	Timeout	Auto-Refresh	Logout Behavior
+Mobile (personal)	15 min inactivity	Yes — if active	Soft timeout → gateway
+Kiosk / Shop floor	5–10 min inactivity	No	Hard timeout → gateway
+Receiving / Warehouse	5–10 min inactivity	No	Hard timeout → gateway
+Leadership / Admin (personal)	8 hr with refresh	Yes	Soft timeout → gateway
+The compliance argument for short timeouts on shared devices:
+
+AS9100 requires traceability — every action tied to a verified individual
+FAA 8130 / repair station requirements — inspector identity must be confirmed at time of stamp
+ITAR — unauthorized access to controlled data is a violation regardless of intent; an unlocked session is an open door
+QA manual — if your manual says "inspector verifies identity before signing," a shared open session violates that
+Two Questions Before Building Anything
+
+How do you want to handle the inactivity timeout on shared kiosk PCs? Options:
+
+Timer resets on any mouse/keyboard activity — expires after N minutes of true inactivity
+Hard session limit regardless of activity (e.g., max 2 hours even if active, then re-authenticate)
+Both — whichever comes first
+Should the system know which device type it's on? We could add a simple device-mode flag set at deployment time (kiosk vs. personal), which drives the timeout behavior automatically. Or we could let the admin configure it per-tenant in the Admin Console.
+
+This is a foundational decision that affects every module. Worth getting right before writing a line of code.
