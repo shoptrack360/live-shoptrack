@@ -36,6 +36,7 @@ import { migrateWorkOrdersRevLevel } from "./db/migrate-work-orders-rev-level.js
 import { migrateWorkOrdersColumns } from "./db/migrate-work-orders-columns.js";
 import { migrateBaselineSnapshots } from "./db/migrate-baseline-snapshots.js";
 import { migrateKpiEvents } from "./db/migrate-kpi-events.js";
+import { migrateDemoSessions } from "./db/migrate-demo-sessions.js";
 import { migrateProductStructures } from "./db/migrate-product-structures.js";
 import { migrateProductLines } from "./db/migrate-product-lines.js";
 import { migrateDeliveryWorkforce } from "./db/migrate-delivery-workforce.js";
@@ -43,6 +44,9 @@ import { migrateNcrOrigin } from "./db/migrate-ncr-origin.js";
 import { migrateRecNcrPath } from "./db/migrate-rec-ncr-path.js";
 import { migrateBqWatermarks } from "./db/migrate-bq-watermarks.js";
 import { startDeliveryReadinessCron } from "./api/portal/delivery-readiness/cron.js";
+import adminDemoPost from "./api/admin/demo/POST.js";
+import adminDemoDelete from "./api/admin/demo/DELETE.js";
+import adminDemoStatusGet from "./api/admin/demo/status/GET.js";
 import adminKpiWorkforceEventsGet from "./api/admin/kpi/workforce-events/GET.js";
 import adminKpiWorkforceEventsPost from "./api/admin/kpi/workforce-events/POST.js";
 import adminKpiWorkforceEventsDelete from "./api/admin/kpi/workforce-events/[id]/DELETE.js";
@@ -566,12 +570,16 @@ app.get("/api/wo-tracker/pivot", wo_tracker__pivot__get);
 app.post("/api/wo-tracker/start", wo_tracker__start__post);
 app.post("/api/wo-tracker/stop", wo_tracker__stop__post);
 app.get("/api/wo-tracker/wo-steps", wo_tracker__wo_steps__get);
+app.post("/api/admin/demo/seed", adminDemoPost);
+app.delete("/api/admin/demo/clear", adminDemoDelete);
+app.get("/api/admin/demo/status", adminDemoStatusGet);
 // </api-registrations>
 
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
 void migrateTenants();
 void migrateTenantDomains();
+void migrateDemoSessions();
 void migrateLockout();
 void migrateAuditLog();
 void migrateSuperAdmin();
