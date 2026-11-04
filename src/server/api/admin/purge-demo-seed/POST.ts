@@ -67,10 +67,22 @@ export default async function handler(req: Request, res: Response) {
 
   const mysqlOps: Array<{ key: string; stmt: string }> = [
     {
+      // Catch rows seeded with DEMO- log_id prefix (any aircraft/task combo)
+      key: 'task_timesheets_demo_prefix',
+      stmt: `DELETE FROM task_timesheets WHERE tenant_id = ${tid}
+               AND log_id LIKE 'DEMO-%'`,
+    },
+    {
       key: 'task_timesheets',
       stmt: `DELETE FROM task_timesheets WHERE tenant_id = ${tid}
                AND (aircraft_number IN (${DEMO_AIRCRAFT})
                  OR task_number IN (${DEMO_TASKS}))`,
+    },
+    {
+      // Catch rows seeded with DEMO- log_id prefix
+      key: 'task_planning_demo_prefix',
+      stmt: `DELETE FROM task_planning WHERE tenant_id = ${tid}
+               AND log_id LIKE 'DEMO-%'`,
     },
     {
       key: 'task_planning',
@@ -144,10 +156,22 @@ export default async function handler(req: Request, res: Response) {
 
   const bqOps: Array<{ key: string; dml: string }> = [
     {
+      // Catch rows seeded with DEMO- log_id prefix (any aircraft/task combo)
+      key: 'task_timesheets_demo_prefix',
+      dml: `DELETE FROM \`${DATASET}.task_timesheets\`
+            WHERE STARTS_WITH(log_id, 'DEMO-')`,
+    },
+    {
       key: 'task_timesheets',
       dml: `DELETE FROM \`${DATASET}.task_timesheets\`
             WHERE aircraft_number IN (${DEMO_AIRCRAFT})
                OR task_number IN (${DEMO_TASKS})`,
+    },
+    {
+      // Catch rows seeded with DEMO- log_id prefix
+      key: 'task_planning_demo_prefix',
+      dml: `DELETE FROM \`${DATASET}.task_planning\`
+            WHERE STARTS_WITH(log_id, 'DEMO-')`,
     },
     {
       key: 'task_planning',

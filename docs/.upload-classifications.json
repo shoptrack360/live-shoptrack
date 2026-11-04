@@ -9194,6 +9194,22 @@
       "classifiedAt": 1793814065745,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793814025429_file_iDGiV9igM4.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A timesheet log screenshot showing employee records with timestamps and aircraft assignments, provided as a reference to discuss data issues.",
+      "fileName": "screenshot-2026-11-04T17-47-13.jpg",
+      "classifiedAt": 1793814487180,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793814440561_file_eei7pnTTD1.jpg"
     }
   ]
 }
