@@ -5857,30 +5857,33 @@ export default function AdminPage() {
   // IMPORTANT: role defaults to null (not 'admin') so a missing/stale session
   // always shows the login gate rather than silently granting admin access.
   const [planner, setPlanner] = useState<string | null>(() => {
-    // Always re-read the live portal role so a stale cached admin role never
-    // hides the System Status tab from an owner session.
     const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
     const portalUser = (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase();
+
     if (['owner', 'system', 'admin'].includes(portalRole) && portalUser) {
-      // Overwrite any stale ADMIN_ROLE_SESSION_KEY with the live portal role.
+      // Active portal session — always overwrite cached admin role with the
+      // live portal role so a stale 'admin' entry never hides System Status
+      // from an owner session.
       sessionStorage.setItem(ADMIN_SESSION_KEY, portalUser);
       sessionStorage.setItem(ADMIN_ROLE_SESSION_KEY, portalRole);
-      // Clear any stale admin token from a previous session so adminFetch
-      // falls through to the fresh portal token (which is always current).
       sessionStorage.removeItem(ADMIN_TOKEN_KEY);
       localStorage.removeItem(ADMIN_TOKEN_KEY);
       return portalUser;
     }
-    const existing = sessionStorage.getItem(ADMIN_SESSION_KEY);
-    if (existing) return existing;
+
+    // No active portal session — wipe any stale cached role so the PinGate
+    // always issues a fresh role from the auth endpoint. Without this, a
+    // previous 'admin' entry survives and hides System Status permanently.
+    sessionStorage.removeItem(ADMIN_ROLE_SESSION_KEY);
+    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+
     return null;
   });
   const [adminRole, setAdminRole] = useState<string>(() => {
-    // Always prefer the live portal role over any cached value — prevents a
-    // stale 'admin' entry from hiding System Status when the session is 'owner'.
     const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
     if (['owner', 'system', 'admin'].includes(portalRole)) return portalRole;
-    return sessionStorage.getItem(ADMIN_ROLE_SESSION_KEY) ?? '';
+    // No portal session — role will be set by PinGate handleUnlock.
+    return '';
   });
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<AdminTab>(() => {
