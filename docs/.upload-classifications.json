@@ -9002,6 +9002,22 @@
       "classifiedAt": 1793763296031,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793763125901_file_EZWZK6_5Yq.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a database purge operation interface showing demo data removal from MySQL and BigQuery with watermark advancement details. No accompanying user instruction provided.",
+      "fileName": "screenshot-2026-11-04T16-55-54.jpg",
+      "classifiedAt": 1793811368799,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793811356883_file_E84DQXHaCN.jpg"
     }
   ]
 }
