@@ -9162,6 +9162,22 @@
       "classifiedAt": 1793813492315,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793813172189_file_Dg4VcWhsux.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A dashboard backfill operation log showing successful data import completion with serial numbers and timestamps for aircraft registry records. This is a technical system output, not a design or content asset for website building.",
+      "fileName": "screenshot-2026-11-04T17-35-38.jpg",
+      "classifiedAt": 1793813743409,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793813738769_file_B2_GYxI0GU.jpg"
     }
   ]
 }
