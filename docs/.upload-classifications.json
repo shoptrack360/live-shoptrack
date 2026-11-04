@@ -9322,6 +9322,22 @@
       "classifiedAt": 1793830972136,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793830933241_file_bPbS2zzzIm.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a product line configuration interface showing A/C in Flow targets (QD-490 and TF-200 set to 10 a/c). The user is referencing this configuration as the intended direction for their system setup.",
+      "fileName": "screenshot-2026-11-04T22-23-28.jpg",
+      "classifiedAt": 1793831078484,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793830933241_file_bPbS2zzzIm.jpg"
     }
   ]
 }
