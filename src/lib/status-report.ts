@@ -19,8 +19,8 @@ export interface SessionLogEntry {
 export const SESSION_LOG: SessionLogEntry[] = [
   { date: 'Oct 27', summary: 'Rev 1.5 "Product Lines" — Phase 1–3 + Admin infra · product_line column on task_planning / task_timesheets / aircraft / work_orders · product_lines on users · tenant_product_lines config table · Product Lines panel in System Status tab · Users tab product line chip picker · import templates enriched (task-planning, wo-rev, aircraft) · workforce-baseline + safety-baseline import modes · Instructions updated · System Status page updated · 0 open issues' },
   { date: 'Oct 27', summary: 'Pre-build audit · Fixed missing next-id route registration for employee-training · Fixed Footer version stamp v3.0.0 → v3.2.0 · Fixed username label in Task Timesheet + WO Tracker login gates · Fixed instructions Step 2 "full name" → "username"' },
-  { date: 'Oct 4',  summary: 'Rev 1.4 "Clean House" — PRE-DEMO · Planning report email fixed · COMPLIANCE_RECIPIENTS_1 configured (Slot 1 internal) + PLANNING_REPORT_EMAIL (Slot 2 client) · All systems green · 0 open issues · 8 secrets configured · nightly export healthy · BQ sync healthy' },
-  { date: 'Oct 4',  summary: 'Full pre-demo audit · KPIs-Dash badge → "Demo Data" · WO Planner renamed to WO Planning · Admin + Planning buttons color-consistent · MRO Demo header status buttons confirmed · System Status updated' },
+  { date: 'Oct 4',  summary: 'Rev 1.4 "Clean House" — Planning report email fixed · COMPLIANCE_RECIPIENTS_1 configured (Slot 1 internal) + PLANNING_REPORT_EMAIL (Slot 2 client) · All systems green · 0 open issues · 8 secrets configured · nightly export healthy · BQ sync healthy' },
+  { date: 'Oct 4',  summary: 'Full pre-demo audit · WO Planner renamed to WO Planning · Admin + Planning buttons color-consistent · MRO Demo header status buttons confirmed · System Status updated' },
   { date: 'Oct 1',  summary: 'Nightly compliance export live · 11 tables · midnight UTC · 90-day archive · email delivery · AS9100 Rev D Clause 7.5 + FAA Part 145 · Instructions tab updated · System Status card added' },
   { date: 'Sep 30', summary: 'Admin PinGate session bypass fixed · role default changed from "admin" to "" · stale sessionStorage no longer grants silent access · System Status now always requires fresh owner login' },
   { date: 'Sep 29', summary: 'Inventory workflow Stage 1–3 complete · Rec Inspection + Stockroom Movement reports live · G-Dash & Pulse-Dash qty bucket charts · aircraft_summary sync · BQ schema v7 (18 tables)' },
@@ -60,7 +60,6 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: '/kpis-dash — KPIs Dashboard',                        status: 'live',  note: 'Performance tab live · Workforce + Safety tabs live-wired · 3 tabs' },
       { item: '/planning — Product Planning',                       status: 'live',  note: '4 tabs: Aircraft / Tasks / WOs / Records' },
       { item: '/wo-template — WO Planning',                         status: 'live',  note: '7-step workflow · button color matched to primary' },
-      { item: '/mro-demo — MRO Demo Dashboard',                     status: 'live',  note: '4-tab dark dashboard · hardcoded CSV data · linked from Reports green button' },
       { item: '/admin — Admin Panel',                               status: 'live',  note: '9 tabs · role + master key gated · System Status owner-only · KPI Data tab live' },
       { item: '/tenant-admin — Super-Admin Portal',                 status: 'live' },
       { item: '/inventory — Rec Inspection (Stage 1)',              status: 'live',  note: 'receiving role · writes receiving_inspection + inventory_tracker' },
@@ -125,7 +124,6 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'KPIs-Dash — Performance tab',                                status: 'live',  note: 'Live data · 60s poll · productivity, first-pass, rework, open NCRs' },
       { item: 'KPIs-Dash — Workforce Attrition tab',                        status: 'live',  note: 'Live from workforce_events · headcount, new hires YTD, separations, attrition rate' },
       { item: 'KPIs-Dash — Safety & OSHA tab',                              status: 'live',  note: 'Live from safety_events · recordables YTD, days without incident, near misses, training compliance' },
-      { item: 'MRO Demo — header status buttons',                           status: 'live',  note: 'Live Sheets (blue + pulse) · Synced (green) · Read-Only (muted)' },
     ],
   },
   {

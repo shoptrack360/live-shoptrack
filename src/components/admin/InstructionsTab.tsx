@@ -225,8 +225,8 @@ const SECTIONS: Section[] = [
         detail: 'Opens and holds the workspace open on a shared floor device — no module access on its own. The kiosk credential logs in at the gateway and keeps the workspace visible all day. Each individual worker then does their own second login at the module level (Task Timesheet, QA Tracker, etc.) using their own username and passcode. The kiosk role has no stamp number and no badge number. Module sessions clear immediately when the worker navigates away, so the next person must re-login. See the "Kiosk Mode — Shared Device Setup" section for full setup instructions.'
       },
       {
-        label: 'visitor — Demo sandbox (session-scoped)',
-        detail: 'Full module access but all data is session-scoped and does not persist. Used for demos and client previews. Data resets on logout.'
+        label: 'visitor — Read-only access',
+        detail: 'Read-only workspace access. Cannot clock in or submit data. Used for client previews and tours.'
       }
     ],
     footer: 'Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time. The kiosk role is the only role that does not grant module access directly — it is a gateway-only credential for shared devices.'
@@ -338,11 +338,11 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'Adding a new user',
-        detail: 'Click "+ Add User" to expand the form. Fill in Username (required), Badge Number (required for all roles except Demo, Visitor, and System), Stamp Number (required only for Tech and Inspector roles), Passcode (required), and Role. Click "+ Add User" to save. The new user appears at the top of the list (newest first). Passcodes are bcrypt-hashed at cost factor 12 — they are never stored in plain text.'
+        detail: 'Click "+ Add User" to expand the form. Fill in Username (required), Badge Number (required for all roles except Visitor and System), Stamp Number (required only for Tech and Inspector roles), Passcode (required), and Role. Click "+ Add User" to save. The new user appears at the top of the list (newest first). Passcodes are bcrypt-hashed at cost factor 12 — they are never stored in plain text.'
       },
       {
         label: 'Badge and stamp number rules',
-        detail: 'Badge Number is required for all roles except Demo, Visitor, and System — those three roles have no badge number. Stamp Number is required only for Tech and Inspector roles. For all other roles, the Stamp # field is visible but dimmed — leave it blank. If you enter a stamp number for a non-Tech/Inspector role, it will be saved but is not used by any module gate.'
+        detail: 'Badge Number is required for all roles except Visitor and System — those roles have no badge number. Stamp Number is required only for Tech and Inspector roles. For all other roles, the Stamp # field is visible but dimmed — leave it blank. If you enter a stamp number for a non-Tech/Inspector role, it will be saved but is not used by any module gate.'
       },
       {
         label: 'Editing a user record',
@@ -370,7 +370,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'System role is hidden from the matrix',
-        detail: 'The System role does not appear in the Module Access Matrix. System accounts bypass the matrix entirely and always have full workspace access. Demo and Visitor roles appear in the matrix but their access is session-scoped — data they create does not persist after logout regardless of matrix state.'
+        detail: 'The System role does not appear in the Module Access Matrix. System accounts bypass the matrix entirely and always have full workspace access. Visitor role appears in the matrix but has read-only access — no data entry is permitted.'
       }
     ],
     footer: 'All user changes (add, edit, role change, passcode reset, activate/deactivate) are written to the audit log automatically. Module access toggles are not currently audit-logged — this is a known gap.'

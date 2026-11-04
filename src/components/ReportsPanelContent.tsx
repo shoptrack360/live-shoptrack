@@ -337,7 +337,6 @@ export default function ReportsPanelContent({
     { label: 'G-Dash Monitor', href: '/gdash', color: 'hsl(var(--portal-status-green))', external: false },
     { label: 'KPIs-Dash', href: '/kpis-dash', color: 'hsl(var(--portal-status-blue))', external: false },
     { label: 'Looker Metrics', href: 'https://datastudio.google.com/reporting/4a5924f7-1294-4c35-8e24-64409b17a977', color: 'hsl(var(--portal-status-amber))', external: true },
-    { label: 'MRO Report', href: '/mro-demo', color: 'hsl(var(--portal-status-green))', external: false },
   ] as { label: string; href: string; color: string; external: boolean }[];
 
   return (

@@ -14,7 +14,7 @@ interface ModuleAccess {key: string;label: string;approved: boolean;}
 interface UserAccess {id: number;username: string;stampNumber: string;role: string;active: boolean;modules: ModuleAccess[];}
 interface UserRow {id: number;username: string;badgeNumber: string;stampNumber: string | null;hasPasscode: boolean;role: string;active: boolean;productLines: string | null;}
 
-type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants' | 'kpi-data' | 'product-lines' | 'demo-data';
+type AdminTab = 'records' | 'users' | 'audit' | 'system-status' | 'import' | 'support' | 'instructions' | 'tenants' | 'kpi-data' | 'product-lines';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -39,7 +39,7 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 // Roles that do not require a badge number
-const NO_BADGE_ROLES = ['demo', 'visitor', 'system', 'kiosk'];
+const NO_BADGE_ROLES = ['visitor', 'system', 'kiosk'];
 
 function roleColor(role: string): string {
   if (role === 'kiosk') return 'hsl(var(--portal-status-cyan))';
@@ -54,7 +54,6 @@ function roleColor(role: string): string {
   if (role === 'qa') return 'hsl(var(--portal-status-amber))';
   if (role === 'portal') return 'hsl(var(--secondary))';
   if (role === 'system') return 'hsl(var(--primary))';
-  if (role === 'demo') return 'hsl(var(--muted-foreground))';
   if (role === 'visitor') return 'hsl(var(--muted-foreground))';
   return 'hsl(var(--muted-foreground))';
 }
@@ -2374,204 +2373,7 @@ function SystemStatusTab() {
 }
 
 
-// ── Demo Data Panel ────────────────────────────────────────────────────────────
-// Rendered inside SystemStatusTab — owner/system session only (already gated).
-function DemoDataPanel() {
-  const [status, setStatus] = React.useState<{ active: boolean; rowCount: number; seededAt: string | null } | null>(null);
-  const [loading, setLoading] = React.useState(true);
-  const [seeding, setSeeding] = React.useState(false);
-  const [clearing, setClearing] = React.useState(false);
-  const [msg, setMsg] = React.useState<{ text: string; ok: boolean } | null>(null);
-  const [confirmClear, setConfirmClear] = React.useState(false);
-  const [confirmSeed, setConfirmSeed] = React.useState(false);
 
-  React.useEffect(() => {
-    adminFetch('/api/admin/demo/status')
-      .then(r => r.json())
-      .then(setStatus)
-      .catch(() => setStatus({ active: false, rowCount: 0, seededAt: null }))
-      .finally(() => setLoading(false));
-  }, []);
-
-  async function handleSeed() {
-    setConfirmSeed(false);
-    setSeeding(true); setMsg(null);
-    try {
-      const r = await adminFetch('/api/admin/demo/seed', { method: 'POST' });
-      const d = await r.json();
-      if (r.ok) {
-        setMsg({ text: d.message ?? 'Demo data loaded.', ok: true });
-        setStatus({ active: true, rowCount: d.total, seededAt: new Date().toISOString() });
-      } else {
-        setMsg({ text: d.error ?? 'Seed failed.', ok: false });
-      }
-    } catch { setMsg({ text: 'Network error.', ok: false }); }
-    finally { setSeeding(false); }
-  }
-
-  async function handleClear() {
-    setConfirmClear(false);
-    setClearing(true); setMsg(null);
-    try {
-      const r = await adminFetch('/api/admin/demo/clear', { method: 'DELETE' });
-      const d = await r.json();
-      if (r.ok) {
-        setMsg({ text: d.message ?? 'Demo data cleared.', ok: true });
-        setStatus({ active: false, rowCount: 0, seededAt: null });
-      } else {
-        setMsg({ text: d.error ?? 'Clear failed.', ok: false });
-      }
-    } catch { setMsg({ text: 'Network error.', ok: false }); }
-    finally { setClearing(false); }
-  }
-
-  const amber  = 'hsl(var(--portal-status-amber))';
-  const green  = 'hsl(var(--portal-status-green))';
-  const red    = 'hsl(var(--destructive))';
-  const muted  = 'hsl(var(--muted-foreground))';
-  const border = 'hsl(var(--border))';
-
-  return (
-    <div className="rounded-xl p-5 flex flex-col gap-4"
-      style={{ background: 'hsl(var(--portal-status-amber) / 0.08)', border: '2px solid hsl(var(--portal-status-amber) / 0.6)' }}>
-
-      {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: amber }}>
-            🎭 Demo Data
-          </p>
-          <h2 className="text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>
-            Load &amp; Clear Demo Dataset
-          </h2>
-        </div>
-        {!loading && status && (
-          <span className="text-[10px] font-mono px-2 py-1 rounded font-bold"
-            style={{
-              background: status.active ? 'hsl(var(--portal-status-amber) / 0.15)' : 'hsl(var(--muted) / 0.4)',
-              color: status.active ? amber : muted,
-            }}>
-            {status.active ? `ACTIVE · ${status.rowCount} rows` : 'INACTIVE'}
-          </span>
-        )}
-      </div>
-
-      {/* Description */}
-      <p className="text-xs" style={{ color: muted }}>
-        Populates tenant 1 with ~6 months of realistic demo data — timesheets, QA inspections,
-        workforce events, safety events, employee training, tooling certs, stockroom inventory,
-        and receiving records — so every module, report, dashboard, and KPI shows live activity.
-        All demo rows are tracked and can be deleted cleanly at any time with no impact on real data.
-      </p>
-
-      {/* Status row */}
-      {!loading && status && status.active && (
-        <div className="rounded-lg p-3 text-xs flex flex-col gap-1"
-          style={{ background: 'hsl(var(--portal-status-amber) / 0.1)', border: `1px solid hsl(var(--portal-status-amber) / 0.25)` }}>
-          <div className="flex items-center gap-2">
-            <span className="font-bold font-mono" style={{ color: amber }}>⚠ DEMO DATA ACTIVE</span>
-          </div>
-          <div style={{ color: muted }}>
-            <span className="font-mono">{status.rowCount}</span> demo rows tracked across all tables.
-            {status.seededAt && (
-              <> Loaded <span className="font-mono">{new Date(status.seededAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>.</>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Message */}
-      {msg && (
-        <div className="rounded-lg px-3 py-2 text-xs font-mono"
-          style={{ background: msg.ok ? 'hsl(var(--portal-status-green) / 0.1)' : 'hsl(var(--destructive) / 0.1)',
-                   color: msg.ok ? green : red,
-                   border: `1px solid ${msg.ok ? 'hsl(var(--portal-status-green) / 0.3)' : 'hsl(var(--destructive) / 0.3)'}` }}>
-          {msg.text}
-        </div>
-      )}
-
-      {/* Confirm overlays */}
-      {confirmSeed && (
-        <div className="rounded-lg p-4 flex flex-col gap-3"
-          style={{ background: 'hsl(var(--portal-status-amber) / 0.1)', border: `1px solid ${amber}` }}>
-          <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-            Load ~6 months of demo data into tenant 1?
-          </p>
-          <p className="text-xs" style={{ color: muted }}>
-            This will insert several hundred rows across timesheets, QA, workforce, safety, training, tooling, stockroom, and receiving. All rows are tracked and can be cleared at any time.
-          </p>
-          <div className="flex gap-2">
-            <button onClick={handleSeed}
-              className="px-4 py-1.5 rounded text-xs font-bold"
-              style={{ background: amber, color: 'hsl(var(--background))' }}>
-              Yes, Load Demo Data
-            </button>
-            <button onClick={() => setConfirmSeed(false)}
-              className="px-4 py-1.5 rounded text-xs font-bold"
-              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
-      {confirmClear && (
-        <div className="rounded-lg p-4 flex flex-col gap-3"
-          style={{ background: 'hsl(var(--destructive) / 0.08)', border: `1px solid ${red}` }}>
-          <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-            Delete all demo data from tenant 1?
-          </p>
-          <p className="text-xs" style={{ color: muted }}>
-            All tracked demo rows will be permanently deleted. Real data is not affected.
-          </p>
-          <div className="flex gap-2">
-            <button onClick={handleClear}
-              className="px-4 py-1.5 rounded text-xs font-bold"
-              style={{ background: red, color: 'hsl(var(--background))' }}>
-              Yes, Clear Demo Data
-            </button>
-            <button onClick={() => setConfirmClear(false)}
-              className="px-4 py-1.5 rounded text-xs font-bold"
-              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--foreground))' }}>
-              Cancel
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Action buttons */}
-      {!confirmSeed && !confirmClear && (
-        <div className="flex gap-3 flex-wrap">
-          <button
-            onClick={() => setConfirmSeed(true)}
-            disabled={seeding || clearing || loading || (status?.active ?? false)}
-            className="px-4 py-2 rounded text-xs font-bold tracking-wider transition-all disabled:opacity-40"
-            style={{ background: amber, color: 'hsl(var(--background))' }}>
-            {seeding ? 'Loading…' : '▶ Load Demo Data'}
-          </button>
-          <button
-            onClick={() => setConfirmClear(true)}
-            disabled={seeding || clearing || loading || !(status?.active ?? false)}
-            className="px-4 py-2 rounded text-xs font-bold tracking-wider transition-all disabled:opacity-40"
-            style={{ background: 'hsl(var(--destructive))', color: 'hsl(var(--background))' }}>
-            {clearing ? 'Clearing…' : '✕ Clear Demo Data'}
-          </button>
-        </div>
-      )}
-
-      {/* Notes */}
-      <div className="rounded-lg p-3 text-[11px]"
-        style={{ background: 'hsl(var(--muted) / 0.3)', border: `1px solid ${border}` }}>
-        <p className="font-mono" style={{ color: muted }}>
-          <span className="font-bold" style={{ color: amber }}>Note:</span>{' '}
-          Demo data is scoped to tenant 1 only. Owner and system roles can load and clear it.
-          A slim amber banner appears in the portal for admin/owner/system sessions while demo data is active.
-          The banner is invisible to tech, QA, and visitor roles.
-        </p>
-      </div>
-    </div>
-  );
-}
 
 // ── Owner Reference Card ───────────────────────────────────────────────────────
 // Rendered at the bottom of SystemStatusTab — owner session only (already gated).
@@ -5912,7 +5714,7 @@ export default function AdminPage() {
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<AdminTab>(() => {
     const qTab = searchParams.get('tab') as AdminTab | null;
-    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'system-status', 'import', 'support', 'instructions', 'tenants', 'kpi-data', 'product-lines', 'demo-data'];
+    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'system-status', 'import', 'support', 'instructions', 'tenants', 'kpi-data', 'product-lines'];
     if (qTab && validTabs.includes(qTab)) return qTab;
     return (sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab) ?? 'records';
   });
@@ -5950,7 +5752,7 @@ export default function AdminPage() {
   ) as Record<AdminTab, {icon: string;label: string;}>;
 
   const visibleTabs = (Object.entries(TAB_META) as [AdminTab, {icon: string;label: string;}][]).filter(([id]) => {
-    if (id === 'system-status' || id === 'demo-data') return adminRole === 'owner';
+    if (id === 'system-status') return adminRole === 'owner';
     if (ownerSystemAdminOnly.includes(id as AdminTab)) return ['owner', 'system', 'admin'].includes(adminRole);
     return true;
   });
@@ -6037,7 +5839,7 @@ export default function AdminPage() {
             {effectiveTab === 'tenants' && <TenantsAdminTab adminRole={adminRole} />}
             {effectiveTab === 'kpi-data' && <KpiDataTab adminRole={adminRole} />}
             {effectiveTab === 'product-lines' && <ProductLinesPanel />}
-            {effectiveTab === 'demo-data' && <DemoDataPanel />}
+
             {effectiveTab === 'system-status' && (
             sysStatusUnlocked ?
             <SystemStatusTab /> :

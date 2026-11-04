@@ -46,11 +46,6 @@
       "icon": "📊"
     },
     {
-      "id": "demo-data",
-      "label": "Demo Data",
-      "icon": "🎭"
-    },
-    {
       "id": "product-lines",
       "label": "Product Lines",
       "icon": "🏭"

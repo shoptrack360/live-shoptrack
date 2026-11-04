@@ -38,8 +38,8 @@ export default async function handler(req: Request, res: Response) {
     // "Missing required fields: stampNumber".
     const session = await validatePortalTokenAsync(portalToken);
 
-    if (session && ['visitor', 'demo'].includes(session.role.toLowerCase())) {
-      return res.status(403).json({ error: 'Read-only access. Clock-in is not permitted for visitor or demo accounts.', code: 'READ_ONLY' });
+    if (session && ['visitor'].includes(session.role.toLowerCase())) {
+      return res.status(403).json({ error: 'Read-only access. Clock-in is not permitted for visitor accounts.', code: 'READ_ONLY' });
     }
 
     // Admin/system/owner roles are never required to supply a stamp number
@@ -214,7 +214,7 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── Qualification check ───────────────────────────────────────────────────
-    const TEST_ACCOUNTS = ['admin', 'system'];
+    const TEST_ACCOUNTS = ['admin', 'system', 'owner'];
     const isTestAccount = TEST_ACCOUNTS.includes(String(name).trim().toLowerCase());
 
     if (!isTestAccount) {

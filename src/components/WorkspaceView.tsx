@@ -145,7 +145,7 @@ const SESSION_ROLE_KEY = 'lst_portal_role';
 
 const ADMIN_ROLES = ['admin', 'owner'];
 
-const CONTACT_ROLES = ['visitor', 'demo'];
+const CONTACT_ROLES = ['visitor'];
 
 interface WorkspaceViewProps {
   onLock: () => void;

@@ -39,7 +39,6 @@ import ReportsPage from './pages/reports';
 import SystemOverviewPage from './pages/system-overview';
 import InstructionsPage from './pages/instructions';
 import TeamHoursReportPage from './pages/team-hours-report';
-import MroDemoPage from './pages/mro-demo';
 import DeliveryReadinessPage from './pages/delivery-readiness';
 
 const NotFoundPage = import.meta.env.DEV
@@ -170,10 +169,6 @@ export const routes: RouteObject[] = [
   {
     path: '/reports',
     element: <ReportsPage />,
-  },
-  {
-    path: '/mro-demo',
-    element: <MroDemoPage />,
   },
   {
     path: '/delivery-readiness',

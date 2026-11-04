@@ -43,17 +43,17 @@ const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
 };
 
 // Roles that are always allowed per module regardless of the matrix.
-// Roles NOT listed here (e.g. 'visitor', 'demo') fall back to the
+// Roles NOT listed here (e.g. 'visitor', ) fall back to the
 // userModuleAccess matrix check via GET /api/portal/module-access.
 const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
-  'timesheet':          ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'demo'],
-  'wo-tracker':         ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'demo'],
-  'qa':                 ['qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'demo'],
-  'receiving':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'demo'],
-  'employee-training':  ['admin', 'system', 'owner', 'helpdesk', 'visitor', 'demo'],
-  'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor', 'demo'],
-  'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'demo'],
-  'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'demo'],
+  'timesheet':          ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
+  'wo-tracker':         ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
+  'qa':                 ['qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
+  'receiving':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
+  'employee-training':  ['admin', 'system', 'owner', 'helpdesk', 'visitor', ],
+  'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor', ],
+  'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
+  'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
 };
 
 /**
@@ -269,7 +269,7 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, isKiosk, onAuth }: Modu
       // Portal role is always authoritative for visitor/demo — a visitor who somehow
       // authenticates with a tech/admin passcode must still be treated as read-only.
       const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
-      const effectiveRole = ['visitor', 'demo'].includes(portalRole) ? portalRole : role;
+      const effectiveRole = ['visitor', ].includes(portalRole) ? portalRole : role;
 
       const allowed = ALLOWED_ROLES[mod];
 
@@ -459,7 +459,7 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
       //   by a different user (e.g. previous visitor login), discard it and force re-auth so
       //   the real role is resolved fresh from the DB.
       const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
-      const isReadOnlyPortal = ['visitor', 'demo'].includes(portalRole);
+      const isReadOnlyPortal = ['visitor'].includes(portalRole);
       const isSuperuser = ['owner', 'system', 'admin'].includes(portalRole);
 
       // Superuser (owner/system/admin): bypass ALL module gates — no passcode, no cached
@@ -492,7 +492,7 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
           // If the portal user is privileged, only restore the session if the cached
           // role is also privileged (not visitor/demo). A mismatch means the cache
           // belongs to a previous session — discard it and show the module login form.
-          const isCachedReadOnly = ['visitor', 'demo'].includes(cachedRole);
+          const isCachedReadOnly = ['visitor', ].includes(cachedRole);
 
           if (isReadOnlyPortal) {
             // Visitor/demo: restore with the portal role (enforces read-only)
