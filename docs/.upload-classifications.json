@@ -9290,6 +9290,22 @@
       "classifiedAt": 1793829354781,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793829317583_file_id_10yytkY.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Product Line Configuration admin panel showing aircraft MIG line settings, statuses, and actions. User is sharing this as a troubleshooting reference to diagnose a technical issue.",
+      "fileName": "screenshot-2026-11-04T22-07-42.jpg",
+      "classifiedAt": 1793830067046,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793829317583_file_id_10yytkY.jpg"
     }
   ]
 }

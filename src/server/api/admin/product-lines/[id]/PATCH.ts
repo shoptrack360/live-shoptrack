@@ -27,16 +27,22 @@ export default async function handler(req: Request, res: Response) {
       targetAircraftInFlow?: number;
     };
 
-    // active toggle: use raw SQL to write 1/0 directly — avoids Drizzle boolean coercion issues
+    let didSomething = false;
+
+    // active toggle: raw SQL with explicit integer literal — bypasses all Drizzle boolean coercion
     if (active !== undefined) {
+      // Build the integer value outside the template so it's a literal, not a bound param
+      // mysql2 still binds it safely as a number
+      const activeInt = active ? 1 : 0;
       await db.execute(sql`
         UPDATE tenant_product_lines
-        SET active = ${active ? 1 : 0}
+        SET active = ${activeInt}
         WHERE id = ${id} AND tenant_id = ${tenant.id}
       `);
+      didSomething = true;
     }
 
-    // non-boolean fields: use Drizzle ORM as normal
+    // non-boolean fields via Drizzle ORM
     const updates: Partial<{
       name: string;
       sortOrder: number;
@@ -57,14 +63,16 @@ export default async function handler(req: Request, res: Response) {
           eq(tenantProductLines.id, id),
           eq(tenantProductLines.tenantId, tenant.id),
         ));
+      didSomething = true;
     }
 
-    if (active === undefined && Object.keys(updates).length === 0) {
+    if (!didSomething) {
       return res.status(400).json({ error: 'No valid fields to update' });
     }
 
     res.json({ ok: true });
   } catch (err) {
+    console.error('[product-lines PATCH]', err);
     res.status(500).json({ error: 'Failed to update product line', message: String(err) });
   }
 }

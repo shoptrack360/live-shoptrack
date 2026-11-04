@@ -1571,6 +1571,7 @@ function ProductLinesPanel() {
   const [adding, setAdding]       = useState(false);
   const [addMsg, setAddMsg]       = useState('');
   const [togglingId, setTogglingId] = useState<number | null>(null);
+  const [reactivatingAll, setReactivatingAll] = useState(false);
   // In-flow count editing
   const [editFlowId, setEditFlowId]     = useState<number | null>(null);
   const [editFlowVal, setEditFlowVal]   = useState('');
@@ -1615,15 +1616,44 @@ function ProductLinesPanel() {
 
   async function handleToggle(line: ProductLine) {
     setTogglingId(line.id);
+    setAddMsg('');
     try {
-      await adminFetch(`/api/admin/product-lines/${line.id}`, {
+      const r = await adminFetch(`/api/admin/product-lines/${line.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ active: !line.active }),
       });
-      void load();
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({})) as { error?: string; message?: string };
+        console.error('[product-lines toggle] PATCH failed', r.status, body);
+        setAddMsg(`Error: ${body.error ?? `Toggle failed (${r.status})`}`);
+        return;
+      }
+      await load();
+    } catch (err) {
+      console.error('[product-lines toggle] network error', err);
+      setAddMsg('Network error — could not toggle product line');
     } finally {
       setTogglingId(null);
+    }
+  }
+
+  async function handleReactivateAll() {
+    setReactivatingAll(true);
+    setAddMsg('');
+    try {
+      const r = await adminFetch('/api/admin/product-lines/reactivate-all', { method: 'POST' });
+      if (!r.ok) {
+        const body = await r.json().catch(() => ({})) as { error?: string };
+        setAddMsg(`Error: ${body.error ?? `Failed (${r.status})`}`);
+        return;
+      }
+      await load();
+      setAddMsg('All lines reactivated');
+    } catch (err) {
+      setAddMsg('Network error — could not reactivate');
+    } finally {
+      setReactivatingAll(false);
     }
   }
 
@@ -1786,11 +1816,27 @@ function ProductLinesPanel() {
         </button>
         {addMsg && (
           <span className="text-xs font-mono"
-            style={{ color: addMsg === 'Added' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+            style={{ color: addMsg.startsWith('Error') ? 'hsl(var(--destructive))' : addMsg === 'Added' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-green))' }}>
             {addMsg}
           </span>
         )}
       </div>
+      {/* Recovery: show when all lines are inactive */}
+      {lines.length > 0 && lines.every(l => !l.active) && (
+        <div className="flex items-center gap-3 rounded-lg px-3 py-2"
+          style={{ background: 'hsl(var(--portal-status-amber) / 0.1)', border: '1px solid hsl(var(--portal-status-amber) / 0.35)' }}>
+          <span className="text-[11px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+            ⚠ All product lines are inactive — modules will show no lines.
+          </span>
+          <button
+            onClick={() => void handleReactivateAll()}
+            disabled={reactivatingAll}
+            className="text-[11px] font-bold px-3 py-1 rounded transition-all disabled:opacity-50 shrink-0"
+            style={{ background: 'hsl(var(--portal-status-green) / 0.15)', color: 'hsl(var(--portal-status-green))', border: '1px solid hsl(var(--portal-status-green) / 0.4)' }}>
+            {reactivatingAll ? 'Reactivating…' : 'Reactivate All Lines'}
+          </button>
+        </div>
+      )}
       <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
         New lines default to 10 a/c in flow. Click ✎ next to any line to update its Mfg plan target.
       </p>
