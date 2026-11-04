@@ -23,7 +23,7 @@ export default async function handler(req: Request, res: Response) {
       id:                   r.id,
       name:                 r.name,
       sortOrder:            r.sortOrder,
-      active:               r.active === (1 as unknown as boolean),
+      active:               Boolean(r.active),
       targetAircraftInFlow: r.targetAircraftInFlow ?? 10,
       createdAt:            r.createdAt,
     })));
