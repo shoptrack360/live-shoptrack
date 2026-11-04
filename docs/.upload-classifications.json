@@ -9258,6 +9258,22 @@
       "classifiedAt": 1793816566258,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793816468295_file_oMyGYREgjm.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an admin console interface showing a 'Product Lines' dropdown menu with multiple 'All Lines' options, used to verify if the current UI behavior matches expected functionality.",
+      "fileName": "screenshot-2026-11-04T21-48-25.jpg",
+      "classifiedAt": 1793829198519,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793828906061_file_mZrdjxr0SE.jpg"
     }
   ]
 }
