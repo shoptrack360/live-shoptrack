@@ -725,6 +725,8 @@ function HistoryTab({ active }: { active: boolean }) {
   );
 }
 
+type TabId = 'performance' | 'workforce' | 'safety' | 'history';
+
 const TABS: { id: TabId; label: string; icon: React.ReactNode; accentColor: string }[] = [
   { id: 'performance', label: 'Performance Scorecard', icon: <BarChart2 size={13} />,   accentColor: CG.blue   },
   { id: 'workforce',   label: 'Workforce Attrition',   icon: <Users size={13} />,        accentColor: CG.purple },

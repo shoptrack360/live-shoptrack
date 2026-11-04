@@ -111,7 +111,7 @@ export default async function handler(req: Request, res: Response) {
         name:          String(name).trim().toLowerCase(),
         stampNumber:   String(stampNumber).trim(),
         aircraftNumber: ncr.aircraftSN,
-        taskNumber:    ncr.taskNumber,
+        taskNumber:    ncr.taskNumber ?? '',
         ncrNumber:     ncr.ncrNumber,
         rework:        true,   // ALL NCR hours are rework — hardcoded, no toggle
         dateTimeIn:    new Date(),

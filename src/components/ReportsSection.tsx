@@ -2576,7 +2576,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
     setFilters((f) => ({ ...f, [key]: [] }));
   }
   function clearAll() {
-    setFilters({ sn: [], task: [], wo: [], po: [], date: '' });
+    setFilters({ sn: [], task: [], wo: [], po: [], date: '', line: '' });
   }
 
   async function sendComplianceReport() {

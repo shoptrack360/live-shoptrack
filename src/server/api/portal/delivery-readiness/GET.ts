@@ -13,7 +13,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraft, deliveryEvents } from '../../../db/schema.js';
+
 import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalToken } from '../../../lib/portal-sessions.js';
@@ -33,16 +33,7 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
     const { sn, period } = req.query as { sn?: string; period?: string };
 
-    // ── Date filter ────────────────────────────────────────────────────────────
-    let dateFilter = '';
-    if (period === 'weekly') {
-      dateFilter = `AND created_at >= DATE_SUB(CURDATE(), INTERVAL 7 DAY)`;
-    } else if (period === 'monthly') {
-      dateFilter = `AND created_at >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)`;
-    }
-
-    const snFilter = sn ? `AND aircraft_number = ${db.execute.toString()}` : '';
-    const snParam  = sn?.trim() ?? null;
+    const snParam = sn?.trim() ?? null;
 
     // ── Open task timesheet items (qaStatus != APPROVED, status = COMPLETE) ───
     const taskRows = extractRows(await db.execute(sql.raw(`
@@ -171,11 +162,13 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // Sort: aircraft with open items first, then by S/N
-    const results = Array.from(resultMap.values()).sort((a: Record<string, unknown>, b: Record<string, unknown>) => {
-      const aOpen = Number(a.totalOpen ?? 0);
-      const bOpen = Number(b.totalOpen ?? 0);
+    const results = Array.from(resultMap.values()).sort((a, b) => {
+      const ra = a as Record<string, unknown>;
+      const rb = b as Record<string, unknown>;
+      const aOpen = Number(ra.totalOpen ?? 0);
+      const bOpen = Number(rb.totalOpen ?? 0);
       if (bOpen !== aOpen) return bOpen - aOpen;
-      return String(a.aircraftSn ?? '').localeCompare(String(b.aircraftSn ?? ''));
+      return String(ra.aircraftSn ?? '').localeCompare(String(rb.aircraftSn ?? ''));
     });
 
     res.json({ results, total: results.length });

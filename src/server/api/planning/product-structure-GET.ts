@@ -6,7 +6,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../db/index.js';
-import { productStructures, aircraft } from '../../db/schema.js';
+import { productStructures } from '../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../middleware/tenant.js';
 

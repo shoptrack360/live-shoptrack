@@ -132,6 +132,8 @@ export const schemas = {
       "footer": z.string()
     }),
     admin: z.object({
+      "pageTitle": z.string(),
+      "footerNote": z.string(),
       "tabs": z.array(z.object({
         "id": z.string(),
         "label": z.string(),
@@ -320,32 +322,72 @@ export const schemas = {
       "topBarTagline": z.string(),
       "backToLoginLabel": z.string(),
       "footerText": z.string(),
-      "steps": z.array(z.string()),
+      "steps": z.array(z.object({
+        "id": z.string(),
+        "number": z.number(),
+        "label": z.string()
+      })),
       "step1": z.object({
         "heading": z.string(),
         "subheading": z.string(),
         "nameLabel": z.string(),
         "namePlaceholder": z.string(),
         "slugLabel": z.string(),
+        "slugNote": z.string(),
         "slugLabelNote": z.string(),
         "slugPlaceholder": z.string(),
+        "slugAvailable": z.string(),
+        "slugTaken": z.string(),
+        "slugChecking": z.string(),
+        "nextButton": z.string(),
         "nextLabel": z.string()
       }),
       "step2": z.object({
         "heading": z.string(),
         "subheading": z.string(),
         "usernameLabel": z.string(),
+        "usernamePlaceholder": z.string(),
+        "badgeLabel": z.string(),
+        "badgePlaceholder": z.string(),
+        "passcodeLabel": z.string(),
+        "passcodePlaceholder": z.string(),
+        "emailLabel": z.string(),
+        "emailPlaceholder": z.string(),
+        "backButton": z.string(),
+        "nextButton": z.string(),
         "nextLabel": z.string()
       }),
       "step3": z.object({
         "heading": z.string(),
         "subheading": z.string(),
-        "nextLabel": z.string()
+        "backButton": z.string(),
+        "creatingLabel": z.string(),
+        "nextButton": z.string(),
+        "nextLabel": z.string(),
+        "plans": z.array(z.object({
+          "id": z.string(),
+          "name": z.string(),
+          "price": z.string(),
+          "description": z.string(),
+          "features": z.array(z.string())
+        }))
       }),
       "step4": z.object({
         "heading": z.string(),
         "subheading": z.string(),
-        "nextLabel": z.string()
+        "nextLabel": z.string(),
+        "backButton": z.string(),
+        "creatingLabel": z.string(),
+        "nextButton": z.string(),
+        "summaryLabels": z.object({
+          "company": z.string(),
+          "slug": z.string(),
+          "plan": z.string(),
+          "username": z.string()
+        }),
+        "seedNote": z.string(),
+        "loginHref": z.string(),
+        "loginButton": z.string()
       })
     }),
     qr_login: z.object({
@@ -600,7 +642,6 @@ export const schemas = {
       "oshaTitle": z.string(),
       "oshaSubtitle": z.string()
     }),
-
     rec_ncr_report: z.object({
       "meta": z.object({
         "pageTitle": z.string(),

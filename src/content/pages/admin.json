@@ -1,4 +1,6 @@
 {
+  "pageTitle": "Admin Panel",
+  "footerNote": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Confidential",
   "tabs": [
     {
       "id": "records",

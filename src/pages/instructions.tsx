@@ -89,8 +89,6 @@ function InstructionSection({ section, accentVar }: { section: SectionData; acce
   );
 }
 
-interface CategoryDef { label: string; color: string; sectionIds: string[]; }
-
 // ── Page ───────────────────────────────────────────────────────────────────────
 export default function InstructionsPage() {
   const navigate   = useNavigate();

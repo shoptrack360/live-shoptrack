@@ -6,10 +6,26 @@
   "backToLoginLabel": "← Sign In",
   "footerText": "All actions are audit-logged · ShopTrack 360 v3.2.0 · Engineered by ShopTrack Soft · Confidential",
   "steps": [
-    "Company",
-    "Account",
-    "Plan",
-    "Confirm"
+    {
+      "id": "company",
+      "number": 1,
+      "label": "Company"
+    },
+    {
+      "id": "account",
+      "number": 2,
+      "label": "Account"
+    },
+    {
+      "id": "plan",
+      "number": 3,
+      "label": "Plan"
+    },
+    {
+      "id": "confirm",
+      "number": 4,
+      "label": "Confirm"
+    }
   ],
   "step1": {
     "heading": "Company Details",
@@ -17,24 +33,90 @@
     "nameLabel": "Company Name",
     "namePlaceholder": "e.g. Acme Aviation",
     "slugLabel": "Subdomain Slug",
+    "slugNote": "(auto-generated)",
     "slugLabelNote": "(auto-generated)",
     "slugPlaceholder": "e.g. acme",
+    "slugAvailable": "✓ Available",
+    "slugTaken": "✕ Already taken",
+    "slugChecking": "Checking…",
+    "nextButton": "Continue",
     "nextLabel": "Continue"
   },
   "step2": {
     "heading": "Owner Account",
     "subheading": "Create the first admin user",
     "usernameLabel": "Username",
+    "usernamePlaceholder": "e.g. jsmith",
+    "badgeLabel": "Badge Number",
+    "badgePlaceholder": "e.g. 1001",
+    "passcodeLabel": "Passcode",
+    "passcodePlaceholder": "6+ characters",
+    "emailLabel": "Email Address",
+    "emailPlaceholder": "e.g. jsmith@company.com",
+    "backButton": "← Back",
+    "nextButton": "Continue",
     "nextLabel": "Continue"
   },
   "step3": {
     "heading": "Select Plan",
     "subheading": "Choose the right tier for this workspace",
-    "nextLabel": "Continue"
+    "backButton": "← Back",
+    "creatingLabel": "Creating…",
+    "nextButton": "Continue",
+    "nextLabel": "Continue",
+    "plans": [
+      {
+        "id": "starter",
+        "name": "Starter",
+        "price": "$99 / mo",
+        "description": "For small shops up to 25 users",
+        "features": [
+          "Up to 25 users",
+          "Core timesheet & QA",
+          "Email support"
+        ]
+      },
+      {
+        "id": "professional",
+        "name": "Professional",
+        "price": "$249 / mo",
+        "description": "For growing operations up to 100 users",
+        "features": [
+          "Up to 100 users",
+          "All modules",
+          "KPI dashboards",
+          "Priority support"
+        ]
+      },
+      {
+        "id": "enterprise",
+        "name": "Enterprise",
+        "price": "Custom",
+        "description": "Unlimited users, custom integrations",
+        "features": [
+          "Unlimited users",
+          "Custom integrations",
+          "Dedicated support",
+          "SLA guarantee"
+        ]
+      }
+    ]
   },
   "step4": {
-    "heading": "Confirm & Create",
-    "subheading": "Review your setup before going live",
-    "nextLabel": "Create Workspace"
+    "heading": "Workspace Created",
+    "subheading": "Your ShopTrack 360 workspace is ready.",
+    "nextLabel": "Create Workspace",
+    "backButton": "← Back",
+    "creatingLabel": "Creating…",
+    "nextButton": "Create Workspace",
+    "summaryLabels": {
+      "company": "Company",
+      "slug": "Subdomain",
+      "plan": "Plan",
+      "username": "Owner Username"
+    },
+    "seedNote": "Your workspace has been seeded with sample data to help you get started quickly.",
+    "loginHref": "/",
+    "loginButton": "Go to Sign In"
   }
 }

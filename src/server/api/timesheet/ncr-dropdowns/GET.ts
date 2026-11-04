@@ -57,7 +57,7 @@ export default async function handler(req: Request, res: Response) {
     const shopNcrs: ShopNcrOption[] = shopRows.map(r => ({
       ncrNumber:  r.ncrNumber,
       aircraftSN: r.aircraftSN,
-      taskNumber: r.taskNumber,
+      taskNumber: r.taskNumber ?? '',
       display:    `${r.ncrNumber} | S/N: ${r.aircraftSN} | Task: ${r.taskNumber}`,
     }));
 
@@ -86,7 +86,7 @@ export default async function handler(req: Request, res: Response) {
     const recNcrs: RecNcrOption[] = recRows.map(r => ({
       recNcrNumber: r.recNcrNumber,
       poNumber:     r.poNumber,
-      kitNumber:    r.kitNumber,
+      kitNumber:    r.kitNumber ?? '',
       partNumber:   r.partNumber ?? '',
       display:      `${r.recNcrNumber} | PO: ${r.poNumber} | Part: ${r.partNumber ?? '—'}`,
     }));

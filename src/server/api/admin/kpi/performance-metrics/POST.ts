@@ -5,7 +5,6 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/index.js';
-import { performanceMetrics } from '../../../../db/schema.js';
 import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';
 
