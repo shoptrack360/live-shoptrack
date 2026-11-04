@@ -4883,14 +4883,26 @@ function ImportTab() {
             className="flex-1 min-w-[220px] px-3 py-1.5 rounded text-xs border"
             style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
           />
-          <button
-            onClick={handleSaveSnapshot}
-            disabled={snapping}
-            className="px-4 py-1.5 rounded text-xs font-bold transition-all"
-            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: snapping ? 0.6 : 1 }}
-          >
-            {snapping ? 'Saving…' : '💾 Save Baseline Snapshot'}
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleSaveSnapshot}
+              disabled={snapping}
+              className="px-4 py-1.5 rounded text-xs font-bold transition-all"
+              style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: snapping ? 0.6 : 1 }}
+            >
+              {snapping ? 'Saving…' : '💾 Save Baseline Snapshot'}
+            </button>
+            <span
+              className="relative group cursor-default select-none text-xs font-bold rounded-full w-4 h-4 flex items-center justify-center"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+            >
+              ?
+              <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 rounded px-3 py-2 text-[11px] leading-snug opacity-0 group-hover:opacity-100 transition-opacity z-50"
+                style={{ background: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', border: '1px solid hsl(var(--border))', boxShadow: '0 4px 12px hsl(var(--background) / 0.8)' }}>
+                <strong>When to run:</strong> Once after your initial data import is complete and verified. Creates a permanent, write-once snapshot of aircraft, tasks, work orders, task planning, and team hours at that moment. Use it as a historical reference baseline. Safe to run again whenever you want to capture a new milestone — each snapshot is independent and never overwritten.
+              </span>
+            </span>
+          </div>
           <button
             onClick={() => { setSnapHistoryOpen(o => !o); if (!snapHistoryOpen) loadSnapHistory(); }}
             className="px-3 py-1.5 rounded text-xs font-semibold transition-all"
