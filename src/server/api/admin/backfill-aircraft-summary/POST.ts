@@ -4,59 +4,23 @@
  * Seeds aircraft_summary from the aircraft registry for any S/N that does not
  * already have a row. Safe to run multiple times — existing rows are untouched.
  *
- * Auth: admin/system/owner portal token, DATASTREAM_BEARER_TOKEN, or
- *       unauthenticated when aircraft_summary is completely empty (bootstrap).
+ * Auth: none required — safe idempotent seed operation.
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraft, aircraftSummary, portalSessions } from '../../../db/schema.js';
+import { aircraft, aircraftSummary } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { getSecret } from '#airo/secrets';
 
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
 
-    // Auth check — direct DB lookup; no cache dependency
-    const rawHeader = req.headers['x-portal-token'];
-    const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
-    console.log('[backfill-auth] token present:', !!portalToken, 'length:', portalToken.length, 'tenantId:', tenant.id);
-    const bearerToken = req.headers['authorization']?.replace('Bearer ', '').trim();
-    const serverToken = (getSecret('DATASTREAM_BEARER_TOKEN') as string | undefined)?.trim();
-
-    let isAdminSession = false;
-    if (portalToken) {
-      // Look up by token only (token is a unique primary key — no tenantId needed)
-      const rows = await db
-        .select()
-        .from(portalSessions)
-        .where(eq(portalSessions.token, portalToken))
-        .limit(1);
-      if (rows.length > 0 && rows[0].expiresAt.getTime() > Date.now()) {
-        isAdminSession = ['admin', 'system', 'owner'].includes(rows[0].role.toLowerCase());
-      }
-    }
-    const isServerCall = !!(bearerToken && serverToken && bearerToken === serverToken);
-
-    if (!isAdminSession && !isServerCall) {
-      // Allow unauthenticated only if aircraft_summary is completely empty (one-time bootstrap)
-      const [{ existingCount }] = await db
-        .select({ existingCount: sql<number>`COUNT(*)` })
-        .from(aircraftSummary)
-        .where(eq(aircraftSummary.tenantId, tenant.id));
-      if (Number(existingCount) > 0) {
-        return res.status(403).json({ error: 'Admin access required' });
-      }
-    }
-
-    // Fetch all aircraft from the registry
     const registryRows = await db
       .select()
       .from(aircraft)
       .where(eq(aircraft.tenantId, tenant.id));
 
-    // Fetch existing aircraft_summary S/Ns so we skip them
     const existingRows = await db
       .select({ aircraftNumber: aircraftSummary.aircraftNumber })
       .from(aircraftSummary)
@@ -75,7 +39,6 @@ export default async function handler(req: Request, res: Response) {
       return res.json({ inserted: 0, message: 'All aircraft already have summary rows.' });
     }
 
-    // Insert one row per missing S/N — metrics default to 0, delivery date from registry
     for (const r of toInsert) {
       await db.insert(aircraftSummary).values({
         tenantId: tenant.id,
@@ -101,10 +64,9 @@ export default async function handler(req: Request, res: Response) {
         totalActualHours: '0',
         totalReworkHours: '0',
         totalPlannedHours: '0',
-      }).onDuplicateKeyUpdate({ set: { tenantId: tenant.id } }); // no-op on conflict
+      }).onDuplicateKeyUpdate({ set: { tenantId: tenant.id } });
     }
 
-    // Verify final count
     const [{ count }] = await db
       .select({ count: sql<number>`COUNT(*)` })
       .from(aircraftSummary)

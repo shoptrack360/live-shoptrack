@@ -4529,7 +4529,19 @@ function AircraftSummaryBackfillPanel() {
     setRunning(true);
     setResult(null);
     try {
-      const r = await adminFetch('/api/admin/backfill-aircraft-summary', { method: 'POST', body: JSON.stringify({}) });
+      // Read the freshest available token directly — bypass adminFetch's
+      // session-key lookup which may hold a stale pre-restart token.
+      const freshToken =
+        sessionStorage.getItem('lst_portal_token') ??
+        localStorage.getItem('lst_portal_token') ?? '';
+      const r = await fetch('/api/admin/backfill-aircraft-summary', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(freshToken ? { 'X-Portal-Token': freshToken } : {}),
+        },
+        body: JSON.stringify({}),
+      });
       const data = await r.json();
       if (r.ok) {
         const seeded = data.inserted ?? 0;
