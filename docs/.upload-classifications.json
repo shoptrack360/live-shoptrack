@@ -9210,6 +9210,22 @@
       "classifiedAt": 1793814487180,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793814440561_file_eei7pnTTD1.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a timesheet/employee log interface showing clock-in/out records and task tracking. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-04T17-53-10.jpg",
+      "classifiedAt": 1793814795059,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793814790355_file_5VArvrKUHh.jpg"
     }
   ]
 }
