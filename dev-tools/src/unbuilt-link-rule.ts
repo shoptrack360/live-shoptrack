@@ -150,7 +150,9 @@ export function isSameDocumentTarget(target: HrefTarget, currentPathname: string
  *    opens the build prompt instead of first navigating back to `/`.
  *
  * Case 3 is scoped to the nav chrome on purpose: the identical `#menu` inside
- * body copy is a scroll affordance and keeps scrolling.
+ * body copy is a scroll affordance and keeps scrolling. It is also scoped to
+ * the root document: on `/plans`, a nav `#pricing` or `/plans#pricing` with a
+ * live section scrolls, since only homepage sections tease other pages.
  */
 export function unbuiltPathForHref(href: string, context: UnbuiltLinkContext): string | null {
   if (isExternalHref(href)) return null;
@@ -168,7 +170,9 @@ export function unbuiltPathForHref(href: string, context: UnbuiltLinkContext): s
   const isSameDocument: boolean = isSameDocumentTarget(target, context.currentPathname);
   const isRootNavigationFragment: boolean = context.inSiteNavigation && target.path === '/';
   if (!isSameDocument && !isRootNavigationFragment) return null;
-  if (!context.inSiteNavigation && context.hasAnchor(target.fragment)) return null;
+  const isRootDocument: boolean = normalizePathname(context.currentPathname) === '/';
+  const standsInForPage: boolean = context.inSiteNavigation && (isRootDocument || !isSameDocument);
+  if (!standsInForPage && context.hasAnchor(target.fragment)) return null;
   const fragmentPath: string = `/${target.fragment}`;
   if (!isBuildablePagePath(fragmentPath)) return null;
   const fragmentIsRegistered: boolean | null = matchesRoute(fragmentPath, context, true);

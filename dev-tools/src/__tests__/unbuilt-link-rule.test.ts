@@ -495,6 +495,16 @@ describe('unbuiltPathForHref', () => {
     expect(resolve('/about#team', '/about')).toBe('/team');
   });
 
+  describe('same-document fragment in site navigation on a non-home page', () => {
+    it.each(['/about#team', '#team'])('returns null for the live fragment %s', (href: string) => {
+      expect(resolveInNav(href, '/about', ['team'])).toBeNull();
+    });
+
+    it('returns the slug path for a dead fragment', () => {
+      expect(resolveInNav('/about#team', '/about', [])).toBe('/team');
+    });
+  });
+
   it.each(['#', '', '/', '?ref=nav'])('returns null for the no-fragment href %s', (href) => {
     expect(resolve(href)).toBeNull();
   });

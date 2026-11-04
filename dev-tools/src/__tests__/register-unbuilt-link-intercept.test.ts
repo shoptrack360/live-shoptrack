@@ -623,6 +623,27 @@ describe('registerUnbuiltLinkInterceptListener', () => {
       });
     });
 
+    it('passes through a live same-document nav fragment on a non-home page', async () => {
+      setRoutePaths(['/', '/about']);
+      window.history.replaceState(null, '', '/about');
+      const { registerUnbuiltLinkInterceptListener } = await import('../register-unbuilt-link-intercept');
+      unregister = registerUnbuiltLinkInterceptListener();
+      await flushMicrotasks();
+
+      document.body.innerHTML =
+        '<section id="team"></section><header><a href="/about#team">Team</a></header>';
+      const anchor = document.querySelector('a') as HTMLAnchorElement;
+      const dispatchListener = vi.fn();
+      window.addEventListener('unbuilt-page-click', dispatchListener);
+
+      const event = clickEvent();
+      anchor.dispatchEvent(event);
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(dispatchListener).not.toHaveBeenCalled();
+      window.removeEventListener('unbuilt-page-click', dispatchListener);
+    });
+
     it('passes through a nav #fragment whose route is already built', async () => {
       setRoutePaths(['/', '/menu']);
       const { registerUnbuiltLinkInterceptListener } = await import('../register-unbuilt-link-intercept');

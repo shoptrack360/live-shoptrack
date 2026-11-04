@@ -92,7 +92,9 @@ describe('usePendingEditTarget', () => {
 
     expect(startEditing).toHaveBeenCalledTimes(1)
     expect(startEditing).toHaveBeenCalledWith(heading)
-    expect(openToolbarFor).not.toHaveBeenCalled()
+    // the handoff opens the toolbar on the edited node, like a click in Edit mode
+    expect(openToolbarFor).toHaveBeenCalledTimes(1)
+    expect(openToolbarFor.mock.calls[0]?.[0]).toEqual(resolveHoverableAnchor(heading))
   })
 
   it('starts text editing immediately when edit mode is already active', () => {
@@ -104,7 +106,36 @@ describe('usePendingEditTarget', () => {
     })
 
     expect(startEditing).toHaveBeenCalledWith(heading)
-    expect(openToolbarFor).not.toHaveBeenCalled()
+    expect(openToolbarFor).toHaveBeenCalledTimes(1)
+    const anchor: HoveredElement | undefined = openToolbarFor.mock.calls[0]?.[0]
+    expect(anchor).toEqual(resolveHoverableAnchor(heading))
+    expect(anchor?.element).toBe(heading)
+    // editing starts before the toolbar opens — the order the Edit-mode click path uses
+    expect(startEditing.mock.invocationCallOrder[0]).toBeLessThan(openToolbarFor.mock.invocationCallOrder[0] ?? 0)
+  })
+
+  // second input shape: a source-mapper-marked paragraph (data-dev-editable="text" + data-dev-file,
+  // app-templates/v8/source-mapper/src/index.ts:1335-1375) with a bold word — the double-click
+  // double-click handoff target — anchors the toolbar on the paragraph, not the <strong>
+  it('anchors the toolbar on the edited paragraph for a text target with inline formatting', () => {
+    const p: HTMLParagraphElement = document.createElement('p')
+    p.id = 'hero-copy'
+    p.setAttribute('data-dev-editable', 'text')
+    p.setAttribute('data-dev-file', 'src/pages/index.tsx')
+    p.append('We build with ')
+    const strong: HTMLElement = document.createElement('strong')
+    strong.textContent = 'quality'
+    p.appendChild(strong)
+    document.body.appendChild(p)
+    renderHook(() => usePendingEditTarget(true, { startEditing, openToolbarFor }))
+
+    act(() => {
+      dispatchPendingTarget('#hero-copy', 'text')
+    })
+
+    expect(startEditing).toHaveBeenCalledWith(p)
+    expect(openToolbarFor).toHaveBeenCalledTimes(1)
+    expect(openToolbarFor.mock.calls[0]?.[0]?.element).toBe(p)
   })
 
   it('opens the toolbar for an image target when edit mode is active', () => {
@@ -146,6 +177,9 @@ describe('usePendingEditTarget', () => {
 
     expect(fromPoint).toHaveBeenCalledWith(40, 60)
     expect(startEditing).toHaveBeenCalledWith(heading)
+    // the toolbar anchors on the element actually edited, not on whatever else sits under the point
+    expect(openToolbarFor).toHaveBeenCalledTimes(1)
+    expect(openToolbarFor.mock.calls[0]?.[0]?.element).toBe(heading)
   })
 
   it('never starts editing a whole section when a stale text selector falls back to the point', () => {
@@ -192,6 +226,9 @@ describe('usePendingEditTarget', () => {
     })
 
     expect(startEditing).toHaveBeenCalledWith(heading)
+    // the section sat first in the stack, but the toolbar follows the edited heading
+    expect(openToolbarFor).toHaveBeenCalledTimes(1)
+    expect(openToolbarFor.mock.calls[0]?.[0]).toEqual({ type: 'content', element: heading })
     setContainerSelectEnabled(false)
   })
 

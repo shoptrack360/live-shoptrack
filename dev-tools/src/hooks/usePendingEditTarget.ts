@@ -61,17 +61,19 @@ function applyPendingTarget(payload: PendingEditTargetPayload, apply: PendingEdi
   const fromSelector: HTMLElement | null = queryTarget(payload.selector);
 
   if (payload.elementKind === "text") {
-    if (fromSelector !== null) {
-      apply.startEditing(fromSelector);
-      return;
-    }
     // A stale text selector means the DOM moved under this point, which is exactly
     // when the hit lands on the enclosing section. Skipping the container tier keeps
     // startEditing off a whole section and lets the stack walk reach the text below it.
-    const fallback: HoveredElement | null = resolveAnchorFromPoint(payload.clientX, payload.clientY, "skip");
-    if (fallback !== null) {
-      apply.startEditing(fallback.element);
-    }
+    const target: HTMLElement | null =
+      fromSelector ?? resolveAnchorFromPoint(payload.clientX, payload.clientY, "skip")?.element ?? null;
+    if (target === null) return;
+    // Mirror the Edit-mode click path (useImageHoverDetection handleClick): the toolbar
+    // anchor is resolved from the element being edited (resolveHoverableAnchor may lift it
+    // to its absorbing block or an ancestor image anchor), never from the point, which can
+    // land on a different node than the caret.
+    const anchor: HoveredElement = resolveHoverableAnchor(target) ?? { type: "content", element: target };
+    apply.startEditing(target);
+    apply.openToolbarFor(anchor);
     return;
   }
 
