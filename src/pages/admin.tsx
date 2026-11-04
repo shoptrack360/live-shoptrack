@@ -198,7 +198,13 @@ const ADMIN_TOKEN_KEY = 'lst_admin_token';
 // Reads the admin portal token from sessionStorage and injects it as
 // X-Portal-Token on every request. All /api/admin/* calls must use this.
 function adminFetch(url: string, init?: RequestInit): Promise<Response> {
-  const token = sessionStorage.getItem(ADMIN_TOKEN_KEY) ?? '';
+  // Prefer the admin-specific token; fall back to the portal token for
+  // owner/system/admin users who bypassed the PinGate without a separate login.
+  const token = sessionStorage.getItem(ADMIN_TOKEN_KEY)
+    || localStorage.getItem(ADMIN_TOKEN_KEY)
+    || sessionStorage.getItem('lst_portal_token')
+    || localStorage.getItem('lst_portal_token')
+    || '';
   const headers = new Headers(init?.headers);
   if (token) headers.set('X-Portal-Token', token);
   return fetch(url, { ...init, headers });
@@ -5835,6 +5841,9 @@ export default function AdminPage() {
     if (['owner', 'system', 'admin'].includes(portalRole) && portalUser) {
       sessionStorage.setItem(ADMIN_SESSION_KEY, portalUser);
       sessionStorage.setItem(ADMIN_ROLE_SESSION_KEY, portalRole);
+      // Copy the portal token so adminFetch sends it on all admin API calls
+      const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+      if (portalToken) sessionStorage.setItem(ADMIN_TOKEN_KEY, portalToken);
       return portalUser;
     }
     return null;
