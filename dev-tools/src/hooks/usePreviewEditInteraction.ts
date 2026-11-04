@@ -142,10 +142,6 @@ export function usePreviewEditInteraction(options: {
         },
       );
 
-      if (kind.action === 'native-text-select') {
-        return;
-      }
-
       if (kind.action === 'enter-edit') {
         event.preventDefault();
         trackEventBus.click(PREVIEW_EDIT_ENTER_EDIT_EID, { elementKind: kind.elementKind });

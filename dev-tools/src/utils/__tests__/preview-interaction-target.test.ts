@@ -1,13 +1,26 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { resolvePreviewInteractionTarget } from '../preview-interaction-target';
+import { generatePreciseSelector } from '../element-helpers';
+import { getTextEditRejectionReason } from '../element-detection';
 
 describe('resolvePreviewInteractionTarget', () => {
   beforeEach(() => {
     document.body.innerHTML = '';
   });
+
+  afterEach(() => {
+    Reflect.deleteProperty(document, 'elementsFromPoint');
+  });
+
+  // jsdom has no document.elementsFromPoint; the resolver's point scan
+  // (resolveHoverableAnchorAtPoint) needs one for non-content tags. Same stub as
+  // hooks/__tests__/usePendingEditTarget.test.ts.
+  function stubElementsFromPoint(stack: Element[]): void {
+    document.elementsFromPoint = ((): Element[] => [...stack, document.body]) as Document['elementsFromPoint'];
+  }
 
   it('ignores buttons and links', () => {
     const button = document.createElement('button');
@@ -119,23 +132,37 @@ describe('resolvePreviewInteractionTarget', () => {
     }
   });
 
-  it('returns native-text-select for double-click on formatting inline', () => {
+  // The single-click path promises "Double click to edit" for an
+  // inline tag inside editable text (line `!forDoubleClick && editableContainer`), so the
+  // double-click must deliver enter-edit on the enclosing editable block, never a
+  // browser word-selection. Fixture markup = what the source-mapper emits
+  // (app-templates/v8/source-mapper/src/index.ts:1335-1375: data-dev-editable="text" + data-dev-file).
+  it('returns enter-edit on the enclosing block for double-click on a formatting inline', () => {
     const p = document.createElement('p');
     p.setAttribute('data-dev-editable', 'text');
     p.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    p.append('We build with ');
     const strong = document.createElement('strong');
-    strong.textContent = 'Bold';
+    strong.textContent = 'quality';
     p.appendChild(strong);
     document.body.appendChild(p);
-    expect(
-      resolvePreviewInteractionTarget(strong, 0, 0, {
-        forDoubleClick: true,
-        cmsInlineEditEnabled: true,
-      }).action,
-    ).toBe('native-text-select');
+    stubElementsFromPoint([strong, p]);
+    const result = resolvePreviewInteractionTarget(strong, 0, 0, {
+      forDoubleClick: true,
+      cmsInlineEditEnabled: true,
+    });
+    expect(result).toEqual({
+      action: 'enter-edit',
+      selector: generatePreciseSelector(p),
+      elementKind: 'text',
+    });
   });
 
-  it('returns native-text-select for double-click on code inside editable block', () => {
+  // Shape 2 — a marked block the client REJECTS as a text target: <code> is not one of the
+  // client's inline text tags, so a <p> holding only <code> is rejected. The marker fallback
+  // must not override that (it would open the editor on a block the client refused); the
+  // double-click resolves like a click in Edit mode does — the content toolbar on the block.
+  it('double-click on code in a block the client rejects as text resolves to content on the block', () => {
     const p = document.createElement('p');
     p.setAttribute('data-dev-editable', 'text');
     p.setAttribute('data-dev-file', 'src/pages/index.tsx');
@@ -143,12 +170,77 @@ describe('resolvePreviewInteractionTarget', () => {
     code.textContent = 'npm test';
     p.appendChild(code);
     document.body.appendChild(p);
+    stubElementsFromPoint([code, p]);
+    expect(getTextEditRejectionReason(p, true)).not.toBeNull();
     expect(
-      resolvePreviewInteractionTarget(code, 0, 0, {
-        forDoubleClick: true,
+      resolvePreviewInteractionTarget(code, 0, 0, { forDoubleClick: true, cmsInlineEditEnabled: true }),
+    ).toEqual({ action: 'enter-edit', selector: generatePreciseSelector(p), elementKind: 'content' });
+  });
+
+  // second input shape: nested inlines (em inside span) under an editable heading
+  it('returns enter-edit on the enclosing heading for double-click on nested inlines', () => {
+    const h2 = document.createElement('h2');
+    h2.setAttribute('data-dev-editable', 'text');
+    h2.setAttribute('data-dev-file', 'src/pages/about.tsx');
+    const span = document.createElement('span');
+    const em = document.createElement('em');
+    em.textContent = 'really';
+    span.appendChild(em);
+    h2.append('We ', span, ' care');
+    document.body.appendChild(h2);
+    stubElementsFromPoint([em, span, h2]);
+    const result = resolvePreviewInteractionTarget(em, 0, 0, {
+      forDoubleClick: true,
+      cmsInlineEditEnabled: true,
+    });
+    expect(result).toEqual({
+      action: 'enter-edit',
+      selector: generatePreciseSelector(h2),
+      elementKind: 'text',
+    });
+  });
+
+  // The marker never decides on its own: an inline resolves to exactly what the block's own
+  // plain text resolves to. Shape 1 — a read-only wrapper around a marked, non-content-keyed
+  // paragraph: the client accepts the paragraph (data-dev-content-readonly only rejects
+  // content-keyed elements, element-detection.ts:195), so both targets enter text edit on it.
+  it('resolves an inline exactly like the plain text of its marked block (read-only wrapper)', () => {
+    const wrapper = document.createElement('div');
+    wrapper.setAttribute('data-dev-content-readonly', '');
+    const p = document.createElement('p');
+    p.setAttribute('data-dev-editable', 'text');
+    p.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    p.append('a ');
+    const strong = document.createElement('strong');
+    strong.textContent = 'b';
+    p.appendChild(strong);
+    wrapper.appendChild(p);
+    document.body.appendChild(wrapper);
+    stubElementsFromPoint([strong, p, wrapper]);
+    expect(getTextEditRejectionReason(p, true)).toBeNull();
+    const onText = resolvePreviewInteractionTarget(p, 0, 0, { forDoubleClick: true, cmsInlineEditEnabled: true });
+    const onInline = resolvePreviewInteractionTarget(strong, 0, 0, { forDoubleClick: true, cmsInlineEditEnabled: true });
+    expect(onInline).toEqual(onText);
+    expect(onText).toEqual({ action: 'enter-edit', selector: generatePreciseSelector(p), elementKind: 'text' });
+    expect(
+      resolvePreviewInteractionTarget(strong, 0, 0, { forDoubleClick: false, cmsInlineEditEnabled: true }),
+    ).toEqual(resolvePreviewInteractionTarget(p, 0, 0, { forDoubleClick: false, cmsInlineEditEnabled: true }));
+  });
+
+  it('still shows the affordance (not enter-edit) for a single click on a formatting inline', () => {
+    const p = document.createElement('p');
+    p.setAttribute('data-dev-editable', 'text');
+    p.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    const b = document.createElement('b');
+    b.textContent = 'Bold';
+    p.appendChild(b);
+    document.body.appendChild(p);
+    expect(
+      resolvePreviewInteractionTarget(b, 0, 0, {
+        forDoubleClick: false,
         cmsInlineEditEnabled: true,
       }).action,
-    ).toBe('native-text-select');
+    ).toBe('affordance');
   });
 
   it('returns enter-edit for double-click on image', () => {

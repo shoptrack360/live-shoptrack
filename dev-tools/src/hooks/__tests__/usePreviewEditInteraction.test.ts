@@ -5,6 +5,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, cleanup } from '@testing-library/react';
 
 import { generatePreciseSelector } from '../../utils/element-helpers';
+import { findEditableContainer } from '../../utils/text-editing-helpers';
 import {
   AFFORDANCE_AUTO_HIDE_MS,
   AFFORDANCE_DELAY_MS,
@@ -68,6 +69,7 @@ describe('usePreviewEditInteraction', () => {
 
   afterEach(() => {
     cleanup();
+    Reflect.deleteProperty(document, 'elementsFromPoint');
     vi.useRealTimers();
     Object.defineProperty(window, 'parent', {
       configurable: true,
@@ -173,14 +175,20 @@ describe('usePreviewEditInteraction', () => {
     expect(trackEventBus.impression).not.toHaveBeenCalled();
   });
 
-  it('does not send PREVIEW_ENTER_EDIT on text-direct dblclick', () => {
+  // Open-world: a real dblclick MouseEvent dispatched on a <strong>
+  // inside a source-mapper-marked paragraph (data-dev-editable="text" + data-dev-file,
+  // app-templates/v8/source-mapper/src/index.ts:1335-1375) must enter edit on the paragraph.
+  it('sends PREVIEW_ENTER_EDIT for the enclosing paragraph on a formatting-inline dblclick', () => {
     const paragraph: HTMLParagraphElement = document.createElement('p');
     paragraph.setAttribute('data-dev-editable', 'text');
     paragraph.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    paragraph.append('We build with ');
     const strong: HTMLElement = document.createElement('strong');
-    strong.textContent = 'Bold';
+    strong.textContent = 'quality';
     paragraph.appendChild(strong);
     document.body.appendChild(paragraph);
+    // jsdom has no elementsFromPoint; the resolver's point scan needs one for a non-content tag
+    document.elementsFromPoint = ((): Element[] => [strong, paragraph, document.body]) as Document['elementsFromPoint'];
 
     const { result } = renderHook(() =>
       usePreviewEditInteraction(PREVIEW_EDIT_ON),
@@ -198,9 +206,48 @@ describe('usePreviewEditInteraction', () => {
     });
 
     expect(result.current.affordance).toBeNull();
-    expect(dblclick!.defaultPrevented).toBe(false);
-    expect(send).not.toHaveBeenCalled();
-    expect(trackEventBus.click).not.toHaveBeenCalled();
+    expect(dblclick!.defaultPrevented).toBe(true);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send).toHaveBeenCalledWith({
+      type: 'PREVIEW_ENTER_EDIT',
+      selector: generatePreciseSelector(paragraph),
+      elementKind: 'text',
+      clientX: 5,
+      clientY: 6,
+    });
+    expect(trackEventBus.click).toHaveBeenCalledExactlyOnceWith(PREVIEW_EDIT_ENTER_EDIT_EID, {
+      elementKind: 'text',
+    });
+  });
+
+  // second input shape: <em> nested in <span> inside an editable list item
+  it('sends PREVIEW_ENTER_EDIT for the enclosing list item on a nested-inline dblclick', () => {
+    const li: HTMLLIElement = document.createElement('li');
+    li.setAttribute('data-dev-editable', 'text');
+    li.setAttribute('data-dev-file', 'src/pages/services.tsx');
+    const span: HTMLElement = document.createElement('span');
+    const em: HTMLElement = document.createElement('em');
+    em.textContent = 'fast';
+    span.appendChild(em);
+    li.append('Delivered ', span);
+    const ul: HTMLUListElement = document.createElement('ul');
+    ul.appendChild(li);
+    document.body.appendChild(ul);
+    document.elementsFromPoint = ((): Element[] => [em, span, li, ul, document.body]) as Document['elementsFromPoint'];
+
+    renderHook(() => usePreviewEditInteraction(PREVIEW_EDIT_ON));
+
+    act(() => {
+      dispatchMouse(em, 'dblclick', 7, 8);
+    });
+
+    expect(send).toHaveBeenCalledTimes(1);
+    const sent: unknown = vi.mocked(send).mock.calls[0]?.[0];
+    expect(sent).toMatchObject({ type: 'PREVIEW_ENTER_EDIT', elementKind: 'text' });
+    const selector: string = (sent as { selector: string }).selector;
+    // the same element a click in Edit mode edits for this word (liftToParentList decides li vs ul)
+    expect(document.querySelector(selector)).toBe(findEditableContainer(em, true));
+    expect(document.querySelector(selector)?.contains(em)).toBe(true);
   });
 
   it('does not send PREVIEW_ENTER_EDIT on Text-node dblclick inside editable p', () => {

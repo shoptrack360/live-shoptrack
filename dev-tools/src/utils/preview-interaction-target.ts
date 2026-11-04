@@ -17,7 +17,6 @@ import { findEditableContainer } from './text-editing-helpers';
 export type PreviewInteractionKind =
   | { action: 'ignore' }
   | { action: 'affordance' }
-  | { action: 'native-text-select' }
   | {
       action: 'enter-edit';
       selector: string;
@@ -67,7 +66,11 @@ function resolveEditableContainer(
     ancestor = ancestor.parentElement;
   }
 
-  return resolveMarkedTextBlockAncestor(target);
+  // The source-mapper marker alone does not make a block editable: the client's own
+  // acceptance (findEditableContainer) decides, so a marked block inside a read-only
+  // wrapper neither shows the hint nor enters edit from one of its inlines.
+  const marked: HTMLElement | null = resolveMarkedTextBlockAncestor(target);
+  return marked ? findEditableContainer(marked, cmsInlineEditEnabled) : null;
 }
 
 export function resolvePreviewInteractionTarget(
@@ -97,10 +100,10 @@ export function resolvePreviewInteractionTarget(
 
   const editableContainer: HTMLElement | null = resolveEditableContainer(target, cmsInlineEditEnabled);
 
-  if (forDoubleClick && isTypographicInline(target) && editableContainer) {
-    return { action: 'native-text-select' };
-  }
-
+  // A formatting inline (strong/em/b/i/code/span) inside editable text resolves to its
+  // enclosing editable block for both gestures: the single click promises "Double click
+  // to edit" below, so the double-click must enter edit on that block rather than hand
+  // the gesture to the browser's word selection.
   if (!forDoubleClick && editableContainer) {
     return { action: 'affordance' };
   }
