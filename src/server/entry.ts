@@ -70,8 +70,8 @@ import admin__clear_planning_data__post from "./api/admin/clear-planning-data/PO
 import admin__clear_table__post from "./api/admin/clear-table/POST";
 import admin__compliance_report__post from "./api/admin/compliance-report/POST";
 
-import admin__demo__post from "./api/admin/demo/POST";
-import admin__demo__status__get from "./api/admin/demo/status/GET";
+
+
 import admin__employee_training__get from "./api/admin/employee-training/GET";
 import admin__employee_training__post from "./api/admin/employee-training/POST";
 import admin__employee_training__id__put from "./api/admin/employee-training/[id]/PUT";
@@ -378,8 +378,8 @@ app.post("/api/admin/clear-planning-data", admin__clear_planning_data__post);
 app.post("/api/admin/clear-table", admin__clear_table__post);
 app.post("/api/admin/compliance-report", admin__compliance_report__post);
 
-app.post("/api/admin/demo", admin__demo__post);
-app.get("/api/admin/demo/status", admin__demo__status__get);
+
+
 app.get("/api/admin/employee-training", admin__employee_training__get);
 app.post("/api/admin/employee-training", admin__employee_training__post);
 app.put("/api/admin/employee-training/:id", admin__employee_training__id__put);
