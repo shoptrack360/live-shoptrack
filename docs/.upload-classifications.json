@@ -8968,6 +8968,22 @@
       "classifiedAt": 1793762421714,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793762364408_file_QPiqWR3tPc.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A product structure dashboard (ShopTrack 360 TF-200) showing revision control, task tracking, and baseline records. This is a reference document for project management and product versioning, not a website design or content asset.",
+      "fileName": "screenshot-2026-11-04T03-27-22.jpg",
+      "classifiedAt": 1793762848051,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793762842661_file_eL6fddwyCx.jpg"
     }
   ]
 }
