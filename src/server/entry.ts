@@ -365,7 +365,7 @@ app.put("/api/admin/aircraft/:id", admin__aircraft__id__put);
 app.post("/api/admin/assign-product-structure", admin__assign_product_structure__post);
 app.get("/api/admin/assign-product-structure/count", admin__assign_product_structure__count__get);
 app.get("/api/admin/audit-log", admin__audit_log__get);
-app.post("/api/admin/backfill-aircraft-summary", admin__backfill_aircraft_summary__post);
+app.post("/api/admin/backfill-aircraft-summary", admin__backfill_aircraft_summary__post); // v2: direct DB auth
 app.get("/api/admin/baseline-snapshot", admin__baseline_snapshot__get);
 app.post("/api/admin/baseline-snapshot", admin__baseline_snapshot__post);
 app.get("/api/admin/baseline-snapshot/:id", admin__baseline_snapshot__id__get);

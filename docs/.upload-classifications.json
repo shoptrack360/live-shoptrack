@@ -9114,6 +9114,22 @@
       "classifiedAt": 1793812587388,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793812482702_file_yD5Ew5ddyE.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Dashboard Data Backfill interface showing a backfill operation status and an admin access requirement message. The user is providing this as context for a technical issue or workflow discussion.",
+      "fileName": "screenshot-2026-11-04T17-19-20.jpg",
+      "classifiedAt": 1793812795899,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793812761074_file_xMzU4WBprX.jpg"
     }
   ]
 }

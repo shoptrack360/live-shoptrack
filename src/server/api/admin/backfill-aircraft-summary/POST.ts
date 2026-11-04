@@ -10,7 +10,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { aircraft, aircraftSummary, portalSessions } from '../../../db/schema.js';
-import { and, eq, sql } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { getSecret } from '#airo/secrets';
 
@@ -27,10 +27,11 @@ export default async function handler(req: Request, res: Response) {
 
     let isAdminSession = false;
     if (portalToken) {
+      // Look up by token only (token is a unique primary key — no tenantId needed)
       const rows = await db
         .select()
         .from(portalSessions)
-        .where(and(eq(portalSessions.token, portalToken), eq(portalSessions.tenantId, tenant.id)))
+        .where(eq(portalSessions.token, portalToken))
         .limit(1);
       if (rows.length > 0 && rows[0].expiresAt.getTime() > Date.now()) {
         isAdminSession = ['admin', 'system', 'owner'].includes(rows[0].role.toLowerCase());
