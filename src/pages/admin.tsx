@@ -5841,9 +5841,10 @@ export default function AdminPage() {
     if (['owner', 'system', 'admin'].includes(portalRole) && portalUser) {
       sessionStorage.setItem(ADMIN_SESSION_KEY, portalUser);
       sessionStorage.setItem(ADMIN_ROLE_SESSION_KEY, portalRole);
-      // Copy the portal token so adminFetch sends it on all admin API calls
-      const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
-      if (portalToken) sessionStorage.setItem(ADMIN_TOKEN_KEY, portalToken);
+      // Clear any stale admin token from a previous session so adminFetch
+      // falls through to the fresh portal token (which is always current).
+      sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
       return portalUser;
     }
     return null;
