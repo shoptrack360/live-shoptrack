@@ -37,6 +37,16 @@ export default function NcrPage() {
 
   // ── SSR-safe session restore ──────────────────────────────────────────────────
   useEffect(() => {
+    // Superuser bypass: owner/system/admin skip NcrLogin entirely.
+    const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
+    const portalUser = (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase();
+    if (['owner', 'system', 'admin'].includes(portalRole) && portalUser) {
+      const bypassSession: NcrSession = { username: portalUser, role: 'admin', stampNumber: null };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(bypassSession));
+      setSession(bypassSession);
+      setSessionLoaded(true);
+      return;
+    }
     try {
       const raw = sessionStorage.getItem(SESSION_KEY);
       if (raw) {

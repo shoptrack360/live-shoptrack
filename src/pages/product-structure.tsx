@@ -143,8 +143,18 @@ interface Props {
 
 export default function ProductStructurePage({ productLine, pageTitle, accentColor }: Props) {
   const navigate = useNavigate();
-  const [authed, setAuthed] = useState(false);
-  const [user, setUser] = useState('');
+
+  // Superuser bypass: owner/system/admin skip the planner passcode gate entirely.
+  const portalRoleInit = typeof window !== 'undefined'
+    ? (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase()
+    : '';
+  const portalUserInit = typeof window !== 'undefined'
+    ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase()
+    : '';
+  const isSuperuserInit = ['owner', 'system', 'admin'].includes(portalRoleInit) && !!portalUserInit;
+
+  const [authed, setAuthed] = useState(isSuperuserInit);
+  const [user, setUser] = useState(isSuperuserInit ? portalUserInit : '');
   const [tab, setTab] = useState<'assign' | 'revcontrol' | 'records'>('assign');
 
   // S/N Assignment state
