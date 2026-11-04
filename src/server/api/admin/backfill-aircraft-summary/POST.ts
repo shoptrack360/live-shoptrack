@@ -12,7 +12,7 @@ import { db } from '../../../db/index.js';
 import { aircraft, aircraftSummary } from '../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { getSecret } from '#airo/secrets';
 
 export default async function handler(req: Request, res: Response) {
@@ -22,7 +22,7 @@ export default async function handler(req: Request, res: Response) {
     // Auth check — allow if: admin session, bearer token match, or table is empty (bootstrap)
     const rawHeader = req.headers['x-portal-token'];
     const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
-    const session = validatePortalToken(portalToken);
+    const session = await validatePortalTokenAsync(portalToken);
     const bearerToken = req.headers['authorization']?.replace('Bearer ', '').trim();
     const serverToken = (getSecret('DATASTREAM_BEARER_TOKEN') as string | undefined)?.trim();
 

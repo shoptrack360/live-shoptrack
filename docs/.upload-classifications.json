@@ -9034,6 +9034,38 @@
       "classifiedAt": 1793811707467,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793811600372_file_vB9Kof1-Rx.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a BigQuery Views admin interface showing a task planning rebuild operation. No directive provided for website use.",
+      "fileName": "screenshot-2026-11-04T17-06-08.jpg",
+      "classifiedAt": 1793812025953,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793811969004_file_X1TlwZEfrT.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Dashboard Data Backfill interface showing admin access requirements and a backfill action button. No directive provided for how this relates to the website build.",
+      "fileName": "screenshot-2026-11-04T17-06-41.jpg",
+      "classifiedAt": 1793812026452,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793812001492_file_3xDUV0loZw.jpg"
     }
   ]
 }
