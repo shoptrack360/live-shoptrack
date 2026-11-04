@@ -5857,12 +5857,12 @@ export default function AdminPage() {
   // IMPORTANT: role defaults to null (not 'admin') so a missing/stale session
   // always shows the login gate rather than silently granting admin access.
   const [planner, setPlanner] = useState<string | null>(() => {
-    const existing = sessionStorage.getItem(ADMIN_SESSION_KEY);
-    if (existing) return existing;
-    // Superuser bypass: owner/system/admin skip the PinGate entirely.
+    // Always re-read the live portal role so a stale cached admin role never
+    // hides the System Status tab from an owner session.
     const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
     const portalUser = (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase();
     if (['owner', 'system', 'admin'].includes(portalRole) && portalUser) {
+      // Overwrite any stale ADMIN_ROLE_SESSION_KEY with the live portal role.
       sessionStorage.setItem(ADMIN_SESSION_KEY, portalUser);
       sessionStorage.setItem(ADMIN_ROLE_SESSION_KEY, portalRole);
       // Clear any stale admin token from a previous session so adminFetch
@@ -5871,14 +5871,16 @@ export default function AdminPage() {
       localStorage.removeItem(ADMIN_TOKEN_KEY);
       return portalUser;
     }
+    const existing = sessionStorage.getItem(ADMIN_SESSION_KEY);
+    if (existing) return existing;
     return null;
   });
   const [adminRole, setAdminRole] = useState<string>(() => {
-    const existing = sessionStorage.getItem(ADMIN_ROLE_SESSION_KEY);
-    if (existing) return existing;
+    // Always prefer the live portal role over any cached value — prevents a
+    // stale 'admin' entry from hiding System Status when the session is 'owner'.
     const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
     if (['owner', 'system', 'admin'].includes(portalRole)) return portalRole;
-    return '';
+    return sessionStorage.getItem(ADMIN_ROLE_SESSION_KEY) ?? '';
   });
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<AdminTab>(() => {

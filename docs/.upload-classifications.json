@@ -9226,6 +9226,22 @@
       "classifiedAt": 1793814795059,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793814790355_file_5VArvrKUHh.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an admin dashboard showing the Import tab and navigation menu. The user is reporting a missing 'system status' button and referencing a previously reported login issue.",
+      "fileName": "screenshot-2026-11-04T18-03-13.jpg",
+      "classifiedAt": 1793815467951,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793815394178_file_Q6ZzOgmW2B.jpg"
     }
   ]
 }
