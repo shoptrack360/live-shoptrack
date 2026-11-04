@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { workOrders, aircraft, woTemplates } from '../../../db/schema.js';
+import { workOrders, aircraft, woTemplates, tenantProductLines } from '../../../db/schema.js';
 import { asc, eq, and, or, isNull } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -16,13 +16,13 @@ export default async function handler(req: Request, res: Response) {
 
     if (woType === 'mro') {
       // MRO WOs and their N Numbers come from wo_templates where woType = 'mro'
+      // MRO is not product-line-capped — show all MRO aircraft
       const mroRows = await db
         .select({ woNumber: woTemplates.woNumber, woStatus: woTemplates.woStatus, aircraftSN: woTemplates.aircraftSN })
         .from(woTemplates)
         .where(and(eq(woTemplates.tenantId, tenant.id), eq(woTemplates.woType, 'mro')))
         .orderBy(asc(woTemplates.woNumber));
 
-      // Deduplicate non-null N Numbers from the MRO templates only
       const nNumbers = Array.from(
         new Set(
           mroRows
@@ -40,7 +40,7 @@ export default async function handler(req: Request, res: Response) {
       });
     }
 
-    // Default: task WOs from work_orders table
+    // Default: task WOs — apply targetAircraftInFlow cap per product line
     const aircraftWhere = lineFilter
       ? and(
           eq(aircraft.tenantId, tenant.id),
@@ -49,25 +49,57 @@ export default async function handler(req: Request, res: Response) {
         )
       : and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean));
 
-    const [woRows, aircraftRows] = await Promise.all([
+    const [woRows, aircraftRows, productLineRows] = await Promise.all([
       db.select({ orderNumber: workOrders.orderNumber })
         .from(workOrders)
         .where(and(eq(workOrders.tenantId, tenant.id), eq(workOrders.active, 1 as unknown as boolean)))
         .orderBy(asc(workOrders.orderNumber)),
-      db.select({ serialNumber: aircraft.serialNumber })
+      db.select({ serialNumber: aircraft.serialNumber, productLine: aircraft.productLine })
         .from(aircraft)
         .where(aircraftWhere)
         .orderBy(asc(aircraft.serialNumber)),
+      db.select({ name: tenantProductLines.name, targetAircraftInFlow: tenantProductLines.targetAircraftInFlow })
+        .from(tenantProductLines)
+        .where(and(
+          eq(tenantProductLines.tenantId, tenant.id),
+          eq(tenantProductLines.active, 1 as unknown as boolean),
+        )),
     ]);
+
+    // Build productLine → target cap map
+    const lineTargets = new Map<string, number>();
+    for (const pl of productLineRows) {
+      lineTargets.set(pl.name.toUpperCase(), pl.targetAircraftInFlow ?? 10);
+    }
+
+    // Normalize, dedup, numeric sort
+    const seen = new Set<string>();
+    const deduped = aircraftRows
+      .map(r => ({
+        sn: r.serialNumber.replace(/^S\/N\s+/i, '').trim(),
+        productLine: r.productLine?.toUpperCase() ?? null,
+      }))
+      .filter(r => {
+        if (seen.has(r.sn)) return false;
+        seen.add(r.sn);
+        return true;
+      })
+      .sort((a, b) => a.sn.localeCompare(b.sn, undefined, { numeric: true }));
+
+    // Cap per product line using targetAircraftInFlow
+    const lineCounts = new Map<string, number>();
+    const capped = deduped.filter(r => {
+      if (!r.productLine) return true; // unassigned — always include
+      const target = lineTargets.get(r.productLine) ?? 10;
+      const count = lineCounts.get(r.productLine) ?? 0;
+      if (count >= target) return false;
+      lineCounts.set(r.productLine, count + 1);
+      return true;
+    });
 
     res.json({
       workOrders: woRows.map(r => r.orderNumber),
-      aircraft: (() => {
-        const bare = Array.from(
-          new Set(aircraftRows.map(r => r.serialNumber.replace(/^S\/N\s+/i, '').trim()))
-        ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-        return bare.map(sn => `S/N ${sn}`);
-      })(),
+      aircraft: capped.map(r => `S/N ${r.sn}`),
       steps: [],
     });
   } catch (err) {

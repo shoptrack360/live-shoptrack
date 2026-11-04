@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraft, tasks } from '../../../db/schema.js';
+import { aircraft, tasks, tenantProductLines } from '../../../db/schema.js';
 import { asc, eq, and, or, isNull } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
@@ -29,8 +29,9 @@ export default async function handler(req: Request, res: Response) {
         )
       : and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean));
 
-    const [aircraftRows, taskRows] = await Promise.all([
-      db.select({ serialNumber: aircraft.serialNumber })
+    // Fetch product line targets so we can cap each line's aircraft count
+    const [aircraftRows, taskRows, productLineRows] = await Promise.all([
+      db.select({ serialNumber: aircraft.serialNumber, productLine: aircraft.productLine })
         .from(aircraft)
         .where(aircraftWhere)
         .orderBy(asc(aircraft.serialNumber)),
@@ -38,16 +39,50 @@ export default async function handler(req: Request, res: Response) {
         .from(tasks)
         .where(and(eq(tasks.tenantId, tenant.id), eq(tasks.active, 1 as unknown as boolean)))
         .orderBy(asc(tasks.taskNumber), asc(tasks.revLevel)),
+      db.select({ name: tenantProductLines.name, targetAircraftInFlow: tenantProductLines.targetAircraftInFlow })
+        .from(tenantProductLines)
+        .where(and(
+          eq(tenantProductLines.tenantId, tenant.id),
+          eq(tenantProductLines.active, 1 as unknown as boolean),
+        )),
     ]);
 
-    // Normalize serial numbers: strip leading "S/N " prefix, dedup, numeric sort, re-add prefix
-    const normalized = Array.from(
-      new Set(aircraftRows.map(r => r.serialNumber.replace(/^S\/N\s+/i, '').trim()))
-    ).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    // Build a map of productLine → targetAircraftInFlow
+    const lineTargets = new Map<string, number>();
+    for (const pl of productLineRows) {
+      lineTargets.set(pl.name.toUpperCase(), pl.targetAircraftInFlow ?? 10);
+    }
 
-    // Dedup tasks: if the same taskNumber appears with multiple revLevel rows in the
-    // tasks table, keep only the last one (highest rev alphabetically — matches the
-    // orderBy asc(revLevel) so the last entry per taskNumber is the highest rev).
+    // Normalize serial numbers: strip leading "S/N " prefix, numeric sort
+    const normalized = aircraftRows.map(r => ({
+      sn: r.serialNumber.replace(/^S\/N\s+/i, '').trim(),
+      productLine: r.productLine?.toUpperCase() ?? null,
+    }));
+
+    // Deduplicate SNs
+    const seen = new Set<string>();
+    const deduped = normalized.filter(r => {
+      if (seen.has(r.sn)) return false;
+      seen.add(r.sn);
+      return true;
+    });
+
+    // Sort numerically
+    deduped.sort((a, b) => a.sn.localeCompare(b.sn, undefined, { numeric: true }));
+
+    // Cap per product line using targetAircraftInFlow.
+    // Aircraft with no productLine (unassigned) are included without a cap.
+    const lineCounts = new Map<string, number>();
+    const capped = deduped.filter(r => {
+      if (!r.productLine) return true; // unassigned — always include
+      const target = lineTargets.get(r.productLine) ?? 10;
+      const count = lineCounts.get(r.productLine) ?? 0;
+      if (count >= target) return false;
+      lineCounts.set(r.productLine, count + 1);
+      return true;
+    });
+
+    // Dedup tasks: keep only the last (highest rev) per taskNumber
     const dedupedTasks = taskRows.filter((row, idx) => {
       const next = taskRows[idx + 1];
       return !next || next.taskNumber !== row.taskNumber;
@@ -68,15 +103,13 @@ export default async function handler(req: Request, res: Response) {
     }
 
     res.json({
-      aircraft: normalized.map(sn => `S/N ${sn}`),
+      aircraft: capped.map(r => `S/N ${r.sn}`),
       tasks: dedupedTasks.map(r => {
-        // Use S/N-resolved rev when available, otherwise fall back to static task rev
         const rev = rawSN
           ? (resolvedRevs[r.taskNumber] ?? r.revLevel ?? '').trim()
           : (r.revLevel?.trim() ?? '');
         return rev ? `${r.taskNumber}  (${rev})` : r.taskNumber;
       }),
-      // Also expose the raw resolved map so the frontend can use it independently
       resolvedRevLevels: rawSN ? resolvedRevs : undefined,
     });
   } catch (err) {
