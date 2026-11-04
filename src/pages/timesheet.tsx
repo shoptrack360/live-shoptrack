@@ -577,7 +577,7 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
 export default function TimesheetPage() {
   const navigate = useNavigate();
   const [isReadOnly, setIsReadOnly] = useState(() =>
-    ['visitor'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
+    ['visitor'].includes((sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase())
   );
   
   const location = useLocation();

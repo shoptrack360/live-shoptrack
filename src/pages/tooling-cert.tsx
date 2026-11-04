@@ -640,7 +640,7 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
 
 export default function ToolingCertPage() {
   const [isReadOnly, setIsReadOnly] = useState(() =>
-    !['admin', 'system', 'owner'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
+    !['admin', 'system', 'owner'].includes((sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase())
   );
   const navigate = useNavigate();
   const [authUser, setAuthUser] = useState('');

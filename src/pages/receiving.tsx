@@ -719,7 +719,7 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
 export default function ReceivingPage() {
   const navigate = useNavigate();
   const [isReadOnly, setIsReadOnly] = useState(() =>
-    ['visitor'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
+    ['visitor'].includes((sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase())
   );
   const [inspectorName, setInspectorName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
