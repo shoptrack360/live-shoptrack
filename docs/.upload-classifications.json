@@ -8915,6 +8915,22 @@
       "classifiedAt": 1793760033519,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793760015024_file_-Vr8nW38hI.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A detailed data table or spreadsheet containing structured information with multiple columns (IDs, names, dates, statuses, metrics). Appears to be a content inventory, asset manifest, or project tracking document for website organization.",
+      "fileName": "screenshot-2026-11-04T02-48-40.jpg",
+      "classifiedAt": 1793760526432,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793760521127_file_posZlRPMHi.jpg"
     }
   ]
 }
