@@ -3,7 +3,7 @@ import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { MODULES } from '../access/GET.js';
 
-const TEST_USERNAMES = ['admin', 'system', 'visitor', 'demo'];
+const TEST_USERNAMES = ['admin', 'system', 'visitor'];
 
 function extractRows(result: unknown): Record<string, unknown>[] {
   if (Array.isArray(result) && Array.isArray(result[0])) return result[0] as Record<string, unknown>[];

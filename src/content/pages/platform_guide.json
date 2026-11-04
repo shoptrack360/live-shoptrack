@@ -58,7 +58,7 @@
       "id": "visitor",
       "label": "Visitor",
       "cssVar": "--muted-foreground",
-      "desc": "Demo sandbox role. Full module access but all data is session-scoped and does not persist. Resets on logout. Used for demos and client previews."
+      "desc": "Read-only observer role. Can view the workspace and navigate modules but cannot clock in, start WO sessions, or write any data."
     }
   ],
   "TRACKERS": [

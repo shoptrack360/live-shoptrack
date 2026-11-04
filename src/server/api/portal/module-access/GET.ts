@@ -3,7 +3,7 @@
  *
  * Checks whether the authenticated portal user has matrix-approved access
  * to a specific tracker module. Used by ModuleLoginGate as a fallback for
- * roles not listed in ALLOWED_ROLES (e.g. 'visitor', 'demo').
+ * roles not listed in ALLOWED_ROLES (e.g. 'visitor').
  *
  * Auth: X-Portal-Token header (same token issued on portal login).
  * Returns: { approved: boolean }

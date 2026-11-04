@@ -7,7 +7,7 @@
  *   Movements   — full movement history filterable by part, type, date range
  *
  * Auth: ModuleLoginGate module="stockroom"
- * Roles: receiving, qa, admin, helpdesk, visitor (read-only), demo (read-only)
+ * Roles: receiving, qa, admin, helpdesk, visitor (read-only)
  */
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
@@ -576,7 +576,7 @@ export default function StockroomPage() {
   const [sessionRole, setSessionRole] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : ''
   );
-  const isReadOnly = ['visitor', 'demo'].includes(sessionRole);
+  const isReadOnly = ['visitor'].includes(sessionRole);
 
   return (
     <>

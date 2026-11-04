@@ -103,7 +103,7 @@ interface InspectionPanelProps {
 }
 
 function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
-  const isReadOnly = ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '');
+  const isReadOnly = ['visitor'].includes(sessionStorage.getItem('lst_portal_role') ?? '');
   const isAdminRole = ['admin', 'system', 'owner'].includes((sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase());
   const [name, setName] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''

@@ -577,7 +577,7 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
 export default function TimesheetPage() {
   const navigate = useNavigate();
   const [isReadOnly, setIsReadOnly] = useState(() =>
-    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
+    ['visitor'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   
   const location = useLocation();
@@ -760,7 +760,7 @@ export default function TimesheetPage() {
       }
       sessionStorage.setItem('lst_portal_role', role);
       setSessionRole(role);
-      setIsReadOnly(['visitor', 'demo'].includes(role));
+      setIsReadOnly(['visitor'].includes(role));
     }}>
     <>
       <Helmet>

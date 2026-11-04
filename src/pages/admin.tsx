@@ -33,7 +33,6 @@ const ROLE_LABELS: Record<string, string> = {
   helpdesk: 'Help Desk',
   portal: 'Portal',
   system: 'System',
-  demo: 'Demo',
   visitor: 'Visitor',
   kiosk: 'Kiosk',
 };

@@ -2,7 +2,7 @@
  * DELETE /api/admin/registry/task-planning/by-sn/:sn
  *
  * Deletes ALL task_planning rows for a given aircraft S/N within the tenant.
- * Used to cleanly remove test/demo S/Ns before re-importing real data.
+ * Used to cleanly remove test S/Ns before re-importing real data.
  */
 
 import type { Request, Response } from 'express';

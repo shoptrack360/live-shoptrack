@@ -91,7 +91,7 @@
         "FAA traceability — every operation tied to a stamp number, aircraft S/N, and work order",
         "AS9100 audit trail — NCR workflow, WO sign-off chain, and training records support AS9100 Rev D requirements",
         "ITAR access controls — role and module gating prevents unauthorized access to controlled technical data",
-        "Visitor/demo read-only enforcement — hardened at the API layer, not just the UI"
+        "Visitor read-only enforcement — hardened at the API layer, not just the UI"
       ],
       "id": "JNNEE07Fd1mV4LPXFLzUE"
     }

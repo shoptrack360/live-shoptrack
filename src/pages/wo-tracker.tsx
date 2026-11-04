@@ -529,7 +529,7 @@ function ActiveCard({ row, onStop, stopping, isReadOnly = false }: ActiveCardPro
 export default function WoTrackerPage() {
   const navigate = useNavigate();
   const [isReadOnly, setIsReadOnly] = useState(() =>
-    ['visitor', 'demo'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
+    ['visitor'].includes(sessionStorage.getItem('lst_portal_role') ?? '')
   );
   const [sessionRole, setSessionRole] = useState('');
   
@@ -623,7 +623,7 @@ export default function WoTrackerPage() {
       if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp);
       sessionStorage.setItem('lst_portal_role', role);
       setSessionRole(role);
-      setIsReadOnly(['visitor', 'demo'].includes(role));
+      setIsReadOnly(['visitor'].includes(role));
     }}>
     <>
       <Helmet>

@@ -600,12 +600,7 @@ export const schemas = {
       "oshaTitle": z.string(),
       "oshaSubtitle": z.string()
     }),
-    mro_demo: z.object({
-      "TABS": z.array(z.object({
-        "id": z.string(),
-        "label": z.string()
-      }))
-    }),
+
     rec_ncr_report: z.object({
       "meta": z.object({
         "pageTitle": z.string(),

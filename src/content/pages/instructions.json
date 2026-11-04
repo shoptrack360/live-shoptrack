@@ -46,8 +46,8 @@
           "id": "5UM18wXzAppodOW5EVObU"
         },
         {
-          "label": "visitor — Demo sandbox (session-scoped)",
-          "detail": "Full module access but all data is session-scoped and does not persist. Used for demos and client previews. Data resets on logout. Cannot start WO sessions or clock in to production modules.",
+          "label": "visitor — Read-only observer",
+          "detail": "Can view the workspace and navigate modules but cannot clock in, start WO sessions, or write any data. Assigned to observers, auditors, or guests who need visibility without write access.",
           "id": "Z3d0JPKa0Y9C8b76zrUCG"
         }
       ],
