@@ -5333,11 +5333,6 @@ function issueStatusColor(status: string): string {
 }
 
 function SupportTab() {
-  // ── Purge Demo Seed ──
-  const [supportPurgeConfirm, setSupportPurgeConfirm] = useState(false);
-  const [supportPurging, setSupportPurging] = useState(false);
-  const [supportPurgeResult, setSupportPurgeResult] = useState<{ ok: boolean; message: string } | null>(null);
-
   // ── Issue log ──
   const [issues, setIssues] = useState<SupportIssue[]>([]);
   const [loadingIssues, setLoadingIssues] = useState(true);
@@ -5850,71 +5845,6 @@ All client data is stored in an isolated tenant partition. ShopTrack 360 does no
             </table>
           </div>
         }
-      </div>
-
-      {/* ── Purge Demo Seed ───────────────────────────────────────────────────── */}
-      <div className="rounded-xl border p-5 flex flex-col gap-4 mt-4"
-        style={{ background: 'hsl(var(--destructive) / 0.05)', borderColor: 'hsl(var(--destructive) / 0.3)' }}>
-        <div>
-          <p className="text-[10px] tracking-widest uppercase font-mono mb-1"
-            style={{ color: 'hsl(var(--destructive))' }}>
-            ⚠ Danger Zone
-          </p>
-          <h2 className="text-sm font-bold" style={{ color: 'hsl(var(--foreground))' }}>
-            Purge Demo Seed Data
-          </h2>
-          <p className="text-xs mt-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Permanently deletes all onboarding demo rows from MySQL and BigQuery — any row whose
-            log_id starts with DEMO-. This cannot be undone.
-          </p>
-        </div>
-        {supportPurgeResult && (
-          <div className="rounded-lg px-3 py-2 text-xs font-mono"
-            style={{
-              background: supportPurgeResult.ok ? 'hsl(var(--portal-status-green) / 0.12)' : 'hsl(var(--destructive) / 0.12)',
-              color: supportPurgeResult.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))',
-              border: supportPurgeResult.ok ? '1px solid hsl(var(--portal-status-green) / 0.3)' : '1px solid hsl(var(--destructive) / 0.3)',
-            }}>
-            {supportPurgeResult.message}
-          </div>
-        )}
-        {!supportPurgeConfirm ? (
-          <button
-            onClick={() => { setSupportPurgeConfirm(true); setSupportPurgeResult(null); }}
-            className="self-start text-xs font-semibold px-4 py-2 rounded-lg"
-            style={{ background: 'hsl(var(--destructive) / 0.12)', color: 'hsl(var(--destructive))', border: '1px solid hsl(var(--destructive) / 0.35)' }}>
-            Purge Demo Seed
-          </button>
-        ) : (
-          <div className="flex flex-col gap-2">
-            <p className="text-xs font-semibold" style={{ color: 'hsl(var(--destructive))' }}>
-              Are you sure? This permanently deletes all demo rows.
-            </p>
-            <div className="flex gap-2">
-              <button
-                disabled={supportPurging}
-                onClick={() => {
-                  setSupportPurging(true);
-                  adminFetch('/api/admin/purge-demo-seed', { method: 'POST' })
-                    .then((res) => res.json().then((data: { ok?: boolean; message?: string }) => {
-                      setSupportPurgeResult({ ok: data.ok ?? res.ok, message: data.message ?? (res.ok ? 'Purge complete.' : 'Purge failed.') });
-                    }))
-                    .catch((err: unknown) => { setSupportPurgeResult({ ok: false, message: String(err) }); })
-                    .finally(() => { setSupportPurging(false); setSupportPurgeConfirm(false); });
-                }}
-                className="text-xs font-semibold px-4 py-2 rounded-lg"
-                style={{ background: 'hsl(var(--destructive))', color: 'hsl(var(--destructive-foreground))' }}>
-                {supportPurging ? 'Purging…' : 'Yes, delete all demo rows'}
-              </button>
-              <button
-                onClick={() => setSupportPurgeConfirm(false)}
-                className="text-xs font-semibold px-4 py-2 rounded-lg"
-                style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
       </div>
 
     </div>);
