@@ -31,7 +31,7 @@ export default async function handler(req: Request, res: Response) {
       targetAircraftInFlow: number;
     }> = {};
 
-    if (active !== undefined) updates.active = active;
+    if (active !== undefined) updates.active = (active ? 1 : 0) as unknown as boolean;
     if (name !== undefined && name.trim()) updates.name = name.trim().toUpperCase();
     if (sortOrder !== undefined) updates.sortOrder = sortOrder;
     if (targetAircraftInFlow !== undefined && Number.isInteger(targetAircraftInFlow) && targetAircraftInFlow >= 1) {

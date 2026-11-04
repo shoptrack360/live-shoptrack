@@ -9274,6 +9274,22 @@
       "classifiedAt": 1793829198519,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793828906061_file_mZrdjxr0SE.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Product Line Configuration interface showing a table with product lines, A/C in Flow targets, status, and action buttons. User is reporting a bug with the Reactivate button functionality.",
+      "fileName": "screenshot-2026-11-04T21-55-17.jpg",
+      "classifiedAt": 1793829354781,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793829317583_file_id_10yytkY.jpg"
     }
   ]
 }
