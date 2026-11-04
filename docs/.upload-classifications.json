@@ -8984,6 +8984,24 @@
       "classifiedAt": 1793762848051,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793762842661_file_eL6fddwyCx.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "instructions page"
+      ],
+      "summary": "Screenshot of a ShopTrack 360 product structure admin interface showing S/N assignment workflow. Provides context for where to add process documentation and instructions.",
+      "fileName": "screenshot-2026-11-04T03-32-05.jpg",
+      "classifiedAt": 1793763296031,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793763125901_file_EZWZK6_5Yq.jpg"
     }
   ]
 }

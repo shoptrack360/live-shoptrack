@@ -134,6 +134,74 @@ function LoginGate({ onAuth }: { onAuth: (user: string) => void }) {
   );
 }
 
+// ── How-To Accordion ─────────────────────────────────────────────────────────────
+function HowToAccordion({ accentColor, productLine }: { accentColor: string; productLine: string }) {
+  const [open, setOpen] = useState(false);
+  const accentVar = `hsl(var(${accentColor}))`;
+
+  const steps: { label: string; detail: string }[] = [
+    {
+      label: 'What is a Product Structure?',
+      detail: `A Product Structure is the master engineering baseline for a product line (${productLine}). It defines every task that must be performed on each aircraft in the program — including planned hours, productivity targets, and team assignments. It is the foundation for all KPI comparisons between planned and actual performance.`,
+    },
+    {
+      label: 'Step 1 — Prerequisite: import template tasks',
+      detail: `Before assigning any S/N, the ${productLine} template tasks must already be loaded via Admin → Import → Task Planning (Mode 5). Import rows with a blank aircraftNumber — these become the baseline template. Without template tasks, the Baseline operation has nothing to stamp.`,
+    },
+    {
+      label: 'Step 2 — Assign an aircraft S/N',
+      detail: `Select an aircraft serial number from the "Pick from registry" dropdown. Only S/Ns already registered in the Aircraft Registry appear here. Click "+ Assign S/N" to link that aircraft to the ${productLine} product structure. Status will show PENDING until you run Baseline.`,
+    },
+    {
+      label: 'Step 3 — Run Baseline',
+      detail: `Click the Baseline button on the assigned S/N row. This stamps all ${productLine} template tasks to that aircraft, copying planned hours, targets, and team assignments. Status changes to BASELINED and the task count is recorded. Baselining is a write-once operation — it cannot be undone from this page.`,
+    },
+    {
+      label: 'Step 4 — Verify in PS Records',
+      detail: 'Switch to the PS Records tab to confirm the baseline event was logged. Each entry records: event type, S/N, task count, who performed it, and timestamp. This log is immutable — it cannot be edited or deleted.',
+    },
+    {
+      label: 'Updating planned hours or targets later',
+      detail: 'To update planned hours or targets for a task, re-import the baseline via Admin → Import with the corrected values, then re-run Baseline for the affected aircraft. Only planning fields are updated — live timesheet data (actual hours, QA status, rework) is never overwritten.',
+    },
+    {
+      label: 'Removing an S/N assignment',
+      detail: 'Click Remove on any row to unlink that S/N from the product structure. This does NOT delete task planning rows or timesheet data for that aircraft — it only removes the product structure association. The removal is logged to PS Records.',
+    },
+  ];
+
+  return (
+    <div className="mb-5 rounded border overflow-hidden" style={{ borderColor: `hsl(var(${accentColor}) / 0.25)` }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between px-4 py-2.5 text-left transition-colors"
+        style={{
+          background: open ? `hsl(var(${accentColor}) / 0.08)` : `hsl(var(${accentColor}) / 0.04)`,
+          color: accentVar,
+        }}
+      >
+        <span className="text-xs font-semibold tracking-wide">How-To: S/N Assignment &amp; Baseline Process</span>
+        <span className="text-xs ml-2" style={{ color: 'hsl(var(--muted-foreground))' }}>{open ? '▲ Hide' : '▼ Show'}</span>
+      </button>
+      {open && (
+        <div className="divide-y" style={{ borderColor: `hsl(var(${accentColor}) / 0.1)`, background: 'hsl(var(--card))' }}>
+          {steps.map((s, i) => (
+            <div key={i} className="px-4 py-3">
+              <p className="text-[11px] font-semibold mb-1" style={{ color: accentVar }}>{s.label}</p>
+              <p className="text-xs leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>{s.detail}</p>
+            </div>
+          ))}
+          <div className="px-4 py-2.5" style={{ background: `hsl(var(${accentColor}) / 0.04)` }}>
+            <p className="text-[10px]" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              The product structure is the engineering baseline for all productivity KPIs. It must be imported and assigned before the KPI dashboard can show meaningful planned vs. actual comparisons.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main Component ─────────────────────────────────────────────────────────────
 interface Props {
   productLine: 'TF-200' | 'QD-400';
@@ -361,6 +429,9 @@ export default function ProductStructurePage({ productLine, pageTitle, accentCol
                 Assign aircraft serial numbers from the registry to the <strong>{productLine}</strong> product structure.
                 After assigning, run <strong>Baseline</strong> to stamp all {productLine} template tasks to that S/N.
               </p>
+
+              {/* ── How-to dropdown ── */}
+              <HowToAccordion accentColor={accentColor} productLine={productLine} />
 
               {/* Assign form */}
               <div className="rounded border p-4 mb-5" style={{ borderColor: `hsl(var(${accentColor}) / 0.2)`, background: `hsl(var(${accentColor}) / 0.04)` }}>

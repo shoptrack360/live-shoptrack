@@ -354,6 +354,11 @@
           "label": "Updating the product structure",
           "detail": "To update planned hours or targets for a task, re-import the baseline with the corrected values, then re-run Assign Product Structure for the affected aircraft. Only the planning fields are updated — live data is not affected.",
           "id": "6nfxSIes6s9PlN3ENj4xX"
+        },
+        {
+          "label": "S/N Assignment & Baseline — step-by-step",
+          "detail": "Step 1 — Prerequisite: import template tasks via Admin → Import → Task Planning (Mode 5) with a blank aircraftNumber column. These become the baseline template for the product line. Step 2 — On the S/N Assignment tab, select an aircraft S/N from the registry dropdown and click '+ Assign S/N'. Status shows PENDING. Step 3 — Click Baseline on the assigned row. This stamps all template tasks to that aircraft (planned hours, targets, team). Status changes to BASELINED and the task count is recorded. Step 4 — Verify on the PS Records tab: each baseline event is logged with event type, S/N, task count, operator, and timestamp. The log is immutable. Removing an S/N: click Remove to unlink the aircraft from the product structure — this does not delete timesheet or planning data, only the association.",
+          "id": "sn-assignment-stepbystep-001"
         }
       ],
       "footer": "The product structure is the engineering baseline for all productivity KPIs. It must be imported and assigned before the KPI dashboard can show meaningful planned vs. actual comparisons. The Assign Product Structure operation is idempotent — it is safe to run multiple times."
