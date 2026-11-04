@@ -4764,86 +4764,6 @@ function ImportTab() {
   return (
     <div className="space-y-5">
 
-      {/* ── Import Guide ── */}
-      <ImportGuide />
-
-      {/* ── Per-Table Clear ── */}
-      <ClearDataPanel />
-
-      {/* ── Clear All Planning Data ── */}
-      <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--portal-status-red) / 0.35)', background: 'hsl(var(--portal-status-red) / 0.04)' }}>
-        <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--portal-status-red))' }}>
-          ⚠ Clear All Planning Data
-        </p>
-        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
-          Wipes all rows from every import-managed table for this tenant — tasks, task planning, timesheets, QA, NCR, work orders, tooling, training, inventory, team hours, and aircraft summary. Aircraft registry and user accounts are untouched. Use before a fresh client data import.
-        </p>
-
-        {!clearConfirm && !clearResult && (
-          <button
-            onClick={() => setClearConfirm(true)}
-            className="px-4 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
-            style={{ background: 'hsl(var(--portal-status-red) / 0.12)', color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}
-          >
-            Clear All Data
-          </button>
-        )}
-
-        {clearConfirm && !clearResult && (
-          <div className="flex items-center gap-3">
-            <p className="text-xs font-semibold" style={{ color: 'hsl(var(--portal-status-red))' }}>
-              This cannot be undone. Confirm?
-            </p>
-            <button
-              onClick={handleClearAll}
-              disabled={clearing}
-              className="px-4 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
-              style={{
-                background: clearing ? 'hsl(var(--portal-status-red) / 0.4)' : 'hsl(var(--portal-status-red))',
-                color: 'hsl(var(--primary-foreground))',
-                cursor: clearing ? 'not-allowed' : 'pointer',
-              }}
-            >
-              {clearing ? 'Clearing…' : 'Yes, Clear Everything'}
-            </button>
-            {!clearing && (
-              <button
-                onClick={() => setClearConfirm(false)}
-                className="px-3 py-1.5 rounded text-xs font-semibold"
-                style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
-              >
-                Cancel
-              </button>
-            )}
-          </div>
-        )}
-
-        {clearResult && (
-          <div>
-            <p className="text-xs font-semibold mb-2" style={{ color: clearResult.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))' }}>
-              {clearResult.ok ? '✓' : '✗'} {clearResult.message}
-            </p>
-            {clearResult.ok && clearResult.counts && (
-              <div className="flex flex-wrap gap-2 mb-3">
-                {Object.entries(clearResult.counts).filter(([, n]) => n > 0).map(([tbl, n]) => (
-                  <span key={tbl} className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold"
-                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
-                    {tbl}: {n}
-                  </span>
-                ))}
-              </div>
-            )}
-            <button
-              onClick={() => setClearResult(null)}
-              className="px-3 py-1 rounded text-xs font-semibold"
-              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
-            >
-              Dismiss
-            </button>
-          </div>
-        )}
-      </div>
-
       {/* ── Purge Demo Seed (MySQL + BigQuery + Watermarks) ── */}
       <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.5)', background: 'hsl(var(--portal-status-amber) / 0.04)' }}>
         <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>
@@ -4934,6 +4854,86 @@ function ImportTab() {
             <button
               onClick={() => setPurgeResult(null)}
               className="px-3 py-1 rounded text-xs font-semibold mt-1"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* ── Import Guide ── */}
+      <ImportGuide />
+
+      {/* ── Per-Table Clear ── */}
+      <ClearDataPanel />
+
+      {/* ── Clear All Planning Data ── */}
+      <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--portal-status-red) / 0.35)', background: 'hsl(var(--portal-status-red) / 0.04)' }}>
+        <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--portal-status-red))' }}>
+          ⚠ Clear All Planning Data
+        </p>
+        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Wipes all rows from every import-managed table for this tenant — tasks, task planning, timesheets, QA, NCR, work orders, tooling, training, inventory, team hours, and aircraft summary. Aircraft registry and user accounts are untouched. Use before a fresh client data import.
+        </p>
+
+        {!clearConfirm && !clearResult && (
+          <button
+            onClick={() => setClearConfirm(true)}
+            className="px-4 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
+            style={{ background: 'hsl(var(--portal-status-red) / 0.12)', color: 'hsl(var(--portal-status-red))', border: '1px solid hsl(var(--portal-status-red) / 0.4)' }}
+          >
+            Clear All Data
+          </button>
+        )}
+
+        {clearConfirm && !clearResult && (
+          <div className="flex items-center gap-3">
+            <p className="text-xs font-semibold" style={{ color: 'hsl(var(--portal-status-red))' }}>
+              This cannot be undone. Confirm?
+            </p>
+            <button
+              onClick={handleClearAll}
+              disabled={clearing}
+              className="px-4 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
+              style={{
+                background: clearing ? 'hsl(var(--portal-status-red) / 0.4)' : 'hsl(var(--portal-status-red))',
+                color: 'hsl(var(--primary-foreground))',
+                cursor: clearing ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {clearing ? 'Clearing…' : 'Yes, Clear Everything'}
+            </button>
+            {!clearing && (
+              <button
+                onClick={() => setClearConfirm(false)}
+                className="px-3 py-1.5 rounded text-xs font-semibold"
+                style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        )}
+
+        {clearResult && (
+          <div>
+            <p className="text-xs font-semibold mb-2" style={{ color: clearResult.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))' }}>
+              {clearResult.ok ? '✓' : '✗'} {clearResult.message}
+            </p>
+            {clearResult.ok && clearResult.counts && (
+              <div className="flex flex-wrap gap-2 mb-3">
+                {Object.entries(clearResult.counts).filter(([, n]) => n > 0).map(([tbl, n]) => (
+                  <span key={tbl} className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold"
+                    style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}>
+                    {tbl}: {n}
+                  </span>
+                ))}
+              </div>
+            )}
+            <button
+              onClick={() => setClearResult(null)}
+              className="px-3 py-1 rounded text-xs font-semibold"
               style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
             >
               Dismiss
