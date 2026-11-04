@@ -1821,8 +1821,8 @@ function ProductLinesPanel() {
           </span>
         )}
       </div>
-      {/* Recovery: show when all lines are inactive */}
-      {lines.length > 0 && lines.every(l => !l.active) && (
+      {/* Recovery: show when any line is inactive */}
+      {lines.length > 0 && lines.some(l => !l.active) && (
         <div className="flex items-center gap-3 rounded-lg px-3 py-2"
           style={{ background: 'hsl(var(--portal-status-amber) / 0.1)', border: '1px solid hsl(var(--portal-status-amber) / 0.35)' }}>
           <span className="text-[11px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
