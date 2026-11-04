@@ -8899,6 +8899,22 @@
       "classifiedAt": 1793743852911,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793743736374_file_JxhzB0mfE4.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task/timesheet management dashboard showing logged hours, aircraft assignments, and work order tracking. User is asking for identification only, with no directive to build or reference it.",
+      "fileName": "screenshot-2026-11-04T02-40-14.jpg",
+      "classifiedAt": 1793760033519,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793760015024_file_-Vr8nW38hI.jpg"
     }
   ]
 }
