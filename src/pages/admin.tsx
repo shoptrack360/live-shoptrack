@@ -1571,7 +1571,6 @@ function ProductLinesPanel() {
   const [adding, setAdding]       = useState(false);
   const [addMsg, setAddMsg]       = useState('');
   const [togglingId, setTogglingId] = useState<number | null>(null);
-  const [reactivatingAll, setReactivatingAll] = useState(false);
   // In-flow count editing
   const [editFlowId, setEditFlowId]     = useState<number | null>(null);
   const [editFlowVal, setEditFlowVal]   = useState('');
@@ -1635,25 +1634,6 @@ function ProductLinesPanel() {
       setAddMsg('Network error — could not toggle product line');
     } finally {
       setTogglingId(null);
-    }
-  }
-
-  async function handleReactivateAll() {
-    setReactivatingAll(true);
-    setAddMsg('');
-    try {
-      const r = await adminFetch('/api/admin/product-lines/reactivate-all', { method: 'POST' });
-      if (!r.ok) {
-        const body = await r.json().catch(() => ({})) as { error?: string };
-        setAddMsg(`Error: ${body.error ?? `Failed (${r.status})`}`);
-        return;
-      }
-      await load();
-      setAddMsg('All lines reactivated');
-    } catch (err) {
-      setAddMsg('Network error — could not reactivate');
-    } finally {
-      setReactivatingAll(false);
     }
   }
 
@@ -1821,20 +1801,7 @@ function ProductLinesPanel() {
           </span>
         )}
       </div>
-      {/* Recovery button — always visible so it works regardless of active state */}
-      <div className="flex items-center gap-3 rounded-lg px-3 py-2"
-        style={{ background: 'hsl(var(--portal-status-amber) / 0.1)', border: '1px solid hsl(var(--portal-status-amber) / 0.35)' }}>
-        <span className="text-[11px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
-          ⚠ If any lines are inactive, click to restore all:
-        </span>
-        <button
-          onClick={() => void handleReactivateAll()}
-          disabled={reactivatingAll}
-          className="text-[11px] font-bold px-3 py-1 rounded transition-all disabled:opacity-50 shrink-0"
-          style={{ background: 'hsl(var(--portal-status-green) / 0.15)', color: 'hsl(var(--portal-status-green))', border: '1px solid hsl(var(--portal-status-green) / 0.4)' }}>
-          {reactivatingAll ? 'Reactivating…' : 'Reactivate All Lines'}
-        </button>
-      </div>
+
       <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
         New lines default to 10 a/c in flow. Click ✎ next to any line to update its Mfg plan target.
       </p>
