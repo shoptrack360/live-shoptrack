@@ -9082,6 +9082,22 @@
       "classifiedAt": 1793812204448,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793812139257_file_h4ZCF2zdW4.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a dashboard data backfill interface showing a status message and action buttons, provided as a reference for troubleshooting a technical issue.",
+      "fileName": "screenshot-2026-11-04T17-12-41.jpg",
+      "classifiedAt": 1793812370639,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793812361140_file_sZTe5P1fFg.jpg"
     }
   ]
 }

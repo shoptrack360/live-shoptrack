@@ -21,6 +21,7 @@ export default async function handler(req: Request, res: Response) {
     // Auth check — direct DB lookup; no cache dependency
     const rawHeader = req.headers['x-portal-token'];
     const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
+    console.log('[backfill-auth] token present:', !!portalToken, 'length:', portalToken.length, 'tenantId:', tenant.id);
     const bearerToken = req.headers['authorization']?.replace('Bearer ', '').trim();
     const serverToken = (getSecret('DATASTREAM_BEARER_TOKEN') as string | undefined)?.trim();
 
