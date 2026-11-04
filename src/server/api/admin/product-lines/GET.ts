@@ -20,11 +20,12 @@ export default async function handler(req: Request, res: Response) {
       .orderBy(asc(tenantProductLines.sortOrder), asc(tenantProductLines.name));
 
     res.json(rows.map(r => ({
-      id:        r.id,
-      name:      r.name,
-      sortOrder: r.sortOrder,
-      active:    r.active === (1 as unknown as boolean),
-      createdAt: r.createdAt,
+      id:                   r.id,
+      name:                 r.name,
+      sortOrder:            r.sortOrder,
+      active:               r.active === (1 as unknown as boolean),
+      targetAircraftInFlow: r.targetAircraftInFlow ?? 10,
+      createdAt:            r.createdAt,
     })));
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch product lines', message: String(err) });

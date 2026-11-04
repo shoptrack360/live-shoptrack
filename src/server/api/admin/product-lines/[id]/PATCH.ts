@@ -17,21 +17,26 @@ export default async function handler(req: Request, res: Response) {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    const { active, name, sortOrder } = req.body as {
+    const { active, name, sortOrder, targetAircraftInFlow } = req.body as {
       active?: boolean;
       name?: string;
       sortOrder?: number;
+      targetAircraftInFlow?: number;
     };
 
     const updates: Partial<{
       active: boolean;
       name: string;
       sortOrder: number;
+      targetAircraftInFlow: number;
     }> = {};
 
     if (active !== undefined) updates.active = active;
     if (name !== undefined && name.trim()) updates.name = name.trim().toUpperCase();
     if (sortOrder !== undefined) updates.sortOrder = sortOrder;
+    if (targetAircraftInFlow !== undefined && Number.isInteger(targetAircraftInFlow) && targetAircraftInFlow >= 1) {
+      updates.targetAircraftInFlow = targetAircraftInFlow;
+    }
 
     if (Object.keys(updates).length === 0) {
       return res.status(400).json({ error: 'No valid fields to update' });

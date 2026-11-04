@@ -963,12 +963,13 @@ export const performanceMetrics = mysqlTable('performance_metrics', {
 // Drives dropdowns in Admin Users tab, import templates, and module filters.
 // Managed via Admin → System Status tab → Product Lines config section.
 export const tenantProductLines = mysqlTable('tenant_product_lines', {
-  id:         int('id').primaryKey().autoincrement(),
-  tenantId:   int('tenant_id').notNull().default(1),
-  name:       varchar('name', { length: 50 }).notNull(),
-  sortOrder:  int('sort_order').notNull().default(0),
-  active:     boolean('active').notNull().default(true),
-  createdAt:  timestamp('created_at').defaultNow(),
+  id:                   int('id').primaryKey().autoincrement(),
+  tenantId:             int('tenant_id').notNull().default(1),
+  name:                 varchar('name', { length: 50 }).notNull(),
+  sortOrder:            int('sort_order').notNull().default(0),
+  active:               boolean('active').notNull().default(true),
+  targetAircraftInFlow: int('target_aircraft_in_flow').notNull().default(10), // Mfg plan: how many a/c in flow at all times
+  createdAt:            timestamp('created_at').defaultNow(),
 }, (t) => [
   uniqueIndex('uq_tenant_product_line').on(t.tenantId, t.name),
   index('idx_tenant_product_lines_tenant').on(t.tenantId),

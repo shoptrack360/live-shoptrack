@@ -12,7 +12,8 @@ import { planning } from 'virtual:content';
 const SESSION_KEY = 'lst_planning_planner';
 
 // ── Types ──────────────────────────────────────────────────────────────────────
-interface AircraftRow   { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; productLine?: string | null; }
+interface AircraftRow        { id: number; serialNumber: string; model: string | null; description: string | null; active: boolean; productLine?: string | null; }
+interface PlanningProductLine { name: string; targetAircraftInFlow: number; }
 interface TaskRow       { id: number; taskNumber: string; revLevel: string; description: string | null; active: boolean; teams?: string; }
 interface WorkOrderRow  { id: number; orderNumber: string; customerName: string | null; description: string | null; revLevel: string | null; active: boolean; }
 interface HistoryRow    {
@@ -130,14 +131,19 @@ function AircraftTab({ planner }: { planner: string }) {
   const [showReport, setShowReport] = useState(false);
   // Product line filter — populated from tenant_product_lines
   const [lineFilter, setLineFilter]     = useState('');
-  const [productLines, setProductLines] = useState<string[]>([]);
+  const [productLines, setProductLines] = useState<PlanningProductLine[]>([]);
 
   useEffect(() => {
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
     fetch('/api/admin/product-lines', { headers: token ? { 'X-Portal-Token': token } : {} })
       .then(r => r.ok ? r.json() : [])
-      .then((pl: { name: string; active: number | boolean }[]) => {
-        setProductLines(pl.filter(p => p.active).map(p => p.name));
+      .then((pl: { name: string; active: number | boolean; targetAircraftInFlow?: number }[]) => {
+        setProductLines(
+          pl.filter(p => p.active).map(p => ({
+            name: p.name,
+            targetAircraftInFlow: p.targetAircraftInFlow ?? 10,
+          }))
+        );
       })
       .catch(() => { /* best-effort */ });
   }, []);
@@ -200,12 +206,45 @@ function AircraftTab({ planner }: { planner: string }) {
               style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: lineFilter ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}
             >
               <option value="">All product lines</option>
-              {productLines.map(pl => <option key={pl} value={pl}>{pl}</option>)}
+              {productLines.map(pl => <option key={pl.name} value={pl.name}>{pl.name}</option>)}
             </select>
           )}
           <PrimaryBtn onClick={() => setShowReport(true)}>📧 Email Report</PrimaryBtn>
         </div>
       </div>
+      {/* ── Mfg Plan Capacity Banner ─────────────────────────────────────────── */}
+      {productLines.length > 0 && !loading && (
+        <div className="flex flex-wrap gap-2 mb-3">
+          {productLines.map(pl => {
+            const activeCount = rows.filter(r => r.active && r.productLine === pl.name).length;
+            const target = pl.targetAircraftInFlow;
+            const pct = target > 0 ? Math.min(100, Math.round((activeCount / target) * 100)) : 0;
+            const atCapacity = activeCount >= target;
+            const color = atCapacity ? 'var(--portal-status-green)' : activeCount >= Math.round(target * 0.7) ? 'var(--portal-status-amber)' : 'var(--destructive)';
+            return (
+              <div key={pl.name}
+                className="flex flex-col gap-1 rounded border px-3 py-2 min-w-[140px]"
+                style={{ borderColor: `hsl(${color} / 0.3)`, background: `hsl(${color} / 0.06)` }}>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-[10px] font-mono font-bold" style={{ color: `hsl(${color})` }}>{pl.name}</span>
+                  <span className="text-[10px] font-mono" style={{ color: `hsl(${color})` }}>
+                    {activeCount} / {target} a/c
+                  </span>
+                </div>
+                {/* Progress bar */}
+                <div className="rounded-full overflow-hidden h-1.5 w-full" style={{ background: `hsl(${color} / 0.15)` }}>
+                  <div className="h-full rounded-full transition-all duration-300"
+                    style={{ width: `${pct}%`, background: `hsl(${color})` }} />
+                </div>
+                <span className="text-[9px] font-mono" style={{ color: `hsl(${color} / 0.8)` }}>
+                  {atCapacity ? 'At capacity' : `${target - activeCount} below target`}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
       <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
         <table className="text-xs w-full border-collapse" style={{ minWidth: '600px' }}>
           <thead>

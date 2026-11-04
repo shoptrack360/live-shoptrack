@@ -1555,6 +1555,7 @@ interface ProductLine {
   name: string;
   sortOrder: number;
   active: boolean;
+  targetAircraftInFlow: number;
 }
 
 function ProductLinesPanel() {
@@ -1564,6 +1565,10 @@ function ProductLinesPanel() {
   const [adding, setAdding]       = useState(false);
   const [addMsg, setAddMsg]       = useState('');
   const [togglingId, setTogglingId] = useState<number | null>(null);
+  // In-flow count editing
+  const [editFlowId, setEditFlowId]     = useState<number | null>(null);
+  const [editFlowVal, setEditFlowVal]   = useState('');
+  const [savingFlowId, setSavingFlowId] = useState<number | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -1616,6 +1621,23 @@ function ProductLinesPanel() {
     }
   }
 
+  async function handleSaveFlow(line: ProductLine) {
+    const val = parseInt(editFlowVal, 10);
+    if (isNaN(val) || val < 1) return;
+    setSavingFlowId(line.id);
+    try {
+      await adminFetch(`/api/admin/product-lines/${line.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetAircraftInFlow: val }),
+      });
+      setEditFlowId(null);
+      void load();
+    } finally {
+      setSavingFlowId(null);
+    }
+  }
+
   return (
     <div className="rounded-xl border p-5 flex flex-col gap-4"
       style={{ background: 'hsl(var(--primary) / 0.05)', borderColor: 'hsl(var(--primary) / 0.25)' }}>
@@ -1628,36 +1650,109 @@ function ProductLinesPanel() {
         </h2>
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
           Define the canonical product lines for this tenant (e.g. <span className="font-mono">TF-200</span>, <span className="font-mono">TF-500</span>).
-          This list drives the product line dropdowns in the Users tab, import templates, and module filters.
+          Set the <strong>A/C in Flow</strong> target — how many aircraft the Mfg plan keeps active at all times per line (default 10).
+          This drives the capacity indicator on the Planning page.
           Names are stored uppercase. Deactivating a line hides it from new assignments but preserves existing records.
         </p>
       </div>
 
-      {/* Existing lines */}
+      {/* Existing lines — table with in-flow target editing */}
       {loading ? (
         <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
       ) : lines.length === 0 ? (
         <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No product lines defined yet. Add the first one below.</p>
       ) : (
-        <div className="flex flex-wrap gap-2">
-          {lines.map((line) => (
-            <div key={line.id} className="flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold font-mono"
-              style={{
-                background: line.active ? 'hsl(var(--primary) / 0.12)' : 'hsl(var(--muted))',
-                border: `1px solid ${line.active ? 'hsl(var(--primary) / 0.35)' : 'hsl(var(--border))'}`,
-                color: line.active ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))',
-              }}>
-              {line.name}
-              <button
-                onClick={() => handleToggle(line)}
-                disabled={togglingId === line.id}
-                className="ml-1 text-[10px] opacity-60 hover:opacity-100 transition-opacity"
-                title={line.active ? 'Deactivate' : 'Reactivate'}
-                style={{ color: 'inherit' }}>
-                {togglingId === line.id ? '…' : line.active ? '✕' : '↺'}
-              </button>
-            </div>
-          ))}
+        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+          <table className="text-xs w-full border-collapse" style={{ minWidth: '420px' }}>
+            <thead>
+              <tr style={{ background: 'hsl(var(--primary) / 0.10)', color: 'hsl(var(--primary))' }}>
+                {['Product Line', 'A/C in Flow Target', 'Status', 'Actions'].map(h => (
+                  <th key={h} className="px-3 py-2 text-left font-semibold border-b border-r whitespace-nowrap"
+                    style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {lines.map((line, i) => (
+                <tr key={line.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                  {/* Name */}
+                  <td className="px-3 py-2 border-r border-b font-mono font-bold"
+                    style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: line.active ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>
+                    {line.name}
+                  </td>
+                  {/* In-flow target — inline edit */}
+                  <td className="px-3 py-2 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                    {editFlowId === line.id ? (
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          min={1}
+                          max={999}
+                          value={editFlowVal}
+                          onChange={e => setEditFlowVal(e.target.value)}
+                          onKeyDown={e => { if (e.key === 'Enter') void handleSaveFlow(line); if (e.key === 'Escape') setEditFlowId(null); }}
+                          className="w-16 rounded border px-2 py-0.5 text-xs font-mono outline-none"
+                          style={{ background: 'hsl(var(--background))', borderColor: 'hsl(var(--primary) / 0.4)', color: 'hsl(var(--foreground))' }}
+                          autoFocus
+                        />
+                        <button
+                          onClick={() => void handleSaveFlow(line)}
+                          disabled={savingFlowId === line.id}
+                          className="text-[10px] font-bold px-2 py-0.5 rounded transition-all"
+                          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}>
+                          {savingFlowId === line.id ? '…' : 'Save'}
+                        </button>
+                        <button
+                          onClick={() => setEditFlowId(null)}
+                          className="text-[10px] opacity-60 hover:opacity-100 transition-opacity"
+                          style={{ color: 'hsl(var(--muted-foreground))' }}>
+                          ✕
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono font-bold" style={{ color: 'hsl(var(--primary))' }}>
+                          {line.targetAircraftInFlow ?? 10}
+                        </span>
+                        <span style={{ color: 'hsl(var(--muted-foreground))' }}>a/c</span>
+                        <button
+                          onClick={() => { setEditFlowId(line.id); setEditFlowVal(String(line.targetAircraftInFlow ?? 10)); }}
+                          className="text-[10px] opacity-50 hover:opacity-100 transition-opacity ml-1"
+                          style={{ color: 'hsl(var(--primary))' }}
+                          title="Edit in-flow target">
+                          ✎
+                        </button>
+                      </div>
+                    )}
+                  </td>
+                  {/* Status */}
+                  <td className="px-3 py-2 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                    <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-full"
+                      style={{
+                        background: line.active ? 'hsl(var(--portal-status-green) / 0.15)' : 'hsl(var(--muted))',
+                        color: line.active ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))',
+                      }}>
+                      {line.active ? 'ACTIVE' : 'INACTIVE'}
+                    </span>
+                  </td>
+                  {/* Toggle */}
+                  <td className="px-3 py-2 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                    <button
+                      onClick={() => handleToggle(line)}
+                      disabled={togglingId === line.id}
+                      className="text-[10px] font-bold px-2 py-0.5 rounded transition-all disabled:opacity-50"
+                      style={{
+                        background: line.active ? 'hsl(var(--destructive) / 0.12)' : 'hsl(var(--portal-status-green) / 0.12)',
+                        color: line.active ? 'hsl(var(--destructive))' : 'hsl(var(--portal-status-green))',
+                        border: `1px solid ${line.active ? 'hsl(var(--destructive) / 0.3)' : 'hsl(var(--portal-status-green) / 0.3)'}`,
+                      }}>
+                      {togglingId === line.id ? '…' : line.active ? 'Deactivate' : 'Reactivate'}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       )}
 
@@ -1690,6 +1785,9 @@ function ProductLinesPanel() {
           </span>
         )}
       </div>
+      <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        New lines default to 10 a/c in flow. Click ✎ next to any line to update its Mfg plan target.
+      </p>
     </div>
   );
 }
