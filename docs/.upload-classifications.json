@@ -9178,6 +9178,22 @@
       "classifiedAt": 1793813743409,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793813738769_file_B2_GYxI0GU.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a UI showing 'Save Baseline Snapshot' and 'Snapshot History' buttons with accompanying text. User is reporting a bug or issue with missing elements (question mark icon and tooltip).",
+      "fileName": "screenshot-2026-11-04T17-40-25.jpg",
+      "classifiedAt": 1793814065745,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793814025429_file_iDGiV9igM4.jpg"
     }
   ]
 }
