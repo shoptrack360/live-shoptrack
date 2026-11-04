@@ -9,25 +9,33 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraft, aircraftSummary } from '../../../db/schema.js';
-import { eq, sql } from 'drizzle-orm';
+import { aircraft, aircraftSummary, portalSessions } from '../../../db/schema.js';
+import { and, eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { getSecret } from '#airo/secrets';
 
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
 
-    // Auth check — allow if: admin session, bearer token match, or table is empty (bootstrap)
+    // Auth check — direct DB lookup; no cache dependency
     const rawHeader = req.headers['x-portal-token'];
     const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
-    const session = await validatePortalTokenAsync(portalToken);
     const bearerToken = req.headers['authorization']?.replace('Bearer ', '').trim();
     const serverToken = (getSecret('DATASTREAM_BEARER_TOKEN') as string | undefined)?.trim();
 
-    const isAdminSession = session && ['admin', 'system', 'owner'].includes(session.role.toLowerCase());
-    const isServerCall = bearerToken && serverToken && bearerToken === serverToken;
+    let isAdminSession = false;
+    if (portalToken) {
+      const rows = await db
+        .select()
+        .from(portalSessions)
+        .where(and(eq(portalSessions.token, portalToken), eq(portalSessions.tenantId, tenant.id)))
+        .limit(1);
+      if (rows.length > 0 && rows[0].expiresAt.getTime() > Date.now()) {
+        isAdminSession = ['admin', 'system', 'owner'].includes(rows[0].role.toLowerCase());
+      }
+    }
+    const isServerCall = !!(bearerToken && serverToken && bearerToken === serverToken);
 
     if (!isAdminSession && !isServerCall) {
       // Allow unauthenticated only if aircraft_summary is completely empty (one-time bootstrap)

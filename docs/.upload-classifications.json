@@ -9066,6 +9066,22 @@
       "classifiedAt": 1793812026452,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793812001492_file_3xDUV0loZw.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Dashboard Data Backfill interface showing a backfill action button and an admin access requirement warning. User is sharing this to troubleshoot a login/permission issue.",
+      "fileName": "screenshot-2026-11-04T17-08-59.jpg",
+      "classifiedAt": 1793812204448,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793812139257_file_h4ZCF2zdW4.jpg"
     }
   ]
 }
