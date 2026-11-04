@@ -4481,14 +4481,26 @@ function BqViewsPanel() {
         Run this after importing Task Planning or WO &amp; Rev data so Looker Studio charts reflect the latest team assignments.
       </p>
       <div className="flex flex-wrap gap-2 items-center">
-        <button
-          onClick={handleRebuild}
-          disabled={running}
-          className="px-4 py-1.5 rounded text-xs font-bold transition-all"
-          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: running ? 0.6 : 1 }}
-        >
-          {running ? 'Rebuilding…' : '🔄 Rebuild BQ Views'}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleRebuild}
+            disabled={running}
+            className="px-4 py-1.5 rounded text-xs font-bold transition-all"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: running ? 0.6 : 1 }}
+          >
+            {running ? 'Rebuilding…' : '🔄 Rebuild BQ Views'}
+          </button>
+          <span
+            className="relative group cursor-default select-none text-xs font-bold rounded-full w-4 h-4 flex items-center justify-center"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+          >
+            ?
+            <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 rounded px-3 py-2 text-[11px] leading-snug opacity-0 group-hover:opacity-100 transition-opacity z-50"
+              style={{ background: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', border: '1px solid hsl(var(--border))', boxShadow: '0 4px 12px hsl(var(--background) / 0.8)' }}>
+              <strong>When to run:</strong> After every Task Planning or WO &amp; Rev import. Rebuilds the deduped and team-summary views in BigQuery so Looker Studio charts show the correct team assignments. Not needed for Users, Aircraft, Inventory, Tooling, Training, or Delivery Dates imports.
+            </span>
+          </span>
+        </div>
         {result && (
           <div className="flex items-start gap-2 rounded px-3 py-2 text-xs flex-1"
             style={{ background: result.ok ? 'hsl(var(--portal-status-green) / 0.12)' : 'hsl(var(--destructive) / 0.1)', color: result.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
@@ -4541,14 +4553,26 @@ function AircraftSummaryBackfillPanel() {
         Safe to run multiple times — existing S/Ns are skipped.
       </p>
       <div className="flex flex-wrap gap-2 items-center">
-        <button
-          onClick={handleBackfill}
-          disabled={running}
-          className="px-4 py-1.5 rounded text-xs font-bold transition-all"
-          style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: running ? 0.6 : 1 }}
-        >
-          {running ? 'Running…' : '📡 Backfill Dashboard Data'}
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={handleBackfill}
+            disabled={running}
+            className="px-4 py-1.5 rounded text-xs font-bold transition-all"
+            style={{ background: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))', opacity: running ? 0.6 : 1 }}
+          >
+            {running ? 'Running…' : '📡 Backfill Dashboard Data'}
+          </button>
+          <span
+            className="relative group cursor-default select-none text-xs font-bold rounded-full w-4 h-4 flex items-center justify-center"
+            style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))' }}
+          >
+            ?
+            <span className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 rounded px-3 py-2 text-[11px] leading-snug opacity-0 group-hover:opacity-100 transition-opacity z-50"
+              style={{ background: 'hsl(var(--popover))', color: 'hsl(var(--popover-foreground))', border: '1px solid hsl(var(--border))', boxShadow: '0 4px 12px hsl(var(--background) / 0.8)' }}>
+              <strong>When to run:</strong> Once after your first Aircraft import, and again whenever new aircraft serial numbers are added. Seeds the aircraft_summary table so G-Dash and Pulse-Dash have rows to display. Safe to run multiple times — existing S/Ns are skipped automatically.
+            </span>
+          </span>
+        </div>
         {result && (
           <div className="flex items-start gap-2 rounded px-3 py-2 text-xs flex-1"
             style={{ background: result.ok ? 'hsl(var(--portal-status-green) / 0.12)' : 'hsl(var(--destructive) / 0.1)', color: result.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>

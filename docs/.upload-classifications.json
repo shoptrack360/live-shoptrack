@@ -9018,6 +9018,22 @@
       "classifiedAt": 1793811368799,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793811356883_file_E84DQXHaCN.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data management interface showing two buttons (Rebuild BQ Views and Backfill Dashboard Data) with their descriptions. User is asking for clarification on functionality and requesting tooltip instructions.",
+      "fileName": "screenshot-2026-11-04T17-00-00.jpg",
+      "classifiedAt": 1793811707467,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793811600372_file_vB9Kof1-Rx.jpg"
     }
   ]
 }
