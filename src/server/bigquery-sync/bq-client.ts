@@ -360,3 +360,52 @@ export async function ensureTable(
     console.log(`[bq-client] Recreated ${datasetId}.${tableId} with updated schema`);
   }
 }
+
+// ── Run a DML query (DELETE / UPDATE) via the BigQuery Jobs API ───────────────
+// Submits a query job and polls until completion. Returns the number of rows
+// affected (numDmlAffectedRows). Throws on job failure.
+export async function bqRunQuery(query: string): Promise<number> {
+  const sa = getServiceAccount();
+  const token = await getAccessToken();
+  const baseUrl = `https://bigquery.googleapis.com/bigquery/v2/projects/${sa.project_id}`;
+
+  // Submit the job
+  const submitRes = await fetch(`${baseUrl}/jobs`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      configuration: {
+        query: {
+          query,
+          useLegacySql: false,
+        },
+      },
+    }),
+  });
+  if (!submitRes.ok) {
+    const t = await submitRes.text();
+    throw new Error(`[bq-client] Job submit failed ${submitRes.status}: ${t}`);
+  }
+  const job = await submitRes.json() as { jobReference: { jobId: string }; status?: { state: string; errorResult?: { message: string } } };
+  const jobId = job.jobReference.jobId;
+
+  // Poll until done (max 30 s)
+  for (let i = 0; i < 30; i++) {
+    await new Promise(r => setTimeout(r, 1000));
+    const pollRes = await fetch(`${baseUrl}/jobs/${jobId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!pollRes.ok) continue;
+    const status = await pollRes.json() as {
+      status: { state: string; errorResult?: { message: string } };
+      statistics?: { query?: { numDmlAffectedRows?: string } };
+    };
+    if (status.status.state === 'DONE') {
+      if (status.status.errorResult) {
+        throw new Error(`[bq-client] Job ${jobId} failed: ${status.status.errorResult.message}`);
+      }
+      return parseInt(status.statistics?.query?.numDmlAffectedRows ?? '0', 10);
+    }
+  }
+  throw new Error(`[bq-client] Job ${jobId} timed out after 30 s`);
+}

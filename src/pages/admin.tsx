@@ -4578,6 +4578,11 @@ function ImportTab() {
   const [clearing, setClearing]           = useState(false);
   const [clearResult, setClearResult]     = useState<{ ok: boolean; message: string; counts?: Record<string, number> } | null>(null);
 
+  // ── Purge Demo Seed state ──
+  const [purgeConfirm, setPurgeConfirm]   = useState(false);
+  const [purging, setPurging]             = useState(false);
+  const [purgeResult, setPurgeResult]     = useState<{ ok: boolean; message: string; mysqlCounts?: Record<string, number>; bqCounts?: Record<string, number>; bqErrors?: Record<string, string> } | null>(null);
+
   // ── Baseline Snapshot state ──
   interface SnapshotHeader {
     id: number; label: string; createdBy: string; snapshotAt: string;
@@ -4645,6 +4650,26 @@ function ImportTab() {
     }
     setClearing(false);
     setClearConfirm(false);
+  }
+
+  async function handlePurgeDemoSeed() {
+    setPurging(true);
+    setPurgeResult(null);
+    try {
+      const res  = await adminFetch('/api/admin/purge-demo-seed', { method: 'POST' });
+      const data = await res.json() as { ok?: boolean; message?: string; mysqlCounts?: Record<string, number>; bqCounts?: Record<string, number>; bqErrors?: Record<string, string> };
+      setPurgeResult({
+        ok: res.ok && (data.ok ?? true),
+        message: data.message || (res.ok ? 'Done.' : 'Failed.'),
+        mysqlCounts: data.mysqlCounts,
+        bqCounts: data.bqCounts,
+        bqErrors: data.bqErrors,
+      });
+    } catch (err) {
+      setPurgeResult({ ok: false, message: String(err) });
+    }
+    setPurging(false);
+    setPurgeConfirm(false);
   }
 
   function handleModeChange(m: ImportMode) {
@@ -4811,6 +4836,104 @@ function ImportTab() {
             <button
               onClick={() => setClearResult(null)}
               className="px-3 py-1 rounded text-xs font-semibold"
+              style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* ── Purge Demo Seed (MySQL + BigQuery + Watermarks) ── */}
+      <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--portal-status-amber) / 0.5)', background: 'hsl(var(--portal-status-amber) / 0.04)' }}>
+        <p className="text-xs font-bold mb-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+          🧹 Purge Onboarding Demo Data
+        </p>
+        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Permanently removes the demo aircraft (N001XX, N002XX), tasks (T-001, T-002), and work order (WO-0001) seeded at onboarding — from <strong>both MySQL and BigQuery</strong> — and advances the BQ sync watermarks so they can never be replayed by the 30-day backfill. Run this once to clear the slate permanently.
+        </p>
+
+        {!purgeConfirm && !purgeResult && (
+          <button
+            onClick={() => setPurgeConfirm(true)}
+            className="px-4 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
+            style={{ background: 'hsl(var(--portal-status-amber) / 0.15)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.5)' }}
+          >
+            Purge Demo Data
+          </button>
+        )}
+
+        {purgeConfirm && !purgeResult && (
+          <div className="flex items-center gap-3">
+            <p className="text-xs font-semibold" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+              Removes from MySQL + BigQuery. Cannot be undone. Confirm?
+            </p>
+            <button
+              onClick={handlePurgeDemoSeed}
+              disabled={purging}
+              className="px-4 py-1.5 rounded text-xs font-bold tracking-wider transition-all"
+              style={{
+                background: purging ? 'hsl(var(--portal-status-amber) / 0.4)' : 'hsl(var(--portal-status-amber))',
+                color: 'hsl(var(--background))',
+                cursor: purging ? 'not-allowed' : 'pointer',
+              }}
+            >
+              {purging ? 'Purging…' : 'Yes, Purge Demo Data'}
+            </button>
+            {!purging && (
+              <button
+                onClick={() => setPurgeConfirm(false)}
+                className="px-3 py-1.5 rounded text-xs font-semibold"
+                style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
+              >
+                Cancel
+              </button>
+            )}
+          </div>
+        )}
+
+        {purgeResult && (
+          <div>
+            <p className="text-xs font-semibold mb-2" style={{ color: purgeResult.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-amber))' }}>
+              {purgeResult.ok ? '✓' : '⚠'} {purgeResult.message}
+            </p>
+            {purgeResult.mysqlCounts && (
+              <div className="mb-2">
+                <p className="text-[10px] font-bold mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>MySQL rows removed:</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.entries(purgeResult.mysqlCounts).map(([tbl, n]) => (
+                    <span key={tbl} className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold"
+                      style={{ background: 'hsl(var(--muted))', color: n > 0 ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
+                      {tbl}: {n}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {purgeResult.bqCounts && (
+              <div className="mb-2">
+                <p className="text-[10px] font-bold mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>BigQuery rows removed:</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {Object.entries(purgeResult.bqCounts).map(([tbl, n]) => (
+                    <span key={tbl} className="px-2 py-0.5 rounded text-[10px] font-mono font-semibold"
+                      style={{ background: 'hsl(var(--muted))', color: n > 0 ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
+                      {tbl}: {n}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+            {purgeResult.bqErrors && Object.keys(purgeResult.bqErrors).length > 0 && (
+              <div className="mb-2">
+                <p className="text-[10px] font-bold mb-1" style={{ color: 'hsl(var(--portal-status-red))' }}>BQ errors:</p>
+                {Object.entries(purgeResult.bqErrors).map(([tbl, msg]) => (
+                  <p key={tbl} className="text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{tbl}: {msg}</p>
+                ))}
+              </div>
+            )}
+            <button
+              onClick={() => setPurgeResult(null)}
+              className="px-3 py-1 rounded text-xs font-semibold mt-1"
               style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
             >
               Dismiss
