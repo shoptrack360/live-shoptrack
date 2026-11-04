@@ -397,7 +397,7 @@ export default function ProductStructurePage({ productLine, pageTitle, accentCol
                             <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={{
                               background: r.status === 'baselined' ? 'hsl(var(--portal-status-green) / 0.15)' : 'hsl(var(--portal-status-amber) / 0.15)',
                               color: r.status === 'baselined' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-amber))',
-                            }}>{r.status.toUpperCase()}</span>
+                            }}>{(r.status ?? '').toUpperCase()}</span>
                           </td>
                           <td className="px-3 py-2 border-r border-b font-mono text-center" style={{ borderColor: `hsl(var(${accentColor}) / 0.1)`, color: 'hsl(var(--foreground))' }}>{r.taskCount}</td>
                           <td className="px-3 py-2 border-r border-b font-mono text-[10px]" style={{ borderColor: `hsl(var(${accentColor}) / 0.1)`, color: 'hsl(var(--muted-foreground))' }}>
@@ -561,7 +561,7 @@ export default function ProductStructurePage({ productLine, pageTitle, accentCol
                           <span className="px-2 py-0.5 rounded text-[10px] font-bold" style={{
                             background: r.eventType === 'baseline' ? `hsl(var(${accentColor}) / 0.15)` : r.eventType === 'rev_change' ? 'hsl(var(--portal-status-amber) / 0.15)' : 'hsl(var(--portal-status-purple) / 0.15)',
                             color: r.eventType === 'baseline' ? accentVar : r.eventType === 'rev_change' ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--portal-status-purple))',
-                          }}>{r.eventType.replace('_', ' ').toUpperCase()}</span>
+                          }}>{(r.eventType ?? '').replace('_', ' ').toUpperCase()}</span>
                         </td>
                         <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: `hsl(var(${accentColor}) / 0.1)`, color: 'hsl(var(--foreground))' }}>{r.aircraftNumber || '—'}</td>
                         <td className="px-3 py-1.5 border-r border-b font-mono" style={{ borderColor: `hsl(var(${accentColor}) / 0.1)`, color: 'hsl(var(--foreground))' }}>{r.taskNumber || '—'}</td>

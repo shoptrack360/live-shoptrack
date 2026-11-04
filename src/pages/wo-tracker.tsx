@@ -34,8 +34,8 @@ function formatDateTime(iso: string | null): string {
   });
 }
 
-function statusColor(s: string): string {
-  const u = s.toUpperCase();
+function statusColor(s: string | null | undefined): string {
+  const u = (s ?? '').toUpperCase();
   if (u === 'COMPLETE') return 'hsl(var(--portal-status-green))';
   if (u === 'IN PROGRESS') return 'hsl(var(--primary))';
   if (u === 'REWORK') return 'hsl(var(--portal-status-amber))';

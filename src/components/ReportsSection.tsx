@@ -249,8 +249,8 @@ type ReportId = string;
 
 // ─── Status helpers ───────────────────────────────────────────────────────────
 
-function statusColor(v: string): string {
-  const u = v.toUpperCase();
+function statusColor(v: string | null | undefined): string {
+  const u = (v ?? '').toUpperCase();
   if (u === 'COMPLETE' || u === 'CLOSED' || u.startsWith('APPROVED') || u === 'COMPLETED') return 'hsl(var(--portal-status-green))';
   if (u === 'IN PROGRESS') return 'hsl(var(--primary))';
   if (u === 'SCRAP' || u === 'CRITICAL' || u.startsWith('REJECTED')) return 'hsl(var(--portal-status-red))';
@@ -458,8 +458,8 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
   const rows = data ?? [];
 
   const filtered = rows.filter((r) => {
-    if (filters.sn.length && !filters.sn.some(f => r.aircraftNumber.toUpperCase().includes(f.toUpperCase()))) return false;
-    if (filters.task.length && !filters.task.some(f => r.taskNumber.toUpperCase().includes(f.toUpperCase()))) return false;
+    if (filters.sn.length && !filters.sn.some(f => (r.aircraftNumber ?? '').toUpperCase().includes(f.toUpperCase()))) return false;
+    if (filters.task.length && !filters.task.some(f => (r.taskNumber ?? '').toUpperCase().includes(f.toUpperCase()))) return false;
     return true;
   });
 
@@ -617,8 +617,8 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
 
   // ── Task Actuals ─────────────────────────────────────────────────────────────
   const filteredTask = (taskData?.rows ?? []).filter((r) => {
-    if (filters.sn.length && !filters.sn.includes(r.aircraftNumber.toUpperCase())) return false;
-    if (filters.task.length && !filters.task.includes(r.taskNumber.toUpperCase())) return false;
+    if (filters.sn.length && !filters.sn.includes((r.aircraftNumber ?? '').toUpperCase())) return false;
+    if (filters.task.length && !filters.task.includes((r.taskNumber ?? '').toUpperCase())) return false;
     return true;
   });
   const taskTotals = filteredTask.reduce(
@@ -628,8 +628,8 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
 
   // ── WO Actuals ───────────────────────────────────────────────────────────────
   const filteredWo = (woData?.rows ?? []).filter((r) => {
-    if (filters.sn.length && !filters.sn.includes(r.aircraftNumber.toUpperCase())) return false;
-    if (filters.wo.length && !filters.wo.includes(r.workOrder.toUpperCase())) return false;
+    if (filters.sn.length && !filters.sn.includes((r.aircraftNumber ?? '').toUpperCase())) return false;
+    if (filters.wo.length && !filters.wo.includes((r.workOrder ?? '').toUpperCase())) return false;
     return true;
   });
   const woTotals = filteredWo.reduce(
@@ -808,7 +808,7 @@ export function WoTrackerHoursReport({ filters, period, refreshKey = 0 }: {filte
   if (loading) return <LoadingRow />;
 
   const filteredWos = (data?.wos ?? []).filter((w) => {
-    if (filters.wo.length && !filters.wo.includes(w.workOrderNumber.toUpperCase())) return false;
+    if (filters.wo.length && !filters.wo.includes((w.workOrderNumber ?? '').toUpperCase())) return false;
     return true;
   });
 
@@ -2349,7 +2349,7 @@ interface StockroomMovementRow {
 }
 
 function movementTypeColor(t: string): string {
-  switch (t.toUpperCase()) {
+  switch ((t ?? '').toUpperCase()) {
     case 'RECEIVE':    return 'hsl(var(--portal-status-green))';
     case 'ISSUE':      return 'hsl(var(--portal-status-blue))';
     case 'ADJUSTMENT': return 'hsl(var(--portal-status-amber))';

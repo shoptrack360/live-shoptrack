@@ -1284,7 +1284,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
                           {r.hasPasscode ? '•••• ✓' : 'NOT SET'}
                         </td>
                         <td className="px-3 py-1.5 border-r border-b font-semibold" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(r.role) }}>
-                          {ROLE_LABELS[r.role] ?? r.role.toUpperCase()}
+                          {ROLE_LABELS[r.role] ?? (r.role ?? '').toUpperCase()}
                         </td>
                         <td className="px-3 py-1.5 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
                           <ProductLineChips userId={r.id} currentLines={r.productLines} onSaved={loadUsers} />
@@ -1351,7 +1351,7 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
                           <div>{u.username.toLowerCase()}</div>
                           {u.stampNumber && <div className="font-mono text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>#{u.stampNumber}</div>}
                         </td>
-                        <td className="px-3 py-2 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(u.role) }}>{ROLE_LABELS[u.role] ?? u.role.toUpperCase()}</td>
+                        <td className="px-3 py-2 border-r border-b" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(u.role) }}>{ROLE_LABELS[u.role] ?? (u.role ?? '').toUpperCase()}</td>
                         {u.modules.map((m) => {
                     const key = `${u.id}-${m.key}`;
                     const busy = toggling === key;
