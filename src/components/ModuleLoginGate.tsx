@@ -46,14 +46,16 @@ const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
 // Roles NOT listed here (e.g. 'visitor', ) fall back to the
 // userModuleAccess matrix check via GET /api/portal/module-access.
 const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
-  'timesheet':          ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
-  'wo-tracker':         ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
-  'qa':                 ['qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
-  'receiving':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
-  'employee-training':  ['admin', 'system', 'owner', 'helpdesk', 'visitor', ],
-  'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor', ],
-  'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
-  'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', ],
+  // 'kiosk' is included in every module so that kiosk-role sessions can reach
+  // the module login form. The module gate then requires a named-user second login.
+  'timesheet':          ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
+  'wo-tracker':         ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
+  'qa':                 ['qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
+  'receiving':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
+  'employee-training':  ['admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
+  'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
+  'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
+  'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
 };
 
 /**

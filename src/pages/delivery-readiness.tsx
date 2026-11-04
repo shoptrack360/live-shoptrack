@@ -29,10 +29,19 @@ interface DrItem {
   totalOpen:          number;
 }
 
-const SESSION_KEY = 'lst_portal_token';
+// DR uses the main portal token (set by workspace login) for all API calls.
+// A separate DR_SESSION_KEY is used only when the user navigates directly to /delivery-readiness
+// without going through the workspace first — in that case a fresh token is issued and stored
+// in the DR key only, so the main portal token is never overwritten.
+const MAIN_TOKEN_KEY = 'lst_portal_token';
+const DR_SESSION_KEY = 'lst_dr_token';
 
 function getToken(): string {
-  return sessionStorage.getItem(SESSION_KEY) ?? localStorage.getItem(SESSION_KEY) ?? '';
+  // Prefer the main portal token (workspace login); fall back to DR-specific token
+  return sessionStorage.getItem(MAIN_TOKEN_KEY)
+    ?? localStorage.getItem(MAIN_TOKEN_KEY)
+    ?? sessionStorage.getItem(DR_SESSION_KEY)
+    ?? '';
 }
 
 function portalFetch(url: string, init?: RequestInit): Promise<Response> {
@@ -71,7 +80,9 @@ function LoginGate({ onAuth }: { onAuth: (username: string) => void }) {
       });
       const data = await res.json() as { ok?: boolean; token?: string; username?: string; error?: string };
       if (!res.ok || !data.ok || !data.token) { setError(data.error ?? 'Invalid credentials'); return; }
-      sessionStorage.setItem(SESSION_KEY, data.token);
+      // Write to DR-specific key only — never overwrite the main portal token
+      // (which may belong to a kiosk session that must remain intact for workspace auto-return)
+      sessionStorage.setItem(DR_SESSION_KEY, data.token);
       onAuth(data.username ?? stamp.trim());
     } catch { setError('Network error'); }
     finally { setBusy(false); }
@@ -306,6 +317,7 @@ export default function DeliveryReadinessPage() {
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
+    // If a portal token already exists (from workspace login), skip the LoginGate
     if (getToken()) setUsername('—');
   }, []);
 
