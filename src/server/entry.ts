@@ -88,6 +88,7 @@ import admin__employee_training__id__put from "./api/admin/employee-training/[id
 import admin__fix_stuck_sessions__post from "./api/admin/fix-stuck-sessions/POST";
 import admin__grant_test_access__post from "./api/admin/grant-test-access/POST";
 import admin__purge_demo_seed__post from "./api/admin/purge-demo-seed/POST";
+import admin__full_data_reset__post from "./api/admin/full-data-reset/POST";
 import admin__kpi__performance_metrics__get from "./api/admin/kpi/performance-metrics/GET";
 import admin__kpi__performance_metrics__post from "./api/admin/kpi/performance-metrics/POST";
 import admin__kpi__safety_events__get from "./api/admin/kpi/safety-events/GET";
@@ -392,6 +393,7 @@ app.put("/api/admin/employee-training/:id", admin__employee_training__id__put);
 app.post("/api/admin/fix-stuck-sessions", admin__fix_stuck_sessions__post);
 app.post("/api/admin/grant-test-access", admin__grant_test_access__post);
 app.post("/api/admin/purge-demo-seed", admin__purge_demo_seed__post);
+app.post("/api/admin/full-data-reset", admin__full_data_reset__post);
 app.get("/api/admin/kpi/performance-metrics", admin__kpi__performance_metrics__get);
 app.post("/api/admin/kpi/performance-metrics", admin__kpi__performance_metrics__post);
 app.get("/api/admin/kpi/safety-events", admin__kpi__safety_events__get);
