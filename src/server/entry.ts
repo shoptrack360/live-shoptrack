@@ -220,6 +220,7 @@ import tenant_admin__tenants__id__domains__domainId__put from "./api/tenant-admi
 import timesheet__get from "./api/timesheet/GET";
 import timesheet__active__get from "./api/timesheet/active/GET";
 import timesheet__clock_in__post from "./api/timesheet/clock-in/POST";
+import timesheet__resume__post from "./api/timesheet/resume/POST";
 import timesheet__clock_out__post from "./api/timesheet/clock-out/POST";
 import timesheet__dropdowns__get from "./api/timesheet/dropdowns/GET";
 import timesheet__ncr_dropdowns__get from "./api/timesheet/ncr-dropdowns/GET";
@@ -525,6 +526,7 @@ app.put("/api/tenant-admin/tenants/:id/domains/:domainId", tenant_admin__tenants
 app.get("/api/timesheet", timesheet__get);
 app.get("/api/timesheet/active", timesheet__active__get);
 app.post("/api/timesheet/clock-in", timesheet__clock_in__post);
+app.post("/api/timesheet/resume", timesheet__resume__post);
 app.post("/api/timesheet/clock-out", timesheet__clock_out__post);
 app.get("/api/timesheet/dropdowns", timesheet__dropdowns__get);
 app.get("/api/timesheet/ncr-dropdowns", timesheet__ncr_dropdowns__get);

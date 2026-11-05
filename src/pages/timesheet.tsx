@@ -398,16 +398,12 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
     setResuming(true);
     const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
     try {
-      const res = await fetch('/api/timesheet/clock-in', {
+      // Use the dedicated /resume endpoint which skips the active-session guard,
+      // allowing resume of a paused task even while another session is active.
+      const res = await fetch('/api/timesheet/resume', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(portalToken ? { 'X-Portal-Token': portalToken } : {}) },
-        body: JSON.stringify({
-          name: row.name,
-          stampNumber: row.stampNumber,
-          aircraftNumber: row.aircraftNumber,
-          taskNumber: row.taskNumber,
-          rework: row.rework,
-        }),
+        body: JSON.stringify({ pausedRowId: row.id }),
       });
       if (!res.ok) {
         const data = await res.json();
