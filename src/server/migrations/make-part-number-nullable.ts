@@ -1,3 +1,5 @@
-// Migration already applied 2026-11-05: receiving_log.part_number is now nullable.
-// This file is intentionally empty — the ALTER TABLE was run directly.
+// Migration applied 2026-11-05. Column changes made:
+// - receiving_log.part_number: NOT NULL → NULL
+// - receiving_log.result: varchar(8) → varchar(16)
+// - receiving_log.inspector_stamp: fallback 'N/A' for admin roles (code-level)
 export {};

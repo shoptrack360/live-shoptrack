@@ -85,7 +85,7 @@ export default async function handler(req: Request, res: Response) {
       logId,
       riNumber,
       inspectorName: String(inspectorName).trim(),
-      inspectorStamp: inspectorStamp ? String(inspectorStamp).trim() : '',
+      inspectorStamp: inspectorStamp ? String(inspectorStamp).trim() : 'N/A',
       poNumber: String(poNumber).trim(),
       kitNumber: kitNumber ? String(kitNumber).trim() : null,
       partNumber: partNumber ? String(partNumber).trim() : null,

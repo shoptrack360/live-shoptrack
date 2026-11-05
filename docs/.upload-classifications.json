@@ -9472,6 +9472,29 @@
       "classifiedAt": 1793851640160,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793851599990_file_uPcn05Opez.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0088CC",
+        "#1A1A1A",
+        "#00D4FF",
+        "#4CAF50",
+        "#C41E3A",
+        "#FFA500"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a ShipTrack 360 admin interface showing a receiving inspection form with dark theme, blue accents, and status indicators. No user instruction provided to determine placement or generation intent.",
+      "fileName": "screenshot-2026-11-05T04-10-39.jpg",
+      "classifiedAt": 1793851844775,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793851839712_file_ig-YuBzNwZ.jpg"
     }
   ]
 }

@@ -640,7 +640,7 @@ export const receivingLog = mysqlTable('receiving_log', {
   lotNumber:       varchar('lot_number', { length: 64 }),
   serialNumber:    varchar('serial_number', { length: 64 }),
   conditionNotes:  text('condition_notes'),
-  result:          varchar('result', { length: 8 }).notNull(),
+  result:          varchar('result', { length: 16 }).notNull(),
   rncrNumber:      varchar('rncr_number', { length: 32 }),
   stockedAt:       timestamp('stocked_at'),   // set when inspector confirms Move to Stockroom
   createdAt:       timestamp('created_at').defaultNow(),
