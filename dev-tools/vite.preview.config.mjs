@@ -6,9 +6,10 @@
 // instead of the customer's own `npm run dev` directly, for projects whose
 // launch conditions it has verified. See
 // dev-supervisor/docs/preview-launch-selection.md for the exact rules.
-// This file loads the customer's own `vite.config`, adds the two platform
-// plugins the preview dev server needs — dev tools and the HMR gate — only
-// when the customer config does not already register them, and hands Vite
+// This file loads the customer's own `vite.config`, adds the platform
+// plugins the preview dev server needs — the HMR gate, dev tools and render
+// receipts — only when the customer config does not already register them,
+// and hands Vite
 // the customer config file (and its import dependencies) to watch for
 // restarts. The customer's `vite.config` is read here but never modified on
 // disk; nothing in this file writes anything.
@@ -27,7 +28,7 @@
 // entry point instead of two.
 import { loadConfigFromFile, mergeConfig } from 'vite';
 
-import { devToolsPlugin } from './src/vite-plugin.ts';
+import { devToolsPlugin, renderReceiptPlugin } from './src/vite-plugin.ts';
 import { hmrGatePlugin } from './src/vite-hmr-gate-plugin.ts';
 import { activeServePluginNames, safeErrorClassName } from './src/preview-config/active-plugins.ts';
 import { configDependenciesPlugin } from './src/preview-config/config-dependencies.ts';
@@ -85,6 +86,8 @@ export default async function previewConfig(env) {
     const hmrGate = hmrGatePlugin();
     /** @type {import('vite').Plugin} */
     const devTools = devToolsPlugin();
+    /** @type {import('vite').Plugin} */
+    const renderReceipts = renderReceiptPlugin();
 
     /**
      * Resolves which of `candidatePlugins` Vite would treat as active for
@@ -138,10 +141,10 @@ export default async function previewConfig(env) {
     }
 
     // Appended, matching the order app-templates/v8/vite.config.ts registers
-    // them in: hmrGatePlugin(), then devToolsPlugin(). Vite re-sorts the
+    // them in: the gate, dev tools, then render receipts. Vite re-sorts the
     // final plugin list by `enforce` regardless, so this order is cosmetic.
     /** @type {import('vite').Plugin[]} */
-    const candidates = [hmrGate, devTools];
+    const candidates = [hmrGate, devTools, renderReceipts];
 
     /**
      * A `decided` set of platform plugin names as a canonical string key —
@@ -172,23 +175,20 @@ export default async function previewConfig(env) {
     //     against the final one — leaves two copies installed (both
     //     registering the same websocket handlers).
     //
-    // Starting from "add both" and re-deciding against the array that
-    // choice implies converges on a fixed point reachable from that
+    // Starting from "add all candidates" and re-deciding against the array
+    // that choice implies converges on a fixed point reachable from that
     // starting decision, when one is reachable: the set of platform
     // plugins whose presence is self-consistent with what Vite's own
     // filter would keep, given exactly that set. This is not a complete
     // search of the decision space — it follows one path from "include
-    // both," not every possible path, so a fixed point that path never
-    // visits (e.g. "hmr-gate only" when that path only ever alternates
-    // between "both" and "neither") falls back to including every
+    // all candidates," not every possible path, so a fixed point that path
+    // never visits (e.g. "hmr-gate only" when that path only ever alternates
+    // between "all" and "none") falls back to including every
     // candidate even though trying a different starting point would have
     // found it. A customer apply() that keeps toggling as the array grows
     // can also cycle with no fixed point reachable from any starting
-    // decision at all (verified: two customer plugins shadowing the
-    // platform names, one with apply: () => false and the other with
-    // apply: config => config.plugins.length === 5, cycle between {both}
-    // and {hmr-gate only} forever). This loop tracks every decision already
-    // tried on this path, in `seenKeys`, and stops as soon as a repeat
+    // decision at all. This loop tracks every decision already tried on
+    // this path, in `seenKeys`, and stops as soon as a repeat
     // appears on it, fixed point or not: with exactly `candidates.length`
     // platform plugins there are only `2 ** candidates.length` possible
     // decisions (each plugin either included or not), so by the pigeonhole
@@ -251,18 +251,21 @@ export default async function previewConfig(env) {
     const hmrGateInjected = platform.includes(hmrGate);
     /** @type {boolean} */
     const devToolsInjected = platform.includes(devTools);
+    /** @type {boolean} */
+    const renderReceiptsInjected = platform.includes(renderReceipts);
     // The only signal, in preview output, of which plugins this wrapper
     // actually added versus found already active — without it, a false
     // duplicate and a false negative (a missing HMR gate, which breaks
     // Edit mode) look identical from outside. decision=fallback also
     // distinguishes the !converged case above from a clean injection: both
-    // log identical hmr_gate/dev_tools values (every candidate gets
+    // log identical plugin values (every candidate gets
     // injected), but only the fallback risks a duplicate (the search found
     // no fixed point on its one path and gave up, not that Vite's own
-    // filter actually left both candidates inactive).
+    // filter actually left all candidates inactive).
     logger.info(
       `preview_config.plugins.resolved: hmr_gate=${hmrGateInjected ? 'injected' : 'skipped'} ` +
         `dev_tools=${devToolsInjected ? 'injected' : 'skipped'} ` +
+        `render_receipts=${renderReceiptsInjected ? 'injected' : 'skipped'} ` +
         `decision=${converged ? 'fixed_point' : 'fallback'}`
     );
   }

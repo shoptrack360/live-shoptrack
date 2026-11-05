@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { HmrContext, ModuleNode, Plugin, ViteDevServer, WebSocketClient } from 'vite';
+import type { HmrContext, HMRPayload, ModuleNode, Plugin, ViteDevServer, WebSocketClient } from 'vite';
 
 import {
   HMR_BOOT_PATH,
@@ -33,7 +33,9 @@ const MAX_EDIT_HOLD_MS: number = 20 * 60 * 1000;
  * gate held by an active tab editing the same project. The gate clears only when
  * every connected client has sent { active: false } or disconnected.
  *
- * When the gate clears after suppressing at least one update, a full-reload is sent
+ * A checkpoint can hot-apply the pending modules while the owning turn stays active.
+ * Other owners and inline edits block release. Without a successful checkpoint,
+ * when the gate clears after suppressing at least one update, a full-reload is sent
  * so the preview reflects the complete, settled filesystem state. The 5-minute
  * safety timer instead emits `airo:hmr-catchup-reload` so the client can defer
  * that reload while an inline edit is open (AIROBUILD-7781).
@@ -49,11 +51,13 @@ const MAX_EDIT_HOLD_MS: number = 20 * 60 * 1000;
 export function hmrGatePlugin(): Plugin {
   const bootId: string = randomUUID();
   const activeClients: Set<WsSocket> = new Set<WsSocket>();
-  // Clients with an inline edit currently open/saving. Consulted only by the
-  // safety timer; it never suppresses HMR on its own (handleHotUpdate still
+  // Clients with an inline edit currently open/saving block checkpoints and
+  // reloads. This does not suppress ordinary HMR on its own (handleHotUpdate still
   // gates purely on activeClients, so the content-save re-render is unaffected).
   const editHoldClients: Set<WsSocket> = new Set<WsSocket>();
   const closeHandled: WeakSet<WsSocket> = new WeakSet<WsSocket>();
+  const checkpoint = { supported: false, pending: new Map<string, ModuleNode>(), flushing: false, reloadRequired: false, generation: 0 }
+  const application: { awaiting?: { id: string; socket: WsSocket; generation: number } } = {};
   let suppressedCount: number = 0;
   let safetyTimer: ReturnType<typeof setTimeout> | null = null;
   // Cumulative time the current gate has been held by the safety timer, summed
@@ -63,13 +67,16 @@ export function hmrGatePlugin(): Plugin {
   let heldMs: number = 0;
 
   function maybeReload(server: ViteDevServer): void {
-    if (activeClients.size > 0) return;
+    if (activeClients.size > 0 || editHoldClients.size > 0) return;
     if (safetyTimer !== null) {
       clearTimeout(safetyTimer);
       safetyTimer = null;
     }
     if (suppressedCount > 0) {
       suppressedCount = 0;
+      checkpoint.pending.clear();
+      delete application.awaiting;
+      checkpoint.reloadRequired = false;
       server.ws.send({ type: 'full-reload' });
     }
   }
@@ -81,12 +88,12 @@ export function hmrGatePlugin(): Plugin {
     socket.once('close', () => {
       activeClients.delete(socket);
       editHoldClients.delete(socket);
+      if (application.awaiting?.socket === socket) delete application.awaiting;
       maybeReload(server);
     });
   }
 
   function activateForClient(server: ViteDevServer, socket: WsSocket): void {
-    if (activeClients.size === 0) suppressedCount = 0;
     activeClients.add(socket);
     ensureCloseCleanup(server, socket);
     if (safetyTimer !== null) clearTimeout(safetyTimer);
@@ -118,6 +125,9 @@ export function hmrGatePlugin(): Plugin {
       // back. Hand catchup to the client via a custom event; error-client
       // defers that reload while an edit is open (AIROBUILD-7781).
       suppressedCount = 0;
+      checkpoint.pending.clear();
+      delete application.awaiting;
+      checkpoint.reloadRequired = false;
       if (count > 0) {
         server.config.logger.warn(
           `[airo-hmr-gate] safety timer forced a reload — ${count} update(s) suppressed without a turn-end signal`,
@@ -140,8 +150,72 @@ export function hmrGatePlugin(): Plugin {
   return {
     name: 'airo-hmr-gate',
     apply: 'serve',
+    transformIndexHtml() { return checkpoint.supported ? [{ tag: 'script', injectTo: 'head-prepend', children: 'window.__airoHmrCheckpointSupported=true;' }] : []; },
 
     configureServer(server: ViteDevServer): (() => void) | void {
+      checkpoint.supported = server.config.plugins?.some(plugin => plugin.name === 'airo-render-receipts') ?? false;
+      // Vite also emits reloads outside handleHotUpdate (HTML, add/delete and
+      // late Fast Refresh invalidation). Keep those behind the same gate.
+      const hot = server.environments?.client.hot;
+      if (hot) {
+        const send = hot.send.bind(hot);
+        const updates: Extract<HMRPayload, { type: 'update' }>[] = [];
+        hot.send = ((...args: [HMRPayload] | [string, unknown?]): void => {
+          const payload = args[0];
+          if (typeof payload !== 'string' && payload.type === 'full-reload' && (activeClients.size > 0 || editHoldClients.size > 0 || checkpoint.flushing)) {
+            checkpoint.reloadRequired = true;
+            suppressedCount++;
+            send('airo:checkpoint-invalidated', { reason: 'reload_required' });
+            return;
+          }
+          if (typeof payload !== 'string' && payload.type === 'update' && checkpoint.flushing) {
+            updates.push(payload);
+            return;
+          }
+          Reflect.apply(send, undefined, args);
+        }) as typeof hot.send;
+        server.ws.on('airo:hmr-reload-permission', (data: { id?: unknown }, client: WebSocketClient): void => {
+          if (typeof data?.id !== 'string' || data.id.length > 128) return;
+          const blocked = editHoldClients.size > 0 || [...activeClients].some(socket => socket !== client.socket);
+          client.send('airo:hmr-reload-permission-result', { id: data.id, permitted: !blocked && !checkpoint.flushing });
+        });
+        // Dispatch is provisional: only verified application retires catch-up debt.
+        server.ws.on('airo:hmr-checkpoint-applied', (data: { id?: unknown }, client: WebSocketClient): void => {
+          const awaiting = application.awaiting;
+          if (!awaiting || data?.id !== awaiting.id || client.socket !== awaiting.socket) return;
+          delete application.awaiting;
+          if (awaiting.generation !== checkpoint.generation || checkpoint.reloadRequired) return;
+          suppressedCount = 0;
+        });
+        server.ws.on('airo:hmr-checkpoint', (data: { id?: unknown }, client: WebSocketClient): void => {
+          if (typeof data?.id !== 'string' || data.id.length > 128) return;
+          const id = data.id;
+          const blocked = (): boolean => editHoldClients.size > 0 || [...activeClients].some(socket => socket !== client.socket);
+          const reply = (status: string): void => client.send('airo:hmr-checkpoint-result', { id, status });
+          if (blocked()) { reply('checkpoint_blocked'); return; }
+          if (checkpoint.flushing) { reply('checkpoint_busy'); return; }
+          if (checkpoint.reloadRequired) { reply('reload_required'); return; }
+          const generation = checkpoint.generation;
+          checkpoint.flushing = true;
+          updates.length = 0;
+          void (async (): Promise<void> => {
+            try {
+              for (const module of checkpoint.pending.values()) await server.reloadModule(module);
+              if (blocked() || generation !== checkpoint.generation) { reply('checkpoint_superseded'); return; }
+              if (checkpoint.reloadRequired) { reply('reload_required'); return; }
+              const batch = [...new Map(updates.flatMap(message => message.updates).map(update => [JSON.stringify(update), update])).values()];
+              application.awaiting = { id, socket: client.socket, generation };
+              client.send('airo:hmr-checkpoint-result', { id, status: 'dispatched', updates: batch });
+              if (batch.length > 0) send({ type: 'update', updates: batch });
+              checkpoint.pending.clear();
+            } catch (cause: unknown) {
+              server.config.logger.warn(`[airo-hmr-gate] checkpoint dispatch failed (${cause instanceof Error ? 'runtime_error' : 'unknown_error'})`);
+              checkpoint.reloadRequired = true;
+              reply('reload_required');
+            } finally { checkpoint.flushing = false; updates.length = 0; maybeReload(server); }
+          })();
+        });
+      }
       server.middlewares.use(HMR_BOOT_PATH, (_request: IncomingMessage, response: ServerResponse): void => {
         response.setHeader('Content-Type', 'application/json');
         response.setHeader('Cache-Control', 'no-store');
@@ -169,6 +243,12 @@ export function hmrGatePlugin(): Plugin {
         },
       );
 
+      server.httpServer?.once('close', (): void => {
+        if (safetyTimer !== null) clearTimeout(safetyTimer);
+        checkpoint.pending.clear();
+        delete application.awaiting;
+      });
+
       // The client reports whether an inline edit is open/saving so the safety
       // timer above can tell a long edit from a vanished client.
       server.ws.on('airo:edit-hold', (data: { active?: boolean }, client: WebSocketClient) => {
@@ -177,6 +257,7 @@ export function hmrGatePlugin(): Plugin {
           ensureCloseCleanup(server, client.socket);
         } else {
           editHoldClients.delete(client.socket);
+          maybeReload(server);
         }
       });
 
@@ -195,6 +276,12 @@ export function hmrGatePlugin(): Plugin {
     handleHotUpdate(_ctx: HmrContext): ModuleNode[] | void {
       if (activeClients.size === 0) return;
       suppressedCount++;
+      checkpoint.generation++;
+      for (const module of _ctx.modules) {
+        if (!module.id) continue;
+        if (checkpoint.pending.size >= 3000 && !checkpoint.pending.has(module.id)) { checkpoint.reloadRequired = true; break; }
+        checkpoint.pending.set(module.id, module);
+      }
       return [];
     },
   };

@@ -11,6 +11,8 @@ interface OperationRecord { payload: string; promise: Promise<VisualResult>; can
 interface Session { id: string; epoch: number; expiresAt: number; origin: string; ledger: Map<string, OperationRecord> }
 interface Proposal { id: string; revision: number; node: HTMLElement; timer: ReturnType<typeof setTimeout> }
 export interface VisualReceiverDependencies {
+  prepareReload?: (() => Promise<void>) | undefined
+  checkpoint?: ((check: () => void) => Promise<void>) | undefined
   capture: () => Promise<string>
   sourceRevision: () => string | null
   sourceAcknowledgement: boolean
@@ -112,7 +114,7 @@ export class VisualReceiver {
     }
     const request: VisualMessage = parsed.data
     if (request.type === 'VISUAL_EDIT_HELLO') {
-      this.reply({ type: 'VISUAL_EDIT_CAPABILITIES', handshakeId: request.handshakeId, protocolVersion: 1, previewInstanceId: this.previewInstanceId, status: request.supportedVersions.includes(1) ? 'completed' : 'unsupported_version', operations: ['observe', 'verify', 'inspect', 'highlight', 'clearHighlight', 'setView', 'awaitSource', 'getState', 'closeSession'], sourceAcknowledgement: this.dependencies.sourceAcknowledgement, viewportPresets: [], captureFormats: ['image/png'], captureFidelity: 'dom-reconstruction', limits: VISUAL_LIMITS }, event.origin)
+      this.reply({ type: 'VISUAL_EDIT_CAPABILITIES', handshakeId: request.handshakeId, protocolVersion: 1, previewInstanceId: this.previewInstanceId, status: request.supportedVersions.includes(1) ? 'completed' : 'unsupported_version', operations: [...(this.dependencies.checkpoint ? ['checkpoint', 'prepareReload'] : []), 'observe', 'verify', 'inspect', 'highlight', 'clearHighlight', 'setView', 'awaitSource', 'getState', 'closeSession'], sourceAcknowledgement: this.dependencies.sourceAcknowledgement, viewportPresets: [], captureFormats: ['image/png'], captureFidelity: 'dom-reconstruction', limits: VISUAL_LIMITS }, event.origin)
       return
     }
     const operation: string = request.type === 'VISUAL_EDIT_REQUEST' ? request.operation : request.type
@@ -252,8 +254,52 @@ export class VisualReceiver {
       })])
     } finally { clearTimeout(timer.id) }
   }
-  private async ready(check: () => void, selectors?: string[]): Promise<void> {
-    const deadline: number = Date.now() + 3000
+  private async layoutSample(deadline: number, backgroundDeadline: number): Promise<void> {
+    await new Promise<void>((resolve, reject) => {
+      const pending: { frame?: number; sample?: ReturnType<typeof setTimeout>; timeout?: ReturnType<typeof setTimeout> } = {}
+      const finish = (error?: Error): void => {
+        if (pending.frame !== undefined) cancelAnimationFrame(pending.frame)
+        clearTimeout(pending.sample)
+        clearTimeout(pending.timeout)
+        document.removeEventListener('visibilitychange', schedule)
+        if (error) reject(error)
+        else resolve()
+      }
+      const schedule = (): void => {
+        if (pending.frame !== undefined) cancelAnimationFrame(pending.frame)
+        clearTimeout(pending.sample)
+        clearTimeout(pending.timeout)
+        const limit = document.hidden ? backgroundDeadline : deadline
+        if (Date.now() >= limit) { finish(new Error('operation_timeout')); return }
+        pending.timeout = setTimeout(() => finish(new Error('operation_timeout')), limit - Date.now())
+        // Hidden documents may never receive a frame. These samples establish layout
+        // stability for DOM reconstruction, not browser paint or animation fidelity.
+        const sampled = (): void => finish(Date.now() >= limit ? new Error('operation_timeout') : undefined)
+        if (document.hidden) pending.sample = setTimeout(sampled, 50)
+        else pending.frame = requestAnimationFrame(sampled)
+      }
+      document.addEventListener('visibilitychange', schedule)
+      schedule()
+    })
+  }
+  private async pauseLoopingAnimations(paused: Animation[], deadline: number): Promise<void> {
+    for (const animation of document.getAnimations()) {
+      const effect = animation.effect
+      if (animation.playState !== 'running' || effect?.getTiming().iterations !== Infinity) continue
+      if (!(effect instanceof KeyframeEffect) || !(effect.target instanceof Element)) throw new Error('capture_surface_unsupported')
+      if (effect.target.closest(VISUAL_OVERLAYS)) continue
+      paused.push(animation)
+      const currentTime = animation.currentTime
+      animation.pause()
+      // Complete the pending pause without waiting for a foreground render frame.
+      if (currentTime !== null) animation.currentTime = currentTime
+    }
+    await this.bounded(Promise.all(paused.map((animation: Animation) => animation.ready)), deadline)
+  }
+  private async ready(check: () => void, operationDeadline: number, selectors?: string[]): Promise<void> {
+    const started = Date.now()
+    const backgroundDeadline = Math.min(operationDeadline, started + 8000)
+    const deadline = document.hidden ? backgroundDeadline : Math.min(operationDeadline, started + 3000)
     await this.bounded(document.fonts.ready, deadline)
     check()
     if ([...document.fonts].some((font: FontFace): boolean => font.status === 'error')) throw new Error('asset_unavailable')
@@ -264,7 +310,7 @@ export class VisualReceiver {
     const layout: () => string = (): string => JSON.stringify([...this.visibleElements(), ...(selectors ? this.verificationElements(selectors).flat() : [])].map((element: HTMLElement): string => this.identity(element)))
     const before: string = layout()
     for (let frame: number = 0; frame < 3; frame++) {
-      await this.bounded(new Promise<void>((resolve: () => void): void => { requestAnimationFrame((): void => resolve()) }), deadline)
+      await this.layoutSample(deadline, backgroundDeadline)
       check()
       if (before !== layout()) throw new Error('unstable_capture')
     }
@@ -272,6 +318,10 @@ export class VisualReceiver {
   private async execute(request: VisualRequest, session: Session, record: OperationRecord, deadline: number): Promise<VisualResult> {
     const expected: VisualExpected | undefined = 'expected' in request ? request.expected : undefined
     const check: () => void = (): void => this.check(session, record, deadline, expected)
+    const paused: Animation[] = []
+    const visibility = { background: document.hidden }
+    const trackVisibility = (): void => { visibility.background ||= document.hidden }
+    document.addEventListener('visibilitychange', trackVisibility)
     try {
       check()
       const result: VisualResult = this.result(request, request.operation)
@@ -292,8 +342,10 @@ export class VisualReceiver {
             warnings.push(new Error('source_revision_unavailable', { cause }).message)
           }
           if (this.dependencies.sourceRevision() === null && !warnings.includes('source_revision_unavailable')) warnings.push('source_revision_unverified')
-          if (request.operation === 'verify') await this.settle(check, Math.min(deadline, Date.now() + 2000), request.params.targets)
-          else await this.ready(check)
+          await this.pauseLoopingAnimations(paused, deadline)
+          if (paused.length) warnings.push('animations_temporarily_paused_still_capture')
+          if (request.operation === 'verify') await this.settle(check, deadline, request.params.targets)
+          else await this.ready(check, deadline)
           const state: VisualState = this.state()
           const elements: HTMLElement[] = this.visibleElements()
           const observation: Observation = { id: crypto.randomUUID(), state, elements: new Map<string, { element: HTMLElement; identity: string }>() }
@@ -312,11 +364,17 @@ export class VisualReceiver {
             const matches: HTMLElement[] = targetElements![index]!
             return { selector, elements: matches.slice(0, VISUAL_LIMITS.maxTargets).map((element: HTMLElement): unknown => this.inspectElement(element, register(element))), ambiguous: matches.length > 1, missing: matches.length === 0, truncated: matches.length > VISUAL_LIMITS.maxTargets }
           }) : undefined
+          if (state.sourceRevision !== null) {
+            await this.dependencies.refreshSource()
+            if (state.sourceRevision !== this.dependencies.sourceRevision()) throw new Error('unstable_capture')
+          }
           const screenshot: string = await this.bounded(this.dependencies.capture(), deadline)
+          if (state.sourceRevision !== null) await this.dependencies.refreshSource()
           check()
           if (JSON.stringify(state) !== JSON.stringify(this.state())) throw new Error('unstable_capture')
           for (const handle of observation.elements.keys()) this.target(observation, handle)
           this.observation = observation
+          if (visibility.background) warnings.push('background_still_capture')
           result.result = { observationId: observation.id, screenshot, candidates, ...(targets && { targets }), truncated: elements.length > candidates.length, capturedAt: new Date().toISOString(), warnings, activeTrialIds: [], image: { width: innerWidth, height: innerHeight, scale: 1, cropOrigin: { x: scrollX, y: scrollY } } }
           result.state = state
           break
@@ -370,19 +428,35 @@ export class VisualReceiver {
         case 'awaitSource': {
           await this.dependencies.refreshSource()
           if (!this.dependencies.sourceAcknowledgement || this.dependencies.sourceRevision() === null) throw new Error('unsupported_operation')
-          await this.ready(check)
+          await this.ready(check, deadline)
           if (this.dependencies.sourceRevision() !== request.params.targetSourceRevision) throw new Error('revision_conflict')
           const state: VisualState = this.state()
           if (state.route !== request.params.route || state.viewport.width !== request.params.viewport.width || state.viewport.height !== request.params.viewport.height) throw new Error('stale_observation')
           result.state = state; break
         }
-        case 'getState': result.result = { currentSourceRevision: await this.dependencies.refreshSource(), proposal: this.proposal ? { id: this.proposal.id, revision: this.proposal.revision } : null }; result.state = this.state(); break
+        case 'prepareReload': {
+          if (!this.dependencies.prepareReload) throw new Error('unsupported_operation')
+          await this.bounded(this.dependencies.prepareReload(), deadline)
+          check(); break
+        }
+        case 'checkpoint': {
+          if (!this.dependencies.checkpoint) throw new Error('unsupported_operation')
+          await this.bounded(this.dependencies.checkpoint(check), deadline)
+          check()
+          await this.pauseLoopingAnimations(paused, deadline)
+          await this.ready(check, deadline)
+          result.state = this.state(); break
+        }
+        case 'getState': result.result = { checkpointSupported: !!this.dependencies.checkpoint, currentSourceRevision: await this.dependencies.refreshSource(), proposal: this.proposal ? { id: this.proposal.id, revision: this.proposal.revision } : null }; result.state = this.state(); break
         case 'closeSession': this.close(); result.effectState = 'cleared'; break
       }
       return result
     } catch (error: unknown) {
       const code: string = error instanceof Error ? error.message : 'capture_failed'
-      return this.result(request, request.operation, ['invalid_selector', 'target_scan_limit_exceeded', 'source_revision_unavailable', 'capture_surface_unsupported', 'capture_limit_exceeded', 'cancelled', 'stale_session', 'operation_timeout', 'stale_observation', 'target_missing', 'asset_unavailable', 'unstable_capture', 'render_timeout', 'unsupported_operation', 'revision_conflict'].includes(code) ? code : 'capture_failed')
+      return this.result(request, request.operation, ['checkpoint_blocked', 'checkpoint_busy', 'checkpoint_superseded', 'checkpoint_failed', 'checkpoint_timeout', 'reload_required', 'invalid_selector', 'target_scan_limit_exceeded', 'source_revision_unavailable', 'capture_surface_unsupported', 'capture_limit_exceeded', 'cancelled', 'stale_session', 'operation_timeout', 'stale_observation', 'target_missing', 'asset_unavailable', 'unstable_capture', 'render_timeout', 'unsupported_operation', 'revision_conflict'].includes(code) ? code : 'capture_failed')
+    } finally {
+      document.removeEventListener('visibilitychange', trackVisibility)
+      for (const animation of paused) if (animation.playState === 'paused') animation.play()
     }
   }
   private inspectElement(element: HTMLElement, handle: string): unknown {
@@ -396,12 +470,13 @@ export class VisualReceiver {
     return { ...this.candidate(element, handle), styles: this.styles(element), parent: parent ? { tag: parent.tagName, bounds: this.candidate(parent, handle).bounds, styles: this.styles(parent) } : null, hitTests: samples, sourceHint: { file: element.getAttribute('data-source-file'), confidence: 'hint' } }
   }
   private async settle(check: () => void, deadline: number, selectors: string[]): Promise<void> {
+    const retryDeadline = Math.min(deadline, Date.now() + (document.hidden ? 8000 : 2000))
     // Wait for finite scroll/reveal motion without disabling it or relaxing handle checks.
     for (;;) {
       check()
-      try { await this.ready(check, selectors); return }
+      try { await this.ready(check, deadline, selectors); return }
       catch (cause: unknown) {
-        if (!(cause instanceof Error) || cause.message !== 'unstable_capture' || Date.now() >= deadline) throw cause
+        if (!(cause instanceof Error) || cause.message !== 'unstable_capture' || Date.now() >= retryDeadline) throw cause
         await this.bounded(new Promise<void>((resolve: () => void): void => { setTimeout(resolve, 50) }), deadline)
       }
     }

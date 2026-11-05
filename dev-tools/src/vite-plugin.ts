@@ -1,3 +1,5 @@
+import { instrumentSource } from './visual-edit/receipt-transform'
+export { renderReceiptPlugin } from './visual-edit/receipt-transform'
 import type { HtmlTagDescriptor, Plugin } from 'vite'
 import { V7_CONFIG } from '../v7-config'
 import { createSourceRevisionTracker } from './visual-edit/source-revision'
@@ -204,8 +206,9 @@ const RAF_GATE_INSTALLER_TAG: HtmlTagDescriptor = {
  */
 export function devToolsInjectorPlugin(): Plugin {
   const visualSource: ReturnType<typeof createSourceRevisionTracker> = createSourceRevisionTracker()
+  const runtime = { root: '' }
   return {
-    configureServer: visualSource.configure,
+    configureServer(server) { runtime.root = server.config.root; visualSource.configure(server) },
     name: 'dev-tools-injector',
     apply: 'serve', // Only apply in development mode
     enforce: 'pre', // Run before other plugins
@@ -223,6 +226,7 @@ export function devToolsInjectorPlugin(): Plugin {
       order: 'pre',
       handler(code: string, id: string, options?: { ssr?: boolean }): string | null {
       if (!options?.ssr) visualSource.transformed(code, id)
+      const instrumented = options?.ssr ? undefined : instrumentSource(code, id, runtime.root)
       // Use v7-specific entry points
       const isEntryPoint = V7_CONFIG.entryPoints.some(entry => id.includes(entry)) ||
                           (V7_CONFIG.hasEntryClient && id.includes('entry-client.tsx'))
@@ -231,7 +235,7 @@ export function devToolsInjectorPlugin(): Plugin {
         console.log('🔧 Injecting dev tools initialization into v7 entry point...')
         
         // Add dev tools import and initialization after React import
-        let result = code
+        let result = instrumented ?? code
         
         // Find the last import statement
         const importRegex = /import.*from.*['"];?\s*$/gm
@@ -249,7 +253,7 @@ export function devToolsInjectorPlugin(): Plugin {
         return result
       }
       
-      return null
+      return instrumented ?? null
       }
     }
   }

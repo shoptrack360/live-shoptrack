@@ -376,7 +376,7 @@ describe('preview launch wrapper — dedupe', () => {
     // function apply whose result depends on the final plugin count can.)
     const fixtureDir: string = await createFixture(
       `import { hmrGatePlugin } from './dev-tools/src/vite-hmr-gate-plugin.ts';\n` +
-        `const conditional = { ...hmrGatePlugin(), apply: (config) => config.plugins.length === 1 };\n` +
+        `const conditional = { ...hmrGatePlugin(), apply: (config) => config.plugins.filter(p => p.name !== 'airo-render-receipts').length === 1 };\n` +
         `export default { plugins: [conditional] };\n`,
       'js'
     );
@@ -400,7 +400,7 @@ describe('preview launch wrapper — dedupe', () => {
     // moved on — so it still installs two HMR gates here.
     const fixtureDir: string = await createFixture(
       `import { hmrGatePlugin } from './dev-tools/src/vite-hmr-gate-plugin.ts';\n` +
-        `const conditional = { ...hmrGatePlugin(), apply: (config) => config.plugins.length > 1 };\n` +
+        `const conditional = { ...hmrGatePlugin(), apply: (config) => config.plugins.filter(p => p.name !== 'airo-render-receipts').length > 1 };\n` +
         `export default { plugins: [conditional] };\n`,
       'js'
     );
@@ -431,11 +431,11 @@ describe('preview launch wrapper — dedupe', () => {
     const fixtureDir: string = await createFixture(
       `const customerHmrGate = {\n` +
         `  name: 'airo-hmr-gate',\n` +
-        `  apply: (config) => [3, 5].includes(config.plugins.length),\n` +
+        `  apply: (config) => [3, 5].includes(config.plugins.filter(p => p.name !== 'airo-render-receipts').length),\n` +
         `};\n` +
         `const customerDevTools = {\n` +
         `  name: 'dev-tools-injector',\n` +
-        `  apply: (config) => [4, 5].includes(config.plugins.length),\n` +
+        `  apply: (config) => [4, 5].includes(config.plugins.filter(p => p.name !== 'airo-render-receipts').length),\n` +
         `};\n` +
         `export default { plugins: [customerHmrGate, customerDevTools] };\n`,
       'js'
@@ -460,7 +460,7 @@ describe('preview launch wrapper — dedupe', () => {
       `const customerHmrGate = { name: 'airo-hmr-gate', apply: () => false };\n` +
         `const customerDevTools = {\n` +
         `  name: 'dev-tools-injector',\n` +
-        `  apply: (config) => config.plugins.length === 5,\n` +
+        `  apply: (config) => config.plugins.filter(p => p.name !== 'airo-render-receipts').length === 5,\n` +
         `};\n` +
         `export default {\n` +
         `  plugins: [customerHmrGate, customerDevTools],\n` +
@@ -699,13 +699,13 @@ describe('preview launch wrapper — build and no-config', () => {
     expect(recorded.some((msg: string): boolean => msg.includes('preview_config.plugin_apply.failed'))).toBe(true);
   }, 60000);
 
-  // Both of the following import the wrapper's default export directly
+  // The following logging cases import the wrapper's default export directly
   // (bypassing a real server boot) specifically to capture its `info` log,
   // the same technique the logger-wiring test above uses for `warn` — a
   // real createServer run has no supported way to intercept a specific
   // customLogger call without also silencing or redirecting the rest of
   // Vite's own output.
-  it('logs preview_config.plugins.resolved with both plugins injected for an empty config', async () => {
+  it('logs preview_config.plugins.resolved with all three plugins injected for an empty config', async () => {
     const fixtureDir: string = await createFixture(
       `export default {\n` +
         `  customLogger: {\n` +
@@ -738,16 +738,18 @@ describe('preview launch wrapper — build and no-config', () => {
           msg.includes('preview_config.plugins.resolved') &&
           msg.includes('hmr_gate=injected') &&
           msg.includes('dev_tools=injected') &&
+          msg.includes('render_receipts=injected') &&
           msg.includes('decision=fixed_point')
       )
     ).toBe(true);
   }, 60000);
 
-  it('logs preview_config.plugins.resolved with hmr_gate=skipped when the customer config already registers it', async () => {
+  it.each([false, true])('logs skipped customer plugins and render receipt injection (customer receipts: %s)', async (customerReceipts: boolean) => {
     const fixtureDir: string = await createFixture(
       `import { hmrGatePlugin } from './dev-tools/src/vite-hmr-gate-plugin.ts';\n` +
+        `import { renderReceiptPlugin } from './dev-tools/src/vite-plugin.ts';\n` +
         `export default {\n` +
-        `  plugins: [hmrGatePlugin()],\n` +
+        `  plugins: [hmrGatePlugin()${customerReceipts ? ', renderReceiptPlugin()' : ''}],\n` +
         `  customLogger: {\n` +
         `    hasWarned: false,\n` +
         `    hasErrorLogged: () => false,\n` +
@@ -777,7 +779,8 @@ describe('preview launch wrapper — build and no-config', () => {
         (msg: string): boolean =>
           msg.includes('preview_config.plugins.resolved') &&
           msg.includes('hmr_gate=skipped') &&
-          msg.includes('dev_tools=injected')
+          msg.includes('dev_tools=injected') &&
+          msg.includes(`render_receipts=${customerReceipts ? 'skipped' : 'injected'}`)
       )
     ).toBe(true);
   }, 60000);

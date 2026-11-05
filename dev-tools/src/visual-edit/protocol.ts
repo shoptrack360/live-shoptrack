@@ -26,7 +26,7 @@ export type VisualCommand =
   | { operation: 'clearHighlight'; params: { proposalId: string; revision: number } }
   | { operation: 'setView'; params: { scroll: { x: number; y: number } }; expected: VisualExpected }
   | { operation: 'awaitSource'; params: { targetSourceRevision: string; route: string; viewport: { width: number; height: number } } }
-  | { operation: 'getState' | 'closeSession'; params: Record<string, never> }
+  | { operation: 'getState' | 'closeSession' | 'checkpoint' | 'prepareReload'; params: Record<string, never> }
 
 const identifier: z.ZodType<string> = z.string().min(1).max(128).regex(/^[A-Za-z0-9_-]+$/)
 const coordinate: z.ZodType<number> = z.number().finite().min(0).max(100000)
@@ -39,7 +39,7 @@ export const visualCommandSchema: z.ZodType<VisualCommand> = z.union([
   z.object({ operation: z.literal('clearHighlight'), params: z.object({ proposalId: identifier, revision: z.number().int().positive() }) }),
   z.object({ operation: z.literal('setView'), params: z.object({ scroll: z.object({ x: coordinate, y: coordinate }) }), expected }),
   z.object({ operation: z.literal('awaitSource'), params: z.object({ targetSourceRevision: identifier, route: z.string().min(1).max(2048), viewport: z.object({ width: z.number().int().positive().max(VISUAL_LIMITS.maxDimension), height: z.number().int().positive().max(VISUAL_LIMITS.maxDimension) }) }) }),
-  z.object({ operation: z.enum(['getState', 'closeSession']), params: z.object({}).strict() }),
+  z.object({ operation: z.enum(['getState', 'closeSession', 'checkpoint', 'prepareReload']), params: z.object({}).strict() }),
 ])
 
 export interface VisualIdentity {

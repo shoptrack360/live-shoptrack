@@ -4,6 +4,8 @@ import { constants, type Stats } from 'node:fs'
 import { open, readdir, type FileHandle } from 'node:fs/promises'
 import { relative, resolve, sep } from 'node:path'
 import type { HtmlTagDescriptor, ViteDevServer } from 'vite'
+import { installRenderReceipts } from './render-receipts'
+import { cssReceiptProperty } from './receipt-transform'
 
 interface Snapshot { revision: string; files: Map<string, string> }
 interface SourceRevisionTracker {
@@ -25,6 +27,9 @@ function failureDiagnostic(event: string, cause: unknown): string {
     : { reason: cause instanceof Error && cause.message === 'limit_exceeded' ? 'request_limit' : 'invalid_request' }) })
 }
 const READ_CHUNK_BYTES: number = 64 * 1024
+// Receipt hashes increase the request size independently of source-file bytes.
+// This transport limit is separate from the file-count and source-byte limits.
+const MAX_REQUEST_BYTES: number = 4 * 1024 * 1024
 const MAX_FILES: number = 3000
 const MAX_BYTES: number = 32 * 1024 * 1024
 const EXCLUDED: ReadonlySet<string> = new Set<string>(['node_modules', '.git', '.airo', 'dist', 'dev-tools', 'source-mapper', 'airo-secrets'])
@@ -34,6 +39,7 @@ const hash: (value: string | Buffer) => string = (value: string | Buffer): strin
 /** Attests a stable load against the bytes Vite transformed, not Git HEAD or a browser token. */
 export function createSourceRevisionTracker(): SourceRevisionTracker {
   const state: { server?: ViteDevServer; compiled: Map<string, string> } = { compiled: new Map<string, string>() }
+  const documents = new Map<string, Snapshot>()
   async function snapshot(): Promise<Snapshot> {
     if (!state.server) throw new Error('source_revision_unavailable')
     const root: string = state.server.config.root
@@ -97,14 +103,14 @@ export function createSourceRevisionTracker(): SourceRevisionTracker {
         if (req.method !== 'POST') { res.statusCode = 405; res.end(); return }
         const chunks: Buffer[] = []
         const size: { bytes: number } = { bytes: 0 }
-        req.on('data', (chunk: Buffer): void => { size.bytes += chunk.length; if (size.bytes <= 65536) chunks.push(chunk) })
+        req.on('data', (chunk: Buffer): void => { size.bytes += chunk.length; if (size.bytes <= MAX_REQUEST_BYTES) chunks.push(chunk) })
         req.on('end', (): void => {
           void (async (): Promise<void> => {
             try {
-              if (size.bytes > 65536) throw new Error('limit_exceeded')
+              if (size.bytes > MAX_REQUEST_BYTES) throw new Error('limit_exceeded')
               const body: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'))
               if (!body || typeof body !== 'object') throw new Error('invalid_request')
-              const input: { revision?: unknown; modules?: unknown } = body
+              const input: { revision?: unknown; modules?: unknown; receipts?: unknown; checkpoint?: unknown } = body
               const current: Snapshot = await snapshot()
               const modules: unknown = input.modules
               const valid: boolean = input.revision === current.revision && Array.isArray(modules) && modules.length > 0 && modules.length <= MAX_FILES && modules.every((module: unknown): boolean => {
@@ -113,7 +119,19 @@ export function createSourceRevisionTracker(): SourceRevisionTracker {
                 return current.files.has(path) && current.files.get(path) === state.compiled.get(path)
               })
               res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store')
-              res.end(JSON.stringify({ currentSourceRevision: current.revision, sourceRevision: valid ? current.revision : null }))
+              const baseline = typeof input.revision === 'string' ? documents.get(input.revision) : undefined
+              const receipts = Array.isArray(input.receipts) && input.receipts.length <= MAX_FILES ? input.receipts : []
+              const evidence = new Map<string, string>()
+              for (const receipt of receipts) {
+                if (!receipt || typeof receipt !== 'object' || typeof receipt.path !== 'string' || typeof receipt.hash !== 'string') continue
+                evidence.set(receipt.path.replace(/^\//, ''), receipt.hash)
+              }
+              const changed = baseline ? [...new Set([...baseline.files.keys(), ...current.files.keys()])].filter(path => baseline.files.get(path) !== current.files.get(path)) : []
+              const hotValid = baseline !== undefined && evidence.size > 0 &&
+                [...evidence].every(([path, digest]) => current.files.get(path) === digest) &&
+                changed.every(path => path.startsWith('src/') && /\.(?:[cm]?[jt]sx?|css)$/.test(path) && current.files.has(path) && evidence.get(path) === current.files.get(path))
+              res.end(JSON.stringify({ currentSourceRevision: current.revision, sourceRevision: valid || hotValid ? current.revision : null,
+                ...(input.checkpoint === true && { styles: [...current.files].filter(([path]) => path.startsWith('src/') && path.endsWith('.css')).map(([path, digest]) => ({ path: '/' + path, hash: digest, property: cssReceiptProperty('/' + path) })) }) }))
             } catch (cause: unknown) {
               server.config.logger.warn(failureDiagnostic('visual_source_attestation_failed', cause))
               res.statusCode = 409; res.end(JSON.stringify({ code: 'source_revision_unavailable' }))
@@ -125,7 +143,9 @@ export function createSourceRevisionTracker(): SourceRevisionTracker {
     async html(): Promise<HtmlTagDescriptor[]> {
       try {
         const initial: Snapshot = await snapshot()
-        return [{ tag: 'script', injectTo: 'head-prepend', children: `performance.setResourceTimingBufferSize(6000);window.__airoVisualSource={initialRevision:${JSON.stringify(initial.revision)},revision:null};` }]
+        if (documents.size >= 16) documents.delete(documents.keys().next().value!)
+        documents.set(initial.revision, initial)
+        return [{ tag: 'script', injectTo: 'head-prepend', children: `(${installRenderReceipts.toString()})();performance.setResourceTimingBufferSize(6000);window.__airoVisualSource={initialRevision:${JSON.stringify(initial.revision)},revision:null};` }]
       } catch (cause: unknown) {
         state.server?.config.logger.warn(failureDiagnostic('visual_source_snapshot_unavailable', cause))
         return [{ tag: 'script', injectTo: 'head-prepend', children: 'window.__airoVisualSourceError="source_revision_unavailable";' }]

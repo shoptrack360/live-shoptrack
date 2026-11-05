@@ -574,3 +574,122 @@ describe('hmrGatePlugin', () => {
     })
   })
 })
+
+
+describe('checkpoint application recovery', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.clearAllTimers(); vi.useRealTimers() })
+
+  async function dispatched() {
+    const { server, wsSend, wsOn } = makeServer()
+    const hotSend = vi.fn()
+    const hot = { send: hotSend }
+    Object.assign(server, {
+      environments: { client: { hot } },
+      reloadModule: vi.fn(async (): Promise<void> => {
+        hot.send({ type: 'update', updates: [] })
+      }),
+    })
+    const plugin = getPlugin()
+    plugin.configureServer(server)
+    const { client, triggerClose } = makeWsClient()
+    const handler = (event: string): ((data: { id: string }, sender: MockWsClient) => void) => {
+      const call = wsOn.mock.calls.find(([name]) => name === event)
+      if (!call) throw new Error(`Missing handler ${event}`)
+      return call[1]
+    }
+    const gate = getWsHandler(wsOn)
+    gate({ active: true }, client)
+    plugin.handleHotUpdate({ modules: [{ id: '/src/App.tsx' }] })
+    handler('airo:hmr-checkpoint')({ id: 'checkpoint-1' }, client)
+    await vi.waitFor(() => expect(client.send).toHaveBeenCalledWith(
+      'airo:hmr-checkpoint-result', expect.objectContaining({ status: 'dispatched' }),
+    ))
+    return { plugin, client, triggerClose, gate, handler, wsSend, hot }
+  }
+
+  it.each(['missing', 'wrong-id', 'wrong-socket', 'superseded', 'reload-required', 'replaced'] as const)(
+    'retains catch-up reload after a %s application acknowledgment', async (scenario) => {
+      const f = await dispatched()
+      if (scenario === 'superseded') f.plugin.handleHotUpdate({ modules: [{ id: '/src/next.tsx' }] })
+      if (scenario === 'reload-required') f.hot.send({ type: 'full-reload' })
+      if (scenario === 'replaced') {
+        f.handler('airo:hmr-checkpoint')({ id: 'checkpoint-2' }, f.client)
+        await vi.waitFor(() => expect(f.client.send).toHaveBeenCalledWith(
+          'airo:hmr-checkpoint-result', expect.objectContaining({ id: 'checkpoint-2', status: 'dispatched' }),
+        ))
+      }
+      if (scenario !== 'missing') f.handler('airo:hmr-checkpoint-applied')(
+        { id: scenario === 'wrong-id' ? 'wrong' : 'checkpoint-1' },
+        scenario === 'wrong-socket' ? makeWsClient().client : f.client,
+      )
+      f.gate({ active: false }, f.client)
+      expect(f.wsSend).toHaveBeenCalledWith({ type: 'full-reload' })
+    },
+  )
+
+  it('avoids turn-end reload only after matching application acknowledgment', async () => {
+    const f = await dispatched()
+    f.handler('airo:hmr-checkpoint-applied')({ id: 'checkpoint-1' }, f.client)
+    f.gate({ active: false }, f.client)
+    expect(f.wsSend).not.toHaveBeenCalledWith({ type: 'full-reload' })
+  })
+
+  it('keeps deferred debt when an edit hold spans turn release and reactivation', async () => {
+    const f = await dispatched()
+    const edit = f.handler('airo:edit-hold') as unknown as WsHandler
+    edit({ active: true }, f.client)
+    f.gate({ active: false }, f.client)
+    f.gate({ active: true }, f.client)
+    edit({ active: false }, f.client)
+    expect(f.wsSend).not.toHaveBeenCalledWith({ type: 'full-reload' })
+    f.gate({ active: false }, f.client)
+    expect(f.wsSend).toHaveBeenCalledWith({ type: 'full-reload' })
+  })
+
+  it('recovers unacknowledged dispatch on owner disconnect', async () => {
+    const f = await dispatched()
+    f.triggerClose()
+    expect(f.wsSend).toHaveBeenCalledWith({ type: 'full-reload' })
+  })
+})
+
+
+describe('turn release during checkpoint dispatch', () => {
+  beforeEach(() => { vi.useFakeTimers() })
+  afterEach(() => { vi.clearAllTimers(); vi.useRealTimers() })
+
+  it.each([false, true])('delivers deferred recovery through the transport after dispatch (edit hold: %s)', async (editHeld) => {
+    const { server, wsOn } = makeServer()
+    const transport = vi.fn()
+    const hot = { send: transport }
+    const deferred: { finish?: () => void } = {}
+    Object.assign(server, {
+      environments: { client: { hot } },
+      reloadModule: vi.fn(() => new Promise<void>(resolve => { deferred.finish = resolve })),
+    })
+    // Vite's ws facade delegates to the client hot channel; retain its interception.
+    server.ws.send = ((payload: unknown): void => { hot.send(payload) }) as typeof server.ws.send
+    const plugin = getPlugin()
+    plugin.configureServer(server)
+    const { client } = makeWsClient()
+    const gate = getWsHandler(wsOn)
+    const checkpoint = wsOn.mock.calls.find(([event]) => event === 'airo:hmr-checkpoint')![1]
+    const edit = wsOn.mock.calls.find(([event]) => event === 'airo:edit-hold')![1] as WsHandler
+    gate({ active: true }, client)
+    plugin.handleHotUpdate({ modules: [{ id: '/src/App.tsx' }] })
+    checkpoint({ id: 'in-flight' }, client)
+    if (editHeld) edit({ active: true }, client)
+    gate({ active: false }, client)
+    expect(transport).not.toHaveBeenCalledWith({ type: 'full-reload' })
+    deferred.finish!()
+    await vi.waitFor(() => expect(client.send).toHaveBeenCalledWith(
+      'airo:hmr-checkpoint-result', { id: 'in-flight', status: editHeld ? 'checkpoint_superseded' : 'reload_required' },
+    ))
+    if (editHeld) {
+      expect(transport).not.toHaveBeenCalledWith({ type: 'full-reload' })
+      edit({ active: false }, client)
+    }
+    expect(transport).toHaveBeenCalledWith({ type: 'full-reload' })
+  })
+})

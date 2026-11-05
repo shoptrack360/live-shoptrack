@@ -58,7 +58,7 @@ interface Fixture {
   root: string
   tracker: ReturnType<typeof createSourceRevisionTracker>
   warnings: string[]
-  request(body: string): Promise<{ status: number; body: string }>
+  request(body: string, chunkBytes?: number): Promise<{ status: number; body: string }>
 }
 async function fixture(): Promise<Fixture> {
   const root: string = await fs.mkdtemp(join(tmpdir(), 'source-revision-'))
@@ -77,7 +77,7 @@ async function fixture(): Promise<Fixture> {
   } as unknown as ViteDevServer)
   return {
     root, tracker, warnings,
-    request(body: string): Promise<{ status: number; body: string }> {
+    request(body: string, chunkBytes?: number): Promise<{ status: number; body: string }> {
       return new Promise((resolve: (result: { status: number; body: string }) => void): void => {
         const req: PassThrough & { method: string } = Object.assign(new PassThrough(), { method: 'POST' })
         const res: { statusCode: number; setHeader: () => void; end: (result: string) => void } = {
@@ -85,7 +85,10 @@ async function fixture(): Promise<Fixture> {
           end: (result: string): void => { resolve({ status: res.statusCode, body: result }) },
         }
         registration.middleware!(req as unknown as IncomingMessage, res as unknown as ServerResponse)
-        req.end(body)
+        if (chunkBytes) {
+          for (let offset = 0; offset < body.length; offset += chunkBytes) req.write(body.slice(offset, offset + chunkBytes))
+          req.end()
+        } else req.end(body)
       })
     },
   }
@@ -138,6 +141,76 @@ describe('source revision snapshot boundaries', (): void => {
     expect(JSON.parse((await current.request(changedPayload)).body)).toEqual({ currentSourceRevision: changedRevision, sourceRevision: changedRevision })
     expect(current.warnings).toEqual([])
   })
+
+  it.each(['tsx', 'css'])('requires a current receipt for every changed %s file', async (extension): Promise<void> => {
+    const current: Fixture = await fixture()
+    await fs.mkdir(join(current.root, 'src'))
+    const path = `src/changed.${extension}`
+    const unchanged = 'export const stable = true\n'
+    const before = extension === 'tsx' ? 'export const value = 1\n' : 'body { color: red }\n'
+    const after = extension === 'tsx' ? 'export const value = 2\n' : 'body { color: blue }\n'
+    const digest = (code: string): string => createHash('sha256').update(code).digest('hex')
+    const revision = (code: string): string => digest(JSON.stringify([[path, digest(code)], ['src/stable.ts', digest(unchanged)]]))
+    await fs.writeFile(join(current.root, path), before)
+    await fs.writeFile(join(current.root, 'src/stable.ts'), unchanged)
+    const baseline = revision(before)
+    expect((await current.tracker.html())[0]?.children).toContain(`initialRevision:${JSON.stringify(baseline)}`)
+    await fs.writeFile(join(current.root, path), after)
+    // Even Vite transforming the new bytes does not prove that the browser applied them.
+    current.tracker.transformed(after, join(current.root, path))
+    const stableReceipt = { path: '/src/stable.ts', hash: digest(unchanged) }
+    const request = async (receipts: { path: string; hash: string }[]): Promise<Record<string, unknown>> => {
+      const response = await current.request(JSON.stringify({ revision: baseline, modules: [], checkpoint: true, receipts }))
+      expect(response.status).toBe(200)
+      return JSON.parse(response.body)
+    }
+    // Keep unrelated valid evidence, so this exercises changed-file completeness.
+    expect(await request([stableReceipt])).toMatchObject({ currentSourceRevision: revision(after), sourceRevision: null })
+    expect(await request([stableReceipt, { path: '/' + path, hash: digest(before) }])).toMatchObject({ currentSourceRevision: revision(after), sourceRevision: null })
+    expect(await request([stableReceipt, { path: '/' + path, hash: digest(after) }])).toMatchObject({ currentSourceRevision: revision(after), sourceRevision: revision(after) })
+    expect(current.warnings).toEqual([])
+  })
+
+  it('requires a new document when HTML changes despite complete current module receipts', async (): Promise<void> => {
+    const current: Fixture = await fixture()
+    await fs.mkdir(join(current.root, 'src'))
+    const module = 'export const value = 1\n'
+    const digest = (code: string): string => createHash('sha256').update(code).digest('hex')
+    const revision = (html: string): string => digest(JSON.stringify([['index.html', digest(html)], ['src/main.ts', digest(module)]]))
+    const before = '<html><body>Before</body></html>'
+    const after = '<html><body>After</body></html>'
+    await fs.writeFile(join(current.root, 'src/main.ts'), module)
+    await fs.writeFile(join(current.root, 'index.html'), before)
+    const baseline = revision(before)
+    expect((await current.tracker.html())[0]?.children).toContain(`initialRevision:${JSON.stringify(baseline)}`)
+    await fs.writeFile(join(current.root, 'index.html'), after)
+    current.tracker.transformed(module, join(current.root, 'src/main.ts'))
+    const payload = { modules: ['/src/main.ts'], checkpoint: true, receipts: [{ path: '/src/main.ts', hash: digest(module) }, { path: '/index.html', hash: digest(after) }] }
+    expect(JSON.parse((await current.request(JSON.stringify({ ...payload, revision: baseline }))).body)).toMatchObject({ currentSourceRevision: revision(after), sourceRevision: null })
+    // A newly loaded document can establish the new baseline; HMR cannot update HTML.
+    expect((await current.tracker.html())[0]?.children).toContain(`initialRevision:${JSON.stringify(revision(after))}`)
+    expect(JSON.parse((await current.request(JSON.stringify({ ...payload, revision: revision(after) }))).body)).toMatchObject({ currentSourceRevision: revision(after), sourceRevision: revision(after) })
+    expect(current.warnings).toEqual([])
+  })
+
+  it('attests a supported 3000-module receipt inventory above the former transport budget', async (): Promise<void> => {
+    const current: Fixture = await fixture()
+    await fs.mkdir(join(current.root, 'src'))
+    const code = 'export const value = 1\n'
+    const digest = createHash('sha256').update(code).digest('hex')
+    const paths = Array.from({ length: 3000 }, (_unused, index) => `src/module-${index}.ts`)
+    for (let start = 0; start < paths.length; start += 100) {
+      await Promise.all(paths.slice(start, start + 100).map(path => fs.writeFile(join(current.root, path), code)))
+    }
+    const revision = createHash('sha256').update(JSON.stringify(paths.map(path => [path, digest]).sort(([a], [b]) => a!.localeCompare(b!)))).digest('hex')
+    expect((await current.tracker.html())[0]?.children).toContain(`initialRevision:${JSON.stringify(revision)}`)
+    const payload = JSON.stringify({ revision, modules: [], checkpoint: true, receipts: paths.map(path => ({ path: '/' + path, hash: digest })) })
+    expect(Buffer.byteLength(payload)).toBeGreaterThan(65536)
+    const response = await current.request(payload, 16384)
+    expect(response.status).toBe(200)
+    expect(JSON.parse(response.body)).toEqual({ currentSourceRevision: revision, sourceRevision: revision, styles: [] })
+    expect(current.warnings).toEqual([])
+  }, 15000)
 
   it('rejects an oversized file without reading its contents', async (): Promise<void> => {
     const current: Fixture = await fixture()
@@ -243,9 +316,12 @@ describe('source revision snapshot boundaries', (): void => {
     }
   })
 
-  it('distinguishes oversized attestation requests from malformed JSON without logging either body', async (): Promise<void> => {
+  it.each([undefined, 16384])('rejects oversized requests before snapshot I/O without logging bodies (chunkBytes=%s)', async (chunkBytes): Promise<void> => {
     const current: Fixture = await fixture()
-    expect((await current.request('x'.repeat(65537))).status).toBe(409)
+    await fs.writeFile(join(current.root, 'unread.ts'), 'export const value = 1')
+    expect((await current.request('x'.repeat(4 * 1024 * 1024 + 1), chunkBytes)).status).toBe(409)
+    expect(io.opened).toEqual([])
+    expect(bytesRead()).toBe(0)
     expect(JSON.parse(current.warnings[0]!)).toEqual({ event: 'visual_source_attestation_failed', reason: 'request_limit' })
     expect((await current.request('private malformed input')).status).toBe(409)
     expect(JSON.parse(current.warnings[1]!)).toEqual({ event: 'visual_source_attestation_failed', reason: 'invalid_request' })
