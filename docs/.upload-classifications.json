@@ -9495,6 +9495,28 @@
       "classifiedAt": 1793851844775,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793851839712_file_ig-YuBzNwZ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0099CC",
+        "#1A1A1A",
+        "#00FF00",
+        "#FF3333",
+        "#8B6914"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a ShipTrack 360 admin interface showing a receiving inspection form with fields for receipt entry, inspector details, and inspection results. Provides visual reference for a logistics/inventory management application UI.",
+      "fileName": "screenshot-2026-11-05T04-18-59.jpg",
+      "classifiedAt": 1793852345182,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793852339697_file_2Ju7WPZOui.jpg"
     }
   ]
 }
