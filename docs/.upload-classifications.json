@@ -9693,6 +9693,27 @@
       "classifiedAt": 1793895529486,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793895302429_file_DhnJnviFRx.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099ff",
+        "#ff6600",
+        "#1a1a1a",
+        "#00cc88"
+      ],
+      "extractedPages": null,
+      "summary": "A screenshot of a ShopTrack 360 admin dashboard showing layout and UI elements (logo, session panel, task/tool/QA/stock sections). The user is providing feedback on spatial arrangement and positioning of components.",
+      "fileName": "screenshot-2026-11-05T16-24-14.jpg",
+      "classifiedAt": 1793896117118,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793895854841_file_mQZ8l0k5fy.jpg"
     }
   ]
 }
