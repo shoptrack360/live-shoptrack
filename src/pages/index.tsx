@@ -165,7 +165,7 @@ function LeftRail({
     <>
       {/* Logo + clock */}
       <div className="flex flex-col items-center gap-3 px-4 py-5" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
-        <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-8 w-auto object-contain" />
+        <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-12 w-auto object-contain" />
         <RailClock />
       </div>
 

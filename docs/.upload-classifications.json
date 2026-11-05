@@ -9736,6 +9736,26 @@
       "classifiedAt": 1793896223073,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793896176474_file_fTjLySwNFE.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#0099FF",
+        "#FF6600",
+        "#1a1a1a"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack 360 interface showing a clock, calendar, and logo. User is providing this as a reference to improve the logo design while keeping the clock and calendar elements.",
+      "fileName": "screenshot-2026-11-05T16-40-46.jpg",
+      "classifiedAt": 1793896924633,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793896846157_file_PQgcnXf_Sq.jpg"
     }
   ]
 }
