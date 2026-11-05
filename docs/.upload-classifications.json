@@ -9354,6 +9354,22 @@
       "classifiedAt": 1793844599029,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793844576656_file_3rC5iSjOSk.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin interface showing an empty NCR (Non-Conformance Report) log with no records, provided as a reference to illustrate a data collection issue.",
+      "fileName": "screenshot-2026-11-05T02-17-39.jpg",
+      "classifiedAt": 1793845090021,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793845060072_file_zAuhfbzMsk.jpg"
     }
   ]
 }
