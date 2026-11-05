@@ -9370,6 +9370,22 @@
       "classifiedAt": 1793845090021,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793845060072_file_zAuhfbzMsk.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a receiving NCR form interface showing a failed creation attempt with error message. User is asking for troubleshooting help, not requesting any website build or design work.",
+      "fileName": "screenshot-2026-11-05T02-27-44.jpg",
+      "classifiedAt": 1793845697470,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793845664968_file_o9h370vGHA.jpg"
     }
   ]
 }
