@@ -9386,6 +9386,54 @@
       "classifiedAt": 1793845697470,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793845664968_file_o9h370vGHA.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an inspection log table showing NCR (Non-Conformance Report) records with various statuses and identifiers. The user is referencing this as part of a technical question about NCR numbering configurations in a system, not requesting any website build or design work.",
+      "fileName": "screenshot-2026-11-05T02-34-52.jpg",
+      "classifiedAt": 1793846495371,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793846093114_file_J61SzjqlUo.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR (Non-Conformance Report) creation form showing field configurations and numbering scheme. User is referencing this to ask about NCR number configuration settings across different modules.",
+      "fileName": "screenshot-2026-11-05T02-38-30.jpg",
+      "classifiedAt": 1793846495380,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793846310626_file__RxfUkfnmA.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an NCR (Non-Conformance Report) form from a receiving inspection module, showing a failed NCR creation with fields for PO#, receiving type, kit#, quantity, and serial number. The user is asking for reference and guidance on NCR numbering configuration, not requesting any website build or asset placement.",
+      "fileName": "screenshot-2026-11-05T02-37-34.jpg",
+      "classifiedAt": 1793846495621,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793846254342_file_LOHrzetWbg.jpg"
     }
   ]
 }
