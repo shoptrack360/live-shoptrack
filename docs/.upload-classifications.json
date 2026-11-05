@@ -9434,6 +9434,28 @@
       "classifiedAt": 1793846495621,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793846254342_file_LOHrzetWbg.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00D4FF",
+        "#FFA500",
+        "#1A1A1A",
+        "#2D5A4F",
+        "#8B3A3A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a condition notes/inspection result UI showing status badges (Approved, Rejected, Quarantine) and a log receipt section with a dark theme and accent colors. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-05T04-01-05.jpg",
+      "classifiedAt": 1793851271651,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793851265631_file_3oB-Bx9wWy.jpg"
     }
   ]
 }

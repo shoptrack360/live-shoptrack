@@ -634,7 +634,7 @@ export const receivingLog = mysqlTable('receiving_log', {
   inspectorStamp:  varchar('inspector_stamp', { length: 32 }).notNull(),
   poNumber:        varchar('po_number', { length: 64 }).notNull(),
   kitNumber:       varchar('kit_number', { length: 64 }),
-  partNumber:      varchar('part_number', { length: 64 }).notNull(),
+  partNumber:      varchar('part_number', { length: 64 }),            // nullable — kit-only receipts leave this null
   partDescription: varchar('part_description', { length: 255 }),
   quantity:        int('quantity').notNull().default(1),
   lotNumber:       varchar('lot_number', { length: 64 }),

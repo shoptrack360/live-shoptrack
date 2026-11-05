@@ -49,7 +49,7 @@ export default async function handler(req: Request, res: Response) {
       sessionRole?: string;
       poNumber: string;
       kitNumber?: string;
-      partNumber: string | undefined;
+      partNumber?: string;
       partDescription?: string;
       quantity?: number;
       lotNumber?: string;
@@ -85,10 +85,10 @@ export default async function handler(req: Request, res: Response) {
       logId,
       riNumber,
       inspectorName: String(inspectorName).trim(),
-      inspectorStamp: String(inspectorStamp).trim(),
+      inspectorStamp: inspectorStamp ? String(inspectorStamp).trim() : '',
       poNumber: String(poNumber).trim(),
       kitNumber: kitNumber ? String(kitNumber).trim() : null,
-      partNumber: String(partNumber).trim(),
+      partNumber: partNumber ? String(partNumber).trim() : null,
       partDescription: partDescription ? String(partDescription).trim() : null,
       quantity: Number(quantity) || 1,
       lotNumber: lotNumber ? String(lotNumber).trim() : null,
