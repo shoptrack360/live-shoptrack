@@ -1,62 +1,34 @@
 /**
  * GET /api/ncr/next-number?type=shop|rec
  *
- * Returns the next available NCR number, picking up from the HIGHEST of:
- *   (a) the highest existing number in the DB tables, OR
- *   (b) the tenant's counter seed (set during onboarding to match legacy numbering).
+ * Returns the next available NCR/RNCR number using the same atomic
+ * ncr_sequences counter that all other creation paths use, so every
+ * path produces the same year-embedded format:
+ *   Shop:      NCR-26-0001
+ *   Receiving: RNCR-26-0001
  *
- * Shop:      NCR-0001, NCR-0002 …  (from ncr_forms + ncr_workflow)
- * Receiving: RNCR-0001, RNCR-0002 … (from rec_ncr_log + rec_ncr_forms)
+ * This endpoint is used for the preview badge shown before the user
+ * submits the form.  The actual insert uses nextNcrNumber() again, so
+ * a race between two concurrent form opens is handled by the duplicate-
+ * check guard in the workflow POST handler.
  */
 import type { Request, Response } from 'express';
-import { db } from '../../../db/index.js';
-import { tenants } from '../../../db/schema.js';
-import { eq, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-
-type MxRow = { mx: number | null };
-type MxResult = [MxRow[]];
+import { nextNcrNumber } from '../../../lib/ncr-sequence.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
     const type   = (req.query.type as string) || 'shop';
-
-    // Fetch tenant seeds
-    const tenantRows = await db
-      .select({ ncrCounterSeed: tenants.ncrCounterSeed, rncrCounterSeed: tenants.rncrCounterSeed })
-      .from(tenants)
-      .where(eq(tenants.id, tenant.id));
-    const seeds = tenantRows[0] ?? { ncrCounterSeed: 0, rncrCounterSeed: 0 };
+    const year   = new Date().getFullYear();
 
     if (type === 'rec') {
-      const [legacyRows] = (await db.execute(
-        sql`SELECT MAX(CAST(SUBSTRING(rec_ncr_number, 6) AS UNSIGNED)) AS mx FROM rec_ncr_log WHERE rec_ncr_number REGEXP '^RNCR-[0-9]+'`
-      ) as unknown) as MxResult;
-      const [newRows] = (await db.execute(
-        sql`SELECT MAX(CAST(SUBSTRING(rec_ncr_number, 6) AS UNSIGNED)) AS mx FROM rec_ncr_forms WHERE rec_ncr_number REGEXP '^RNCR-[0-9]+'`
-      ) as unknown) as MxResult;
-
-      const legacyMax = legacyRows[0]?.mx ?? 0;
-      const newMax    = newRows[0]?.mx    ?? 0;
-      const seed      = seeds.rncrCounterSeed ?? 0;
-      const next      = Math.max(Number(legacyMax), Number(newMax), Number(seed)) + 1;
-      return res.json({ number: `RNCR-${String(next).padStart(4, '0')}` });
+      const number = await nextNcrNumber(String(tenant.id), 'RNCR', year);
+      return res.json({ number });
     }
 
-    // Shop NCR — pull max from both ncr_forms and ncr_workflow
-    const [legacyRows] = (await db.execute(
-      sql`SELECT MAX(CAST(SUBSTRING(ncr_number, 5) AS UNSIGNED)) AS mx FROM ncr_forms WHERE ncr_number REGEXP '^NCR-[0-9]+'`
-    ) as unknown) as MxResult;
-    const [newRows] = (await db.execute(
-      sql`SELECT MAX(CAST(SUBSTRING(ncr_number, 5) AS UNSIGNED)) AS mx FROM ncr_workflow WHERE ncr_number REGEXP '^NCR-[0-9]+'`
-    ) as unknown) as MxResult;
-
-    const legacyMax = legacyRows[0]?.mx ?? 0;
-    const newMax    = newRows[0]?.mx    ?? 0;
-    const seed      = seeds.ncrCounterSeed ?? 0;
-    const next      = Math.max(Number(legacyMax), Number(newMax), Number(seed)) + 1;
-    return res.json({ number: `NCR-${String(next).padStart(4, '0')}` });
+    const number = await nextNcrNumber(String(tenant.id), 'NCR', year);
+    return res.json({ number });
   } catch (err) {
     res.status(500).json({ error: 'Failed to get next number', message: String(err) });
   }

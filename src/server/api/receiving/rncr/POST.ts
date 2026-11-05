@@ -1,7 +1,12 @@
 /**
  * POST /api/receiving/rncr
+ *
  * Open a Receiving NCR from a failed/held receiving inspection record.
  * Creates a rec_ncr_forms row and links it back to the receiving_log row.
+ *
+ * Uses nextNcrNumber() — the same atomic sequence used by the auto-RNCR
+ * path in receiving/log/POST.ts — so all RNCR numbers share one counter
+ * and use the year-embedded format: RNCR-26-0001.
  *
  * Body:
  *   receivingLogId   number   — id of the receiving_log row
@@ -14,23 +19,12 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { receivingLog, recNcrForms } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
-
-async function getNextRncrNumber(): Promise<string> {
-  const rows = await db
-    .select({ recNcrNumber: recNcrForms.recNcrNumber })
-    .from(recNcrForms)
-    .orderBy(recNcrForms.id);
-
-  let max = 0;
-  for (const row of rows) {
-    const m = row.recNcrNumber.match(/RNCR-(\d+)/);
-    if (m) max = Math.max(max, parseInt(m[1], 10));
-  }
-  return `RNCR-${String(max + 1).padStart(4, '0')}`;
-}
+import { getTenant } from '../../../middleware/tenant.js';
+import { nextNcrNumber } from '../../../lib/ncr-sequence.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { receivingLogId, ncDescription, ncType, severity, initiatedBy } = req.body as {
       receivingLogId: number;
       ncDescription?: string;
@@ -60,24 +54,32 @@ export default async function handler(req: Request, res: Response) {
       });
     }
 
-    const recNcrNumber = await getNextRncrNumber();
+    const year = new Date().getFullYear();
+    const recNcrNumber = await nextNcrNumber(String(tenant.id), 'RNCR', year);
+
+    // Determine path from source record — kit-based if kitNumber present
+    const recPath: 'kit' | 'part' = source.kitNumber ? 'kit' : 'part';
 
     // Create the RNCR — pre-populate from the receiving log
     await db.insert(recNcrForms).values({
+      tenantId:        tenant.id,
       recNcrNumber,
-      poNumber: source.poNumber,
-      kitNumber: source.kitNumber ?? '',
-      partNumber: source.partNumber,
+      poNumber:        source.poNumber,
+      recPath,
+      kitNumber:       source.kitNumber ?? null,
+      partNumber:      source.partNumber ?? null,
       partDescription: source.partDescription ?? null,
-      lotNumber: source.lotNumber ?? null,
-      serialNumber: source.serialNumber ?? null,
-      quantity: source.quantity,
-      initiatedBy: String(initiatedBy).trim(),
-      ncType: ncType ? String(ncType).trim() : null,
-      severity: severity ? String(severity).trim() : null,
-      ncDescription: ncDescription ? String(ncDescription).trim() : (source.conditionNotes ?? null),
+      lotNumber:       source.lotNumber ?? null,
+      serialNumber:    source.serialNumber ?? null,
+      quantity:        source.quantity,
+      initiatedBy:     String(initiatedBy).trim(),
+      ncType:          ncType  ? String(ncType).trim()  : null,
+      severity:        severity ? String(severity).trim() : null,
+      ncDescription:   ncDescription
+                         ? String(ncDescription).trim()
+                         : (source.conditionNotes ?? null),
       currentStep: 1,
-      ncrStatus: 'OPEN',
+      ncrStatus:   'OPEN',
     });
 
     // Link the RNCR number back to the receiving_log row
