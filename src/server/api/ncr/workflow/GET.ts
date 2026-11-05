@@ -7,7 +7,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { ncrWorkflow, recNcrForms } from '../../../db/schema.js';
-import { eq, desc, asc, and } from 'drizzle-orm';
+import { eq, desc, asc, and, notLike } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
@@ -33,8 +33,10 @@ export default async function handler(req: Request, res: Response) {
       if (!rows.length) return res.status(404).json({ error: 'Not found' });
       return res.json(rows[0]);
     }
+    // Exclude rows auto-created by the old receiving log path (ncrNumber starts with 'RNCR-').
+    // Those belong to rec_ncr_forms and are served by type=rec.
     const rows = await db.select().from(ncrWorkflow)
-      .where(eq(ncrWorkflow.tenantId, tenant.id))
+      .where(and(eq(ncrWorkflow.tenantId, tenant.id), notLike(ncrWorkflow.ncrNumber, 'RNCR-%')))
       .orderBy(desc(ncrWorkflow.createdAt), asc(ncrWorkflow.aircraftSN), asc(ncrWorkflow.taskNumber), asc(ncrWorkflow.workOrder));
     return res.json(rows);
   } catch (err) {

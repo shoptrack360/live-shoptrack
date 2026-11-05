@@ -9565,6 +9565,38 @@
       "classifiedAt": 1793854022918,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793853977365_file_qbFhdMvf12.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a work order or log table showing WO# and other columns with numerical entries. The user is providing this as a reference to point out a data structure issue and column mislabeling in an existing system or document.",
+      "fileName": "screenshot-2026-11-05T04-52-43.jpg",
+      "classifiedAt": 1793854390121,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793854364119_file_y8ArVQWAM9.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack 360 NCR Module admin interface showing a Receiving NCR Log page. User is providing this as a reference to point out a UI/data structure issue—specifically that the NCR PO number is incorrectly appearing under the WO# column for a log that should not display RNCRs.",
+      "fileName": "screenshot-2026-11-05T04-50-15.jpg",
+      "classifiedAt": 1793854390589,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793854216212_file_O4R3LsFLqD.jpg"
     }
   ]
 }
