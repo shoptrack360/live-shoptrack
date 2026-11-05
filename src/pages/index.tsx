@@ -163,47 +163,39 @@ function LeftRail({
 
   return (
     <>
-      {/* Logo + clock (left) + Session info (right) — single row */}
-      <div className="flex items-stretch gap-0" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+      {/* Logo + clock — circle hub */}
+      <div className="relative flex flex-col items-center gap-3 px-4 py-5" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)', overflow: 'visible' }}>
+        {/* Pronounced circle — sized to fit within the block height */}
+        <div className="absolute rounded-full pointer-events-none" style={{ width: 108, height: 108, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', border: '1.5px solid hsl(var(--primary) / 0.55)', boxShadow: '0 0 20px hsl(var(--primary) / 0.12), inset 0 0 24px hsl(var(--primary) / 0.04)', background: 'hsl(var(--primary) / 0.03)' }} />
+        {/* Outer faint dashed ring */}
+        <div className="absolute rounded-full pointer-events-none" style={{ width: 124, height: 124, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', border: '1px dashed hsl(var(--primary) / 0.18)' }} />
+        <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="relative z-10 h-8 w-auto object-contain" />
+        <div className="relative z-10"><RailClock /></div>
+      </div>
 
-        {/* Left: circle hub — logo + clock */}
-        <div className="relative flex flex-col items-center justify-center gap-2 py-5 shrink-0" style={{ width: 112 }}>
-          {/* Pronounced circle */}
-          <div className="absolute rounded-full pointer-events-none" style={{ width: 96, height: 96, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', border: '1.5px solid hsl(var(--primary) / 0.55)', boxShadow: '0 0 20px hsl(var(--primary) / 0.12), inset 0 0 24px hsl(var(--primary) / 0.04)', background: 'hsl(var(--primary) / 0.03)' }} />
-          {/* Outer dashed ring */}
-          <div className="absolute rounded-full pointer-events-none" style={{ width: 110, height: 110, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', border: '1px dashed hsl(var(--primary) / 0.18)' }} />
-          <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="relative z-10 h-6 w-auto object-contain" />
-          <div className="relative z-10"><RailClock /></div>
-        </div>
-
-        {/* Divider */}
-        <div className="shrink-0 self-stretch" style={{ width: 1, background: 'hsl(var(--primary) / 0.1)' }} />
-
-        {/* Right: session info */}
-        <div className="flex flex-col justify-center gap-1.5 px-3 py-3 flex-1 min-w-0">
-          <span className="text-[7px] font-mono tracking-[0.22em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>Session</span>
-          {([
-            { Icon: User,      label: 'User',   value: sessionUser },
-            { Icon: Shield,    label: 'Role',   value: sessionRole },
-            { Icon: Cpu,       label: 'Stamp',  value: sessionStamp },
-            { Icon: Building2, label: 'Tenant', value: sessionTenant },
-          ] as { Icon: React.ElementType; label: string; value: string }[]).map(({ Icon, label, value }) => (
-            <div key={label} className="flex items-center gap-1.5 min-w-0">
-              <Icon size={10} strokeWidth={1.8} className="shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />
-              <span className="text-[8px] font-mono tracking-[0.1em] uppercase shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
-              <span className="ml-auto text-[8px] font-mono font-semibold truncate" style={{ color: 'hsl(var(--foreground))', maxWidth: 52 }}>{value}</span>
-            </div>
-          ))}
-          <div className="flex items-center gap-1.5 min-w-0">
-            <Database size={10} strokeWidth={1.8} className="shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />
-            <span className="text-[8px] font-mono tracking-[0.1em] uppercase shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }}>DB</span>
-            <span className="ml-auto text-[8px] font-mono font-semibold flex items-center gap-1" style={{ color: 'hsl(var(--portal-status-green))' }}>
-              <span className="inline-block w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'hsl(var(--portal-status-green))' }} />
-              Live
-            </span>
+      {/* Session info */}
+      <div className="flex flex-col gap-2 px-4 py-3" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.1)' }}>
+        <span className="text-[8px] font-mono tracking-[0.22em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.6)' }}>Session</span>
+        {([
+          { Icon: User,      label: 'User',   value: sessionUser },
+          { Icon: Shield,    label: 'Role',   value: sessionRole },
+          { Icon: Cpu,       label: 'Stamp',  value: sessionStamp },
+          { Icon: Building2, label: 'Tenant', value: sessionTenant },
+        ] as { Icon: React.ElementType; label: string; value: string }[]).map(({ Icon, label, value }) => (
+          <div key={label} className="flex items-center gap-2">
+            <Icon size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+            <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</span>
+            <span className="ml-auto text-[9px] font-mono font-semibold truncate max-w-[80px]" style={{ color: 'hsl(var(--foreground))' }}>{value}</span>
           </div>
+        ))}
+        <div className="flex items-center gap-2">
+          <Database size={11} strokeWidth={1.8} style={{ color: 'hsl(var(--muted-foreground))' }} />
+          <span className="text-[9px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>DB</span>
+          <span className="ml-auto text-[9px] font-mono font-semibold flex items-center gap-1" style={{ color: 'hsl(var(--portal-status-green))' }}>
+            <span className="inline-block w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--portal-status-green))' }} />
+            Live
+          </span>
         </div>
-
       </div>
 
       {/* Live KPI gauges */}
