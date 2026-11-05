@@ -447,6 +447,7 @@ export const ncrWorkflow = mysqlTable('ncr_workflow', {
   initiatedBy:          varchar('initiated_by', { length: 128 }).notNull(),
   source:               varchar('source', { length: 16 }).notNull().default('shop'),
   linkedRiId:           varchar('linked_ri_id', { length: 36 }),
+  photoUrls:            text('photo_urls'),
   createdAt:            timestamp('created_at').defaultNow(),
 }, (t) => [index('idx_ncr_workflow_tenant').on(t.tenantId)]);
 

@@ -63,6 +63,7 @@ export interface ShopNcr {
   supersedes: string | null;
   supersededBy: string | null;
   initiatedBy: string;
+  photoUrls: string[] | null;
   createdAt: string | null;
 }
 

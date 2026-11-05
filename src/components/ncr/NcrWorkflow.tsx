@@ -394,6 +394,14 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [signing, setSigning] = useState(false);
   const [signError, setSignError] = useState('');
+
+  // ── Step 1 photo capture state ────────────────────────────────────────────
+  const [photoUrls, setPhotoUrls] = useState<string[]>(
+    !isRec && (ncr as ShopNcr).photoUrls ? ((ncr as ShopNcr).photoUrls as string[]) : []
+  );
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const photoInputRef = useRef<HTMLInputElement>(null);
   const [confirmStep, setConfirmStep] = useState<number | null>(null);
 
   // NCR Origin — drives Step 1 display
@@ -423,6 +431,41 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
     }
   }
 
+  // ── Photo upload handler ─────────────────────────────────────────────────
+  async function handlePhotoFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    if (photoUrls.length + files.length > 5) {
+      setPhotoError('Maximum 5 photos allowed.');
+      return;
+    }
+    setPhotoError('');
+    setPhotoUploading(true);
+    const newUrls: string[] = [];
+    try {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const res = await fetch('/api/ncr/upload-photo', {
+          method: 'POST',
+          headers: { 'Content-Type': file.type || 'image/jpeg' },
+          body: file,
+        });
+        if (!res.ok) throw new Error('Upload failed');
+        const data = await res.json() as { ok: boolean; photoUrl: string };
+        newUrls.push(data.photoUrl);
+      }
+      setPhotoUrls(prev => [...prev, ...newUrls]);
+    } catch {
+      setPhotoError('Photo upload failed. Please try again.');
+    } finally {
+      setPhotoUploading(false);
+      if (photoInputRef.current) photoInputRef.current.value = '';
+    }
+  }
+
+  function removePhoto(url: string) {
+    setPhotoUrls(prev => prev.filter(u => u !== url));
+  }
+
   function canSign(step: number): boolean {
     if (isSuperseded) return false;
     if (ncr.currentStep !== step) return false;
@@ -443,6 +486,10 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
     try {
       const fields: Record<string, unknown> = {};
       Object.entries(draft).forEach(([k, v]) => { if (v) fields[k] = v; });
+      // Include photo URLs in Step 1 sign payload (shop NCRs only)
+      if (step === 1 && !isRec && photoUrls.length > 0) {
+        fields.photoUrls = photoUrls;
+      }
 
       const stampToUse = verifiedStamp !== undefined ? verifiedStamp : session.stampNumber;
 
@@ -785,6 +832,76 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
             )}
           </FieldRow>
         </div>
+        {/* ── Step 1 Photo Capture (Shop NCRs only, before sign-off) ── */}
+        {!isRec && (
+          <div className="mt-4 flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-semibold uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Defect Photos <span className="font-normal normal-case tracking-normal">(optional · max 5)</span>
+              </span>
+              {!stepSigned(1) && canSign(1) && photoUrls.length < 5 && (
+                <button
+                  type="button"
+                  onClick={() => photoInputRef.current?.click()}
+                  disabled={photoUploading}
+                  className="flex items-center gap-1.5 px-3 py-1 rounded text-xs font-semibold transition-colors"
+                  style={{
+                    background: 'hsl(var(--primary) / 0.1)',
+                    border: '1px solid hsl(var(--primary) / 0.3)',
+                    color: 'hsl(var(--primary))',
+                    opacity: photoUploading ? 0.6 : 1,
+                  }}
+                >
+                  {photoUploading ? 'Uploading…' : '+ Add Photo'}
+                </button>
+              )}
+            </div>
+            {/* Hidden file input — camera on mobile, file picker on desktop */}
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              multiple
+              className="hidden"
+              onChange={e => { void handlePhotoFiles(e.target.files); }}
+            />
+            {photoError && (
+              <p className="text-xs" style={{ color: 'hsl(var(--destructive))' }}>{photoError}</p>
+            )}
+            {/* Photo thumbnails */}
+            {photoUrls.length > 0 && (
+              <div className="flex flex-wrap gap-2 mt-1">
+                {photoUrls.map((url, idx) => (
+                  <div key={url} className="relative group" style={{ width: 80, height: 80 }}>
+                    <img
+                      src={url}
+                      alt={`Defect photo ${idx + 1}`}
+                      className="w-full h-full object-cover rounded"
+                      style={{ border: '1px solid hsl(var(--border) / 0.4)' }}
+                    />
+                    {!stepSigned(1) && canSign(1) && (
+                      <button
+                        type="button"
+                        onClick={() => removePhoto(url)}
+                        className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity bg-destructive"
+                        title="Remove photo"
+                      >
+                        ×
+                      </button>
+                    )}
+                    <span className="absolute bottom-0.5 left-0.5 text-[9px] font-bold px-1 rounded bg-black/55 text-white">
+                      {idx + 1}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {photoUrls.length === 0 && stepSigned(1) && (
+              <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>No photos attached.</p>
+            )}
+          </div>
+        )}
         <SignButton {...signBtnProps(1)} />
       </Section>
 

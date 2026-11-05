@@ -198,6 +198,10 @@ export default async function handler(req: Request, res: Response) {
       case 1:
         update.step1SignedBy = signedBy;
         update.step1SignedAt = now;
+        // Serialize photoUrls array to JSON string for TEXT column storage
+        if (Array.isArray(update.photoUrls)) {
+          update.photoUrls = JSON.stringify(update.photoUrls);
+        }
         break;
       case 2:
         update.step2SignedBy = signedBy;

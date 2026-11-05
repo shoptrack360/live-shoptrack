@@ -40,6 +40,7 @@ import { migrateProductStructures } from "./db/migrate-product-structures.js";
 import { migrateProductLines } from "./db/migrate-product-lines.js";
 import { migrateDeliveryWorkforce } from "./db/migrate-delivery-workforce.js";
 import { migrateNcrOrigin } from "./db/migrate-ncr-origin.js";
+import { migrateNcrPhotos } from "./db/migrate-ncr-photos.js";
 import { migrateRecNcrPath } from "./db/migrate-rec-ncr-path.js";
 import { migrateBqWatermarks } from "./db/migrate-bq-watermarks.js";
 import { startDeliveryReadinessCron } from "./api/portal/delivery-readiness/cron.js";
@@ -151,6 +152,7 @@ import inventory__id__part_number__patch from "./api/inventory/[id]/part-number/
 import metrics__summary__get from "./api/metrics/summary/GET";
 import mro__summary__get from "./api/mro/summary/GET";
 import ncr__auth__post from "./api/ncr/auth/POST";
+import ncr__upload_photo__post from "./api/ncr/upload-photo/POST";
 import ncr__next_number__get from "./api/ncr/next-number/GET";
 import ncr__print__get from "./api/ncr/print/GET";
 import ncr__workflow__get from "./api/ncr/workflow/GET";
@@ -466,6 +468,7 @@ app.post("/api/ncr/workflow", ncr__workflow__post);
 app.post("/api/ncr/workflow/:id/email", ncr__workflow__id__email__post);
 app.put("/api/ncr/workflow/:id/sign", ncr__workflow__id__sign__put);
 app.post("/api/ncr/workflow/:id/supersede", ncr__workflow__id__supersede__post);
+app.post("/api/ncr/upload-photo", ncr__upload_photo__post);
 app.get("/api/onboarding/check-slug", onboarding__check_slug__get);
 app.post("/api/onboarding/register", onboarding__register__post);
 app.post("/api/portal/auth", portal__auth__post);
@@ -607,6 +610,7 @@ void migrateDeliveryWorkforce();
 void migrateWoRevToTeamHours();
 void migrateNcrOrigin();
 void migrateRecNcrPath();
+void migrateNcrPhotos();
 void migrateBqWatermarks();
 
 // ── Schedulers ────────────────────────────────────────────────────────────────

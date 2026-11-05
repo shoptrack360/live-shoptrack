@@ -202,11 +202,40 @@ function buildShopHtml(ncr: ShopNcr, mode: 'step4' | 'step6'): string {
       <span>${ncrNum} &nbsp;·&nbsp; Rev 1 &nbsp;·&nbsp; ${today}</span>
     </div>`;
 
+
+  // ── Appendix A — Defect Photos ────────────────────────────────────────────
+  const photoList = (ncr as ShopNcr & { photoUrls?: string[] | null }).photoUrls;
+  const appendixA = photoList && photoList.length > 0 ? `
+    <div style="page-break-before:always;">
+      <table style="width:100%;border-collapse:collapse;border:2px solid #111;border-top:none;font-size:10.5px;margin:0;">
+        <tr style="background:#0ea5e9;">
+          <td colspan="2" style="font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;padding:5px 10px;color:#fff;border:none;">
+            Appendix A &mdash; Defect Photos &nbsp;<span style="font-weight:400;font-size:10px;">(Captured at Step 1)</span>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="2" style="padding:4px 8px;font-size:9.5px;color:#555;border:1px solid #bbb;">
+            NCR #: <strong>${ncrNum}</strong> &nbsp;&middot;&nbsp; ${photoList.length} photo${photoList.length !== 1 ? 's' : ''} attached
+          </td>
+        </tr>
+      </table>
+      <div style="border:2px solid #111;border-top:none;padding:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        ${photoList.map((url: string, i: number) => `
+          <div style="display:flex;flex-direction:column;gap:4px;">
+            <img src="${url}" alt="Defect photo ${i + 1}" style="width:100%;max-height:220px;object-fit:contain;border:1px solid #ccc;border-radius:2px;background:#f9f9f9;" />
+            <span style="font-size:9px;color:#555;text-align:center;">Photo ${i + 1} of ${photoList.length}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  ` : '';
+
   return `
     ${header}
     ${sec1}${sec2}${sec3}${sec4}${sec5}${sec6}
     ${wetSig}
     ${footer}
+    ${appendixA}
   `;
 }
 
