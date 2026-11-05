@@ -15,7 +15,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { receivingLog, ncrWorkflow, auditLog } from '../../../db/schema.js';
+import { receivingLog, recNcrForms, auditLog } from '../../../db/schema.js';
 import { getTenant } from '../../../middleware/tenant.js';
 import { nextRiNumber, nextNcrNumber } from '../../../lib/ncr-sequence.js';
 import { eq } from 'drizzle-orm';
@@ -126,18 +126,21 @@ export default async function handler(req: Request, res: Response) {
         conditionNotes ? conditionNotes.slice(0, 120) : null,
       ].filter(Boolean).join(' · ');
 
-      const [ncrResult] = await db.insert(ncrWorkflow).values({
-        tenantId: tenant.id,
-        ncrNumber: rncrNumber,
-        aircraftSN: '',                         // not applicable for receiving NCRs
-        taskNumber: '',                          // not applicable
-        workOrder: poNumber,
+      // Insert into rec_ncr_forms (the correct table for receiving NCRs)
+      const [ncrResult] = await db.insert(recNcrForms).values({
+        tenantId:      tenant.id,
+        recNcrNumber:  rncrNumber,
+        poNumber:      String(poNumber ?? '').trim(),
+        recPath:       kitNumber ? 'kit' : 'part',
+        kitNumber:     kitNumber  ? String(kitNumber).trim()  : null,
+        partNumber:    partNumber ? String(partNumber).trim() : null,
+        lotNumber:     lotNumber  ? String(lotNumber).trim()  : null,
+        serialNumber:  serialNumber ? String(serialNumber).trim() : null,
+        quantity:      Number(quantity) || 1,
+        initiatedBy:   String(inspectorName).trim(),
         ncDescription: `Receiving Rejection — PO ${poNumber} / Part ${partNumber}${kitPart ? ` · ${kitPart}` : ''}`,
-        initiatedBy: String(inspectorName).trim(),
-        source: 'receiving',
-        linkedRiId: String(insertId),
-        currentStep: 1,
-        ncrStatus: 'OPEN',
+        currentStep:   1,
+        ncrStatus:     'OPEN',
       });
 
       const ncrId = Number((ncrResult as { insertId: number }).insertId);
@@ -154,7 +157,7 @@ export default async function handler(req: Request, res: Response) {
           tenantId: tenant.id,
           username: String(inspectorName).trim(),
           action: 'RNCR_AUTO_CREATE',
-          entityType: 'ncr_workflow',
+          entityType: 'rec_ncr_forms',
           entityId: String(ncrId),
           newValue: JSON.stringify({ rncrNumber, riNumber, poNumber, partNumber }).slice(0, 500),
         });
