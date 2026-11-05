@@ -675,7 +675,7 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       {row.rncrNumber
-                        ? <span className="text-[10px]" style={{ color: 'hsl(var(--portal-status-red))' }}>{row.rncrNumber}</span>
+                        ? <a href="/ncr" className="text-[10px] underline underline-offset-2 transition-opacity hover:opacity-70" style={{ color: 'hsl(var(--portal-status-red))' }}>{row.rncrNumber}</a>
                         : <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
@@ -693,8 +693,8 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                                 headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token },
                                 body: JSON.stringify({
                                   riId: row.id,
-                                  partNumber: row.partNumber,
-                                  kitNumber: row.kitNumber ?? undefined,
+                                  // Identity rule: send only one — kitNumber takes precedence
+                                  ...(row.kitNumber ? { kitNumber: row.kitNumber } : { partNumber: row.partNumber }),
                                   partDescription: row.partDescription ?? undefined,
                                   quantity: row.quantity,
                                   poNumber: row.poNumber,
@@ -720,7 +720,46 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                       {normalizeResult(row.result) === 'Approved' && row.stockedAt && (
                         <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Stocked</span>
                       )}
-                      {normalizeResult(row.result) !== 'Approved' && (
+                      {normalizeResult(row.result) === 'Rejected — Quarantine' && !row.stockedAt && (
+                        <button
+                          type="button"
+                          disabled={stockingId === row.id}
+                          onClick={async () => {
+                            setStockingId(row.id);
+                            setStockingError(prev => ({ ...prev, [row.id]: '' }));
+                            try {
+                              const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+                              const res = await fetch('/api/stockroom/receive', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token },
+                                body: JSON.stringify({
+                                  riId: row.id,
+                                  ...(row.kitNumber ? { kitNumber: row.kitNumber } : { partNumber: row.partNumber }),
+                                  partDescription: row.partDescription ?? undefined,
+                                  quantity: row.quantity,
+                                  poNumber: row.poNumber,
+                                  performedBy: inspectorName,
+                                }),
+                              });
+                              const data = await res.json() as { inventory?: { quantityOnHand: number }; error?: string };
+                              if (!res.ok) throw new Error(data.error || 'Failed');
+                              setRows(prev => prev.map(r => r.id === row.id ? { ...r, stockedAt: new Date().toISOString() } : r));
+                            } catch (err) {
+                              setStockingError(prev => ({ ...prev, [row.id]: err instanceof Error ? err.message : 'Failed' }));
+                            } finally {
+                              setStockingId(null);
+                            }
+                          }}
+                          className="px-2 py-1 rounded-sm text-[9px] tracking-widest uppercase font-semibold transition-all duration-100"
+                          style={{ background: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.3)', opacity: stockingId === row.id ? 0.5 : 1 }}
+                        >
+                          {stockingId === row.id ? '…' : '→ Hold'}
+                        </button>
+                      )}
+                      {normalizeResult(row.result) === 'Rejected — Quarantine' && row.stockedAt && (
+                        <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>✓ Held</span>
+                      )}
+                      {normalizeResult(row.result) === 'Rejected — Need NCR' && (
                         <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
                       )}
                       {stockingError[row.id] && (

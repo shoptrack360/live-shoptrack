@@ -9517,6 +9517,38 @@
       "classifiedAt": 1793852345182,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793852339697_file_2Ju7WPZOui.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an inventory management interface showing a results table with status indicators (NCR, APPROVED, QUARANTINE) and stock actions. The user is reporting functional issues with the quarantine button and stock click behavior.",
+      "fileName": "screenshot-2026-11-05T04-22-00.jpg",
+      "classifiedAt": 1793852694170,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793852520284_file_LlImgtURlX.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a UI showing button states (Quarantine, Stock, Approved) and an error message. User is reporting functional issues with the Quarantine button and Stock button behavior, not requesting design changes or site placement.",
+      "fileName": "screenshot-2026-11-05T04-22-40.jpg",
+      "classifiedAt": 1793852694757,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793852560579_file_T5RSHMh0Pb.jpg"
     }
   ]
 }
