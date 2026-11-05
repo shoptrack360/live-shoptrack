@@ -74,12 +74,12 @@ const labelClass = 'text-[10px] tracking-[0.25em] uppercase font-mono';
 const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
 
 function resultColor(result: string): { bg: string; text: string; border: string } {
-  if (result === 'APPROVED' || result === 'PASS') return {
+  if (result === 'APPROVED' || result === 'PASS' || result === 'Approved') return {
     bg: 'hsl(var(--portal-status-green) / 0.12)',
     text: 'hsl(var(--portal-status-green))',
     border: 'hsl(var(--portal-status-green) / 0.3)',
   };
-  if (result === 'REJECTED' || result === 'FAIL') return {
+  if (result === 'REJECTED' || result === 'FAIL' || result === 'Rejected — Need NCR') return {
     bg: 'hsl(var(--portal-status-red) / 0.12)',
     text: 'hsl(var(--portal-status-red))',
     border: 'hsl(var(--portal-status-red) / 0.3)',
@@ -94,9 +94,17 @@ function resultColor(result: string): { bg: string; text: string; border: string
 
 // Normalize legacy DB values to new display labels
 function normalizeResult(result: string): string {
-  if (result === 'PASS') return 'APPROVED';
-  if (result === 'FAIL') return 'REJECTED';
-  if (result === 'HOLD') return 'QUARANTINE';
+  if (result === 'PASS' || result === 'APPROVED') return 'Approved';
+  if (result === 'FAIL' || result === 'REJECTED') return 'Rejected — Need NCR';
+  if (result === 'HOLD' || result === 'QUARANTINE') return 'Rejected — Quarantine';
+  return result;
+}
+
+function resultLabel(result: string): string {
+  // Short label for badges/chips
+  if (result === 'PASS' || result === 'APPROVED') return 'Approved';
+  if (result === 'FAIL' || result === 'REJECTED') return 'NCR';
+  if (result === 'HOLD' || result === 'QUARANTINE') return 'Quarantine';
   return result;
 }
 
@@ -335,10 +343,8 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
           </div>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
-              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-                Kit # <span className="opacity-50 normal-case tracking-normal" style={{ fontSize: '9px' }}>(or Part #)</span>
-              </label>
-              <button type="button" onClick={() => setKitNumber('N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: kitNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: kitNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Kit #</label>
+              <button type="button" onClick={() => setKitNumber(kitNumber === 'N/A' ? '' : 'N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: kitNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: kitNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
             </div>
             <input type="text" value={kitNumber} onChange={e => setKitNumber(e.target.value)} placeholder="Kit number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} list="po-kits-datalist" />
             {poSuggestions.kits.length > 0 && (
@@ -352,9 +358,10 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
         {/* Part # + Description */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1.5">
-            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-              Part # <span className="opacity-50 normal-case tracking-normal" style={{ fontSize: '9px' }}>(or Kit #)</span>
-            </label>
+            <div className="flex items-center justify-between">
+              <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Part #</label>
+              <button type="button" onClick={() => setPartNumber(partNumber === 'N/A' ? '' : 'N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: partNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: partNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
+            </div>
             <input type="text" value={partNumber} onChange={e => setPartNumber(e.target.value)} placeholder="Part number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} list="po-parts-datalist" />
             {poSuggestions.parts.length > 0 && (
               <datalist id="po-parts-datalist">
@@ -380,14 +387,14 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Lot #</label>
-              <button type="button" onClick={() => setLotNumber('N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: lotNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: lotNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
+              <button type="button" onClick={() => setLotNumber(lotNumber === 'N/A' ? '' : 'N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: lotNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: lotNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
             </div>
             <input type="text" value={lotNumber} onChange={e => setLotNumber(e.target.value)} placeholder="Lot number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between">
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Serial #</label>
-              <button type="button" onClick={() => setSerialNumber('N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: serialNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: serialNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
+              <button type="button" onClick={() => setSerialNumber(serialNumber === 'N/A' ? '' : 'N/A')} className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm transition-all duration-100" style={{ color: serialNumber === 'N/A' ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))', background: serialNumber === 'N/A' ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.08)', border: '1px solid hsl(var(--primary) / 0.2)' }}>N/A</button>
             </div>
             <input type="text" value={serialNumber} onChange={e => setSerialNumber(e.target.value)} placeholder="Serial number" className={fieldClass} style={inputStyle()} onFocus={onInputFocus} onBlur={onInputBlur} />
           </div>
@@ -406,18 +413,22 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Inspection Result <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span></label>
           <div className="grid grid-cols-3 gap-3">
-            {(['APPROVED', 'REJECTED', 'QUARANTINE'] as const).map((r) => {
+            {([
+              { value: 'APPROVED' as const, label: 'Approved' },
+              { value: 'REJECTED' as const, label: 'Rejected — Need NCR' },
+              { value: 'QUARANTINE' as const, label: 'Rejected — Quarantine' },
+            ]).map(({ value: r, label }) => {
               const rc = resultColor(r);
               const active = result === r;
               return (
                 <button key={r} type="button" onClick={() => setResult(r)}
-                  className="py-3 rounded-sm text-sm font-semibold tracking-wider uppercase transition-all duration-150"
+                  className="py-2.5 rounded-sm text-xs font-semibold tracking-wide transition-all duration-150 leading-tight"
                   style={{
                     background: active ? rc.text : rc.bg,
                     color: active ? 'hsl(var(--pure-white))' : rc.text,
                     border: `1px solid ${active ? rc.text : rc.border}`,
                   }}>
-                  {r}
+                  {label}
                 </button>
               );
             })}
@@ -459,7 +470,7 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
             </div>
 
             {/* Move to Stockroom — only for APPROVED, not yet stocked */}
-            {normalizeResult(submittedRow.result) === 'APPROVED' && !stockroomDone && (
+            {normalizeResult(submittedRow.result) === 'Approved' && !stockroomDone && (
               <div className="mt-2 flex flex-col gap-2">
                 <button
                   type="button"
@@ -620,7 +631,7 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
           <table className="text-xs font-mono" style={{ minWidth: 'max-content', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-                {['RI #', 'Log ID', 'Date', 'Inspector', 'PO #', 'Identifier', 'Qty', 'Lot #', 'Serial #', 'Result', 'RNCR', 'Stockroom'].map(h => (
+                {['RI #', 'Log ID', 'Date', 'Inspector', 'PO #', 'Kit # / Part #', 'Qty', 'Lot #', 'S/N', 'Result', 'RNCR', 'Stockroom'].map(h => (
                   <th key={h} className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
                 ))}
               </tr>
@@ -636,17 +647,30 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{row.inspectorName} · {row.inspectorStamp}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.poNumber}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
-                      <span className="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded-sm font-semibold mr-1.5" style={{ background: row.kitNumber ? 'hsl(var(--secondary) / 0.12)' : 'hsl(var(--primary) / 0.1)', color: row.kitNumber ? 'hsl(var(--secondary))' : 'hsl(var(--primary))' }}>
-                        {row.kitNumber ? 'Kit' : 'Part'}
-                      </span>
-                      <span style={{ color: 'hsl(var(--foreground))' }}>{row.kitNumber ?? row.partNumber}</span>
+                      <div className="flex flex-col gap-0.5">
+                        {row.kitNumber && row.kitNumber !== 'N/A' && (
+                          <span className="flex items-center gap-1">
+                            <span className="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded-sm font-semibold" style={{ background: 'hsl(var(--secondary) / 0.12)', color: 'hsl(var(--secondary))' }}>Kit</span>
+                            <span style={{ color: 'hsl(var(--foreground))' }}>{row.kitNumber}</span>
+                          </span>
+                        )}
+                        {row.partNumber && row.partNumber !== 'N/A' && (
+                          <span className="flex items-center gap-1">
+                            <span className="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded-sm font-semibold" style={{ background: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--primary))' }}>Part</span>
+                            <span style={{ color: 'hsl(var(--foreground))' }}>{row.partNumber}</span>
+                          </span>
+                        )}
+                        {(!row.kitNumber || row.kitNumber === 'N/A') && (!row.partNumber || row.partNumber === 'N/A') && (
+                          <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-3 py-2.5 text-center" style={{ color: 'hsl(var(--foreground))' }}>{row.quantity}</td>
-                    <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.lotNumber ?? '—'}</td>
-                    <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.serialNumber ?? '—'}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: row.lotNumber && row.lotNumber !== 'N/A' ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>{row.lotNumber ?? '—'}</td>
+                    <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: row.serialNumber && row.serialNumber !== 'N/A' ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>{row.serialNumber ?? '—'}</td>
                     <td className="px-3 py-2.5">
                       <span className="px-2 py-0.5 rounded-sm text-[9px] tracking-wider uppercase" style={{ background: rc.bg, color: rc.text, border: `1px solid ${rc.border}` }}>
-                        {normalizeResult(row.result)}
+                        {resultLabel(row.result)}
                       </span>
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
@@ -655,7 +679,7 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                         : <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
-                      {normalizeResult(row.result) === 'APPROVED' && !row.stockedAt && (
+                      {normalizeResult(row.result) === 'Approved' && !row.stockedAt && (
                         <button
                           type="button"
                           disabled={stockingId === row.id}
@@ -693,10 +717,10 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                           {stockingId === row.id ? '…' : '→ Stock'}
                         </button>
                       )}
-                      {normalizeResult(row.result) === 'APPROVED' && row.stockedAt && (
+                      {normalizeResult(row.result) === 'Approved' && row.stockedAt && (
                         <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Stocked</span>
                       )}
-                      {normalizeResult(row.result) !== 'APPROVED' && (
+                      {normalizeResult(row.result) !== 'Approved' && (
                         <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
                       )}
                       {stockingError[row.id] && (
