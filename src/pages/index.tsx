@@ -163,10 +163,14 @@ function LeftRail({
 
   return (
     <>
-      {/* Logo + clock */}
-      <div className="flex flex-col items-center gap-3 px-4 py-5" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
-        <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="h-8 w-auto object-contain" />
-        <RailClock />
+      {/* Logo + clock — circle hub */}
+      <div className="relative flex flex-col items-center gap-3 px-4 py-5" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
+        {/* Pronounced circle around logo + clock cluster */}
+        <div className="absolute rounded-full pointer-events-none" style={{ width: 168, height: 168, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', border: '1.5px solid hsl(var(--primary) / 0.55)', boxShadow: '0 0 24px hsl(var(--primary) / 0.12), inset 0 0 32px hsl(var(--primary) / 0.04)', background: 'hsl(var(--primary) / 0.03)' }} />
+        {/* Outer faint dashed ring */}
+        <div className="absolute rounded-full pointer-events-none" style={{ width: 184, height: 184, top: '50%', left: '50%', transform: 'translate(-50%, -50%)', border: '1px dashed hsl(var(--primary) / 0.18)' }} />
+        <img src="/airo-assets/images/logo/horizontal" alt="ShopTrack 360" className="relative z-10 h-8 w-auto object-contain" />
+        <div className="relative z-10"><RailClock /></div>
       </div>
 
       {/* Session info */}
