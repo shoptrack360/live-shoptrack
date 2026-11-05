@@ -9597,6 +9597,27 @@
       "classifiedAt": 1793854390589,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793854216212_file_O4R3LsFLqD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0a1628",
+        "#00d9ff",
+        "#ff6b35",
+        "#ffa500"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack inventory tracker admin dashboard showing a data table interface with filtering and status columns. User is asking a technical question about the data feed, not requesting any site placement or generation.",
+      "fileName": "screenshot-2026-11-05T05-02-12.jpg",
+      "classifiedAt": 1793854958169,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793854933145_file_O-OFQm-ZJT.jpg"
     }
   ]
 }
