@@ -91,6 +91,167 @@ const SECTIONS = [
 const ALL_MODULES = SECTIONS.flatMap(s => s.modules.map(m => ({ ...m, accent: s.accent })));
 const TOTAL = ALL_MODULES.length; // 23
 
+// ── Left rail preview with circle around logo/clock/date ─────────────────────
+function RailPreview() {
+  const [time, setTime] = React.useState(() => {
+    const now = new Date();
+    const pad = (n: number) => String(n).padStart(2, '0');
+    let h = now.getHours();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+    const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+    return {
+      time: `${pad(h)}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
+      ampm,
+      day: days[now.getDay()],
+      month: months[now.getMonth()],
+      date: pad(now.getDate()),
+      year: String(now.getFullYear()).slice(2),
+    };
+  });
+
+  React.useEffect(() => {
+    const t = setInterval(() => {
+      const now = new Date();
+      const pad = (n: number) => String(n).padStart(2, '0');
+      let h = now.getHours();
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+      const months = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+      setTime({
+        time: `${pad(h)}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`,
+        ampm,
+        day: days[now.getDay()],
+        month: months[now.getMonth()],
+        date: pad(now.getDate()),
+        year: String(now.getFullYear()).slice(2),
+      });
+    }, 1000);
+    return () => clearInterval(t);
+  }, []);
+
+  return (
+    <aside
+      className="hidden md:flex flex-col shrink-0"
+      style={{
+        width: 224,
+        background: 'hsl(var(--card))',
+        borderRight: '1px solid hsl(var(--border) / 0.4)',
+        minHeight: 0,
+      }}>
+
+      {/* ── Circle cluster: logo + clock + date ── */}
+      <div className="relative flex flex-col items-center pt-5 pb-4 px-3">
+
+        {/* The pronounced circle — drawn around the whole logo/clock/date cluster */}
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            width: 172,
+            height: 172,
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -44%)',
+            border: '1.5px solid hsl(var(--primary) / 0.55)',
+            boxShadow: '0 0 24px hsl(var(--primary) / 0.12), inset 0 0 32px hsl(var(--primary) / 0.04)',
+            background: 'hsl(var(--primary) / 0.03)',
+          }}
+        />
+        {/* Outer faint ring — gives the circle a double-ring depth */}
+        <div
+          className="absolute rounded-full pointer-events-none"
+          style={{
+            width: 188,
+            height: 188,
+            top: '50%',
+            left: '50%',
+            transform: 'translate(-50%, -44%)',
+            border: '1px dashed hsl(var(--primary) / 0.18)',
+          }}
+        />
+
+        {/* Logo */}
+        <div className="relative z-10 flex items-center gap-1.5 mb-2">
+          <img
+            src="/airo-assets/images/logo/horizontal"
+            alt="ShopTrack 360"
+            className="h-auto object-contain"
+            style={{ maxHeight: 36, width: 'auto' }}
+          />
+        </div>
+
+        {/* Clock */}
+        <div
+          className="relative z-10 font-mono font-bold tracking-tight leading-none"
+          style={{ fontSize: 22, color: 'hsl(var(--primary))' }}>
+          {time.time}
+        </div>
+
+        {/* AM/PM + date line */}
+        <div
+          className="relative z-10 font-mono text-[9px] tracking-[0.18em] uppercase mt-1"
+          style={{ color: 'hsl(var(--muted-foreground))' }}>
+          {time.ampm} · {time.day} {time.month} {time.date} '{time.year}
+        </div>
+      </div>
+
+      {/* ── Divider ── */}
+      <div style={{ height: 1, background: 'hsl(var(--border) / 0.3)', margin: '0 12px' }} />
+
+      {/* ── Rest of rail (static placeholders) ── */}
+      <div className="flex flex-col gap-3 px-3 pt-3 pb-2 flex-1">
+        {/* Session info placeholder */}
+        <div className="flex flex-col gap-1">
+          <span className="text-[8px] font-mono tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Session</span>
+          {[['USER','admin'],['ROLE','admin'],['TENANT','ShopTrack']].map(([k, v]) => (
+            <div key={k} className="flex items-center justify-between">
+              <span className="text-[8px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>{k}</span>
+              <span className="text-[8px] font-mono" style={{ color: 'hsl(var(--foreground) / 0.7)' }}>{v}</span>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ height: 1, background: 'hsl(var(--border) / 0.2)' }} />
+
+        {/* KPI placeholders */}
+        <div className="flex flex-col gap-1">
+          <span className="text-[8px] font-mono tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Live KPIs</span>
+          <div className="grid grid-cols-2 gap-1">
+            {[['REWORK','0.0'],['NCRS','1'],['PROD.','—'],['QA PASS','—']].map(([k, v]) => (
+              <div key={k} className="rounded px-1.5 py-1" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border) / 0.3)' }}>
+                <div className="text-[7px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>{k}</div>
+                <div className="text-[11px] font-mono font-bold" style={{ color: 'hsl(var(--primary))' }}>{v}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ height: 1, background: 'hsl(var(--border) / 0.2)' }} />
+
+        {/* System status placeholder */}
+        <div className="flex flex-col gap-1">
+          <span className="text-[8px] font-mono tracking-[0.2em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>System</span>
+          {[['STATUS','Nominal'],['VERSION','v3.2.0']].map(([k, v]) => (
+            <div key={k} className="flex items-center justify-between">
+              <span className="text-[8px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>{k}</span>
+              <span className="text-[8px] font-mono" style={{ color: k === 'STATUS' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground) / 0.6)' }}>{v}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* ── Prototype label at rail bottom ── */}
+      <div className="px-3 py-2 text-center" style={{ borderTop: '1px solid hsl(var(--border) / 0.2)' }}>
+        <span className="text-[7px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--portal-status-amber) / 0.6)' }}>
+          Rail concept
+        </span>
+      </div>
+    </aside>
+  );
+}
+
 // ── Hub circle ────────────────────────────────────────────────────────────────
 function HubCircle({ containerWidth }: { containerWidth: number }) {
   const isMobile = containerWidth < 640;
@@ -438,56 +599,63 @@ export default function HubPrototype() {
         </div>
       </div>
 
-      {/* ── Main canvas ── */}
-      <div className="flex-1 overflow-auto py-8 px-4">
-        <div
-          ref={containerRef}
-          className="relative mx-auto"
-          style={{ maxWidth: 720 }}>
+      {/* ── Body: left rail + main canvas ── */}
+      <div className="flex flex-1 min-h-0 items-stretch overflow-hidden">
 
-          {/* Spoke SVG layer (absolute, behind everything) */}
-          {spokeData && (
-            <Spokes
-              containerWidth={containerWidth}
-              hubBottomY={spokeData.hubBottomY}
-              gridTopY={spokeData.gridTopY}
-              tilePositions={spokeData.tilePositions}
-            />
-          )}
+        <RailPreview />
 
-          {/* Hub circle */}
-          <div ref={hubRef} className="flex justify-center mb-10">
-            <HubCircle containerWidth={containerWidth} />
-          </div>
+        {/* Main canvas */}
+        <div className="flex-1 overflow-auto py-8 px-4">
+          <div
+            ref={containerRef}
+            className="relative mx-auto"
+            style={{ maxWidth: 720 }}>
 
-          {/* Module grid — section bands */}
-          <div ref={gridRef} className="flex flex-col gap-2">
-            {SECTIONS.map(section => (
-              <SectionBand
-                key={section.label}
-                label={section.label}
-                accent={section.accent}
-                moduleCount={section.modules.length}
-                open={openSection === section.label}
-                onToggle={() => toggleSection(section.label)}>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
-                  {section.modules.map(mod => {
-                    const idx = tileIndex++;
-                    return (
-                      <div
-                        key={mod.label}
-                        ref={el => { tileRefs.current[idx] = el; }}
-                        className="flex justify-center">
-                        <ModuleTile label={mod.label} Icon={mod.Icon} accent={section.accent} />
-                      </div>
-                    );
-                  })}
-                </div>
-              </SectionBand>
-            ))}
+            {/* Spoke SVG layer (absolute, behind everything) */}
+            {spokeData && (
+              <Spokes
+                containerWidth={containerWidth}
+                hubBottomY={spokeData.hubBottomY}
+                gridTopY={spokeData.gridTopY}
+                tilePositions={spokeData.tilePositions}
+              />
+            )}
+
+            {/* Hub circle */}
+            <div ref={hubRef} className="flex justify-center mb-10">
+              <HubCircle containerWidth={containerWidth} />
+            </div>
+
+            {/* Module grid — section bands */}
+            <div ref={gridRef} className="flex flex-col gap-2">
+              {SECTIONS.map(section => (
+                <SectionBand
+                  key={section.label}
+                  label={section.label}
+                  accent={section.accent}
+                  moduleCount={section.modules.length}
+                  open={openSection === section.label}
+                  onToggle={() => toggleSection(section.label)}>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                    {section.modules.map(mod => {
+                      const idx = tileIndex++;
+                      return (
+                        <div
+                          key={mod.label}
+                          ref={el => { tileRefs.current[idx] = el; }}
+                          className="flex justify-center">
+                          <ModuleTile label={mod.label} Icon={mod.Icon} accent={section.accent} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </SectionBand>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+
+      </div>{/* end body */}
 
       {/* ── Footer note ── */}
       <div
