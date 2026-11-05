@@ -757,6 +757,14 @@ export const schemas = {
       "noItemsBody": z.string(),
       "sendQaButton": z.string(),
       "footerText": z.string()
+    }),
+    hub_prototype: z.object({
+      "heading": z.string(),
+      "badge": z.string(),
+      "eyebrow": z.string(),
+      "backLabel": z.string(),
+      "footerNote": z.string(),
+      "pageTitle": z.string()
     })
   }
 };

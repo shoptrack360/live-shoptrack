@@ -40,6 +40,7 @@ import SystemOverviewPage from './pages/system-overview';
 import InstructionsPage from './pages/instructions';
 import TeamHoursReportPage from './pages/team-hours-report';
 import DeliveryReadinessPage from './pages/delivery-readiness';
+import HubPrototype from './pages/hub-prototype';
 
 const NotFoundPage = import.meta.env.DEV
   ? lazy(() => import('../dev-tools/src/PageNotFound'))
@@ -181,6 +182,10 @@ export const routes: RouteObject[] = [
   {
     path: '/instructions',
     element: <InstructionsPage />,
+  },
+  {
+    path: '/hub-prototype',
+    element: <HubPrototype />,
   },
   {
     id: 'airo-not-found',
