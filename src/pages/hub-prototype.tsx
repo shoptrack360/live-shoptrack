@@ -268,23 +268,69 @@ function ModuleTile({ label, Icon, accent }: { label: string; Icon: React.Elemen
   );
 }
 
-// ── Section band ──────────────────────────────────────────────────────────────
-function SectionBand({ label, accent, children }: { label: string; accent: string; children: React.ReactNode }) {
+// ── Section band (collapsible) ────────────────────────────────────────────────
+function SectionBand({
+  label, accent, moduleCount, open, onToggle, children,
+}: {
+  label: string;
+  accent: string;
+  moduleCount: number;
+  open: boolean;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <div
       className="rounded overflow-hidden"
-      style={{ border: `1px solid hsl(${accent} / 0.22)`, background: 'hsl(var(--card))' }}>
-      <div className="flex items-stretch">
+      style={{ border: `1px solid hsl(${accent} / ${open ? '0.35' : '0.22'})`, background: 'hsl(var(--card))', transition: 'border-color 0.15s ease' }}>
+      {/* Header row — always visible, click to toggle */}
+      <button
+        type="button"
+        onClick={onToggle}
+        className="w-full flex items-center gap-3 px-3 py-2.5 text-left"
+        style={{ background: open ? `hsl(${accent} / 0.10)` : 'transparent', transition: 'background 0.15s ease' }}>
+        {/* Color bar */}
         <div
-          className="flex items-center justify-center px-2 py-2 shrink-0"
-          style={{ background: `hsl(${accent} / 0.10)`, borderRight: `2px solid hsl(${accent})`, minWidth: 28 }}>
-          <span
-            className="text-[8px] font-mono font-bold tracking-[0.2em] uppercase"
-            style={{ color: `hsl(${accent})`, writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
-            {label}
-          </span>
-        </div>
-        <div className="flex-1 p-2.5">
+          className="shrink-0 rounded-full"
+          style={{ width: 3, height: 20, background: `hsl(${accent})` }}
+        />
+        {/* Label */}
+        <span
+          className="flex-1 text-[10px] font-mono font-bold tracking-[0.22em] uppercase"
+          style={{ color: `hsl(${accent})` }}>
+          {label}
+        </span>
+        {/* Module count badge */}
+        <span
+          className="text-[8px] font-mono px-1.5 py-0.5 rounded-full shrink-0"
+          style={{
+            background: `hsl(${accent} / 0.15)`,
+            color: `hsl(${accent})`,
+            border: `1px solid hsl(${accent} / 0.3)`,
+          }}>
+          {moduleCount}
+        </span>
+        {/* Chevron */}
+        <svg
+          width={10} height={10}
+          viewBox="0 0 10 10"
+          className="shrink-0"
+          style={{
+            color: `hsl(${accent})`,
+            transform: open ? 'rotate(180deg)' : 'rotate(0deg)',
+            transition: 'transform 0.2s ease',
+          }}>
+          <polyline points="2,3 5,7 8,3" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      {/* Collapsible tile area */}
+      <div
+        style={{
+          maxHeight: open ? 400 : 0,
+          overflow: 'hidden',
+          transition: 'max-height 0.25s ease',
+        }}>
+        <div className="p-2.5 pt-1.5">
           {children}
         </div>
       </div>
@@ -299,6 +345,11 @@ export default function HubPrototype() {
   const hubRef       = React.useRef<HTMLDivElement>(null);
   const gridRef      = React.useRef<HTMLDivElement>(null);
   const tileRefs     = React.useRef<(HTMLDivElement | null)[]>([]);
+  const [openSection, setOpenSection] = React.useState<string | null>(null);
+
+  function toggleSection(label: string) {
+    setOpenSection(prev => prev === label ? null : label);
+  }
 
   const [containerWidth, setContainerWidth] = React.useState(700);
   const [spokeData, setSpokeData] = React.useState<{
@@ -412,7 +463,13 @@ export default function HubPrototype() {
           {/* Module grid — section bands */}
           <div ref={gridRef} className="flex flex-col gap-2">
             {SECTIONS.map(section => (
-              <SectionBand key={section.label} label={section.label} accent={section.accent}>
+              <SectionBand
+                key={section.label}
+                label={section.label}
+                accent={section.accent}
+                moduleCount={section.modules.length}
+                open={openSection === section.label}
+                onToggle={() => toggleSection(section.label)}>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
                   {section.modules.map(mod => {
                     const idx = tileIndex++;
