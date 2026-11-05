@@ -9549,6 +9549,22 @@
       "classifiedAt": 1793852694757,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793852560579_file_T5RSHMh0Pb.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR (Non-Conformance Report) management interface showing a log with task and work order details. User is referencing this as an example of how RNCRs were previously wired to the shop NCRs page.",
+      "fileName": "screenshot-2026-11-05T04-46-17.jpg",
+      "classifiedAt": 1793854022918,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793853977365_file_qbFhdMvf12.jpg"
     }
   ]
 }
