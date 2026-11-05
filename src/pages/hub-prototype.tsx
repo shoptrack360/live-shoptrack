@@ -1,5 +1,6 @@
 /**
- * /hub-prototype — Static visual prototype of the 360° radial hub concept.
+ * /hub-prototype — Static visual prototype of the hybrid radial-to-grid hub concept.
+ * Hub circle at top → spoke lines fanning down → module tile grid below.
  * NO wiring, NO auth, NO API calls. Pure layout exploration.
  * Delete this file + remove the route from routes.tsx to clean up.
  */
@@ -17,119 +18,214 @@ import {
   FileText, ArrowLeft,
 } from 'lucide-react';
 
-// ── Module definitions ─────────────────────────────────────────────────────────
-const MODULES = [
-  // Manufacturing — primary blue
-  { id: 0,  label: 'Task Timesheet',      Icon: Zap,            accent: 'var(--primary)',              section: 'Manufacturing' },
-  { id: 1,  label: 'WO Timesheet',        Icon: FilePen,        accent: 'var(--primary)',              section: 'Manufacturing' },
-  { id: 2,  label: 'Indirect Hours',      Icon: Coffee,         accent: 'var(--primary)',              section: 'Manufacturing' },
-  { id: 3,  label: 'Tooling Database',    Icon: Wrench,         accent: 'var(--primary)',              section: 'Manufacturing' },
-  { id: 4,  label: 'Training Database',   Icon: GraduationCap,  accent: 'var(--primary)',              section: 'Manufacturing' },
-  // Quality Assurance — green
-  { id: 5,  label: 'QA Tracker',          Icon: ShieldCheck,    accent: 'var(--portal-status-green)',  section: 'Quality' },
-  { id: 6,  label: 'NCR Process',         Icon: AlertTriangle,  accent: 'var(--portal-status-green)',  section: 'Quality' },
-  { id: 7,  label: 'Rec Inspection',      Icon: ClipboardCheck, accent: 'var(--portal-status-green)',  section: 'Quality' },
-  { id: 8,  label: 'Stockroom',           Icon: Warehouse,      accent: 'var(--portal-status-green)',  section: 'Quality' },
-  { id: 9,  label: 'Inventory Tracker',   Icon: Package,        accent: 'var(--portal-status-green)',  section: 'Quality' },
-  // Dashboards — purple
-  { id: 10, label: 'G-Dash',              Icon: MonitorDot,     accent: 'var(--portal-status-purple)', section: 'Dashboards' },
-  { id: 11, label: 'Pulse Dash',          Icon: Activity,       accent: 'var(--portal-status-purple)', section: 'Dashboards' },
-  { id: 12, label: 'KPIs Dash',           Icon: TrendingUp,     accent: 'var(--portal-status-purple)', section: 'Dashboards' },
-  // Planning — rose
-  { id: 13, label: 'Product Planning',    Icon: ClipboardList,  accent: 'var(--portal-status-rose)',   section: 'Planning' },
-  { id: 14, label: 'WO Planning',         Icon: FilePen,        accent: 'var(--portal-status-rose)',   section: 'Planning' },
-  { id: 15, label: 'Prod. Structure',     Icon: Layers,         accent: 'var(--portal-status-rose)',   section: 'Planning' },
-  // Reports — neon-green
-  { id: 16, label: 'Reports',             Icon: FileText,       accent: 'var(--portal-status-neon-green)', section: 'Reports' },
-  // Admin — amber
-  { id: 17, label: 'User Management',     Icon: UserCog,        accent: 'var(--portal-status-amber)',  section: 'Admin' },
-  { id: 18, label: 'KPI Data',            Icon: Settings2,      accent: 'var(--portal-status-amber)',  section: 'Admin' },
-  { id: 19, label: 'Audit Log',           Icon: BarChart2,      accent: 'var(--portal-status-amber)',  section: 'Admin' },
-  // Instructions — cyan
-  { id: 20, label: 'Instructions',        Icon: BookOpen,       accent: 'var(--portal-status-cyan)',   section: 'Instructions' },
-  { id: 21, label: 'Platform Guide',      Icon: BookMarked,     accent: 'var(--portal-status-cyan)',   section: 'Instructions' },
-  { id: 22, label: 'System Overview',     Icon: Share2,         accent: 'var(--portal-status-cyan)',   section: 'Instructions' },
+// ── Module definitions (grouped by section) ───────────────────────────────────
+const SECTIONS = [
+  {
+    label: 'Manufacturing',
+    accent: 'var(--primary)',
+    modules: [
+      { label: 'Task Timesheet',    Icon: Zap },
+      { label: 'WO Timesheet',      Icon: FilePen },
+      { label: 'Indirect Hours',    Icon: Coffee },
+      { label: 'Tooling Database',  Icon: Wrench },
+      { label: 'Training Database', Icon: GraduationCap },
+    ],
+  },
+  {
+    label: 'Quality',
+    accent: 'var(--portal-status-green)',
+    modules: [
+      { label: 'QA Tracker',        Icon: ShieldCheck },
+      { label: 'NCR Process',       Icon: AlertTriangle },
+      { label: 'Rec Inspection',    Icon: ClipboardCheck },
+      { label: 'Stockroom',         Icon: Warehouse },
+      { label: 'Inventory',         Icon: Package },
+    ],
+  },
+  {
+    label: 'Dashboards',
+    accent: 'var(--portal-status-purple)',
+    modules: [
+      { label: 'G-Dash',            Icon: MonitorDot },
+      { label: 'Pulse Dash',        Icon: Activity },
+      { label: 'KPIs Dash',         Icon: TrendingUp },
+    ],
+  },
+  {
+    label: 'Planning',
+    accent: 'var(--portal-status-rose)',
+    modules: [
+      { label: 'Product Planning',  Icon: ClipboardList },
+      { label: 'WO Planning',       Icon: FilePen },
+      { label: 'Prod. Structure',   Icon: Layers },
+    ],
+  },
+  {
+    label: 'Reports',
+    accent: 'var(--portal-status-neon-green)',
+    modules: [
+      { label: 'Reports',           Icon: FileText },
+    ],
+  },
+  {
+    label: 'Admin',
+    accent: 'var(--portal-status-amber)',
+    modules: [
+      { label: 'User Management',   Icon: UserCog },
+      { label: 'KPI Data',          Icon: Settings2 },
+      { label: 'Audit Log',         Icon: BarChart2 },
+    ],
+  },
+  {
+    label: 'Instructions',
+    accent: 'var(--portal-status-cyan)',
+    modules: [
+      { label: 'Instructions',      Icon: BookOpen },
+      { label: 'Platform Guide',    Icon: BookMarked },
+      { label: 'System Overview',   Icon: Share2 },
+    ],
+  },
 ];
 
-const TOTAL = MODULES.length; // 23 modules
-const RADIUS_DESKTOP = 260;   // px — spoke length on desktop
-const RADIUS_MOBILE  = 140;   // px — spoke length on mobile
-const HUB_R_DESKTOP  = 72;    // hub circle radius desktop
-const HUB_R_MOBILE   = 52;    // hub circle radius mobile
+// Flatten all modules for spoke targeting
+const ALL_MODULES = SECTIONS.flatMap(s => s.modules.map(m => ({ ...m, accent: s.accent })));
+const TOTAL = ALL_MODULES.length; // 23
 
-// Compute (x, y) for a module at index i around the circle
-function modulePosition(i: number, total: number, radius: number) {
-  // Start at top (−90°), go clockwise
-  const angleDeg = (360 / total) * i - 90;
-  const angleRad = (angleDeg * Math.PI) / 180;
-  return {
-    x: Math.cos(angleRad) * radius,
-    y: Math.sin(angleRad) * radius,
-    angleDeg,
-  };
+// ── Hub circle ────────────────────────────────────────────────────────────────
+function HubCircle({ containerWidth }: { containerWidth: number }) {
+  const isMobile = containerWidth < 640;
+  const r = isMobile ? 56 : 76;
+
+  return (
+    <div className="flex flex-col items-center" style={{ position: 'relative' }}>
+      {/* Outer decorative ring */}
+      <div
+        className="absolute rounded-full pointer-events-none"
+        style={{
+          width:  r * 2 + 28,
+          height: r * 2 + 28,
+          top:    -14,
+          left:   '50%',
+          transform: 'translateX(-50%)',
+          border: '1px dashed hsl(var(--primary) / 0.18)',
+          borderRadius: '50%',
+        }}
+      />
+      {/* Degree tick ring (SVG) */}
+      <svg
+        className="absolute pointer-events-none"
+        width={r * 2 + 48}
+        height={r * 2 + 48}
+        style={{ top: -24, left: '50%', transform: 'translateX(-50%)' }}>
+        {Array.from({ length: 36 }).map((_, ti) => {
+          const cx = r + 24;
+          const cy = r + 24;
+          const a = (ti * 10 * Math.PI) / 180;
+          const inner = r + 4;
+          const outer = r + (ti % 9 === 0 ? 16 : ti % 3 === 0 ? 11 : 7);
+          return (
+            <line
+              key={ti}
+              x1={cx + Math.cos(a) * inner}
+              y1={cy + Math.sin(a) * inner}
+              x2={cx + Math.cos(a) * outer}
+              y2={cy + Math.sin(a) * outer}
+              stroke="hsl(var(--primary) / 0.22)"
+              strokeWidth={ti % 9 === 0 ? 1.5 : 0.75}
+            />
+          );
+        })}
+      </svg>
+
+      {/* Hub circle */}
+      <div
+        className="relative flex flex-col items-center justify-center rounded-full"
+        style={{
+          width:  r * 2,
+          height: r * 2,
+          background: 'hsl(var(--card))',
+          border: '2px solid hsl(var(--primary) / 0.4)',
+          boxShadow: '0 0 40px hsl(var(--primary) / 0.14), inset 0 0 24px hsl(var(--primary) / 0.05)',
+          zIndex: 2,
+        }}>
+        {/* ShopTrack 360 logotype */}
+        <div className="flex flex-col items-center gap-0" style={{ lineHeight: 1 }}>
+          <div className="flex items-baseline gap-0" style={{ fontFamily: 'var(--font-heading)' }}>
+            <span style={{ fontSize: isMobile ? 11 : 14, fontWeight: 700, color: 'hsl(var(--primary))', letterSpacing: '-0.02em' }}>
+              Shop
+            </span>
+            <span style={{ fontSize: isMobile ? 11 : 14, fontWeight: 700, color: 'hsl(var(--foreground))', letterSpacing: '-0.02em' }}>
+              Track
+            </span>
+          </div>
+          <span style={{
+            fontSize: isMobile ? 22 : 30,
+            fontWeight: 800,
+            color: 'hsl(var(--primary))',
+            letterSpacing: '-0.04em',
+            lineHeight: 1,
+            fontFamily: 'var(--font-heading)',
+          }}>
+            360
+          </span>
+          <span style={{
+            fontSize: isMobile ? 5 : 6,
+            fontWeight: 600,
+            color: 'hsl(var(--muted-foreground))',
+            letterSpacing: '0.22em',
+            textTransform: 'uppercase',
+            fontFamily: 'var(--font-sans)',
+            marginTop: 3,
+          }}>
+            Portal Hub
+          </span>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-// ── Spoke SVG lines ────────────────────────────────────────────────────────────
-function Spokes({ total, radius, hubR, size }: { total: number; radius: number; hubR: number; size: number }) {
-  const cx = size / 2;
-  const cy = size / 2;
+// ── Spoke SVG — fans from hub bottom down to grid top ─────────────────────────
+function Spokes({
+  containerWidth,
+  hubBottomY,
+  gridTopY,
+  tilePositions,
+}: {
+  containerWidth: number;
+  hubBottomY: number;
+  gridTopY: number;
+  tilePositions: { x: number; y: number }[];
+}) {
+  const cx = containerWidth / 2;
+  // Spokes originate from a spread of points along the hub bottom arc
+  const spokeCount = Math.min(tilePositions.length, TOTAL);
+  const spread = Math.min(containerWidth * 0.38, 160);
+
   return (
     <svg
       className="absolute inset-0 pointer-events-none"
-      width={size}
-      height={size}
+      width={containerWidth}
+      height={gridTopY + 20}
       style={{ overflow: 'visible' }}>
-      {/* Outer ring */}
-      <circle
-        cx={cx} cy={cy}
-        r={radius + 28}
-        fill="none"
-        stroke="hsl(var(--primary) / 0.08)"
-        strokeWidth={1}
-        strokeDasharray="3 6"
-      />
-      {/* Mid ring */}
-      <circle
-        cx={cx} cy={cy}
-        r={radius * 0.55}
-        fill="none"
-        stroke="hsl(var(--primary) / 0.05)"
-        strokeWidth={1}
-        strokeDasharray="2 8"
-      />
-      {/* Degree tick marks every 10° */}
-      {Array.from({ length: 36 }).map((_, ti) => {
-        const a = (ti * 10 * Math.PI) / 180;
-        const inner = hubR + 6;
-        const outer = hubR + (ti % 3 === 0 ? 14 : 9);
-        return (
-          <line
-            key={ti}
-            x1={cx + Math.cos(a) * inner}
-            y1={cy + Math.sin(a) * inner}
-            x2={cx + Math.cos(a) * outer}
-            y2={cy + Math.sin(a) * outer}
-            stroke="hsl(var(--primary) / 0.18)"
-            strokeWidth={ti % 9 === 0 ? 1.5 : 0.75}
-          />
-        );
-      })}
-      {/* Spokes from hub edge to module tile */}
-      {Array.from({ length: total }).map((_, i) => {
-        const { x, y, angleDeg } = modulePosition(i, total, radius);
-        const angleRad = (angleDeg * Math.PI) / 180;
-        const x1 = cx + Math.cos(angleRad) * (hubR + 2);
-        const y1 = cy + Math.sin(angleRad) * (hubR + 2);
-        const x2 = cx + x;
-        const y2 = cy + y;
+      {Array.from({ length: spokeCount }).map((_, i) => {
+        const t = spokeCount === 1 ? 0.5 : i / (spokeCount - 1);
+        // Origin: spread along hub bottom
+        const ox = cx + (t - 0.5) * 2 * spread;
+        const oy = hubBottomY + 6;
+        // Destination: tile center
+        const tp = tilePositions[i];
+        if (!tp) return null;
+        const dx = tp.x;
+        const dy = tp.y;
         return (
           <line
             key={i}
-            x1={x1} y1={y1}
-            x2={x2} y2={y2}
-            stroke="hsl(var(--primary) / 0.12)"
+            x1={ox} y1={oy}
+            x2={dx} y2={dy}
+            stroke="hsl(var(--primary) / 0.10)"
             strokeWidth={0.75}
-            strokeDasharray="3 4"
+            strokeDasharray="3 5"
           />
         );
       })}
@@ -137,142 +233,60 @@ function Spokes({ total, radius, hubR, size }: { total: number; radius: number; 
   );
 }
 
-// ── Module tile node ───────────────────────────────────────────────────────────
-function ModuleNode({
-  mod, x, y, isMobile,
-}: {
-  mod: typeof MODULES[0];
-  x: number; y: number;
-  isMobile: boolean;
-}) {
+// ── Module tile ───────────────────────────────────────────────────────────────
+function ModuleTile({ label, Icon, accent }: { label: string; Icon: React.ElementType; accent: string }) {
   const [hovered, setHovered] = React.useState(false);
-  const size = isMobile ? 44 : 54;
-  const iconSize = isMobile ? 13 : 15;
-
   return (
     <div
-      className="absolute flex flex-col items-center gap-0.5 cursor-pointer select-none"
-      style={{
-        left: x - size / 2,
-        top:  y - size / 2,
-        width: size,
-        zIndex: hovered ? 10 : 1,
-        transform: hovered ? 'scale(1.12)' : 'scale(1)',
-        transition: 'transform 0.15s ease',
-      }}
+      className="flex flex-col items-center gap-1.5 cursor-pointer select-none"
       onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}>
-      {/* Icon box */}
+      onMouseLeave={() => setHovered(false)}
+      style={{ transform: hovered ? 'scale(1.06)' : 'scale(1)', transition: 'transform 0.15s ease' }}>
       <div
         className="flex items-center justify-center rounded-lg"
         style={{
-          width: size,
-          height: size,
-          background: hovered
-            ? `hsl(${mod.accent} / 0.22)`
-            : `hsl(var(--card))`,
-          border: `1.5px solid hsl(${mod.accent} / ${hovered ? '0.7' : '0.3'})`,
-          boxShadow: hovered
-            ? `0 0 12px hsl(${mod.accent} / 0.25)`
-            : `0 1px 4px hsl(var(--background) / 0.4)`,
+          width: 44,
+          height: 44,
+          background: hovered ? `hsl(${accent} / 0.18)` : 'hsl(var(--card))',
+          border: `1.5px solid hsl(${accent} / ${hovered ? '0.65' : '0.28'})`,
+          boxShadow: hovered ? `0 0 10px hsl(${accent} / 0.22)` : '0 1px 3px hsl(var(--background) / 0.4)',
           transition: 'all 0.15s ease',
         }}>
-        <mod.Icon
-          size={iconSize}
-          strokeWidth={1.75}
-          style={{ color: `hsl(${mod.accent})` }}
-        />
+        <Icon size={16} strokeWidth={1.75} style={{ color: `hsl(${accent})` }} />
       </div>
-      {/* Label */}
       <span
-        className="text-center leading-tight font-mono"
+        className="text-center font-mono leading-tight"
         style={{
-          fontSize: isMobile ? '6px' : '7px',
-          color: hovered ? `hsl(${mod.accent})` : 'hsl(var(--muted-foreground))',
-          maxWidth: isMobile ? 48 : 64,
-          whiteSpace: 'normal',
-          textAlign: 'center',
+          fontSize: '7px',
+          color: hovered ? `hsl(${accent})` : 'hsl(var(--muted-foreground))',
+          maxWidth: 52,
           transition: 'color 0.15s ease',
-          marginTop: 2,
         }}>
-        {mod.label}
+        {label}
       </span>
     </div>
   );
 }
 
-// ── Hub center ─────────────────────────────────────────────────────────────────
-function HubCenter({ r, isMobile }: { r: number; isMobile: boolean }) {
+// ── Section band ──────────────────────────────────────────────────────────────
+function SectionBand({ label, accent, children }: { label: string; accent: string; children: React.ReactNode }) {
   return (
     <div
-      className="absolute rounded-full flex flex-col items-center justify-center"
-      style={{
-        width:  r * 2,
-        height: r * 2,
-        left:   '50%',
-        top:    '50%',
-        transform: 'translate(-50%, -50%)',
-        background: 'hsl(var(--card))',
-        border: '2px solid hsl(var(--primary) / 0.35)',
-        boxShadow: '0 0 32px hsl(var(--primary) / 0.12), inset 0 0 20px hsl(var(--primary) / 0.04)',
-        zIndex: 20,
-      }}>
-      {/* Outer glow ring */}
-      <div
-        className="absolute rounded-full pointer-events-none"
-        style={{
-          width:  r * 2 + 16,
-          height: r * 2 + 16,
-          left: -8, top: -8,
-          border: '1px solid hsl(var(--primary) / 0.12)',
-          borderRadius: '50%',
-        }}
-      />
-      {/* Logo text */}
-      <div className="flex flex-col items-center gap-0" style={{ lineHeight: 1 }}>
-        <div className="flex items-baseline gap-0" style={{ fontFamily: 'var(--font-heading)' }}>
+      className="rounded overflow-hidden"
+      style={{ border: `1px solid hsl(${accent} / 0.22)`, background: 'hsl(var(--card))' }}>
+      <div className="flex items-stretch">
+        <div
+          className="flex items-center justify-center px-2 py-2 shrink-0"
+          style={{ background: `hsl(${accent} / 0.10)`, borderRight: `2px solid hsl(${accent})`, minWidth: 28 }}>
           <span
-            style={{
-              fontSize: isMobile ? 13 : 17,
-              fontWeight: 700,
-              color: 'hsl(var(--primary))',
-              letterSpacing: '-0.02em',
-            }}>
-            Shop
-          </span>
-          <span
-            style={{
-              fontSize: isMobile ? 13 : 17,
-              fontWeight: 700,
-              color: 'hsl(var(--foreground))',
-              letterSpacing: '-0.02em',
-            }}>
-            Track
+            className="text-[8px] font-mono font-bold tracking-[0.2em] uppercase"
+            style={{ color: `hsl(${accent})`, writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}>
+            {label}
           </span>
         </div>
-        <span
-          style={{
-            fontSize: isMobile ? 18 : 26,
-            fontWeight: 800,
-            color: 'hsl(var(--primary))',
-            letterSpacing: '-0.04em',
-            lineHeight: 1,
-            fontFamily: 'var(--font-heading)',
-          }}>
-          360
-        </span>
-        <span
-          style={{
-            fontSize: isMobile ? 5.5 : 6.5,
-            fontWeight: 600,
-            color: 'hsl(var(--muted-foreground))',
-            letterSpacing: '0.22em',
-            textTransform: 'uppercase',
-            fontFamily: 'var(--font-sans)',
-            marginTop: 2,
-          }}>
-          Portal Hub
-        </span>
+        <div className="flex-1 p-2.5">
+          {children}
+        </div>
       </div>
     </div>
   );
@@ -281,23 +295,60 @@ function HubCenter({ r, isMobile }: { r: number; isMobile: boolean }) {
 // ── Main prototype page ────────────────────────────────────────────────────────
 export default function HubPrototype() {
   const navigate = useNavigate();
-  const [isMobile, setIsMobile] = React.useState(false);
+  const containerRef = React.useRef<HTMLDivElement>(null);
+  const hubRef       = React.useRef<HTMLDivElement>(null);
+  const gridRef      = React.useRef<HTMLDivElement>(null);
+  const tileRefs     = React.useRef<(HTMLDivElement | null)[]>([]);
 
+  const [containerWidth, setContainerWidth] = React.useState(700);
+  const [spokeData, setSpokeData] = React.useState<{
+    hubBottomY: number;
+    gridTopY: number;
+    tilePositions: { x: number; y: number }[];
+  } | null>(null);
+
+  // Measure container width
   React.useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 640);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
+    const el = containerRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(entries => {
+      setContainerWidth(entries[0].contentRect.width);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
   }, []);
 
-  const radius  = isMobile ? RADIUS_MOBILE  : RADIUS_DESKTOP;
-  const hubR    = isMobile ? HUB_R_MOBILE   : HUB_R_DESKTOP;
-  const canvasSize = (radius + 80) * 2;  // enough room for tiles + labels
+  // Measure spoke geometry after render
+  React.useEffect(() => {
+    const container = containerRef.current;
+    const hub       = hubRef.current;
+    const grid      = gridRef.current;
+    if (!container || !hub || !grid) return;
+
+    const cRect = container.getBoundingClientRect();
+    const hRect = hub.getBoundingClientRect();
+    const gRect = grid.getBoundingClientRect();
+
+    const hubBottomY = hRect.bottom - cRect.top;
+    const gridTopY   = gRect.top    - cRect.top;
+
+    const tilePositions = tileRefs.current
+      .filter(Boolean)
+      .map(el => {
+        const r = el!.getBoundingClientRect();
+        return {
+          x: r.left + r.width  / 2 - cRect.left,
+          y: r.top  + r.height / 2 - cRect.top,
+        };
+      });
+
+    setSpokeData({ hubBottomY, gridTopY, tilePositions });
+  }, [containerWidth]);
+
+  let tileIndex = 0;
 
   return (
-    <div
-      className="min-h-screen flex flex-col"
-      style={{ background: 'hsl(var(--background))' }}>
+    <div className="min-h-screen flex flex-col" style={{ background: 'hsl(var(--background))' }}>
 
       <Helmet>
         <title>{hub_prototype.pageTitle}</title>
@@ -309,10 +360,7 @@ export default function HubPrototype() {
       {/* ── Top bar ── */}
       <div
         className="flex items-center justify-between px-4 py-2.5 shrink-0"
-        style={{
-          borderBottom: '1px solid hsl(var(--border) / 0.4)',
-          background: 'hsl(var(--card))',
-        }}>
+        style={{ borderBottom: '1px solid hsl(var(--border) / 0.4)', background: 'hsl(var(--card))' }}>
         <button
           type="button"
           onClick={() => navigate('/')}
@@ -339,41 +387,48 @@ export default function HubPrototype() {
         </div>
       </div>
 
-      {/* ── Radial canvas ── */}
-      <div className="flex-1 flex items-center justify-center overflow-auto py-8 px-4">
+      {/* ── Main canvas ── */}
+      <div className="flex-1 overflow-auto py-8 px-4">
         <div
-          className="relative"
-          style={{
-            width:  canvasSize,
-            height: canvasSize,
-            flexShrink: 0,
-          }}>
-          {/* SVG spokes + rings */}
-          <Spokes
-            total={TOTAL}
-            radius={radius}
-            hubR={hubR}
-            size={canvasSize}
-          />
+          ref={containerRef}
+          className="relative mx-auto"
+          style={{ maxWidth: 720 }}>
 
-          {/* Module nodes */}
-          {MODULES.map((mod, i) => {
-            const { x, y } = modulePosition(i, TOTAL, radius);
-            const cx = canvasSize / 2;
-            const cy = canvasSize / 2;
-            return (
-              <ModuleNode
-                key={mod.id}
-                mod={mod}
-                x={cx + x}
-                y={cy + y}
-                isMobile={isMobile}
-              />
-            );
-          })}
+          {/* Spoke SVG layer (absolute, behind everything) */}
+          {spokeData && (
+            <Spokes
+              containerWidth={containerWidth}
+              hubBottomY={spokeData.hubBottomY}
+              gridTopY={spokeData.gridTopY}
+              tilePositions={spokeData.tilePositions}
+            />
+          )}
 
-          {/* Hub center */}
-          <HubCenter r={hubR} isMobile={isMobile} />
+          {/* Hub circle */}
+          <div ref={hubRef} className="flex justify-center mb-10">
+            <HubCircle containerWidth={containerWidth} />
+          </div>
+
+          {/* Module grid — section bands */}
+          <div ref={gridRef} className="flex flex-col gap-2">
+            {SECTIONS.map(section => (
+              <SectionBand key={section.label} label={section.label} accent={section.accent}>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                  {section.modules.map(mod => {
+                    const idx = tileIndex++;
+                    return (
+                      <div
+                        key={mod.label}
+                        ref={el => { tileRefs.current[idx] = el; }}
+                        className="flex justify-center">
+                        <ModuleTile label={mod.label} Icon={mod.Icon} accent={section.accent} />
+                      </div>
+                    );
+                  })}
+                </div>
+              </SectionBand>
+            ))}
+          </div>
         </div>
       </div>
 
