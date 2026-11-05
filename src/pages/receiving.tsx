@@ -564,7 +564,192 @@ function LogForm({ inspectorName, sessionRole, isReadOnly = false }: LogFormProp
 
 // ── Inspection Log Tab ────────────────────────────────────────────────────────
 
-function InspectionLog({ inspectorName }: { inspectorName: string }) {
+// ── Re-Inspection Panel ──────────────────────────────────────────────────────
+// Shown when inspector clicks a QUARANTINE badge in the log.
+// Pre-fills original RI data for context; inspector submits a new result.
+// The original QUARANTINE row is preserved as audit trail.
+
+interface ReInspectPanelProps {
+  row: ReceivingRow;
+  inspectorName: string;
+  sessionRole: string;
+  onDone: () => void;
+  onCancel: () => void;
+}
+
+function ReInspectPanel({ row, inspectorName, sessionRole, onDone, onCancel }: ReInspectPanelProps) {
+  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
+  const [inspectorStamp, setInspectorStamp] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
+  );
+  const [conditionNotes, setConditionNotes] = useState('');
+  const [result, setResult] = useState<'APPROVED' | 'REJECTED' | ''>('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!result) { setError('Select a result.'); return; }
+    if (!isAdminRole && !inspectorStamp.trim()) { setError('Stamp number required.'); return; }
+    setError('');
+    setLoading(true);
+    try {
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+      const res = await fetch('/api/receiving/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token },
+        body: JSON.stringify({
+          inspectorName,
+          inspectorStamp: isAdminRole ? (inspectorStamp.trim() || 'N/A') : inspectorStamp.trim(),
+          sessionRole,
+          poNumber: row.poNumber,
+          kitNumber: row.kitNumber ?? undefined,
+          partNumber: row.partNumber,
+          partDescription: row.partDescription ?? undefined,
+          quantity: row.quantity,
+          lotNumber: row.lotNumber ?? undefined,
+          serialNumber: row.serialNumber ?? undefined,
+          conditionNotes: conditionNotes.trim() || row.conditionNotes,
+          result,
+        }),
+      });
+      const data = await res.json() as { record?: ReceivingRow; error?: string };
+      if (!res.ok) throw new Error(data.error || 'Submission failed');
+      onDone();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 12 }}
+      transition={{ duration: 0.25 }}
+      className="relative rounded-sm p-5 mb-4"
+      style={{ background: 'hsl(var(--portal-status-amber) / 0.05)', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}
+    >
+      <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
+
+      {/* Header */}
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-0.5" style={{ color: 'hsl(var(--portal-status-amber))' }}>Re-Inspection</p>
+          <p className="text-xs font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
+            {row.riNumber ?? row.logId} · PO {row.poNumber}{row.kitNumber ? ` · Kit ${row.kitNumber}` : ''} · Part {row.partNumber}
+          </p>
+          <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Original result: <span style={{ color: 'hsl(var(--portal-status-amber))' }}>Quarantine</span>
+            {row.conditionNotes ? ` · "${row.conditionNotes}"` : ''}
+          </p>
+        </div>
+        <button type="button" onClick={onCancel} className="text-xs font-mono px-2 py-1 rounded-sm transition-opacity hover:opacity-70" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+          ✕ Cancel
+        </button>
+      </div>
+
+      {/* Context fields — read-only */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4 p-3 rounded-sm" style={{ background: 'hsl(var(--muted) / 0.4)', border: '1px solid hsl(var(--primary) / 0.1)' }}>
+        {[
+          ['Qty', String(row.quantity)],
+          ['Lot #', row.lotNumber ?? '—'],
+          ['Serial #', row.serialNumber ?? '—'],
+          ['Description', row.partDescription ?? '—'],
+        ].map(([label, val]) => (
+          <div key={label}>
+            <p className="text-[9px] uppercase tracking-wider font-mono mb-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</p>
+            <p className="text-xs font-mono" style={{ color: 'hsl(var(--foreground))' }}>{val}</p>
+          </div>
+        ))}
+      </div>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        {/* Stamp (non-admin only) */}
+        {!isAdminRole && (
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Inspector Stamp</label>
+            <input
+              type="text"
+              value={inspectorStamp}
+              onChange={e => setInspectorStamp(e.target.value)}
+              placeholder="Your stamp number"
+              className={fieldClass}
+              style={{ border: '1px solid hsl(var(--primary) / 0.3)', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
+              onFocus={onInputFocus}
+              onBlur={onInputBlur}
+            />
+          </div>
+        )}
+
+        {/* Updated condition notes */}
+        <div className="flex flex-col gap-1.5">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Updated Condition Notes</label>
+          <textarea
+            value={conditionNotes}
+            onChange={e => setConditionNotes(e.target.value)}
+            placeholder="Describe findings after re-inspection…"
+            rows={3}
+            className={fieldClass}
+            style={{ border: '1px solid hsl(var(--primary) / 0.3)', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))', resize: 'vertical' }}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+          />
+        </div>
+
+        {/* New result */}
+        <div className="flex flex-col gap-1.5">
+          <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>New Result</label>
+          <div className="flex gap-2">
+            {(['APPROVED', 'REJECTED'] as const).map(r => (
+              <button
+                key={r}
+                type="button"
+                onClick={() => setResult(r)}
+                className="flex-1 py-2.5 rounded-sm text-sm tracking-widest font-semibold uppercase transition-all duration-100"
+                style={{
+                  background: result === r
+                    ? (r === 'APPROVED' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))')
+                    : 'hsl(var(--muted) / 0.5)',
+                  color: result === r ? '#fff' : 'hsl(var(--muted-foreground))',
+                  border: result === r
+                    ? (r === 'APPROVED' ? '1px solid hsl(var(--portal-status-green))' : '1px solid hsl(var(--portal-status-red))')
+                    : '1px solid hsl(var(--primary) / 0.2)',
+                }}
+              >
+                {r === 'APPROVED' ? 'Approved' : 'Rejected — Need NCR'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {error && (
+          <div className="flex items-center gap-2 px-3 py-2 rounded-sm" style={{ background: 'hsl(var(--portal-status-red) / 0.08)', border: '1px solid hsl(var(--portal-status-red) / 0.25)' }}>
+            <span className="text-xs font-mono" style={{ color: 'hsl(var(--portal-status-red))' }}>{error}</span>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={loading || !result}
+          className="py-2.5 rounded-sm text-sm tracking-widest font-semibold uppercase transition-all duration-150"
+          style={{
+            background: loading || !result ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
+            color: loading || !result ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary-foreground))',
+            border: '1px solid transparent',
+            opacity: loading ? 0.6 : 1,
+          }}
+        >
+          {loading ? 'Submitting…' : 'Submit Re-Inspection'}
+        </button>
+      </form>
+    </motion.div>
+  );
+}
+
+function InspectionLog({ inspectorName, sessionRole }: { inspectorName: string; sessionRole: string }) {
   const [rows, setRows] = useState<ReceivingRow[]>([]);
   const [loading, setLoading] = useState(false);
   const [filterPo, setFilterPo] = useState('');
@@ -573,6 +758,7 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
   const [filterResult, setFilterResult] = useState('');
   const [stockingId, setStockingId] = useState<number | null>(null);
   const [stockingError, setStockingError] = useState<Record<number, string>>({});
+  const [reInspectRow, setReInspectRow] = useState<ReceivingRow | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -669,9 +855,21 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: row.lotNumber && row.lotNumber !== 'N/A' ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>{row.lotNumber ?? '—'}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: row.serialNumber && row.serialNumber !== 'N/A' ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))' }}>{row.serialNumber ?? '—'}</td>
                     <td className="px-3 py-2.5">
-                      <span className="px-2 py-0.5 rounded-sm text-[9px] tracking-wider uppercase" style={{ background: rc.bg, color: rc.text, border: `1px solid ${rc.border}` }}>
-                        {resultLabel(row.result)}
-                      </span>
+                      {normalizeResult(row.result) === 'Rejected — Quarantine' ? (
+                        <button
+                          type="button"
+                          onClick={() => setReInspectRow(row)}
+                          title="Click to re-inspect this quarantine item"
+                          className="px-2 py-0.5 rounded-sm text-[9px] tracking-wider uppercase transition-opacity hover:opacity-70 cursor-pointer"
+                          style={{ background: rc.bg, color: rc.text, border: `1px solid ${rc.border}` }}
+                        >
+                          {resultLabel(row.result)} ↩
+                        </button>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded-sm text-[9px] tracking-wider uppercase" style={{ background: rc.bg, color: rc.text, border: `1px solid ${rc.border}` }}>
+                          {resultLabel(row.result)}
+                        </span>
+                      )}
                     </td>
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       {row.rncrNumber
@@ -720,46 +918,7 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
                       {normalizeResult(row.result) === 'Approved' && row.stockedAt && (
                         <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Stocked</span>
                       )}
-                      {normalizeResult(row.result) === 'Rejected — Quarantine' && !row.stockedAt && (
-                        <button
-                          type="button"
-                          disabled={stockingId === row.id}
-                          onClick={async () => {
-                            setStockingId(row.id);
-                            setStockingError(prev => ({ ...prev, [row.id]: '' }));
-                            try {
-                              const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
-                              const res = await fetch('/api/stockroom/receive', {
-                                method: 'POST',
-                                headers: { 'Content-Type': 'application/json', 'X-Portal-Token': token },
-                                body: JSON.stringify({
-                                  riId: row.id,
-                                  ...(row.kitNumber ? { kitNumber: row.kitNumber } : { partNumber: row.partNumber }),
-                                  partDescription: row.partDescription ?? undefined,
-                                  quantity: row.quantity,
-                                  poNumber: row.poNumber,
-                                  performedBy: inspectorName,
-                                }),
-                              });
-                              const data = await res.json() as { inventory?: { quantityOnHand: number }; error?: string };
-                              if (!res.ok) throw new Error(data.error || 'Failed');
-                              setRows(prev => prev.map(r => r.id === row.id ? { ...r, stockedAt: new Date().toISOString() } : r));
-                            } catch (err) {
-                              setStockingError(prev => ({ ...prev, [row.id]: err instanceof Error ? err.message : 'Failed' }));
-                            } finally {
-                              setStockingId(null);
-                            }
-                          }}
-                          className="px-2 py-1 rounded-sm text-[9px] tracking-widest uppercase font-semibold transition-all duration-100"
-                          style={{ background: 'hsl(var(--portal-status-amber) / 0.1)', color: 'hsl(var(--portal-status-amber))', border: '1px solid hsl(var(--portal-status-amber) / 0.3)', opacity: stockingId === row.id ? 0.5 : 1 }}
-                        >
-                          {stockingId === row.id ? '…' : '→ Hold'}
-                        </button>
-                      )}
-                      {normalizeResult(row.result) === 'Rejected — Quarantine' && row.stockedAt && (
-                        <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>✓ Held</span>
-                      )}
-                      {normalizeResult(row.result) === 'Rejected — Need NCR' && (
+                      {(normalizeResult(row.result) === 'Rejected — Quarantine' || normalizeResult(row.result) === 'Rejected — Need NCR') && (
                         <span style={{ color: 'hsl(var(--muted-foreground))' }}>—</span>
                       )}
                       {stockingError[row.id] && (
@@ -773,6 +932,18 @@ function InspectionLog({ inspectorName }: { inspectorName: string }) {
           </table>
         </div>
       )}
+      {/* Re-inspection panel — shown when inspector clicks a QUARANTINE badge */}
+      <AnimatePresence>
+        {reInspectRow && (
+          <ReInspectPanel
+            row={reInspectRow}
+            inspectorName={inspectorName}
+            sessionRole={sessionRole}
+            onDone={() => { setReInspectRow(null); void load(); }}
+            onCancel={() => setReInspectRow(null)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
@@ -858,7 +1029,7 @@ export default function ReceivingPage() {
                 className="relative rounded-sm p-6" style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
                 <Reticle corner="tl" /><Reticle corner="tr" /><Reticle corner="bl" /><Reticle corner="br" />
                 <p className="text-[10px] tracking-[0.25em] uppercase font-mono mb-5" style={{ color: 'hsl(var(--primary))' }}>Inspection Log</p>
-                <InspectionLog inspectorName={inspectorName} />
+                <InspectionLog inspectorName={inspectorName} sessionRole={sessionRole} />
               </motion.div>
             )}
           </AnimatePresence>
