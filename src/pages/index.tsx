@@ -1033,11 +1033,11 @@ export default function HomePage() {
                 MOBILE: original card layout — completely unchanged
                 Hidden on md and up via md:hidden
             ══════════════════════════════════════════════════════════ */}
-            <div className="md:hidden flex flex-col items-center w-full px-0 pt-6">
+            <div className="md:hidden flex flex-col items-center w-full pt-6">
 
               {/* ── Login card ── */}
               <motion.div
-                className="w-full rounded-none px-5 py-6 flex flex-col gap-6"
+                className="w-full rounded-md px-5 py-6 flex flex-col gap-6"
                 style={{ background: 'hsl(var(--card))' }}>
 
                 {/* Mobile logo inside card */}
