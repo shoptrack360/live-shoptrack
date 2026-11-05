@@ -22,6 +22,41 @@ describe("Tooltip", function tooltipTests() {
     vi.unstubAllGlobals();
   });
 
+  it("keeps a newly mounted control's tooltip hidden under a stationary pointer", async function stationaryPointer() {
+    render(
+      <Tooltip content="Dismiss selection"><button type="button">Dismiss</button></Tooltip>,
+    );
+    const root: Element = document.querySelector(".airo-tooltip-root")!;
+
+    fireEvent.mouseEnter(root);
+    await act(async (): Promise<void> => {
+      vi.runAllTimers();
+    });
+
+    expect(document.querySelector(".airo-tooltip-bubble")).toBeNull();
+
+    fireEvent.mouseMove(root);
+    await act(async (): Promise<void> => {
+      vi.runAllTimers();
+    });
+
+    expect(document.querySelector(".airo-tooltip-bubble")?.textContent).toContain("Dismiss selection");
+  });
+
+  it("shows a tooltip when its control receives keyboard focus", async function keyboardFocus() {
+    render(
+      <Tooltip content="Back to Ask Airo"><button type="button">Back</button></Tooltip>,
+    );
+    const button: HTMLButtonElement = document.querySelector("button")!;
+
+    act((): void => { button.focus(); });
+    await act(async (): Promise<void> => {
+      vi.runAllTimers();
+    });
+
+    expect(document.querySelector(".airo-tooltip-bubble")?.textContent).toContain("Back to Ask Airo");
+  });
+
   it("shows portaled bubble immediately on hover with default delay", async function instantShow() {
     render(
       createElement(
@@ -120,7 +155,12 @@ describe("Tooltip", function tooltipTests() {
 
     fireEvent.mouseMove(document.querySelector(".airo-tooltip-root")!);
     await act(async () => {
-      vi.advanceTimersByTime(199);
+      vi.advanceTimersByTime(100);
+      await Promise.resolve();
+    });
+    fireEvent.mouseMove(document.querySelector(".airo-tooltip-root")!);
+    await act(async () => {
+      vi.advanceTimersByTime(99);
       await Promise.resolve();
     });
     expect(document.body.querySelector(".airo-tooltip-bubble")).toBeNull();

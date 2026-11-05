@@ -1190,7 +1190,7 @@ export default function ElementHoverBar({
           onMouseEnter={onMouseEnter}
           onMouseLeave={onMouseLeave}
         >
-          <HoverBar style={{ flexShrink: 0 }}>
+          <HoverBar style={{ flexShrink: 0 }} appearance="solid">
             {deleteButton}
             {referenceButton}
           </HoverBar>

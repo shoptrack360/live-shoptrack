@@ -272,12 +272,16 @@ describe('TextColorButton', () => {
   describe('popoverPlacement', () => {
     it('positions the color picker above when popoverPlacement is "above"', async () => {
       const paragraph = makeParagraph();
-      render(reactCreateElement(TextColorButton, {
+      const props: Parameters<typeof TextColorButton>[0] = {
         selectedElement: paragraph,
-        isOpen: true,
+        isOpen: false,
         onOpenChange: vi.fn(),
         popoverPlacement: 'above',
-      }));
+      };
+      const { container, rerender }: ReturnType<typeof render> = render(reactCreateElement(TextColorButton, props));
+      const anchor: HTMLElement = container.firstElementChild as HTMLElement;
+      anchor.getBoundingClientRect = (): DOMRect => new DOMRect(100, 300, 100, 36);
+      rerender(reactCreateElement(TextColorButton, { ...props, isOpen: true }));
       const pickerWrapper = await waitFor(() => {
         const el = screen.getByTestId('color-picker').parentElement;
         expect(el?.style.bottom).toBeTruthy();

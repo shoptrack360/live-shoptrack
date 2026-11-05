@@ -57,6 +57,7 @@ function zeroRect(): DOMRect {
 let measuredAnchorTop: number = 100;
 let measuredAnchorLeft: number = 40;
 let measuredMenuWidth: number = 0;
+let measuredMenuHeight: number = ANCHOR_HEIGHT_PX;
 
 function AnchorWithPopover({
   open,
@@ -133,8 +134,13 @@ function KeyboardSizePopover({ selectedElement }: { selectedElement: HTMLElement
 
 describe("ToolbarPopover", function toolbarPopoverTests() {
   let devToolsRoot: HTMLDivElement;
+  let originalPaddingBottom: string;
 
   beforeEach(function setupDevToolsRoot() {
+    originalPaddingBottom = document.body.style.paddingBottom;
+    document.body.style.paddingBottom = "0px";
+    measuredMenuHeight = ANCHOR_HEIGHT_PX;
+    vi.stubGlobal("innerHeight", 768);
     measuredAnchorTop = 100;
     measuredAnchorLeft = 40;
     measuredMenuWidth = 0;
@@ -144,7 +150,7 @@ describe("ToolbarPopover", function toolbarPopoverTests() {
           return mockRect(measuredAnchorTop, measuredAnchorLeft);
         }
         if (this.getAttribute("data-airo-toolbar-popover") === "") {
-          return mockRect(0, 0, measuredMenuWidth);
+          return { ...mockRect(0, 0, measuredMenuWidth), height: measuredMenuHeight, bottom: measuredMenuHeight } as DOMRect;
         }
         return zeroRect();
       },
@@ -160,6 +166,7 @@ describe("ToolbarPopover", function toolbarPopoverTests() {
   afterEach(function teardown() {
     cleanup();
     devToolsRoot.remove();
+    document.body.style.paddingBottom = originalPaddingBottom;
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -435,6 +442,74 @@ describe("ToolbarPopover", function toolbarPopoverTests() {
       styles.remove();
       paragraph.remove();
     }
+  });
+
+  it("flips a compact menu above a near-bottom anchor", () => {
+    measuredMenuHeight = 60;
+    render(createElement(AnchorWithPopover, { open: true, anchorTop: 700 }));
+    const popover: HTMLElement = document.querySelector("[data-airo-toolbar-popover]")!;
+    expect(popover.style.bottom).toBe("72px");
+    expect(popover.style.top).toBe("");
+    expect(768 - Number.parseFloat(popover.style.bottom) - measuredMenuHeight).toBeGreaterThanOrEqual(VIEWPORT_EDGE_PX);
+  });
+
+  it("clamps and scrolls a menu taller than the viewport", () => {
+    measuredMenuHeight = 900;
+    render(createElement(AnchorWithPopover, { open: true, anchorTop: 400 }));
+    const popover: HTMLElement = document.querySelector("[data-airo-toolbar-popover]")!;
+    expect(popover.style.top).toBe("8px");
+    expect(popover.style.maxHeight).toBe("752px");
+    expect(popover.style.overflowY).toBe("auto");
+  });
+
+  it("flips above the dock reserve and returns below when the reserve is removed", async function followsDockReserve(): Promise<void> {
+    measuredMenuHeight = 60;
+    render(createElement(AnchorWithPopover, { open: true, anchorTop: 600 }));
+    const popover: HTMLElement = document.querySelector("[data-airo-toolbar-popover]")!;
+    expect(popover.style.top).toBe("636px");
+
+    document.body.style.paddingBottom = "112px";
+    act((): void => {
+      window.dispatchEvent(new Event(HOVER_BAR_VIEWPORT_CHANGE_EVENT));
+    });
+
+    await waitFor((): void => {
+      expect(popover.style.top).toBe("");
+      expect(popover.style.bottom).toBe("172px");
+    });
+    expect(768 - Number.parseFloat(popover.style.bottom)).toBeLessThanOrEqual(768 - 112 - VIEWPORT_EDGE_PX);
+
+    document.body.style.paddingBottom = "0px";
+    act((): void => {
+      window.dispatchEvent(new Event(HOVER_BAR_VIEWPORT_CHANGE_EVENT));
+    });
+
+    await waitFor((): void => {
+      expect(popover.style.top).toBe("636px");
+      expect(popover.style.bottom).toBe("");
+    });
+  });
+
+  it("limits an oversized menu to the viewport above the dock reserve", function scrollsAboveDockReserve(): void {
+    document.body.style.paddingBottom = "112px";
+    measuredMenuHeight = 900;
+    render(createElement(AnchorWithPopover, { open: true, anchorTop: 400 }));
+    const popover: HTMLElement = document.querySelector("[data-airo-toolbar-popover]")!;
+
+    expect(popover.style.top).toBe("8px");
+    expect(popover.style.maxHeight).toBe("640px");
+    expect(popover.style.overflowY).toBe("auto");
+  });
+
+  it("clamps a menu whose anchor is inside the dock reserve", function clampsAnchorInsideDockReserve(): void {
+    document.body.style.paddingBottom = "112px";
+    measuredMenuHeight = 60;
+    render(createElement(AnchorWithPopover, { open: true, anchorTop: 720 }));
+    const popover: HTMLElement = document.querySelector("[data-airo-toolbar-popover]")!;
+
+    expect(popover.style.top).toBe("588px");
+    expect(popover.style.bottom).toBe("");
+    expect(Number.parseFloat(popover.style.top) + measuredMenuHeight).toBe(768 - 112 - VIEWPORT_EDGE_PX);
   });
 
   it("renders nothing when closed", function closedRendersNothing() {

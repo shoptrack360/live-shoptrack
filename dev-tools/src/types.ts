@@ -60,6 +60,8 @@ export interface ReloadMediaSlotMessage {
   isVideo?: boolean
   requestId?: string
   source?: string
+  /** Source slot of the exact previewed image, supplied only after a successful replacement. */
+  previousSlotPath?: string
 }
 
 /**

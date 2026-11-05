@@ -244,12 +244,16 @@ describe('FontFamilyButton', () => {
   describe('popoverPlacement', () => {
     it('positions the font picker above when popoverPlacement is "above"', async () => {
       const el = makeHeading();
-      render(createElement(FontFamilyButton, {
+      const props: Parameters<typeof FontFamilyButton>[0] = {
         selectedElement: el,
-        isOpen: true,
+        isOpen: false,
         onOpenChange: vi.fn(),
         popoverPlacement: 'above',
-      }));
+      };
+      const { container, rerender }: ReturnType<typeof render> = render(createElement(FontFamilyButton, props));
+      const anchor: HTMLElement = container.firstElementChild as HTMLElement;
+      anchor.getBoundingClientRect = (): DOMRect => new DOMRect(100, 300, 100, 36);
+      rerender(createElement(FontFamilyButton, { ...props, isOpen: true }));
       const pickerWrapper = await waitFor(() => {
         const node = document.querySelector('[data-airo-toolbar-popover]') as HTMLElement | null;
         expect(node?.style.bottom).toBeTruthy();

@@ -5,7 +5,7 @@ import {
   restoreBackgroundVideoHost,
 } from "./autoplay-video";
 import { setMediaReplaceLockedElement } from "./media-replace-session";
-import { collectMediaSlotDomMatches, holdPosterPlayback, releasePosterPlayback, videoOwnSrcMatchesSlot } from "./media-slot-dom";
+import { collectMediaSlotDomMatches, extractSlotPath, holdPosterPlayback, releasePosterPlayback, SLOT_URL_PREFIX_IMAGES, videoOwnSrcMatchesSlot } from "./media-slot-dom";
 import { showSelectionOverlay, updateSelectionOverlay } from "./selection-overlay";
 
 /** Marks provisional preview nodes so MutationObserver media patching ignores them. */
@@ -354,8 +354,8 @@ export function hasMediaSlotPreviewStash(): boolean {
   return stash !== null
 }
 
-/** Restore DOM from the global provisional preview stash. */
-export function revertMediaSlotPreview(): boolean {
+/** Restore provisional DOM, or hand the selected image to a confirmed replacement slot. */
+export function revertMediaSlotPreview(committedSlotPath?: string, previousSlotPath?: string): boolean {
   if (!stash) {
     return false
   }
@@ -376,7 +376,11 @@ export function revertMediaSlotPreview(): boolean {
 
   switch (current.kind) {
     case "img": {
-      restoreMediaSrc(current.element, current.originalSrc)
+      if (committedSlotPath && previousSlotPath === current.slotPath) {
+        current.element.src = `${SLOT_URL_PREFIX_IMAGES}${committedSlotPath}`
+      } else if (!committedSlotPath || extractSlotPath(current.element.src)?.slotPath !== committedSlotPath) {
+        restoreMediaSrc(current.element, current.originalSrc)
+      }
       return true
     }
     case "video": {

@@ -559,9 +559,9 @@ export default function DevelopmentMode() {
     function reloadMediaSlot(
       slotPath: string,
       isVideo?: boolean,
-      request?: { requestId?: string; source?: string },
+      request?: { requestId?: string; source?: string; previousSlotPath?: string },
     ): void {
-      revertMediaSlotPreview()
+      revertMediaSlotPreview(slotPath, isVideo ? undefined : request?.previousSlotPath)
       discardMediaSlotPreviewStash()
 
       const timestamp: number = Date.now()
@@ -1548,6 +1548,7 @@ export default function DevelopmentMode() {
           reloadMediaSlot(event.data.slotPath, event.data.isVideo === true, {
             requestId: typeof event.data.requestId === 'string' ? event.data.requestId : undefined,
             source: typeof event.data.source === 'string' ? event.data.source : undefined,
+            previousSlotPath: typeof event.data.previousSlotPath === 'string' ? event.data.previousSlotPath : undefined,
           })
         } else if (
           event.data?.type === 'PREVIEW_MEDIA_SLOT' ||

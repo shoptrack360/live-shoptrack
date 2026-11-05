@@ -11,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 
 import {
+  getHoverBarViewport,
   HOVER_BAR_REPOSITIONED_EVENT,
   HOVER_BAR_VIEWPORT_CHANGE_EVENT,
   type VerticalPlacement,
@@ -68,8 +69,10 @@ function measureAnchor(
   placement: VerticalPlacement,
   align: "start" | "center",
   menuWidth: number,
+  menuHeight: number,
 ): CSSProperties {
   const rect: DOMRect = anchor.getBoundingClientRect();
+  const viewportHeight: number = getHoverBarViewport().height;
   const preferredLeft: number = align === "center"
     ? rect.left + rect.width / 2 - menuWidth / 2
     : rect.left;
@@ -78,10 +81,25 @@ function measureAnchor(
     zIndex: POPOVER_Z_INDEX,
     left: clampMenuLeft(preferredLeft, menuWidth, window.innerWidth),
   };
-  if (placement === "above") {
-    next.bottom = window.innerHeight - rect.top + POPOVER_GAP_PX;
+  const belowTop: number = rect.bottom + POPOVER_GAP_PX;
+  const aboveBottom: number = window.innerHeight - rect.top + POPOVER_GAP_PX;
+  const fitsBelow: boolean = belowTop >= VIEWPORT_EDGE_PX
+    && belowTop + menuHeight <= viewportHeight - VIEWPORT_EDGE_PX;
+  const fitsAbove: boolean = rect.top - POPOVER_GAP_PX - menuHeight >= VIEWPORT_EDGE_PX
+    && rect.top - POPOVER_GAP_PX <= viewportHeight - VIEWPORT_EDGE_PX;
+  if ((placement === "above" && fitsAbove) || (!fitsBelow && fitsAbove)) {
+    next.bottom = aboveBottom;
+  } else if (fitsBelow) {
+    next.top = belowTop;
   } else {
-    next.top = rect.bottom + POPOVER_GAP_PX;
+    const availableHeight: number = Math.max(0, viewportHeight - 2 * VIEWPORT_EDGE_PX);
+    const visibleHeight: number = Math.min(menuHeight, availableHeight);
+    const preferredTop: number = placement === "above"
+      ? rect.top - POPOVER_GAP_PX - visibleHeight
+      : belowTop;
+    next.top = Math.max(VIEWPORT_EDGE_PX, Math.min(preferredTop, viewportHeight - VIEWPORT_EDGE_PX - visibleHeight));
+    next.maxHeight = availableHeight;
+    next.overflowY = "auto";
   }
   return next;
 }
@@ -141,13 +159,16 @@ export function ToolbarPopover({
     const update: () => void = (): void => {
       const nextAnchor: HTMLElement | null = resolveAnchor();
       if (!nextAnchor) return;
-      const menuWidth: number = popoverRef.current?.getBoundingClientRect().width ?? 0;
-      const next: CSSProperties = measureAnchor(nextAnchor, placement, align, menuWidth);
+      const menuRect: DOMRect | undefined = popoverRef.current?.getBoundingClientRect();
+      const menuHeight: number = Math.max(menuRect?.height ?? 0, popoverRef.current?.scrollHeight ?? 0);
+      const next: CSSProperties = measureAnchor(nextAnchor, placement, align, menuRect?.width ?? 0, menuHeight);
       setFixedStyle((prev: CSSProperties): CSSProperties => (
         prev.top === next.top
         && prev.left === next.left
         && prev.bottom === next.bottom
         && prev.transform === next.transform
+        && prev.maxHeight === next.maxHeight
+        && prev.overflowY === next.overflowY
           ? prev
           : next
       ));
