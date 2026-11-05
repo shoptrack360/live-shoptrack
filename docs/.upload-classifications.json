@@ -9650,6 +9650,27 @@
       "classifiedAt": 1793855252385,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793855149997_file_3Xs7gk12HA.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#000000",
+        "#FFFFFF",
+        "#00BFFF",
+        "#FF4444"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR Module admin dashboard showing a Receiving NCR Log interface with a data table. No user instruction provided; intent for use is unclear.",
+      "fileName": "screenshot-2026-11-05T05-15-33.jpg",
+      "classifiedAt": 1793855738099,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793855149997_file_3Xs7gk12HA.jpg"
     }
   ]
 }
