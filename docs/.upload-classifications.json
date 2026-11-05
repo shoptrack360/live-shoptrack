@@ -9456,6 +9456,22 @@
       "classifiedAt": 1793851271651,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793851265631_file_3oB-Bx9wWy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an inventory/parts management interface showing a form with fields for part number, quantity, lot number, serial number, condition notes, and inspection results. The user is asking a question about the part number field behavior.",
+      "fileName": "screenshot-2026-11-05T04-06-39.jpg",
+      "classifiedAt": 1793851640160,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1793851599990_file_uPcn05Opez.jpg"
     }
   ]
 }
