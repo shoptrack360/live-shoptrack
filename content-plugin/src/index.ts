@@ -336,14 +336,18 @@ async function emitVirtualModule(
     lines.push(
       `const $LEAF = new Set(["ZodString", "ZodNumber", "ZodBoolean", "ZodLiteral", "ZodEnum", "ZodNativeEnum", "ZodDate", "ZodNull", "ZodUndefined", "ZodAny", "ZodUnknown", "ZodNever"]);`,
       `const $WRAP = new Set(["ZodOptional", "ZodNullable", "ZodDefault", "ZodReadonly"]);`,
+      // Zod 4 stores refinements and overwrites beside builtin checks, rather than in ZodEffects.
+      // Only known builtin validators are safe; custom, transforming and unknown checks fail closed.
+      `const $CHECKS = new Set(["greater_than", "less_than", "multiple_of", "number_format", "min_size", "max_size", "size_equals", "min_length", "max_length", "length_equals", "string_format"]);`,
       `const $mayFallBack = (s, seen = new Set()) => {`,
       `  if (!s || typeof s !== "object" || seen.has(s)) return !!s;`,
       `  seen.add(s);`,
       `  const d = s._def ?? {};`,
-      `  const t = d.typeName;`,
+      `  const t = d.typeName ?? (typeof d.type === "string" ? "Zod" + d.type[0].toUpperCase() + d.type.slice(1) : undefined);`,
+      `  if (!d.typeName && (d.checks ?? []).some((c) => !$CHECKS.has(c._zod?.def?.check))) return false;`,
       `  if ($LEAF.has(t)) return true;`,
       `  if ($WRAP.has(t)) return $mayFallBack(d.innerType, seen);`,
-      `  if (t === "ZodArray" || t === "ZodSet") return $mayFallBack(d.type ?? d.valueType, seen);`,
+      `  if (t === "ZodArray" || t === "ZodSet") return $mayFallBack(d.element ?? d.valueType ?? d.type, seen);`,
       `  if (t === "ZodObject") { const shape = typeof d.shape === "function" ? d.shape() : d.shape; return Object.values(shape ?? {}).every((c) => $mayFallBack(c, seen)) && (!d.catchall || d.catchall._def?.typeName === "ZodNever" || $mayFallBack(d.catchall, seen)); }`,
       `  if (t === "ZodTuple") return (d.items ?? []).every((c) => $mayFallBack(c, seen)) && (!d.rest || $mayFallBack(d.rest, seen));`,
       `  if (t === "ZodRecord" || t === "ZodMap") return $mayFallBack(d.keyType, seen) && $mayFallBack(d.valueType, seen);`,
@@ -353,9 +357,23 @@ async function emitVirtualModule(
       `};`,
       `const $parseContent = (schema, value, namespace) => {`,
       `  if (!schema) return value;`,
-      `  try { return schema.parse(value); } catch (err) {`,
+      // Zod 4 uses invalid_value for both enums and literals. Its error callback exposes the
+      // originating schema; finalized issues do not. Returning undefined preserves its message.
+      // Zod 3 ignores this option and still identifies missing enum fields as invalid_type.
+      `  const enumIssues = [];`,
+      `  try { return schema.parse(value, { error: (i) => { if (i.code === "invalid_value") enumIssues.push(i.inst?._zod?.def?.type === "enum"); } }); } catch (err) {`,
       `    const issues = Array.isArray(err?.issues) ? err.issues : [];`,
-      `    const onlyMissing = issues.length > 0 && issues.every((i) => i.code === "invalid_type" && i.received === "undefined");`,
+      // Require every invalid_value issue to be identified as an enum. Custom error messages
+      // can bypass the callback, so unidentified issues fail closed along with missing literals.
+      `    const onlyEnums = enumIssues.length === issues.filter((i) => i.code === "invalid_value").length && enumIssues.every(Boolean);`,
+      // Zod 4 omits `received`. Read the input at the issue path instead of matching error wording.
+      `    const onlyMissing = issues.length > 0 && issues.every((i) => {`,
+      `      if (i.code !== "invalid_type" && !(i.code === "invalid_value" && !("received" in i) && onlyEnums)) return false;`,
+      `      if ("received" in i) return i.received === "undefined";`,
+      `      if (!Array.isArray(i.path)) return false;`,
+      `      const input = i.path.reduce((v, key) => v !== null && typeof v === "object" && Object.hasOwn(v, key) ? v[key] : undefined, value);`,
+      `      return input === undefined;`,
+      `    });`,
       `    if (!onlyMissing || !$mayFallBack(schema)) throw err;`,
       `    console.error("content.schema.mismatch", { namespace, missingFields: issues.length });`,
       `    return value;`,
