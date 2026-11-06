@@ -41,6 +41,7 @@ import { migrateProductLines } from "./db/migrate-product-lines.js";
 import { migrateDeliveryWorkforce } from "./db/migrate-delivery-workforce.js";
 import { migrateNcrOrigin } from "./db/migrate-ncr-origin.js";
 import { migrateNcrPhotos } from "./db/migrate-ncr-photos.js";
+import { migrateCoreTables } from "./db/migrate-core-tables.js";
 import { migrateRecNcrPath } from "./db/migrate-rec-ncr-path.js";
 import { migrateBqWatermarks } from "./db/migrate-bq-watermarks.js";
 import { startDeliveryReadinessCron } from "./api/portal/delivery-readiness/cron.js";
@@ -576,6 +577,7 @@ app.get("/api/wo-tracker/wo-steps", wo_tracker__wo_steps__get);
 
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
+void migrateCoreTables(); // MUST run first — creates base tables for all subsequent ALTERs
 void migrateTenants();
 void migrateTenantDomains();
 void migrateLockout();
