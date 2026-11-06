@@ -9800,6 +9800,22 @@
       "classifiedAt": 1793898256445,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1793898153851_file_ujESdbCGTB.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an admin interface showing a dropdown menu (currently set to 'All S/Ns') and an 'Aircraft S/N #' field. The user is providing feedback on the data feed and system integration logic, not requesting this image be placed on a site.",
+      "fileName": "screenshot-2026-11-06T22-11-20.jpg",
+      "classifiedAt": 1794003368602,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794003080585_file_MJQDyO0Z0b.jpg"
     }
   ]
 }

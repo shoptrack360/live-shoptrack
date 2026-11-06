@@ -362,7 +362,7 @@ function InventoryContent() {
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   // Filters
-  const [snFilter, setSnFilter] = useState('');
+  const [poFilter, setPoFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
 
@@ -381,7 +381,7 @@ function InventoryContent() {
       const headers: Record<string, string> = {};
       if (token) headers['x-portal-token'] = token;
       const params = new URLSearchParams();
-      if (snFilter) params.set('sn', snFilter);
+      if (poFilter) params.set('po', poFilter);
       if (statusFilter) params.set('status', statusFilter);
       const res = await fetch(`/api/inventory?${params}`, { headers });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -393,7 +393,7 @@ function InventoryContent() {
     } finally {
       setLoading(false);
     }
-  }, [snFilter, statusFilter]);
+  }, [poFilter, statusFilter]);
 
   useEffect(() => { void fetchRows(); }, [fetchRows]);
 
@@ -435,8 +435,8 @@ function InventoryContent() {
     setTimeout(() => setSuccessMsg(null), 3500);
   }
 
-  // Unique S/N list for filter dropdown
-  const snOptions = Array.from(new Set(rows.map((r) => r.aircraftNumber))).sort();
+  // Unique PO list for filter dropdown
+  const poOptions = Array.from(new Set(rows.map((r) => r.poNumber ?? '').filter(Boolean))).sort();
 
   // Summary counters — summed from qty fields
   const countOnShelf     = rows.reduce((s, r) => s + (r.qtyStockRoom  ?? 0), 0);
@@ -449,7 +449,7 @@ function InventoryContent() {
   // Client-side search + sort
   const displayed = rows
     .filter((r) => {
-      if (snFilter && r.aircraftNumber !== snFilter) return false;
+      if (poFilter && (r.poNumber ?? '') !== poFilter) return false;
       if (statusFilter && r.status !== statusFilter) return false;
       if (!search) return true;
       const q = search.toLowerCase();
@@ -577,16 +577,16 @@ function InventoryContent() {
 
         {/* ── Filter bar ── */}
         <div className="flex flex-wrap gap-2 items-center">
-          {/* S/N dropdown */}
+          {/* PO dropdown */}
           <div className="relative">
             <select
-              value={snFilter}
-              onChange={(e) => setSnFilter(e.target.value)}
+              value={poFilter}
+              onChange={(e) => setPoFilter(e.target.value)}
               className="text-[11px] font-mono rounded-sm px-2.5 py-1.5 pr-7 outline-none cursor-pointer appearance-none"
               style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
             >
               <option value="">{inventory.filters.allSns}</option>
-              {snOptions.map((sn) => <option key={sn} value={sn}>{sn}</option>)}
+              {poOptions.map((po) => <option key={po} value={po}>{po}</option>)}
             </select>
             <ChevronDown size={10} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }} />
           </div>

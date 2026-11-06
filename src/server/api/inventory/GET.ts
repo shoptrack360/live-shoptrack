@@ -6,7 +6,8 @@
  * has no tenant_id column yet — filter by S/Ns that belong to this tenant).
  *
  * Query params:
- *   sn     — filter by aircraft number (partial match)
+ *   sn     — filter by aircraft number (partial match) — legacy
+ *   po     — filter by PO number (exact match)
  *   status — filter by status (exact)
  */
 import type { Request, Response } from 'express';
@@ -18,7 +19,7 @@ import { getTenant } from '../../middleware/tenant.js';
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { sn, status } = req.query as Record<string, string | undefined>;
+    const { sn, po, status } = req.query as Record<string, string | undefined>;
 
     // Resolve the set of aircraft numbers that belong to this tenant
     const summaryRows = await db
@@ -35,6 +36,7 @@ export default async function handler(req: Request, res: Response) {
     const filtered = rows.filter((r) => {
       if (!tenantSNs.has(r.aircraftNumber.trim())) return false;
       if (sn && !r.aircraftNumber.toLowerCase().includes(sn.toLowerCase())) return false;
+      if (po && (r.poNumber ?? '').toLowerCase() !== po.toLowerCase()) return false;
       if (status && r.status !== status) return false;
       return true;
     });

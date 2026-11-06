@@ -13,7 +13,7 @@
     "partHint": "Kit ID — click any cell in that column to enter or update a kit identifier."
   },
   "filters": {
-    "allSns": "All S/Ns",
+    "allSns": "All POs",
     "searchPlaceholder": "Search kit, PO, description…"
   }
 }
