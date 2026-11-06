@@ -1,0 +1,93 @@
+Your Proposed Design — My Assessment
+Here's what you're describing and whether it works:
+
+✅ Floating "START REPAIR" clock-in button at Step 5
+
+Tech arrives at step 5, sees a floating button: START REPAIR TIMER
+Clicking it creates a time_entries row tagged with the NCR number, mode 'shop-ncr' (or 'rec-ncr'), and isRework = 'yes'
+The button is outside the form — it doesn't block or require the NCR form to be filled
+This is clean and correct
+✅ Sign Step 5 stamp = clock-out
+
+When the tech enters their stamp and clicks SIGN STEP 5, that action simultaneously:
+Advances the NCR to step 6 (existing behavior)
+Closes the open repair time entry (clock-out) for that NCR
+This is elegant — one action, two outcomes, no extra button
+✅ Timesheet log shows NCR repair as a line item
+
+Columns: NCR #, WO #, Task Code, Aircraft, Duration, Rework = YES
+For Shop NCR → hours logged as rework against the task code
+For Rec NCR (RNCR) → hours logged as rework against the PO number
+⚠️ One gap to confirm: what if the tech forgets to click START REPAIR?
+
+The sign step 5 would try to clock-out a non-existent entry
+Recommendation: if no open repair entry exists when they sign step 5, either (a) skip the clock-out silently, or (b) show a warning "No repair timer was started — hours will not be recorded"
+⚠️ Schema change required
+
+time_entries needs mode varchar(16) and ncr_number varchar(32) columns — this is the Option A migration from the previous discussion
+Without it, there's no way to tag the entry as NCR repair or link it to the NCR number
+Summary of What Needs to Be Built
+Piece	Where	What
+mode + ncr_number columns	DB migration	Add to time_entries
+START REPAIR button	NcrWorkflow.tsx step 5	Floating clock-in, posts to /api/modules/timesheet with mode='shop-ncr', ncrNumber, isRework='yes'
+Sign Step 5 → clock-out	NcrWorkflow.tsx sign handler	After advancing step, PATCH the open NCR repair entry to complete it
+Timesheet log display	task-timesheet NCR tab	Show NCR # column, rework badge, PO # for RNCR rows
+POST handler	timesheet/POST.ts	Accept mode and ncrNumber fields
+PATCH handler	timesheet/PATCH.ts	Already handles complete — no change needed
+Want me to build this? I'd start with the DB migration first, then wire the button and sign-step clock-out together.
+
+Completed in 46s
+
+
+In time series, we don't add anything with an NCR number; each NCR has a Task number, so the repair hours should be charged to that task as rework. Teck cannot stamp off a repair if he didn't clock in the time, so he has to clock in even for a second; then he can stamp off step #5 and go. Confirme me.
+
+Confirmed. Here's the precise flow you're describing:
+
+Confirmed Design — NCR Repair Time Capture
+The Rule
+Every NCR repair entry in time_entries is just a rework entry against the task — no NCR number column needed. The NCR number is already on the NCR record; the timesheet just needs to know it's rework and which task it's against.
+
+The Enforcement Gate
+The tech cannot sign Step 5 unless he has an open or recently-closed repair clock-in for that NCR's task. The SIGN STEP 5 button either:
+
+Is disabled until a clock-in exists, OR
+Checks on click and blocks with an error: "You must clock in to repair time before signing Step 5."
+This means even a 1-second clock-in satisfies the gate — he clocks in, immediately stamps Step 5, and the sign action closes the open entry simultaneously.
+
+The Data Model — No Schema Change Needed
+The existing time_entries table already has everything required:
+
+work_order → the WO from the NCR
+task_code → the task from the NCR
+is_rework = 'yes' → flags it as repair labor
+aircraft_id → from the NCR
+stamp_number → the tech's stamp
+The only addition needed is a mode column ('task' / 'shop-ncr' / 'rec-ncr') so the timesheet log can display it as a distinct line item and the reports can separate NCR repair hours from standard task hours. This is a single ALTER TABLE migration — no structural change.
+
+For RNCR (Receiving NCR)
+Rework hours go against the PO number in the work_order field (same field, different value)
+task_code carries whatever task/inspection code applies
+is_rework = 'yes' same as shop NCR
+The Floating Button at Step 5
+Before clock-in: Button reads START REPAIR TIMER — amber/warning color, prominent
+After clock-in: Button reads REPAIR IN PROGRESS ✓ — green, disabled (already running)
+The button is outside the NCR form fields — it doesn't block or interact with the stamp input
+Sign Step 5 = Clock-Out
+When the tech enters his stamp and clicks SIGN STEP 5:
+
+System checks: does an open repair entry exist for this task?
+If no → block: "Clock in to repair time before signing."
+If yes → close the time entry (clock-out) + advance NCR to Step 6 in a single transaction
+Timesheet Log Display
+NCR repair rows show as a distinct line item:
+
+Type badge: NCR REPAIR (amber)
+Columns: Task Code · WO / PO # · Aircraft · Duration · Rework: YES
+Grouped or filterable separately from standard task entries
+Ready to build? The sequence is:
+
+DB migration — add mode varchar(16) to time_entries
+Wire the START REPAIR TIMER button into Step 5 of NcrWorkflow.tsx
+Add the gate check to the signStep handler (client-side block + server-side guard)
+Update timesheet/POST.ts to accept mode
+Update the timesheet log display to show the NCR REPAIR badge and columns
