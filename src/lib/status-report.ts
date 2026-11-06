@@ -7,7 +7,7 @@
  * Last updated: October 27, 2026 — Rev 1.5 "Product Lines"
  */
 
-export const STATUS_REPORT_DATE = 'October 27, 2026 — Rev 1.5 "Product Lines"';
+export const STATUS_REPORT_DATE = 'November 6, 2026 — Rev 1.6 "Multi-Tech Clock-Out"';
 
 // ── Session Log ────────────────────────────────────────────────────────────────
 // Add one row per session, newest first. Keep the last 7.
@@ -17,13 +17,13 @@ export interface SessionLogEntry {
 }
 
 export const SESSION_LOG: SessionLogEntry[] = [
+  { date: 'Nov 6',  summary: 'Rev 1.6 "Multi-Tech Clock-Out" — Auto-close all open entries on first COMPLETE clock-out · applies to all modes: standard task, shop-ncr, rec-ncr, WO tracker · match key: ncrNumber (NCR modes) or aircraftNumber+taskNumber (standard) · all auto-closed entries share same dateTimeOut timestamp · CLOCK_OUT_AUTO audit log entries · frontend toast notice with dynamic count · NCR repair time capture confirmed: ncrNumber written at clock-in for both shop-ncr and rec-ncr modes · Step 5 NCR gate permanently deferred · schema gap closed: migrate-core-tables.ts covers all 15 base tables · AWS migration audit completed' },
   { date: 'Oct 27', summary: 'Rev 1.5 "Product Lines" — Phase 1–3 + Admin infra · product_line column on task_planning / task_timesheets / aircraft / work_orders · product_lines on users · tenant_product_lines config table · Product Lines panel in System Status tab · Users tab product line chip picker · import templates enriched (task-planning, wo-rev, aircraft) · workforce-baseline + safety-baseline import modes · Instructions updated · System Status page updated · 0 open issues' },
   { date: 'Oct 27', summary: 'Pre-build audit · Fixed missing next-id route registration for employee-training · Fixed Footer version stamp v3.0.0 → v3.2.0 · Fixed username label in Task Timesheet + WO Tracker login gates · Fixed instructions Step 2 "full name" → "username"' },
   { date: 'Oct 4',  summary: 'Rev 1.4 "Clean House" — Planning report email fixed · COMPLIANCE_RECIPIENTS_1 configured (Slot 1 internal) + PLANNING_REPORT_EMAIL (Slot 2 client) · All systems green · 0 open issues · 8 secrets configured · nightly export healthy · BQ sync healthy' },
   { date: 'Oct 4',  summary: 'Full pre-demo audit · WO Planner renamed to WO Planning · Admin + Planning buttons color-consistent · MRO Demo header status buttons confirmed · System Status updated' },
   { date: 'Oct 1',  summary: 'Nightly compliance export live · 11 tables · midnight UTC · 90-day archive · email delivery · AS9100 Rev D Clause 7.5 + FAA Part 145 · Instructions tab updated · System Status card added' },
   { date: 'Sep 30', summary: 'Admin PinGate session bypass fixed · role default changed from "admin" to "" · stale sessionStorage no longer grants silent access · System Status now always requires fresh owner login' },
-  { date: 'Sep 29', summary: 'Inventory workflow Stage 1–3 complete · Rec Inspection + Stockroom Movement reports live · G-Dash & Pulse-Dash qty bucket charts · aircraft_summary sync · BQ schema v7 (18 tables)' },
 ];
 
 // ── Status Sections ────────────────────────────────────────────────────────────
@@ -83,7 +83,10 @@ export const STATUS_REPORT: ReportSection[] = [
       { item: 'inventory_tracker — qty buckets',                            status: 'live',  note: 'qtyStockRoom / qtyShop / qtyStaging / qtyQuarantine' },
       { item: 'Nightly compliance export — 11 tables',                      status: 'live',  note: 'Midnight UTC · CSV per table · 90-day retention' },
       { item: 'Compliance email delivery',                                  status: 'live',  note: 'Slot 1: COMPLIANCE_RECIPIENTS_1 · Slot 2: PLANNING_REPORT_EMAIL · AS9100 + FAA Part 145' },
-      { item: 'BQ watermarks in-memory only',                               status: 'pending', note: '🟡 Server restart triggers 30-day backfill — persist to DB when possible' },
+      { item: 'Multi-tech clock-out — auto-close on first COMPLETE',          status: 'live',    note: 'All modes: standard task, shop-ncr, rec-ncr, WO · same dateTimeOut · CLOCK_OUT_AUTO audit · frontend toast with count' },
+      { item: 'NCR repair time capture — ncrNumber written at clock-in',        status: 'live',    note: 'shop-ncr + rec-ncr modes · ncrNumber, aircraftSN, taskNumber auto-populated from NCR record · rework=true hardcoded' },
+      { item: 'DB startup coverage — migrate-core-tables.ts',                   status: 'live',    note: '15 base tables now have CREATE TABLE IF NOT EXISTS at startup · idempotent · runs before all other migrations' },
+      { item: 'BQ watermarks in-memory only',                                   status: 'pending', note: '🟡 Server restart triggers 30-day backfill — persist to DB when possible' },
       { item: 'inventory_tracker missing tenant_id column',                 status: 'pending', note: 'Currently scoped via aircraft S/N join · should be added' },
       { item: 'Add workforce_events + safety_events to Datastream stream',  status: 'pending', note: 'One-time GCP console step — new tables need explicit stream inclusion' },
     ],

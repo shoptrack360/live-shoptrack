@@ -206,7 +206,7 @@ const SECTIONS: Section[] = [
       },
       {
         label: 'tech — Task timesheets and task module',
-        detail: 'Access to the task timesheet entry module. Can log hours, mark rework, and view their own task assignments.'
+        detail: 'Access to the task timesheet entry module. Can log hours, mark rework, and view their own task assignments. Multiple techs can clock in on the same task simultaneously (standard task, Shop NCR, Rec NCR, or WO). When the first tech clocks out with status COMPLETE, all other techs still open on that same task are automatically clocked out at the same timestamp — their hours are captured in full. The frontend shows a notice confirming how many other techs were clocked out.'
       },
       {
         label: 'qa — QA Tracker module',
