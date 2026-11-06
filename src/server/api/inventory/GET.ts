@@ -12,7 +12,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../db/index.js';
-import { inventoryTracker, aircraftSummary } from '../../db/schema.js';
+import { inventoryTracker, aircraftSummary, receivingLog } from '../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../middleware/tenant.js';
 
@@ -41,7 +41,17 @@ export default async function handler(req: Request, res: Response) {
       return true;
     });
 
-    res.json({ rows: filtered });
+    // Pull distinct PO numbers from receiving_log for the filter dropdown.
+    // inventory_tracker rows may have null poNumber (bulk-imported without PO context),
+    // so receiving_log is the authoritative source for the PO list.
+    const riRows = await db
+      .select({ poNumber: receivingLog.poNumber })
+      .from(receivingLog)
+      .where(eq(receivingLog.tenantId, tenant.id));
+
+    const poList = Array.from(new Set(riRows.map((r) => r.poNumber.trim()).filter(Boolean))).sort();
+
+    res.json({ rows: filtered, poList });
   } catch (err) {
     res.status(500).json({ error: 'Failed to load inventory', message: String(err) });
   }

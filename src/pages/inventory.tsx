@@ -363,6 +363,7 @@ function InventoryContent() {
 
   // Filters
   const [poFilter, setPoFilter] = useState('');
+  const [poList, setPoList] = useState<string[]>([]);
   const [statusFilter, setStatusFilter] = useState('');
   const [search, setSearch] = useState('');
 
@@ -385,8 +386,9 @@ function InventoryContent() {
       if (statusFilter) params.set('status', statusFilter);
       const res = await fetch(`/api/inventory?${params}`, { headers });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const json = await res.json() as { rows: InvRow[] };
+      const json = await res.json() as { rows: InvRow[]; poList?: string[] };
       setRows(json.rows);
+      if (json.poList) setPoList(json.poList);
       setLastFetched(new Date());
     } catch (e) {
       setError(String(e));
@@ -435,8 +437,8 @@ function InventoryContent() {
     setTimeout(() => setSuccessMsg(null), 3500);
   }
 
-  // Unique PO list for filter dropdown
-  const poOptions = Array.from(new Set(rows.map((r) => r.poNumber ?? '').filter(Boolean))).sort();
+  // PO list for filter dropdown — sourced from receiving_log via API (inventory_tracker rows may have null poNumber)
+  const poOptions = poList;
 
   // Summary counters — summed from qty fields
   const countOnShelf     = rows.reduce((s, r) => s + (r.qtyStockRoom  ?? 0), 0);

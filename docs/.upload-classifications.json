@@ -9816,6 +9816,22 @@
       "classifiedAt": 1794003368602,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794003080585_file_MJQDyO0Z0b.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a UI dropdown menu showing 'All POs' with no visible list items, used to report a functional issue or ask for troubleshooting help.",
+      "fileName": "screenshot-2026-11-06T22-26-37.jpg",
+      "classifiedAt": 1794004030202,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794003997404_file_iJP0jBCYX4.jpg"
     }
   ]
 }
