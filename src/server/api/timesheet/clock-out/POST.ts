@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets, auditLog } from '../../../db/schema.js';
-import { and, eq, isNotNull, ne } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, ne } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
@@ -109,7 +109,84 @@ export default async function handler(req: Request, res: Response) {
       });
     } catch { /* non-fatal */ }
 
-    return res.json(updated);
+    // ── Multi-tech auto-close: clock out all other open entries for this task ─
+    // Rule: when the first tech completes a task, every other tech still clocked
+    // in on the same task is automatically clocked out at the same timestamp.
+    // Match key depends on mode:
+    //   shop-ncr / rec-ncr → ncrNumber + tenantId
+    //   standard task      → aircraftNumber + taskNumber + tenantId
+    // Pause (IN PROGRESS) does NOT trigger auto-close — only COMPLETE does.
+    let autoClosedCount = 0;
+    if (finalStatus === 'COMPLETE') {
+      try {
+        // Determine match key from the row we just closed
+        const isNcrMode = existing.ncrNumber !== null && existing.ncrNumber !== '';
+
+        // Find all other open (no dateTimeOut) rows for the same task
+        const otherOpen = await db
+          .select()
+          .from(taskTimesheets)
+          .where(
+            and(
+              eq(taskTimesheets.tenantId, tenant.id),
+              isNull(taskTimesheets.dateTimeOut),
+              ne(taskTimesheets.id, Number(id)),
+              isNcrMode
+                ? eq(taskTimesheets.ncrNumber, existing.ncrNumber!)
+                : and(
+                    eq(taskTimesheets.aircraftNumber, existing.aircraftNumber),
+                    eq(taskTimesheets.taskNumber, existing.taskNumber),
+                  ),
+            )
+          );
+
+        for (const other of otherOpen) {
+          const otherInTime = new Date(other.dateTimeIn).getTime();
+          const otherSegmentMs = dateTimeOut.getTime() - otherInTime;
+          const otherPriorMs = (other.priorSeconds ?? 0) * 1000;
+          const otherTotalMs = otherSegmentMs + otherPriorMs;
+          const otherTotalHours = (otherTotalMs / (1000 * 60 * 60)).toFixed(2);
+
+          await db
+            .update(taskTimesheets)
+            .set({
+              dateTimeOut,          // same timestamp as the triggering clock-out
+              totalHours: otherTotalHours,
+              status: 'COMPLETE',
+              qaStatus: 'PENDING_QA',
+            })
+            .where(eq(taskTimesheets.id, other.id));
+
+          // Audit each auto-close
+          try {
+            await db.insert(auditLog).values({
+              tenantId:   tenant.id,
+              username:   other.name,
+              action:     'CLOCK_OUT_AUTO',
+              entityType: 'task_timesheets',
+              entityId:   other.logId,
+              newValue:   JSON.stringify({
+                aircraftNumber:   other.aircraftNumber,
+                taskNumber:       other.taskNumber,
+                totalHours:       otherTotalHours,
+                status:           'COMPLETE',
+                autoClosedBy:     existing.name,
+                autoClosedReason: 'first-tech-complete',
+              }),
+              ipAddress:  req.ip ?? null,
+              userAgent:  req.headers['user-agent']?.slice(0, 512) ?? null,
+            });
+          } catch { /* non-fatal */ }
+
+          autoClosedCount++;
+        }
+      } catch (autoErr) {
+        // Non-fatal — log but don't fail the primary clock-out response
+        console.error('[clock-out] Auto-close failed:', String(autoErr));
+      }
+    }
+
+    return res.json({ ...updated, autoClosedCount });
   } catch (error) {
     return res.status(500).json({ error: 'Clock-out failed', message: String(error) });
   }

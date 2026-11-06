@@ -711,13 +711,34 @@ export default function TimesheetPage() {
         const err = await res.json().catch(() => ({}));
         throw new Error((err as { error?: string }).error ?? 'Clock-out failed');
       }
-      const updated: TimesheetRow = await res.json();
+      const payload = await res.json() as TimesheetRow & { autoClosedCount?: number };
+      const updated: TimesheetRow = payload;
       setActiveSessions(prev => prev.filter(r => r.id !== id));
-      setAllRows(prev => prev.map(r => r.id === id ? updated : r));
+      // Also remove any auto-closed peers from the active sessions list
+      if (status === 'COMPLETE' && (payload.autoClosedCount ?? 0) > 0) {
+        // Refresh all rows so auto-closed entries reflect their new state
+        const refreshRes = await fetch('/api/timesheet', {
+          headers: { 'x-portal-token': localStorage.getItem('lst_portal_token') ?? '' },
+        });
+        if (refreshRes.ok) {
+          const refreshed: TimesheetRow[] = await refreshRes.json();
+          setAllRows(refreshed);
+          setActiveSessions(refreshed.filter(r => !r.dateTimeOut));
+        } else {
+          setAllRows(prev => prev.map(r => r.id === id ? updated : r));
+        }
+      } else {
+        setAllRows(prev => prev.map(r => r.id === id ? updated : r));
+      }
       const label = status === 'COMPLETE'
         ? `✓ ${updated.name} completed — ${updated.totalHours}h`
         : `⏸ ${updated.name} paused — ${updated.totalHours}h`;
       showToast(label);
+      // Show auto-close notice if other techs were clocked out
+      if (status === 'COMPLETE' && (payload.autoClosedCount ?? 0) > 0) {
+        const n = payload.autoClosedCount!;
+        showToast(`${n} other tech${n === 1 ? '' : 's'} were clocked out of this task`);
+      }
     } catch (err) {
       showToast((err as Error).message || 'Clock-out failed. Try again.');
     } finally {
