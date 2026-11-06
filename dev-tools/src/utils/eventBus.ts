@@ -331,7 +331,7 @@ export interface BusEventMap {
   SPEECH_STOP: object;
   PREVIEW_ENTER_EDIT: {
     selector: string;
-    elementKind: "text" | "image" | "content";
+    elementKind: "text" | "image" | "content" | "container";
     clientX: number;
     clientY: number;
   };

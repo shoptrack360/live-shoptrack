@@ -5,6 +5,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { resolvePreviewInteractionTarget } from '../preview-interaction-target';
 import { generatePreciseSelector } from '../element-helpers';
 import { getTextEditRejectionReason } from '../element-detection';
+import { setContainerSelectEnabled } from '../container-selection';
 
 describe('resolvePreviewInteractionTarget', () => {
   beforeEach(() => {
@@ -12,6 +13,7 @@ describe('resolvePreviewInteractionTarget', () => {
   });
 
   afterEach(() => {
+    setContainerSelectEnabled(false);
     Reflect.deleteProperty(document, 'elementsFromPoint');
   });
 
@@ -326,5 +328,59 @@ describe('resolvePreviewInteractionTarget', () => {
     if (result.action === 'enter-edit') {
       expect(result.elementKind).toBe('content');
     }
+  });
+
+  // A bare <section data-dev-id> with no own text, sized like a real band: the shape the
+  // container tier selects (isSelectableContainer) and not a small card isContentElement claims.
+  function appendBareSection(): HTMLElement {
+    const section: HTMLElement = document.createElement('section');
+    section.setAttribute('data-dev-id', 'sec-1');
+    section.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    section.getBoundingClientRect = (): DOMRect =>
+      ({ top: 0, left: 0, right: 1000, bottom: 800, width: 1000, height: 800, x: 0, y: 0, toJSON: () => {} }) as DOMRect;
+    const a: HTMLElement = document.createElement('div');
+    const b: HTMLElement = document.createElement('div');
+    const c: HTMLElement = document.createElement('div');
+    const d: HTMLElement = document.createElement('div');
+    section.append(a, b, c, d);
+    document.body.appendChild(section);
+    return section;
+  }
+
+  it('section: single click offers the hint and double click enters edit as a container when container select is on', () => {
+    setContainerSelectEnabled(true);
+    const section: HTMLElement = appendBareSection();
+    stubElementsFromPoint([section]);
+    expect(
+      resolvePreviewInteractionTarget(section, 10, 10, { forDoubleClick: false, cmsInlineEditEnabled: true }),
+    ).toEqual({ action: 'affordance' });
+    expect(
+      resolvePreviewInteractionTarget(section, 10, 10, { forDoubleClick: true, cmsInlineEditEnabled: true }),
+    ).toEqual({ action: 'enter-edit', selector: generatePreciseSelector(section), elementKind: 'container' });
+  });
+
+  it('section: neither gesture is offered or sent when container select is off', () => {
+    setContainerSelectEnabled(false);
+    const section: HTMLElement = appendBareSection();
+    stubElementsFromPoint([section]);
+    expect(
+      resolvePreviewInteractionTarget(section, 10, 10, { forDoubleClick: false, cmsInlineEditEnabled: true }),
+    ).toEqual({ action: 'ignore' });
+    expect(
+      resolvePreviewInteractionTarget(section, 10, 10, { forDoubleClick: true, cmsInlineEditEnabled: true }),
+    ).toEqual({ action: 'ignore' });
+  });
+
+  it('section holding its own text is still a content target, not a container, when container select is on', () => {
+    setContainerSelectEnabled(true);
+    const section: HTMLElement = document.createElement('section');
+    section.setAttribute('data-dev-id', 'sec-2');
+    section.textContent = 'Direct text';
+    section.getBoundingClientRect = (): DOMRect =>
+      ({ top: 0, left: 0, right: 1000, bottom: 800, width: 1000, height: 800, x: 0, y: 0, toJSON: () => {} }) as DOMRect;
+    document.body.appendChild(section);
+    stubElementsFromPoint([section]);
+    const result = resolvePreviewInteractionTarget(section, 10, 10, { forDoubleClick: true, cmsInlineEditEnabled: false });
+    expect(result).toMatchObject({ action: 'enter-edit', elementKind: 'content' });
   });
 });

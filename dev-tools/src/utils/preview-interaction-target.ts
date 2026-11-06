@@ -20,7 +20,7 @@ export type PreviewInteractionKind =
   | {
       action: 'enter-edit';
       selector: string;
-      elementKind: 'text' | 'image' | 'content';
+      elementKind: 'text' | 'image' | 'content' | 'container';
     };
 
 const TYPOGRAPHIC_INLINE_TAGS = new Set(['span', 'strong', 'em', 'b', 'i', 'code']);
@@ -110,8 +110,8 @@ export function resolvePreviewInteractionTarget(
 
   const hoverable: HoveredElement | null = resolveHoverableAnchorAtPoint(target, clientX, clientY);
 
-  if (!forDoubleClick && hoverable && hoverable.type !== 'container') {
-    return { action: 'affordance' }; // a container has no enter-edit kind below, so promising the affordance would do nothing on double-click
+  if (!forDoubleClick && hoverable) {
+    return { action: 'affordance' };
   }
 
   if (forDoubleClick) {
@@ -136,6 +136,14 @@ export function resolvePreviewInteractionTarget(
         action: 'enter-edit',
         selector: generatePreciseSelector(hoverable.element),
         elementKind: 'content',
+      };
+    }
+
+    if (hoverable?.type === 'container') {
+      return {
+        action: 'enter-edit',
+        selector: generatePreciseSelector(hoverable.element),
+        elementKind: 'container',
       };
     }
   }

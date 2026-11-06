@@ -124,6 +124,17 @@ function dispatchEditModeEnabled(
   });
 }
 
+function dispatchBuilderMessage(type: string, payload: Record<string, unknown> = {}): void {
+  act(() => {
+    window.dispatchEvent(
+      new MessageEvent('message', {
+        data: { type, ...payload },
+        origin: 'https://builder.example.com',
+      }),
+    );
+  });
+}
+
 describe('DevelopmentMode EDIT_MODE_ENABLED containerSelectEnabled wiring', () => {
   beforeEach(() => {
     cleanup();
@@ -217,6 +228,48 @@ describe('DevelopmentMode EDIT_MODE_ENABLED containerSelectEnabled wiring', () =
     expect(openToolbarFor).toHaveBeenCalledWith({
       type: 'container',
       element: section,
+    });
+  });
+
+  it('keeps container select off in Preview until the builder sends the Preview message — older-builder skew contract', async () => {
+    render(createElement(DevelopmentMode));
+
+    await waitFor(() => {
+      expect(isContainerSelectEnabled()).toBe(false);
+    });
+  });
+
+  it('follows PREVIEW_CONTAINER_SELECT_ENABLED and _DISABLED while not in Edit mode', async () => {
+    render(createElement(DevelopmentMode));
+
+    dispatchBuilderMessage('PREVIEW_CONTAINER_SELECT_ENABLED');
+    await waitFor(() => {
+      expect(isContainerSelectEnabled()).toBe(true);
+    });
+
+    dispatchBuilderMessage('PREVIEW_CONTAINER_SELECT_DISABLED');
+    await waitFor(() => {
+      expect(isContainerSelectEnabled()).toBe(false);
+    });
+  });
+
+  it('lets the EDIT_MODE_ENABLED value win in Edit mode and restores the Preview value after EDIT_MODE_DISABLED', async () => {
+    render(createElement(DevelopmentMode));
+
+    dispatchBuilderMessage('PREVIEW_CONTAINER_SELECT_ENABLED');
+    await waitFor(() => {
+      expect(isContainerSelectEnabled()).toBe(true);
+    });
+
+    dispatchEditModeEnabled({ containerSelectEnabled: false });
+    await waitFor(() => {
+      expect(screen.getByTestId('element-hover-bar-stub')).toBeTruthy();
+    });
+    expect(isContainerSelectEnabled()).toBe(false);
+
+    dispatchBuilderMessage('EDIT_MODE_DISABLED');
+    await waitFor(() => {
+      expect(isContainerSelectEnabled()).toBe(true);
     });
   });
 

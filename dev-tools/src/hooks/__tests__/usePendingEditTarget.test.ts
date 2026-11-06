@@ -18,7 +18,7 @@ import type { HoveredElement } from '../useImageHoverDetection'
 
 const PENDING_EDIT_TARGET = 'PENDING_EDIT_TARGET'
 
-type ElementKind = 'text' | 'image' | 'content'
+type ElementKind = 'text' | 'image' | 'content' | 'container'
 
 function dispatchPendingTarget(
   selector: string,
@@ -251,6 +251,30 @@ describe('usePendingEditTarget', () => {
     })
 
     expect(openToolbarFor).toHaveBeenCalledWith({ type: 'container', element: section })
+    setContainerSelectEnabled(false)
+  })
+
+  it('opens the toolbar on the section for a container target without starting text editing', () => {
+    setContainerSelectEnabled(true)
+    const section: HTMLElement = document.createElement('section')
+    section.id = 'band'
+    section.setAttribute('data-dev-id', 'sec-4')
+    section.setAttribute('data-dev-file', 'src/pages/index.tsx')
+    section.getBoundingClientRect = (): DOMRect => ({
+      top: 0, left: 0, right: 1000, bottom: 800, width: 1000, height: 800, x: 0, y: 0,
+      toJSON: () => {},
+    } as DOMRect)
+    document.body.appendChild(section)
+
+    renderHook(() => usePendingEditTarget(true, { startEditing, openToolbarFor }))
+
+    act(() => {
+      dispatchPendingTarget('#band', 'container')
+    })
+
+    expect(openToolbarFor).toHaveBeenCalledTimes(1)
+    expect(openToolbarFor).toHaveBeenCalledWith({ type: 'container', element: section })
+    expect(startEditing).not.toHaveBeenCalled()
     setContainerSelectEnabled(false)
   })
 

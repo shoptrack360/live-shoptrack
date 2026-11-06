@@ -5,7 +5,7 @@ import { resolveHoverableAnchor, type ContainerTier, type HoveredElement } from 
 
 const PENDING_EDIT_TARGET = "PENDING_EDIT_TARGET";
 
-export type PendingEditTargetKind = "text" | "image" | "content";
+export type PendingEditTargetKind = "text" | "image" | "content" | "container";
 
 export interface PendingEditTargetPayload {
   type: typeof PENDING_EDIT_TARGET;
@@ -27,7 +27,7 @@ function isPendingEditTargetPayload(data: unknown): data is PendingEditTargetPay
   return (
     record.type === PENDING_EDIT_TARGET &&
     typeof record.selector === "string" &&
-    (kind === "text" || kind === "image" || kind === "content") &&
+    (kind === "text" || kind === "image" || kind === "content" || kind === "container") &&
     typeof record.clientX === "number" &&
     typeof record.clientY === "number"
   );

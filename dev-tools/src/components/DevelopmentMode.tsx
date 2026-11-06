@@ -48,6 +48,7 @@ export default function DevelopmentMode() {
   const [isMultiSelectActive, setIsMultiSelectActive] = useState(false); // off by default, parent enables via MULTI_SELECT_ENABLED message
   const [isContainerSelectActive, setIsContainerSelectActive] = useState(false); // off by default, parent sets via EDIT_MODE_ENABLED message payload
   const [isPreviewDoubleClickEditEnabled, setIsPreviewDoubleClickEditEnabled] = useState<boolean>(false);
+  const [isPreviewContainerSelectEnabled, setIsPreviewContainerSelectEnabled] = useState<boolean>(false); // off until the builder says so; an older builder never sends it
   const [isAskAiroToolbarEnabled, setIsAskAiroToolbarEnabled] = useState<boolean>(false);
   const [isNonTextBarEnabled, setIsNonTextBarEnabled] = useState<boolean>(false); // off by default, parent enables via NON_TEXT_BAR_ENABLED message
   const [isAnnotationModeActive, setIsAnnotationModeActive] = useState(false); // off by default, parent enables via ANNOTATION_MODE_ENABLED message
@@ -95,8 +96,8 @@ export default function DevelopmentMode() {
   const [quickEditActive, setQuickEditActive] = useState(false)
 
   useEffect(function mirrorContainerSelectFlagToModuleScope() {
-    setContainerSelectEnabled(isContainerSelectActive)
-  }, [isContainerSelectActive])
+    setContainerSelectEnabled(isEditModeActive ? isContainerSelectActive : isPreviewContainerSelectEnabled)
+  }, [isEditModeActive, isContainerSelectActive, isPreviewContainerSelectEnabled])
 
   const frozenElementRef = useRef(hoveredElement)
 
@@ -1371,6 +1372,14 @@ export default function DevelopmentMode() {
         }
         if (event.data && event.data.type === 'PREVIEW_DOUBLE_CLICK_EDIT_DISABLED') {
           setIsPreviewDoubleClickEditEnabled(false);
+          return;
+        }
+        if (event.data && event.data.type === 'PREVIEW_CONTAINER_SELECT_ENABLED') {
+          setIsPreviewContainerSelectEnabled(true);
+          return;
+        }
+        if (event.data && event.data.type === 'PREVIEW_CONTAINER_SELECT_DISABLED') {
+          setIsPreviewContainerSelectEnabled(false);
           return;
         }
         if (event.data && event.data.type === 'NON_TEXT_BAR_ENABLED') {
