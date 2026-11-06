@@ -46,6 +46,7 @@ export function openMediaSlotDialogForElement(
         tagName: targetEl.tagName.toLowerCase(),
         className: getElementClassName(targetEl),
         id: targetEl.id,
+        dataId: devContext?.devId,
         selector: preciseSelector,
         devContext: fallbackDevContext,
       },

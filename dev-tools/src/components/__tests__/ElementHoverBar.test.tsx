@@ -1109,6 +1109,56 @@ describe('ElementHoverBar - delete dispatch routing', () => {
 // deletion of the shared <img> template, which would strip the image from
 // every current and future list item.
 describe('ElementHoverBar - image delete routing', () => {
+  it.each(['single', 'collection', 'conformable', 'repeated', 'repeated-parent', 'missing-source'] as const)('keeps background deletion scoped to a single source (%s)', (source): void => {
+    const hero: HTMLElement = document.createElement('section');
+    hero.setAttribute('data-dev-id', 'hero');
+    hero.setAttribute('data-dev-line', '12');
+    hero.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    if (source === 'collection') {
+      hero.setAttribute('data-dev-content-list', 'home.heroes');
+      hero.setAttribute('data-dev-content-list-index', '0');
+    }
+    if (source === 'conformable') hero.setAttribute('data-dev-conformable-array', 'heroes');
+    if (source === 'missing-source') hero.removeAttribute('data-dev-line');
+    if (source === 'repeated') document.body.appendChild(hero.cloneNode());
+    if (source === 'repeated-parent') {
+      const parent: HTMLElement = document.createElement('article');
+      parent.setAttribute('data-dev-id', 'card');
+      parent.setAttribute('data-dev-line', '6');
+      document.body.appendChild(parent.cloneNode());
+      document.body.appendChild(parent);
+      parent.appendChild(hero);
+    }
+    hero.style.backgroundImage = 'url("https://x/hero.jpg")';
+    hero.innerHTML = '<h1>Earlier manual edit</h1><button>Book now</button>';
+    if (!hero.isConnected) document.body.appendChild(hero);
+    renderHoverBar(makeImageHover(hero, { imageUrl: 'https://x/hero.jpg' }));
+    openToolbar(hero);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
+    expect(!!findPostMessageByType('DELETE_BACKGROUND_IMAGE')).toBe(source === 'single');
+    expect(!!findPostMessageByType('MEDIA_DELETE_UNSUPPORTED')).toBe(source !== 'single');
+    expect(findPostMessageByType('DELETE_ELEMENT')).toBeFalsy();
+    expect(findPostMessageByType('DELETE_CONTENT_ITEM')).toBeFalsy();
+    expect(hero.querySelector('h1')?.textContent).toBe('Earlier manual edit');
+    expect(hero.style.backgroundImage).toContain('hero.jpg'); // confirmation has not happened
+  });
+
+  it('routes responsive picture media through foreground deletion', (): void => {
+    const picture: HTMLElement = document.createElement('picture');
+    picture.setAttribute('data-dev-file', 'src/pages/index.tsx');
+    picture.innerHTML = '<source srcset="/hero-wide.jpg" media="(min-width: 900px)"><img src="/hero.jpg" alt="Hero">';
+    document.body.appendChild(picture);
+    renderHoverBar(makeImageHover(picture, { imageUrl: '/hero-wide.jpg' }));
+    openToolbar(picture);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
+
+    expect(findPostMessageByType('DELETE_ELEMENT')).toBeTruthy();
+    expect(findPostMessageByType('DELETE_BACKGROUND_IMAGE')).toBeFalsy();
+    expect(findPostMessageByType('DELETE_CONTENT_ITEM')).toBeFalsy();
+    expect(picture.querySelector('img')).not.toBeNull();
+  });
+
   it('dispatches DELETE_CONTENT_ITEM for an image carrying content-list/item-ID attributes', () => {
     vi.stubEnv('VITE_GODADDY_STORE_ID', '');
     const img = makeImageElement({

@@ -69,6 +69,7 @@ export interface BusMediaSlotForkContext {
     tagName: string;
     className: string;
     id?: string;
+    dataId?: string;
     selector: string;
     devContext: BusDevContext;
   };
@@ -149,6 +150,8 @@ export interface BusContentFileImage {
 }
 
 export interface BusElementDeletePayload {
+  /** Background-only intent, never permission to remove the owning element. */
+  backgroundOnly?: boolean;
   selector: string;
   preciseSelector: string;
   devContext?: BusDevContext;
@@ -286,6 +289,8 @@ export interface BusEventMap {
   };
   REPLACE_IMAGE: { data?: BusAiEditContextPayload };
   DELETE_ELEMENT: { data: BusElementDeletePayload };
+  DELETE_BACKGROUND_IMAGE: { data: BusElementDeletePayload };
+  MEDIA_DELETE_UNSUPPORTED: object;
   DELETE_CONTENT_ITEM: { data: { collectionKey: string; itemId: string | null; itemIndex: number | null } };
   REPOSITION_MEDIA_ELEMENT: { data: BusMediaRepositionPayload };
   SCROLL_POSITION_UPDATE: { scrollX?: number; scrollY?: number };
@@ -320,10 +325,6 @@ export interface BusEventMap {
     errorMessage: string;
     errorDetails: string;
     exitCode?: number;
-  };
-  "seo-quality-fix-request": {
-    appId: string;
-    regression: SeoRegressionEventData;
   };
   SPEECH_QUERY_SUPPORT: object;
   SPEECH_START: object;
@@ -376,12 +377,6 @@ export interface BusEventMap {
 }
 
 export type BusUnsupportedFeature = "payment" | "push-notification" | "oauth-popup";
-
-export type SeoRegressionEventData = {
-  scoreDelta: number;
-  currentScore: number;
-  regressions: Array<{ path: string; newIssues: string[] }>;
-};
 
 export type BusEventType = keyof BusEventMap;
 export type BusMessage<K extends BusEventType = BusEventType> = { type: K } & BusEventMap[K];

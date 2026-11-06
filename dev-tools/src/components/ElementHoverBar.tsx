@@ -107,6 +107,15 @@ function isBackdropImage(el: HTMLElement): boolean {
   return Array.from(parent.children).some((c) => c !== el && (c as HTMLElement).offsetWidth > 0);
 }
 
+function hasSingleBackgroundSource(element: HTMLElement): boolean {
+  if (!element.getAttribute("data-dev-file") || !element.getAttribute("data-dev-id") || !element.getAttribute("data-dev-line")) return false;
+  if (element.closest('[data-dev-content-list], [data-dev-conformable-array]')) return false;
+  for (let current: HTMLElement | null = element; current; current = current.parentElement) {
+    if (isLoopRenderedElement(current)) return false;
+  }
+  return true;
+}
+
 function findEnclosingLink(el: HTMLElement): { href: string; isInternal: boolean } | null {
   const a = el.closest("a") as HTMLAnchorElement | null;
   if (!a) return null;
@@ -631,13 +640,14 @@ export default function ElementHoverBar({
     if (!el || !hovered) return;
     trackEventBus.click("devtools.toolbar.delete_media");
 
-    // Always classify the selected element first — even images. An <img>
-    // rendered from a content-backed .map() carries content-list/item-ID
-    // attributes and must route to DELETE_CONTENT_ITEM (removing the single
-    // content record), not direct AST deletion of the shared template, which
-    // would strip the image from every current and future list item.
     const hoveredIsImage: boolean = hovered.type === "image";
-    const strategy: DeleteStrategy | null = classifyDeleteStrategy(el);
+    const backgroundOnly: boolean = hoveredIsImage && !['img', 'video', 'picture'].includes(el.tagName.toLowerCase());
+    if (backgroundOnly && !hasSingleBackgroundSource(el)) {
+      send({ type: "MEDIA_DELETE_UNSUPPORTED" });
+      setToolbarMode(false);
+      return;
+    }
+    const strategy: DeleteStrategy | null = backgroundOnly ? null : classifyDeleteStrategy(el);
     // Non-image elements the classifier can't route are not deletable. Images
     // fall through to direct media deletion below even when unclassified
     // (e.g. media slots without data-dev-file), preserving existing behavior.
@@ -673,7 +683,7 @@ export default function ElementHoverBar({
       devContext,
     };
     send({
-      type: "DELETE_ELEMENT",
+      type: backgroundOnly ? "DELETE_BACKGROUND_IMAGE" : "DELETE_ELEMENT",
       data: {
         selector: preciseSelector,
         preciseSelector,
