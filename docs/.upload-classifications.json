@@ -9832,6 +9832,22 @@
       "classifiedAt": 1794004030202,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794003997404_file_iJP0jBCYX4.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a PO management interface showing status tabs (On Shelf, In Shop, Staging, Quarantine, Temp Unavail, Repurchase) and a search/filter dropdown, with the user reporting that data boxes are empty and requesting a fix.",
+      "fileName": "screenshot-2026-11-06T22-30-34.jpg",
+      "classifiedAt": 1794004329630,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794004235089_file_8rNCAI5E6V.jpg"
     }
   ]
 }

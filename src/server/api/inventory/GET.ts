@@ -32,9 +32,12 @@ export default async function handler(req: Request, res: Response) {
     // Fetch all inventory rows
     const rows = await db.select().from(inventoryTracker).orderBy(inventoryTracker.aircraftNumber, inventoryTracker.itemName);
 
-    // Filter to tenant's aircraft, then apply optional query filters
+    // Filter to tenant's aircraft, then apply optional query filters.
+    // Rows with an empty aircraftNumber are tenant-wide items (imported without
+    // an aircraft context) — include them for all tenants.
     const filtered = rows.filter((r) => {
-      if (!tenantSNs.has(r.aircraftNumber.trim())) return false;
+      const sn = r.aircraftNumber.trim();
+      if (sn !== '' && !tenantSNs.has(sn)) return false;
       if (sn && !r.aircraftNumber.toLowerCase().includes(sn.toLowerCase())) return false;
       if (po && (r.poNumber ?? '').toLowerCase() !== po.toLowerCase()) return false;
       if (status && r.status !== status) return false;
