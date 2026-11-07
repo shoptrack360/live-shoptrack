@@ -793,6 +793,21 @@ export default function HomePage() {
                   </div>
                 </div>
 
+                {/* Not a client — exit ramp to marketing site */}
+                <div className="relative z-10">
+                  <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--gateway-panel-text-dim))' }}>
+                    Not a current client?{' '}
+                    <a
+                      href="https://www.shoptrackapps.com"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline underline-offset-2 transition-opacity hover:opacity-80"
+                      style={{ color: 'hsl(var(--primary) / 0.75)' }}>
+                      Learn more at shoptrackapps.com →
+                    </a>
+                  </p>
+                </div>
+
                 {/* Bottom: metadata */}
                 <div className="relative z-10 flex flex-col gap-1.5">
                   <p className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--gateway-panel-text-meta))' }}>
