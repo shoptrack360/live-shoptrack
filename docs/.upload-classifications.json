@@ -9848,6 +9848,22 @@
       "classifiedAt": 1794004329630,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794004235089_file_8rNCAI5E6V.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an Inventory Tracker interface showing a table of aircraft parts with status columns. User is providing this as a reference to discuss current UI behavior and request a new feature (parts movement window).",
+      "fileName": "screenshot-2026-11-07T02-41-11.jpg",
+      "classifiedAt": 1794019386912,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794019271961_file_PpJydYFDqe.jpg"
     }
   ]
 }

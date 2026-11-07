@@ -153,6 +153,7 @@ import indirect_hours__clock_out__post from "./api/indirect-hours/clock-out/POST
 import inventory__get from "./api/inventory/GET";
 import inventory__inspect__post from "./api/inventory/inspect/POST";
 import inventory__id__part_number__patch from "./api/inventory/[id]/part-number/PATCH";
+import inventory__id__move__patch from "./api/inventory/[id]/move/PATCH";
 import metrics__summary__get from "./api/metrics/summary/GET";
 import mro__summary__get from "./api/mro/summary/GET";
 import ncr__auth__post from "./api/ncr/auth/POST";
@@ -465,6 +466,7 @@ app.post("/api/indirect-hours/clock-out", indirect_hours__clock_out__post);
 app.get("/api/inventory", inventory__get);
 app.post("/api/inventory/inspect", inventory__inspect__post);
 app.patch("/api/inventory/:id/part-number", inventory__id__part_number__patch);
+app.patch("/api/inventory/:id/move", inventory__id__move__patch);
 app.get("/api/metrics/summary", metrics__summary__get);
 app.get("/api/mro/summary", mro__summary__get);
 app.post("/api/ncr/auth", ncr__auth__post);

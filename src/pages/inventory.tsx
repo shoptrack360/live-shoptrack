@@ -33,14 +33,9 @@ interface InvRow {
   createdAt: string | null;
 }
 
-// ── Inspection status options ─────────────────────────────────────────────────
+// ── Move Parts locations ─────────────────────────────────────────────────────
 
-const INSPECTION_STATUSES = [
-  'Approved - move to Stockroom',
-  'Rejected - need NCR',
-  'Rejected - return to Vendor',
-  'Rejected - move to Quarantine',
-] as const;
+
 
 // ── Status dot config ─────────────────────────────────────────────────────────
 
@@ -94,52 +89,57 @@ function Counter({ label, value, color, active, onClick }: CounterProps) {
   );
 }
 
-// ── Inspection panel (slide-in) ───────────────────────────────────────────────
+// ── Move Parts panel (slide-in) ──────────────────────────────────────────────
 
-interface InspectionPanelProps {
-  row: InvRow;
-  onClose: () => void;
-  onSubmit: (data: { status: string; name: string; stampNumber: string; quantity: number; recNcrNumber: string }) => Promise<void>;
+const LOCATIONS: { key: string; label: string; color: string }[] = [
+  { key: 'stockRoom',  label: 'On Shelf',   color: 'hsl(var(--portal-status-green))' },
+  { key: 'shop',       label: 'In Shop',    color: 'hsl(var(--portal-status-blue))'  },
+  { key: 'staging',    label: 'Staging',    color: 'hsl(var(--primary))'             },
+  { key: 'quarantine', label: 'Quarantine', color: 'hsl(var(--portal-status-red))'   },
+];
+
+function qtyForLocation(row: InvRow, key: string): number {
+  if (key === 'stockRoom')  return row.qtyStockRoom  ?? 0;
+  if (key === 'shop')       return row.qtyShop       ?? 0;
+  if (key === 'staging')    return row.qtyStaging    ?? 0;
+  if (key === 'quarantine') return row.qtyQuarantine ?? 0;
+  return 0;
 }
 
-function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
-  const isReadOnly = ['visitor'].includes((sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase());
+interface MovePartsPanelProps {
+  row: InvRow;
+  onClose: () => void;
+  onMove: (data: { from: string; to: string; quantity: number; movedBy: string; stampNumber: string; notes: string }) => Promise<void>;
+}
+
+function MovePartsPanel({ row, onClose, onMove }: MovePartsPanelProps) {
   const isAdminRole = ['admin', 'system', 'owner'].includes((sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase());
-  const [name, setName] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
+  const [movedBy, setMovedBy] = useState(() =>
+    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '') : ''
   );
   const [stampNumber, setStampNumber] = useState(() =>
     typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
   );
-  const [status, setStatus] = useState<string>(INSPECTION_STATUSES[0]);
+  const [from, setFrom] = useState('stockRoom');
+  const [to, setTo]     = useState('shop');
   const [quantity, setQuantity] = useState<string>('1');
-  const [recNcrNumber, setRecNcrNumber] = useState('');
+  const [notes, setNotes] = useState('');
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const needsNcr = status.includes('NCR');
-  const isApproved = status.startsWith('Approved');
-  const isReturnToVendor = status.includes('return to Vendor');
-
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!name.trim() || (!isAdminRole && !stampNumber.trim())) {
-      setError(isAdminRole ? 'Name is required.' : 'Name and Stamp # are required.');
-      return;
-    }
+    if (!movedBy.trim()) { setError('Name is required.'); return; }
+    if (!isAdminRole && !stampNumber.trim()) { setError('Stamp # is required.'); return; }
+    if (from === to) { setError('From and To locations must be different.'); return; }
     const qty = parseInt(quantity, 10);
-    if (isNaN(qty) || qty < 1) {
-      setError('Quantity must be at least 1.');
-      return;
-    }
-    if (needsNcr && !recNcrNumber.trim()) {
-      setError('Rec NCR # is required for NCR rejections.');
-      return;
-    }
+    if (isNaN(qty) || qty < 1) { setError('Quantity must be at least 1.'); return; }
+    const available = qtyForLocation(row, from);
+    if (qty > available) { setError(`Only ${available} unit(s) available in ${LOCATIONS.find(l => l.key === from)?.label ?? from}.`); return; }
     setSaving(true);
     setError(null);
     try {
-      await onSubmit({ status, name: name.trim(), stampNumber: stampNumber.trim(), quantity: qty, recNcrNumber: recNcrNumber.trim() });
+      await onMove({ from, to, quantity: qty, movedBy: movedBy.trim(), stampNumber: stampNumber.trim(), notes: notes.trim() });
     } catch (err) {
       setError(String(err));
       setSaving(false);
@@ -147,6 +147,10 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
   }
 
   const inputClass = 'w-full rounded-sm px-2.5 py-1.5 text-[11px] font-mono outline-none transition-colors duration-150';
+
+  const fromLoc = LOCATIONS.find(l => l.key === from)!;
+  const toLoc   = LOCATIONS.find(l => l.key === to)!;
+  const availableFrom = qtyForLocation(row, from);
 
   return (
     <motion.div
@@ -164,10 +168,10 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
       >
         <div>
           <p className="text-[11px] font-mono font-bold uppercase tracking-widest" style={{ color: 'hsl(var(--primary))' }}>
-            Log Inspection
+            Move Parts
           </p>
           <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            {row.aircraftNumber} — {row.itemName}
+            {row.itemName}{row.poNumber ? ' — PO ' + row.poNumber : ''}
           </p>
         </div>
         <button
@@ -180,20 +184,15 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
         </button>
       </div>
 
-      {/* Kit info strip */}
+      {/* Current qty strip */}
       <div
-        className="px-4 py-2.5 shrink-0 grid grid-cols-2 gap-x-4 gap-y-1"
+        className="px-4 py-2.5 shrink-0 grid grid-cols-4 gap-2"
         style={{ background: 'hsl(var(--metrics-surface))', borderBottom: '1px solid hsl(var(--metrics-border))' }}
       >
-        {[
-          ['PO #',         row.poNumber ?? '—'],
-          ['Kit #',        row.itemName],
-          ['Description',  row.itemDescription ?? '—'],
-          ['On Shelf',     String(row.qtyStockRoom ?? 0)],
-        ].map(([label, val]) => (
-          <div key={label}>
-            <p className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>{label}</p>
-            <p className="text-[11px] font-mono truncate" style={{ color: 'hsl(var(--foreground))' }}>{val}</p>
+        {LOCATIONS.map(loc => (
+          <div key={loc.key} className="flex flex-col items-center gap-0.5">
+            <span className="text-[16px] font-mono font-bold" style={{ color: loc.color }}>{qtyForLocation(row, loc.key)}</span>
+            <span className="text-[8px] font-mono uppercase tracking-widest text-center leading-tight" style={{ color: 'hsl(var(--muted-foreground))' }}>{loc.label}</span>
           </div>
         ))}
       </div>
@@ -201,15 +200,75 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
       {/* Form */}
       <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3 px-4 py-4 flex-1 overflow-y-auto">
 
-        {/* Inspector Name */}
+        {/* From → To selectors */}
+        <div className="flex items-center gap-2">
+          {/* From */}
+          <div className="flex flex-col gap-1 flex-1">
+            <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>From</label>
+            <div className="relative">
+              <select
+                value={from}
+                onChange={(e) => { setFrom(e.target.value); if (e.target.value === to) setTo(LOCATIONS.find(l => l.key !== e.target.value)!.key); }}
+                className={inputClass + ' pr-7 appearance-none cursor-pointer'}
+                style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid ' + fromLoc.color, color: fromLoc.color }}
+                disabled={saving}
+              >
+                {LOCATIONS.map(l => <option key={l.key} value={l.key}>{l.label}</option>)}
+              </select>
+              <ChevronDown size={10} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: fromLoc.color }} />
+            </div>
+            <span className="text-[9px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              Available: <span style={{ color: fromLoc.color }}>{availableFrom}</span>
+            </span>
+          </div>
+
+          {/* Arrow */}
+          <ChevronRight size={16} className="mt-4 shrink-0" style={{ color: 'hsl(var(--muted-foreground))' }} />
+
+          {/* To */}
+          <div className="flex flex-col gap-1 flex-1">
+            <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>To</label>
+            <div className="relative">
+              <select
+                value={to}
+                onChange={(e) => { setTo(e.target.value); if (e.target.value === from) setFrom(LOCATIONS.find(l => l.key !== e.target.value)!.key); }}
+                className={inputClass + ' pr-7 appearance-none cursor-pointer'}
+                style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid ' + toLoc.color, color: toLoc.color }}
+                disabled={saving}
+              >
+                {LOCATIONS.map(l => <option key={l.key} value={l.key}>{l.label}</option>)}
+              </select>
+              <ChevronDown size={10} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: toLoc.color }} />
+            </div>
+          </div>
+        </div>
+
+        {/* Quantity */}
         <div className="flex flex-col gap-1">
           <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Inspector Name <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
+            Quantity <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
+          </label>
+          <input
+            type="number"
+            min="1"
+            max={availableFrom}
+            value={quantity}
+            onChange={(e) => setQuantity(e.target.value)}
+            className={inputClass}
+            style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
+            disabled={saving}
+          />
+        </div>
+
+        {/* Moved By */}
+        <div className="flex flex-col gap-1">
+          <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Moved By <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
           </label>
           <input
             type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            value={movedBy}
+            onChange={(e) => setMovedBy(e.target.value)}
             placeholder="Full name"
             className={inputClass}
             style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
@@ -223,107 +282,33 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
             Stamp #{!isAdminRole && <span style={{ color: 'hsl(var(--portal-status-red))' }}> *</span>}
           </label>
           {isAdminRole ? (
-            <input
-              type="text"
-              value=""
-              readOnly
-              placeholder="N/A — admin role"
-              className={inputClass}
-              style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--muted-foreground))', fontStyle: 'italic' }}
-            />
+            <input type="text" readOnly placeholder="N/A — admin role" className={inputClass}
+              style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--muted-foreground))', fontStyle: 'italic' }} />
           ) : (
-          <input
-            type="text"
-            value={stampNumber}
-            onChange={(e) => setStampNumber(e.target.value)}
-            placeholder="e.g. RC1"
-            className={inputClass}
-            style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
-            disabled={saving}
-          />
+            <input type="text" value={stampNumber} onChange={(e) => setStampNumber(e.target.value)}
+              placeholder="e.g. RC1" className={inputClass} disabled={saving}
+              style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }} />
           )}
         </div>
 
-        {/* Quantity */}
+        {/* Notes (optional) */}
         <div className="flex flex-col gap-1">
-          <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Quantity <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
-          </label>
-          <input
-            type="number"
-            min="1"
-            value={quantity}
-            onChange={(e) => setQuantity(e.target.value)}
+          <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>Notes (optional)</label>
+          <textarea
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Reason for move, work order, etc."
+            rows={2}
             className={inputClass}
-            style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
+            style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))', resize: 'none' }}
             disabled={saving}
           />
         </div>
-
-        {/* Inspection Status */}
-        <div className="flex flex-col gap-1">
-          <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            Inspection Result <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
-          </label>
-          <div className="relative">
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className={`${inputClass} pr-7 appearance-none cursor-pointer`}
-              style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
-              disabled={saving}
-            >
-              {INSPECTION_STATUSES.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-            <ChevronDown size={10} className="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color: 'hsl(var(--muted-foreground))' }} />
-          </div>
-          {/* Status indicator */}
-          <div className="flex items-center gap-1.5 mt-0.5">
-            <StatusDot color={isApproved ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))'} />
-            <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {isApproved
-                ? 'Qty will be added to Stock Room shelf'
-                : isReturnToVendor
-                  ? 'Parts leave the building — no qty change'
-                  : 'Qty will be added to Quarantine'}
-            </span>
-          </div>
-        </div>
-
-        {/* Rec NCR # — shown when rejection requires NCR */}
-        <AnimatePresence>
-          {needsNcr && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="flex flex-col gap-1 overflow-hidden"
-            >
-              <label className="text-[9px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Rec NCR # <span style={{ color: 'hsl(var(--portal-status-red))' }}>*</span>
-              </label>
-              <input
-                type="text"
-                value={recNcrNumber}
-                onChange={(e) => setRecNcrNumber(e.target.value)}
-                placeholder="e.g. RNCR-001"
-                className={inputClass}
-                style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--primary) / 0.25)', color: 'hsl(var(--foreground))' }}
-                disabled={saving}
-              />
-            </motion.div>
-          )}
-        </AnimatePresence>
 
         {/* Error */}
         <AnimatePresence>
           {error && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="flex items-center gap-2 px-3 py-2 rounded-sm text-[10px] font-mono"
               style={{ background: 'hsl(var(--portal-status-red) / 0.10)', border: '1px solid hsl(var(--portal-status-red) / 0.3)', color: 'hsl(var(--portal-status-red))' }}
             >
@@ -336,15 +321,15 @@ function InspectionPanel({ row, onClose, onSubmit }: InspectionPanelProps) {
         {/* Submit */}
         <button
           type="submit"
-          disabled={saving || isReadOnly}
+          disabled={saving || availableFrom === 0}
           className="mt-auto w-full py-2.5 rounded-sm text-[11px] font-mono font-bold uppercase tracking-widest transition-all duration-150"
           style={{
-            background: saving || isReadOnly ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
-            color: saving || isReadOnly ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary-foreground))',
-            cursor: saving || isReadOnly ? 'not-allowed' : 'pointer',
+            background: saving || availableFrom === 0 ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
+            color: saving || availableFrom === 0 ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary-foreground))',
+            cursor: saving || availableFrom === 0 ? 'not-allowed' : 'pointer',
           }}
         >
-          {isReadOnly ? 'View Only' : saving ? 'Submitting…' : 'Submit Inspection'}
+          {saving ? 'Moving…' : availableFrom === 0 ? 'No units to move' : 'Confirm Move'}
         </button>
       </form>
     </motion.div>
@@ -399,41 +384,34 @@ function InventoryContent() {
 
   useEffect(() => { void fetchRows(); }, [fetchRows]);
 
-  async function submitInspection(data: { status: string; name: string; stampNumber: string; quantity: number; recNcrNumber: string }) {
+  async function moveParts(data: { from: string; to: string; quantity: number; movedBy: string; stampNumber: string; notes: string }) {
     if (!selectedRow) return;
     const token = sessionStorage.getItem('lst_portal_token');
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers['x-portal-token'] = token;
 
-    const res = await fetch('/api/inventory/inspect', {
-      method: 'POST',
+    const res = await fetch('/api/inventory/' + String(selectedRow.id) + '/move', {
+      method: 'PATCH',
       headers,
-      body: JSON.stringify({
-        inventoryId:  selectedRow.id,
-        name:         data.name,
-        stampNumber:  data.stampNumber,
-        status:       data.status,
-        quantity:     data.quantity,
-        recNcrNumber: data.recNcrNumber || undefined,
-      }),
+      body: JSON.stringify(data),
     });
 
     if (!res.ok) {
       const json = await res.json() as { error?: string };
-      throw new Error(json.error ?? `HTTP ${res.status}`);
+      throw new Error(json.error ?? 'HTTP ' + String(res.status));
     }
 
-    const result = await res.json() as { status: string; kitState: string; qtyStockRoom: number; qtyShop: number; qtyStaging: number; qtyQuarantine: number };
+    const result = await res.json() as { status: string; qtyStockRoom: number; qtyShop: number; qtyStaging: number; qtyQuarantine: number };
 
-    // Optimistically update the row in state
+    // Update the row in state with new qty values
     setRows((prev) => prev.map((r) =>
       r.id === selectedRow.id
-        ? { ...r, status: result.status, kitState: result.kitState, qtyStockRoom: result.qtyStockRoom, qtyShop: result.qtyShop, qtyStaging: result.qtyStaging, qtyQuarantine: result.qtyQuarantine }
+        ? { ...r, status: result.status, qtyStockRoom: result.qtyStockRoom, qtyShop: result.qtyShop, qtyStaging: result.qtyStaging, qtyQuarantine: result.qtyQuarantine }
         : r
     ));
 
     setSelectedRow(null);
-    setSuccessMsg(`Inspection logged for ${selectedRow.itemName}`);
+    setSuccessMsg('Moved ' + String(data.quantity) + ' unit(s) of ' + selectedRow.itemName);
     setTimeout(() => setSuccessMsg(null), 3500);
   }
 
@@ -758,11 +736,11 @@ function InventoryContent() {
               style={{ background: 'hsl(var(--background) / 0.5)' }}
               onClick={() => setSelectedRow(null)}
             />
-            <InspectionPanel
+            <MovePartsPanel
               key="panel"
               row={selectedRow}
               onClose={() => setSelectedRow(null)}
-              onSubmit={submitInspection}
+              onMove={moveParts}
             />
           </>
         )}
