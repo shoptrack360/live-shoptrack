@@ -4,6 +4,7 @@
     "brandLabel": "ShopTrack 360"
   },
   "header": {
+    "title": "Inventory Tracker",
     "backButton": "← Workspace",
     "refreshLabel": "Refresh"
   },
@@ -13,7 +14,7 @@
     "partHint": "Kit ID — click any cell in that column to enter or update a kit identifier."
   },
   "filters": {
-    "allSns": "All POs",
-    "searchPlaceholder": "Search kit, PO, description…"
+    "allSns": "All S/N",
+    "searchPlaceholder": "Search item, S/N, WO, description…"
   }
 }

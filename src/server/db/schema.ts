@@ -259,6 +259,8 @@ export const inventoryTracker = mysqlTable('inventory_tracker', {
   status:          varchar('status', { length: 64 }).notNull().default('In stock'),
   stock:           int('stock').notNull().default(0),
   kitState:        varchar('kit_state', { length: 64 }),
+  woNumber:        varchar('wo_number', { length: 64 }),
+  qtyImported:     int('qty_imported').notNull().default(0),
   qtyStockRoom:    int('qty_stock_room').notNull().default(0),
   qtyShop:         int('qty_shop').notNull().default(0),
   qtyStaging:      int('qty_staging').notNull().default(0),

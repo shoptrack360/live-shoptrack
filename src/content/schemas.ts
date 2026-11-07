@@ -506,6 +506,7 @@ export const schemas = {
         "brandLabel": z.string()
       }),
       "header": z.object({
+        "title": z.string(),
         "backButton": z.string(),
         "refreshLabel": z.string()
       }),
