@@ -18,7 +18,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Expand, Image
 import { isClickable, isTextElement, isTextBlockElement, isListElement, isTextFixSaveable } from "../utils/element-detection";
 import { findEditableContainer } from "../utils/text-editing-helpers";
 import { findSelectableContainerAncestor, isSelectableContainer } from "../utils/container-selection";
-import { classifyDeleteStrategy, dispatchElementDelete, type DeleteStrategy } from "../utils/delete-strategy";
+import { classifyDeleteStrategy, dispatchElementDelete, wouldSendUnidentifiedGalleryImage, type DeleteStrategy } from "../utils/delete-strategy";
 import { followClickableElement, resolveFollowTarget } from "../utils/link-follow";
 import {
   clipBoundsToParent,
@@ -216,7 +216,8 @@ export default function ElementHoverBar({
   // content-list items, conformable-array items, containers, and the
   // agent-fallback catch-all (routed to AI rather than direct AST removal).
   const deleteStrategy: DeleteStrategy | null = classifyDeleteStrategy(element);
-  const showDeleteAction: boolean = showImageActions || (deleteStrategy !== null);
+  const showDeleteAction: boolean = (showImageActions || (deleteStrategy !== null)) &&
+    !wouldSendUnidentifiedGalleryImage(element, deleteStrategy);
   // AIROBUILD-1556: foreground <img>/<picture>/<svg> only; backdrops excluded.
   const isForegroundImage = isImage && DIRECT_FOREGROUND_IMAGE_TAGS.has(element.tagName.toLowerCase());
   const isBackdrop = isForegroundImage && isBackdropImage(element);
@@ -651,7 +652,7 @@ export default function ElementHoverBar({
     // Non-image elements the classifier can't route are not deletable. Images
     // fall through to direct media deletion below even when unclassified
     // (e.g. media slots without data-dev-file), preserving existing behavior.
-    if (!strategy && !hoveredIsImage) {
+    if ((!strategy && !hoveredIsImage) || wouldSendUnidentifiedGalleryImage(el, strategy)) {
       setToolbarMode(false);
       return;
     }

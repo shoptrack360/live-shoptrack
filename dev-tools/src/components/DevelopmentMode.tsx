@@ -27,7 +27,7 @@ import { PreviewEditAffordance } from "./PreviewEditAffordance";
 import { setTranslations } from "../utils/translations";
 import { discoverRoutes, resolveRouteForModule } from "../route-discovery";
 import { handleMediaReplaceParentMessage } from "../utils/media-replace-messages";
-import { collectMediaSlotDomMatches, COMPUTED_BG_CANDIDATES, insertVideoSiblingForSlot, insertBackgroundVideoForSlot, reconcileMediaSlotElement, isPictureFallbackImg, SLOT_URL_PREFIX_IMAGES as SLOT_URL_PREFIX, SLOT_URL_PREFIX_VIDEOS, extractSlotPath, extractPictureSlotPath, applyVersionToPictureSources, applyVersionToVideoPoster, videoOwnSrcMatchesSlot, holdPosterPlayback, releasePosterPlayback, removeOrphanedVideoSiblingForSlot } from "../utils/media-slot-dom";
+import { collectMediaSlotDomMatches, COMPUTED_BG_CANDIDATES, insertVideoSiblingForSlot, insertBackgroundVideoForSlot, reconcileMediaSlotElement, isPictureFallbackImg, SLOT_URL_PREFIX_IMAGES as SLOT_URL_PREFIX, SLOT_URL_PREFIX_VIDEOS, extractSlotPath, extractPictureSlotPath, applyVersionToPictureSources, applyVersionToVideoPoster, videoOwnSrcMatchesSlot, holdPosterPlayback, releasePosterPlayback, removeOrphanedVideoSiblingForSlot, setVersionedMediaSlotImageSource } from "../utils/media-slot-dom";
 import { discardMediaSlotPreviewStash, revertMediaSlotPreview } from "../utils/media-slot-preview";
 import { isInteractiveTapTarget, isManagedPath, hasManagedDocMarkup } from "../utils/element-detection";
 import { getSectionName, setContainerSelectEnabled } from "../utils/container-selection";
@@ -228,7 +228,7 @@ export default function DevelopmentMode() {
     function patchMediaHost(host: HTMLElement, srcImg: HTMLImageElement, slotOverride?: { slotPath: string; prefix: string } | null): void {
       if (!srcImg.src) return
       const patched: string | null = applyVersionToUrl(srcImg.src)
-      if (patched) srcImg.src = patched
+      if (patched) setVersionedMediaSlotImageSource(srcImg, patched)
 
       // Apply caption as alt text if the image doesn't already have meaningful alt
       const extracted: { slotPath: string; prefix: string } | null = slotOverride !== undefined ? slotOverride : extractSlotPath(srcImg.src)

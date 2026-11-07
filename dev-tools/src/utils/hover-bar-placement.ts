@@ -40,6 +40,8 @@ export interface Bounds {
 /**
  * Clip an element's bounding rect to its parent's bounds when the element
  * overflows the parent (e.g. from `transform: scale` during image repositioning).
+ * A zero-size inline or `display: contents` picture has no visible box, so clip
+ * to its parent instead. Block and inline-block pictures retain their clipping box.
  * Returns a `Bounds` representing the visible clipped area.
  */
 export function clipBoundsToParent(element: HTMLElement): Bounds {
@@ -50,8 +52,15 @@ export function clipBoundsToParent(element: HTMLElement): Bounds {
   let bottom: number = rect.bottom;
 
   const parent: HTMLElement | null = element.parentElement;
-  if (parent) {
-    const pr: DOMRect = parent.getBoundingClientRect();
+  const parentRect: DOMRect | undefined = parent?.getBoundingClientRect();
+  const pictureDisplay: string | null = parent instanceof HTMLPictureElement ? window.getComputedStyle(parent).display : null;
+  const clipRect: DOMRect | undefined = parent instanceof HTMLPictureElement
+    && (pictureDisplay === "inline" || pictureDisplay === "contents")
+    && parentRect && (parentRect.width === 0 || parentRect.height === 0)
+    ? parent.parentElement?.getBoundingClientRect()
+    : parentRect;
+  if (clipRect) {
+    const pr: DOMRect = clipRect;
     if (rect.width > pr.width + 1 || rect.height > pr.height + 1) {
       top = Math.max(rect.top, pr.top);
       left = Math.max(rect.left, pr.left);

@@ -1,13 +1,15 @@
 /**
  * @vitest-environment jsdom
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, type MockInstance } from 'vitest';
+import { insertVideoSiblingForSlot } from '../media-slot-dom';
 import {
   isTextEditable,
   isUnresolvableContentOwned,
   isBodyTextElement,
   resolveContentKey,
   hasContentBoundary,
+  isSemanticallyEmptyDiv,
   isTextFixSaveable,
   resolveOwnContentKey,
   resolveConformTarget,
@@ -889,6 +891,37 @@ describe('element-detection', () => {
     });
   });
 
+  describe('isSemanticallyEmptyDiv', (): void => {
+    it('returns true only for semantically empty divs', (): void => {
+      expect(isSemanticallyEmptyDiv(buildElement('<div><span aria-hidden="true"></span></div>'))).toBe(true);
+      expect(isSemanticallyEmptyDiv(buildElement('<section></section>'))).toBe(false);
+    });
+
+    it('preserves an empty div with its own content key', (): void => {
+      expect(isSemanticallyEmptyDiv(buildElement('<div data-dev-content-key="hero.tagline"></div>'))).toBe(false);
+    });
+
+    it('preserves wrappers with nested text', (): void => {
+      expect(isSemanticallyEmptyDiv(buildElement('<div><span>Sale</span></div>'))).toBe(false);
+    });
+
+    it('preserves interactive containers without visible text', (): void => {
+      expect(isSemanticallyEmptyDiv(buildElement('<div role="button" aria-label="Open"></div>'))).toBe(false);
+    });
+
+    it('preserves wrappers around an interactive icon without visible text', (): void => {
+      expect(isSemanticallyEmptyDiv(buildElement('<div><button aria-label="Close"><svg></svg></button></div>'))).toBe(false);
+    });
+
+    it('preserves wrappers with ambiguous content attribution', (): void => {
+      const element: HTMLElement = buildElement(
+        '<div><span data-dev-content-key="card.title"></span><span data-dev-content-key="card.detail"></span></div>',
+      );
+      expect(resolveContentKey(element)).toBeNull();
+      expect(isSemanticallyEmptyDiv(element)).toBe(false);
+    });
+  });
+
   // ─── isBodyTextElement ────────────────────────────────────────────────────────
 
   describe('isBodyTextElement', () => {
@@ -1387,114 +1420,178 @@ describe('element-detection', () => {
     });
   });
 
-  describe('detectImage — sibling-region boundary (AIROBUILD-5570)', () => {
-    it('does not attribute a sibling <section> image to a section that has none of its own', () => {
+  describe('detectImage — media ownership', (): void => {
+    it.each([
+      '<img src="/hero.jpg" />',
+      '<video><source src="/hero.mp4" /></video>',
+      '<div class="hero"><img src="/hero.jpg" /></div>',
+      '<div class="hero"><div><video src="/hero.mp4"></video></div></div>',
+    ])('does not attribute sibling media %s to a bare div', (media: string): void => {
+      const root: HTMLElement = buildElement(`<div><div data-dev-id="block" data-dev-file="src/Page.tsx" data-dev-line="3"></div>${media}</div>`);
+      const block: HTMLElement = root.firstElementChild as HTMLElement;
+
+      expect(detectImage(block)).toEqual({
+        isImage: false, imageUrl: null, imageElement: null, type: null, isVideo: false,
+      });
+    });
+
+    it.each<[string, 'img' | 'video', string]>([
+      ['<img src="/owned.jpg" />', 'img', '/owned.jpg'],
+      ['<video src="/owned.mp4"></video>', 'video', '/owned.mp4'],
+      ['<video><source src="/owned.mp4" /></video>', 'video', '/owned.mp4'],
+    ])('detects owned media %s directly and through its wrapper', (markup: string, type: 'img' | 'video', url: string): void => {
+      const wrapper: HTMLElement = buildElement(`<div>${markup}</div>`);
+      const media: HTMLElement = wrapper.firstElementChild as HTMLElement;
+
+      for (const target of [media, wrapper]) {
+        expect(detectImage(target)).toEqual({
+          isImage: true, imageUrl: expect.stringContaining(url), imageElement: media, type, isVideo: type === 'video',
+        });
+      }
+    });
+
+    it('detects the selected element’s own background', (): void => {
+      const element: HTMLElement = buildElement('<div style="background-image: url(/owned.jpg)"></div>');
+
+      expect(detectImage(element)).toEqual({
+        isImage: true, imageUrl: '/owned.jpg', imageElement: element, type: 'background', isVideo: false,
+      });
+    });
+
+    it('does not attribute a sibling <section> image to a section that has none of its own', (): void => {
       const main: HTMLElement = buildElement(
         '<main><section id="a"><p>Under the header</p></section><section id="b"><img src="/hero.jpg" /></section></main>',
       );
       const sectionA: HTMLElement = main.querySelector('#a') as HTMLElement;
 
-      const result = detectImage(sectionA);
+      const result: ReturnType<typeof detectImage> = detectImage(sectionA);
 
       expect(result.isImage).toBe(false);
       expect(result.imageElement).toBeNull();
     });
 
-    it('still finds an image in a non-region sibling wrapper (image + adjacent caption in a card)', () => {
+    it('does not attribute an adjacent card image to its caption', (): void => {
       const card: HTMLElement = buildElement(
         '<div class="card"><div class="caption"><p>Caption</p></div><div class="thumb"><img src="/thumb.jpg" /></div></div>',
       );
       const caption: HTMLElement = card.querySelector('.caption') as HTMLElement;
 
-      const result = detectImage(caption);
+      const result: ReturnType<typeof detectImage> = detectImage(caption);
 
-      expect(result.isImage).toBe(true);
-      expect(result.type).toBe('img');
-      expect((result.imageElement as HTMLImageElement).getAttribute('src')).toBe('/thumb.jpg');
+      expect(result).toEqual({ isImage: false, imageUrl: null, imageElement: null, type: null, isVideo: false });
     });
 
-    it('still detects a direct child <img>', () => {
+    it('still detects a direct child <img>', (): void => {
       const wrapper: HTMLElement = buildElement('<div><img src="/child.jpg" /></div>');
 
-      const result = detectImage(wrapper);
+      const result: ReturnType<typeof detectImage> = detectImage(wrapper);
 
       expect(result.isImage).toBe(true);
       expect(result.type).toBe('img');
       expect((result.imageElement as HTMLImageElement).getAttribute('src')).toBe('/child.jpg');
     });
 
-    it('does not attribute a sibling role="region" div image (agent markup without semantic tags)', () => {
+    it('selects the live video after a picture has been replaced', (): void => {
+      const wrapper: HTMLElement = buildElement('<div><picture><img src="/old.jpg" /></picture></div>');
+      const picture: HTMLElement | null = wrapper.querySelector('picture');
+      if (!picture) throw new Error('Missing picture fixture');
+      const play: MockInstance<HTMLMediaElement['play']> = vi.spyOn(HTMLMediaElement.prototype, 'play')
+        .mockResolvedValue(undefined);
+      try {
+        const video: HTMLVideoElement = insertVideoSiblingForSlot(picture, '/replacement.mp4', 'pages/home/hero');
+
+        expect(picture.style.display).toBe('none');
+        expect(detectImage(wrapper)).toMatchObject({
+          isImage: true, imageElement: video, type: 'video', isVideo: true,
+        });
+      } finally {
+        play.mockRestore();
+      }
+    });
+
+    it('detects a direct child <picture>', (): void => {
+      const wrapper: HTMLElement = buildElement(
+        '<div><picture><source srcset="/active.webp" /><img src="/fallback.jpg" /></picture></div>',
+      );
+      const image: HTMLImageElement | null = wrapper.querySelector("img");
+
+      expect(detectImage(wrapper)).toEqual({
+        isImage: true,
+        imageUrl: '/active.webp',
+        imageElement: image,
+        type: 'img',
+        isVideo: false,
+      });
+    });
+
+    it('does not attribute a sibling role="region" div image (agent markup without semantic tags)', (): void => {
       const root: HTMLElement = buildElement(
         '<div><div id="a" role="region"><p>Text</p></div><div id="b" role="region"><img src="/hero.jpg" /></div></div>',
       );
       const regionA: HTMLElement = root.querySelector('#a') as HTMLElement;
 
-      const result = detectImage(regionA);
+      const result: ReturnType<typeof detectImage> = detectImage(regionA);
 
       expect(result.isImage).toBe(false);
       expect(result.imageElement).toBeNull();
     });
 
-    it('does not attribute a sibling <nav> image (adjacent navigation logo)', () => {
+    it('does not attribute a sibling <nav> image (adjacent navigation logo)', (): void => {
       const root: HTMLElement = buildElement(
         '<div><div id="a"><p>Text</p></div><nav><img src="/logo.jpg" /></nav></div>',
       );
       const blockA: HTMLElement = root.querySelector('#a') as HTMLElement;
 
-      const result = detectImage(blockA);
+      const result: ReturnType<typeof detectImage> = detectImage(blockA);
 
       expect(result.isImage).toBe(false);
       expect(result.imageElement).toBeNull();
     });
 
-    it('does not attribute a sibling <section> video to a section that has none of its own', () => {
+    it('does not attribute a sibling <section> video to a section that has none of its own', (): void => {
       const main: HTMLElement = buildElement(
         '<main><section id="a"><p>Text</p></section><section id="b"><video src="/hero.mp4"></video></section></main>',
       );
       const sectionA: HTMLElement = main.querySelector('#a') as HTMLElement;
 
-      const result = detectImage(sectionA);
+      const result: ReturnType<typeof detectImage> = detectImage(sectionA);
 
       expect(result.isImage).toBe(false);
       expect(result.imageElement).toBeNull();
     });
 
-    it('does not descend through a non-region wrapper into a nested region image', () => {
+    it('does not borrow an image from a sibling wrapper', (): void => {
       const root: HTMLElement = buildElement(
         '<div><div id="a"><p>Text</p></div><div class="wrap"><section><img src="/hero.jpg" /></section></div></div>',
       );
       const blockA: HTMLElement = root.querySelector('#a') as HTMLElement;
 
-      const result = detectImage(blockA);
+      const result: ReturnType<typeof detectImage> = detectImage(blockA);
 
       expect(result.isImage).toBe(false);
       expect(result.imageElement).toBeNull();
     });
 
-    it('finds a valid sibling-wrapper image that follows a nested-region image (scans past the first match)', () => {
+    it('does not attribute a sibling-wrapper image to the clicked element', (): void => {
       const root: HTMLElement = buildElement(
-        '<div><div id="a"><p>Text</p></div><div class="wrap"><section><img src="/nested-region.jpg" /></section><img src="/valid.jpg" /></div></div>',
+        '<div><div id="a"><p>Text</p></div><div class="wrap"><section><img src="/nested-region.jpg" /></section><img src="/sibling.jpg" /></div></div>',
       );
       const blockA: HTMLElement = root.querySelector('#a') as HTMLElement;
 
-      const result = detectImage(blockA);
+      const result: ReturnType<typeof detectImage> = detectImage(blockA);
 
-      expect(result.isImage).toBe(true);
-      expect(result.type).toBe('img');
-      expect((result.imageElement as HTMLImageElement).getAttribute('src')).toBe('/valid.jpg');
+      expect(result).toEqual({ isImage: false, imageUrl: null, imageElement: null, type: null, isVideo: false });
     });
 
-    it('finds a valid sibling-wrapper video that follows a nested-region video (scans past the first match)', () => {
+    it('does not attribute a sibling-wrapper video to the clicked element', (): void => {
       const root: HTMLElement = buildElement(
-        '<div><div id="a"><p>Text</p></div><div class="wrap"><section><video src="/nested-region.mp4"></video></section><video src="/valid.mp4"></video></div></div>',
+        '<div><div id="a"><p>Text</p></div><div class="wrap"><section><video src="/nested-region.mp4"></video></section><video src="/sibling.mp4"></video></div></div>',
       );
       const blockA: HTMLElement = root.querySelector('#a') as HTMLElement;
 
-      const result = detectImage(blockA);
+      const result: ReturnType<typeof detectImage> = detectImage(blockA);
 
-      expect(result.isImage).toBe(true);
-      expect(result.type).toBe('video');
-      expect((result.imageElement as HTMLVideoElement).getAttribute('src')).toBe('/valid.mp4');
+      expect(result).toEqual({ isImage: false, imageUrl: null, imageElement: null, type: null, isVideo: false });
     });
   });
 
@@ -1508,7 +1605,7 @@ describe('element-detection', () => {
 
       expect(result.isImage).toBe(true);
       expect(result.type).toBe('img');
-      expect(result.imageElement).toBe(picture);
+      expect(result.imageElement).toBe(picture.querySelector("img"));
       expect(result.imageUrl).toBe('/airo-assets/images/pages/home/hero.webp');
     });
 

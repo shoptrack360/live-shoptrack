@@ -4,6 +4,7 @@
 import { afterEach, describe, it, expect } from 'vitest';
 
 import {
+  clipBoundsToParent,
   computeHoverBarStyle,
   computeLinkFollowBarStyle,
   ESTIMATED_NON_TEXT_BAR_WIDTH,
@@ -41,6 +42,50 @@ function bounds(overrides: Partial<Bounds> & Pick<Bounds, 'top' | 'bottom'>): Bo
 }
 
 describe('hover-bar-placement', function packageTests() {
+  describe('#clipBoundsToParent', (): void => {
+    it.each(['inline', 'contents'])('keeps the rendered image bounds when a %s picture has no width', (display: string): void => {
+      const host: HTMLDivElement = document.createElement('div');
+      const picture: HTMLPictureElement = document.createElement('picture');
+      const image: HTMLImageElement = document.createElement('img');
+      host.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 100);
+      picture.style.display = display;
+      picture.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 0, 20);
+      image.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 100);
+      picture.append(image);
+      host.append(picture);
+
+      expect(clipBoundsToParent(image)).toEqual({ top: 0, left: 0, right: 100, bottom: 100, width: 100 });
+    });
+
+    it.each(['block', 'inline-block'])('preserves a zero-height %s picture clipping box', (display: string): void => {
+      const host: HTMLDivElement = document.createElement('div');
+      const picture: HTMLPictureElement = document.createElement('picture');
+      const image: HTMLImageElement = document.createElement('img');
+      picture.style.display = display;
+      picture.style.overflow = 'hidden';
+      host.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 200, 200);
+      picture.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 0);
+      image.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 100);
+      picture.append(image);
+      host.append(picture);
+
+      expect(clipBoundsToParent(image)).toEqual({ top: 0, left: 0, right: 100, bottom: 0, width: 100 });
+    });
+
+    it('preserves a picture with a real clipping box', (): void => {
+      const host: HTMLDivElement = document.createElement('div');
+      const picture: HTMLPictureElement = document.createElement('picture');
+      const image: HTMLImageElement = document.createElement('img');
+      host.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 200, 200);
+      picture.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 60);
+      image.getBoundingClientRect = (): DOMRect => new DOMRect(-10, -10, 120, 100);
+      picture.append(image);
+      host.append(picture);
+
+      expect(clipBoundsToParent(image)).toEqual({ top: 0, left: 0, right: 100, bottom: 60, width: 100 });
+    });
+  });
+
   describe('#computeHoverBarStyle', function hoverBarStyleTests() {
     it('keeps a left-aligned shell inside a narrow viewport', function narrowViewportShell() {
       const narrow: Viewport = { width: 375, height: 800 };

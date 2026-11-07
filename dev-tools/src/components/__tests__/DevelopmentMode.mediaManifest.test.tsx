@@ -23,10 +23,11 @@ vi.mock('../../utils/translations', () => ({
 
 import DevelopmentMode from '../DevelopmentMode'
 import { previewMediaSlot, revertMediaSlotPreview } from '../../utils/media-slot-preview'
+import { getOriginalMediaSlotImageSource } from '../../utils/media-slot-dom'
 
 const SLOT = 'pages/home/hero'
 
-function stubManifestFetch(manifest: Record<string, { mediaType: string }>): void {
+function stubManifestFetch(manifest: Record<string, { mediaType: string; lastUpdated?: string }>): void {
   vi.stubGlobal(
     'fetch',
     vi.fn((url: string) => {
@@ -51,6 +52,22 @@ describe('DevelopmentMode manifest-driven media patching', () => {
     cleanup()
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
+  })
+
+  it('retains literal image identity when the real manifest observer versions its rendered URL', async () => {
+    const image = document.createElement('img')
+    const source = `/airo-assets/images/${SLOT}?crop=wide#detail`
+    image.setAttribute('src', source)
+    document.body.appendChild(image)
+    stubManifestFetch({ [SLOT]: { mediaType: 'image', lastUpdated: '2026-11-02T00:00:00Z' } })
+    render(createElement(DevelopmentMode))
+
+    await waitFor(() => {
+      expect(image.getAttribute('src')).toContain('_v=1793577600000')
+    })
+    expect(getOriginalMediaSlotImageSource(image)).toBe(source)
+    expect(image.src).toContain('crop=wide')
+    expect(image.src).toContain('#detail')
   })
 
   it('upgrades a poster-only video host to a video sibling when the manifest reports the slot as video', async () => {

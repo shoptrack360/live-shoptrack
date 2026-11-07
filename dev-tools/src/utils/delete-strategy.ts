@@ -1,9 +1,9 @@
 import { isLoopRenderedElement } from "./formatOverrideMessages";
 import { isCommerceManagedContent } from "./commerce-managed-content";
 import { CONTAINER_TAGS } from "./element-detection";
-import { send, type BusContentFileImage, type BusElementInfo } from "./eventBus";
+import { send, type BusContentFileImage, type BusElementInfo, type GalleryItemIdentity } from "./eventBus";
 import { generatePreciseSelector, extractDevContext, getElementClassName } from "./element-helpers";
-import { extractSlotPath } from "./media-slot-dom";
+import { extractSlotPath, getOriginalMediaSlotImageSource } from "./media-slot-dom";
 
 export type DeleteStrategy =
   | { type: "static-leaf" }
@@ -62,16 +62,34 @@ function sameSrcImages(element: HTMLElement, src: string): HTMLElement[] {
   );
 }
 
+function borrowsContentImageIdentity(element: HTMLElement): boolean {
+  if (element.tagName.toLowerCase() !== "img") return false;
+  const collection: HTMLElement | null = element.closest("[data-dev-content-list]");
+  const indexedItem: HTMLElement | null = element.closest("[data-dev-content-list-index]");
+  if (!collection || collection === element || indexedItem === element) return false;
+  const mapRoot: HTMLElement | null = element.closest("[data-dev-map]");
+  const ownsGalleryMap: boolean = !!mapRoot && mapRoot !== collection && mapRoot !== indexedItem &&
+    !!mapRoot.getAttribute("data-dev-map-array") && !mapRoot.hasAttribute("data-dev-map-fragment");
+  return !ownsGalleryMap;
+}
+
 /** Classify how an element should be deleted, or null when deletion is not supported.
  *  Order matters: content-item and conformable-item checks (ancestor-based) run before
  *  the tag-based container/static-leaf checks so a leaf tag inside a content list is
  *  routed to its collection-aware strategy instead of the generic leaf path. */
 export function classifyDeleteStrategy(element: HTMLElement): DeleteStrategy | null {
   if (isCommerceManagedContent(element)) return null;
+  if (borrowsContentImageIdentity(element)) return { type: "agent-fallback" };
 
+  const mapRoot: HTMLElement | null = element.closest("[data-dev-map]");
+  if (mapRoot?.hasAttribute("data-dev-map-fragment")) return { type: "agent-fallback" };
   const contentListEl: HTMLElement | null = element.closest("[data-dev-content-list]");
+  const indexedItem: HTMLElement | null = element.closest("[data-dev-content-list-index]");
+  const enclosingMap: HTMLElement | null = mapRoot?.parentElement?.closest("[data-dev-map]") ?? null;
+  const ownsContentItem: boolean = !mapRoot || mapRoot === contentListEl ||
+    (indexedItem === mapRoot && !!contentListEl?.contains(mapRoot) && !contentListEl?.contains(enclosingMap));
   const hasOwnContentKey: boolean = !!element.getAttribute("data-dev-content-key-template");
-  if (contentListEl && !hasOwnContentKey) {
+  if (contentListEl && ownsContentItem && !hasOwnContentKey) {
     const collectionKey: string | null = contentListEl?.getAttribute("data-dev-content-list") ?? null;
     // Only trust itemId if it's on the content-list element itself (not a parent level)
     const itemIdEl: HTMLElement | null = element.closest("[data-dev-item-id]");
@@ -85,13 +103,13 @@ export function classifyDeleteStrategy(element: HTMLElement): DeleteStrategy | n
   }
 
   const conformableEl: HTMLElement | null = element.closest("[data-dev-conformable-array]");
-  if (conformableEl) {
+  if (conformableEl && (!mapRoot || mapRoot === conformableEl)) {
     const arrayName: string = conformableEl.getAttribute("data-dev-conformable-array") ?? "";
     const page: string = conformableEl.getAttribute("data-dev-conformable-page") ?? "";
     const conformId: string | null = conformableEl.getAttribute("data-dev-conformable-id") ?? null;
-    const indexStr: string | null = element.closest("[data-dev-content-list-index]")?.getAttribute("data-dev-content-list-index") ?? null;
-    const itemIndex: number = indexStr ? parseInt(indexStr, 10) : 0;
-    if (arrayName && page) {
+    const indexStr: string | null = conformableEl.getAttribute("data-dev-map-index") ?? conformableEl.getAttribute("data-dev-content-list-index");
+    const itemIndex: number = indexStr !== null && indexStr.trim() !== "" ? Number(indexStr) : NaN;
+    if (arrayName && page && Number.isSafeInteger(itemIndex) && itemIndex >= 0) {
       return { type: "conformable-item", page, arrayName, conformId, itemIndex };
     }
   }
@@ -100,14 +118,14 @@ export function classifyDeleteStrategy(element: HTMLElement): DeleteStrategy | n
   if (contentFileImage) return contentFileImage;
 
   const tag: string = element.tagName.toLowerCase();
-  if (CONTAINER_TAGS.has(tag) && element.getAttribute("data-dev-id") && !isLoopRenderedElement(element)) {
+  if (CONTAINER_TAGS.has(tag) && element.getAttribute("data-dev-id") && !mapRoot && !conformableEl && !isLoopRenderedElement(element)) {
     return { type: "container" };
   }
 
   if (
     LEAF_TAGS.has(tag) &&
     element.getAttribute("data-dev-file") &&
-    !isLoopRenderedElement(element) &&
+    !mapRoot && !conformableEl && !isLoopRenderedElement(element) &&
     !element.getAttribute("data-dev-dynamic") &&
     !element.getAttribute("data-dev-content-key-template")
   ) {
@@ -126,7 +144,7 @@ export function classifyDeleteStrategy(element: HTMLElement): DeleteStrategy | n
  *  "cleared all text → delete" path so both send container/leaf/agent-fallback deletions the same way. */
 export function sendElementDelete(
   element: HTMLElement,
-  opts?: { forceContainer?: boolean; skipAst?: boolean; contentFileImage?: BusContentFileImage },
+  opts?: { forceContainer?: boolean; skipAst?: boolean; contentFileImage?: BusContentFileImage; loopItem?: GalleryItemIdentity },
 ): void {
   const devContext = extractDevContext(element);
   const preciseSelector: string = generatePreciseSelector(element);
@@ -150,13 +168,34 @@ export function sendElementDelete(
       preciseSelector,
       devContext,
       elementInfo,
-      isVideo: false,
-      imageUrl: opts?.contentFileImage ? (element as HTMLImageElement).currentSrc || (element as HTMLImageElement).src : null,
-      ...(opts?.contentFileImage ? { alt: opts.contentFileImage.alt, contentFileImage: opts.contentFileImage } : {}),
+      isVideo: element.tagName.toLowerCase() === "video",
+      imageUrl: element.tagName.toLowerCase() === "img" ? (element as HTMLImageElement).currentSrc || (element as HTMLImageElement).src : null,
+      alt: opts?.contentFileImage?.alt ?? element.getAttribute("alt") ?? undefined,
+      ...(opts?.contentFileImage ? { contentFileImage: opts.contentFileImage } : {}),
+      ...(opts?.loopItem ? { loopItem: opts.loopItem } : {}),
       ...(opts?.forceContainer ? { forceContainer: true } : {}),
       ...(opts?.skipAst ? { skipAst: true } : {}),
     },
   });
+}
+
+function galleryItemIdentity(element: HTMLElement, strategy: DeleteStrategy): GalleryItemIdentity | undefined {
+  if (borrowsContentImageIdentity(element) || element.closest("[data-dev-map-fragment]")) return undefined;
+  const mapRoot: HTMLElement | null = element.closest("[data-dev-map]");
+  const arrayName: string | null = mapRoot?.getAttribute("data-dev-map-array") ??
+    (strategy.type === "conformable-item" ? strategy.arrayName : null);
+  const indexAttr: string | null = mapRoot?.getAttribute("data-dev-map-index") ?? null;
+  const itemIndex: number = indexAttr !== null && indexAttr.trim() !== "" ? Number(indexAttr) :
+    strategy.type === "conformable-item" ? strategy.itemIndex : NaN;
+  const imageSrc: string | null = element.tagName.toLowerCase() === "img" ? getOriginalMediaSlotImageSource(element) : null;
+  return arrayName && imageSrc && Number.isSafeInteger(itemIndex) && itemIndex >= 0
+    ? { arrayName, itemIndex, imageSrc } : undefined;
+}
+
+export function wouldSendUnidentifiedGalleryImage(element: HTMLElement, strategy: DeleteStrategy | null): boolean {
+  return element.tagName.toLowerCase() === "img" &&
+    (strategy?.type === "agent-fallback" || strategy?.type === "conformable-item") &&
+    !galleryItemIdentity(element, strategy);
 }
 
 /** Dispatch a classified deletion to the correct bus message. Shared by the hover-bar trash action and the
@@ -164,6 +203,10 @@ export function sendElementDelete(
  *  single content record) rather than DELETE_ELEMENT deleting the shared JSX template. A content-file image
  *  computes its occurrence number and same-address count here, in the browser, before it is sent. */
 export function dispatchElementDelete(element: HTMLElement, strategy: DeleteStrategy): void {
+  if (borrowsContentImageIdentity(element)) {
+    sendElementDelete(element, { skipAst: true });
+    return;
+  }
   if (strategy.type === "content-item") {
     send({
       type: "DELETE_CONTENT_ITEM",
@@ -178,5 +221,6 @@ export function dispatchElementDelete(element: HTMLElement, strategy: DeleteStra
     return;
   }
   const skipAst: boolean = strategy.type === "conformable-item" || strategy.type === "agent-fallback";
-  sendElementDelete(element, { forceContainer: strategy.type === "container", ...(skipAst ? { skipAst: true } : {}) });
+  const loopItem: GalleryItemIdentity | undefined = galleryItemIdentity(element, strategy);
+  sendElementDelete(element, { ...(loopItem ? { loopItem } : {}), forceContainer: strategy.type === "container", ...(skipAst ? { skipAst: true } : {}) });
 }

@@ -1,7 +1,17 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import { flushSync } from "react-dom";
 import { isContainerSelectEnabled, isSelectableContainer } from "../utils/container-selection";
-import { isDevToolsElement, isContentElement, hasDirectTextContent, detectImage, getMediaSlotPath, isInsideNavSurface, resolveConformTarget, resolveOwnContentKey } from "../utils/element-detection";
+import {
+  detectImage,
+  getMediaSlotPath,
+  hasDirectTextContent,
+  isContentElement,
+  isDevToolsElement,
+  isInsideNavSurface,
+  isSemanticallyEmptyDiv,
+  resolveConformTarget,
+  resolveOwnContentKey,
+} from "../utils/element-detection";
 import { isTouchDevice } from "../utils/device";
 import { trackEventBus } from "../utils/eventBus";
 import { isOriginAllowed } from "../utils/postMessage";
@@ -79,7 +89,7 @@ function deferToAbsorber(el: HTMLElement): HTMLElement {
  * accepts anything under 400x300, so a small selectable card would never reach the
  * tier; a container holding text of its own still wins, one that only wraps
  * children does not. Second, `detectImage` credits an element with media found on a
- * child or sibling, and for a selectable container that borrowed media has its own
+ * direct child, and for a selectable container that borrowed media has its own
  * rect and stays independently clickable, so crediting the container would leave the
  * container permanently unreachable — no section holding an image could ever be
  * selected. `resolveHoverableAnchorAtPoint` still runs its stack scan for container
@@ -155,28 +165,36 @@ export function resolveHoverableAnchor(
   return null;
 }
 
-// Wrapper that adds a stack-scan fallback when the direct target is a container (not direct text). Fixes the common "full-bleed content overlay covers hero carousel" pattern — the overlay absorbs the click and the image beneath is unreachable, so we probe elementsFromPoint for an image lower in the stack. Direct-text targets (h1, p, a, button, etc.) preserve their content-edit path — we only override on container-shaped hits.
+/**
+ * Direct text tags and content divs that are not semantically empty keep their
+ * own selection. Other targets can fall through to media at the same point.
+ * The stack scan skips the container tier and considers media on each hit
+ * element or its direct child. Media with pointer-events:none can be absent
+ * from elementsFromPoint, so its rendered bounds establish point ownership.
+ */
 export function resolveHoverableAnchorAtPoint(
   target: HTMLElement,
   clientX: number,
   clientY: number,
   containerTier: ContainerTier = "include",
 ): HoveredElement | null {
-  const primary = resolveHoverableAnchor(target, containerTier);
+  const primary: HoveredElement | null = resolveHoverableAnchor(target, containerTier);
   if (primary?.type === "image") return primary;
 
-  const targetTag = target.tagName.toLowerCase();
+  const targetTag: string = target.tagName.toLowerCase();
   if (DIRECT_CONTENT_TAGS.includes(targetTag)) return primary;
-  // Source-mapped divs that resolved to content: return directly.
-  // Non-content divs (overlays) fall through to the stack scan for images beneath.
-  if (targetTag === "div" && primary?.type === "content") return primary;
+  if (
+    targetTag === "div" &&
+    primary?.type === "content" &&
+    !isSemanticallyEmptyDiv(target)
+  ) return primary;
 
-  const stack = document.elementsFromPoint(clientX, clientY);
+  const stack: Element[] = document.elementsFromPoint(clientX, clientY);
   for (const el of stack) {
     if (!(el instanceof HTMLElement) || el === target) continue;
     if (isDevToolsElement(el)) continue;
-    const anchor = resolveHoverableAnchor(el);
-    if (anchor?.type === "image") return anchor;
+    const anchor: HoveredElement | null = resolveHoverableAnchor(el, "skip");
+    if (anchor?.type === "image" && isPointerWithin(anchor.element, clientX, clientY)) return anchor;
   }
   return primary;
 }
@@ -303,7 +321,8 @@ export function resolveAnchorInRect(
 
 function isPointerWithin(element: HTMLElement, clientX: number, clientY: number): boolean {
   const rect: DOMRect = element.getBoundingClientRect();
-  return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+  return rect.width > 0 && rect.height > 0
+    && clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
 }
 
 function pointerLeftDocument(relatedTarget: EventTarget | null): boolean {

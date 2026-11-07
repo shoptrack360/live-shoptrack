@@ -137,6 +137,9 @@ let stash: PreviewStash | null = null
 let overlayRefreshGeneration: number = 0
 
 function readMediaSrc(el: HTMLImageElement | HTMLVideoElement): string | null {
+  if (el.tagName.toLowerCase() === "img") {
+    return el.getAttribute("src")
+  }
   return el.src || el.getAttribute("src") || null
 }
 
@@ -144,7 +147,11 @@ function restoreMediaSrc(el: HTMLImageElement | HTMLVideoElement, originalSrc: s
   if (originalSrc === null) {
     return
   }
-  el.src = originalSrc
+  if (el.tagName.toLowerCase() === "img") {
+    el.setAttribute("src", originalSrc)
+  } else {
+    el.src = originalSrc
+  }
 }
 
 function readPoster(video: HTMLVideoElement): string | null {

@@ -468,6 +468,20 @@ export function isTextFixSaveable(element: HTMLElement): boolean {
   return !!resolveContentKey(element) || !hasContentBoundary(element);
 }
 
+const INTERACTIVE_DESCENDANT_SELECTOR =
+  "a, button, input, select, textarea, label, [role='button'], [onclick]";
+
+/** True when a div has no authored content and is outside an interactive target, with no interactive descendants. */
+export function isSemanticallyEmptyDiv(element: HTMLElement): boolean {
+  return (
+    element.tagName.toLowerCase() === "div" &&
+    (element.textContent?.trim().length ?? 0) === 0 &&
+    !hasContentBoundary(element) &&
+    !isInteractiveTapTarget(element) &&
+    element.querySelector(INTERACTIVE_DESCENDANT_SELECTOR) === null
+  );
+}
+
 /** Check if an element is a leaf content element worth targeting for AI edit */
 export function isContentElement(element: HTMLElement): boolean {
   const tag = element.tagName.toLowerCase();
@@ -477,14 +491,14 @@ export function isContentElement(element: HTMLElement): boolean {
   const rect = element.getBoundingClientRect();
   const isSmall = rect.width < 400 && rect.height < 300;
   const hasFewChildren = element.children.length <= 3;
-
   return isSmall || (hasFewChildren && hasDirectTextContent(element));
 }
 
 /** True when the element itself holds non-empty text, not only via descendants. */
 export function hasDirectTextContent(element: HTMLElement): boolean {
   return Array.from(element.childNodes).some(
-    (n) => n.nodeType === Node.TEXT_NODE && (n.textContent?.trim().length || 0) > 0,
+    (node: ChildNode): boolean =>
+      node.nodeType === Node.TEXT_NODE && (node.textContent?.trim().length ?? 0) > 0,
   );
 }
 
@@ -521,39 +535,6 @@ export function generateSelector(element: HTMLElement): string {
   return selector;
 }
 
-const REGION_TAGS: ReadonlySet<string> = new Set([
-  "section", "header", "footer", "main", "article", "aside", "nav",
-]);
-const REGION_ROLES: ReadonlySet<string> = new Set([
-  "region", "banner", "contentinfo", "main", "article", "complementary", "navigation",
-]);
-
-function isRegionElement(element: Element): boolean {
-  if (REGION_TAGS.has(element.tagName.toLowerCase())) return true;
-  const role: string | null = element.getAttribute("role");
-  return (
-    role !== null
-    && role.trim().toLowerCase().split(/\s+/).some((token: string): boolean => REGION_ROLES.has(token))
-  );
-}
-
-function crossesRegionBoundary(descendant: Element, ancestor: Element): boolean {
-  let current: Element | null = descendant.parentElement;
-  while (current !== null && current !== ancestor) {
-    if (isRegionElement(current)) return true;
-    current = current.parentElement;
-  }
-  return false;
-}
-
-function firstMediaWithinRegion<T extends Element>(sibling: Element, selector: "video" | "img"): T | null {
-  const matches: Element[] = Array.from(sibling.querySelectorAll(selector));
-  for (const match of matches) {
-    if (!crossesRegionBoundary(match, sibling)) return match as T;
-  }
-  return null;
-}
-
 /** Resolve a <picture>'s effective candidate URL: prefers the browser's actually-selected
  *  candidate (fallbackImg.currentSrc), since that already accounts for source.media, the
  *  active viewport, and srcset density/width descriptors. Falls back to the first <source>
@@ -576,8 +557,7 @@ export function resolvePictureCandidateUrl(picture: Element, fallbackImg: HTMLIm
   return fallbackImg.src || null;
 }
 
-/** Check if an element is an image or contains/wraps an image. Sibling scanning skips landmark
- *  regions, whose media belongs to that region and not to the clicked element (AIROBUILD-5570). */
+/** Detect img, video or picture media on the element or a direct child, plus the element’s own CSS background. */
 export function detectImage(element: HTMLElement): {
   isImage: boolean;
   imageUrl: string | null;
@@ -625,7 +605,7 @@ export function detectImage(element: HTMLElement): {
       return {
         isImage: true,
         imageUrl: pictureUrl,
-        imageElement: element,
+        imageElement: fallbackImg,
         type: "img",
         isVideo: false,
       };
@@ -639,16 +619,9 @@ export function detectImage(element: HTMLElement): {
       return { isImage: true, imageUrl: match[1], imageElement: element, type: "background", isVideo: false };
   }
 
-  const siblings: Element[] = element.parentElement
-    ? Array.from(element.parentElement.children).filter(
-        (sibling: Element): boolean => sibling !== element && !isRegionElement(sibling),
-      )
-    : [];
-  const candidates: Element[] = [
-    ...Array.from(element.children),
-    ...siblings,
-  ];
+  const candidates: Element[] = Array.from(element.children);
   for (const candidate of candidates) {
+    if (candidate.hasAttribute("data-airo-video-patched")) continue;
     if (candidate.tagName.toLowerCase() === "video") {
       const video = candidate as HTMLVideoElement;
       const sourceEl = video.querySelector("source") as HTMLSourceElement | null;
@@ -671,30 +644,20 @@ export function detectImage(element: HTMLElement): {
         isVideo: false,
       };
     }
-  }
-
-  for (const sibling of siblings) {
-    const nestedVideo: HTMLVideoElement | null = firstMediaWithinRegion<HTMLVideoElement>(sibling, "video");
-    if (nestedVideo) {
-      const sourceEl = nestedVideo.querySelector("source") as HTMLSourceElement | null;
-      const videoUrl: string | null = nestedVideo.src || sourceEl?.src || nestedVideo.currentSrc || null;
-      return {
-        isImage: true,
-        imageUrl: videoUrl,
-        imageElement: nestedVideo,
-        type: "video",
-        isVideo: true,
-      };
-    }
-    const nestedImg: HTMLImageElement | null = firstMediaWithinRegion<HTMLImageElement>(sibling, "img");
-    if (nestedImg) {
-      return {
-        isImage: true,
-        imageUrl: nestedImg.src || nestedImg.currentSrc || null,
-        imageElement: nestedImg,
-        type: "img",
-        isVideo: false,
-      };
+    if (candidate instanceof HTMLPictureElement) {
+      const fallbackImg: HTMLImageElement | null = candidate.querySelector("img");
+      const pictureUrl: string | null = fallbackImg
+        ? resolvePictureCandidateUrl(candidate, fallbackImg)
+        : null;
+      if (pictureUrl) {
+        return {
+          isImage: true,
+          imageUrl: pictureUrl,
+          imageElement: fallbackImg,
+          type: "img",
+          isVideo: false,
+        };
+      }
     }
   }
 

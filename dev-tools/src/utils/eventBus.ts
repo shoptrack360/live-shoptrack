@@ -149,7 +149,15 @@ export interface BusContentFileImage {
   sameSrcCount: number;
 }
 
+/** Rendered identity is checked against the source before any array edit. */
+export interface GalleryItemIdentity {
+  arrayName: string;
+  itemIndex: number;
+  imageSrc: string;
+}
+
 export interface BusElementDeletePayload {
+  loopItem?: GalleryItemIdentity;
   /** Background-only intent, never permission to remove the owning element. */
   backgroundOnly?: boolean;
   selector: string;
@@ -165,8 +173,8 @@ export interface BusElementDeletePayload {
    *  'container' type) rather than a leaf — drives builder-side confirmation copy. */
   forceContainer?: boolean;
   /** true when the element is inside a .map() template (conformable/agent-fallback) and
-   *  direct AST removal would destroy the shared template — server skips AST and delegates
-   *  to the agent instead. */
+   *  direct AST removal would destroy the shared template — server must preserve shared JSX and use
+   *  checked item deletion for galleries. */
   skipAst?: boolean;
   /** Set for an image rendered from a markdown content file; the server edits that file directly. */
   contentFileImage?: BusContentFileImage;

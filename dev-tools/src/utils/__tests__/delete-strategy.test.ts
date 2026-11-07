@@ -4,6 +4,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { classifyDeleteStrategy, dispatchElementDelete } from '../delete-strategy.js';
 import { send } from '../eventBus';
+import { reconcileMediaSlotElement, setVersionedMediaSlotImageSource } from '../media-slot-dom';
+import { previewMediaSlot, revertMediaSlotPreview } from '../media-slot-preview';
 
 vi.mock('../eventBus', () => ({ send: vi.fn() }));
 
@@ -33,6 +35,41 @@ function nested(outerHtml: string, selector: string): HTMLElement {
 
 describe('classifyDeleteStrategy', () => {
   describe('blocked scenarios', () => {
+    it('keeps a shared component heading on the agent path even when only one mapped card is present', () => {
+      const heading: HTMLElement = nested(
+        '<div data-dev-map="true" data-dev-map-array="items" data-dev-map-index="0" data-dev-file="src/pages/index.tsx">' +
+          '<article data-dev-file="src/components/Card.tsx">' +
+            '<h2 data-dev-file="src/components/Card.tsx" data-dev-id="card-heading">Card title</h2>' +
+          '</article></div>',
+        'h2',
+      );
+      const strategy = classifyDeleteStrategy(heading);
+      expect(strategy).toEqual({ type: 'agent-fallback' });
+      if (!strategy) throw new Error('Expected a deletion strategy');
+      dispatchElementDelete(heading, strategy);
+      const message = vi.mocked(send).mock.calls.at(-1)?.[0];
+      expect(message).toMatchObject({ type: 'DELETE_ELEMENT', data: { skipAst: true } });
+      expect(message).not.toHaveProperty('data.loopItem');
+    });
+
+    it('does not borrow collection identity from a fragment-root map boundary even when it shares an explicit collection wrapper', () => {
+      const element: HTMLElement = nested(
+        '<section data-dev-content-list="home.groups" data-dev-item-id="outer-group">' +
+          '<div data-dev-map="true" data-dev-map-fragment="true" data-dev-content-list="home.groups">' +
+            '<img src="/one.jpg" data-dev-file="src/pages/index.tsx" />' +
+          '</div></section>',
+        'img',
+      );
+      expect(classifyDeleteStrategy(element)).toEqual({ type: 'agent-fallback' });
+      dispatchElementDelete(element, classifyDeleteStrategy(element)!);
+      expect(send).toHaveBeenLastCalledWith(expect.objectContaining({
+        type: 'DELETE_ELEMENT',
+        data: expect.objectContaining({ skipAst: true }),
+      }));
+      const calls = vi.mocked(send).mock.calls;
+      expect(calls[calls.length - 1]?.[0]).not.toHaveProperty('data.loopItem');
+    });
+
     it('returns null for commerce-managed elements', () => {
       const element: HTMLElement = el('<p data-dev-source-origin="commerce" data-dev-file="src/pages/index.tsx">Buy</p>');
       expect(classifyDeleteStrategy(element)).toBeNull();
@@ -45,6 +82,34 @@ describe('classifyDeleteStrategy', () => {
   });
 
   describe('content-item strategy', () => {
+    it.each(['article', 'img'])('deletes the indexed %s inside a ContentListContext wrapper', (tag: string) => {
+      const element: HTMLElement = nested(
+        '<div data-dev-content-list="home.products">' +
+          `<${tag} data-dev-map="true" data-dev-content-list-index="1" data-dev-file="src/pages/index.tsx"></${tag}>` +
+        '</div>',
+        tag,
+      );
+      const strategy = classifyDeleteStrategy(element);
+      expect(strategy).toEqual({ type: 'content-item', collectionKey: 'home.products', itemId: null, itemIndex: 1 });
+      dispatchElementDelete(element, strategy!);
+      expect(send).toHaveBeenLastCalledWith({ type: 'DELETE_CONTENT_ITEM', data: { collectionKey: 'home.products', itemId: null, itemIndex: 1 } });
+    });
+
+    it('retains content-item deletion when the map and content list share the indexed root', () => {
+      const element: HTMLElement = el('<article data-dev-map="true" data-dev-content-list="home.products" data-dev-content-list-index="1" data-dev-file="src/pages/index.tsx"></article>');
+      expect(classifyDeleteStrategy(element)).toEqual({ type: 'content-item', collectionKey: 'home.products', itemId: null, itemIndex: 1 });
+    });
+
+    it('does not borrow a wrapper collection identity through another map boundary', () => {
+      const element: HTMLElement = nested(
+        '<div data-dev-content-list="home.products"><article data-dev-map="true" data-dev-content-list-index="0">' +
+          '<img data-dev-map="true" data-dev-content-list-index="1" data-dev-file="src/pages/index.tsx" />' +
+        '</article></div>',
+        'img',
+      );
+      expect(classifyDeleteStrategy(element)).toEqual({ type: 'agent-fallback' });
+    });
+
     it('classifies element with data-dev-content-list and data-dev-item-id', () => {
       const element: HTMLElement = el(
         '<article data-dev-content-list="home.stories" data-dev-content-list-index="2" data-dev-item-id="abc123" data-dev-file="src/pages/index.tsx"></article>'
@@ -84,20 +149,42 @@ describe('classifyDeleteStrategy', () => {
       expect(result).toEqual({ type: 'agent-fallback' });
     });
 
-    it('classifies a nested media element inside a content-list root as content-item', () => {
+    it.each([false, true])('refuses an image borrowing its enclosing card identity (outer literal array: %s)', (literal: boolean) => {
       const element: HTMLElement = nested(
-        '<article data-dev-content-list="home.gallery" data-dev-content-list-index="2" data-dev-item-id="photo-3">' +
+        `<article data-dev-content-list="home.gallery" data-dev-content-list-index="2" data-dev-item-id="photo-3" ${literal ? 'data-dev-map="true" data-dev-map-array="cards" data-dev-map-index="2"' : ''}>` +
           '<img data-dev-file="src/pages/index.tsx" src="/img.jpg" />' +
         '</article>',
         'img'
       );
-      const result = classifyDeleteStrategy(element);
-      expect(result).toEqual({
-        type: 'content-item',
-        collectionKey: 'home.gallery',
-        itemId: 'photo-3',
-        itemIndex: 2,
+      const strategy = classifyDeleteStrategy(element);
+      expect(strategy).toEqual({ type: 'agent-fallback' });
+      dispatchElementDelete(element, strategy!);
+      expect(send).toHaveBeenLastCalledWith(expect.objectContaining({
+        type: 'DELETE_ELEMENT',
+        data: expect.objectContaining({ skipAst: true }),
+      }));
+      const calls = vi.mocked(send).mock.calls;
+      expect(calls[calls.length - 1]?.[0]).not.toHaveProperty('data.loopItem');
+      expect(classifyDeleteStrategy(element.parentElement!)).toEqual({
+        type: 'content-item', collectionKey: 'home.gallery', itemId: 'photo-3', itemIndex: 2,
       });
+    });
+
+    it('keeps an independently marked literal gallery map writable inside a content card', () => {
+      const element: HTMLElement = nested(
+        '<article data-dev-content-list="home.groups" data-dev-content-list-index="0">' +
+          '<figure data-dev-map="true" data-dev-map-array="photos" data-dev-map-index="1" data-dev-conformable-array="photos" data-dev-conformable-page="src/Gallery.tsx">' +
+            '<img data-dev-file="src/Gallery.tsx" src="/two.jpg" />' +
+          '</figure></article>',
+        'img',
+      );
+      const strategy = classifyDeleteStrategy(element);
+      expect(strategy?.type).toBe('conformable-item');
+      dispatchElementDelete(element, strategy!);
+      expect(send).toHaveBeenLastCalledWith(expect.objectContaining({
+        type: 'DELETE_ELEMENT',
+        data: expect.objectContaining({ loopItem: { arrayName: 'photos', itemIndex: 1, imageSrc: '/two.jpg' }, skipAst: true }),
+      }));
     });
 
     it('resolves nested bracket notation: home.pricing[].features → home.pricing[0].features', () => {
@@ -316,12 +403,12 @@ describe('classifyDeleteStrategy', () => {
       expect(classifyDeleteStrategy(inBody('<p>Text</p>', 'p'))).toBeNull();
     });
 
-    it('lets content-list membership win over the content-file rule', () => {
+    it('refuses unindexed markdown images instead of deleting their enclosing content record', () => {
       const element: HTMLElement = nested(
         '<div data-dev-content-file="src/content/data/blog/post.md"><ul data-dev-content-list="blog.items" data-dev-content-list-index="0" data-dev-item-id="i1"><img src="/a.jpg"></ul></div>',
         'img'
       );
-      expect(classifyDeleteStrategy(element)?.type).toBe('content-item');
+      expect(classifyDeleteStrategy(element)?.type).toBe('agent-fallback');
     });
 
     it('still blocks commerce-managed images', () => {
@@ -443,5 +530,123 @@ describe('classifyDeleteStrategy', () => {
       const message = vi.mocked(send).mock.calls[0]![0] as { data: { contentFileImage: { src: string; ordinal: number } } };
       expect(message.data.contentFileImage).toMatchObject({ src: '/airo-assets/images/blog/cake', ordinal: 1, sameSrcCount: 2 });
     });
+  });
+});
+
+
+describe('gallery item dispatch', () => {
+  it.each([
+    '/airo-assets/images/gallery/one?crop=wide#detail',
+    'https://cdn.example.com/airo-assets/images/gallery/one?token=keep&_v=original#detail',
+  ])('preserves authored gallery identity after replacement preview and cancel: %s', (source: string): void => {
+    const image: HTMLImageElement = el('<img data-dev-map="true" data-dev-map-array="photos" data-dev-map-index="1" data-dev-file="src/Gallery.tsx" />') as HTMLImageElement;
+    image.setAttribute('src', source);
+    document.body.appendChild(image);
+    try {
+      expect(previewMediaSlot('gallery/one', 'https://cdn.example.com/replacement.jpg')).toBe(true);
+      expect(image.src).toBe('https://cdn.example.com/replacement.jpg');
+      expect(revertMediaSlotPreview()).toBe(true);
+      dispatchElementDelete(image, classifyDeleteStrategy(image)!);
+      expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({
+        loopItem: { arrayName: 'photos', itemIndex: 1, imageSrc: source },
+      }) }));
+      expect(image.getAttribute('src')).toBe(source);
+    } finally {
+      revertMediaSlotPreview();
+      image.remove();
+    }
+  });
+
+  it('resolves a relative thumbnail against the preview origin and preserves the authored gallery identity', () => {
+    const image: HTMLImageElement = el('<img data-dev-map="true" data-dev-map-array="photos" data-dev-map-index="1" data-dev-file="src/Gallery.tsx" src="/photos/selected.jpg" />') as HTMLImageElement;
+
+    dispatchElementDelete(image, classifyDeleteStrategy(image)!);
+
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({
+      imageUrl: new URL('/photos/selected.jpg', document.baseURI).href,
+      loopItem: { arrayName: 'photos', itemIndex: 1, imageSrc: '/photos/selected.jpg' },
+    }) }));
+  });
+
+  it('uses the browser-selected thumbnail without changing the authored gallery identity', () => {
+    const image: HTMLImageElement = el('<img data-dev-map="true" data-dev-map-array="photos" data-dev-map-index="1" data-dev-file="src/Gallery.tsx" src="/photos/selected.jpg" />') as HTMLImageElement;
+    Object.defineProperty(image, 'currentSrc', { value: 'https://preview.example.com/photos/selected-large.jpg' });
+
+    dispatchElementDelete(image, classifyDeleteStrategy(image)!);
+
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({
+      imageUrl: 'https://preview.example.com/photos/selected-large.jpg',
+      loopItem: { arrayName: 'photos', itemIndex: 1, imageSrc: '/photos/selected.jpg' },
+    }) }));
+  });
+
+  it.each([
+    '/airo-assets/images/gallery/one?crop=wide#detail',
+    'https://cdn.example.com/airo-assets/images/gallery/one?token=keep&_v=original#detail',
+  ])('preserves literal source identity through version and reload rewrites: %s', (source: string) => {
+    const image: HTMLImageElement = el('<img data-dev-map="true" data-dev-map-array="photos" data-dev-map-index="1" data-dev-file="src/Gallery.tsx" />') as HTMLImageElement;
+    image.setAttribute('src', source);
+    const versioned: URL = new URL(image.src);
+    versioned.searchParams.set('_v', '7');
+    setVersionedMediaSlotImageSource(image, versioned.toString());
+    reconcileMediaSlotElement(image, 'gallery/one', false, 12345);
+    versioned.searchParams.set('_v', '8');
+    setVersionedMediaSlotImageSource(image, versioned.toString());
+    reconcileMediaSlotElement(image, 'gallery/one', true, 12346);
+    const video: HTMLVideoElement = image.nextElementSibling as HTMLVideoElement;
+    expect(video?.tagName).toBe('VIDEO');
+    reconcileMediaSlotElement(video, 'gallery/one', false, 12347);
+    dispatchElementDelete(image, classifyDeleteStrategy(image)!);
+    expect(image.src).toContain('_v=8');
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({
+      loopItem: { arrayName: 'photos', itemIndex: 1, imageSrc: source }, imageUrl: image.src,
+    }) }));
+  });
+
+  it('does not reuse preserved identity after an unrelated source change', () => {
+    const image: HTMLImageElement = el('<img data-dev-map="true" data-dev-map-array="photos" data-dev-map-index="1" data-dev-file="src/Gallery.tsx" src="/airo-assets/images/gallery/old" />') as HTMLImageElement;
+    setVersionedMediaSlotImageSource(image, `${image.src}?_v=7`);
+    image.setAttribute('src', '/airo-assets/images/gallery/new?crop=keep');
+    dispatchElementDelete(image, classifyDeleteStrategy(image)!);
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({
+      loopItem: { arrayName: 'photos', itemIndex: 1, imageSrc: '/airo-assets/images/gallery/new?crop=keep' },
+    }) }));
+    setVersionedMediaSlotImageSource(image, `${image.src}&_v=8`);
+    dispatchElementDelete(image, classifyDeleteStrategy(image)!);
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({
+      loopItem: { arrayName: 'photos', itemIndex: 1, imageSrc: '/airo-assets/images/gallery/new?crop=keep' },
+    }) }));
+  });
+
+  it.each([0, 2, 5])('carries the conformable identity and selected image for index %i', (itemIndex: number) => {
+    const image: HTMLElement = nested(`<figure data-dev-map="true" data-dev-map-array="photos" data-dev-map-index="${itemIndex}" data-dev-conformable-array="photos" data-dev-conformable-page="src/Gallery.tsx"><img src="/${itemIndex}.jpg" alt="Selected photo" data-dev-file="src/Gallery.tsx" data-dev-line="8" /></figure>`, 'img');
+    const strategy = classifyDeleteStrategy(image);
+    expect(strategy?.type).toBe('conformable-item');
+    dispatchElementDelete(image, strategy!);
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'DELETE_ELEMENT', data: expect.objectContaining({
+      skipAst: true, loopItem: { arrayName: 'photos', itemIndex, imageSrc: `/${itemIndex}.jpg` }, imageUrl: new URL(`/${itemIndex}.jpg`, document.baseURI).href, alt: 'Selected photo',
+    }) }));
+  });
+
+  it('preserves identity in the non-conformable map fallback', () => {
+    const image: HTMLElement = el('<img data-dev-map="true" data-dev-map-array="photos" data-dev-map-index="2" data-dev-file="src/Gallery.tsx" src="/third.jpg" />');
+    const strategy = classifyDeleteStrategy(image);
+    expect(strategy?.type).toBe('agent-fallback');
+    dispatchElementDelete(image, strategy!);
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ data: expect.objectContaining({ loopItem: { arrayName: 'photos', itemIndex: 2, imageSrc: '/third.jpg' } }) }));
+  });
+
+  it('does not default a missing conformable index to the first item', () => {
+    const image: HTMLElement = el('<img data-dev-conformable-array="photos" data-dev-conformable-page="src/Gallery.tsx" data-dev-file="src/Gallery.tsx" src="/third.jpg" />');
+    expect(classifyDeleteStrategy(image)?.type).toBe('agent-fallback');
+  });
+
+  it('does not borrow an outer content or conformable identity across an unattributed nested map', () => {
+    const image: HTMLElement = nested('<article data-dev-content-list="home.groups" data-dev-content-list-index="0" data-dev-conformable-array="groups" data-dev-conformable-page="src/Gallery.tsx"><img data-dev-map="true" data-dev-map-index="2" data-dev-file="src/Gallery.tsx" src="/third.jpg" /></article>', 'img');
+    const strategy = classifyDeleteStrategy(image);
+    expect(strategy?.type).toBe('agent-fallback');
+    dispatchElementDelete(image, strategy!);
+    expect(send).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'DELETE_ELEMENT', data: expect.any(Object) }));
+    expect(vi.mocked(send).mock.calls.at(-1)?.[0]).not.toHaveProperty('data.loopItem');
   });
 });

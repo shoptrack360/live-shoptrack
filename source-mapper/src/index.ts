@@ -469,13 +469,23 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
   // Unwrap a conditional/logical expression down to a JSXElement, if possible.
   // LogicalExpression (&&) → right; ConditionalExpression (? :) → both branches.
   // Returns all reachable JSXElement leaves (may be empty if none found).
-  function unwrapToJsxElements(node: types.Expression): types.JSXElement[] {
+  function unwrapToJsxElements(node: types.Expression, includeFragments: boolean = false): types.JSXElement[] {
+    const name: types.JSXElement['openingElement']['name'] | null = t.isJSXElement(node) ? node.openingElement.name : null;
+    const namedFragment: boolean = !!name && (t.isJSXIdentifier(name, { name: 'Fragment' }) ||
+      (t.isJSXMemberExpression(name) && t.isJSXIdentifier(name.object, { name: 'React' }) && t.isJSXIdentifier(name.property, { name: 'Fragment' })));
+    if (includeFragments && (t.isJSXFragment(node) || (t.isJSXElement(node) && namedFragment))) {
+      return node.children.flatMap((child): types.JSXElement[] => {
+        if (t.isJSXElement(child) || t.isJSXFragment(child)) return unwrapToJsxElements(child, true);
+        if (t.isJSXExpressionContainer(child) && t.isExpression(child.expression)) return unwrapToJsxElements(child.expression, true);
+        return [];
+      });
+    }
     if (t.isJSXElement(node)) return [node];
-    if (t.isLogicalExpression(node)) return unwrapToJsxElements(node.right);
+    if (t.isLogicalExpression(node)) return unwrapToJsxElements(node.right, includeFragments);
     if (t.isConditionalExpression(node)) {
       return [
-        ...unwrapToJsxElements(node.consequent),
-        ...unwrapToJsxElements(node.alternate),
+        ...unwrapToJsxElements(node.consequent, includeFragments),
+        ...unwrapToJsxElements(node.alternate, includeFragments),
       ];
     }
     return [];
@@ -484,15 +494,16 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
   // Collect the per-item root JSXElement(s) that a map callback returns.
   // Handles: arrow with expression body (JSXElement), and arrow/function
   // with block body (top-level return statements, without descending into
-  // nested functions). Fragments and non-element returns are skipped.
+  // nested functions). Only generic map boundaries include fragment children.
   function collectCallbackRootElements(
     cb: types.ArrowFunctionExpression | types.FunctionExpression,
+    includeFragments: boolean = false,
   ): types.JSXElement[] {
     const body = cb.body;
 
     if (!t.isBlockStatement(body)) {
       // Arrow expression body: unwrap conditional/logical to JSXElement(s)
-      return unwrapToJsxElements(body as types.Expression);
+      return unwrapToJsxElements(body as types.Expression, includeFragments);
     }
 
     // Block body: collect JSX from top-level return statements only;
@@ -501,7 +512,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     function visitStmts(stmts: types.Statement[]): void {
       for (const stmt of stmts) {
         if (t.isReturnStatement(stmt) && stmt.argument) {
-          roots.push(...unwrapToJsxElements(stmt.argument));
+          roots.push(...unwrapToJsxElements(stmt.argument, includeFragments));
         } else if (t.isIfStatement(stmt)) {
           visitStmts([stmt.consequent]);
           if (stmt.alternate) visitStmts([stmt.alternate]);
@@ -978,6 +989,34 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     if (isAnyMapCall(path.node)) {
       state.genericMapFrames.add(path.node);
       state.genericMapDepth += 1;
+      // Tag every map boundary, including unattributable/destructured nested maps.
+      // Consumers must never borrow an outer collection's identity across this boundary.
+      if (process.env.NODE_ENV !== 'production') {
+        const cb: AnyCallExpression['arguments'][number] | undefined = path.node.arguments[0];
+        if (t.isArrowFunctionExpression(cb) || t.isFunctionExpression(cb)) {
+          const directRoots: types.JSXElement[] = collectCallbackRootElements(cb);
+          const roots: types.JSXElement[] = collectCallbackRootElements(cb, true);
+          const second: types.FunctionParameter | undefined = cb.params[1];
+          const indexName: string | null = t.isIdentifier(second)
+            ? second.name
+            : second === undefined && cb.params.length === 1 && !t.isRestElement(cb.params[0])
+              ? (path.get('arguments.0') as NodePath).scope.generateUid('airoIdx')
+              : null;
+          if (indexName && !second && directRoots.length > 0) cb.params.push(t.identifier(indexName));
+          const callee: types.MemberExpression | types.OptionalMemberExpression = path.node.callee as types.MemberExpression | types.OptionalMemberExpression;
+          for (const root of roots) {
+            const attrs: types.JSXOpeningElement['attributes'] = root.openingElement.attributes;
+            if (hasAttr(attrs, 'data-dev-map')) continue;
+            attrs.push(t.jsxAttribute(t.jsxIdentifier('data-dev-map'), t.stringLiteral('true')));
+            if (!directRoots.includes(root)) {
+              attrs.push(t.jsxAttribute(t.jsxIdentifier('data-dev-map-fragment'), t.stringLiteral('true')));
+              continue;
+            }
+            if (indexName) attrs.push(t.jsxAttribute(t.jsxIdentifier('data-dev-map-index'), t.jsxExpressionContainer(t.identifier(indexName))));
+            if (t.isIdentifier(callee.object)) attrs.push(t.jsxAttribute(t.jsxIdentifier('data-dev-map-array'), t.stringLiteral(callee.object.name)));
+          }
+        }
+      }
     }
 
     const frame = analyzeMapCall(path, state);

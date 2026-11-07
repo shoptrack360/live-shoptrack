@@ -4,9 +4,9 @@ Visual editing and development tools for Airo AI Builder. These tools provide ed
 
 ## Features
 
-- **Edit Mode**: AI sparkle button on hovered elements for contextual editing
+- **Edit Mode**: Selection outlines and contextual editing toolbars
 - **Inline Text Editing**: Click-to-edit text with auto-save
-- **Image Hover Bar**: Quick image replacement on hover
+- **Image Toolbar**: Click images to open replacement options
 - **Visual Context**: Section detection and scroll tracking for AI assistance
 - **Development Only**: Automatically excluded from production builds
 
@@ -25,10 +25,10 @@ The dev tools are automatically injected into your application during developmen
 
 Edit mode is controlled by the parent builder UI. When enabled:
 
-1. Hover over content elements to see the AI sparkle button
-2. Click the sparkle to send an edit request to the AI agent
+1. Hover over editable content to see its outline
+2. Click content or media to open its editing toolbar
 3. Click text elements to edit inline (auto-saves after 8 seconds or on blur)
-4. Hover over images to see the replacement bar
+4. Click images to open the replacement toolbar
 
 **Policy (AIROBUILD-7781):** Edit mode is **allowed** during agent runs. Reloads that would discard an open inline edit (HMR gate clear, 5-minute safety-timer catchup, or builder preview refresh) are **deferred** until the edit commits, cancels, or its save acknowledges. If an edit must be dropped (e.g. the agent replaces the element), the customer sees a discard notice. Intentional discard (Escape, then reload) is not resurrected.
 
@@ -112,7 +112,7 @@ dev-tools/
 │   ├── hooks/
 │   │   ├── useEditMode.ts        # Edit mode orchestrator
 │   │   ├── useTextEditing.ts     # Inline text editing
-│   │   ├── useHoverHint.ts       # AI sparkle button and hover overlay
+│   │   ├── useHoverHint.ts       # Selection overlays across navigation and viewport changes
 │   │   └── useImageHoverDetection.ts # Image hover detection
 │   ├── utils/
 │   │   ├── postMessage.ts        # Secure postMessage utilities

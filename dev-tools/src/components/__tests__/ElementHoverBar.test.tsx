@@ -1109,6 +1109,20 @@ describe('ElementHoverBar - delete dispatch routing', () => {
 // deletion of the shared <img> template, which would strip the image from
 // every current and future list item.
 describe('ElementHoverBar - image delete routing', () => {
+  it.each(['fragment', 'unidentified-map', 'borrowed-card'])('hides Delete before confirmation for an unsupported %s image', (kind: string): void => {
+    vi.stubEnv('VITE_GODADDY_STORE_ID', '');
+    const wrapper: HTMLDivElement = document.createElement('div');
+    wrapper.setAttribute(kind === 'borrowed-card' ? 'data-dev-content-list' : 'data-dev-map', 'photos');
+    if (kind === 'fragment') wrapper.setAttribute('data-dev-map-fragment', 'true');
+    const image: HTMLElement = makeImageElement({ 'data-dev-file': 'src/pages/index.tsx' });
+    wrapper.appendChild(image);
+    document.body.appendChild(wrapper);
+    renderHoverBar(makeImageHover(image));
+    openToolbar(image);
+    expect(screen.queryByTestId('element-delete-button')).toBeNull();
+    expect(findPostMessageByType('DELETE_ELEMENT')).toBeFalsy();
+  });
+
   it.each(['single', 'collection', 'conformable', 'repeated', 'repeated-parent', 'missing-source'] as const)('keeps background deletion scoped to a single source (%s)', (source): void => {
     const hero: HTMLElement = document.createElement('section');
     hero.setAttribute('data-dev-id', 'hero');

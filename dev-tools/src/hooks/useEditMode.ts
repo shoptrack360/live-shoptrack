@@ -6,7 +6,7 @@ import { useImageHoverDetection } from "./useImageHoverDetection";
  * Orchestrator hook for edit mode. Composes three focused hooks:
  *
  * - useTextEditing — inline click-to-edit with contentEditable
- * - useHoverHint — AI sparkle button, selection overlay, scroll tracking
+ * - useHoverHint — selection overlay and scroll tracking
  * - useImageHoverDetection — image hover state for ImageHoverBar
  */
 export function useEditMode(
@@ -17,7 +17,7 @@ export function useEditMode(
   const { editingElement, saveStatus, stateRef, stopEditing, startEditing } =
     useTextEditing(isEditModeActive, cmsInlineEditEnabled);
 
-  useHoverHint(isEditModeActive, stateRef, isMultiSelectActive);
+  useHoverHint(isEditModeActive, isMultiSelectActive);
 
   const {
     hoveredImage,

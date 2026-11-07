@@ -70,17 +70,38 @@ describe("carousel-slot-panel-sync", function carouselSlotPanelSyncTests() {
       expect(findMediaSlotElementInSlide(slide)).toBe(video);
     });
 
-    it("finds the picture host when the slot lives only in a source srcset and the fallback img is an unrelated placeholder", function pictureSourceOnlySlot() {
-      const slide = document.createElement("div");
-      const picture = document.createElement("picture");
-      const source = document.createElement("source");
+    it("opens the selected source slot through its rendered fallback image instead of the unrelated placeholder", function pictureSourceOnlySlot(): void {
+      const carousel: HTMLDivElement = document.createElement("div");
+      carousel.setAttribute("aria-roledescription", "carousel");
+      const slide: HTMLDivElement = document.createElement("div");
+      slide.setAttribute("aria-roledescription", "slide");
+      const picture: HTMLPictureElement = document.createElement("picture");
+      const source: HTMLSourceElement = document.createElement("source");
       source.srcset = "/airo-assets/images/pages/home/hero-2?v=1";
-      const fallbackImg = document.createElement("img");
+      const fallbackImg: HTMLImageElement = document.createElement("img");
       fallbackImg.src = "/static/placeholder.png";
       picture.append(source, fallbackImg);
       slide.appendChild(picture);
+      carousel.append(slide);
+      document.body.append(carousel);
+      (window as Window & { __airoCarouselSlotEditActive?: boolean }).__airoCarouselSlotEditActive = true;
+      (window as Window & { __airoCarouselSlotEditRoot?: HTMLElement | null }).__airoCarouselSlotEditRoot = carousel;
 
-      expect(findMediaSlotElementInSlide(slide)).toBe(picture);
+      expect(findMediaSlotElementInSlide(slide)).toBe(fallbackImg);
+      syncMediaPanelToCarouselSlide(0);
+
+      expect(vi.mocked(send)).toHaveBeenCalledWith(expect.objectContaining({
+        type: "OPEN_MEDIA_SLOT_DIALOG",
+        slotName: "pages/home/hero-2",
+        occurrenceIndex: 0,
+        skipPreviewScroll: true,
+        forkContext: expect.objectContaining({
+          imageInfo: expect.objectContaining({
+            type: "img",
+            currentUrl: "/airo-assets/images/pages/home/hero-2?v=1",
+          }),
+        }),
+      }));
     });
   });
 

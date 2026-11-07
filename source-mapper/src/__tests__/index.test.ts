@@ -2303,13 +2303,14 @@ export default function P() { return <>{items.map((x, i) => <div>{x.label}</div>
     expect(out).toMatch(/data-dev-conformable-page="src\/pages\/index\.tsx"/);
   });
 
-  it('does NOT mark children of a fragment-returning callback (unwrapToJsxElements skips JSXFragment)', () => {
-    // collectCallbackRootElements → unwrapToJsxElements only handles JSXElement, not JSXFragment,
-    // so a callback returning <><div/><span/></> yields no roots and nothing is marked.
+  it('marks fragment children as unsafe boundaries without assigning writable collection identity', () => {
     const code = `const cards = [{ label: 'A', desc: 'B' }];
 export default function P() { return <>{cards.map((s) => <><div>{s.label}</div><span>{s.desc}</span></>)}</>; }`;
     const out: string = transform(code, 'src/pages/index.tsx');
     expect(out).not.toMatch(/data-dev-conformable-array/);
+    expect(out.match(/data-dev-map-fragment="true"/g)).toHaveLength(2);
+    expect(out).not.toContain('data-dev-map-array');
+    expect(out).not.toContain('data-dev-map-index');
   });
 
   it('does NOT mark a map over an empty array literal (length guard)', () => {
@@ -2341,5 +2342,23 @@ export default function P() { return <>{opts.map((o) => <div data-dev-conformabl
     const out = transform(code, 'src/pages/x.tsx');
     const ids = [...out.matchAll(/data-dev-conformable-id="(L\d+C\d+)"/g)].map((m) => m[1]);
     expect(new Set(ids).size).toBe(2); // two distinct declarator locs
+  });
+});
+
+
+describe('gallery deletion attribution', () => {
+  it('instruments local arrays with the actual callback index', () => {
+    const output: string = transform(`const photos = [{src: '/a.jpg'}, {src: '/b.jpg'}]; const Gallery = () => photos.map(photo => <figure><img src={photo.src} /></figure>);`);
+    expect(output).toContain('data-dev-map-array="photos"');
+    expect(output).toMatch(/data-dev-map-index=\{_airoIdx\}/);
+    expect(output).toContain('data-dev-conformable-array="photos"');
+    expect(output).toContain('(photo, _airoIdx)');
+  });
+
+  it('marks destructured nested maps as separate boundaries without claiming an outer array', () => {
+    const output: string = transform(`const groups = [{images: ['/a.jpg']}]; const Gallery = () => groups.map(({images}) => <section>{images.map(src => <img src={src} />)}</section>);`);
+    expect(output.match(/data-dev-map="true"/g)).toHaveLength(2);
+    expect(output).toContain('data-dev-map-array="images"');
+    expect(output).toContain('data-dev-map-index={_airoIdx2}');
   });
 });

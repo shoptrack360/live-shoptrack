@@ -2,10 +2,17 @@
  * @vitest-environment jsdom
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { renderHook, act, cleanup } from '@testing-library/react';
+import { renderHook, act, cleanup, type RenderHookResult } from '@testing-library/react';
 import { createRef } from 'react';
 
-import { isNonRetainingContainerAnchor, resolveAnchorInRect, resolveHoverableAnchor, useImageHoverDetection } from '../useImageHoverDetection';
+import {
+  isNonRetainingContainerAnchor,
+  resolveAnchorInRect,
+  resolveHoverableAnchor,
+  resolveHoverableAnchorAtPoint,
+  useImageHoverDetection,
+  type HoveredElement,
+} from '../useImageHoverDetection';
 import { setContainerSelectEnabled } from '../../utils/container-selection';
 import { resolveFollowTarget } from '../../utils/link-follow';
 
@@ -91,6 +98,27 @@ describe('useImageHoverDetection click path', () => {
 
     expect(result.current.hoveredElement?.type).toBe('content');
     expect(result.current.hoveredElement?.element).toBe(h1);
+    expect(result.current.toolbarMode).toBe(true);
+  });
+
+  it('keeps a bare div selected as content beside a bare hero div', (): void => {
+    const block: HTMLDivElement = document.createElement('div');
+    block.textContent = 'Under the hero';
+    const hero: HTMLDivElement = document.createElement('div');
+    const image: HTMLImageElement = document.createElement('img');
+    image.src = '/hero.jpg';
+    hero.appendChild(image);
+    document.body.append(block, hero);
+
+    const editingRef: ReturnType<typeof makeEditingRef> = makeEditingRef();
+    const { result }: RenderHookResult<ReturnType<typeof useImageHoverDetection>, unknown> = renderHook(
+      (): ReturnType<typeof useImageHoverDetection> => useImageHoverDetection(true, editingRef),
+    );
+
+    fireClick(block);
+
+    expect(result.current.hoveredElement?.type).toBe('content');
+    expect(result.current.hoveredElement?.element).toBe(block);
     expect(result.current.toolbarMode).toBe(true);
   });
 
@@ -557,6 +585,103 @@ describe('useImageHoverDetection toolbar dismiss', () => {
 
     expect(result.current.toolbarMode).toBe(false);
     expect(result.current.hoveredElement).toBeNull();
+  });
+});
+
+describe('resolveHoverableAnchorAtPoint image hit ownership', (): void => {
+  function resolveHit(target: HTMLElement, stack: Element[]): HoveredElement | null {
+    const original: PropertyDescriptor | undefined = Object.getOwnPropertyDescriptor(document, 'elementsFromPoint');
+    Object.defineProperty(document, 'elementsFromPoint', { configurable: true, value: (): Element[] => stack });
+    try {
+      return resolveHoverableAnchorAtPoint(target, 10, 10);
+    } finally {
+      if (original) Object.defineProperty(document, 'elementsFromPoint', original);
+      else Reflect.deleteProperty(document, 'elementsFromPoint');
+    }
+  }
+
+  it('keeps an empty accent below a card image selected as content', (): void => {
+    const card: HTMLDivElement = document.createElement('div');
+    const image: HTMLImageElement = document.createElement('img');
+    image.src = '/card-photo.jpg';
+    image.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 5);
+    const body: HTMLDivElement = document.createElement('div');
+    const accent: HTMLDivElement = document.createElement('div');
+    const title: HTMLHeadingElement = document.createElement('h3');
+    title.textContent = 'Card heading';
+    body.append(accent, title);
+    card.append(image, body);
+    expect(resolveHit(accent, [accent, body, card])).toEqual({ type: 'content', element: accent });
+  });
+
+  it('selects the actual image behind an empty overlay', (): void => {
+    const overlay: HTMLDivElement = document.createElement('div');
+    const image: HTMLImageElement = document.createElement('img');
+    image.src = '/covered-photo.jpg';
+    image.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 100);
+    expect(resolveHit(overlay, [overlay, image])).toMatchObject({ type: 'image', element: image });
+  });
+
+  it.each([
+    '<div>Sale ends Friday</div>',
+    '<div data-dev-content-key="hero.tagline"></div>',
+  ])('preserves content ownership over in-bounds media: %s', (markup: string): void => {
+    const host: HTMLDivElement = document.createElement('div');
+    host.innerHTML = markup;
+    const block: HTMLElement = host.firstElementChild as HTMLElement;
+    const image: HTMLImageElement = document.createElement('img');
+    image.src = '/covered-photo.jpg';
+    image.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 100);
+
+    expect(resolveHit(block, [block, image])).toEqual({ type: 'content', element: block });
+  });
+
+  it('selects the rendered image in a zero-size picture behind an empty overlay', (): void => {
+    const host: HTMLDivElement = document.createElement('div');
+    const picture: HTMLPictureElement = document.createElement('picture');
+    const image: HTMLImageElement = document.createElement('img');
+    image.src = '/covered-photo.jpg';
+    image.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 100);
+    picture.append(image);
+    const overlay: HTMLDivElement = document.createElement('div');
+    host.append(picture, overlay);
+
+    expect(resolveHit(overlay, [overlay, host])).toMatchObject({ type: 'image', element: image });
+  });
+
+  it('selects background video beneath an empty overlay with container selection enabled', (): void => {
+    const host: HTMLDivElement = document.createElement('div');
+    host.setAttribute('data-dev-id', 'hero');
+    host.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 1000, 800);
+    const video: HTMLVideoElement = document.createElement('video');
+    video.src = '/background.mp4';
+    video.style.pointerEvents = 'none';
+    video.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 1000, 800);
+    const overlay: HTMLDivElement = document.createElement('div');
+    host.append(video, overlay);
+    setContainerSelectEnabled(true);
+    try {
+      expect(resolveHit(overlay, [overlay, host])).toMatchObject({
+        type: 'image', element: video, isVideo: true,
+      });
+    } finally {
+      setContainerSelectEnabled(false);
+    }
+  });
+
+  it('selects pointer-events-none media returned through its hit-tested host', (): void => {
+    const host: HTMLDivElement = document.createElement('div');
+    const video: HTMLVideoElement = document.createElement('video');
+    video.src = '/background.mp4';
+    video.getBoundingClientRect = (): DOMRect => new DOMRect(0, 0, 100, 100);
+    const overlay: HTMLDivElement = document.createElement('div');
+    host.append(video, overlay);
+
+    expect(resolveHit(overlay, [overlay, host])).toMatchObject({
+      type: 'image',
+      element: video,
+      isVideo: true,
+    });
   });
 });
 

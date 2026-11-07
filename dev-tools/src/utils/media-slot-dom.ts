@@ -13,6 +13,22 @@ function extractSrcsetUrls(srcset: string): string[] {
 export const SLOT_URL_PREFIX_IMAGES: string = "/airo-assets/images/";
 export const SLOT_URL_PREFIX_VIDEOS: string = "/airo-assets/videos/";
 
+const previewImageSources: WeakMap<HTMLElement, { source: string; rendered: string }> = new WeakMap();
+
+export function getOriginalMediaSlotImageSource(image: HTMLElement): string | null {
+  const rendered: string | null = image.getAttribute("src");
+  const previous = previewImageSources.get(image);
+  return previous?.rendered === rendered ? previous.source : rendered;
+}
+
+/** Keep source identity across preview-only URL rewrites without trusting later DOM edits. */
+export function setVersionedMediaSlotImageSource(image: HTMLElement, versionedSource: string): void {
+  const source: string | null = getOriginalMediaSlotImageSource(image);
+  image.setAttribute("src", versionedSource);
+  if (source !== null) previewImageSources.set(image, { source, rendered: image.getAttribute("src") ?? versionedSource });
+  else previewImageSources.delete(image);
+}
+
 /** Extract the slot path from an /airo-assets/images/ or /airo-assets/videos/ URL. */
 export function extractSlotPath(url: string): { slotPath: string; prefix: string } | null {
   for (const prefix of [SLOT_URL_PREFIX_IMAGES, SLOT_URL_PREFIX_VIDEOS]) {
@@ -343,7 +359,7 @@ export function cacheBustPictureForSlot(picture: HTMLElement, slotPath: string, 
     const url: URL = new URL(fallbackImg.src, window.location.origin);
     url.searchParams.delete("src");
     url.searchParams.set("_t", String(timestamp));
-    fallbackImg.src = url.toString();
+    setVersionedMediaSlotImageSource(fallbackImg, url.toString());
   }
 }
 
@@ -363,7 +379,7 @@ export function restorePatchedHostBeforeVideo(video: HTMLVideoElement, slotPath:
     const url: URL = new URL(prevHost.src || `/airo-assets/images/${slotPath}`, window.location.origin);
     url.searchParams.delete("src");
     url.searchParams.set("_t", String(timestamp));
-    prevHost.src = url.toString();
+    setVersionedMediaSlotImageSource(prevHost, url.toString());
   } else if (prevHost.tagName === "PICTURE") {
     cacheBustPictureForSlot(prevHost, slotPath, timestamp);
   } else if (prevHost instanceof HTMLVideoElement) {
@@ -525,7 +541,7 @@ export function reconcileMediaSlotElement(
       const url: URL = new URL(img.src);
       url.searchParams.delete("src");
       url.searchParams.set("_t", String(timestamp));
-      img.src = url.toString();
+      setVersionedMediaSlotImageSource(img, url.toString());
     }
     return;
   }
