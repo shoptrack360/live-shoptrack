@@ -755,7 +755,7 @@ export default function HomePage() {
                       Corporate Portal Hub
                     </p>
                     <p className="text-sm leading-relaxed max-w-xs" style={{ color: 'hsl(var(--gateway-panel-text-mid))' }}>
-                      Aerospace shop floor operations — timesheets, QA, planning, and reporting in one secure platform.
+                      Aerospace shop floor operations — timesheets, QA, planning, and reporting. One secure platform. Real-time.
                     </p>
                   </div>
 
