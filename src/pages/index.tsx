@@ -415,6 +415,7 @@ export default function HomePage() {
   }, [authorized]);
   const [authError, setAuthError] = useState('');
   const [passkeyAvailable, setPasskeyAvailable] = useState(false);
+  const [passkeyChecked, setPasskeyChecked] = useState(false);
   const [passkeyLoading, setPasskeyLoading] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
@@ -597,9 +598,9 @@ export default function HomePage() {
 
   // Check if a passkey is registered for the entered username
   useEffect(() => {
-    if (!username.trim() || authorized) { setPasskeyAvailable(false); return; }
+    if (!username.trim() || authorized) { setPasskeyAvailable(false); setPasskeyChecked(false); return; }
     const t = setTimeout(() => {
-      checkPasskeyExists(username.trim()).then(setPasskeyAvailable).catch(() => setPasskeyAvailable(false));
+      checkPasskeyExists(username.trim()).then((has) => { setPasskeyAvailable(has); setPasskeyChecked(true); }).catch(() => { setPasskeyAvailable(false); setPasskeyChecked(true); });
     }, 400);
     return () => clearTimeout(t);
   }, [username, authorized]);
@@ -843,6 +844,45 @@ export default function HomePage() {
                       </p>
                     </div>
 
+                    {/* Biometric / Passkey — prominent, always visible above the form */}
+                    <motion.button
+                      type="button"
+                      onClick={passkeyAvailable ? handlePasskeyLogin : undefined}
+                      disabled={passkeyLoading || (!passkeyAvailable && passkeyChecked && username.trim().length > 0)}
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-sm text-[10px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-200"
+                      style={{
+                        background: passkeyAvailable
+                          ? 'hsl(var(--primary) / 0.1)'
+                          : 'hsl(var(--card))',
+                        border: passkeyAvailable
+                          ? '1px solid hsl(var(--primary) / 0.6)'
+                          : '1px solid hsl(var(--border))',
+                        color: passkeyAvailable
+                          ? 'hsl(var(--primary))'
+                          : 'hsl(var(--muted-foreground) / 0.5)',
+                        cursor: passkeyAvailable ? 'pointer' : 'default',
+                      }}
+                      whileHover={passkeyAvailable ? { filter: 'brightness(1.1)' } : {}}
+                      whileTap={passkeyAvailable ? { scale: 0.98 } : {}}>
+                      <span className="flex items-center gap-2">
+                        <Fingerprint size={13} />
+                        {passkeyLoading
+                          ? 'Verifying…'
+                          : passkeyAvailable
+                            ? 'Use Passkey / Biometric'
+                            : 'Biometric Login'}
+                      </span>
+                      <span className="text-[8px] tracking-[0.15em] opacity-60">
+                        {passkeyAvailable
+                          ? 'FIDO2 ✓'
+                          : username.trim().length === 0
+                            ? 'Enter ID first'
+                            : passkeyChecked
+                              ? 'Not enrolled'
+                              : 'Checking…'}
+                      </span>
+                    </motion.button>
+
                     {/* Portal ID field */}
                     <div className="flex flex-col gap-1">
                       <label htmlFor="username-desktop" className="text-[9px] tracking-[0.2em] uppercase font-mono font-semibold" style={{ color: 'hsl(var(--muted-foreground))' }}>
@@ -897,30 +937,7 @@ export default function HomePage() {
                         placeholder={home.passcodePlaceholder} />
                     </div>
 
-                    {/* Passkey / Biometric row — shown when available */}
-                    {passkeyAvailable && (
-                      <motion.button
-                        type="button"
-                        onClick={handlePasskeyLogin}
-                        disabled={passkeyLoading}
-                        className="w-full flex items-center justify-between px-3 py-2 rounded-sm text-[10px] font-mono font-semibold tracking-[0.1em] uppercase transition-colors duration-150"
-                        style={{
-                          background: 'hsl(var(--primary) / 0.06)',
-                          border: '1px solid hsl(var(--primary) / 0.35)',
-                          color: 'hsl(var(--primary))'
-                        }}
-                        initial={{ opacity: 0, y: 4 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.2, ease: 'easeOut' as const }}
-                        whileHover={{ filter: 'brightness(1.1)' }}
-                        whileTap={{ scale: 0.98 }}>
-                        <span className="flex items-center gap-1.5">
-                          <Fingerprint size={12} />
-                          {passkeyLoading ? 'Verifying…' : 'Use Passkey / Biometric'}
-                        </span>
-                        <span className="text-[8px] tracking-[0.15em] opacity-70">FIDO2</span>
-                      </motion.button>
-                    )}
+                    {/* Passkey / Biometric row — moved above username, removed from here */}
 
                     {/* Authorize button */}
                     <motion.button
