@@ -5,33 +5,44 @@
  *   wo_number    VARCHAR(64) NULL  — WO number from MRP/import
  *   qty_imported INT NOT NULL DEFAULT 0 — permanent count of units received from MRP
  *
- * Uses separate ALTER statements per column with duplicate-column error swallowed,
- * since MySQL < 8.0.3 does not support ADD COLUMN IF NOT EXISTS.
+ * Uses information_schema pre-check (same pattern as migrate-inventory-stages.ts)
+ * so it is fully safe to re-run on a DB that already has the columns.
  */
-import { db } from './index.js';
-import { sql } from 'drizzle-orm';
-
-async function addColumnSafe(ddl: string, label: string): Promise<void> {
-  try {
-    await db.execute(sql.raw(ddl));
-    console.log('[migrate] inventory_tracker: ' + label + ' column added');
-  } catch (err) {
-    const msg = String(err);
-    if (msg.includes('Duplicate column') || msg.includes('1060')) {
-      console.log('[migrate] inventory_tracker: ' + label + ' already present, skipping');
-    } else {
-      throw err;
-    }
-  }
-}
+import { getDatabaseCredentials } from './config.js';
+import mysql from 'mysql2/promise';
 
 export async function migrateInventoryWoImported(): Promise<void> {
-  await addColumnSafe(
-    'ALTER TABLE inventory_tracker ADD COLUMN wo_number VARCHAR(64) NULL',
-    'wo_number'
+  const creds = getDatabaseCredentials();
+  const conn = await mysql.createConnection({
+    host: creds.host,
+    port: creds.port,
+    user: creds.user,
+    password: creds.password,
+    database: creds.database,
+    ssl: { rejectUnauthorized: false },
+  });
+
+  const [rows] = await conn.execute<mysql.RowDataPacket[]>(
+    `SELECT COLUMN_NAME FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'inventory_tracker'
+       AND COLUMN_NAME IN ('wo_number', 'qty_imported')`,
+    [creds.database],
   );
-  await addColumnSafe(
-    'ALTER TABLE inventory_tracker ADD COLUMN qty_imported INT NOT NULL DEFAULT 0',
-    'qty_imported'
-  );
+  const existing = new Set((rows as mysql.RowDataPacket[]).map((r) => r.COLUMN_NAME as string));
+
+  if (!existing.has('wo_number')) {
+    await conn.execute(`ALTER TABLE inventory_tracker ADD COLUMN wo_number VARCHAR(64) NULL`);
+    console.log('[migrate] inventory_tracker: wo_number added');
+  } else {
+    console.log('[migrate] inventory_tracker: wo_number already present, skipping');
+  }
+
+  if (!existing.has('qty_imported')) {
+    await conn.execute(`ALTER TABLE inventory_tracker ADD COLUMN qty_imported INT NOT NULL DEFAULT 0`);
+    console.log('[migrate] inventory_tracker: qty_imported added');
+  } else {
+    console.log('[migrate] inventory_tracker: qty_imported already present, skipping');
+  }
+
+  await conn.end();
 }

@@ -9918,6 +9918,26 @@
       "classifiedAt": 1794023460964,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794023416652_file_7ztp9f0CrM.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00A8E8",
+        "#FF6B35",
+        "#1A2332"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an existing corporate portal (ShopTrack 360) showing branding, headline, and descriptive copy. User is referencing this as an example of messaging already in use.",
+      "fileName": "screenshot-2026-11-07T16-17-06.jpg",
+      "classifiedAt": 1794068273491,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794068226911_file_nI3VpCbF7h.jpg"
     }
   ]
 }

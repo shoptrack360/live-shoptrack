@@ -29,7 +29,7 @@ import { migrateSupportIssues } from "./db/migrate-support-issues.js";
 import { migrateInventoryStages } from "./db/migrate-inventory-stages.js";
 import { migrateQaPhoto } from "./db/migrate-qa-photo.js";
 import { migrateInventorySummaryCols } from "./db/migrate-inventory-summary-cols.js";
-import { migrateInventoryWoImported } from "./db/migrate-inventory-wo-imported.js";
+import { migrateInventoryWoImported } from "./db/migrate-inventory-wo-imported.js"; // v2
 import { migratePasskeys } from "./db/migrate-passkeys.js";
 import { migrateTaskPlanningRevLevel } from "./db/migrate-task-planning-rev-level.js";
 import { migrateNcrSequences } from "./db/migrate-ncr-sequences.js";
