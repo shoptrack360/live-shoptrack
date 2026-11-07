@@ -9864,6 +9864,38 @@
       "classifiedAt": 1794019386912,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794019271961_file_PpJydYFDqe.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a receiving inspection log or inventory management system showing part records with timestamps and status columns. User is requesting confirmation/review before providing further instructions.",
+      "fileName": "screenshot-2026-11-07T03-42-53.jpg",
+      "classifiedAt": 1794023030448,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794022973615_file_Uv7-9uQU6M.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an inspection log database showing part records with status updates (Approved, RCR, Quarantine, Stocked). The user is requesting confirmation of the data before providing further instructions.",
+      "fileName": "screenshot-2026-11-07T03-41-58.jpg",
+      "classifiedAt": 1794023030766,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794022918753_file_EPNVHZb8qd.jpg"
     }
   ]
 }
