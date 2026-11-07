@@ -74,7 +74,7 @@ export default function Website({
     <div className={cn(
       layout.minHeight !== false && "min-h-screen",
       getBackgroundClass(),
-      "flex flex-col",
+      "flex flex-col w-full overflow-x-hidden",
       className
     )}>
       {children}
