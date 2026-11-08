@@ -989,8 +989,9 @@ export default function ReceivingPage() {
             className="flex items-center justify-between mb-8"
           >
             <div>
-              <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>
-                <span>{receiving.meta.brandLabel}</span>
+              <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1">
+                <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+                <span style={{ color: 'hsl(var(--accent))' }}>360</span>
               </p>
               <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
                 <span>{receiving.meta.pageTitle}</span>

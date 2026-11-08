@@ -9954,6 +9954,22 @@
       "classifiedAt": 1794113826325,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794113681017_file_ClJeks-KtH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot showing a UI element (badge) with the text 'SHOPTRACK 360', provided as a reference to a bug or issue that needs fixing on the site.",
+      "fileName": "screenshot-2026-11-08T05-38-13.jpg",
+      "classifiedAt": 1794116354244,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794116293363_file_yTTawOd9cN.jpg"
     }
   ]
 }
