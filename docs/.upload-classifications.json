@@ -10125,6 +10125,22 @@
       "classifiedAt": 1794121553980,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794121497115_file_loAjfcoI96.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order management interface showing a clock-in form and timesheet log. User is reporting a bug where an in-progress work order is not displaying in the Active Sessions section.",
+      "fileName": "screenshot-2026-11-08T07-11-41.jpg",
+      "classifiedAt": 1794121992861,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794121902446_file_DguW2MlURn.jpg"
     }
   ]
 }
