@@ -488,6 +488,8 @@ app.post("/api/portal/auth", portal__auth__post);
 app.get("/api/portal/delivery-events", portal__delivery_events__get);
 app.get("/api/portal/delivery-readiness", portal__delivery_readiness__get);
 app.post("/api/portal/delivery-readiness/send-qa", portal__delivery_readiness__send_qa__post);
+import portal__product_lines__get from "./api/portal/product-lines/GET.js";
+app.get("/api/portal/product-lines", portal__product_lines__get);
 app.get("/api/portal/kpis", portal__kpis__get);
 app.get("/api/portal/kpis/history", portal__kpis__history__get);
 app.get("/api/portal/kpis/performance", portal__kpis__performance__get);

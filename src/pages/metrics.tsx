@@ -14,14 +14,14 @@
  *   6. Inventory Status — stacked bar
  *   7. S/N Delivery Overview — KPI cards
  */
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
 } from 'recharts';
-import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock, SlidersHorizontal, Search, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useMetrics, type AircraftMetric } from '@/hooks/useMetrics';
 import { useRedTaggedTools } from '@/hooks/useRedTaggedTools';
@@ -38,6 +38,98 @@ function useViewportWidth() {
     return () => window.removeEventListener('resize', onResize);
   }, [onResize]);
   return width;
+}
+
+// ── Live clock ───────────────────────────────────────────────────────────────
+function LiveClock() {
+  const [time, setTime] = useState(() => new Date());
+  const rafRef = useRef<number | null>(null);
+  useEffect(() => {
+    let last = -1;
+    function tick() {
+      const now = new Date();
+      if (now.getSeconds() !== last) { last = now.getSeconds(); setTime(new Date(now)); }
+      rafRef.current = requestAnimationFrame(tick);
+    }
+    rafRef.current = requestAnimationFrame(tick);
+    return () => { if (rafRef.current !== null) cancelAnimationFrame(rafRef.current); };
+  }, []);
+  const hh = String(time.getHours()).padStart(2, '0');
+  const mm = String(time.getMinutes()).padStart(2, '0');
+  const ss = String(time.getSeconds()).padStart(2, '0');
+  return (
+    <div className="flex items-center gap-1 shrink-0 select-none" aria-label="Current time">
+      <span className="text-[18px] font-mono font-bold tabular-nums tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
+        {hh}:{mm}
+      </span>
+      <span className="text-[12px] font-mono tabular-nums" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        : {ss}
+      </span>
+    </div>
+  );
+}
+
+// ── Searchable S/N dropdown ───────────────────────────────────────────────────
+function SnDropdown({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: string[] }) {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const filtered = useMemo(() => options.filter((o) => o.toLowerCase().includes(search.toLowerCase())), [options, search]);
+  return (
+    <div className="relative" style={{ minWidth: 0 }}>
+      <button
+        onClick={() => setOpen((p) => !p)}
+        className="flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-mono w-full"
+        style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--metrics-select-border))', color: 'hsl(var(--metrics-select-text))' }}>
+        <Search size={12} style={{ color: 'hsl(var(--muted-foreground))' }} />
+        <span className="flex-1 text-left truncate">{value || '— All S/N —'}</span>
+      </button>
+      {open && (
+        <div className="absolute top-full mt-1 left-0 right-0 z-50 rounded-md overflow-hidden shadow-xl"
+          style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))' }}>
+          <div className="p-2 border-b" style={{ borderColor: 'hsl(var(--metrics-border))' }}>
+            <input autoFocus value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search S/N…"
+              className="w-full bg-transparent text-[12px] font-mono outline-none px-1" style={{ color: 'hsl(var(--foreground))' }} />
+          </div>
+          <div className="max-h-52 overflow-y-auto">
+            <button onClick={() => { onChange(''); setOpen(false); setSearch(''); }}
+              className="w-full text-left px-3 py-1.5 text-[12px] font-mono hover:bg-white/5 transition-colors"
+              style={{ color: 'hsl(var(--muted-foreground))' }}>— All S/N —</button>
+            {filtered.map((o) => (
+              <button key={o} onClick={() => { onChange(o); setOpen(false); setSearch(''); }}
+                className="w-full text-left px-3 py-1.5 text-[12px] font-mono hover:bg-white/5 transition-colors"
+                style={{ color: value === o ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>{o}</button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ── Product line dropdown ─────────────────────────────────────────────────────
+function LineDropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [lines, setLines] = useState<string[]>([]);
+  useEffect(() => {
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token');
+    fetch('/api/portal/product-lines', { headers: token ? { 'X-Portal-Token': token } : {} })
+      .then((r) => r.ok ? r.json() as Promise<{ id: number; name: string }[]> : Promise.resolve([]))
+      .then((rows) => setLines(rows.map((r) => r.name)))
+      .catch(() => {});
+  }, []);
+  if (lines.length === 0) return null;
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-[11px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--metrics-text-mid))' }}>Line</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}
+        className="text-[12px] font-mono rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
+        style={{ background: 'hsl(var(--metrics-select-bg))', color: 'hsl(var(--metrics-select-text))', border: '1px solid hsl(var(--metrics-select-border))', minWidth: '110px' }}>
+        <option value="" style={{ background: 'hsl(var(--metrics-select-option-bg))' }}>— All Lines —</option>
+        {lines.map((l) => (
+          <option key={l} value={l} style={{ background: 'hsl(var(--metrics-select-option-bg))' }}>{l}</option>
+        ))}
+      </select>
+    </div>
+  );
 }
 
 // ── Colour tokens — resolved from CSS vars at runtime ─────────────────────────
@@ -314,11 +406,14 @@ function ProductivityGauge({ actual, target }: { actual: number; target: number 
 export default function MetricsPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  // Optional ?line=TF-200 query param — filters metrics to a specific product line
-  const lineParam = searchParams.get('line') ?? undefined;
+  // ?line=TF-200 query param seeds the initial line filter; user can change it via dropdown
+  const lineParamInit = searchParams.get('line') ?? '';
   const [authed, setAuthed] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const [snFilter, setSnFilter] = useState('');
+  const [lineFilter, setLineFilter] = useState(lineParamInit);
+  const [showAll, setShowAll] = useState(false);
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const vw = useViewportWidth();
   /** true when the viewport is phone/portrait-tablet width */
   const isMobile = vw < 768;
@@ -329,6 +424,7 @@ export default function MetricsPage() {
     if (token) setAuthed(true);
   }, []);
 
+  const lineParam = lineFilter || undefined;
   const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useMetrics(authed, lineParam);
   const { tools: redTaggedTools } = useRedTaggedTools(authed);
 
@@ -358,9 +454,12 @@ export default function MetricsPage() {
     );
   }
 
-  const aircraft = (data?.aircraft ?? []).filter((a) =>
+  const allAircraftFiltered = (data?.aircraft ?? []).filter((a) =>
     snFilter === '' || a.sn === snFilter
   );
+  // Cap at 10 unless user toggled "Show all"
+  const aircraft = showAll ? allAircraftFiltered : allAircraftFiltered.slice(0, 10);
+  const hasMore = allAircraftFiltered.length > 10;
 
   // ── Chart data builders ────────────────────────────────────────────────────
 
@@ -477,44 +576,74 @@ export default function MetricsPage() {
 
       {/* ── Header ── */}
       <div
-        className="sticky top-0 z-10 flex flex-col px-4 py-2 gap-2"
+        className="sticky top-0 z-20 flex flex-col sm:flex-row sm:items-center sm:justify-between px-4 sm:px-6 py-2 sm:py-3 gap-2"
         style={{ background: 'hsl(var(--metrics-header))', borderBottom: '1px solid hsl(var(--metrics-border-header))' }}>
 
-        {/* Row 1: Back · Title · Status */}
-        <div className="flex items-center justify-between gap-3">
+        {/* Left group: back + eyebrow/title + clock */}
+        <div className="flex items-center justify-between gap-3 min-w-0">
           <button
             onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
-            className="flex items-center gap-1.5 text-[11px] font-mono transition-colors shrink-0"
+            className="flex items-center gap-1.5 text-[12px] font-mono transition-colors shrink-0"
             style={{ color: 'hsl(var(--muted-foreground))' }}
             onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
             onMouseLeave={(e) => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}>
-            <ArrowLeft size={13} />
+            <ArrowLeft size={14} />
             Workspace
           </button>
 
-          <div className="flex items-center gap-2">
-            <Activity size={14} style={{ color: 'hsl(var(--primary))' }} />
-            <span className="text-[12px] font-mono font-semibold tracking-[0.08em]" style={{ color: 'hsl(var(--foreground))' }}>
-              PULSE-DASH
-            </span>
+          <div className="flex items-center gap-2 min-w-0">
+            <Activity size={16} className="shrink-0" style={{ color: 'hsl(var(--primary))' }} />
+            <div className="flex flex-col leading-none min-w-0">
+              <span className="text-[9px] font-mono tracking-[0.18em] uppercase" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+                <span style={{ color: 'hsl(var(--portal-status-amber, var(--primary)))' }}>360</span>
+              </span>
+              <span className="text-[13px] font-mono font-bold tracking-[0.1em] truncate" style={{ color: 'hsl(var(--foreground))' }}>
+                <span>{metrics.header.title}</span>
+              </span>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
-            {loading && <RefreshCw size={12} className="animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />}
+          {/* Live clock — always visible */}
+          <LiveClock />
+        </div>
+
+        {/* Right group: filters (desktop) + status */}
+        <div className="flex items-center gap-2 sm:gap-3">
+
+          {/* Desktop filters */}
+          <div className="hidden sm:flex items-center gap-2">
+            <LineDropdown value={lineFilter} onChange={(v) => { setLineFilter(v); setSnFilter(''); }} />
+            <span className="text-[11px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/N</span>
+            <div className="w-44">
+              <SnDropdown value={snFilter} onChange={setSnFilter} options={(data?.aircraft ?? []).map((a) => a.sn)} />
+            </div>
+          </div>
+
+          {/* Mobile: filter icon button */}
+          <button
+            className="sm:hidden flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[12px] font-mono transition-colors"
+            style={{ background: filterDrawerOpen ? 'hsl(var(--primary) / 0.15)' : 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--metrics-select-border))', color: 'hsl(var(--foreground))' }}
+            onClick={() => setFilterDrawerOpen((p) => !p)}>
+            <SlidersHorizontal size={13} />
+            {(lineFilter || snFilter) ? <span className="w-1.5 h-1.5 rounded-full" style={{ background: 'hsl(var(--primary))' }} /> : null}
+          </button>
+
+          {/* Status indicators */}
+          <div className="flex items-center gap-2 shrink-0">
+            {loading && <RefreshCw size={13} className="animate-spin" style={{ color: 'hsl(var(--muted-foreground))' }} />}
             {lastPolled && !loading && (
-              <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
+              <span className="text-[10px] font-mono hidden md:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
                 polled {lastPolled.toLocaleTimeString()}
               </span>
             )}
             {lastUpdated && (
-              <span
-                className="text-[9px] font-mono hidden sm:block transition-colors duration-500"
+              <span className="text-[10px] font-mono hidden md:block transition-colors duration-500"
                 style={{ color: dataChanged ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))' }}>
                 updated {lastUpdated.toLocaleTimeString()}
               </span>
             )}
-            <div
-              className="w-1.5 h-1.5 rounded-full transition-colors duration-500"
+            <div className="w-2 h-2 rounded-full transition-colors duration-500"
               style={{
                 background: error
                   ? 'hsl(var(--portal-status-red))'
@@ -525,28 +654,45 @@ export default function MetricsPage() {
               }} />
           </div>
         </div>
-
-        {/* Row 2: S/N filter — full width on mobile, right-aligned on desktop */}
-        <div className="flex items-center gap-2 sm:justify-end">
-          <span className="text-[10px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/N</span>
-          <select
-            value={snFilter}
-            onChange={(e) => setSnFilter(e.target.value)}
-            className="flex-1 sm:flex-none text-[12px] font-mono rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
-            style={{
-              background: 'hsl(var(--metrics-select-bg))',
-              color: 'hsl(var(--metrics-select-text))',
-              border: '1px solid hsl(var(--metrics-select-border))',
-              minWidth: '140px',
-            }}>
-            <option value="" style={{ background: 'hsl(var(--metrics-select-option-bg))' }}>— All Aircraft —</option>
-            {(data?.aircraft ?? []).map((a) => (
-              <option key={a.sn} value={a.sn} style={{ background: 'hsl(var(--metrics-select-option-bg))' }}>{a.sn}</option>
-            ))}
-          </select>
-        </div>
-
       </div>
+
+      {/* ── Mobile filter drawer ── */}
+      <AnimatePresence>
+        {filterDrawerOpen && (
+          <motion.div
+            key="filter-drawer"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden sm:hidden"
+            style={{ background: 'hsl(var(--metrics-surface))', borderBottom: '1px solid hsl(var(--metrics-border))' }}>
+            <div className="px-4 py-3 flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-mono uppercase tracking-widest" style={{ color: 'hsl(var(--muted-foreground))' }}>Filters</span>
+                <button onClick={() => setFilterDrawerOpen(false)} style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  <X size={14} />
+                </button>
+              </div>
+              <LineDropdown value={lineFilter} onChange={(v) => { setLineFilter(v); setSnFilter(''); }} />
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/N</span>
+                <div className="flex-1">
+                  <SnDropdown value={snFilter} onChange={setSnFilter} options={(data?.aircraft ?? []).map((a) => a.sn)} />
+                </div>
+              </div>
+              {(lineFilter || snFilter) && (
+                <button
+                  onClick={() => { setLineFilter(''); setSnFilter(''); }}
+                  className="text-[11px] font-mono text-left transition-colors"
+                  style={{ color: 'hsl(var(--portal-status-red))' }}>
+                  Clear filters
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── Red-tagged tool banner ── */}
       <AnimatePresence>
@@ -820,7 +966,7 @@ export default function MetricsPage() {
               </ChartCard>
             </div>
 
-            {/* ── Row 7: Delivery cards ── */}
+            {/* Row 7: Delivery cards */}
             <ChartCard titleNode={<span>{metrics.charts.delivery}</span>}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                 {aircraft.map((a) => (
@@ -828,6 +974,22 @@ export default function MetricsPage() {
                 ))}
               </div>
             </ChartCard>
+
+            {/* Show all toggle */}
+            {hasMore && (
+              <div className="flex justify-center pt-1 pb-2">
+                <button
+                  onClick={() => setShowAll((p) => !p)}
+                  className="text-[11px] font-mono px-4 py-1.5 rounded-md transition-colors"
+                  style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', color: 'hsl(var(--muted-foreground))' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}>
+                  {showAll
+                    ? `Show first 10 of ${allAircraftFiltered.length}`
+                    : `Show all ${allAircraftFiltered.length} aircraft`}
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>

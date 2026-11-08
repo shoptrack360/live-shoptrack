@@ -329,15 +329,43 @@ function EmptyState({ message, icon: Icon = Activity }: { message: string; icon?
   );
 }
 
+// ── Product line dropdown ────────────────────────────────────────────────────
+function LineDropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const [lines, setLines] = useState<string[]>([]);
+  useEffect(() => {
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
+    fetch('/api/portal/product-lines', { headers: token ? { 'X-Portal-Token': token } : {} })
+      .then((r) => r.ok ? r.json() as Promise<{ id: number; name: string }[]> : Promise.resolve([]))
+      .then((rows) => setLines(rows.map((r) => r.name)))
+      .catch(() => {});
+  }, []);
+  if (lines.length === 0) return null;
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="text-[11px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--metrics-text-mid))' }}>Line</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}
+        className="text-[12px] font-mono rounded-md px-2.5 py-1.5 outline-none cursor-pointer"
+        style={{ background: 'hsl(var(--metrics-select-bg))', color: 'hsl(var(--metrics-select-text))', border: '1px solid hsl(var(--metrics-select-border))', minWidth: '110px' }}>
+        <option value="" style={{ background: 'hsl(var(--metrics-select-option-bg))' }}>— All Lines —</option>
+        {lines.map((l) => (
+          <option key={l} value={l} style={{ background: 'hsl(var(--metrics-select-option-bg))' }}>{l}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 // ── Main page ─────────────────────────────────────────────────────────────────
 export default function GDashPage() {
   const navigate  = useNavigate();
   const [searchParams] = useSearchParams();
-  // Optional ?line=TF-200 query param — filters all data to a specific product line
-  const lineParam = searchParams.get('line') ?? undefined;
-  const [authed,   setAuthed]   = useState(false);
-  const [hydrated, setHydrated] = useState(false);
-  const [snFilter, setSnFilter] = useState('');
+  // ?line=TF-200 query param seeds the initial line filter; user can change via dropdown
+  const lineParamInit = searchParams.get('line') ?? '';
+  const [authed,      setAuthed]      = useState(false);
+  const [hydrated,    setHydrated]    = useState(false);
+  const [snFilter,    setSnFilter]    = useState('');
+  const [lineFilter,  setLineFilter]  = useState(lineParamInit);
+  const [showAll,     setShowAll]     = useState(false);
 
   useEffect(() => {
     setHydrated(true);
@@ -347,6 +375,7 @@ export default function GDashPage() {
     if (token) setAuthed(true);
   }, []);
 
+  const lineParam = lineFilter || undefined;
   const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useGDash(authed, lineParam);
   const { tools: redTaggedTools }             = useRedTaggedTools(authed);
 
@@ -371,9 +400,12 @@ export default function GDashPage() {
   }
 
   // ── Filtered aircraft ────────────────────────────────────────────────────
-  const allAircraft = data?.metrics.aircraft ?? [];
-  const aircraft    = snFilter ? allAircraft.filter((a) => a.sn === snFilter) : allAircraft;
-  const snOptions   = allAircraft.map((a) => a.sn);
+  const allAircraft        = data?.metrics.aircraft ?? [];
+  const allAircraftFiltered = snFilter ? allAircraft.filter((a) => a.sn === snFilter) : allAircraft;
+  // Cap at 10 unless user toggled "Show all"
+  const aircraft  = showAll ? allAircraftFiltered : allAircraftFiltered.slice(0, 10);
+  const hasMore   = allAircraftFiltered.length > 10;
+  const snOptions = allAircraft.map((a) => a.sn);
 
   // ── KPI totals ───────────────────────────────────────────────────────────
   const totalNcrs      = aircraft.reduce((s, a) => s + a.ncrCount, 0);
@@ -573,8 +605,9 @@ export default function GDashPage() {
           <LiveClock />
         </div>
 
-        {/* Row 2 on mobile: S/N selector full-width */}
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        {/* Row 2 on mobile: filters full-width */}
+        <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+          <LineDropdown value={lineFilter} onChange={(v) => { setLineFilter(v); setSnFilter(''); }} />
           <span className="text-[11px] font-mono uppercase tracking-widest shrink-0" style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/N</span>
           <div className="flex-1 sm:flex-none sm:w-44">
             <SnDropdown value={snFilter} onChange={setSnFilter} options={snOptions} />
@@ -956,12 +989,28 @@ export default function GDashPage() {
               )}
             </Panel>
 
-            {/* ── Bottom: S/N Delivery Overview ── */}
+            {/* Bottom: S/N Delivery Overview */}
             <Panel titleNode={<span>{gdash.panels.delivery}</span>}>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
                 {aircraft.map((a) => <DeliveryCard key={a.sn} metric={a} />)}
               </div>
             </Panel>
+
+            {/* Show all toggle */}
+            {hasMore && (
+              <div className="flex justify-center pt-1 pb-2">
+                <button
+                  onClick={() => setShowAll((p) => !p)}
+                  className="text-[11px] font-mono px-4 py-1.5 rounded-md transition-colors"
+                  style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', color: 'hsl(var(--muted-foreground))' }}
+                  onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}
+                  onMouseLeave={(e) => (e.currentTarget.style.color = 'hsl(var(--muted-foreground))')}>
+                  {showAll
+                    ? `Show first 10 of ${allAircraftFiltered.length}`
+                    : `Show all ${allAircraftFiltered.length} aircraft`}
+                </button>
+              </div>
+            )}
 
           </>
         )}
