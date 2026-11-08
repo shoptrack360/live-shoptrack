@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { qaNcrReports, aircraftSummary } from '../../../db/schema.js';
+import { qaNcrReports, aircraft } from '../../../db/schema.js';
 import { desc, inArray, and, gte, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -16,9 +16,9 @@ export default async function handler(req: Request, res: Response) {
     let tenantSnList: string[] = [];
     try {
       const tenantAircraft = await db
-        .select({ sn: aircraftSummary.aircraftNumber })
-        .from(aircraftSummary)
-        .where(eq(aircraftSummary.tenantId, tenant.id));
+        .select({ sn: aircraft.serialNumber })
+        .from(aircraft)
+        .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)));
       tenantSnList = tenantAircraft.map((r) => r.sn);
     } catch (scopeErr) {
       console.error('[qa-ncr] Failed to scope tenant aircraft:', String(scopeErr));

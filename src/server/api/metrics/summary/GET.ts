@@ -16,7 +16,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraftSummary, taskPlanning, taskTimesheets, tenants, teamHours, ncrWorkflow } from '../../../db/schema.js';
+import { aircraft, taskPlanning, taskTimesheets, tenants, teamHours, ncrWorkflow } from '../../../db/schema.js';
 import { eq, sql, and, notLike } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
@@ -47,12 +47,16 @@ export default async function handler(_req: Request, res: Response) {
       .where(eq(tenants.id, tenant.id));
     const globalBenchmark = tenantRows[0]?.plannedProductivity ?? 85;
 
-    // 1. Aircraft summary rows — up to 10 most recent S/Ns
+    // 1. Active aircraft from registry — source of truth for S/N list
     const summaryRows = await db
-      .select()
-      .from(aircraftSummary)
-      .where(eq(aircraftSummary.tenantId, tenant.id))
-      .limit(10);
+      .select({
+        aircraftNumber:      aircraft.serialNumber,
+        promiseDeliveryDate: aircraft.promiseDeliveryDate,
+        deliveryDate:        aircraft.deliveryDate,
+        productLine:         aircraft.productLine,
+      })
+      .from(aircraft)
+      .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)));
 
     if (summaryRows.length === 0) {
       return res.json({ aircraft: [] });
@@ -322,7 +326,7 @@ export default async function handler(_req: Request, res: Response) {
     );
 
     // Compose final response
-    const aircraft = snList.map((sn) => {
+    const aircraftList = snList.map((sn) => {
       const summary = summaryRows.find((r) => normSN(r.aircraftNumber) === sn)!;
       const tasks   = taskMap[sn]   ?? { completed: 0, inProgress: 0, notStarted: 0 };
       const hours   = hoursMap[sn]  ?? { actual: 0, planned: 0, rework: 0, plannedProdSum: 0, plannedProdCount: 0 };
@@ -385,7 +389,7 @@ export default async function handler(_req: Request, res: Response) {
       };
     });
 
-    res.json({ aircraft });
+    res.json({ aircraft: aircraftList });
   } catch (err) {
     res.status(500).json({ error: 'Failed to load metrics', message: String(err) });
   }

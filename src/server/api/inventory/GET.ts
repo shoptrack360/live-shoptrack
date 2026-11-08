@@ -11,8 +11,8 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../db/index.js';
-import { inventoryTracker, aircraftSummary } from '../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { inventoryTracker, aircraft } from '../../db/schema.js';
+import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
@@ -20,13 +20,13 @@ export default async function handler(req: Request, res: Response) {
     const tenant = getTenant(res);
     const { sn, wo, status } = req.query as Record<string, string | undefined>;
 
-    // Resolve the set of aircraft numbers that belong to this tenant
-    const summaryRows = await db
-      .select({ aircraftNumber: aircraftSummary.aircraftNumber })
-      .from(aircraftSummary)
-      .where(eq(aircraftSummary.tenantId, tenant.id));
+    // Resolve the set of aircraft serial numbers that belong to this tenant
+    const registryRows = await db
+      .select({ aircraftNumber: aircraft.serialNumber })
+      .from(aircraft)
+      .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)));
 
-    const tenantSNs = new Set(summaryRows.map((r) => r.aircraftNumber.trim()));
+    const tenantSNs = new Set(registryRows.map((r) => r.aircraftNumber.trim()));
 
     // Fetch all inventory rows
     const rows = await db
