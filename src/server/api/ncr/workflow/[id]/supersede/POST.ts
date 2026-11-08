@@ -34,8 +34,9 @@ export default async function handler(req: Request, res: Response) {
       // Mark original as superseded
       await db.update(recNcrForms).set({ supersededBy: newNumber, ncrStatus: 'SUPERSEDED' }).where(eq(recNcrForms.id, originalId));
 
-      // Create new NCR
+      // Create new NCR — inherit tenantId from the original row
       const [result] = await db.insert(recNcrForms).values({
+        tenantId: orig.tenantId,
         recNcrNumber: newNumber,
         poNumber: orig.poNumber,
         kitNumber: orig.kitNumber,
@@ -63,7 +64,9 @@ export default async function handler(req: Request, res: Response) {
 
     await db.update(ncrWorkflow).set({ supersededBy: newNumber, ncrStatus: 'SUPERSEDED' }).where(eq(ncrWorkflow.id, originalId));
 
+    // Inherit tenantId from the original row
     const [result] = await db.insert(ncrWorkflow).values({
+      tenantId: orig.tenantId,
       ncrNumber: newNumber,
       aircraftSN: orig.aircraftSN,
       taskNumber: orig.taskNumber ?? null,
