@@ -27,6 +27,7 @@ import {
   RecNcrReport,
   ActualHoursReport,
   WoTrackerHoursReport,
+  QaWoReport,
   QaActivitiesReport,
   RecInspectionReport,
   ToolingCertStatusReport,
@@ -296,6 +297,7 @@ export default function ReportsPanelContent({
       case 'wo-timesheet': return <WoTimesheetReport filters={filters} period={activePeriod} />;
       case 'qa-task': return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'qa-ncr': return <QaNcrReport filters={filters} period={activePeriod} />;
+      case 'qa-wo': return <QaWoReport filters={filters} period={activePeriod} />;
       case 'ncr-log': return <NcrLogReport filters={filters} period={activePeriod} />;
       case 'inventory': return <InventoryReport filters={filters} period={activePeriod} />;
       case 'rec-ncr': return <RecNcrReport filters={filters} period={activePeriod} />;
