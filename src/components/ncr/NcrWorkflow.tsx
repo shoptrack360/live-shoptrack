@@ -195,9 +195,11 @@ function Section({
 
 // ── Sign button ───────────────────────────────────────────────────────────────
 /**
- * ReAuthModal — inline passcode re-verification for Steps 5 & 6.
- * Hits /api/ncr/auth with the current username; on success calls onVerified
- * with the confirmed stamp number from the server response.
+ * ReAuthModal — stamp number re-verification for Steps 5 & 6.
+ * Hits /api/ncr/sign-verify with the current username + stamp number.
+ * On success calls onVerified with the confirmed stamp number.
+ *
+ * Uses a dedicated endpoint + limiter — does NOT share the login rate-limit bucket.
  */
 function ReAuthModal({
   username,
@@ -210,26 +212,26 @@ function ReAuthModal({
   onVerified: (stampNumber: string | null) => void;
   onCancel: () => void;
 }) {
-  const [passcode, setPasscode] = useState('');
+  const [stampNumber, setStampNumber] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   async function handleVerify(e: React.FormEvent) {
     e.preventDefault();
-    if (!passcode.trim()) { setError('Passcode required'); return; }
+    if (!stampNumber.trim()) { setError('Stamp number required'); return; }
     setError('');
     setLoading(true);
     try {
-      const res = await fetch('/api/ncr/auth', {
+      const res = await fetch('/api/ncr/sign-verify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, passcode: passcode.trim() }),
+        body: JSON.stringify({ username, stampNumber: stampNumber.trim() }),
       });
       const data = await res.json() as { ok?: boolean; stampNumber?: string | null; error?: string; message?: string };
       if (!res.ok || !data.ok) {
-        setError(data.message ?? data.error ?? 'Invalid passcode');
-        setPasscode('');
+        setError(data.message ?? data.error ?? 'Stamp number does not match');
+        setStampNumber('');
         inputRef.current?.focus();
         return;
       }
@@ -247,7 +249,7 @@ function ReAuthModal({
       style={{ background: 'hsl(var(--muted))', border: '1px solid hsl(var(--primary) / 0.35)' }}
     >
       <p className="text-sm font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-        Re-enter your passcode to sign{' '}
+        Enter your stamp number to sign{' '}
         <span style={{ color: 'hsl(var(--primary))' }}>{stepLabel}</span>
       </p>
       <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
@@ -256,13 +258,13 @@ function ReAuthModal({
       <form onSubmit={handleVerify} className="flex flex-col gap-2">
         <input
           ref={inputRef}
-          type="password"
-          autoComplete="current-password"
+          type="text"
+          autoComplete="off"
           autoFocus
-          placeholder="Passcode"
-          value={passcode}
-          onChange={e => setPasscode(e.target.value)}
-          className="rounded px-3 py-2 text-sm outline-none w-full max-w-xs"
+          placeholder="Stamp number"
+          value={stampNumber}
+          onChange={e => setStampNumber(e.target.value)}
+          className="rounded px-3 py-2 text-sm outline-none w-full max-w-xs font-mono tracking-widest"
           style={{
             background: 'hsl(var(--background))',
             border: '1px solid hsl(var(--border) / 0.5)',

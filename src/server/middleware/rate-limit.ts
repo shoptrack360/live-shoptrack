@@ -25,6 +25,20 @@ export const authLimiter = rateLimit({
   skipSuccessfulRequests: false,
 });
 
+// ── Sign-verify limiter — for NCR step 5/6 stamp re-verification ────────────
+// Separate bucket from authLimiter so sign-off attempts don't consume login quota.
+export const signVerifyLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,   // 15 minutes
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'TOO_MANY_ATTEMPTS',
+    message: 'Too many sign attempts. Please wait 15 minutes before trying again.',
+  },
+  skipSuccessfulRequests: true,
+});
+
 // ── General API limiter — permissive ─────────────────────────────────────────
 // Protects against runaway polling / scraping without impacting normal use.
 export const apiLimiter = rateLimit({

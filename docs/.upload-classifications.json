@@ -9938,6 +9938,22 @@
       "classifiedAt": 1794068273491,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794068226911_file_nI3VpCbF7h.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA Sign-Off dialog showing a login error and UI bug report. The user is documenting a functional issue (incorrect field type and error state) in an NCR workflow, not requesting this be displayed on a website.",
+      "fileName": "screenshot-2026-11-08T04-54-40.jpg",
+      "classifiedAt": 1794113826325,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794113681017_file_ClJeks-KtH.jpg"
     }
   ]
 }

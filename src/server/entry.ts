@@ -50,7 +50,7 @@ import { startDeliveryReadinessCron } from "./api/portal/delivery-readiness/cron
 import { migratePerformanceIndexes } from "./db/migrate-performance-indexes.js";
 import { migrateWoRevToTeamHours } from "./db/migrations/add-wo-rev-to-team-hours.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
-import { authLimiter, apiLimiter } from "./middleware/rate-limit.js";
+import { authLimiter, apiLimiter, signVerifyLimiter } from "./middleware/rate-limit.js";
 
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";
@@ -158,6 +158,7 @@ import inventory__id__move__patch from "./api/inventory/[id]/move/PATCH";
 import metrics__summary__get from "./api/metrics/summary/GET";
 import mro__summary__get from "./api/mro/summary/GET";
 import ncr__auth__post from "./api/ncr/auth/POST";
+import ncr__sign_verify__post from "./api/ncr/sign-verify/POST.js";
 import ncr__next_number__get from "./api/ncr/next-number/GET";
 import ncr__print__get from "./api/ncr/print/GET";
 import ncr__upload_photo__post from "./api/ncr/upload-photo/POST";
@@ -360,6 +361,7 @@ app.use('/api', tenantMiddleware);
 // Rate limiting — auth endpoints get strict limiter; all other API routes get general limiter
 app.use('/api/portal/auth', authLimiter);
 app.use('/api/ncr/auth', authLimiter);
+app.use('/api/ncr/sign-verify', signVerifyLimiter);
 app.use('/api/admin/admin-auth', authLimiter);
 app.use('/api/admin/planner-auth', authLimiter);
 app.use('/api/tenant-admin/auth', authLimiter);
@@ -471,6 +473,7 @@ app.patch("/api/inventory/:id/move", inventory__id__move__patch);
 app.get("/api/metrics/summary", metrics__summary__get);
 app.get("/api/mro/summary", mro__summary__get);
 app.post("/api/ncr/auth", ncr__auth__post);
+app.post("/api/ncr/sign-verify", ncr__sign_verify__post);
 app.get("/api/ncr/next-number", ncr__next_number__get);
 app.get("/api/ncr/print", ncr__print__get);
 app.post("/api/ncr/upload-photo", ncr__upload_photo__post);
