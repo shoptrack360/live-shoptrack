@@ -36,9 +36,11 @@ function pctToNumber(val: string | null | undefined): number {
   return parseFloat(val.replace('%', '')) || 0;
 }
 
-export default async function handler(_req: Request, res: Response) {
+export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+    // Optional ?line= filter — restricts all data to aircraft in that product line
+    const lineFilter = typeof req.query.line === 'string' && req.query.line.trim() ? req.query.line.trim() : null;
 
     // 0. Tenant-level global planned productivity benchmark
     const tenantRows = await db
@@ -56,7 +58,11 @@ export default async function handler(_req: Request, res: Response) {
         productLine:         aircraft.productLine,
       })
       .from(aircraft)
-      .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)));
+      .where(and(
+        eq(aircraft.tenantId, tenant.id),
+        eq(aircraft.active, 1 as unknown as boolean),
+        ...(lineFilter ? [eq(aircraft.productLine, lineFilter)] : []),
+      ));
 
     if (summaryRows.length === 0) {
       return res.json({ aircraft: [] });
