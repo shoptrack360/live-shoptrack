@@ -9986,6 +9986,43 @@
       "classifiedAt": 1794116492637,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794116443036_file_0tYWfXr18Y.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#0066FF",
+        "#FF3333",
+        "#00CC66",
+        "#FFAA00"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dark-themed dashboard or monitoring interface showing productivity metrics, task status, and performance gauges. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-08T05-45-25.jpg",
+      "classifiedAt": 1794116811631,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794116725945_file_OjFWAiJEUQ.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A task timesheet and work order management interface showing logged hours, aircraft/task assignments, and completion status. This is an operational/administrative document, not a website design asset.",
+      "fileName": "screenshot-2026-11-08T05-46-45.jpg",
+      "classifiedAt": 1794116811884,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794116805676_file_Qfm59bUZDr.jpg"
     }
   ]
 }

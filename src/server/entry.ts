@@ -64,6 +64,8 @@ import admin__assign_product_structure__post from "./api/admin/assign-product-st
 import admin__assign_product_structure__count__get from "./api/admin/assign-product-structure/count/GET";
 import admin__audit_log__get from "./api/admin/audit-log/GET";
 import admin__backfill_aircraft_summary__post from "./api/admin/backfill-aircraft-summary/POST";
+import admin__backfill_task_status__post from "./api/admin/backfill-task-status/POST.js";
+import admin__task_planning_debug__get from "./api/admin/task-planning-debug/GET.js";
 import admin__baseline_snapshot__get from "./api/admin/baseline-snapshot/GET";
 import admin__baseline_snapshot__post from "./api/admin/baseline-snapshot/POST";
 import admin__baseline_snapshot__id__get from "./api/admin/baseline-snapshot/[id]/GET";
@@ -379,6 +381,8 @@ app.post("/api/admin/assign-product-structure", admin__assign_product_structure_
 app.get("/api/admin/assign-product-structure/count", admin__assign_product_structure__count__get);
 app.get("/api/admin/audit-log", admin__audit_log__get);
 app.post("/api/admin/backfill-aircraft-summary", admin__backfill_aircraft_summary__post);
+app.post("/api/admin/backfill-task-status", admin__backfill_task_status__post);
+app.get("/api/admin/task-planning-debug", admin__task_planning_debug__get);
 app.get("/api/admin/baseline-snapshot", admin__baseline_snapshot__get);
 app.post("/api/admin/baseline-snapshot", admin__baseline_snapshot__post);
 app.get("/api/admin/baseline-snapshot/:id", admin__baseline_snapshot__id__get);

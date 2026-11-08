@@ -4531,6 +4531,68 @@ function BqViewsPanel() {
   );
 }
 
+// ── Task Status Backfill Panel ────────────────────────────────────────────────
+function TaskStatusBackfillPanel() {
+  const [running, setRunning]   = useState(false);
+  const [result, setResult]     = useState<{ ok: boolean; message: string } | null>(null);
+
+  async function handleBackfill() {
+    setRunning(true);
+    setResult(null);
+    try {
+      const freshToken =
+        sessionStorage.getItem('lst_admin_token') ??
+        localStorage.getItem('lst_admin_token') ?? '';
+      const r = await fetch('/api/admin/backfill-task-status', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(freshToken ? { 'X-Admin-Token': freshToken } : {}),
+        },
+      });
+      const data = await r.json() as { ok?: boolean; message?: string; updated?: number; skipped?: number; error?: string };
+      if (r.ok && data.ok) {
+        setResult({ ok: true, message: data.message ?? 'Backfill complete' });
+      } else {
+        setResult({ ok: false, message: data.error ?? data.message ?? 'Backfill failed' });
+      }
+    } catch (e) {
+      setResult({ ok: false, message: String(e) });
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <div className="rounded border p-4 mb-2" style={{ borderColor: 'hsl(var(--portal-status-green) / 0.3)', background: 'hsl(var(--portal-status-green) / 0.04)' }}>
+      <div className="flex items-center gap-2 mb-2">
+        <span className="text-base">✅</span>
+        <p className="text-xs font-bold" style={{ color: 'hsl(var(--portal-status-green))' }}>Task Status Backfill</p>
+        <span className="text-xs ml-auto" style={{ color: 'hsl(var(--muted-foreground))' }}>Run once to sync G-Dash task counts</span>
+      </div>
+      <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+        Updates <span className="font-mono">task_planning.status</span> to <span className="font-mono">Completed</span> for every task that has a COMPLETE timesheet entry.
+        Safe to run multiple times. New completions are synced automatically going forward.
+      </p>
+      <div className="flex flex-wrap gap-2 items-center">
+        <button
+          onClick={handleBackfill}
+          disabled={running}
+          className="px-4 py-1.5 rounded text-xs font-bold transition-all"
+          style={{ background: 'hsl(var(--portal-status-green))', color: 'hsl(var(--background))', opacity: running ? 0.6 : 1 }}
+        >
+          {running ? 'Running…' : '✅ Backfill Task Status'}
+        </button>
+        {result && (
+          <span className="text-xs font-mono" style={{ color: result.ok ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-red))' }}>
+            {result.message}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Aircraft Summary Backfill Panel ───────────────────────────────────────────
 function AircraftSummaryBackfillPanel() {
   const [running, setRunning]   = useState(false);
@@ -5001,6 +5063,10 @@ function ImportTab() {
       {/* ── Aircraft Summary Backfill Panel ──────────────────────────────── */}
       <AircraftSummaryBackfillPanel />
       {/* ── End Aircraft Summary Backfill Panel ──────────────────────────── */}
+
+      {/* ── Task Status Backfill Panel ───────────────────────────────────── */}
+      <TaskStatusBackfillPanel />
+      {/* ── End Task Status Backfill Panel ──────────────────────────────── */}
 
       <div className="border-t pt-5" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
         <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>Manual Import — Upload a CSV File</p>
