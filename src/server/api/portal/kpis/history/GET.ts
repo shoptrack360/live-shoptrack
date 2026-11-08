@@ -15,8 +15,8 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/index.js';
-import { taskTimesheets, qaInspections, workforceEvents, safetyEvents } from '../../../../db/schema.js';
-import { and, eq, gte, sql } from 'drizzle-orm';
+import { taskTimesheets, ncrWorkflow, workforceEvents, safetyEvents } from '../../../../db/schema.js';
+import { and, eq, gte, notLike, sql } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
@@ -47,19 +47,22 @@ export default async function handler(req: Request, res: Response) {
       .groupBy(sql`DATE_FORMAT(date_time_in, '%Y-%m')`)
       .orderBy(sql`DATE_FORMAT(date_time_in, '%Y-%m') ASC`);
 
-    // ── 2. NCR activity from qa_inspections ────────────────────────────────────
-    // "opened" = all inspections that month; "closed" = APPROVED inspections
+    // ── 2. NCR activity from ncr_workflow ─────────────────────────────────────
+    // "opened" = NCRs created that month (excluding RNCR- receiving NCRs and superseded)
+    // "closed" = NCRs with ncrStatus = 'CLOSED' whose step6 was signed that month
     const ncrRows = await db
       .select({
         month:  sql<string>`DATE_FORMAT(created_at, '%Y-%m')`,
         opened: sql<number>`COUNT(*)`,
-        closed: sql<number>`SUM(CASE WHEN result = 'APPROVED' THEN 1 ELSE 0 END)`,
+        closed: sql<number>`SUM(CASE WHEN UPPER(ncr_status) = 'CLOSED' THEN 1 ELSE 0 END)`,
       })
-      .from(qaInspections)
+      .from(ncrWorkflow)
       .where(
         and(
-          eq(qaInspections.tenantId, tenant.id),
-          gte(qaInspections.createdAt, cutoff),
+          eq(ncrWorkflow.tenantId, tenant.id),
+          gte(ncrWorkflow.createdAt, cutoff),
+          notLike(ncrWorkflow.ncrNumber, 'RNCR-%'),
+          notLike(ncrWorkflow.ncrStatus, 'SUPERSEDED'),
         )
       )
       .groupBy(sql`DATE_FORMAT(created_at, '%Y-%m')`)

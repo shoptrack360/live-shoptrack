@@ -16,8 +16,8 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraftSummary, taskPlanning, taskTimesheets, tenants, teamHours } from '../../../db/schema.js';
-import { eq, sql } from 'drizzle-orm';
+import { aircraftSummary, taskPlanning, taskTimesheets, tenants, teamHours, ncrWorkflow } from '../../../db/schema.js';
+import { eq, sql, and, notLike } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
 
@@ -69,6 +69,44 @@ export default async function handler(_req: Request, res: Response) {
     const snList = summaryRows
       .map((r) => normSN(r.aircraftNumber))
       .filter((sn) => sn !== '');
+
+    // 1b. Live NCR counts per S/N from ncr_workflow (replaces stale aircraft_summary columns)
+    //     Exclude RNCR- rows (receiving NCRs live in rec_ncr_forms)
+    //     ncrCount = all non-superseded NCRs; closedNcrs = those with ncrStatus = 'CLOSED'
+    //     Step counts: qaInspector=step1, mfgEng=step2, mrbEng=step3, mfgEngPlan=step4, correctionBy=step5, qaApproval=step6
+    const ncrRows = await db
+      .select({
+        aircraftSN:  ncrWorkflow.aircraftSN,
+        ncrStatus:   ncrWorkflow.ncrStatus,
+        currentStep: ncrWorkflow.currentStep,
+        step1:       ncrWorkflow.step1SignedBy,
+        step2:       ncrWorkflow.step2SignedBy,
+        step3:       ncrWorkflow.step3SignedBy,
+        step4:       ncrWorkflow.step4SignedBy,
+        step5:       ncrWorkflow.step5SignedBy,
+        step6:       ncrWorkflow.step6SignedBy,
+      })
+      .from(ncrWorkflow)
+      .where(and(
+        eq(ncrWorkflow.tenantId, tenant.id),
+        notLike(ncrWorkflow.ncrNumber, 'RNCR-%'),
+        notLike(ncrWorkflow.ncrStatus, 'SUPERSEDED'),
+      ));
+
+    type NcrAgg = { ncrCount: number; closedNcrs: number; qaInspector: number; mfgEng: number; mrbEng: number; mfgEngPlan: number; correctionBy: number; qaApproval: number };
+    const ncrMap: Record<string, NcrAgg> = {};
+    for (const r of ncrRows) {
+      const sn = normSN(r.aircraftSN);
+      if (!ncrMap[sn]) ncrMap[sn] = { ncrCount: 0, closedNcrs: 0, qaInspector: 0, mfgEng: 0, mrbEng: 0, mfgEngPlan: 0, correctionBy: 0, qaApproval: 0 };
+      ncrMap[sn].ncrCount += 1;
+      if ((r.ncrStatus ?? '').toUpperCase() === 'CLOSED') ncrMap[sn].closedNcrs += 1;
+      if (r.step1) ncrMap[sn].qaInspector += 1;
+      if (r.step2) ncrMap[sn].mfgEng      += 1;
+      if (r.step3) ncrMap[sn].mrbEng      += 1;
+      if (r.step4) ncrMap[sn].mfgEngPlan  += 1;
+      if (r.step5) ncrMap[sn].correctionBy+= 1;
+      if (r.step6) ncrMap[sn].qaApproval  += 1;
+    }
 
     // 2. Task status counts per S/N from task_planning
     const taskRows = await db
@@ -305,14 +343,15 @@ export default async function handler(_req: Request, res: Response) {
         sn,
         productivity:        pctToNumber(summary.productivityPerSn),
         productivityLabel:   summary.productivityPerSn ?? '—',
-        ncrCount:            summary.ncrCount,
-        qaInspector:         summary.qaInspector,
-        mfgEng:              summary.mfgEng,
-        mrbEng:              summary.mrbEng,
-        mfgEngPlan:          summary.mfgEngPlan,
-        correctionBy:        summary.correctionBy,
-        qaApproval:          summary.qaApproval,
-        closedNcrs:          summary.closedNcrs,
+        // NCR counts — live from ncr_workflow (not stale aircraft_summary columns)
+        ncrCount:            ncrMap[sn]?.ncrCount    ?? 0,
+        qaInspector:         ncrMap[sn]?.qaInspector ?? 0,
+        mfgEng:              ncrMap[sn]?.mfgEng      ?? 0,
+        mrbEng:              ncrMap[sn]?.mrbEng      ?? 0,
+        mfgEngPlan:          ncrMap[sn]?.mfgEngPlan  ?? 0,
+        correctionBy:        ncrMap[sn]?.correctionBy?? 0,
+        qaApproval:          ncrMap[sn]?.qaApproval  ?? 0,
+        closedNcrs:          ncrMap[sn]?.closedNcrs  ?? 0,
         promiseDelivery:     summary.promiseDeliveryDate,
         // Inventory — all 8 buckets
         invInStock:          summary.invInStock,
