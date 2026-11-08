@@ -10023,6 +10023,22 @@
       "classifiedAt": 1794116811884,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794116805676_file_Qfm59bUZDr.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an Aircraft Registry dashboard showing a data table with serial numbers, models, product lines, delivery dates, and status information. The user is referencing this to clarify a page structure question.",
+      "fileName": "screenshot-2026-11-08T06-04-31.jpg",
+      "classifiedAt": 1794118045941,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794117872142_file_yMr6E9htwx.jpg"
     }
   ]
 }
