@@ -359,12 +359,12 @@ function LineDropdown({ value, onChange }: { value: string; onChange: (v: string
 export default function GDashPage() {
   const navigate  = useNavigate();
   const [searchParams] = useSearchParams();
-  // ?line=TF-200 query param seeds the initial line filter; user can change via dropdown
+  // ?line=TF-200 query param — applied once on mount (for bookmarked overhead URLs)
   const lineParamInit = searchParams.get('line') ?? '';
   const [authed,      setAuthed]      = useState(false);
   const [hydrated,    setHydrated]    = useState(false);
   const [snFilter,    setSnFilter]    = useState('');
-  const [lineFilter,  setLineFilter]  = useState(lineParamInit);
+  const [lineFilter,  setLineFilter]  = useState('');
   const [showAll,     setShowAll]     = useState(false);
 
   useEffect(() => {
@@ -373,7 +373,9 @@ export default function GDashPage() {
     // overhead monitor — localStorage survives tab/browser restarts)
     const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
     if (token) setAuthed(true);
-  }, []);
+    // Apply ?line= URL param once on mount — supports bookmarked overhead monitor URLs
+    if (lineParamInit) setLineFilter(lineParamInit);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const lineParam = lineFilter || undefined;
   const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useGDash(authed, lineParam);

@@ -10077,6 +10077,38 @@
       "classifiedAt": 1794119402044,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794119043093_file_yxuL8qGv6B.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a dashboard interface showing Pulse-Dash and ShopTrack 360 elements. User is reporting UI issues (extra badge, locked dashboards) for debugging/modification, not for display on a website.",
+      "fileName": "screenshot-2026-11-08T06-40-17.jpg",
+      "classifiedAt": 1794120202169,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794120018101_file_K9T9zqaG7S.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a dashboard interface (G-DASH) showing a workspace state. The user is reporting a UI issue (extra badge, locked dashboards) for troubleshooting or modification, not for display on a website.",
+      "fileName": "screenshot-2026-11-08T06-40-59.jpg",
+      "classifiedAt": 1794120202232,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794120059188_file_Olbb96uc6n.jpg"
     }
   ]
 }
