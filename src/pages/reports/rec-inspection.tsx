@@ -67,7 +67,7 @@ export default function RecInspectionReportPage() {
     setLoading(true);
     setError(null);
     try {
-      const token = sessionStorage.getItem('lst_portal_token');
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token');
       const headers: Record<string, string> = {};
       if (token) headers['x-portal-token'] = token;
       const params = new URLSearchParams();
@@ -149,16 +149,22 @@ export default function RecInspectionReportPage() {
         className="sticky top-0 z-10 flex items-center justify-between px-4 py-3 gap-3 flex-wrap"
         style={{ background: 'hsl(var(--metrics-bg))', borderBottom: '1px solid hsl(var(--metrics-border))' }}
       >
-        <div className="flex items-center gap-2">
-          <ClipboardList size={15} style={{ color: 'hsl(var(--primary))' }} />
-          <span className="text-[11px] font-mono font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
-            <span>{rec_inspection_report.meta.pageTitle}</span>
-          </span>
-          {lastFetched && (
-            <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {lastFetched.toLocaleTimeString()}
+        <div className="flex flex-col gap-0.5">
+          <p className="text-[10px] font-mono uppercase tracking-widest mb-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+            <span style={{ color: 'hsl(var(--accent))' }}>360</span>
+          </p>
+          <div className="flex items-center gap-2">
+            <ClipboardList size={15} style={{ color: 'hsl(var(--primary))' }} />
+            <span className="text-[11px] font-mono font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+              <span>{rec_inspection_report.meta.pageTitle}</span>
             </span>
-          )}
+            {lastFetched && (
+              <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                {lastFetched.toLocaleTimeString()}
+              </span>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-2">
           <button

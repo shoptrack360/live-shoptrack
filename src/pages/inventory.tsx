@@ -333,7 +333,7 @@ function InventoryContent() {
   );
 
   const fetchRows = useCallback(async () => {
-    const token = sessionStorage.getItem('lst_portal_token');
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token');
     const headers: Record<string, string> = {};
     if (token) headers['x-portal-token'] = token;
     try {
@@ -353,7 +353,7 @@ function InventoryContent() {
   async function moveParts(data: { from: LocationKey; to: LocationKey; quantity: number; movedBy: string; stampNumber: string; notes: string }) {
     const row = rows.find(r => r.id === selectedId);
     if (!row) return;
-    const token = sessionStorage.getItem('lst_portal_token');
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token');
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (token) headers['x-portal-token'] = token;
 
@@ -430,7 +430,7 @@ function InventoryContent() {
         <div>
           <p className="text-[10px] font-mono uppercase tracking-widest mb-1" style={{ color: 'hsl(var(--muted-foreground))' }}>
             <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
-            <span style={{ color: 'hsl(var(--portal-status-orange, var(--primary)))' }}>360</span>
+            <span style={{ color: 'hsl(var(--accent))' }}>360</span>
           </p>
           <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
             {inventory.header.title}

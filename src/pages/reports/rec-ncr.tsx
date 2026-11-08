@@ -47,7 +47,7 @@ export default function RecNcrReportPage() {
     setLoading(true);
     setError(null);
     try {
-      const token = sessionStorage.getItem('lst_portal_token');
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token');
       const headers: Record<string, string> = {};
       if (token) headers['x-portal-token'] = token;
       const params = new URLSearchParams();
