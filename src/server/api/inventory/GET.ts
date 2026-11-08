@@ -2,7 +2,7 @@
  * GET /api/inventory
  *
  * Returns all inventory_tracker rows for the current tenant's aircraft.
- * Scoped by tenant via aircraft_summary aircraft numbers.
+ * Scoped by tenant via aircraft registry.
  *
  * Query params:
  *   sn     — filter by aircraft number (partial match)

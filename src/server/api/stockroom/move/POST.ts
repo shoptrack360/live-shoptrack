@@ -14,10 +14,9 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { inventoryTracker, stockroomMovement, aircraftSummary } from '../../../db/schema.js';
+import { inventoryTracker, stockroomMovement } from '../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { syncInventorySummary } from '../../../lib/sync-inventory-summary.js';
 
 const VALID_ACTIONS = ['confirm-shelf', 'move-to-shop', 'move-to-staging'] as const;
 type StockroomAction = typeof VALID_ACTIONS[number];
@@ -66,14 +65,6 @@ export default async function handler(req: Request, res: Response) {
       .limit(1);
 
     if (!invRow) return res.status(404).json({ error: 'Inventory item not found' });
-
-    // Tenant check via aircraft_summary
-    const summaryRows = await db
-      .select({ aircraftNumber: aircraftSummary.aircraftNumber })
-      .from(aircraftSummary)
-      .where(eq(aircraftSummary.tenantId, tenant.id));
-
-    const tenantSNs = new Set(summaryRows.map((r) => r.aircraftNumber.trim()));
     if (!tenantSNs.has(invRow.aircraftNumber.trim())) {
       return res.status(403).json({ error: 'Forbidden' });
     }
@@ -127,8 +118,6 @@ export default async function handler(req: Request, res: Response) {
       })
       .where(eq(inventoryTracker.id, inventoryId));
 
-    // Sync aircraft_summary inventory totals for this S/N
-    void syncInventorySummary(invRow.aircraftNumber);
 
     res.status(201).json({
       ok: true,

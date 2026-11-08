@@ -27,7 +27,6 @@ const TENANT_SCOPED = [
   'task_planning',
   'task_rev_history',
   'team_hours',
-  'aircraft_summary',
   'work_orders',
   'wo_tracker',
   'wo_steps',

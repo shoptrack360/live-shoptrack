@@ -2,7 +2,7 @@
  * GET /api/metrics/summary
  *
  * Returns up to 10 active aircraft S/Ns with:
- *   - productivityPerSn (from aircraft_summary)
+ *   - productivityPerSn (from task_planning)
  *   - ncrCount + NCR workflow step counts
  *   - promiseDeliveryDate
  *   - taskStatus counts (completed / in-progress / not-started) from task_planning

@@ -20,12 +20,11 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { inventoryTracker, receivingInspection, aircraftSummary } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { inventoryTracker, receivingInspection, aircraft } from '../../../db/schema.js';
+import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { randomBytes } from 'crypto';
-import { syncInventorySummary } from '../../../lib/sync-inventory-summary.js';
 
 const VALID_STATUSES = [
   'Approved - move to Stockroom',
@@ -73,7 +72,7 @@ export default async function handler(req: Request, res: Response) {
     }
     const qty = Math.max(1, Math.floor(Number(quantity) || 1));
 
-    // Verify the inventory row belongs to this tenant (via aircraft_summary cross-check)
+    // Verify the inventory row belongs to this tenant (via aircraft registry cross-check)
     const [invRow] = await db
       .select()
       .from(inventoryTracker)
@@ -82,12 +81,12 @@ export default async function handler(req: Request, res: Response) {
 
     if (!invRow) return res.status(404).json({ error: 'Inventory item not found' });
 
-    const summaryRows = await db
-      .select({ aircraftNumber: aircraftSummary.aircraftNumber })
-      .from(aircraftSummary)
-      .where(eq(aircraftSummary.tenantId, tenant.id));
+    const registryRows = await db
+      .select({ serialNumber: aircraft.serialNumber })
+      .from(aircraft)
+      .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)));
 
-    const tenantSNs = new Set(summaryRows.map((r) => r.aircraftNumber.trim()));
+    const tenantSNs = new Set(registryRows.map((r) => r.serialNumber.trim()));
     if (!tenantSNs.has(invRow.aircraftNumber.trim())) {
       return res.status(403).json({ error: 'Forbidden' });
     }
@@ -148,8 +147,6 @@ export default async function handler(req: Request, res: Response) {
       })
       .where(eq(inventoryTracker.id, inventoryId));
 
-    // Sync aircraft_summary inventory totals for this S/N
-    void syncInventorySummary(invRow.aircraftNumber);
 
     res.status(201).json({
       ok: true,

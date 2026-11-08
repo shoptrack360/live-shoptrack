@@ -25,7 +25,6 @@ const TENANT_SCOPED: Record<string, string> = {
   employee_training:   'employee_training',
   inventory:           'inventory_tracker',
   team_hours:          'team_hours',
-  aircraft_summary:    'aircraft_summary',
   workforce_events:    'workforce_events',
   safety_events:       'safety_events',
 };

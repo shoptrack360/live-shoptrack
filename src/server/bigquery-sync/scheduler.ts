@@ -117,13 +117,12 @@ export function getBqSyncStats() {
 // SCHEMA_VERSION: bump this string whenever a SCHEMA_MIGRATE_TABLES entry
 // changes shape. The init guard compares against this value so a new deploy
 // always forces a fresh drop+recreate even if tablesInitialized was already set.
-const SCHEMA_VERSION = '2026-09-29-v7'; // feat: aircraft_summary total_actual_hours, total_rework_hours, total_planned_hours added for Looker Studio
+const SCHEMA_VERSION = '2026-11-08-v8'; // chore: aircraft_summary retired — dashboards now read from aircraft registry
 
 const SCHEMA_MIGRATE_TABLES = new Set([
   'task_timesheets',  // total_hours: FLOAT → STRING (HH:MM:SS)
   'task_planning',    // actual_hours/non_rework_hours/planned_hours/rework_hours: FLOAT → STRING
                       // productivity/target: FLOAT → STRING; added planned_productivity
-  'aircraft_summary', // productivity_per_sn: FLOAT → STRING
   'qa_ncr_reports',   // expanded from 10-field stub to full 35-field schema (all 6 steps)
   'ncr_log',          // actual_hours: FLOAT → STRING (HH:MM:SS)
 ]);

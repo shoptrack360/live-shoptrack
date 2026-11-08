@@ -2,12 +2,12 @@
  * PATCH /api/inventory/:id/part-number
  *
  * Updates the part_number field on a single inventory_tracker row.
- * Scoped to the current tenant via aircraft_summary cross-check.
+ * Scoped to the current tenant via aircraft registry cross-check.
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/index.js';
-import { inventoryTracker, aircraftSummary } from '../../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { inventoryTracker, aircraft } from '../../../../db/schema.js';
+import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
@@ -23,11 +23,11 @@ export default async function handler(req: Request, res: Response) {
     if (!row) return res.status(404).json({ error: 'Row not found' });
 
     const summaryRows = await db
-      .select({ aircraftNumber: aircraftSummary.aircraftNumber })
-      .from(aircraftSummary)
-      .where(eq(aircraftSummary.tenantId, tenant.id));
+      .select({ serialNumber: aircraft.serialNumber })
+      .from(aircraft)
+      .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)));
 
-    const tenantSNs = new Set(summaryRows.map((r) => r.aircraftNumber.trim()));
+    const tenantSNs = new Set(summaryRows.map((r) => r.serialNumber.trim()));
     if (!tenantSNs.has(row.aircraftNumber.trim())) {
       return res.status(403).json({ error: 'Forbidden' });
     }

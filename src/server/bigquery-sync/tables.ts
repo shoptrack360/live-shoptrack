@@ -547,64 +547,6 @@ export const TABLE_DEFS: TableDef[] = [
     }),
   },
 
-  // aircraft_summary  ── KPI dashboard / Looker Studio source ─────────────────
-  // productivity_per_sn stored as "87.50%" string — Looker reads as Percent/Average.
-  // All NCR role counters and inventory buckets are INTEGER / Sum.
-  {
-    bqTableId: 'aircraft_summary',
-    schema: { fields: [
-      { name: 'id',                    type: 'INTEGER' },
-      { name: 'tenant_id',             type: 'INTEGER' },
-      { name: 'aircraft_number',       type: 'STRING' },
-      { name: 'productivity_per_sn',   type: 'STRING',  mode: 'NULLABLE' },
-      { name: 'ncr_count',             type: 'INTEGER' },
-      { name: 'qa_inspector',          type: 'INTEGER' },
-      { name: 'mfg_eng',               type: 'INTEGER' },
-      { name: 'mrb_eng',               type: 'INTEGER' },
-      { name: 'mfg_eng_plan',          type: 'INTEGER' },
-      { name: 'correction_by',         type: 'INTEGER' },
-      { name: 'qa_approval',           type: 'INTEGER' },
-      { name: 'closed_ncrs',           type: 'INTEGER' },
-      { name: 'inv_in_stock',          type: 'INTEGER' },
-      { name: 'inv_temp_unavailable',  type: 'INTEGER' },
-      { name: 'inv_repurchase_needed', type: 'INTEGER' },
-      { name: 'inv_stock_room',        type: 'INTEGER' },
-      { name: 'inv_moved_to_shop',     type: 'INTEGER' },
-      { name: 'inv_quarantine',        type: 'INTEGER' },
-      { name: 'promise_delivery_date', type: 'STRING' },
-      { name: 'total_actual_hours',    type: 'FLOAT',     mode: 'NULLABLE' },
-      { name: 'total_rework_hours',    type: 'FLOAT',     mode: 'NULLABLE' },
-      { name: 'total_planned_hours',   type: 'FLOAT',     mode: 'NULLABLE' },
-      { name: 'updated_at',            type: 'TIMESTAMP', mode: 'NULLABLE' },
-      { name: 'created_at',            type: 'TIMESTAMP', mode: 'NULLABLE' },
-    ]},
-    // Use updated_at so in-place UPSERT changes (ncr_count, closed_ncrs,
-    // inventory buckets, productivity) are picked up by the watermark sync.
-    mysqlQuery: `SELECT * FROM aircraft_summary WHERE updated_at > ? ORDER BY updated_at ASC LIMIT 500`,
-    toRow: (r) => ({
-      insertId: `as-${r.id}`,
-      json: {
-        id: num(r.id), tenant_id: num(r.tenant_id),
-        aircraft_number: str(r.aircraft_number),
-        productivity_per_sn: str(r.productivity_per_sn),
-        ncr_count: num(r.ncr_count), qa_inspector: num(r.qa_inspector),
-        mfg_eng: num(r.mfg_eng), mrb_eng: num(r.mrb_eng),
-        mfg_eng_plan: num(r.mfg_eng_plan), correction_by: num(r.correction_by),
-        qa_approval: num(r.qa_approval), closed_ncrs: num(r.closed_ncrs),
-        inv_in_stock: num(r.inv_in_stock), inv_temp_unavailable: num(r.inv_temp_unavailable),
-        inv_repurchase_needed: num(r.inv_repurchase_needed),
-        inv_stock_room: num(r.inv_stock_room), inv_moved_to_shop: num(r.inv_moved_to_shop),
-        inv_quarantine: num(r.inv_quarantine),
-        promise_delivery_date: str(r.promise_delivery_date),
-        total_actual_hours:    r.total_actual_hours  != null ? parseFloat(String(r.total_actual_hours))  : 0,
-        total_rework_hours:    r.total_rework_hours  != null ? parseFloat(String(r.total_rework_hours))  : 0,
-        total_planned_hours:   r.total_planned_hours != null ? parseFloat(String(r.total_planned_hours)) : 0,
-        updated_at: ts(r.updated_at),
-        created_at: ts(r.created_at),
-      },
-    }),
-  },
-
   // workforce_events
   {
     bqTableId: 'workforce_events',

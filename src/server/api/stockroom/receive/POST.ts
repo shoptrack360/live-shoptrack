@@ -8,8 +8,8 @@
  * - Writes a RECEIVE movement row
  * - Stamps stocked_at on the receiving_log record
  * - If a matching inventory_tracker row exists (by kit/part number), increments
- *   its qty_stock_room and recalculates status, then calls syncInventorySummary
- *   so aircraft_summary dashboard buckets stay current.
+ *   its qty_stock_room and recalculates status
+ *   and recalculates status.
  *
  * Body: { riId?, partNumber?, kitNumber?, partDescription?, quantity, poNumber?, performedBy }
  * Response: { inventory, movement }
@@ -20,7 +20,6 @@ import { stockroomInventory, stockroomMovements, receivingLog, inventoryTracker 
 import { getTenant } from '../../../middleware/tenant.js';
 import { eq, and } from 'drizzle-orm';
 import { lookupInventory } from '../_lookup.js';
-import { syncInventorySummary } from '../../../lib/sync-inventory-summary.js';
 
 // ── Auto-status rule (mirrors POST /api/inventory/inspect) ────────────────────
 function calcInvStatus(qtyStockRoom: number, qtyShop: number, qtyStaging: number): string {
@@ -130,7 +129,7 @@ export default async function handler(req: Request, res: Response) {
     // inventory_tracker rows are keyed by (partNumber, aircraftNumber) where
     // partNumber is used as the kit identifier. We match on the kit/part value
     // across all aircraft for this tenant's aircraft set. If a row is found,
-    // increment its qty_stock_room and recalculate status + call syncInventorySummary
+    // increment its qty_stock_room and recalculate status
     // so the G-Dash / Metrics dashboard buckets stay current.
     // If no row exists (part not yet imported), we skip silently — the stockroom
     // module is the source of truth for pre-aircraft bin stock.
@@ -158,9 +157,6 @@ export default async function handler(req: Request, res: Response) {
               status: newStatus,
             })
             .where(eq(inventoryTracker.id, invRow.id));
-
-          // Sync aircraft_summary dashboard buckets for this aircraft
-          await syncInventorySummary(invRow.aircraftNumber);
         }
       }
     } catch {

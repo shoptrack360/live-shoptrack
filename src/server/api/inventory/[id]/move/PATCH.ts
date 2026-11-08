@@ -18,7 +18,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/index.js';
-import { inventoryTracker, aircraftSummary } from '../../../../db/schema.js';
+import { inventoryTracker } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';
 
@@ -67,9 +67,6 @@ export default async function handler(req: Request<{ id: string }>, res: Respons
     const sn = row.aircraftNumber.trim();
     if (sn !== '') {
       const summaryRows = await db
-        .select({ aircraftNumber: aircraftSummary.aircraftNumber })
-        .from(aircraftSummary)
-        .where(eq(aircraftSummary.tenantId, tenant.id));
       const tenantSNs = new Set(summaryRows.map((r) => r.aircraftNumber.trim()));
       if (!tenantSNs.has(sn)) return res.status(403).json({ error: 'Forbidden' });
     }

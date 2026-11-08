@@ -8,7 +8,7 @@
  *   tasks, task_planning, task_timesheets, qa_task_approvals,
  *   qa_ncr_reports, ncr_log, rec_ncr_log, receiving_inspection,
  *   work_orders, wo_timesheets, tooling_certifications, employee_training,
- *   inventory_tracker, team_hours, aircraft_summary
+ *   inventory_tracker, team_hours
  *
  * Requires owner or admin role (checked via portal token).
  */
@@ -34,7 +34,6 @@ export default async function handler(req: Request, res: Response) {
       'tooling_certifications',
       'employee_training',
       'team_hours',
-      'aircraft_summary',
     ];
 
     // Tables without tenant_id — full clear (single-tenant data)
