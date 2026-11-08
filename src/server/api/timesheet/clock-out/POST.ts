@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets, auditLog } from '../../../db/schema.js';
+import { taskTimesheets, auditLog, taskPlanning } from '../../../db/schema.js';
 import { and, eq, isNotNull, isNull, ne } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
@@ -108,6 +108,33 @@ export default async function handler(req: Request, res: Response) {
         userAgent:  req.headers['user-agent']?.slice(0, 512) ?? null,
       });
     } catch { /* non-fatal */ }
+
+    // ── Sync task_planning.status on COMPLETE ─────────────────────────────────
+    // task_planning is the source read by metrics/summary for task completion counts.
+    // The clock-out handler is the only place that marks a task COMPLETE, so we
+    // update task_planning.status here to keep the dashboard counts accurate.
+    // Only applies to standard tasks (aircraftNumber + taskNumber) — NCR modes
+    // don't have a corresponding task_planning row.
+    if (finalStatus === 'COMPLETE' && existing.aircraftNumber && existing.taskNumber) {
+      const isNcrMode = existing.ncrNumber !== null && existing.ncrNumber !== '';
+      if (!isNcrMode) {
+        try {
+          await db
+            .update(taskPlanning)
+            .set({ status: 'Completed' })
+            .where(
+              and(
+                eq(taskPlanning.tenantId, tenant.id),
+                eq(taskPlanning.aircraftNumber, existing.aircraftNumber),
+                eq(taskPlanning.taskNumber, existing.taskNumber),
+              )
+            );
+        } catch (syncErr) {
+          // Non-fatal — don't fail the clock-out if the planning sync fails
+          console.error('[clock-out] task_planning status sync failed:', String(syncErr));
+        }
+      }
+    }
 
     // ── Multi-tech auto-close: clock out all other open entries for this task ─
     // Rule: when the first tech completes a task, every other tech still clocked
