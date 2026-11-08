@@ -26,8 +26,14 @@ export default async function handler(req: Request, res: Response) {
       return res.status(404).json({ error: 'WO tracker record not found' });
     }
 
-    if (existing.dateTimeOut) {
+    // A paused row (IN PROGRESS + dateTimeOut set) can be finalized as COMPLETE.
+    // Trying to re-pause an already-paused row is a no-op — reject it.
+    const isPaused = existing.status === 'IN PROGRESS' && !!existing.dateTimeOut;
+    if (existing.dateTimeOut && !isPaused) {
       return res.status(400).json({ error: 'Already stopped' });
+    }
+    if (isPaused && finalStatus === 'IN PROGRESS') {
+      return res.status(400).json({ error: 'Already paused' });
     }
 
     // ── Pause guard: only one paused WO step allowed per stamp at a time ─────
@@ -54,10 +60,14 @@ export default async function handler(req: Request, res: Response) {
       }
     }
 
-    const dateTimeOut = new Date();
+    // For a paused row being completed: keep the existing dateTimeOut and totalHours
+    // (they were already set correctly at pause time). Just flip the status.
+    const dateTimeOut = isPaused ? new Date(existing.dateTimeOut!) : new Date();
     const inTime = new Date(existing.dateTimeIn).getTime();
     const totalMs = dateTimeOut.getTime() - inTime;
-    const totalHours = (totalMs / (1000 * 60 * 60)).toFixed(2);
+    const totalHours = isPaused
+      ? (existing.totalHours ?? (totalMs / (1000 * 60 * 60)).toFixed(2))
+      : (totalMs / (1000 * 60 * 60)).toFixed(2);
 
     await db
       .update(woTracker)
