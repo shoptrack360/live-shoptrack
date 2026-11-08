@@ -10039,6 +10039,44 @@
       "classifiedAt": 1794118045941,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794117872142_file_yMr6E9htwx.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "G-dash",
+        "Pulse-dash"
+      ],
+      "summary": "Screenshot of the Pulse-dash header interface showing current state; user is referencing it to request design alignment with G-dash and functional changes (product button, aircraft display limits, mobile optimization).",
+      "fileName": "screenshot-2026-11-08T06-24-33.jpg",
+      "classifiedAt": 1794119399222,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794119073465_file_1xsXbWcYoI.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "G-DASH",
+        "Pulse-Dash"
+      ],
+      "summary": "Screenshot of the G-DASH interface showing a header and aircraft list view, used as a reference for matching the Pulse-Dash header design and addressing UI/UX issues like aircraft display count and product button placement.",
+      "fileName": "screenshot-2026-11-08T06-24-02.jpg",
+      "classifiedAt": 1794119402044,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794119043093_file_yxuL8qGv6B.jpg"
     }
   ]
 }
