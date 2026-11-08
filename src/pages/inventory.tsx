@@ -333,6 +333,7 @@ function InventoryContent() {
   );
 
   const fetchRows = useCallback(async () => {
+    setLoading(true);
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token');
     const headers: Record<string, string> = {};
     if (token) headers['x-portal-token'] = token;

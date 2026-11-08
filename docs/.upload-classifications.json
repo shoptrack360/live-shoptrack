@@ -9970,6 +9970,22 @@
       "classifiedAt": 1794116354244,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794116293363_file_yTTawOd9cN.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a non-functional refresh button in an Inventory Tracker interface, provided as a bug report or feedback reference.",
+      "fileName": "screenshot-2026-11-08T05-40-42.jpg",
+      "classifiedAt": 1794116492637,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794116443036_file_0tYWfXr18Y.jpg"
     }
   ]
 }
