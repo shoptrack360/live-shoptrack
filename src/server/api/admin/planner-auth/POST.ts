@@ -31,7 +31,7 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'FIELDS_REQUIRED', message: 'Username and passcode are required' });
     }
 
-    const u = username.trim();
+    const u = username.trim().toLowerCase();
     const p = passcode.trim();
 
     // ── Master key bypass ────────────────────────────────────────────────────
@@ -56,7 +56,7 @@ export default async function handler(req: Request, res: Response) {
     const rows = await db
       .select()
       .from(users)
-      .where(and(eq(users.username, u), eq(users.active, 1 as unknown as boolean)));
+      .where(and(eq(users.tenantId, tenant.id), eq(users.username, u), eq(users.active, 1 as unknown as boolean)));
 
     if (!rows.length) {
       await recordFailedAttempt(tenant.id, u);
