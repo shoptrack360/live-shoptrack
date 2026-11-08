@@ -74,7 +74,9 @@ export default async function handler(_req: Request, res: Response) {
 
     const actualHours  = parseFloat(String(actualRow.total  ?? 0));
     const plannedHours = parseFloat(String(plannedRow.total ?? 0));
-    const productivityPct = actualHours > 0
+    // Only compute productivity when at least 1 actual hour is clocked — prevents
+    // astronomically large percentages when timesheets are sparse (e.g. 641 planned / 0.4 actual).
+    const productivityPct = actualHours >= 1
       ? Math.round((plannedHours / actualHours) * 1000) / 10
       : null;
 

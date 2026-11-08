@@ -68,7 +68,9 @@ export function useMetrics(enabled: boolean, line?: string) {
 
   const fetchData = useCallback(async () => {
     try {
-      const token = typeof window !== 'undefined' ? sessionStorage.getItem(TOKEN_KEY) : null;
+      const token = typeof window !== 'undefined'
+        ? (sessionStorage.getItem(TOKEN_KEY) ?? localStorage.getItem(TOKEN_KEY))
+        : null;
       const headers: Record<string, string> = {};
       if (token) headers['x-portal-token'] = token;
       const url = line ? '/api/metrics/summary?line=' + encodeURIComponent(line) : '/api/metrics/summary';
