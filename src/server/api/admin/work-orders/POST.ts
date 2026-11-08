@@ -1,10 +1,12 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { workOrders } from '../../../db/schema.js';
+import { getTenant } from '../../../middleware/tenant.js';
 import { recordHistory } from '../planning-history.js';
 
 export default async function handler(req: Request, res: Response) {
   try {
+    const tenant = getTenant(res);
     const { orderNumber, customerName, description, revLevel, changedBy } = req.body as {
       orderNumber: string;
       customerName?: string;
@@ -16,6 +18,7 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'Order number is required' });
     }
     const [row] = await db.insert(workOrders).values({
+      tenantId:     tenant.id,
       orderNumber:  orderNumber.trim(),
       customerName: customerName?.trim() || null,
       description:  description?.trim() || null,

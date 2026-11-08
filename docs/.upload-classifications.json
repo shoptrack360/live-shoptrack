@@ -10109,6 +10109,22 @@
       "classifiedAt": 1794120202232,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794120059188_file_Olbb96uc6n.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a work order (WO) interface showing a dropdown field with no data populated, provided as a reference for troubleshooting a technical issue.",
+      "fileName": "screenshot-2026-11-08T07-04-56.jpg",
+      "classifiedAt": 1794121553980,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794121497115_file_loAjfcoI96.jpg"
     }
   ]
 }

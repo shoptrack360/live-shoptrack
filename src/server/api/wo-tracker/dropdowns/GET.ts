@@ -97,8 +97,10 @@ export default async function handler(req: Request, res: Response) {
       return true;
     });
 
+    // Dedup work order numbers (same WO may appear multiple times from historical inserts)
+    const uniqueWOs = Array.from(new Set(woRows.map(r => r.orderNumber))).sort();
     res.json({
-      workOrders: woRows.map(r => r.orderNumber),
+      workOrders: uniqueWOs,
       aircraft: capped.map(r => `S/N ${r.sn}`),
       steps: [],
     });
