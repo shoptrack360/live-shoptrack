@@ -11,6 +11,23 @@ interface ErrorData {
   frame?: string;
 }
 
+const REACT_ROUTER_DEFAULT_EXPORT = /module ['"]react-router['"] does not provide an export named ['"]default['"]/;
+
+/**
+ * The false error a stale ssrCjsCompatPlugin causes on react-router v8 when it
+ * loads entry-server.tsx. Only when that plugin is loaded: without it, the same
+ * message is a real default import the agent must fix.
+ */
+export function isStaleSsrCjsCompatError(
+  plugins: readonly { name?: string }[],
+  url: string,
+  error: unknown,
+): boolean {
+  if (!plugins.some((plugin) => plugin.name === 'ssr-cjs-compat')) return false;
+  if (!/(^|\/)src\/entry-server\.tsx$/.test(url.split('?')[0])) return false;
+  return error instanceof Error && REACT_ROUTER_DEFAULT_EXPORT.test(error.message);
+}
+
 /**
  * Vite plugin that intercepts build and compilation errors 
  * and makes them available to the client-side error handling system
@@ -66,6 +83,7 @@ export function errorInterceptorPlugin(): Plugin {
         try {
           return await originalSsrLoadModule.call(this, url, opts);
         } catch (error: any) {
+          if (isStaleSsrCjsCompatError(server.config.plugins, url, error)) throw error;
           server.ws.send('compile-error', {
             type: 'error',
             err: {

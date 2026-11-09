@@ -154,6 +154,26 @@ describe("useTextEditing — callbacks from a replaced editor session are ignore
     expect(result.current.saveStatus).not.toBe("saving");
   });
 
+  it("a second edit after a failed delegated save leaves the first element visible", () => {
+    const { click } = renderHookWithClickHandler();
+    const a = makeParagraph("first");
+    const b = makeParagraph("second");
+    const post = (data: Record<string, unknown>): void => {
+      act(() => { window.dispatchEvent(new MessageEvent("message", { data, origin: window.location.origin })); });
+    };
+
+    click(a);
+    act(() => capturedSessions[0].onCommit("first edited", null));
+    post({ type: "TEXT_EDIT_DELEGATED", fallbackTurnId: "turn-1" });
+    post({ type: "TEXT_EDIT_FAILED", fallbackTurnId: "turn-1" });
+    expect(a.style.visibility).toBe("hidden");
+
+    click(b);
+    act(() => capturedSessions[1].onCommit("second edited", null));
+
+    expect(a.style.visibility).toBe("");
+  });
+
   it("the current session's own onCommit still saves", () => {
     const { result, click } = renderHookWithClickHandler();
     const a = makeParagraph("first");

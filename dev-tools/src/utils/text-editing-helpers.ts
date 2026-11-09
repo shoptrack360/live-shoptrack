@@ -883,7 +883,14 @@ export function mergeOriginalClasses(newHtml: string, originalClasses: string): 
 
 // ── UI ──
 
-export function showIndicator(element: HTMLElement, type: "success" | "error" | "saving", message?: string) {
+export interface IndicatorOptions {
+  /** Keep a terminal indicator until the next one replaces it (an indicator that offers an action must not vanish). */
+  persistent?: boolean;
+  /** Makes the indicator clickable and runs this on click or Enter. */
+  onClick?: () => void;
+}
+
+export function showIndicator(element: HTMLElement, type: "success" | "error" | "saving", message?: string, options?: IndicatorOptions): void {
   injectEditorCss();
   const existing = document.getElementById("edit-mode-save-indicator");
   if (existing) existing.remove();
@@ -907,7 +914,7 @@ export function showIndicator(element: HTMLElement, type: "success" | "error" | 
     const spinner = document.createElement("span");
     spinner.className = "airo-edit-spinner";
     indicator.appendChild(spinner);
-    indicator.appendChild(document.createTextNode(t("devtools_saving", "Saving…")));
+    indicator.appendChild(document.createTextNode(message || t("devtools_saving", "Saving…")));
   } else {
     color = "var(--color-success)";
     bg = "var(--color-success-bg)";
@@ -932,6 +939,25 @@ export function showIndicator(element: HTMLElement, type: "success" | "error" | 
     transition: opacity 0.2s ease-in;
     font-family: system-ui, sans-serif;
   `;
+  // Our own chrome: the edit-mode click handler must not treat a click on it as a canvas click.
+  indicator.setAttribute("data-dev-tools", "true");
+  const onClick: (() => void) | undefined = options?.onClick;
+  if (onClick) {
+    indicator.style.pointerEvents = "auto";
+    indicator.style.cursor = "pointer";
+    indicator.setAttribute("role", "button");
+    indicator.tabIndex = 0;
+    indicator.addEventListener("click", (event: MouseEvent): void => {
+      event.preventDefault();
+      event.stopPropagation();
+      onClick();
+    });
+    indicator.addEventListener("keydown", (event: KeyboardEvent): void => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      onClick();
+    });
+  }
   document.body.appendChild(indicator);
 
   nativeRequestAnimationFrame(() => {
@@ -939,8 +965,8 @@ export function showIndicator(element: HTMLElement, type: "success" | "error" | 
   });
 
   // "saving" persists until a terminal state (success/error) replaces it; only
-  // the terminal indicators auto-dismiss.
-  if (type !== "saving") {
+  // the terminal indicators auto-dismiss, and not one that offers an action.
+  if (type !== "saving" && !options?.persistent) {
     setTimeout(() => {
       indicator.style.opacity = "0";
       setTimeout(() => indicator.remove(), 200);

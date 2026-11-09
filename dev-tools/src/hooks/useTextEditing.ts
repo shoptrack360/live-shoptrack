@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { type MutableRefObject, useEffect, useState, useCallback, useRef } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { isOriginAllowed } from "../utils/postMessage";
 import { type BusTextUpdatePayload, send, TextEditErrorCode, trackEventBus } from "../utils/eventBus";
@@ -52,7 +52,10 @@ import {
   showEditDiscardedNotice,
 } from "../utils/text-editing-helpers";
 
-const DELEGATED_REVERT_TIMEOUT_MS = 120_000;
+// After TEXT_EDIT_DELEGATED the Builder watches the Develop turn and answers TEXT_EDIT_SUCCEEDED or
+// TEXT_EDIT_FAILED (its own watcher gives up at 120 s). This is the backstop for a Builder that never
+// answers; it marks the save failed without reverting the canvas.
+const DELEGATED_NO_RESULT_TIMEOUT_MS: number = 150_000;
 const STALL_WINDOW_MS = 2000;
 const RECOVERY_WATCH_MS = 2000;
 
@@ -186,6 +189,12 @@ interface PendingSave {
   element: HTMLElement;
   originalText: string;
   commitId: string;
+  /** Set on TEXT_EDIT_DELEGATED: a Develop turn is applying this edit, so a later failure keeps the customer's text. */
+  delegated?: boolean;
+  /** The agents server's id for that Develop turn, when the Builder forwarded one on TEXT_EDIT_DELEGATED. */
+  fallbackTurnId?: string;
+  /** Re-sends this exact save (same payload, same commitId); offered on the failure indicator after a delegated turn. */
+  retry?: () => void;
 }
 
 export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: boolean) {
@@ -223,6 +232,11 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
   const pendingConformRef = useRef<PendingConform | null>(null);
   const pendingSaveRef = useRef<PendingSave | null>(null);
+  // A delegated save this hook settled as failed (Builder's TEXT_EDIT_FAILED at its 120 s watcher, or
+  // the 150 s backstop) while its text and the persistent failure indicator stay up. Kept for the
+  // retry button, whose save inherits `delegated` and the turn id from it; cleared by the next save
+  // (the retry included) or with the hook. No result is adopted from it — see the message handler.
+  const settledDelegatedRef: MutableRefObject<PendingSave | null> = useRef<PendingSave | null>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const conformWaitCancelRef = useRef<(() => void) | null>(null);
   const currentSaveTokenRef = useRef<string>("");
@@ -244,6 +258,8 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
   // Optimistic preview overlay — shows new content without mutating React DOM
   const overlayRef = useRef<HTMLElement | null>(null);
+  // The element hidden under the overlay; whoever removes the overlay reveals it again.
+  const overlayHiddenRef: MutableRefObject<HTMLElement | null> = useRef<HTMLElement | null>(null);
   // Disconnects the MutationObserver that retires the overlay once the real
   // element reflects the saved value (see watchTextReflected).
   const overlayWatcherRef = useRef<(() => void) | null>(null);
@@ -274,6 +290,10 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       overlayRef.current.remove();
       overlayRef.current = null;
     }
+    if (overlayHiddenRef.current) {
+      overlayHiddenRef.current.style.visibility = "";
+      overlayHiddenRef.current = null;
+    }
     if (element) element.style.visibility = "";
   }, []);
 
@@ -288,11 +308,50 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     [cleanupEditor, updateState],
   );
 
+  // A delegated turn that failed, or never answered: the customer's text stays on the canvas (the
+  // optimistic overlay is kept, nothing is reverted) and the indicator says so and offers a retry.
+  // Reverting here would show the customer their edit disappearing while an agent turn they could
+  // not see might still land it, or land something else. Shared by the message handler and the
+  // pre-answer timer, so a retry that inherited `delegated` settles the same way.
+  const settleDelegatedFailure: (pend: PendingSave) => void = useCallback(
+    (pend: PendingSave): void => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current);
+        saveTimeoutRef.current = null;
+      }
+      earlyObserverCancelRef.current?.();
+      earlyObserverCancelRef.current = null;
+      // Kept for the retry button: a retry of this save inherits `delegated` and the turn id.
+      settledDelegatedRef.current = pend;
+      const retry: (() => void) | undefined = pend.retry;
+      showIndicator(
+        pend.element,
+        "error",
+        retry
+          ? t("devtools_agent_edit_not_applied_retry", "Airo couldn't apply this edit. Click here to try again.")
+          : t("devtools_agent_edit_not_applied", "Airo couldn't apply this edit."),
+        { persistent: retry !== undefined, onClick: retry },
+      );
+      pendingSaveRef.current = null;
+      updateState({ saveStatus: "idle", originalText: pend.originalText });
+    },
+    [updateState],
+  );
+
   const beginSave = useCallback(
-    (element: HTMLElement, originalText: string, commitId: string) => {
+    (
+      element: HTMLElement,
+      originalText: string,
+      commitId: string,
+      // A retry of a settled delegated save carries the delegation forward: whatever the retry's
+      // own outcome (the server answers `skipped` while the first turn still runs, a plain failure,
+      // or no answer), the customer's text is kept and the button re-offered instead of reverting.
+      inherit?: Pick<PendingSave, "delegated" | "fallbackTurnId">,
+    ): void => {
       currentSaveTokenRef.current = commitId;
       earlyMutationRef.current = null;
-      pendingSaveRef.current = { element, originalText, commitId };
+      settledDelegatedRef.current = null;
+      pendingSaveRef.current = { element, originalText, commitId, ...inherit };
       updateState({ saveStatus: "saving" });
       showIndicator(element, "saving");
 
@@ -311,16 +370,41 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       saveTimeoutRef.current = setTimeout(() => {
-        if (pendingSaveRef.current) {
-          pendingSaveRef.current.element.textContent = pendingSaveRef.current.originalText;
-          cleanupOverlay(pendingSaveRef.current.element);
-          showIndicator(pendingSaveRef.current.element, "error");
-          pendingSaveRef.current = null;
-          updateState({ saveStatus: "idle" });
+        const pend: PendingSave | null = pendingSaveRef.current;
+        if (!pend) return;
+        if (pend.delegated) {
+          settleDelegatedFailure(pend);
+          return;
         }
+        pend.element.textContent = pend.originalText;
+        cleanupOverlay(pend.element);
+        showIndicator(pend.element, "error");
+        pendingSaveRef.current = null;
+        updateState({ saveStatus: "idle" });
       }, 30_000);
     },
-    [cleanupOverlay, updateState],
+    [cleanupOverlay, settleDelegatedFailure, updateState],
+  );
+
+  // Offered when a delegated Develop turn fails: the same payload goes out again under the same
+  // commitId while the customer's text stays on the canvas.
+  const armRetry = useCallback(
+    (element: HTMLElement, originalText: string, commitId: string, payload: BusTextUpdatePayload): void => {
+      const retrySave: () => void = (): void => {
+        // Read before beginSave clears it: the retry stays a delegated save (same turn id), so a
+        // `skipped`/failed/unanswered retry re-settles with the text kept instead of reverting.
+        const settled: PendingSave | null = settledDelegatedRef.current;
+        const inherit: Pick<PendingSave, "delegated" | "fallbackTurnId"> | undefined =
+          settled?.commitId === commitId && settled.delegated
+            ? { delegated: true, fallbackTurnId: settled.fallbackTurnId }
+            : undefined;
+        beginSave(element, originalText, commitId, inherit);
+        if (pendingSaveRef.current?.commitId === commitId) pendingSaveRef.current.retry = retrySave;
+        send({ type: "TEXT_UPDATED", data: payload });
+      };
+      if (pendingSaveRef.current?.commitId === commitId) pendingSaveRef.current.retry = retrySave;
+    },
+    [beginSave],
   );
 
   const silentCleanup = useCallback(
@@ -385,6 +469,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
           if (overlay) {
             overlay.textContent = newText;
             overlayRef.current = overlay;
+            if (element.style.visibility === "hidden") overlayHiddenRef.current = element;
             overlayWatcherRef.current = watchTextReflected(element, newText, () =>
               cleanupOverlay(element),
             );
@@ -427,6 +512,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         type: "TEXT_UPDATED",
         data: payload,
       });
+      armRetry(element, originalText, commitId, payload);
 
       // Overlay with new content — avoids mutating React-managed DOM which
       // causes removeChild crashes when HMR reconciles the fiber tree.
@@ -464,11 +550,12 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
             overlay.textContent = newText;
           }
           overlayRef.current = overlay;
+          if (element.style.visibility === "hidden") overlayHiddenRef.current = element;
         }
         commitCleanup();
       }
     },
-    [silentCleanup, beginSave, cleanupOverlay, commitCleanup],
+    [silentCleanup, beginSave, armRetry, cleanupOverlay, commitCleanup],
   );
 
   // ── Segment commit (text segment inside element with <br>) ──
@@ -532,31 +619,32 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
       // This path always goes to TEXT_UPDATED, but a commitId is still minted
       // so pendingSaveRef is never left without one (see shouldIgnoreContentAck).
-      beginSave(parent, parentOriginalText, generateUniqueId());
+      const commitId: string = generateUniqueId();
+      beginSave(parent, parentOriginalText, commitId);
 
-      send({
-        type: "TEXT_UPDATED",
-        data: {
-          selector,
-          preciseSelector,
-          oldText: parentOriginalText,
-          newText: newParentText,
-          newHtml: structured.childrenJsx,
-          devContext,
-        },
-      });
+      const payload: BusTextUpdatePayload = {
+        selector,
+        preciseSelector,
+        oldText: parentOriginalText,
+        newText: newParentText,
+        newHtml: structured.childrenJsx,
+        devContext,
+      };
+      send({ type: "TEXT_UPDATED", data: payload });
+      armRetry(parent, parentOriginalText, commitId, payload);
 
       cleanupOverlay();
       const overlay = createFixedOverlay(parent);
       if (overlay) {
         safeSetInnerHtml(overlay, parentInnerHtml);
         overlayRef.current = overlay;
+        overlayHiddenRef.current = parent;
         parent.style.visibility = "hidden";
       }
 
       commitCleanup();
     },
-    [silentCleanup, beginSave, cleanupOverlay, commitCleanup],
+    [silentCleanup, beginSave, armRetry, cleanupOverlay, commitCleanup],
   );
 
   // ── Cancel handler ──
@@ -968,7 +1056,12 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         return;
       }
 
-      const pending = pendingSaveRef.current;
+      // A result for a save this hook has already settled (the Builder gave the delegated turn up, or
+      // the 150 s backstop fired) is ignored: the Builder never reports on a turn again after its
+      // timeout, so there is no genuine late success to adopt, and adopting a TEXT_EDIT_SUCCEEDED
+      // for an already-settled save would let an unrelated result discard the kept text. A settled
+      // failure is cleared by the retry button, a new edit on the element, or a reload.
+      const pending: PendingSave | null = pendingSaveRef.current;
       if (!pending) return;
       if (shouldIgnoreContentAck(event.data.type, event.data.commitId as string | undefined, pending.commitId)) return;
 
@@ -1096,16 +1189,18 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         if (saveTimeoutRef.current) {
           clearTimeout(saveTimeoutRef.current);
         }
+        pending.delegated = true;
+        pending.fallbackTurnId = typeof event.data.fallbackTurnId === "string" ? event.data.fallbackTurnId : undefined;
+        showIndicator(pending.element, "saving", t("devtools_agent_applying_edit", "Airo is applying your edit…"));
         saveTimeoutRef.current = setTimeout(() => {
-          if (pendingSaveRef.current) {
-            pendingSaveRef.current.element.textContent = pendingSaveRef.current.originalText;
-            cleanupOverlay(pendingSaveRef.current.element);
-            showIndicator(pendingSaveRef.current.element, "error");
-            pendingSaveRef.current = null;
-            updateState({ saveStatus: "idle" });
-          }
-        }, DELEGATED_REVERT_TIMEOUT_MS);
+          const pend: PendingSave | null = pendingSaveRef.current;
+          if (pend && pend.commitId === pending.commitId) settleDelegatedFailure(pend);
+        }, DELEGATED_NO_RESULT_TIMEOUT_MS);
       } else if (event.data.type === "TEXT_EDIT_FAILED" || event.data.type === "CONTENT_EDIT_FAILED") {
+        if (pending.delegated) {
+          settleDelegatedFailure(pending);
+          return;
+        }
         if (saveTimeoutRef.current) {
           clearTimeout(saveTimeoutRef.current);
           saveTimeoutRef.current = null;
@@ -1123,7 +1218,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
     window.addEventListener("message", handleEditResult);
     return () => window.removeEventListener("message", handleEditResult);
-  }, [cleanupOverlay, updateState, startEditing]);
+  }, [cleanupOverlay, settleDelegatedFailure, updateState, startEditing]);
 
   // ── Cleanup on deactivation ──
 
@@ -1162,6 +1257,9 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       conformWaitCancelRef.current = null;
       cleanupEditor();
       cleanupOverlay();
+      // A persistent failure indicator (delegated turn failed) outlives its save; it goes with the hook.
+      document.getElementById("edit-mode-save-indicator")?.remove();
+      settledDelegatedRef.current = null;
       if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
       earlyObserverCancelRef.current?.();
       earlyObserverCancelRef.current = null;
