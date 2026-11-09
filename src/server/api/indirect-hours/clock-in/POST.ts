@@ -3,6 +3,7 @@ import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { checkActiveSessions, checkActiveSessionsByName } from '../../../lib/active-session-guard.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export const INDIRECT_CATEGORIES = [
   'Cleaning',
@@ -32,7 +33,8 @@ function extractRows(result: unknown): Record<string, unknown>[] {
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const tenantId: number = (req as Request & { tenantId?: number }).tenantId ?? 1;
+    const tenant = getTenant(res);
+    const tenantId: number = tenant.id;
     const { name, stampNumber, category } = req.body as {
       name?: string;
       stampNumber?: string;

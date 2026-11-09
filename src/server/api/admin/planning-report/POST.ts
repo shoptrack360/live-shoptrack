@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskPlanning, tasks } from '../../../db/schema.js';
 import { asc, eq } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 // Converts an array of objects to a CSV string
 function toCSV(rows: Record<string, unknown>[]): string {
@@ -32,7 +33,7 @@ export interface PlanningReportResult {
  * Columns: S/N, Task Number, Task Description, Rev Level,
  *          Status, QA Status, Planned Hours, Actual Hours
  */
-export async function buildPlanningCSV(): Promise<PlanningReportResult> {
+export async function buildPlanningCSV(tenantId: number): Promise<PlanningReportResult> {
   // Pull task_planning rows joined with tasks for description
   const rows = await db
     .select({
@@ -47,7 +48,7 @@ export async function buildPlanningCSV(): Promise<PlanningReportResult> {
     })
     .from(taskPlanning)
     .leftJoin(tasks, eq(taskPlanning.taskNumber, tasks.taskNumber))
-    .where(eq(taskPlanning.tenantId, 1))
+    .where(eq(taskPlanning.tenantId, tenantId))
     .orderBy(asc(taskPlanning.aircraftNumber), asc(taskPlanning.taskNumber));
 
   // Filter out template rows (aircraftNumber = '')
@@ -82,7 +83,8 @@ export async function buildPlanningCSV(): Promise<PlanningReportResult> {
 // POST /api/admin/planning-report — manual trigger (returns CSV download)
 export default async function handler(req: Request, res: Response) {
   try {
-    const { csv, filename, aircraftCount, taskCount } = await buildPlanningCSV();
+    const tenant = getTenant(res);
+    const { csv, filename, aircraftCount, taskCount } = await buildPlanningCSV(tenant.id);
 
     console.log(`[planning-report] Manual trigger | S/Ns: ${aircraftCount} | tasks: ${taskCount}`);
 
