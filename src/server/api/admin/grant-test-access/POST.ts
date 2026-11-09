@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { MODULES } from '../access/GET.js';
+import { getTenant } from '../../../middleware/tenant.js';
 
 const TEST_USERNAMES = ['admin', 'system', 'visitor'];
 
@@ -13,7 +14,8 @@ function extractRows(result: unknown): Record<string, unknown>[] {
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const tenantId: number = (req as Request & { tenantId?: number }).tenantId ?? 1;
+    const tenant = getTenant(res);
+    const tenantId: number = tenant.id;
 
     // Find matching users
     const quotedNames = TEST_USERNAMES.map(n => `'${n}'`).join(', ');

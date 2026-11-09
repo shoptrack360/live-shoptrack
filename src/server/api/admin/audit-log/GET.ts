@@ -23,7 +23,7 @@ import { getTenant } from '../../../middleware/tenant.js';
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const tenantId = Number(tenant.id) || 1;
+    const tenantId = tenant.id;
 
     // ── Parse query params ────────────────────────────────────────────────────
     const page     = Math.max(1, parseInt(String(req.query.page  ?? '1'),  10) || 1);

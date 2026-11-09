@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 function extractRows(result: unknown): Record<string, unknown>[] {
   if (Array.isArray(result) && Array.isArray(result[0])) return result[0] as Record<string, unknown>[];
@@ -10,7 +11,8 @@ function extractRows(result: unknown): Record<string, unknown>[] {
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const tenantId: number = (req as Request & { tenantId?: number }).tenantId ?? 1;
+    const tenant = getTenant(res);
+    const tenantId: number = tenant.id;
 
     const result = await db.execute(sql.raw(
       `SELECT id, log_id, name, stamp_number, category, date_time_in, date_time_out, total_hours, status
