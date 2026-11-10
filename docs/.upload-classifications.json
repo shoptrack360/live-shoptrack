@@ -10904,6 +10904,22 @@
       "classifiedAt": 1794350299073,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794350210882_file_v0cljPBz6K.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a time-tracking or work management interface showing a clock-in form for receiving NCR hours, with a tech name field populated with 'mike m' and stamp number '1234'. User is reporting a bug or issue with this stamp appearing unexpectedly.",
+      "fileName": "screenshot-2026-11-10T22-50-48.jpg",
+      "classifiedAt": 1794351121774,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794351048960_file_tuuK90B9jz.jpg"
     }
   ]
 }

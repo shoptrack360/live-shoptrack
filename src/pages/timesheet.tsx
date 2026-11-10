@@ -114,14 +114,16 @@ interface ClockInFormProps {
 }
 
 function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
+  // Kiosk sessions: blank name/stamp so each tech enters their own details.
+  const isKiosk = typeof window !== 'undefined' && sessionStorage.getItem('lst_portal_kiosk') === '1';
   const [name, setName] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
+    (typeof window !== 'undefined' && !isKiosk) ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
   const sessionStamp = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : '';
   const sessionRole  = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
   const isAdminRole  = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
   // Admin/system/owner never have a stamp — send empty string (backend allows it for those roles)
-  const [stampNumber] = useState(() => sessionStamp);
+  const [stampNumber] = useState(() => isKiosk ? '' : sessionStamp);
   const [aircraftNumber, setAircraftNumber] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
   const [rework, setRework] = useState(false);
@@ -236,7 +238,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       }
       const row: TimesheetRow = await res.json();
       onSuccess(row);
-      setName((sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase()); setAircraftNumber(''); setTaskNumber(''); setRework(false);
+      setName((sessionStorage.getItem('lst_portal_kiosk') === '1' ? '' : (sessionStorage.getItem('lst_portal_user') ?? '')).toLowerCase()); setAircraftNumber(''); setTaskNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Clock-in failed');
     } finally {
