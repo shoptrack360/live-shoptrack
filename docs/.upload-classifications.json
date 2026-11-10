@@ -10383,6 +10383,22 @@
       "classifiedAt": 1794296902911,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794296776264_file_V19dRzDMOV.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an aircraft registry or inventory system showing 102 aircraft with serial numbers, models (QF-400), and capacity data. Provided as a reference to illustrate where to find correct product line numbers and aircraft S/N assignments for bulk imports.",
+      "fileName": "screenshot-2026-11-10T08-00-24.jpg",
+      "classifiedAt": 1794297628965,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794297624943_file_nnLf_twbU-.jpg"
     }
   ]
 }
