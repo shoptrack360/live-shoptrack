@@ -2864,7 +2864,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
               </div>
 
               {/* ── Right content column ── */}
-              <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-hidden">
+              {/* overflow-visible here so the filter chip boxes can expand without being clipped;
+                  the scrollable data area below handles its own overflow independently */}
+              <div className="flex flex-col flex-1 min-w-0 min-h-0 overflow-visible">
 
                 {/* Filters */}
                 <div className="pl-4 pr-5 py-3 border-b shrink-0"
