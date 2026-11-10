@@ -22,9 +22,8 @@ interface PivotResponse {
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { period, line } = req.query as Record<string, string | undefined>;
+    const { period } = req.query as Record<string, string | undefined>;
     const range = getPeriodRange(period);
-    const lineFilter = line?.trim().toUpperCase() || null;
 
     const conditions: SQL[] = [
       isNotNull(taskTimesheets.totalHours) as SQL,
@@ -48,10 +47,11 @@ export default async function handler(req: Request, res: Response) {
       }
     }
 
-    // Optional product line filter — task_timesheets stores productLine at clock-in
-    if (lineFilter) {
-      conditions.push(eq(taskTimesheets.productLine, lineFilter) as SQL);
-    }
+    // NOTE: product line filtering is intentionally NOT done server-side here.
+    // task_timesheets.productLine was NULL for rows clocked in before the field
+    // was populated, so a server-side eq() filter would drop all legacy data.
+    // Instead, the client receives all rows and filters by S/N against the
+    // aircraft registry allowlist (allowedSns), which is always authoritative.
 
     const records = await db
       .select({

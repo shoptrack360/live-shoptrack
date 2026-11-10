@@ -10579,6 +10579,27 @@
       "classifiedAt": 1794303342703,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794303238678_file_XCzLeuSf7-.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00bfff",
+        "#00ff00",
+        "#ffa500",
+        "#1a1a1a"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance/task management system interface showing work order tracking with actual hours data. User is referencing this as context for a data loss issue, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-11-10T09-39-15.jpg",
+      "classifiedAt": 1794303625213,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794303555892_file_YEl5OpUrw8.jpg"
     }
   ]
 }
