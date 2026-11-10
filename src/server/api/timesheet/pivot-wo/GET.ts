@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets } from '../../../db/schema.js';
+import { woTracker } from '../../../db/schema.js';
 import { isNotNull, isNull, and, gte, or, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -26,40 +26,41 @@ export default async function handler(req: Request, res: Response) {
     const range = getPeriodRange(period);
 
     const conditions: SQL[] = [
-      isNotNull(taskTimesheets.totalHours) as SQL,
-      isNotNull(taskTimesheets.workOrder) as SQL,
-      eq(taskTimesheets.tenantId, tenant.id) as SQL,
-      // Exclude paused rows — partial hours would be double-counted on resume/complete.
+      isNotNull(woTracker.totalHours) as SQL,
+      eq(woTracker.tenantId, tenant.id) as SQL,
+      // Only count completed rows — exclude paused (IN PROGRESS + dateTimeOut set)
       or(
-        isNull(taskTimesheets.dateTimeOut),
-        eq(taskTimesheets.status, 'COMPLETE'),
+        isNull(woTracker.dateTimeOut),
+        eq(woTracker.status, 'COMPLETE'),
       ) as SQL,
     ];
+
     if (range) {
       if (period === 'daily') {
         conditions.push(or(
-          gte(taskTimesheets.dateTimeIn, range.from),
-          eq(taskTimesheets.status, 'IN PROGRESS'),
+          gte(woTracker.dateTimeIn, range.from),
+          eq(woTracker.status, 'IN PROGRESS'),
         ) as SQL);
       } else {
-        conditions.push(gte(taskTimesheets.dateTimeIn, range.from) as SQL);
+        conditions.push(gte(woTracker.dateTimeIn, range.from) as SQL);
       }
     }
 
     const records = await db
       .select({
-        aircraftNumber: taskTimesheets.aircraftNumber,
-        workOrder:      taskTimesheets.workOrder,
-        rework:         taskTimesheets.rework,
-        totalHours:     taskTimesheets.totalHours,
+        aircraftSN:      woTracker.aircraftSN,
+        workOrderNumber: woTracker.workOrderNumber,
+        rework:          woTracker.rework,
+        totalHours:      woTracker.totalHours,
       })
-      .from(taskTimesheets)
+      .from(woTracker)
       .where(and(...conditions));
 
     const map = new Map<string, { hoursNo: number; hoursYes: number }>();
     for (const r of records) {
-      const wo = r.workOrder ?? 'N/A';
-      const key = `${r.aircraftNumber}||${wo}`;
+      const sn = r.aircraftSN ?? '—';
+      const wo = r.workOrderNumber ?? 'N/A';
+      const key = `${sn}||${wo}`;
       const hours = parseFloat(r.totalHours ?? '0') || 0;
       if (!map.has(key)) map.set(key, { hoursNo: 0, hoursYes: 0 });
       const entry = map.get(key)!;
