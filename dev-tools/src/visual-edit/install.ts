@@ -3,7 +3,7 @@ import { applyCheckpoint, prepareCheckpointReload } from './checkpoint-client';
 import { VISUAL_OVERLAYS } from './overlays';
 import { isOriginAllowed } from '../utils/postMessage';
 import { VisualReceiver } from './receiver';
-import { VISUAL_LIMITS } from './protocol';
+import { VISUAL_LIMITS, VISUAL_CAPTURE_SCOPE, type VisualCaptureRegion } from './protocol';
 
 interface SourceState {
   initialRevision: string;
@@ -104,7 +104,8 @@ export async function refreshSource(): Promise<string | null> {
 async function verifyCaptureAssets(elements: Element[]): Promise<void> {
   const urls: Set<string> = new Set<string>();
   for (const element of elements) {
-    if (element instanceof HTMLImageElement && element.currentSrc) urls.add(element.currentSrc);
+    if (element instanceof HTMLImageElement && (element.currentSrc || element.src))
+      urls.add(element.currentSrc || element.src);
     if (element instanceof SVGImageElement)
       urls.add(new URL(element.href.baseVal, document.baseURI).href);
     for (const pseudo of [null, '::before', '::after']) {
@@ -219,8 +220,22 @@ function freezeCloneAnimations(clone: Document): void {
   }
 }
 
-async function capture(): Promise<string> {
-  if (innerWidth > VISUAL_LIMITS.maxDimension || innerHeight > VISUAL_LIMITS.maxDimension)
+async function capture(
+  region: VisualCaptureRegion = {
+    x: scrollX,
+    y: scrollY,
+    width: innerWidth,
+    height: innerHeight,
+    scope: VISUAL_CAPTURE_SCOPE.viewport,
+    limited: false,
+  }
+): Promise<string> {
+  if (
+    region.width > VISUAL_LIMITS.maxDimension ||
+    region.height > VISUAL_LIMITS.maxDimension ||
+    innerWidth > VISUAL_LIMITS.maxDimension ||
+    innerHeight > VISUAL_LIMITS.maxDimension
+  )
     throw new Error('capture_limit_exceeded');
   const visible: Element[] = [];
   const walker: TreeWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT, {
@@ -241,10 +256,10 @@ async function capture(): Promise<string> {
     if (
       bounds.width > 0 &&
       bounds.height > 0 &&
-      bounds.bottom > 0 &&
-      bounds.top < innerHeight &&
-      bounds.right > 0 &&
-      bounds.left < innerWidth
+      bounds.bottom + scrollY > region.y &&
+      bounds.top + scrollY < region.y + region.height &&
+      bounds.right + scrollX > region.x &&
+      bounds.left + scrollX < region.x + region.width
     )
       visible.push(element);
   }
@@ -255,7 +270,10 @@ async function capture(): Promise<string> {
       .some((element: Element): boolean => {
         const bounds: DOMRect = element.getBoundingClientRect();
         return (
-          bounds.width > 0 && bounds.height > 0 && bounds.bottom > 0 && bounds.top < innerHeight
+          bounds.width > 0 &&
+          bounds.height > 0 &&
+          bounds.bottom + scrollY > region.y &&
+          bounds.top + scrollY < region.y + region.height
         );
       })
   )
@@ -264,8 +282,8 @@ async function capture(): Promise<string> {
   const { default: html2canvas }: typeof import('html2canvas-pro') = await import(
     'html2canvas-pro'
   );
-  const width: number = innerWidth;
-  const height: number = innerHeight;
+  const width: number = region.width;
+  const height: number = region.height;
   const contentWidth: number = document.documentElement.clientWidth;
   const contentHeight: number = document.documentElement.clientHeight;
   const container: HTMLDivElement = document.createElement('div');
@@ -284,10 +302,10 @@ async function capture(): Promise<string> {
       const canvas: HTMLCanvasElement = await html2canvas(document.body, {
         width,
         height,
-        x: scrollX,
-        y: scrollY,
-        windowWidth: width,
-        windowHeight: height,
+        x: region.x,
+        y: region.y,
+        windowWidth: innerWidth,
+        windowHeight: innerHeight,
         scrollX,
         scrollY,
         scale: 1,

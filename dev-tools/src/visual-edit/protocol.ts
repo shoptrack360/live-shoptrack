@@ -24,6 +24,25 @@ export const VISUAL_LIMITS: Readonly<{
   leaseMs: 120000,
 });
 
+export const VISUAL_CAPTURE_SCOPE = { viewport: 'viewport', targets: 'targets' } as const;
+export type VisualCaptureScope = (typeof VISUAL_CAPTURE_SCOPE)[keyof typeof VISUAL_CAPTURE_SCOPE];
+export interface VisualCaptureRegion {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  scope: VisualCaptureScope;
+  limited: boolean;
+}
+export const visualCaptureRegionSchema: z.ZodType<VisualCaptureRegion> = z.object({
+  x: z.number().finite().min(0).max(100000),
+  y: z.number().finite().min(0).max(100000),
+  width: z.number().int().positive().max(VISUAL_LIMITS.maxDimension),
+  height: z.number().int().positive().max(VISUAL_LIMITS.maxDimension),
+  scope: z.enum([VISUAL_CAPTURE_SCOPE.viewport, VISUAL_CAPTURE_SCOPE.targets]),
+  limited: z.boolean(),
+});
+
 export interface VisualExpected {
   renderGeneration: number;
   sourceRevision: string | null;
@@ -35,7 +54,14 @@ export interface VisualState extends VisualExpected {
 }
 export type VisualCommand =
   | { operation: 'observe'; params: { scope: 'viewport' }; expected?: VisualExpected | undefined }
-  | { operation: 'verify'; params: { targets: string[]; allowReload?: boolean | undefined } }
+  | {
+      operation: 'verify';
+      params: {
+        targets: string[];
+        allowReload?: boolean | undefined;
+        capture?: VisualCaptureScope | undefined;
+      };
+    }
   | {
       operation: 'inspect';
       params: {
@@ -93,6 +119,7 @@ export const visualCommandSchema: z.ZodType<VisualCommand> = z.union([
     params: z.object({
       targets: z.array(z.string().min(1).max(200)).min(1).max(VISUAL_LIMITS.maxTargets),
       allowReload: z.boolean().optional(),
+      capture: z.enum([VISUAL_CAPTURE_SCOPE.viewport, VISUAL_CAPTURE_SCOPE.targets]).optional(),
     }),
   }),
   z.object({
@@ -355,6 +382,7 @@ export interface VisualCapabilities {
   sourceAcknowledgement: boolean;
   operations: string[];
   captureFormats: ('image/png' | 'image/jpeg')[];
+  captureScopes?: VisualCaptureScope[] | undefined;
   captureFidelity: 'dom-reconstruction';
   viewportPresets: string[];
   limits: typeof VISUAL_LIMITS;
@@ -371,6 +399,10 @@ export const visualCapabilitiesSchema: z.ZodType<VisualCapabilities> = z.object(
     .array(z.enum(['image/png', 'image/jpeg']))
     .min(1)
     .max(2),
+  captureScopes: z
+    .array(z.enum([VISUAL_CAPTURE_SCOPE.viewport, VISUAL_CAPTURE_SCOPE.targets]))
+    .max(2)
+    .optional(),
   captureFidelity: z.literal('dom-reconstruction'),
   viewportPresets: z.array(z.string().max(64)).max(10),
   limits: z.object({

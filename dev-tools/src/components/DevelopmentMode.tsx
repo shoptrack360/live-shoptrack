@@ -1,4 +1,10 @@
-import { installVisualReceiver } from '../visual-edit/install';
+import { installVisualReceiver, refreshSource } from '../visual-edit/install';
+import {
+  applyCheckpoint,
+  prepareCheckpointReload,
+  revealRouteAfterCheckpoint,
+} from '../visual-edit/checkpoint-client';
+import { getMountedRouteRegistry } from '../router-contract';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { safePostMessage, isOriginAllowed } from '../utils/postMessage';
 import { send } from '../utils/eventBus';
@@ -1474,6 +1480,7 @@ export default function DevelopmentMode() {
     window.addEventListener('popstate', onNavigate);
 
     // Listen for visual context requests from parent window
+    const revealGeneration = { current: 0 };
     const handleMessage = (event: MessageEvent) => {
       try {
         // Validate origin for security
@@ -1609,6 +1616,7 @@ export default function DevelopmentMode() {
             }
           }
         } else if (event.data && event.data.type === 'RESTORE_STATE_AFTER_REFRESH') {
+          const generation = ++revealGeneration.current;
           // `modulePath`, when present, is the source file the parent wants
           // us to land on the registered route for. We resolve it against the
           // live route registry so skill-installed pages (mounted at
@@ -1626,20 +1634,73 @@ export default function DevelopmentMode() {
           const currentPath =
             window.location.pathname + window.location.search + window.location.hash;
 
-          const applyNavigation = (target: string | null): void => {
-            if (!target || target === currentPath) return;
+          const applyNavigation = (target: string | null, rematch = false): void => {
+            if (!target || (!rematch && target === currentPath)) return;
             try {
               // Use original pushState to avoid triggering our monkey-patched navigation handler
               originalPushState(null, '', target);
               // Dispatch a popstate event to notify React Router of the navigation
               window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
             } catch (error) {
+              if (rematch) throw new Error('reveal_navigation_failed', { cause: error });
               console.error('Failed to restore URL:', error);
             }
           };
 
-          if (url && !modulePath) {
-            // Direct-URL navigation: synchronous, no route-registry fetch.
+          if (
+            event.data.waitForRoute === true &&
+            url &&
+            !modulePath &&
+            import.meta.hot &&
+            window.__airoHmrCheckpointSupported === true
+          ) {
+            const target = new URL(url, window.location.href);
+            if (target.origin !== window.location.origin) return;
+            const hot = import.meta.hot;
+            const requestId: string | undefined =
+              typeof event.data.revealRequestId === 'string' &&
+              /^[0-9a-f-]{36}$/i.test(event.data.revealRequestId)
+                ? event.data.revealRequestId
+                : undefined;
+            const report = (status: string): void =>
+              safePostMessage(window.parent, {
+                type: 'PREVIEW_ROUTE_REVEAL_RESULT',
+                requestId,
+                status,
+              });
+            void revealRouteAfterCheckpoint({
+              checkpoint: (check) => applyCheckpoint(hot, refreshSource, check),
+              matchesRoute: () => getMountedRouteRegistry()?.matches(target.pathname) ?? null,
+              prepareReload: () => prepareCheckpointReload(hot),
+              navigate: () => applyNavigation(url, true),
+              reload: () => {
+                report('reloading');
+                window.location.replace(target.href);
+              },
+              isCurrent: () =>
+                revealGeneration.current === generation &&
+                window.location.pathname + window.location.search + window.location.hash ===
+                  currentPath,
+            })
+              .then((status) => {
+                if (status === 'navigated') report(status);
+              })
+              .catch((cause: unknown) => {
+                const code = cause instanceof Error ? cause.message : '';
+                report(
+                  [
+                    'checkpoint_blocked',
+                    'checkpoint_busy',
+                    'checkpoint_superseded',
+                    'reveal_superseded',
+                    'reveal_timeout',
+                  ].includes(code)
+                    ? code
+                    : 'reveal_failed'
+                );
+              });
+          } else if (url && !modulePath) {
+            // Older parents and ordinary URL/scroll restores retain synchronous navigation.
             applyNavigation(url !== currentPath ? url : null);
           } else {
             // modulePath present (agent checkout hint): resolve against registry
@@ -1871,6 +1932,7 @@ export default function DevelopmentMode() {
       window.removeEventListener('keydown', handleDebugToggle);
       history.pushState = originalPushState;
       history.replaceState = originalReplaceState;
+      revealGeneration.current++;
       window.removeEventListener('message', handleMessage);
       disposeVisualReceiver();
       // Safety net: an iframe unmount/reload mid-freeze must never leave the page stuck paused.

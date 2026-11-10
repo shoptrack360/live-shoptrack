@@ -99,3 +99,64 @@ export async function prepareCheckpointReload(hot: Hot): Promise<void> {
     hot.send('airo:hmr-reload-permission', { id });
   });
 }
+
+/** Apply held source before revealing a route; permit at most one guarded reload. */
+export async function revealRouteAfterCheckpoint(deps: {
+  checkpoint: (check: () => void) => Promise<void>;
+  matchesRoute: () => boolean | null;
+  prepareReload: () => Promise<void>;
+  navigate: () => void;
+  reload: () => void;
+  isCurrent: () => boolean;
+}): Promise<'navigated' | 'reloading'> {
+  const state = { active: true };
+  const check = (): void => {
+    if (!state.active || !deps.isCurrent()) throw new Error('reveal_superseded');
+  };
+  const timer: { id?: ReturnType<typeof setTimeout> } = {};
+  try {
+    return await Promise.race([
+      (async (): Promise<'navigated' | 'reloading'> => {
+        try {
+          check();
+          await deps.checkpoint(check);
+          check();
+          // RouterProvider registers the replacement router in a React effect.
+          const mountDeadline = Date.now() + 500;
+          while (deps.matchesRoute() !== true && Date.now() < mountDeadline) {
+            await new Promise<void>((resolve) => setTimeout(resolve, 50));
+            check();
+          }
+          if (deps.matchesRoute() !== true) throw new Error('reveal_route_unavailable');
+          deps.navigate();
+          return 'navigated';
+        } catch (cause: unknown) {
+          check();
+          if (
+            !(cause instanceof Error) ||
+            ![
+              'reload_required',
+              'checkpoint_timeout',
+              'source_revision_unavailable',
+              'reveal_route_unavailable',
+            ].includes(cause.message)
+          )
+            throw cause;
+          await deps.prepareReload();
+          check();
+          deps.reload();
+          return 'reloading';
+        }
+      })(),
+      new Promise<never>((_resolve, reject) => {
+        timer.id = setTimeout(() => {
+          state.active = false;
+          reject(new Error('reveal_timeout'));
+        }, 8000);
+      }),
+    ]);
+  } finally {
+    state.active = false;
+    clearTimeout(timer.id);
+  }
+}

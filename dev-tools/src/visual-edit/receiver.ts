@@ -4,6 +4,8 @@ import {
   visualMessageSchema,
   identity,
   VISUAL_LIMITS,
+  VISUAL_CAPTURE_SCOPE,
+  type VisualCaptureRegion,
   type VisualCandidate,
   type VisualControl,
   type VisualExpected,
@@ -40,7 +42,7 @@ interface Proposal {
 export interface VisualReceiverDependencies {
   prepareReload?: (() => Promise<void>) | undefined;
   checkpoint?: ((check: () => void) => Promise<void>) | undefined;
-  capture: () => Promise<string>;
+  capture: (region?: VisualCaptureRegion) => Promise<string>;
   sourceRevision: () => string | null;
   sourceAcknowledgement: boolean;
   refreshSource: () => Promise<string | null>;
@@ -81,6 +83,7 @@ const EXCLUDED: string = `${VISUAL_OVERLAYS}, script, style, input, textarea, se
 export class VisualReceiver {
   readonly previewInstanceId: string = crypto.randomUUID();
   private generation: number = 0;
+  private viewportScroll = { x: window.scrollX, y: window.scrollY };
   private session: Session | undefined;
   private observation: Observation | undefined;
   private proposal: Proposal | undefined;
@@ -95,6 +98,7 @@ export class VisualReceiver {
   private readonly mutations: MutationObserver;
   private readonly expiryTimer: ReturnType<typeof setInterval>;
   private readonly invalidate: () => void;
+  private readonly onScroll: (event: Event) => void;
   private readonly listener: (event: MessageEvent<unknown>) => void;
 
   constructor(private readonly dependencies: VisualReceiverDependencies) {
@@ -106,6 +110,16 @@ export class VisualReceiver {
       this.generation++;
       this.observation = undefined;
       this.clearProposal();
+    };
+    this.onScroll = (event: Event): void => {
+      if (event.target === document || event.target === window) {
+        const scroll = { x: window.scrollX, y: window.scrollY };
+        // setView already accounts for this position before the native event arrives.
+        if (scroll.x === this.viewportScroll.x && scroll.y === this.viewportScroll.y) return;
+        this.viewportScroll = scroll;
+      }
+      // Nested scrollers change the evidence even when the viewport does not move.
+      this.invalidate();
     };
     this.mutations = new MutationObserver((records: MutationRecord[]): void => {
       // html2canvas-pro tests Range bounds and line breaks with synchronous, detached
@@ -148,7 +162,7 @@ export class VisualReceiver {
       attributes: true,
       characterData: true,
     });
-    window.addEventListener('scroll', this.invalidate, true);
+    window.addEventListener('scroll', this.onScroll, true);
     window.addEventListener('resize', this.invalidate);
     window.addEventListener('popstate', this.invalidate);
     window.addEventListener('airo:visual-source-invalidated', this.invalidate);
@@ -168,7 +182,7 @@ export class VisualReceiver {
     clearInterval(this.expiryTimer);
     window.removeEventListener('message', this.listener);
     window.removeEventListener('keydown', this.escape);
-    window.removeEventListener('scroll', this.invalidate, true);
+    window.removeEventListener('scroll', this.onScroll, true);
     window.removeEventListener('resize', this.invalidate);
     window.removeEventListener('popstate', this.invalidate);
     window.removeEventListener('airo:visual-source-invalidated', this.invalidate);
@@ -262,6 +276,7 @@ export class VisualReceiver {
             'closeSession',
           ],
           sourceAcknowledgement: this.dependencies.sourceAcknowledgement,
+          captureScopes: [VISUAL_CAPTURE_SCOPE.viewport, VISUAL_CAPTURE_SCOPE.targets],
           viewportPresets: [],
           captureFormats: ['image/png'],
           captureFidelity: 'dom-reconstruction',
@@ -483,19 +498,23 @@ export class VisualReceiver {
       },
     });
   }
-  private visible(element: HTMLElement): boolean {
+  private visible(
+    element: HTMLElement,
+    region: VisualCaptureRegion | null = this.captureRegion()
+  ): boolean {
     const rect: DOMRect = element.getBoundingClientRect();
     return (
       element.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) &&
       rect.width > 0 &&
       rect.height > 0 &&
-      rect.bottom > 0 &&
-      rect.top < innerHeight &&
-      rect.right > 0 &&
-      rect.left < innerWidth
+      (!region ||
+        (rect.bottom + scrollY > region.y &&
+          rect.top + scrollY < region.y + region.height &&
+          rect.right + scrollX > region.x &&
+          rect.left + scrollX < region.x + region.width))
     );
   }
-  private visibleElements(): HTMLElement[] {
+  private visibleElements(region: VisualCaptureRegion = this.captureRegion()): HTMLElement[] {
     const elements: HTMLElement[] = [];
     const walker: TreeWalker = this.elementWalker();
     for (
@@ -504,11 +523,14 @@ export class VisualReceiver {
       node = walker.nextNode(), count++
     ) {
       const element: HTMLElement = node as HTMLElement;
-      if (this.visible(element)) elements.push(element);
+      if (this.visible(element, region)) elements.push(element);
     }
     return elements;
   }
-  private verificationElements(selectors: string[]): HTMLElement[][] {
+  private verificationElements(
+    selectors: string[],
+    region: VisualCaptureRegion | null = this.captureRegion()
+  ): HTMLElement[][] {
     const matches: HTMLElement[][] = selectors.map((): HTMLElement[] => []);
     const walker: TreeWalker = this.elementWalker(document.documentElement);
     let node: Node | null = walker.currentNode;
@@ -518,7 +540,7 @@ export class VisualReceiver {
       node = walker.nextNode(), count++
     ) {
       const element: HTMLElement = node as HTMLElement;
-      if (element.closest(EXCLUDED) || !this.visible(element)) continue;
+      if (element.closest(EXCLUDED) || !this.visible(element, region)) continue;
       selectors.forEach((selector: string, index: number): void => {
         // Keep one overflow match to report ambiguity/truncation without unbounded output.
         if (matches[index]!.length <= VISUAL_LIMITS.maxTargets && element.matches(selector))
@@ -528,6 +550,58 @@ export class VisualReceiver {
     // A partial traversal cannot establish absence or uniqueness, even for a match found early.
     if (node) throw new Error('target_scan_limit_exceeded');
     return matches;
+  }
+  private captureRegion(selectors?: string[]): VisualCaptureRegion {
+    const viewport: VisualCaptureRegion = {
+      x: scrollX,
+      y: scrollY,
+      width: innerWidth,
+      height: innerHeight,
+      scope: VISUAL_CAPTURE_SCOPE.viewport,
+      limited: false,
+    };
+    if (!selectors) return viewport;
+    const rectangles = this.verificationElements(selectors, null)
+      .flat()
+      .map((element) => element.getBoundingClientRect());
+    if (!rectangles.length) return viewport;
+    const padding = 32;
+    const x = Math.max(
+      0,
+      Math.floor(Math.min(scrollX, ...rectangles.map((rect) => rect.left + scrollX - padding)))
+    );
+    const y = Math.max(
+      0,
+      Math.floor(Math.min(...rectangles.map((rect) => rect.top + scrollY - padding)))
+    );
+    const right = Math.min(
+      document.documentElement.scrollWidth,
+      Math.ceil(
+        Math.max(scrollX + innerWidth, ...rectangles.map((rect) => rect.right + scrollX + padding))
+      )
+    );
+    const bottom = Math.min(
+      document.documentElement.scrollHeight,
+      Math.ceil(
+        Math.max(y + innerHeight, ...rectangles.map((rect) => rect.bottom + scrollY + padding))
+      )
+    );
+    const region: VisualCaptureRegion = {
+      x,
+      y,
+      width: Math.max(innerWidth, right - x),
+      height: Math.max(1, bottom - y),
+      scope: VISUAL_CAPTURE_SCOPE.targets,
+      limited: false,
+    };
+    if (
+      region.width > VISUAL_LIMITS.maxDimension ||
+      region.height > VISUAL_LIMITS.maxDimension ||
+      region.x > 100000 ||
+      region.y > 100000
+    )
+      return { ...viewport, limited: true };
+    return region;
   }
   private async bounded<T>(work: Promise<T>, deadline: number): Promise<T> {
     const timer: { id?: ReturnType<typeof setTimeout> } = {};
@@ -608,7 +682,8 @@ export class VisualReceiver {
   private async ready(
     check: () => void,
     operationDeadline: number,
-    selectors?: string[]
+    selectors?: string[],
+    region: VisualCaptureRegion = this.captureRegion()
   ): Promise<void> {
     const started = Date.now();
     const backgroundDeadline = Math.min(operationDeadline, started + 8000);
@@ -624,10 +699,11 @@ export class VisualReceiver {
         const r: DOMRect = image.getBoundingClientRect();
         return (
           !image.closest(VISUAL_OVERLAYS) &&
-          r.bottom > 0 &&
-          r.top < innerHeight &&
-          r.right > 0 &&
-          r.left < innerWidth
+          !(image.loading === 'lazy' && !image.complete) &&
+          r.bottom + scrollY > region.y &&
+          r.top + scrollY < region.y + region.height &&
+          r.right + scrollX > region.x &&
+          r.left + scrollX < region.x + region.width
         );
       }
     );
@@ -656,8 +732,8 @@ export class VisualReceiver {
     const layout: () => string = (): string =>
       JSON.stringify(
         [
-          ...this.visibleElements(),
-          ...(selectors ? this.verificationElements(selectors).flat() : []),
+          ...this.visibleElements(region),
+          ...(selectors ? this.verificationElements(selectors, region).flat() : []),
         ].map((element: HTMLElement): string => this.identity(element))
       );
     const before: string = layout();
@@ -712,11 +788,21 @@ export class VisualReceiver {
             warnings.push('source_revision_unverified');
           await this.pauseLoopingAnimations(paused, deadline);
           if (paused.length) warnings.push('animations_temporarily_paused_still_capture');
+          const regionSelectors =
+            request.operation === 'verify' &&
+            request.params.capture === VISUAL_CAPTURE_SCOPE.targets
+              ? request.params.targets
+              : undefined;
+          const region = this.captureRegion(regionSelectors);
+          if (region.scope === VISUAL_CAPTURE_SCOPE.targets)
+            warnings.push('extended_region_still_capture');
           if (request.operation === 'verify')
-            await this.settle(check, deadline, request.params.targets);
+            await this.settle(check, deadline, request.params.targets, region);
           else await this.ready(check, deadline);
+          if (JSON.stringify(region) !== JSON.stringify(this.captureRegion(regionSelectors)))
+            throw new Error('unstable_capture');
           const state: VisualState = this.state();
-          const elements: HTMLElement[] = this.visibleElements();
+          const elements: HTMLElement[] = this.visibleElements(region);
           const observation: Observation = {
             id: crypto.randomUUID(),
             state,
@@ -738,7 +824,7 @@ export class VisualReceiver {
             );
           const targetElements: HTMLElement[][] | undefined =
             request.operation === 'verify'
-              ? this.verificationElements(request.params.targets)
+              ? this.verificationElements(request.params.targets, regionSelectors ? null : region)
               : undefined;
           const targets: unknown[] | undefined =
             request.operation === 'verify'
@@ -762,9 +848,14 @@ export class VisualReceiver {
             if (state.sourceRevision !== this.dependencies.sourceRevision())
               throw new Error('unstable_capture');
           }
-          const screenshot: string = await this.bounded(this.dependencies.capture(), deadline);
+          const screenshot: string = await this.bounded(
+            this.dependencies.capture(region),
+            deadline
+          );
           if (state.sourceRevision !== null) await this.dependencies.refreshSource();
           check();
+          if (JSON.stringify(region) !== JSON.stringify(this.captureRegion(regionSelectors)))
+            throw new Error('unstable_capture');
           if (JSON.stringify(state) !== JSON.stringify(this.state()))
             throw new Error('unstable_capture');
           for (const handle of observation.elements.keys()) this.target(observation, handle);
@@ -774,16 +865,17 @@ export class VisualReceiver {
             observationId: observation.id,
             screenshot,
             candidates,
+            capture: region,
             ...(targets && { targets }),
             truncated: elements.length > candidates.length,
             capturedAt: new Date().toISOString(),
             warnings,
             activeTrialIds: [],
             image: {
-              width: innerWidth,
-              height: innerHeight,
+              width: region.width,
+              height: region.height,
               scale: 1,
-              cropOrigin: { x: scrollX, y: scrollY },
+              cropOrigin: { x: region.x, y: region.y },
             },
           };
           result.state = state;
@@ -900,7 +992,11 @@ export class VisualReceiver {
             top: request.params.scroll.y,
             behavior: 'instant',
           });
+          this.viewportScroll = { x: window.scrollX, y: window.scrollY };
           this.invalidate();
+          // Deliver native scroll handlers and their mutations before acknowledging.
+          await this.layoutSample(deadline, deadline);
+          this.check(session, record, deadline);
           result.effectState = 'applied';
           result.state = this.state();
           break;
@@ -996,11 +1092,15 @@ export class VisualReceiver {
     const bounds: DOMRect = element.getBoundingClientRect();
     const samples: { x: number; y: number; hit: boolean }[] = [0.15, 0.5, 0.85].flatMap(
       (x: number): { x: number; y: number; hit: boolean }[] =>
-        [0.15, 0.5, 0.85].map((y: number): { x: number; y: number; hit: boolean } => {
+        [0.15, 0.5, 0.85].flatMap((y: number): { x: number; y: number; hit: boolean }[] => {
           const px: number = bounds.x + x * bounds.width;
           const py: number = bounds.y + y * bounds.height;
+          // Offscreen points have no browser hit-test evidence, even in a section image.
+          if (px < 0 || py < 0 || px >= innerWidth || py >= innerHeight) return [];
           const top: Element | null = document.elementFromPoint(px, py);
-          return { x: px, y: py, hit: top !== null && (top === element || element.contains(top)) };
+          return [
+            { x: px, y: py, hit: top !== null && (top === element || element.contains(top)) },
+          ];
         })
     );
     const parent: HTMLElement | null = element.parentElement;
@@ -1018,13 +1118,18 @@ export class VisualReceiver {
       sourceHint: { file: element.getAttribute('data-source-file'), confidence: 'hint' },
     };
   }
-  private async settle(check: () => void, deadline: number, selectors: string[]): Promise<void> {
+  private async settle(
+    check: () => void,
+    deadline: number,
+    selectors: string[],
+    region?: VisualCaptureRegion
+  ): Promise<void> {
     const retryDeadline = Math.min(deadline, Date.now() + (document.hidden ? 8000 : 2000));
     // Wait for finite scroll/reveal motion without disabling it or relaxing handle checks.
     for (;;) {
       check();
       try {
-        await this.ready(check, deadline, selectors);
+        await this.ready(check, deadline, selectors, region);
         return;
       } catch (cause: unknown) {
         if (
