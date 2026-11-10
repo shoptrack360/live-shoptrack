@@ -271,14 +271,15 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
           />
         </div>
 
-        {/* Stamp # — read-only, sourced from session */}
+        {/* Stamp # — read-only, sourced from session; shows actual stamp so techs can verify */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.stampLabel}</span>
+            <span className="ml-1.5 text-[9px] tracking-widest font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>SESSION</span>
           </label>
           <input
             type="text"
-            value={isAdminRole ? 'no stamp' : (stampNumber ? '••••' : '')}
+            value={isAdminRole ? 'no stamp' : (stampNumber || '')}
             readOnly
             placeholder={timesheet.form.fields.stampPlaceholder}
             className={fieldClass}

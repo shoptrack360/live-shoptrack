@@ -10997,6 +10997,22 @@
       "classifiedAt": 1794351466949,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794351431481_file_KUxRsXmoDc.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a task work interface showing a clock-in form with fields for username, stamp number, model, aircraft S/N, and task. The user is reporting a UI bug regarding solid dots in the stamp number field that cannot be overridden by manual entry.",
+      "fileName": "screenshot-2026-11-10T22-58-55.jpg",
+      "classifiedAt": 1794351618751,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794351255565_file_n6fs2zcwpK.jpg"
     }
   ]
 }
