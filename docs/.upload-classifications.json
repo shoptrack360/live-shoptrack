@@ -10776,6 +10776,38 @@
       "classifiedAt": 1794328204762,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794327821243_file_tX5OZrRHTq.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an aircraft maintenance task management interface showing filters, product line selection, and a task timesheet table. The user is providing this as evidence of a technical issue for feedback/discussion, not for website display.",
+      "fileName": "screenshot-2026-11-10T16-49-35.jpg",
+      "classifiedAt": 1794329419451,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794329375441_file_UTrH4io0Di.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a task management or aircraft maintenance system interface showing a timesheet with aircraft serial numbers, task IDs, and filtering options. The user is referencing this to report a bug or issue with data filtering.",
+      "fileName": "screenshot-2026-11-10T16-50-04.jpg",
+      "classifiedAt": 1794329419560,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794329404918_file_lQ38gqv2nY.jpg"
     }
   ]
 }
