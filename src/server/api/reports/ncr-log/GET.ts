@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { ncrLog } from '../../../db/schema.js';
+import { ncrLog, aircraft } from '../../../db/schema.js';
 import { desc, inArray, and, gte, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -8,18 +8,35 @@ import { getTenant } from '../../../middleware/tenant.js';
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { sn, task, period } = req.query as Record<string, string | undefined>;
-    const snList:   string[] = sn   ? sn.split(',').map((v) => v.trim()).filter(Boolean) : [];
-    const taskList: string[] = task ? task.split(',').map((v) => v.trim()).filter(Boolean) : [];
+    // wo filter is not applicable — ncrLog has no workOrder column
+    // task filter is not applicable — ncrLog has no taskNumber column
+    const { sn, line, period } = req.query as Record<string, string | undefined>;
+    const snList:  string[] = sn   ? sn.split(',').map((v) => v.trim()).filter(Boolean) : [];
+    const lineVal  = line?.trim() ?? '';
 
     const range = getPeriodRange(period);
 
-    const conditions: SQL[] = [eq(ncrLog.tenantId, tenant.id) as SQL];
-    if (snList.length)   conditions.push(inArray(ncrLog.aircraftNumber, snList));
-    if (taskList.length) conditions.push(inArray(ncrLog.ncrNumber, taskList));
-    if (range) {
-      conditions.push(gte(ncrLog.createdAt, range.from) as SQL);
+    // ── Resolve S/Ns for line (Model) filter ─────────────────────────────────
+    let effectiveSnList = snList;
+    if (lineVal) {
+      const lineAircraft = await db
+        .select({ sn: aircraft.serialNumber })
+        .from(aircraft)
+        .where(and(
+          eq(aircraft.tenantId, tenant.id),
+          eq(aircraft.model, lineVal),
+          eq(aircraft.active, 1 as unknown as boolean),
+        ));
+      const lineSns = lineAircraft.map((r) => r.sn);
+      effectiveSnList = snList.length
+        ? snList.filter((s) => lineSns.includes(s))
+        : lineSns;
+      if (effectiveSnList.length === 0) { res.json([]); return; }
     }
+
+    const conditions: SQL[] = [eq(ncrLog.tenantId, tenant.id) as SQL];
+    if (effectiveSnList.length) conditions.push(inArray(ncrLog.aircraftNumber, effectiveSnList));
+    if (range)                  conditions.push(gte(ncrLog.createdAt, range.from) as SQL);
 
     const rows = await db
       .select()

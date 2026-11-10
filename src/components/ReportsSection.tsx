@@ -944,9 +944,11 @@ export function WoTrackerHoursReport({ filters, period, refreshKey = 0 }: {filte
 
 export function QaTaskApprovalsReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
-  if (filters.sn.length) params.set('sn', filters.sn.join(','));
-  if (filters.task.length) params.set('task', filters.task.join(','));
-  const { data, loading } = useReportData<QaTaskApprovalRow[]>(`/api/reports/qa-task-approvals?${params}`, [period, filters.sn.join(','), filters.task.join(',')]);
+  if (filters.sn.length)   params.set('sn',   filters.sn.join(','));
+  if (filters.task.length) params.set('task',  filters.task.join(','));
+  if (filters.wo.length)   params.set('wo',    filters.wo.join(','));
+  if (filters.line)        params.set('line',  filters.line);
+  const { data, loading } = useReportData<QaTaskApprovalRow[]>(`/api/reports/qa-task-approvals?${params}`, [period, filters.sn.join(','), filters.task.join(','), filters.wo.join(','), filters.line]);
   const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
@@ -974,9 +976,11 @@ export function QaTaskApprovalsReport({ filters, period }: {filters: FilterState
 
 export function QaNcrReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
-  if (filters.sn.length) params.set('sn', filters.sn.join(','));
-  if (filters.task.length) params.set('task', filters.task.join(','));
-  const { data, loading } = useReportData<QaNcrRow[]>(`/api/reports/qa-ncr?${params}`, [period, filters.sn.join(','), filters.task.join(',')]);
+  if (filters.sn.length)   params.set('sn',   filters.sn.join(','));
+  if (filters.task.length) params.set('task',  filters.task.join(','));
+  if (filters.wo.length)   params.set('wo',    filters.wo.join(','));
+  if (filters.line)        params.set('line',  filters.line);
+  const { data, loading } = useReportData<QaNcrRow[]>(`/api/reports/qa-ncr?${params}`, [period, filters.sn.join(','), filters.task.join(','), filters.wo.join(','), filters.line]);
   const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
@@ -1074,9 +1078,11 @@ export function QaWoReport({ filters, period }: { filters: FilterState; period: 
 
 export function NcrLogReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
-  if (filters.sn.length) params.set('sn', filters.sn.join(','));
-  if (filters.task.length) params.set('task', filters.task.join(','));
-  const { data, loading } = useReportData<NcrLogRow[]>(`/api/reports/ncr-log?${params}`, [period, filters.sn.join(','), filters.task.join(',')]);
+  if (filters.sn.length)   params.set('sn',   filters.sn.join(','));
+  if (filters.task.length) params.set('task',  filters.task.join(','));
+  if (filters.wo.length)   params.set('wo',    filters.wo.join(','));
+  if (filters.line)        params.set('line',  filters.line);
+  const { data, loading } = useReportData<NcrLogRow[]>(`/api/reports/ncr-log?${params}`, [period, filters.sn.join(','), filters.task.join(','), filters.wo.join(','), filters.line]);
   const rows = data ?? [];
 
   if (loading) return <LoadingRow />;

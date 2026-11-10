@@ -8,9 +8,11 @@ import { getTenant } from '../../../middleware/tenant.js';
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { sn, task, period } = req.query as Record<string, string | undefined>;
+    const { sn, task, line, period } = req.query as Record<string, string | undefined>;
+    // wo filter is not applicable — qaNcrReports has no workOrder column
     const snList:   string[] = sn   ? sn.split(',').map((v) => v.trim()).filter(Boolean) : [];
     const taskList: string[] = task ? task.split(',').map((v) => v.trim()).filter(Boolean) : [];
+    const lineVal   = line?.trim() ?? '';
 
     // Scope to this tenant's aircraft numbers (qaNcrReports has no tenantId column)
     let tenantSnList: string[] = [];
@@ -22,7 +24,6 @@ export default async function handler(req: Request, res: Response) {
       tenantSnList = tenantAircraft.map((r) => r.sn);
     } catch (scopeErr) {
       console.error('[qa-ncr] Failed to scope tenant aircraft:', String(scopeErr));
-      // Fall through — return empty rather than 500
       res.json([]);
       return;
     }
@@ -32,12 +33,32 @@ export default async function handler(req: Request, res: Response) {
       return;
     }
 
+    // When a model/line filter is active, further restrict tenantSnList to that model
+    if (lineVal) {
+      const lineAircraft = await db
+        .select({ sn: aircraft.serialNumber })
+        .from(aircraft)
+        .where(and(
+          eq(aircraft.tenantId, tenant.id),
+          eq(aircraft.model, lineVal),
+          eq(aircraft.active, 1 as unknown as boolean),
+        ));
+      const lineSns = new Set(lineAircraft.map((r) => r.sn));
+      tenantSnList = tenantSnList.filter((s) => lineSns.has(s));
+      if (tenantSnList.length === 0) { res.json([]); return; }
+    }
+
+    // If explicit sn filter provided, intersect with tenantSnList
+    const effectiveSnList = snList.length
+      ? snList.filter((s) => tenantSnList.includes(s))
+      : tenantSnList;
+    if (effectiveSnList.length === 0) { res.json([]); return; }
+
     const range = getPeriodRange(period);
 
-    // Build conditions array — only push defined, non-empty conditions
+    // Build conditions array
     const conditions: SQL[] = [];
-    conditions.push(inArray(qaNcrReports.aircraftNumber, tenantSnList) as SQL);
-    if (snList.length)   conditions.push(inArray(qaNcrReports.aircraftNumber, snList) as SQL);
+    conditions.push(inArray(qaNcrReports.aircraftNumber, effectiveSnList) as SQL);
     if (taskList.length) conditions.push(inArray(qaNcrReports.taskNumber, taskList) as SQL);
     if (range)           conditions.push(gte(qaNcrReports.createdAt, range.from) as SQL);
 

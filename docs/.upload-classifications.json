@@ -11013,6 +11013,22 @@
       "classifiedAt": 1794351618751,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794351255565_file_n6fs2zcwpK.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a QA task report interface showing filtered data by aircraft S/N, task number, and work order. The user is flagging filtering logic issues for review and correction.",
+      "fileName": "screenshot-2026-11-10T23-12-08.jpg",
+      "classifiedAt": 1794352376972,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794352328712_file_9zB1UFsfsD.jpg"
     }
   ]
 }
