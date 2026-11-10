@@ -136,11 +136,13 @@ function ActiveIndirectCard({
 
 function IndirectClockInForm({ onSuccess, isReadOnly = false, sessionRole = '' }: { onSuccess: (row: IndirectRow) => void; isReadOnly?: boolean; sessionRole?: string }) {
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
+  // Kiosk sessions: blank name/stamp so each tech enters their own details.
+  const isKiosk = typeof window !== 'undefined' && sessionStorage.getItem('lst_portal_kiosk') === '1';
   const [name, setName] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
+    (typeof window !== 'undefined' && !isKiosk) ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
   const [stampNumber, setStampNumber] = useState(() => {
-    if (typeof window === 'undefined') return '';
+    if (typeof window === 'undefined' || isKiosk) return '';
     return sessionStorage.getItem('lst_portal_stamp') ?? '';
   });
   const [category, setCategory] = useState('');

@@ -10920,6 +10920,83 @@
       "classifiedAt": 1794351121774,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794351048960_file_tuuK90B9jz.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Shop NCR Clock-In interface showing form fields and UI layout. User is providing feedback on stamp number functionality behavior.",
+      "fileName": "screenshot-2026-11-10T22-57-36.jpg",
+      "classifiedAt": 1794351466366,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794351456524_file_sN8uYHYZ0F.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099FF",
+        "#1a1a1a",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a time-tracking/task management interface showing a clock-in form with pre-filled stamp number field. The user is providing this as a reference to clarify UI behavior and constraints for the build.",
+      "fileName": "screenshot-2026-11-10T22-54-15.jpg",
+      "classifiedAt": 1794351466715,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794351255565_file_n6fs2zcwpK.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FFA500",
+        "#1a1a1a",
+        "#cccccc"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a time-tracking form showing a clock-in interface with a pre-filled stamp number field. The user is clarifying that the stamp number is read-only and cannot be edited, providing functional specification for the build.",
+      "fileName": "screenshot-2026-11-10T22-56-38.jpg",
+      "classifiedAt": 1794351466839,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794351399086_file_7Mkupml8TT.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FFA500",
+        "#1a1a1a",
+        "#333333",
+        "#CCCCCC"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a receiving NCR clock-in interface showing form fields, tab navigation, and a disabled stamp number input. The prompt clarifies a functional constraint: the stamp field is pre-populated and read-only.",
+      "fileName": "screenshot-2026-11-10T22-57-11.jpg",
+      "classifiedAt": 1794351466949,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794351431481_file_KUxRsXmoDc.jpg"
     }
   ]
 }
