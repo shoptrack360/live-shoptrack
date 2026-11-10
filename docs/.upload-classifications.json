@@ -10157,6 +10157,22 @@
       "classifiedAt": 1794122300589,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794122263048_file_7cDh9ZjWqg.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order management interface showing a clock-in form and timesheet log. The user is reporting a missing UI element (active session card) and referencing a previous issue.",
+      "fileName": "screenshot-2026-11-10T01-31-17.jpg",
+      "classifiedAt": 1794274372232,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794274277775_file_B6Dwgyw3i_.jpg"
     }
   ]
 }

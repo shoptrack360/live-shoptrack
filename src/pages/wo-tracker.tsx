@@ -558,6 +558,19 @@ export default function WoTrackerPage() {
     fetchAll();
   }, [fetchActive, fetchAll]);
 
+  // Re-fetch active sessions when the tab regains focus or visibility,
+  // so paused (IN PROGRESS) sessions reappear after navigating away and back.
+  useEffect(() => {
+    function onFocus() { fetchActive(); }
+    function onVisible() { if (document.visibilityState === 'visible') fetchActive(); }
+    window.addEventListener('focus', onFocus);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', onFocus);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [fetchActive]);
+
   function showToast(msg: string) {
     setToast(msg);
     setTimeout(() => setToast(''), 3000);
@@ -624,6 +637,9 @@ export default function WoTrackerPage() {
       sessionStorage.setItem('lst_portal_role', role);
       setSessionRole(role);
       setIsReadOnly(['visitor'].includes(role));
+      // Re-fetch active sessions immediately after auth resolves so paused
+      // IN PROGRESS sessions are visible without requiring a manual refresh.
+      fetchActive();
     }}>
     <>
       <Helmet>
