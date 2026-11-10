@@ -10712,6 +10712,22 @@
       "classifiedAt": 1794327140064,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794327055146_file_wkwuA1kIT3.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A task timesheet interface showing filtered aircraft maintenance records for product line DQ-400, demonstrating data structure and workflow for a maintenance tracking system.",
+      "fileName": "screenshot-2026-11-10T16-14-20.jpg",
+      "classifiedAt": 1794327326670,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794327260914_file_ge8tvWigBo.jpg"
     }
   ]
 }

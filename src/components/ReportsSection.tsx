@@ -468,32 +468,18 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
   const { data, loading } = useReportData<TechLogRow[]>(`/api/timesheet/tech-log?${params}`, [period, filters.line]);
   const rows = data ?? [];
 
-  // Build allowedSns from aircraft registry for the selected product line.
-  // Pass null (not '') when no line is selected so useReportData skips the fetch.
-  const snListUrl = filters.line
-    ? `/api/reports/sn-list?pl=${encodeURIComponent(filters.line)}`
-    : null;
-  const { data: snListData } = useReportData<{ sns: string[] }>(snListUrl, [filters.line]);
-  const allowedSns: Set<string> | null = snListData
-    ? new Set(snListData.sns.map((s: string) => s.toUpperCase()))
-    : null;
+  // The server already scopes rows to the selected product line via the
+  // productLine column written at clock-in — no client-side S/N allowlist needed.
+  if (loading) return <LoadingRow />;
 
   const normSn = (raw: string) => {
     const upper = raw.toUpperCase().trim();
     return upper.startsWith('S/N ') ? upper.slice(4).trim() : upper;
   };
 
-  // When a line filter is active, hold the spinner until the SN allowlist has
-  // arrived — regardless of the loadingSns flag (covers remount / cache-miss races).
-  // This must come BEFORE filtered is computed so we never render a zero-row table
-  // while allowedSns is still null.
-  if (loading || (filters.line && !snListData)) return <LoadingRow />;
-
   const filtered = rows.filter((r) => {
     const sn = normSn(r.aircraftNumber ?? '');
     if (!sn || sn === '—') return false;
-    // Drop rows whose S/N isn't in the aircraft registry for this product line
-    if (allowedSns && !allowedSns.has(sn)) return false;
     if (filters.sn.length && !filters.sn.some((f: string) => sn.includes(f.toUpperCase()))) return false;
     if (filters.task.length && !filters.task.some((f: string) => (r.taskNumber ?? '').toUpperCase().includes(f.toUpperCase()))) return false;
     return true;
