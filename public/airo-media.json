@@ -294,5 +294,17 @@
   "debug/sn-delete-issue-2": {
     "mediaType": "image",
     "currentUrl": "/airo-assets/uploads/debug-sn-delete-issue-2-19566f64.jpg"
+  },
+  "debug/wo-tracker-hours-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-tracker-hours-1-5edc8921.jpg"
+  },
+  "debug/wo-tracker-hours-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-tracker-hours-2-31f0181e.jpg"
+  },
+  "debug/wo-tracker-hours-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-tracker-hours-3-43c9abe9.jpg"
   }
 }

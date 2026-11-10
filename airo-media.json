@@ -1242,5 +1242,47 @@
     },
     "uploadContentHash": "07640b9db4d7db852a0a38ec8484d89d598dc8be7da394327196e385bfa8b8ec",
     "caption": "delete all rows by serial number interface"
+  },
+  "debug/wo-tracker-hours-1": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-tracker-hours-1-5edc8921.jpg",
+    "searchQuery": "aircraft maintenance work order clock in system",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-11-10T01:40:24.500Z",
+    "lastUpdated": "2026-11-10T01:40:24.500Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-wo-tracker-hours-1-5edc8921.jpg": "e8miftci25_1794274277775_file_B6Dwgyw3i_.jpg"
+    },
+    "uploadContentHash": "318c98a345236ab9a5566f9acbb17d15a9e0692536983b74ef05d798a9eeb57d",
+    "caption": "aircraft maintenance work order clock in system"
+  },
+  "debug/wo-tracker-hours-2": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-tracker-hours-2-31f0181e.jpg",
+    "searchQuery": "timesheet log employee work hours records",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-11-10T01:40:28.137Z",
+    "lastUpdated": "2026-11-10T01:40:28.137Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-wo-tracker-hours-2-31f0181e.jpg": "e8miftci25_1794274593175_file_ojLrdLo7H9.jpg"
+    },
+    "uploadContentHash": "fd5f87af7f4eaee51aafe592bd11ea742a0c55f2b0642660ddfe2aa521cfd77c",
+    "caption": "timesheet log employee work hours records"
+  },
+  "debug/wo-tracker-hours-3": {
+    "mediaType": "image",
+    "currentUrl": "/airo-assets/uploads/debug-wo-tracker-hours-3-43c9abe9.jpg",
+    "searchQuery": "hexadecimal color codes list display",
+    "alternatives": [],
+    "userModified": true,
+    "createdAt": "2026-11-10T01:40:31.422Z",
+    "lastUpdated": "2026-11-10T01:40:31.422Z",
+    "uploadSources": {
+      "/airo-assets/uploads/debug-wo-tracker-hours-3-43c9abe9.jpg": "e8miftci25_1794274624005_file_jnEzQ-6X-F.jpg"
+    },
+    "uploadContentHash": "d20386ec1cca43ab3a4994c49c0b66e181e97a5cc9930ad7154afe058c065f3c",
+    "caption": "hexadecimal color codes list display"
   }
 }

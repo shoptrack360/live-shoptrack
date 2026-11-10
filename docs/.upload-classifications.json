@@ -10172,7 +10172,9 @@
       "fileName": "screenshot-2026-11-10T01-31-17.jpg",
       "classifiedAt": 1794274372232,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1794274277775_file_B6Dwgyw3i_.jpg"
+      "storedUploadFilename": "e8miftci25_1794274277775_file_B6Dwgyw3i_.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/wo-tracker-hours-1"
     },
     {
       "variant": "spec-driven",
@@ -10188,7 +10190,9 @@
       "fileName": "screenshot-2026-11-10T01-37-03.jpg",
       "classifiedAt": 1794274657391,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1794274624005_file_jnEzQ-6X-F.jpg"
+      "storedUploadFilename": "e8miftci25_1794274624005_file_jnEzQ-6X-F.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/wo-tracker-hours-3"
     },
     {
       "variant": "adaptive",
@@ -10204,7 +10208,9 @@
       "fileName": "screenshot-2026-11-10T01-36-32.jpg",
       "classifiedAt": 1794274657411,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
-      "storedUploadFilename": "e8miftci25_1794274593175_file_ojLrdLo7H9.jpg"
+      "storedUploadFilename": "e8miftci25_1794274593175_file_ojLrdLo7H9.jpg",
+      "placed": true,
+      "slotUrl": "/airo-assets/images/debug/wo-tracker-hours-2"
     }
   ]
 }
