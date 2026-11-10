@@ -10211,6 +10211,22 @@
       "storedUploadFilename": "e8miftci25_1794274593175_file_ojLrdLo7H9.jpg",
       "placed": true,
       "slotUrl": "/airo-assets/images/debug/wo-tracker-hours-2"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of what appears to be a time-tracking or logging interface showing PM entries with decimal hour values. The user is asking clarifying questions about the data and functionality, not requesting any website build or design work.",
+      "fileName": "screenshot-2026-11-10T02-01-47.jpg",
+      "classifiedAt": 1794276216988,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794276108104_file_fcZc1awnkk.jpg"
     }
   ]
 }
