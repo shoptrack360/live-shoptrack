@@ -813,7 +813,7 @@ export function WoTrackerHoursReport({ filters, period, refreshKey = 0 }: {filte
   if (loading) return <LoadingRow />;
 
   const filteredWos = (data?.wos ?? []).filter((w) => {
-    if (filters.wo.length && !filters.wo.includes((w.workOrderNumber ?? '').toUpperCase())) return false;
+    if (filters.wo.length && !filters.wo.some(f => f.toUpperCase() === (w.workOrderNumber ?? '').toUpperCase())) return false;
     return true;
   });
 

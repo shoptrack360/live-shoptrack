@@ -59,7 +59,7 @@ function ChipInput({
     : suggestions.filter(s => !chips.includes(s)).slice(0, 10);
 
   const commit = (value?: string) => {
-    const v = (value ?? draft).trim();
+    const v = (value ?? draft).trim().toUpperCase();
     if (v && !chips.includes(v)) onAdd(v);
     setDraft('');
     setOpen(false);
