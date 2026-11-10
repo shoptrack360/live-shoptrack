@@ -10531,6 +10531,22 @@
       "classifiedAt": 1794302416378,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794302382419_file_vU-ymotXoM.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a filter UI showing Aircraft S/N and Task # fields with outdated sample data; user is requesting that these filters be corrected to pull current data from the aircraft registry.",
+      "fileName": "screenshot-2026-11-10T09-21-34.jpg",
+      "classifiedAt": 1794302585994,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794302494749_file_aJmudXnXtt.jpg"
     }
   ]
 }

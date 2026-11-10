@@ -234,16 +234,20 @@ export default function ReportsPanelContent({
     if (activeReport !== 'task-timesheet' && activeReport !== 'team-hours-rollup' && activeReport !== 'wo-timesheet' && activeReport !== 'wo-tracker-hours') return;
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
     if (activeReport === 'task-timesheet') {
-      fetch('/api/timesheet/tech-log', {
-        headers: token ? { 'X-Portal-Token': token } : {},
-      })
-        .then((r) => r.ok ? r.json() : [])
-        .then((rows: { aircraftNumber?: string; taskNumber?: string; workOrder?: string }[]) => {
-          setSnSuggestions([...new Set(rows.map((r) => r.aircraftNumber ?? '').filter(Boolean))].sort());
-          setTaskSuggestions([...new Set(rows.map((r) => r.taskNumber ?? '').filter(Boolean))].sort());
-          setWoSuggestions([...new Set(rows.map((r) => r.workOrder ?? '').filter(Boolean))].sort());
-        })
-        .catch(() => { /* suggestions are best-effort */ });
+      // S/Ns come from the aircraft registry (authoritative), filtered by active product line.
+      // Task numbers come from the tasks registry (authoritative).
+      // Never derive suggestions from timesheet history — it carries stale/deleted values.
+      const plParam = filters.line ? `?pl=${encodeURIComponent(filters.line)}` : '';
+      Promise.all([
+        fetch(`/api/reports/sn-list${plParam}`, { headers: token ? { 'X-Portal-Token': token } : {} })
+          .then((r) => r.ok ? r.json() : { sns: [] })
+          .then((data: { sns: string[] }) => setSnSuggestions(data.sns ?? [])),
+        fetch('/api/admin/registry/tasks', { headers: token ? { 'X-Portal-Token': token } : {} })
+          .then((r) => r.ok ? r.json() : [])
+          .then((rows: { taskNumber?: string }[]) =>
+            setTaskSuggestions([...new Set(rows.map((r) => r.taskNumber ?? '').filter(Boolean))].sort())
+          ),
+      ]).catch(() => { /* suggestions are best-effort */ });
     } else if (activeReport === 'wo-timesheet') {
       // wo-timesheet: load WO numbers from the work_orders registry (authoritative source).
       // The dropdowns endpoint returns the full deduped, sorted WO list for the tenant.
@@ -536,8 +540,8 @@ export default function ReportsPanelContent({
                   </div>
                 </div>
               )}
-              {activeReportDef.filters.includes('sn') && <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" suggestions={snSuggestions} />}
-              {activeReportDef.filters.includes('task') && <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" suggestions={taskSuggestions} />}
+              {activeReportDef.filters.includes('sn') && <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. QF-2001" suggestions={snSuggestions} />}
+              {activeReportDef.filters.includes('task') && <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. QD-400-0001" suggestions={taskSuggestions} />}
               {activeReportDef.filters.includes('wo') && <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" suggestions={woSuggestions} />}
               {activeReportDef.filters.includes('po') && <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" />}
               {productLines.length > 0 && (activeReportDef.filters.includes('sn') || activeReportDef.filters.includes('wo')) && (
