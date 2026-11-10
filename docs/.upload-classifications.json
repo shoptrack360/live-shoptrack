@@ -10399,6 +10399,38 @@
       "classifiedAt": 1794297628965,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794297624943_file_nnLf_twbU-.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an Aircraft Registry database interface showing product line, model, and serial number relationships. The user is clarifying the data structure and taxonomy (QD-400 as product line, QF-400 as model, QF-0001 as S/N) to ensure consistent logic across the entire system.",
+      "fileName": "screenshot-2026-11-10T08-07-52.jpg",
+      "classifiedAt": 1794298138415,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794298072823_file_rN9J0tKg-e.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A product line configuration interface showing how product lines, A/C flow targets, and status are managed. The user is clarifying the data model and naming logic (product line vs. model number vs. serial number) that should apply across the entire 360 system.",
+      "fileName": "screenshot-2026-11-10T08-03-21.jpg",
+      "classifiedAt": 1794298138465,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794297801477_file_cd2UoZCuco.jpg"
     }
   ]
 }
