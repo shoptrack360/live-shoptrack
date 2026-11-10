@@ -8,10 +8,15 @@ import { getTenant } from '../../../middleware/tenant.js';
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { period } = req.query as Record<string, string | undefined>;
+    const { period, line } = req.query as Record<string, string | undefined>;
     const range = getPeriodRange(period);
 
     const conditions: SQL[] = [eq(taskTimesheets.tenantId, tenant.id) as SQL];
+
+    // Product line filter — taskTimesheets.productLine is populated at clock-in
+    if (line) {
+      conditions.push(eq(taskTimesheets.productLine, line) as SQL);
+    }
 
     if (range) {
       if (period === 'daily') {

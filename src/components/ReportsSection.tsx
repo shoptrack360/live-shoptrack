@@ -464,16 +464,39 @@ function TCell({ children, color, bold }: {children: React.ReactNode;color?: str
 
 export function TaskTimesheetReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const params = new URLSearchParams({ period });
-  const { data, loading } = useReportData<TechLogRow[]>(`/api/timesheet/tech-log?${params}`, [period]);
+  if (filters.line) params.set('line', filters.line);
+  const { data, loading } = useReportData<TechLogRow[]>(`/api/timesheet/tech-log?${params}`, [period, filters.line]);
   const rows = data ?? [];
 
+  // Build allowedSns from aircraft registry for the selected product line.
+  // Pass null (not '') when no line is selected so useReportData skips the fetch.
+  const snListUrl = filters.line
+    ? `/api/reports/sn-list?pl=${encodeURIComponent(filters.line)}`
+    : null;
+  const { data: snListData, loading: loadingSns } = useReportData<{ sns: string[] }>(snListUrl, [filters.line]);
+  const allowedSns: Set<string> | null = snListData
+    ? new Set(snListData.sns.map((s: string) => s.toUpperCase()))
+    : null;
+
+  const normSn = (raw: string) => {
+    const upper = raw.toUpperCase().trim();
+    return upper.startsWith('S/N ') ? upper.slice(4).trim() : upper;
+  };
+
   const filtered = rows.filter((r) => {
-    if (filters.sn.length && !filters.sn.some(f => (r.aircraftNumber ?? '').toUpperCase().includes(f.toUpperCase()))) return false;
-    if (filters.task.length && !filters.task.some(f => (r.taskNumber ?? '').toUpperCase().includes(f.toUpperCase()))) return false;
+    const sn = normSn(r.aircraftNumber ?? '');
+    if (!sn || sn === '—') return false;
+    // Drop rows whose S/N isn't in the aircraft registry for this product line
+    if (allowedSns && !allowedSns.has(sn)) return false;
+    if (filters.sn.length && !filters.sn.some((f: string) => sn.includes(f.toUpperCase()))) return false;
+    if (filters.task.length && !filters.task.some((f: string) => (r.taskNumber ?? '').toUpperCase().includes(f.toUpperCase()))) return false;
     return true;
   });
 
-  if (loading) return <LoadingRow />;
+  // Block render while either the main data or the SN list (when a line filter is
+  // active) is still loading — prevents unfiltered rows flashing before allowedSns
+  // is populated.
+  if (loading || (filters.line && loadingSns && !snListData)) return <LoadingRow />;
 
   return (
     <ReportTable
