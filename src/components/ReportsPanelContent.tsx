@@ -248,8 +248,8 @@ export default function ReportsPanelContent({
       // team-hours-rollup: load S/Ns from the aircraft registry (authoritative source).
       // Pass active product line chips as `pl` so the list is pre-filtered by program.
       // A 90-day activity window on the server keeps the list current.
-      const plParam = filters.pl.length > 0
-        ? `?pl=${encodeURIComponent(filters.pl.join(','))}`
+      const plParam = filters.line
+        ? `?pl=${encodeURIComponent(filters.line)}`
         : '';
       fetch(`/api/reports/sn-list${plParam}`, {
         headers: token ? { 'X-Portal-Token': token } : {},
@@ -260,7 +260,7 @@ export default function ReportsPanelContent({
         })
         .catch(() => { /* suggestions are best-effort */ });
     }
-  }, [activeReport, filters.pl]);
+  }, [activeReport, filters.line]);
 
   const handleWoRefresh = useCallback(() => {
     setWoRefreshing(true);
