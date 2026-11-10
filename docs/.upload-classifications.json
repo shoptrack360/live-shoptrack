@@ -10664,6 +10664,22 @@
       "classifiedAt": 1794304390135,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794304192714_file_3zmIUkSjqJ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order input form showing a non-functional state. User is reporting a technical issue rather than requesting design or content work.",
+      "fileName": "screenshot-2026-11-10T09-56-20.jpg",
+      "classifiedAt": 1794304584926,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794304192714_file_3zmIUkSjqJ.jpg"
     }
   ]
 }

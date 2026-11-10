@@ -351,9 +351,9 @@ function ChipInput({
           key={c}
           className="flex items-center gap-1 px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold"
           style={{
-            background: 'hsl(var(--primary) / 0.15)',
+            background: 'hsl(var(--primary) / 0.22)',
             color: 'hsl(var(--primary))',
-            border: '1px solid hsl(var(--primary) / 0.3)'
+            border: '1px solid hsl(var(--primary) / 0.55)'
           }}>
           
             {c}
@@ -376,6 +376,7 @@ function ChipInput({
             onKeyDown={(e) => {
               if (e.key === 'Enter') {e.preventDefault();commit();}
             }}
+            onBlur={commit}
             placeholder={chips.length === 0 ? placeholder : '+ add'}
             disabled={false}
             className="flex-1 bg-transparent text-[10px] font-mono outline-none min-w-0"
@@ -2815,7 +2816,9 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
 
 
             {/* ── Body: left nav sidebar + right content ── */}
-            <div className="flex flex-1 min-h-0 overflow-hidden">
+            {/* overflow-visible so filter chip boxes in the right column can expand
+                without being clipped; the scrollable data area handles its own overflow */}
+            <div className="flex flex-1 min-h-0 overflow-visible">
 
               {/* ── Left nav sidebar ── */}
               <div className="flex flex-col shrink-0 overflow-y-auto"
