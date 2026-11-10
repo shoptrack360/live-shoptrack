@@ -817,7 +817,7 @@ function InspectionLog({ inspectorName, sessionRole }: { inspectorName: string; 
           <table className="text-xs font-mono" style={{ minWidth: 'max-content', borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ background: 'hsl(var(--primary) / 0.08)', borderBottom: '1px solid hsl(var(--primary) / 0.15)' }}>
-                {['RI #', 'Log ID', 'Date', 'Inspector', 'PO #', 'Kit # / Part #', 'Qty', 'Lot #', 'S/N', 'Result', 'RNCR', 'Stockroom'].map(h => (
+                {['RI #', 'Date', 'Inspector', 'PO #', 'Kit # / Part #', 'Qty', 'Lot #', 'S/N', 'Result', 'RNCR', 'Stockroom'].map(h => (
                   <th key={h} className="px-3 py-2.5 text-left text-[9px] tracking-widest uppercase whitespace-nowrap" style={{ color: 'hsl(var(--primary))' }}>{h}</th>
                 ))}
               </tr>
@@ -828,7 +828,6 @@ function InspectionLog({ inspectorName, sessionRole }: { inspectorName: string; 
                 return (
                   <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)', borderBottom: '1px solid hsl(var(--primary) / 0.08)' }}>
                     <td className="px-3 py-2.5 whitespace-nowrap font-semibold" style={{ color: 'hsl(var(--primary))' }}>{row.riNumber ?? '—'}</td>
-                    <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{formatDate(row.createdAt)}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>{row.inspectorName} · {row.inspectorStamp}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.poNumber}</td>

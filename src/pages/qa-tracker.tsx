@@ -1064,7 +1064,7 @@ function InpLogPanel() {
         <table style={{ minWidth: 'max-content' }} className="w-full text-[11px] font-mono border-collapse">
           <thead>
             <tr style={{ background: 'hsl(var(--card))', borderBottom: '1px solid hsl(var(--primary) / 0.2)' }}>
-              {['Log ID', 'Date / Time', 'Inspector', 'Stamp', 'Aircraft S/N', 'Task #', 'NCR #', 'Result'].map(col => (
+              {['Date / Time', 'Inspector', 'Stamp', 'Aircraft S/N', 'Task #', 'NCR #', 'Result'].map(col => (
                 <th key={col} className="text-left px-3 py-2 font-normal tracking-[0.12em] text-[10px] whitespace-nowrap"
                   style={{ color: 'hsl(var(--muted-foreground))' }}>{col}</th>
               ))}
@@ -1073,7 +1073,7 @@ function InpLogPanel() {
           <tbody>
             {!loading && rows.length === 0 && (
               <tr>
-                <td colSpan={8} className="px-3 py-10 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                <td colSpan={7} className="px-3 py-10 text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   No inspection records found
                 </td>
               </tr>
@@ -1084,7 +1084,6 @@ function InpLogPanel() {
                   background: i % 2 === 0 ? 'transparent' : 'hsl(var(--card) / 0.4)',
                   borderBottom: '1px solid hsl(var(--primary) / 0.08)',
                 }}>
-                <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{r.logId}</td>
                 <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--foreground))' }}>
                   {new Date(r.dateTime).toLocaleString()}
                 </td>

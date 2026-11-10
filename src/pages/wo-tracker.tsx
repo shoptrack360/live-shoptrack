@@ -819,7 +819,7 @@ export default function WoTrackerPage() {
                   {allRows.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={12}
+                        colSpan={11}
                         className="px-4 py-8 text-center"
                         style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
                       >
@@ -833,7 +833,6 @@ export default function WoTrackerPage() {
                         style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}
                       >
                         <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
-                        <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
                         <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.name}</td>
                         <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.stampNumber}</td>
                         <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.workOrderNumber}</td>

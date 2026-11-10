@@ -247,7 +247,6 @@ export default function RecInspectionReportPage() {
           <table className="w-full border-collapse" style={{ minWidth: 760 }}>
             <thead>
               <tr style={{ background: 'hsl(var(--metrics-header-bg))', borderBottom: '1px solid hsl(var(--metrics-border))' }}>
-                <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }}>Log ID</th>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }}>Name</th>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }}>Stamp #</th>
                 <th className={thClass} style={{ color: 'hsl(var(--muted-foreground))' }}>PO #</th>
@@ -260,13 +259,13 @@ export default function RecInspectionReportPage() {
             <tbody>
               {loading && rows.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  <td colSpan={7} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     <span>{rec_inspection_report.table.loadingLabel}</span>
                   </td>
                 </tr>
               ) : displayed.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                  <td colSpan={7} className="px-4 py-8 text-center text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     <span>{rec_inspection_report.table.emptyLabel}</span>
                   </td>
                 </tr>
@@ -278,9 +277,6 @@ export default function RecInspectionReportPage() {
                     borderBottom: '1px solid hsl(var(--metrics-border) / 0.5)',
                   }}
                 >
-                  <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))', fontFamily: 'monospace' }}>
-                    {row.logId}
-                  </td>
                   <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.name}</td>
                   <td className={tdClass} style={{ color: 'hsl(var(--muted-foreground))' }}>{row.stampNumber}</td>
                   <td className={tdClass} style={{ color: 'hsl(var(--foreground))' }}>{row.poNumber}</td>

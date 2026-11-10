@@ -18,13 +18,13 @@
     },
     "reworkOn": "Rework: ON",
     "reworkOff": "Rework: OFF",
-    "submittingLabel": "Clocking In\u2026",
+    "submittingLabel": "Clocking In…",
     "submitLabel": "Clock In"
   },
   "activeSessions": {
     "sectionLabel": "Active Sessions",
     "elapsedLabel": "Elapsed",
-    "clockingOutLabel": "Clocking Out\u2026",
+    "clockingOutLabel": "Clocking Out…",
     "emptyLabel": "No active sessions",
     "fields": {
       "workOrder": "Work Order",
@@ -41,7 +41,6 @@
     "emptyLabel": "No records found",
     "columns": [
       "#",
-      "Log ID",
       "Name",
       "Stamp",
       "Work Order",
@@ -55,5 +54,5 @@
       "QA Status"
     ]
   },
-  "footer": "All actions are audit-logged \u00b7 ShopTrack 360 v3.3.0 \u00b7 Engineered by ShopTrack Soft \u00b7 Confidential"
+  "footer": "All actions are audit-logged · ShopTrack 360 v3.3.0 · Engineered by ShopTrack Soft · Confidential"
 }

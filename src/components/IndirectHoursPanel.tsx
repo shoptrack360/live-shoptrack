@@ -422,7 +422,7 @@ export default function IndirectHoursPanel({ isReadOnly = false, sessionRole = '
           <table className="w-full text-[11px] font-mono border-collapse min-w-max">
             <thead className="sticky top-0 z-10">
               <tr>
-                {['#', 'Log ID', 'Name', 'Stamp #', 'Category', 'Date', 'Time In', 'Time Out', 'Hours', 'Status'].map((col, i) => (
+                {['#', 'Name', 'Stamp #', 'Category', 'Date', 'Time In', 'Time Out', 'Hours', 'Status'].map((col, i) => (
                   <th
                     key={i}
                     className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b"
@@ -442,7 +442,7 @@ export default function IndirectHoursPanel({ isReadOnly = false, sessionRole = '
               {allRows.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={10}
+                    colSpan={9}
                     className="px-4 py-8 text-center"
                     style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}
                   >
@@ -471,7 +471,6 @@ export default function IndirectHoursPanel({ isReadOnly = false, sessionRole = '
                       style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}
                     >
                       <td className="px-3 py-1.5 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
-                      <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.name.toLowerCase()}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.stampNumber}</td>
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--portal-status-amber))' }}>{row.category}</td>
