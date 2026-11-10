@@ -10547,6 +10547,22 @@
       "classifiedAt": 1794302585994,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794302494749_file_aJmudXnXtt.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a work-order/task-tracking dashboard showing filtered aircraft data, hours, and task actuals. The user is asking a question about the interface behavior, not requesting any site changes.",
+      "fileName": "screenshot-2026-11-10T09-26-23.jpg",
+      "classifiedAt": 1794302915902,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794302783851_file_tofgAc0P9r.jpg"
     }
   ]
 }

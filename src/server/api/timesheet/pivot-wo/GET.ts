@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { woTracker } from '../../../db/schema.js';
+import { woTracker, aircraft } from '../../../db/schema.js';
 import { isNotNull, isNull, and, gte, or, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -22,8 +22,9 @@ interface WoPivotResponse {
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { period } = req.query as Record<string, string | undefined>;
+    const { period, line } = req.query as Record<string, string | undefined>;
     const range = getPeriodRange(period);
+    const lineFilter = line?.trim().toUpperCase() || null;
 
     const conditions: SQL[] = [
       isNotNull(woTracker.totalHours) as SQL,
@@ -46,15 +47,29 @@ export default async function handler(req: Request, res: Response) {
       }
     }
 
-    const records = await db
+    // Optional product line filter — join aircraft registry on aircraftSN = serial_number.
+    // When a line is selected, only rows whose aircraft belongs to that product line are returned.
+    if (lineFilter) {
+      conditions.push(eq(aircraft.productLine, lineFilter) as SQL);
+    }
+
+    const baseQuery = db
       .select({
         aircraftSN:      woTracker.aircraftSN,
         workOrderNumber: woTracker.workOrderNumber,
         rework:          woTracker.rework,
         totalHours:      woTracker.totalHours,
       })
-      .from(woTracker)
-      .where(and(...conditions));
+      .from(woTracker);
+
+    const records = lineFilter
+      ? await baseQuery
+          .innerJoin(aircraft, and(
+            eq(aircraft.serialNumber, woTracker.aircraftSN),
+            eq(aircraft.tenantId, tenant.id),
+          ) as SQL)
+          .where(and(...conditions))
+      : await baseQuery.where(and(...conditions));
 
     const map = new Map<string, { hoursNo: number; hoursYes: number }>();
     for (const r of records) {

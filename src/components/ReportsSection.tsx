@@ -606,8 +606,15 @@ interface WoPivotRow {
 export function ActualHoursReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
   const [tab, setTab] = useState<'task' | 'wo'>('task');
   const params = new URLSearchParams({ period });
-  const { data: taskData, loading: loadingTask } = useReportData<PivotData>(`/api/timesheet/pivot?${params}`, [period]);
-  const { data: woData, loading: loadingWo } = useReportData<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;};}>(`/api/timesheet/pivot-wo?${params}`, [period]);
+  if (filters.line) params.set('line', filters.line);
+  const { data: taskData, loading: loadingTask } = useReportData<PivotData>(`/api/timesheet/pivot?${params}`, [period, filters.line]);
+  const { data: woData, loading: loadingWo } = useReportData<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;};}>(`/api/timesheet/pivot-wo?${params}`, [period, filters.line]);
+  // Client-side S/N allowlist: when a product line is selected, fetch the registry S/Ns for that
+  // line and use them to drop any row whose S/N wasn't populated at clock-in (legacy NULL rows).
+  const snListUrl = filters.line ? `/api/reports/sn-list?pl=${encodeURIComponent(filters.line)}` : null;
+  const { data: snListData } = useReportData<{ sns: string[] }>(snListUrl, [filters.line]);
+  // Build a Set for O(1) lookup; null when no line filter is active (no filtering needed)
+  const allowedSns: Set<string> | null = snListData ? new Set(snListData.sns.map(s => s.toUpperCase())) : null;
   // Only show spinner when BOTH fetches have no data yet on first load.
   // This prevents the WO Actuals tab from rendering an empty table during
   // the window between taskData resolving and woData resolving.
@@ -617,7 +624,11 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
 
   // ── Task Actuals ─────────────────────────────────────────────────────────────
   const filteredTask = (taskData?.rows ?? []).filter((r) => {
-    if (filters.sn.length && !filters.sn.includes((r.aircraftNumber ?? '').toUpperCase())) return false;
+    const sn = (r.aircraftNumber ?? '').toUpperCase();
+    // Drop rows whose S/N isn't in the registry for the selected product line.
+    // This catches legacy rows where task_timesheets.product_line was NULL at clock-in.
+    if (allowedSns && !allowedSns.has(sn)) return false;
+    if (filters.sn.length && !filters.sn.includes(sn)) return false;
     if (filters.task.length && !filters.task.includes((r.taskNumber ?? '').toUpperCase())) return false;
     return true;
   });
@@ -628,7 +639,10 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
 
   // ── WO Actuals ───────────────────────────────────────────────────────────────
   const filteredWo = (woData?.rows ?? []).filter((r) => {
-    if (filters.sn.length && !filters.sn.includes((r.aircraftNumber ?? '').toUpperCase())) return false;
+    const sn = (r.aircraftNumber ?? '').toUpperCase();
+    // Drop rows whose S/N isn't in the registry for the selected product line.
+    if (allowedSns && !allowedSns.has(sn)) return false;
+    if (filters.sn.length && !filters.sn.includes(sn)) return false;
     if (filters.wo.length && !filters.wo.includes((r.workOrder ?? '').toUpperCase())) return false;
     return true;
   });

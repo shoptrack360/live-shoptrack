@@ -22,8 +22,9 @@ interface PivotResponse {
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { period } = req.query as Record<string, string | undefined>;
+    const { period, line } = req.query as Record<string, string | undefined>;
     const range = getPeriodRange(period);
+    const lineFilter = line?.trim().toUpperCase() || null;
 
     const conditions: SQL[] = [
       isNotNull(taskTimesheets.totalHours) as SQL,
@@ -45,6 +46,11 @@ export default async function handler(req: Request, res: Response) {
       } else {
         conditions.push(gte(taskTimesheets.dateTimeIn, range.from) as SQL);
       }
+    }
+
+    // Optional product line filter — task_timesheets stores productLine at clock-in
+    if (lineFilter) {
+      conditions.push(eq(taskTimesheets.productLine, lineFilter) as SQL);
     }
 
     const records = await db
