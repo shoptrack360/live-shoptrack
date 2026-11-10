@@ -500,7 +500,7 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
 
   return (
     <ReportTable
-      columns={['Log ID', 'Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'Rework', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
+      columns={['Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'Rework', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
       empty={filtered.length === 0}>
       
       {filtered.map((row, ri) => {
@@ -513,7 +513,7 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
         return (
           <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
             <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
-            <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>            <TCell>{row.name}</TCell>
+            <TCell>{row.name}</TCell>
             <TCell>{row.stampNumber}</TCell>
             <TCell>{row.aircraftNumber}</TCell>
             <TCell>{row.taskNumber}</TCell>
@@ -598,7 +598,7 @@ export function WoTimesheetReport({ period }: {filters: FilterState;period: Peri
 
       {/* ── Detail log table ── */}
       <ReportTable
-        columns={['Log ID', 'Name', 'Stamp #', 'Category', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
+        columns={['Name', 'Stamp #', 'Category', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
         empty={rows.length === 0}>
         {rows.map((row, ri) => {
           const dtIn = row.dateTimeIn
@@ -612,7 +612,6 @@ export function WoTimesheetReport({ period }: {filters: FilterState;period: Peri
           return (
             <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
               <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
-              <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
               <TCell>{row.name}</TCell>
               <TCell>{row.stampNumber}</TCell>
               <TCell color="hsl(var(--portal-status-amber))" bold>{row.category}</TCell>
@@ -970,13 +969,12 @@ export function QaTaskApprovalsReport({ filters, period }: {filters: FilterState
 
   return (
     <ReportTable
-      columns={['Log ID', 'Name', 'Stamp #', 'S/N', 'Task #', 'NCR #', 'Status', 'Date/Time']}
+      columns={['Name', 'Stamp #', 'S/N', 'Task #', 'NCR #', 'Status', 'Date/Time']}
       empty={rows.length === 0}>
       
       {rows.map((row, ri) =>
       <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
           <RowNum n={ri} />
-          <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
           <TCell>{row.name}</TCell>
           <TCell>{row.stampNumber}</TCell>
           <TCell>{row.aircraftNumber}</TCell>
@@ -1045,7 +1043,7 @@ export function QaWoReport({ filters, period }: { filters: FilterState; period: 
 
   return (
     <ReportTable
-      columns={['Log ID', 'Inspector', 'Stamp #', 'Work Order #', 'Step #', 'S/N', 'Task #', 'Result', 'NCR?', 'Date/Time']}
+      columns={['Insp ID', 'Inspector', 'Stamp #', 'Work Order #', 'Step #', 'S/N', 'Task #', 'Result', 'NCR?', 'Date/Time']}
       empty={rows.length === 0}>
       {groups.map((group) => (
         <>
@@ -1234,14 +1232,13 @@ export function QaActivitiesReport({ filters }: {filters: FilterState;period: Pe
 
   return (
     <ReportTable
-      columns={['Source', 'Log ID', 'Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'WO #', 'PO #', 'NCR #', 'Status', 'Photo', 'Date/Time']}
+      columns={['Source', 'Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'WO #', 'PO #', 'NCR #', 'Status', 'Photo', 'Date/Time']}
       empty={rows.length === 0}>
       
       {rows.map((row, ri) =>
       <tr key={`${row.source}-${row.id}`} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
           <RowNum n={ri} />
           <TCell color={sourceColor(row.source)} bold>{sourceLabel(row.source)}</TCell>
-          <TCell color="hsl(var(--muted-foreground))">{row.logId}</TCell>
           <TCell>{row.name}</TCell>
           <TCell>{row.stampNumber}</TCell>
           <TCell>{row.aircraftNumber ?? '—'}</TCell>
