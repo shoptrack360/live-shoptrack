@@ -10632,6 +10632,22 @@
       "classifiedAt": 1794303998130,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794303881985_file_wX4cZ568vO.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a work order filter interface showing an input field with placeholder text 'e.g. WO-2201'. The user is asking for feedback on whether this UI element should be retained or removed.",
+      "fileName": "screenshot-2026-11-10T09-49-52.jpg",
+      "classifiedAt": 1794304287528,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794304192714_file_3zmIUkSjqJ.jpg"
     }
   ]
 }
