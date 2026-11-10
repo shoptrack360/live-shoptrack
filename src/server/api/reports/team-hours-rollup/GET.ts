@@ -20,14 +20,26 @@ import { db } from '../../../db/index.js';
 import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
-export default async function handler(_req: Request, res: Response) {
+export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
+
+    // Optional Aircraft S/N filter — comma-separated list, case-insensitive substring match
+    const snParam = (req.query.sn as string | undefined) ?? '';
+    const snFilters = snParam
+      .split(',')
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean);
 
     // JOIN task_timesheets → task_planning.
     // task_planning rows are stored with a blank aircraftNumber (template/registry style),
     // so we match on taskNumber + tenantId, accepting either an exact aircraftNumber match
     // or a blank aircraftNumber (template row). Raw SQL handles the OR condition cleanly.
+    // When snFilters is non-empty, restrict to rows whose aircraft_number contains any chip value.
+    const snClause = snFilters.length > 0
+      ? sql`AND (${sql.join(snFilters.map((sn) => sql`UPPER(ts.aircraft_number) LIKE ${'%' + sn + '%'}`), sql` OR `)})`
+      : sql``;
+
     const rows = await db.execute(sql`
       SELECT
         COALESCE(tp.team, 'Unassigned') AS team,
@@ -42,6 +54,7 @@ export default async function handler(_req: Request, res: Response) {
         AND (tp.aircraft_number = ts.aircraft_number OR tp.aircraft_number = '')
       WHERE ts.tenant_id = ${tenant.id}
         AND ts.status = 'COMPLETE'
+        ${snClause}
       GROUP BY COALESCE(tp.team, 'Unassigned')
       ORDER BY COALESCE(SUM(ts.total_hours), 0) DESC
     `);

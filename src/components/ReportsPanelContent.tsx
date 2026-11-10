@@ -311,7 +311,7 @@ export default function ReportsPanelContent({
       case 'employee-training-log': return <EmployeeTrainingLogReport />;
       case 'ncr-form': return <NcrFormReport />;
       case 'wo-form': return <WoFormReport />;
-      case 'team-hours-rollup': return <TeamHoursRollupReport />;
+      case 'team-hours-rollup': return <TeamHoursRollupReport filters={filters} period={activePeriod} />;
       default: return <PlaceholderReport label={activeReportDef.label} />;
     }
   }

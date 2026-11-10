@@ -242,7 +242,7 @@ export const REPORTS: ReadonlyArray<{
 { id: 'wo-form', label: 'WO Form Sample', Icon: ClipboardList, filters: [] },
 { id: 'tooling-cert-status', label: 'Tooling Cert Status', Icon: Wrench, filters: [] },
 { id: 'employee-training-log', label: 'Employee Training Log', Icon: GraduationCap, filters: [] },
-{ id: 'team-hours-rollup', label: 'Team Hours Rollup', Icon: Users, filters: [] }];
+{ id: 'team-hours-rollup', label: 'Team Hours Rollup', Icon: Users, filters: ['sn'] }];
 
 
 type ReportId = string;
@@ -2408,20 +2408,20 @@ interface TeamHoursRollupData {
   asOf:       string;
 }
 
-export function TeamHoursRollupReport() {
-  const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+export function TeamHoursRollupReport({ filters }: { filters: FilterState; period: PeriodId }) {
+  const snParam = filters.sn.length > 0 ? filters.sn.join(',') : '';
+  const url = snParam
+    ? `/api/reports/team-hours-rollup?sn=${encodeURIComponent(snParam)}`
+    : '/api/reports/team-hours-rollup';
   const { data, loading } = useReportData<TeamHoursRollupData>(
-    '/api/reports/team-hours-rollup',
-    [],
+    url,
+    [snParam],
   );
 
   const rows   = data?.teams ?? [];
   const grand  = data?.grandTotal ?? 0;
   const asOf   = data?.asOf ? new Date(data.asOf).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
   const maxHrs = rows.length > 0 ? Math.max(...rows.map(r => r.totalHours)) : 1;
-
-  // Suppress unused-variable warning — token is used implicitly via useReportData's fetch
-  void token;
 
   return (
     <div className="flex flex-col gap-4">
