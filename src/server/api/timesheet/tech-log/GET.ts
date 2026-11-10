@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets } from '../../../db/schema.js';
-import { desc, gte, or, eq, and, SQL } from 'drizzle-orm';
+import { taskTimesheets, aircraft } from '../../../db/schema.js';
+import { desc, gte, or, eq, and, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -13,11 +13,21 @@ export default async function handler(req: Request, res: Response) {
 
     const conditions: SQL[] = [eq(taskTimesheets.tenantId, tenant.id) as SQL];
 
-    // Product line filter — strict match on the productLine column written at clock-in.
-    // Rows with NULL productLine (clocked before the field existed) are excluded when
-    // a line is selected; they have no known program affiliation.
+    // Product line filter — join against the aircraft registry (authoritative source).
+    // task_timesheets.aircraft_number stores values like "S/N QF-2001"; the aircraft
+    // table stores serial_number as "QF-2001". Strip the prefix before comparing.
+    // This covers all historical rows regardless of whether productLine was populated.
     if (line) {
-      conditions.push(eq(taskTimesheets.productLine, line) as SQL);
+      const snSubquery = db
+        .select({ sn: aircraft.serialNumber })
+        .from(aircraft)
+        .where(and(
+          eq(aircraft.tenantId, tenant.id),
+          eq(aircraft.productLine, line),
+        ));
+      conditions.push(
+        sql`TRIM(REPLACE(${taskTimesheets.aircraftNumber}, 'S/N ', '')) IN (${snSubquery})` as SQL,
+      );
     }
 
     if (range) {

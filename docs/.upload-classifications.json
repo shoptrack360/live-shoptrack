@@ -10728,6 +10728,22 @@
       "classifiedAt": 1794327326670,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794327260914_file_ge8tvWigBo.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task timesheet application interface showing filter controls and an empty data table. User is providing this as a reference to describe a data logging issue.",
+      "fileName": "screenshot-2026-11-10T16-20-50.jpg",
+      "classifiedAt": 1794327721757,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794327650213_file_7HzDYt3bFX.jpg"
     }
   ]
 }
