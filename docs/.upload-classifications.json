@@ -10173,6 +10173,38 @@
       "classifiedAt": 1794274372232,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794274277775_file_B6Dwgyw3i_.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A list of hexadecimal color values or code tokens, likely from a design system or configuration file. The prompt provides no clear directive on how to use this file in the site build.",
+      "fileName": "screenshot-2026-11-10T01-37-03.jpg",
+      "classifiedAt": 1794274657391,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794274624005_file_jnEzQ-6X-F.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a work timesheet log showing employee time entries, timestamps, and approval statuses. The user's prompt expresses dissatisfaction but provides no clear directive for how to use this file in the website build.",
+      "fileName": "screenshot-2026-11-10T01-36-32.jpg",
+      "classifiedAt": 1794274657411,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794274593175_file_ojLrdLo7H9.jpg"
     }
   ]
 }
