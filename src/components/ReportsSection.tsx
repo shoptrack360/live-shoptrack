@@ -11,19 +11,27 @@ import type { WoTrackerPivotData } from '@/lib/woTrackerPrint';
 // Polls a URL every 30 s. Only updates state when the response JSON actually
 // changes — no flicker or re-render when data is identical to the last fetch.
 // Returns a `refresh` callback to force an immediate re-fetch on demand.
+//
+// Module-level cache: survives component unmount/remount (e.g. switching reports
+// and coming back). On remount the hook pre-populates from cache so the table
+// never goes blank — the background fetch still runs and updates if data changed.
 const REPORT_POLL_MS = 30_000;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const reportDataCache = new Map<string, any>();
 
 function useReportData<T>(
 url: string | null,
 deps: unknown[] = [])
 : {data: T | null;loading: boolean;refresh: () => void;} {
-  const [data, setData] = useState<T | null>(null);
+  const cached = url ? (reportDataCache.get(url) as T | undefined) : undefined;
+  const [data, setData] = useState<T | null>(cached ?? null);
   // loading is only true on the very first fetch (no data yet) — never flashes
-  // when switching periods/filters because we keep showing the previous data
+  // when switching periods/filters because we keep showing the previous data.
+  // Pre-seeding from cache means remounting never triggers a loading flash.
   const [loading, setLoading] = useState(false);
   const [refreshTick, setRefreshTick] = useState(0);
-  const prevRef = React.useRef<string>('');
-  const hasDataRef = React.useRef(false);
+  const prevRef = React.useRef<string>(cached ? JSON.stringify(cached) : '');
+  const hasDataRef = React.useRef(cached !== undefined);
   const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
 
   const urlKey = url ?? '';
@@ -39,6 +47,7 @@ deps: unknown[] = [])
       if (serialized === prevRef.current) return;
       prevRef.current = serialized;
       hasDataRef.current = true;
+      reportDataCache.set(url, json); // persist for remount
       setData(json);
     } catch {
       // Keep last known data on network error
@@ -47,8 +56,8 @@ deps: unknown[] = [])
 
   useEffect(() => {
     if (!url) return;
-    prevRef.current = ''; // bust cache on URL/dep change so next fetch always updates
-    // Only show spinner when we have no data at all yet
+    prevRef.current = ''; // bust dedup so next fetch always compares fresh
+    // Only show spinner when we have no data at all (not in cache, not yet fetched)
     if (!hasDataRef.current) setLoading(true);
     doFetch();
     timerRef.current = setInterval(doFetch, REPORT_POLL_MS);
@@ -56,7 +65,7 @@ deps: unknown[] = [])
   }, [url, doFetch]);
 
   const refresh = useCallback(() => {
-    prevRef.current = ''; // bust cache so next fetch always updates
+    prevRef.current = ''; // bust dedup so next fetch always updates
     setRefreshTick((t) => t + 1);
   }, []);
 
@@ -609,11 +618,16 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
   if (filters.line) params.set('line', filters.line);
   const { data: taskData, loading: loadingTask } = useReportData<PivotData>(`/api/timesheet/pivot?${params}`, [period, filters.line]);
   const { data: woData, loading: loadingWo } = useReportData<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;};}>(`/api/timesheet/pivot-wo?${params}`, [period, filters.line]);
-  // Client-side S/N allowlist: when a product line is selected, fetch the registry S/Ns for that
-  // line and use them to drop any row whose S/N wasn't populated at clock-in (legacy NULL rows).
-  const snListUrl = filters.line ? `/api/reports/sn-list?pl=${encodeURIComponent(filters.line)}` : null;
+  // Client-side S/N allowlist: always fetch the aircraft registry S/Ns so that
+  // non-registry values (legacy rows like "1050", "REC-NCR", blank) are always
+  // filtered out regardless of whether a product line is selected.
+  // When a line is selected, restrict the list to that line's S/Ns.
+  const snListUrl = filters.line
+    ? `/api/reports/sn-list?pl=${encodeURIComponent(filters.line)}`
+    : '/api/reports/sn-list';
   const { data: snListData } = useReportData<{ sns: string[] }>(snListUrl, [filters.line]);
-  // Build a Set for O(1) lookup; null when no line filter is active (no filtering needed)
+  // Build a Set for O(1) lookup; null only while the first fetch is still in-flight
+  // (cache means this is null only on the very first ever load — never on remount)
   const allowedSns: Set<string> | null = snListData ? new Set(snListData.sns.map(s => s.toUpperCase())) : null;
   // Only show spinner when BOTH fetches have no data yet on first load.
   // This prevents the WO Actuals tab from rendering an empty table during
@@ -625,8 +639,11 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
   // ── Task Actuals ─────────────────────────────────────────────────────────────
   const filteredTask = (taskData?.rows ?? []).filter((r) => {
     const sn = (r.aircraftNumber ?? '').toUpperCase();
-    // Drop rows whose S/N isn't in the registry for the selected product line.
-    // This catches legacy rows where task_timesheets.product_line was NULL at clock-in.
+    // Always drop rows with blank or placeholder S/N values — these are legacy
+    // timesheet rows clocked in before the aircraft registry was populated.
+    if (!sn || sn === '—') return false;
+    // When a product line is selected, drop rows whose S/N isn't in the registry
+    // for that line (catches legacy rows where productLine was NULL at clock-in).
     if (allowedSns && !allowedSns.has(sn)) return false;
     if (filters.sn.length && !filters.sn.includes(sn)) return false;
     if (filters.task.length && !filters.task.includes((r.taskNumber ?? '').toUpperCase())) return false;
@@ -640,7 +657,9 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
   // ── WO Actuals ───────────────────────────────────────────────────────────────
   const filteredWo = (woData?.rows ?? []).filter((r) => {
     const sn = (r.aircraftNumber ?? '').toUpperCase();
-    // Drop rows whose S/N isn't in the registry for the selected product line.
+    // Always drop rows with blank or placeholder S/N values.
+    if (!sn || sn === '—') return false;
+    // When a product line is selected, drop rows whose S/N isn't in the registry.
     if (allowedSns && !allowedSns.has(sn)) return false;
     if (filters.sn.length && !filters.sn.includes(sn)) return false;
     if (filters.wo.length && !filters.wo.includes((r.workOrder ?? '').toUpperCase())) return false;

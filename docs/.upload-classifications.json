@@ -10563,6 +10563,22 @@
       "classifiedAt": 1794302915902,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794302783851_file_tofgAc0P9r.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an internal work-order/task-tracking system showing aircraft maintenance logs with task numbers, hours, and status data. The user is reporting a data persistence bug in the interface.",
+      "fileName": "screenshot-2026-11-10T09-33-58.jpg",
+      "classifiedAt": 1794303342703,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794303238678_file_XCzLeuSf7-.jpg"
     }
   ]
 }
