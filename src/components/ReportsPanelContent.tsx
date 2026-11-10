@@ -230,18 +230,30 @@ export default function ReportsPanelContent({
   const [woSuggestions, setWoSuggestions]     = useState<string[]>([]);
 
   useEffect(() => {
-    if (activeReport !== 'task-timesheet') return;
+    if (activeReport !== 'task-timesheet' && activeReport !== 'team-hours-rollup') return;
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
-    fetch('/api/timesheet/tech-log', {
-      headers: token ? { 'X-Portal-Token': token } : {},
-    })
-      .then((r) => r.ok ? r.json() : [])
-      .then((rows: { aircraftNumber?: string; taskNumber?: string; workOrder?: string }[]) => {
-        setSnSuggestions([...new Set(rows.map((r) => r.aircraftNumber ?? '').filter(Boolean))].sort());
-        setTaskSuggestions([...new Set(rows.map((r) => r.taskNumber ?? '').filter(Boolean))].sort());
-        setWoSuggestions([...new Set(rows.map((r) => r.workOrder ?? '').filter(Boolean))].sort());
+    if (activeReport === 'task-timesheet') {
+      fetch('/api/timesheet/tech-log', {
+        headers: token ? { 'X-Portal-Token': token } : {},
       })
-      .catch(() => { /* suggestions are best-effort */ });
+        .then((r) => r.ok ? r.json() : [])
+        .then((rows: { aircraftNumber?: string; taskNumber?: string; workOrder?: string }[]) => {
+          setSnSuggestions([...new Set(rows.map((r) => r.aircraftNumber ?? '').filter(Boolean))].sort());
+          setTaskSuggestions([...new Set(rows.map((r) => r.taskNumber ?? '').filter(Boolean))].sort());
+          setWoSuggestions([...new Set(rows.map((r) => r.workOrder ?? '').filter(Boolean))].sort());
+        })
+        .catch(() => { /* suggestions are best-effort */ });
+    } else {
+      // team-hours-rollup: load distinct aircraft S/Ns from completed timesheets
+      fetch('/api/reports/sn-list', {
+        headers: token ? { 'X-Portal-Token': token } : {},
+      })
+        .then((r) => r.ok ? r.json() : { sns: [] })
+        .then((data: { sns: string[] }) => {
+          setSnSuggestions(data.sns);
+        })
+        .catch(() => { /* suggestions are best-effort */ });
+    }
   }, [activeReport]);
 
   const handleWoRefresh = useCallback(() => {
