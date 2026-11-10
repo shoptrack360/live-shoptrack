@@ -533,6 +533,9 @@ export default function WoTrackerPage() {
     ['visitor'].includes((sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase())
   );
   const [sessionRole, setSessionRole] = useState('');
+  // Incremented in onAuth so StartForm remounts fresh after every module login,
+  // guaranteeing its useState reads storage AFTER onAuth has already cleared/set it.
+  const [authKey, setAuthKey] = useState(0);
   
   const [activeSessions, setActiveSessions] = useState<WoRow[]>([]);
   const [allRows, setAllRows] = useState<WoRow[]>([]);
@@ -645,6 +648,9 @@ export default function WoTrackerPage() {
       sessionStorage.setItem('lst_portal_role', role);
       setSessionRole(role);
       setIsReadOnly(['visitor'].includes(role));
+      // Remount StartForm so its useState reads storage after this onAuth has
+      // already cleared lst_portal_stamp (kiosk) or written it (named user).
+      setAuthKey((k) => k + 1);
       // Re-fetch active sessions immediately after auth resolves so paused
       // IN PROGRESS sessions are visible without requiring a manual refresh.
       fetchActive();
@@ -743,7 +749,7 @@ export default function WoTrackerPage() {
                 <span>{wo_tracker.form.sectionLabel}</span>
               </p>
               <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
-              <StartForm onSuccess={handleStartSuccess} isReadOnly={isReadOnly} sessionRole={sessionRole} />
+              <StartForm key={authKey} onSuccess={handleStartSuccess} isReadOnly={isReadOnly} sessionRole={sessionRole} />
             </motion.div>
 
             {/* Right — Active Sessions */}

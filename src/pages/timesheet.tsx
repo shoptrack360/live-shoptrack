@@ -693,6 +693,9 @@ export default function TimesheetPage() {
   const [submittingQA, setSubmittingQA] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const [sessionRole, setSessionRole] = useState(() => sessionStorage.getItem('lst_portal_role') ?? '');
+  // Incremented in onAuth so ClockInForm remounts fresh after every module login,
+  // guaranteeing its useState reads storage AFTER onAuth has already cleared/set it.
+  const [authKey, setAuthKey] = useState(0);
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
 
   const fetchActive = useCallback(async () => {
@@ -856,6 +859,9 @@ export default function TimesheetPage() {
       sessionStorage.setItem('lst_portal_role', role);
       setSessionRole(role);
       setIsReadOnly(['visitor'].includes(role));
+      // Remount ClockInForm so its useState reads storage after this onAuth has
+      // already cleared lst_portal_stamp (kiosk) or written it (named user).
+      setAuthKey((k) => k + 1);
     }}>
     <>
       <Helmet>
@@ -1282,7 +1288,7 @@ export default function TimesheetPage() {
                     <span>{timesheet.form.sectionLabel}</span>
                   </p>
                   <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
-                  <ClockInForm onSuccess={handleClockInSuccess} isReadOnly={isReadOnly} />
+                  <ClockInForm key={authKey} onSuccess={handleClockInSuccess} isReadOnly={isReadOnly} />
                 </motion.div>
 
                 {/* Right — Active Sessions */}
