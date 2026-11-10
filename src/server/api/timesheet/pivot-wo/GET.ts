@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { woTracker } from '../../../db/schema.js';
-import { isNotNull, isNull, and, gte, or, eq, SQL } from 'drizzle-orm';
+import { woTracker, aircraft } from '../../../db/schema.js';
+import { isNotNull, isNull, and, gte, or, eq, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -25,11 +25,12 @@ export default async function handler(req: Request, res: Response) {
     const { period } = req.query as Record<string, string | undefined>;
     const range = getPeriodRange(period);
 
-    // NOTE: product line filtering is intentionally NOT done server-side here.
-    // wo_tracker.aircraftSN stores "S/N QF-2001" while aircraft.serialNumber stores
-    // "QF-2001" — the join fails on the prefix mismatch, returning zero rows.
-    // The client normalises S/Ns (strips "S/N " prefix) and filters against the
-    // aircraft registry allowlist (allowedSns), which is always authoritative.
+    // Product line filter — join against aircraft registry (authoritative source).
+    // Strips the "S/N " prefix stored in wo_tracker.aircraft_sn before comparing
+    // to aircraft.serial_number. Covers all historical rows.
+    const lineParam = typeof req.query.line === 'string' && req.query.line.trim()
+      ? req.query.line.trim() : null;
+
     const conditions: SQL[] = [
       isNotNull(woTracker.totalHours) as SQL,
       eq(woTracker.tenantId, tenant.id) as SQL,
@@ -49,6 +50,19 @@ export default async function handler(req: Request, res: Response) {
       } else {
         conditions.push(gte(woTracker.dateTimeIn, range.from) as SQL);
       }
+    }
+
+    if (lineParam) {
+      const snSubquery = db
+        .select({ sn: aircraft.serialNumber })
+        .from(aircraft)
+        .where(and(
+          eq(aircraft.tenantId, tenant.id),
+          eq(aircraft.productLine, lineParam),
+        ));
+      conditions.push(
+        sql`TRIM(REPLACE(${woTracker.aircraftSN}, 'S/N ', '')) IN (${snSubquery})` as SQL,
+      );
     }
 
     const records = await db

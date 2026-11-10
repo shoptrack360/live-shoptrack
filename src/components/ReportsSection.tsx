@@ -628,28 +628,12 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
   if (filters.line) params.set('line', filters.line);
   const { data: taskData, loading: loadingTask } = useReportData<PivotData>(`/api/timesheet/pivot?${params}`, [period, filters.line]);
   const { data: woData, loading: loadingWo } = useReportData<{rows: WoPivotRow[];totals: {hoursNo: number;hoursYes: number;grandTotal: number;};}>(`/api/timesheet/pivot-wo?${params}`, [period, filters.line]);
-  // Client-side S/N allowlist: always fetch the aircraft registry S/Ns so that
-  // non-registry values (legacy rows like "1050", "REC-NCR", blank) are always
-  // filtered out regardless of whether a product line is selected.
-  // When a line is selected, restrict the list to that line's S/Ns.
-  const snListUrl = filters.line
-    ? `/api/reports/sn-list?pl=${encodeURIComponent(filters.line)}`
-    : '/api/reports/sn-list';
-  const { data: snListData } = useReportData<{ sns: string[] }>(snListUrl, [filters.line]);
-  // Build a Set for O(1) lookup; null only while the first fetch is still in-flight
-  // (cache means this is null only on the very first ever load — never on remount)
-  const allowedSns: Set<string> | null = snListData ? new Set(snListData.sns.map(s => s.toUpperCase())) : null;
-  // Hold the spinner until all three data sources have at least one result.
-  // Including snListData prevents a flash of junk rows (non-registry S/Ns)
-  // while the allowlist fetch is still in-flight on first load.
-  // The module-level cache means this spinner only shows on the very first
-  // ever load of each URL — remounts render immediately from cache.
-  const loading = (loadingTask && !taskData) || (loadingWo && !woData) || !snListData;
+  // Server scopes rows to the selected product line via the aircraft registry
+  // subquery — no client-side S/N allowlist needed.
+  const loading = (loadingTask && !taskData) || (loadingWo && !woData);
 
   if (loading) return <LoadingRow />;
 
-  // Normalize an S/N: strip leading "S/N " prefix so "S/N QF-2001" matches
-  // the registry entry "QF-2001". Timesheets historically stored the full label.
   const normSn = (raw: string) => {
     const upper = raw.toUpperCase().trim();
     return upper.startsWith('S/N ') ? upper.slice(4).trim() : upper;
@@ -658,12 +642,7 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
   // ── Task Actuals ─────────────────────────────────────────────────────────────
   const filteredTask = (taskData?.rows ?? []).filter((r) => {
     const sn = normSn(r.aircraftNumber ?? '');
-    // Always drop rows with blank or placeholder S/N values — these are legacy
-    // timesheet rows clocked in before the aircraft registry was populated.
     if (!sn || sn === '—') return false;
-    // Drop rows whose S/N isn't in the aircraft registry (catches "1050", "REC-NCR",
-    // and any other non-registry value regardless of line filter).
-    if (allowedSns && !allowedSns.has(sn)) return false;
     if (filters.sn.length && !filters.sn.includes(sn)) return false;
     if (filters.task.length && !filters.task.includes((r.taskNumber ?? '').toUpperCase())) return false;
     return true;
@@ -676,10 +655,7 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
   // ── WO Actuals ───────────────────────────────────────────────────────────────
   const filteredWo = (woData?.rows ?? []).filter((r) => {
     const sn = normSn(r.aircraftNumber ?? '');
-    // Always drop rows with blank or placeholder S/N values.
     if (!sn || sn === '—') return false;
-    // Drop rows whose S/N isn't in the aircraft registry.
-    if (allowedSns && !allowedSns.has(sn)) return false;
     if (filters.sn.length && !filters.sn.includes(sn)) return false;
     if (filters.wo.length && !filters.wo.includes((r.workOrder ?? '').toUpperCase())) return false;
     return true;

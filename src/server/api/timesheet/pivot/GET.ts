@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets } from '../../../db/schema.js';
-import { isNotNull, isNull, and, gte, or, eq, SQL } from 'drizzle-orm';
+import { taskTimesheets, aircraft } from '../../../db/schema.js';
+import { isNotNull, isNull, and, gte, or, eq, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -47,11 +47,23 @@ export default async function handler(req: Request, res: Response) {
       }
     }
 
-    // NOTE: product line filtering is intentionally NOT done server-side here.
-    // task_timesheets.productLine was NULL for rows clocked in before the field
-    // was populated, so a server-side eq() filter would drop all legacy data.
-    // Instead, the client receives all rows and filters by S/N against the
-    // aircraft registry allowlist (allowedSns), which is always authoritative.
+    // Product line filter — join against aircraft registry (authoritative source).
+    // Strips the "S/N " prefix stored in task_timesheets.aircraft_number before
+    // comparing to aircraft.serial_number. Covers all historical rows.
+    const lineParam = typeof req.query.line === 'string' && req.query.line.trim()
+      ? req.query.line.trim() : null;
+    if (lineParam) {
+      const snSubquery = db
+        .select({ sn: aircraft.serialNumber })
+        .from(aircraft)
+        .where(and(
+          eq(aircraft.tenantId, tenant.id),
+          eq(aircraft.productLine, lineParam),
+        ));
+      conditions.push(
+        sql`TRIM(REPLACE(${taskTimesheets.aircraftNumber}, 'S/N ', '')) IN (${snSubquery})` as SQL,
+      );
+    }
 
     const records = await db
       .select({

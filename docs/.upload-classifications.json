@@ -10744,6 +10744,38 @@
       "classifiedAt": 1794327721757,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794327650213_file_7HzDYt3bFX.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task/work order management interface showing filters, aircraft S/N, task numbers, and actual hours data. User is referencing this as a bug report or issue example, not for display on a website.",
+      "fileName": "screenshot-2026-11-10T16-28-26.jpg",
+      "classifiedAt": 1794328202971,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794328106415_file_IMbqnr6v3C.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task timesheet interface showing aircraft serial numbers, task IDs, and work order data with filter controls. User is referencing this as a bug report to highlight a data filtering logic issue.",
+      "fileName": "screenshot-2026-11-10T16-23-41.jpg",
+      "classifiedAt": 1794328204762,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794327821243_file_tX5OZrRHTq.jpg"
     }
   ]
 }
