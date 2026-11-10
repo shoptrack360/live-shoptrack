@@ -542,7 +542,7 @@ export default function ReportsPanelContent({
               {activeReportDef.filters.includes('po') && <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" />}
               {productLines.length > 0 && (activeReportDef.filters.includes('sn') || activeReportDef.filters.includes('wo')) && (
                 <div className="flex flex-col gap-1">
-                  <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Product Line</label>
+                  <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>Product Line / MRO</label>
                   <div className="relative rounded-sm" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', minHeight: '32px' }}>
                     <select
                       value={lineFilter}

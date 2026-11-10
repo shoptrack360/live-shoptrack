@@ -10479,6 +10479,26 @@
       "classifiedAt": 1794300091768,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794299881539_file_2rXZIVrB0M.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#001a33",
+        "#00a8e8",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a product line UI showing 'TF-200' with a dark theme and cyan accent text. User is referencing this layout style to add an MRO section to their own product line.",
+      "fileName": "screenshot-2026-11-10T08-44-22.jpg",
+      "classifiedAt": 1794300356074,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794300262478_file_-NM5RnXcbS.jpg"
     }
   ]
 }
