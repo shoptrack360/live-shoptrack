@@ -10431,6 +10431,22 @@
       "classifiedAt": 1794298138465,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794297801477_file_cd2UoZCuco.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a dashboard showing a Team Hours Rollup report with filter controls. The user is reporting a technical issue with the Aircraft S/N filter functionality.",
+      "fileName": "screenshot-2026-11-10T08-25-55.jpg",
+      "classifiedAt": 1794299212227,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794299156262_file_hJgKZjGTK9.jpg"
     }
   ]
 }

@@ -10,16 +10,11 @@
  *         When present, restricts results to aircraft whose product_line
  *         matches one of the supplied values.
  *
- * The 90-day activity window ensures only aircraft with recent COMPLETE
- * timesheet activity appear, keeping the list relevant without growing
- * unbounded over time.
- *
  * Response: { sns: string[] }
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraft, taskTimesheets } from '../../../db/schema.js';
-import { eq, and, inArray, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
@@ -33,52 +28,27 @@ export default async function handler(req: Request, res: Response) {
       .map((s) => s.trim())
       .filter(Boolean);
 
-    // 90-day activity window — dateTimeOut is stored as ISO varchar
-    const cutoff = new Date();
-    cutoff.setDate(cutoff.getDate() - 90);
-    const cutoffStr = cutoff.toISOString().slice(0, 10); // YYYY-MM-DD prefix is enough for varchar comparison
+    // Build optional product line clause
+    const plClause = plFilters.length > 0
+      ? sql`AND product_line IN (${sql.join(plFilters.map((s) => sql`${s}`), sql`, `)})`
+      : sql``;
 
-    // Step 1: find S/Ns with COMPLETE timesheet activity in the last 90 days
-    const activeSnRows = await db
-      .selectDistinct({ sn: taskTimesheets.aircraftNumber })
-      .from(taskTimesheets)
-      .where(
-        and(
-          eq(taskTimesheets.tenantId, tenant.id),
-          eq(taskTimesheets.status, 'COMPLETE'),
-          sql`${taskTimesheets.dateTimeOut} >= ${cutoffStr}`,
-        ),
-      );
+    // Query the aircraft registry directly — authoritative source for S/Ns.
+    // No 90-day window: the registry is always current and client-imported.
+    const result = await db.execute(sql`
+      SELECT DISTINCT serial_number
+      FROM aircraft
+      WHERE tenant_id = ${tenant.id}
+        ${plClause}
+      ORDER BY serial_number ASC
+    `);
 
-    const activeSns = activeSnRows
-      .map((r) => r.sn)
-      .filter((s): s is string => !!s && s.trim() !== '');
+    const rawRows = (result as unknown as { rows?: unknown[]; [key: number]: unknown[] })[0] as Array<{
+      serial_number: string;
+    }> ?? [];
 
-    if (activeSns.length === 0) {
-      return res.json({ sns: [] });
-    }
-
-    // Step 2: look up those S/Ns in the aircraft registry to validate them
-    // and apply the optional product line filter
-    const conditions = [
-      eq(aircraft.tenantId, tenant.id),
-      inArray(aircraft.serialNumber, activeSns),
-      // Only active aircraft
-      eq(aircraft.active, 1 as unknown as boolean),
-    ];
-
-    if (plFilters.length > 0) {
-      conditions.push(inArray(sql`${aircraft.productLine}`, plFilters));
-    }
-
-    const rows = await db
-      .selectDistinct({ serialNumber: aircraft.serialNumber })
-      .from(aircraft)
-      .where(and(...conditions))
-      .orderBy(sql`${aircraft.serialNumber} ASC`);
-
-    const sns = rows
-      .map((r) => r.serialNumber)
+    const sns = rawRows
+      .map((r) => r.serial_number)
       .filter((s): s is string => !!s && s.trim() !== '');
 
     return res.json({ sns });
