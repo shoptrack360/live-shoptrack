@@ -297,15 +297,9 @@ function ChipInput({
   onAdd,
   onRemove,
   onClear,
-  placeholder
-
-
-
-
-
-
-
-}: {label: string;chips: string[];onAdd: (v: string) => void;onRemove: (v: string) => void;onClear: () => void;placeholder: string;}) {
+  placeholder,
+  suggestions,
+}: {label: string;chips: string[];onAdd: (v: string) => void;onRemove: (v: string) => void;onClear: () => void;placeholder: string;suggestions?: string[];}) {
   const [draft, setDraft] = useState('');
 
   function commit() {
@@ -315,6 +309,10 @@ function ChipInput({
   }
 
   const atMax = chips.length >= MAX_CHIPS;
+  // When suggestions provided, show clickable buttons scoped to the selected product line
+  const availableSuggestions = suggestions
+    ? suggestions.filter((s) => !chips.includes(s.toUpperCase()))
+    : null;
 
   return (
     <div className="flex flex-col gap-1" style={{ minWidth: 0 }}>
@@ -338,7 +336,29 @@ function ChipInput({
         }
       </div>
 
-      {/* Input box — identical border + background whether dimmed or not */}
+      {/* Suggestion buttons — shown when product line is selected */}
+      {availableSuggestions !== null && (
+        <div className="flex flex-wrap gap-1">
+          {availableSuggestions.length > 0
+            ? availableSuggestions.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  onClick={() => { if (chips.length < MAX_CHIPS) onAdd(s.toUpperCase()); }}
+                  className="px-1.5 py-0.5 rounded-sm text-[10px] font-mono font-semibold transition-colors"
+                  style={{ background: 'hsl(var(--primary) / 0.10)', color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.30)' }}>
+                  {s}
+                </button>
+              ))
+            : chips.length === 0
+              ? <span className="text-[9px] font-mono italic" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>No S/Ns in registry for this line</span>
+              : <span className="text-[9px] font-mono italic" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>All S/Ns added</span>
+          }
+        </div>
+      )}
+
+      {/* Chip display + free-text input (free-text hidden when suggestions are provided) */}
+      {(chips.length > 0 || availableSuggestions === null) && (
       <div
         className="flex flex-wrap items-center gap-1 min-h-[32px] rounded-sm px-2 py-1"
         style={{
@@ -367,7 +387,7 @@ function ChipInput({
             </button>
           </span>
         )}
-        {!atMax &&
+        {!atMax && availableSuggestions === null &&
         <div className="flex items-center gap-1 flex-1 min-w-[60px]">
             <input
             type="text"
@@ -400,6 +420,7 @@ function ChipInput({
           </span>
         }
       </div>
+      )}
     </div>);
 
 }
@@ -2575,6 +2596,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
   const [activePeriod, setActivePeriod] = useState<PeriodId>('last7');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '', line: '' });
   const [productLines, setProductLines] = useState<string[]>([]);
+  const [snSuggestions, setSnSuggestions] = useState<string[] | null>(null);
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
   // true when opened via a shortcut button — hides pill nav, shows direct report view
@@ -2621,6 +2643,18 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
       .then((data: { productLines: string[] }) => setProductLines(data.productLines ?? []))
       .catch(() => { /* best-effort */ });
   }, []);
+
+  // Fetch S/N suggestions scoped to the selected product line
+  useEffect(() => {
+    if (!filters.line) { setSnSuggestions(null); return; }
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+    fetch(`/api/reports/sn-list?pl=${encodeURIComponent(filters.line)}`, {
+      headers: token ? { 'X-Portal-Token': token } : {},
+    })
+      .then((r) => r.ok ? r.json() : { sns: [] })
+      .then((data: { sns: string[] }) => setSnSuggestions(data.sns ?? []))
+      .catch(() => setSnSuggestions([]));
+  }, [filters.line]);
 
   async function sendComplianceReport() {
     const reportKey = activeReport === 'tooling-cert-status' ? 'tooling-certs' : 'employee-training';
@@ -2884,7 +2918,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                       </div>
                     </div>}
                     {activeReportDef.filters.includes('sn') &&
-                    <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" />}
+                    <ChipInput label="Aircraft S/N" chips={filters.sn} onAdd={(v) => addChip('sn', v)} onRemove={(v) => removeChip('sn', v)} onClear={() => clearField('sn')} placeholder="e.g. SN-1042" suggestions={snSuggestions ?? undefined} />}
                     {activeReportDef.filters.includes('task') &&
                     <ChipInput label="Task #" chips={filters.task} onAdd={(v) => addChip('task', v)} onRemove={(v) => removeChip('task', v)} onClear={() => clearField('task')} placeholder="e.g. T-5003" />}
                     {activeReportDef.filters.includes('wo') &&
