@@ -10447,6 +10447,22 @@
       "classifiedAt": 1794299212227,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794299156262_file_hJgKZjGTK9.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a WO timesheet interface showing filters, work order data, and timesheet columns. User is referencing this as a comparison point to apply existing filter logic to a similar component.",
+      "fileName": "screenshot-2026-11-10T08-31-24.jpg",
+      "classifiedAt": 1794299585801,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794299484641_file_fbYIPQeexu.jpg"
     }
   ]
 }

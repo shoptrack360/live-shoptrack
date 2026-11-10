@@ -231,7 +231,7 @@ export default function ReportsPanelContent({
   const [woSuggestions, setWoSuggestions]     = useState<string[]>([]);
 
   useEffect(() => {
-    if (activeReport !== 'task-timesheet' && activeReport !== 'team-hours-rollup') return;
+    if (activeReport !== 'task-timesheet' && activeReport !== 'team-hours-rollup' && activeReport !== 'wo-timesheet') return;
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
     if (activeReport === 'task-timesheet') {
       fetch('/api/timesheet/tech-log', {
@@ -244,10 +244,25 @@ export default function ReportsPanelContent({
           setWoSuggestions([...new Set(rows.map((r) => r.workOrder ?? '').filter(Boolean))].sort());
         })
         .catch(() => { /* suggestions are best-effort */ });
+    } else if (activeReport === 'wo-timesheet') {
+      // wo-timesheet: load WO numbers from the work_orders registry (authoritative source).
+      // The dropdowns endpoint returns the full deduped, sorted WO list for the tenant.
+      // Product line does not filter WOs (WOs span product lines), but passing it keeps
+      // the call consistent and future-proof.
+      const lineParam = filters.line
+        ? `?line=${encodeURIComponent(filters.line)}`
+        : '';
+      fetch(`/api/wo-tracker/dropdowns${lineParam}`, {
+        headers: token ? { 'X-Portal-Token': token } : {},
+      })
+        .then((r) => r.ok ? r.json() : { workOrders: [] })
+        .then((data: { workOrders: string[] }) => {
+          setWoSuggestions(data.workOrders ?? []);
+        })
+        .catch(() => { /* suggestions are best-effort */ });
     } else {
       // team-hours-rollup: load S/Ns from the aircraft registry (authoritative source).
-      // Pass active product line chips as `pl` so the list is pre-filtered by program.
-      // A 90-day activity window on the server keeps the list current.
+      // Pass active product line as `pl` so the list is pre-filtered by program.
       const plParam = filters.line
         ? `?pl=${encodeURIComponent(filters.line)}`
         : '';
