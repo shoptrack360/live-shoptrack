@@ -794,8 +794,13 @@ function fmtHms(h: number): string {
 }
 
 export function WoTrackerHoursReport({ filters, period, refreshKey = 0 }: {filters: FilterState;period: PeriodId;refreshKey?: number;}) {
-  const params = new URLSearchParams({ period });
-  const { data, loading } = useReportData<WoTrackerPivotResponse>(`/api/wo-tracker/pivot?${params}`, [period, refreshKey]);
+  // Derive woType from the product line filter:
+  //   'MRO'        → woType=mro  (show only MRO work orders)
+  //   any PL name  → woType=task (show only MFG/task work orders)
+  //   empty        → woType=all  (show everything)
+  const woType = filters.line === 'MRO' ? 'mro' : filters.line ? 'task' : 'all';
+  const params = new URLSearchParams({ period, woType });
+  const { data, loading } = useReportData<WoTrackerPivotResponse>(`/api/wo-tracker/pivot?${params}`, [period, refreshKey, filters.line]);
 
   // Keep the module-level ref up to date so the Print button can access it
   useEffect(() => {

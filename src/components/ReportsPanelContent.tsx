@@ -231,7 +231,7 @@ export default function ReportsPanelContent({
   const [woSuggestions, setWoSuggestions]     = useState<string[]>([]);
 
   useEffect(() => {
-    if (activeReport !== 'task-timesheet' && activeReport !== 'team-hours-rollup' && activeReport !== 'wo-timesheet') return;
+    if (activeReport !== 'task-timesheet' && activeReport !== 'team-hours-rollup' && activeReport !== 'wo-timesheet' && activeReport !== 'wo-tracker-hours') return;
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
     if (activeReport === 'task-timesheet') {
       fetch('/api/timesheet/tech-log', {
@@ -253,6 +253,20 @@ export default function ReportsPanelContent({
         ? `?line=${encodeURIComponent(filters.line)}`
         : '';
       fetch(`/api/wo-tracker/dropdowns${lineParam}`, {
+        headers: token ? { 'X-Portal-Token': token } : {},
+      })
+        .then((r) => r.ok ? r.json() : { workOrders: [] })
+        .then((data: { workOrders: string[] }) => {
+          setWoSuggestions(data.workOrders ?? []);
+        })
+        .catch(() => { /* suggestions are best-effort */ });
+    } else if (activeReport === 'wo-tracker-hours') {
+      // wo-tracker-hours: load WO suggestions from the dropdowns endpoint, filtered by
+      // woType so MRO selection shows only MRO WOs and product line shows only task WOs.
+      // 'MRO' is a synthetic line value — map it to ?type=mro; any real PL → ?type=task.
+      const typeParam = filters.line === 'MRO' ? 'mro' : filters.line ? 'task' : '';
+      const qs = typeParam ? `?type=${typeParam}` : '';
+      fetch(`/api/wo-tracker/dropdowns${qs}`, {
         headers: token ? { 'X-Portal-Token': token } : {},
       })
         .then((r) => r.ok ? r.json() : { workOrders: [] })
@@ -540,6 +554,9 @@ export default function ReportsPanelContent({
                       style={{ color: lineFilter ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))', cursor: 'pointer' }}
                     >
                       <option value="">All lines</option>
+                      {activeReport === 'wo-tracker-hours' && (
+                        <option value="MRO" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>MRO</option>
+                      )}
                       {productLines.map(pl => (
                         <option key={pl} value={pl} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>{pl}</option>
                       ))}

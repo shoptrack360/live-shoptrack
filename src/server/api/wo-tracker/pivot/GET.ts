@@ -6,7 +6,7 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { woTracker } from '../../../db/schema.js';
+import { woTracker, woTemplates } from '../../../db/schema.js';
 import { isNotNull, isNull, and, gte, eq, or } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import type { SQL } from 'drizzle-orm';
@@ -54,6 +54,11 @@ export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
     const { period } = req.query as Record<string, string | undefined>;
+    // woType: 'mro' | 'task' | 'all' (default 'all')
+    // 'mro'  → only WOs whose wo_templates.wo_type = 'mro'
+    // 'task' → only WOs whose wo_templates.wo_type = 'task' (MFG product lines)
+    // 'all'  → no filter (legacy / no selection)
+    const woTypeParam = typeof req.query.woType === 'string' ? req.query.woType.toLowerCase() : 'all';
     const range = getPeriodRange(period);
 
     const conditions: SQL[] = [
@@ -71,15 +76,52 @@ export default async function handler(req: Request, res: Response) {
       conditions.push(gte(woTracker.dateTimeOut, range.from) as SQL);
     }
 
-    const records = await db
-      .select({
-        workOrderNumber: woTracker.workOrderNumber,
-        stepNumber:      woTracker.stepNumber,
-        rework:          woTracker.rework,
-        totalHours:      woTracker.totalHours,
-      })
-      .from(woTracker)
-      .where(and(...conditions));
+    // When a woType filter is requested, look up the authoritative MRO WO number set
+    // from wo_templates (woType = 'mro'), then filter wo_tracker rows in JS.
+    // Any WO number present in wo_templates with woType='mro' is MRO; everything else
+    // (including WOs added directly via work_orders with no template) is treated as task/MFG.
+    let records: { workOrderNumber: string | null; stepNumber: string | null; rework: boolean; totalHours: string | null }[];
+
+    if (woTypeParam === 'mro' || woTypeParam === 'task') {
+      // Fetch the full MRO WO number set for this tenant
+      const mroTemplates = await db
+        .select({ woNumber: woTemplates.woNumber })
+        .from(woTemplates)
+        .where(and(
+          eq(woTemplates.tenantId, tenant.id),
+          eq(woTemplates.woType, 'mro'),
+        ));
+      const mroWoNumbers = new Set(mroTemplates.map(t => t.woNumber.trim().toUpperCase()));
+
+      const allRecords = await db
+        .select({
+          workOrderNumber: woTracker.workOrderNumber,
+          stepNumber:      woTracker.stepNumber,
+          rework:          woTracker.rework,
+          totalHours:      woTracker.totalHours,
+        })
+        .from(woTracker)
+        .where(and(...conditions));
+
+      records = allRecords.filter(r => {
+        const woNum = (r.workOrderNumber ?? '').trim().toUpperCase();
+        // A WO is MRO if it appears in wo_templates with woType='mro',
+        // OR if its number starts with 'MRO-' (covers WOs added directly via
+        // work_orders without a template row, e.g. admin-bypass entries).
+        const isMro = mroWoNumbers.has(woNum) || woNum.startsWith('MRO-');
+        return woTypeParam === 'mro' ? isMro : !isMro;
+      });
+    } else {
+      records = await db
+        .select({
+          workOrderNumber: woTracker.workOrderNumber,
+          stepNumber:      woTracker.stepNumber,
+          rework:          woTracker.rework,
+          totalHours:      woTracker.totalHours,
+        })
+        .from(woTracker)
+        .where(and(...conditions));
+    }
 
     // Build nested map: WO → Step → { hoursNo, hoursYes }
     const woMap = new Map<string, Map<string, { hoursNo: number; hoursYes: number }>>();
