@@ -10600,6 +10600,38 @@
       "classifiedAt": 1794303625213,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794303555892_file_YEl5OpUrw8.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a product line/MRO data management interface showing work order actuals filtered by product line, used as a reference to illustrate a data retrieval issue.",
+      "fileName": "screenshot-2026-11-10T09-45-14.jpg",
+      "classifiedAt": 1794303998076,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794303914315_file_SNRA8jgjMy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a product line/MRO interface showing work order data filtering options. User is referencing this to explain a data availability issue, not requesting it be placed on a website.",
+      "fileName": "screenshot-2026-11-10T09-44-41.jpg",
+      "classifiedAt": 1794303998130,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794303881985_file_wX4cZ568vO.jpg"
     }
   ]
 }
