@@ -51,11 +51,12 @@ function ChipInput({
   const [draft, setDraft] = useState('');
   const [open, setOpen] = useState(false);
 
+  // Show all available suggestions on focus (empty draft), or filter by typed text
   const filtered = draft.trim().length >= 1
     ? suggestions.filter(s =>
         s.toUpperCase().includes(draft.trim().toUpperCase()) && !chips.includes(s)
       ).slice(0, 10)
-    : [];
+    : suggestions.filter(s => !chips.includes(s)).slice(0, 10);
 
   const commit = (value?: string) => {
     const v = (value ?? draft).trim();
@@ -90,7 +91,7 @@ function ChipInput({
             if (e.key === 'Enter' || e.key === ',') { e.preventDefault(); commit(); }
             if (e.key === 'Escape') { setOpen(false); setDraft(''); }
           }}
-          onFocus={() => { if (draft.trim()) setOpen(true); }}
+          onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => { setOpen(false); commit(); }, 150)}
           placeholder={chips.length === 0 ? placeholder : ''}
           className="bg-transparent text-[10px] font-mono outline-none flex-1 min-w-[60px]"

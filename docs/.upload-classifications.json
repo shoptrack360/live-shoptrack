@@ -10348,6 +10348,25 @@
       "classifiedAt": 1794296384316,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794296312340_file_BAxiSwN_Q_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099FF",
+        "#FF6B35"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dashboard or application interface showing filter controls and team hours rollup data with a dark theme and blue/orange accent colors.",
+      "fileName": "screenshot-2026-11-10T07-42-54.jpg",
+      "classifiedAt": 1794296598019,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794296574629_file_1t425kUt5y.jpg"
     }
   ]
 }
