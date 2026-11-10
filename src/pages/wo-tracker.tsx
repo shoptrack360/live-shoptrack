@@ -98,12 +98,13 @@ interface StartFormProps {
 
 function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFormProps) {
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
+  const isKiosk = typeof window !== 'undefined' && sessionStorage.getItem('lst_portal_kiosk') === '1';
   const [woMode, setWoMode] = useState<'task' | 'mro'>('task');
   const [name, setName] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
+    (typeof window !== 'undefined' && !isKiosk) ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
   );
   const [stampNumber, setStampNumber] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
+    (typeof window !== 'undefined' && !isKiosk) ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
   );
   const [workOrderNumber, setWorkOrderNumber] = useState('');
   const [aircraftSN, setAircraftSN] = useState('');
@@ -189,8 +190,8 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
       }
       const row: WoRow = await res.json();
       onSuccess(row);
-      setName((sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase());
-      setStampNumber(sessionStorage.getItem('lst_portal_stamp') ?? '');
+      setName(isKiosk ? '' : (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase());
+      setStampNumber(isKiosk ? '' : (sessionStorage.getItem('lst_portal_stamp') ?? ''));
       setWorkOrderNumber(''); setAircraftSN(''); setStepNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Start failed');
@@ -633,7 +634,14 @@ export default function WoTrackerPage() {
 
   return (
     <ModuleLoginGate module="wo-tracker" onAuth={(_username, role, stamp) => {
-      if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp);
+      const isKioskSession = sessionStorage.getItem('lst_portal_kiosk') === '1';
+      if (!isKioskSession) {
+        if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp);
+      } else {
+        // Kiosk session: clear any stale stamp left by a previous named-user session
+        // so StartForm's useState init always reads empty.
+        sessionStorage.removeItem('lst_portal_stamp');
+      }
       sessionStorage.setItem('lst_portal_role', role);
       setSessionRole(role);
       setIsReadOnly(['visitor'].includes(role));

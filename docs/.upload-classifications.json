@@ -11029,6 +11029,22 @@
       "classifiedAt": 1794352376972,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794352328712_file_9zB1UFsfsD.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a task work interface showing a clock-in form with pre-filled stamp number field, provided as evidence of a bug or issue for feedback/discussion.",
+      "fileName": "screenshot-2026-11-10T23-13-54.jpg",
+      "classifiedAt": 1794352630154,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794352434825_file_SkM6_IYAJN.jpg"
     }
   ]
 }

@@ -838,10 +838,19 @@ export default function TimesheetPage() {
 
   return (
     <ModuleLoginGate module="timesheet" onAuth={(_username, role, stamp) => {
-      if (stamp) {
-        sessionStorage.setItem('lst_portal_stamp', stamp);
+      const isKioskSession = sessionStorage.getItem('lst_portal_kiosk') === '1';
+      if (!isKioskSession) {
+        // Named-user session: persist stamp so ClockInForm can pre-fill it
+        if (stamp) {
+          sessionStorage.setItem('lst_portal_stamp', stamp);
+        } else {
+          // Admin/system/owner get stampNumber: null from backend — clear any stale stamp
+          sessionStorage.removeItem('lst_portal_stamp');
+        }
       } else {
-        // Admin/system/owner get stampNumber: null from backend — clear any stale stamp
+        // Kiosk session: actively clear any stamp left by a previous named-user session.
+        // ClockInForm reads lst_portal_stamp at useState init — if a stale value is
+        // present it will pre-fill even though isKiosk is true at that moment.
         sessionStorage.removeItem('lst_portal_stamp');
       }
       sessionStorage.setItem('lst_portal_role', role);
