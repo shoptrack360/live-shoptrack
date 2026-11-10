@@ -10872,6 +10872,22 @@
       "classifiedAt": 1794348128185,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794348050170_file_M09i0Oph8u.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a task timesheet interface showing product line filtering and task records. The user is providing this as a reference to document existing issues with the system (outdated product line display and incorrect preprinted stamp number) that need to be fixed.",
+      "fileName": "screenshot-2026-11-10T22-30-56.jpg",
+      "classifiedAt": 1794349979545,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794349856236_file_koTHkU48sL.jpg"
     }
   ]
 }

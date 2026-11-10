@@ -2928,7 +2928,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                     {(productLines.length > 0 || activeReport === 'wo-tracker-hours') && (activeReportDef.filters.includes('sn') || activeReportDef.filters.includes('wo')) && (
                       <div className="flex flex-col gap-1">
                         <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>
-                          {activeReport === 'wo-tracker-hours' ? 'Product Line / MRO' : 'Product Line'}
+                          {activeReport === 'wo-tracker-hours' ? 'Model / MRO' : 'Model'}
                         </label>
                         <div className="relative rounded-sm" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', minHeight: '32px' }}>
                           <select
