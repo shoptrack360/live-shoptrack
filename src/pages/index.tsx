@@ -606,7 +606,7 @@ export default function HomePage() {
   }, [username, authorized]);
 
   async function handlePasskeyLogin() {
-    if (!username.trim()) { setAuthError('Enter your Workspace ID first.'); return; }
+    if (!username.trim()) { setAuthError('Enter your Employee ID above, then tap Biometric Login.'); return; }
     setPasskeyLoading(true);
     setAuthError('');
     try {
@@ -851,35 +851,25 @@ export default function HomePage() {
                       disabled={passkeyLoading}
                       className="w-full flex items-center justify-between px-3 py-2.5 rounded-sm text-[10px] font-mono font-semibold tracking-[0.1em] uppercase transition-all duration-200"
                       style={{
-                        background: passkeyAvailable
-                          ? 'hsl(var(--primary) / 0.1)'
-                          : 'hsl(var(--primary) / 0.04)',
-                        border: passkeyAvailable
-                          ? '1px solid hsl(var(--primary) / 0.6)'
-                          : '1px solid hsl(var(--primary) / 0.25)',
-                        color: passkeyAvailable
-                          ? 'hsl(var(--primary))'
-                          : 'hsl(var(--primary) / 0.55)',
+                        background: 'hsl(var(--primary) / 0.1)',
+                        border: '1px solid hsl(var(--primary) / 0.6)',
+                        color: 'hsl(var(--primary))',
                         cursor: passkeyLoading ? 'wait' : 'pointer',
                       }}
                       whileHover={{ filter: 'brightness(1.1)' }}
                       whileTap={{ scale: 0.98 }}>
                       <span className="flex items-center gap-2">
                         <Fingerprint size={13} />
-                        {passkeyLoading
-                          ? 'Verifying…'
-                          : passkeyAvailable
-                            ? 'Use Passkey / Biometric'
-                            : 'Biometric Login'}
+                        {passkeyLoading ? 'Verifying…' : 'Biometric Login'}
                       </span>
                       <span className="text-[8px] tracking-[0.15em] opacity-60">
-                        {passkeyAvailable
-                          ? 'FIDO2 ✓'
-                          : username.trim().length === 0
-                            ? 'Enter ID first'
+                        {passkeyLoading
+                          ? '…'
+                          : passkeyAvailable
+                            ? 'FIDO2 ✓'
                             : passkeyChecked
                               ? 'Not enrolled'
-                              : 'Checking…'}
+                              : 'FIDO2'}
                       </span>
                     </motion.button>
 
