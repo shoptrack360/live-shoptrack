@@ -145,7 +145,10 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   // Fetch product lines on mount (non-admin only)
   useEffect(() => {
     if (isAdminRole) return;
-    fetch('/api/portal/product-lines')
+    const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+    fetch('/api/portal/product-lines', {
+      headers: { 'x-portal-token': portalToken },
+    })
       .then(r => r.ok ? r.json() : Promise.reject())
       .then((data: { id: number; name: string }[]) => setProductLines(data))
       .catch(() => { /* keep empty */ })

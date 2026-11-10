@@ -203,10 +203,10 @@ export default function ReportsPanelContent({
 
   useEffect(() => {
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
-    fetch('/api/admin/product-lines', { headers: token ? { 'X-Portal-Token': token } : {} })
+    fetch('/api/portal/product-lines', { headers: { 'x-portal-token': token } })
       .then(r => r.ok ? r.json() : [])
-      .then((rows: { name: string; active: number | boolean }[]) => {
-        setProductLines(rows.filter(r => r.active).map(r => r.name));
+      .then((rows: { id: number; name: string }[]) => {
+        setProductLines(rows.map(r => r.name));
       })
       .catch(() => { /* product lines are best-effort */ });
   }, []);
