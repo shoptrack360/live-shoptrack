@@ -129,10 +129,34 @@ export default async function handler(req: Request, res: Response) {
     });
 
     // Dedup tasks: keep only the last (highest rev) per taskNumber
-    const dedupedTasks = taskRows.filter((row, idx) => {
+    const allDedupedTasks = taskRows.filter((row, idx) => {
       const next = taskRows[idx + 1];
       return !next || next.taskNumber !== row.taskNumber;
     });
+
+    // Task prefix filter — when a model or product line is selected, restrict tasks to
+    // those whose task number starts with the matching product line prefix (e.g. "QD-400-").
+    // Task numbers carry the product line prefix by convention (e.g. QD-400-0001).
+    // When ?model= is used, derive the product line(s) from the fetched aircraft rows.
+    // When ?line= is used directly, use it as the prefix.
+    // This prevents techs from seeing tasks from other programs in their dropdown.
+    let taskPrefixes: string[] | null = null;
+    if (modelFilter) {
+      // Collect distinct product lines from the aircraft rows returned for this model
+      const plSet = new Set<string>();
+      for (const r of aircraftRows) {
+        if (r.productLine) plSet.add(r.productLine.toUpperCase());
+      }
+      if (plSet.size > 0) taskPrefixes = Array.from(plSet).map(pl => `${pl}-`);
+    } else if (lineFilter) {
+      taskPrefixes = [`${lineFilter}-`];
+    }
+
+    const dedupedTasks = taskPrefixes
+      ? allDedupedTasks.filter(t =>
+          taskPrefixes!.some(prefix => t.taskNumber.toUpperCase().startsWith(prefix))
+        )
+      : allDedupedTasks;
 
     // Resolve rev levels per task for the selected S/N (if provided)
     let resolvedRevs: Record<string, string> = {};
