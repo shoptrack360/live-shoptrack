@@ -10888,6 +10888,22 @@
       "classifiedAt": 1794349979545,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794349856236_file_koTHkU48sL.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task timesheet interface showing filter controls and data table. User is providing this as a reference to illustrate a filtering logic issue that needs to be corrected in the site/application.",
+      "fileName": "screenshot-2026-11-10T22-36-50.jpg",
+      "classifiedAt": 1794350299073,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794350210882_file_v0cljPBz6K.jpg"
     }
   ]
 }

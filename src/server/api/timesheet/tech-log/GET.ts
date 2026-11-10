@@ -18,12 +18,17 @@ export default async function handler(req: Request, res: Response) {
     // table stores serial_number as "QF-2001". Strip the prefix before comparing.
     // This covers all historical rows regardless of whether productLine was populated.
     if (line) {
-      // Scalar interpolation into the sql tag — Drizzle serializes scalar values as
-      // parameterized placeholders correctly. Interpolating a query-builder object
-      // (snSubquery pattern) does NOT work; MySQL silently ignores the IN clause.
+      // Dual filter: aircraft S/N must belong to the selected product line (via aircraft
+      // registry subquery), AND the task number must carry the product line prefix.
+      // Both conditions together ensure rows from other programs are excluded even when
+      // aircraft.product_line is stale or unpopulated for historical imports.
       const tenantIdVal = tenant.id;
+      const linePrefix = `${line}-%`;
       conditions.push(
         sql`TRIM(REPLACE(${taskTimesheets.aircraftNumber}, 'S/N ', '')) IN (SELECT serial_number FROM aircraft WHERE tenant_id = ${tenantIdVal} AND product_line = ${line})` as SQL,
+      );
+      conditions.push(
+        sql`${taskTimesheets.taskNumber} LIKE ${linePrefix}` as SQL,
       );
     }
 
