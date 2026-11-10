@@ -10316,6 +10316,22 @@
       "classifiedAt": 1794295163209,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794295138369_file_qSSwrip8X5.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a team hours rollup dashboard showing timesheet data, hours by team, and rework metrics. User is asking for clarification on how to integrate aircraft serial number data into this view.",
+      "fileName": "screenshot-2026-11-10T07-26-30.jpg",
+      "classifiedAt": 1794295656958,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794295590483_file_MEV5VE9TUk.jpg"
     }
   ]
 }
