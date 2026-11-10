@@ -10227,6 +10227,38 @@
       "classifiedAt": 1794276216988,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794276108104_file_fcZc1awnkk.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a data table with a 'TOTAL' column header showing empty rows and formatting issues. The user is asking for clarification and feedback on why the column lacks data and requesting confirmation of the desired time format ('0.00h').",
+      "fileName": "screenshot-2026-11-10T02-06-39.jpg",
+      "classifiedAt": 1794276634152,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794276400025_file_nDM2gP-k2O.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a data table showing timestamps and duration values. The user is asking for clarification about column headers and data formatting, specifically requesting the '0.00h' format to be applied site-wide.",
+      "fileName": "screenshot-2026-11-10T02-10-28.jpg",
+      "classifiedAt": 1794276634162,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794276628408_file_OnprPTQgQb.jpg"
     }
   ]
 }
