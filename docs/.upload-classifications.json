@@ -10499,6 +10499,22 @@
       "classifiedAt": 1794300356074,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794300262478_file_-NM5RnXcbS.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a filter UI showing aircraft, task, and work order fields with older data. User is providing this as evidence of a bug or incomplete implementation, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-11-10T09-15-05.jpg",
+      "classifiedAt": 1794302201873,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794302106308_file_CI_tt581_z.jpg"
     }
   ]
 }

@@ -2548,13 +2548,14 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
   const [activeReport, setActiveReport] = useState<ReportId>('task-timesheet');
   const [activePeriod, setActivePeriod] = useState<PeriodId>('last7');
   const [filters, setFilters] = useState<FilterState>({ sn: [], task: [], wo: [], po: [], date: '', line: '' });
+  const [productLines, setProductLines] = useState<string[]>([]);
   const [emailSending, setEmailSending] = useState(false);
   const [emailStatus, setEmailStatus] = useState<'idle' | 'sent' | 'error'>('idle');
   // true when opened via a shortcut button — hides pill nav, shows direct report view
   const [shortcutMode, setShortcutMode] = useState(false);
 
   const activeReportDef = REPORTS.find((r) => r.id === activeReport)!;
-  const filterCount = filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0);
+  const filterCount = filters.sn.length + filters.task.length + filters.wo.length + filters.po.length + (filters.date ? 1 : 0) + (filters.line ? 1 : 0);
   const hasAnyFilter = filterCount > 0;
 
   // Broadcast state to workspace (KPI crossfade + shortcut mode)
@@ -2583,6 +2584,17 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
   function clearAll() {
     setFilters({ sn: [], task: [], wo: [], po: [], date: '', line: '' });
   }
+
+  // Load product lines once for the Product Line / MRO dropdown
+  useEffect(() => {
+    const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
+    fetch('/api/portal/product-lines', {
+      headers: token ? { 'X-Portal-Token': token } : {},
+    })
+      .then((r) => r.ok ? r.json() : { productLines: [] })
+      .then((data: { productLines: string[] }) => setProductLines(data.productLines ?? []))
+      .catch(() => { /* best-effort */ });
+  }, []);
 
   async function sendComplianceReport() {
     const reportKey = activeReport === 'tooling-cert-status' ? 'tooling-certs' : 'employee-training';
@@ -2849,6 +2861,37 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                     <ChipInput label="Work Order #" chips={filters.wo} onAdd={(v) => addChip('wo', v)} onRemove={(v) => removeChip('wo', v)} onClear={() => clearField('wo')} placeholder="e.g. WO-2201" />}
                     {activeReportDef.filters.includes('po') &&
                     <ChipInput label="PO / Kits" chips={filters.po} onAdd={(v) => addChip('po', v)} onRemove={(v) => removeChip('po', v)} onClear={() => clearField('po')} placeholder="e.g. PO-8801" />}
+                    {(productLines.length > 0 || activeReport === 'wo-tracker-hours') && (activeReportDef.filters.includes('sn') || activeReportDef.filters.includes('wo')) && (
+                      <div className="flex flex-col gap-1">
+                        <label className="text-[9px] font-mono uppercase tracking-[0.22em] font-semibold" style={{ color: 'hsl(var(--primary))' }}>
+                          {activeReport === 'wo-tracker-hours' ? 'Product Line / MRO' : 'Product Line'}
+                        </label>
+                        <div className="relative rounded-sm" style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.35)', minHeight: '32px' }}>
+                          <select
+                            value={filters.line}
+                            onChange={(e) => setFilters((f) => ({ ...f, line: e.target.value }))}
+                            className="w-full h-full bg-transparent text-[10px] font-mono outline-none px-2 py-1 pr-6 appearance-none"
+                            style={{ color: filters.line ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))', cursor: 'pointer' }}
+                          >
+                            <option value="">All lines</option>
+                            {activeReport === 'wo-tracker-hours' && (
+                              <option value="MRO" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>MRO</option>
+                            )}
+                            {productLines.map(pl => (
+                              <option key={pl} value={pl} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>{pl}</option>
+                            ))}
+                          </select>
+                          {filters.line && (
+                            <button type="button"
+                              onClick={() => setFilters((f) => ({ ...f, line: '' }))}
+                              className="absolute right-1.5 top-1/2 -translate-y-1/2 opacity-60 hover:opacity-100 transition-opacity"
+                              aria-label="Clear product line filter">
+                              <X size={9} style={{ color: 'hsl(var(--portal-status-red))' }} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                   {hasAnyFilter &&
                   <span className="text-[9px] font-mono mt-1 block" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>}
