@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraft, tasks, tenantProductLines } from '../../../db/schema.js';
-import { asc, eq, and, or, isNull } from 'drizzle-orm';
+import { aircraft, tasks, tenantProductLines, employeeTraining } from '../../../db/schema.js';
+import { asc, eq, and, or, isNull, inArray } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
 
@@ -18,6 +18,12 @@ export default async function handler(req: Request, res: Response) {
       ? req.query.line.trim().toUpperCase()
       : null;
 
+    // Optional: ?stamp=1042 — filter tasks to those the tech is trained for.
+    // null/missing = show all tasks (admin bypass or no stamp).
+    const stampFilter = typeof req.query.stamp === 'string' && req.query.stamp.trim()
+      ? req.query.stamp.trim()
+      : null;
+
     const aircraftWhere = lineFilter
       ? and(
           eq(aircraft.tenantId, tenant.id),
@@ -29,7 +35,35 @@ export default async function handler(req: Request, res: Response) {
         )
       : and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean));
 
+    // If stamp filter is present, resolve qualified task numbers from employee_training.
+    // badge_number in employee_training stores the stamp number (operational ID).
+    let qualifiedTaskNumbers: string[] | null = null;
+    if (stampFilter) {
+      const trainingRows = await db
+        .select({ taskNumber: employeeTraining.taskNumber })
+        .from(employeeTraining)
+        .where(and(
+          eq(employeeTraining.tenantId, tenant.id),
+          eq(employeeTraining.badgeNumber, stampFilter),
+          eq(employeeTraining.active, 1 as unknown as boolean),
+        ));
+      // Only apply filter if training records exist for this stamp.
+      // If no records found (e.g. new tenant, data not yet loaded), fall back to all tasks.
+      const qualified = trainingRows
+        .map(r => r.taskNumber?.trim())
+        .filter((t): t is string => !!t);
+      if (qualified.length > 0) qualifiedTaskNumbers = qualified;
+    }
+
     // Fetch product line targets so we can cap each line's aircraft count
+    const taskWhere = qualifiedTaskNumbers
+      ? and(
+          eq(tasks.tenantId, tenant.id),
+          eq(tasks.active, 1 as unknown as boolean),
+          inArray(tasks.taskNumber, qualifiedTaskNumbers),
+        )
+      : and(eq(tasks.tenantId, tenant.id), eq(tasks.active, 1 as unknown as boolean));
+
     const [aircraftRows, taskRows, productLineRows] = await Promise.all([
       db.select({ serialNumber: aircraft.serialNumber, productLine: aircraft.productLine })
         .from(aircraft)
@@ -37,7 +71,7 @@ export default async function handler(req: Request, res: Response) {
         .orderBy(asc(aircraft.serialNumber)),
       db.select({ taskNumber: tasks.taskNumber, revLevel: tasks.revLevel })
         .from(tasks)
-        .where(and(eq(tasks.tenantId, tenant.id), eq(tasks.active, 1 as unknown as boolean)))
+        .where(taskWhere)
         .orderBy(asc(tasks.taskNumber), asc(tasks.revLevel)),
       db.select({ name: tenantProductLines.name, targetAircraftInFlow: tenantProductLines.targetAircraftInFlow })
         .from(tenantProductLines)

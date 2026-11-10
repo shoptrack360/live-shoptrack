@@ -132,35 +132,56 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [dropdownsLoading, setDropdownsLoading] = useState(true);
   const [tasksLoading, setTasksLoading] = useState(false);
 
-  // Read the user's assigned product lines from session (comma-separated or null = all).
-  // If exactly one product line is assigned, pass it as ?line= to filter aircraft.
-  // Multiple lines or empty = no filter (show all). Admins always see all.
-  const sessionProductLines = typeof window !== 'undefined'
-    ? (sessionStorage.getItem('lst_portal_product_lines') ?? '')
-    : '';
-  const assignedLines = sessionProductLines
-    ? sessionProductLines.split(',').map((s: string) => s.trim()).filter(Boolean)
-    : [];
-  const lineParam = !isAdminRole && assignedLines.length === 1
-    ? encodeURIComponent(assignedLines[0])
-    : '';
+  // ── Product line state ────────────────────────────────────────────────────
+  // All users (including multi-line techs) must pick a product line first.
+  // Admin/system/owner bypass: no selector shown, all aircraft loaded immediately.
+  const [productLines, setProductLines] = useState<{ id: number; name: string }[]>([]);
+  const [selectedLine, setSelectedLine] = useState<string>(''); // '' = not yet chosen
+  const [productLinesLoading, setProductLinesLoading] = useState(!isAdminRole);
 
-  // Initial load — fetch aircraft list + static task list (no S/N yet)
+  // Stamp for task qualification filter — empty for admin roles (bypass)
+  const stampForFilter = !isAdminRole && stampNumber ? stampNumber : '';
+
+  // Fetch product lines on mount (non-admin only)
   useEffect(() => {
-    const url = lineParam
-      ? '/api/timesheet/dropdowns?line=' + lineParam
-      : '/api/timesheet/dropdowns';
-    fetch(url)
+    if (isAdminRole) return;
+    fetch('/api/portal/product-lines')
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then((data: { id: number; name: string }[]) => setProductLines(data))
+      .catch(() => { /* keep empty */ })
+      .finally(() => setProductLinesLoading(false));
+  // isAdminRole is stable for the component lifetime
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Build URL params helper
+  function buildDropdownUrl(base: string, extra: Record<string, string> = {}): string {
+    const params = new URLSearchParams();
+    // Line filter: use selectedLine for non-admins (always set before aircraft loads)
+    if (!isAdminRole && selectedLine) params.set('line', selectedLine);
+    // Stamp filter: filter tasks to qualified only
+    if (stampForFilter) params.set('stamp', stampForFilter);
+    Object.entries(extra).forEach(([k, v]) => params.set(k, v));
+    const qs = params.toString();
+    return qs ? base + '?' + qs : base;
+  }
+
+  // Initial load — fetch aircraft + tasks once a line is selected (or immediately for admins)
+  useEffect(() => {
+    if (!isAdminRole && !selectedLine) return; // wait for line selection
+    setDropdownsLoading(true);
+    fetch(buildDropdownUrl('/api/timesheet/dropdowns'))
       .then(r => r.ok ? r.json() : Promise.reject())
       .then((data: { aircraft: string[]; tasks: string[] }) => {
         setAircraftOptions(data.aircraft);
         setTaskOptions(data.tasks);
+        setAircraftNumber('');
+        setTaskNumber('');
       })
-      .catch(() => { /* keep empty — user can still type */ })
+      .catch(() => { /* keep empty */ })
       .finally(() => setDropdownsLoading(false));
-  // lineParam is derived from session storage at mount — stable for the component lifetime
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [selectedLine, isAdminRole]);
 
   // Re-fetch task list with S/N-resolved rev levels whenever aircraft selection changes
   function handleAircraftChange(sn: string) {
@@ -168,14 +189,9 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
     setTaskNumber(''); // clear stale task selection
     if (!sn) return;
     setTasksLoading(true);
-    const url = lineParam
-      ? '/api/timesheet/dropdowns?aircraftSN=' + encodeURIComponent(sn) + '&line=' + lineParam
-      : '/api/timesheet/dropdowns?aircraftSN=' + encodeURIComponent(sn);
-    fetch(url)
+    fetch(buildDropdownUrl('/api/timesheet/dropdowns', { aircraftSN: sn }))
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then((data: { tasks: string[] }) => {
-        setTaskOptions(data.tasks);
-      })
+      .then((data: { tasks: string[] }) => setTaskOptions(data.tasks))
       .catch(() => { /* keep existing options on error */ })
       .finally(() => setTasksLoading(false));
   }
@@ -270,7 +286,46 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
           />
         </div>
 
-        {/* Aircraft S/N — dropdown */}
+        {/* Product Line selector — non-admin only; must pick before S/N loads */}
+        {!isAdminRole && (
+          <div className="flex flex-col gap-1.5">
+            <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
+              <span>Product Line</span>
+            </label>
+            {productLinesLoading ? (
+              <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
+            ) : productLines.length === 0 ? (
+              <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>No product lines configured</p>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {productLines.map(pl => (
+                  <button
+                    key={pl.id}
+                    type="button"
+                    onClick={() => setSelectedLine(pl.name)}
+                    disabled={isReadOnly}
+                    className="px-3 py-1.5 rounded-sm text-xs font-mono font-semibold tracking-wide transition-all duration-150"
+                    style={{
+                      background: selectedLine === pl.name
+                        ? 'hsl(var(--primary))'
+                        : 'hsl(var(--muted) / 0.4)',
+                      color: selectedLine === pl.name
+                        ? 'hsl(var(--portal-btn-text))'
+                        : 'hsl(var(--muted-foreground))',
+                      border: selectedLine === pl.name
+                        ? '1px solid hsl(var(--primary))'
+                        : '1px solid hsl(var(--primary) / 0.15)',
+                    }}
+                  >
+                    {pl.name}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Aircraft S/N — dropdown; non-admin waits for line selection */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.aircraftLabel}</span>
@@ -282,10 +337,14 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
-            disabled={dropdownsLoading || isReadOnly}
+            disabled={dropdownsLoading || isReadOnly || (!isAdminRole && !selectedLine)}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {dropdownsLoading ? 'Loading…' : timesheet.form.fields.aircraftPlaceholder}
+              {dropdownsLoading
+                ? 'Loading…'
+                : (!isAdminRole && !selectedLine)
+                  ? 'Select a product line first'
+                  : timesheet.form.fields.aircraftPlaceholder}
             </option>
             {aircraftOptions.map(opt => (
               <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
@@ -307,10 +366,14 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
-            disabled={dropdownsLoading || tasksLoading || isReadOnly}
+            disabled={dropdownsLoading || tasksLoading || isReadOnly || (!isAdminRole && !selectedLine)}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {dropdownsLoading || tasksLoading ? 'Loading…' : timesheet.form.fields.taskPlaceholder}
+              {dropdownsLoading || tasksLoading
+                ? 'Loading…'
+                : (!isAdminRole && !selectedLine)
+                  ? 'Select a product line first'
+                  : timesheet.form.fields.taskPlaceholder}
             </option>
             {taskOptions.map(opt => (
               <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
