@@ -184,6 +184,7 @@ import portal__passkey__auth_options__post from "./api/portal/passkey/auth-optio
 import portal__passkey__auth_verify__post from "./api/portal/passkey/auth-verify/POST";
 import portal__passkey__register_options__post from "./api/portal/passkey/register-options/POST";
 import portal__passkey__register_verify__post from "./api/portal/passkey/register-verify/POST";
+import portal__aircraft_models__get from "./api/portal/aircraft-models/GET";
 import portal__product_lines__get from "./api/portal/product-lines/GET";
 import portal__qr_login__get from "./api/portal/qr-login/GET";
 import portal__qr_token__post from "./api/portal/qr-token/POST";
@@ -502,6 +503,7 @@ app.post("/api/portal/passkey/auth-options", portal__passkey__auth_options__post
 app.post("/api/portal/passkey/auth-verify", portal__passkey__auth_verify__post);
 app.post("/api/portal/passkey/register-options", portal__passkey__register_options__post);
 app.post("/api/portal/passkey/register-verify", portal__passkey__register_verify__post);
+app.get("/api/portal/aircraft-models", portal__aircraft_models__get);
 app.get("/api/portal/product-lines", portal__product_lines__get);
 app.get("/api/portal/qr-login", portal__qr_login__get);
 app.post("/api/portal/qr-token", portal__qr_token__post);

@@ -132,27 +132,27 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [dropdownsLoading, setDropdownsLoading] = useState(true);
   const [tasksLoading, setTasksLoading] = useState(false);
 
-  // ── Product line state ────────────────────────────────────────────────────
-  // All users (including multi-line techs) must pick a product line first.
+  // ── Model state ───────────────────────────────────────────────────────────
+  // All users (including multi-model techs) must pick a model first.
   // Admin/system/owner bypass: no selector shown, all aircraft loaded immediately.
-  const [productLines, setProductLines] = useState<{ id: number; name: string }[]>([]);
-  const [selectedLine, setSelectedLine] = useState<string>(''); // '' = not yet chosen
-  const [productLinesLoading, setProductLinesLoading] = useState(!isAdminRole);
+  const [models, setModels] = useState<string[]>([]);
+  const [selectedModel, setSelectedModel] = useState<string>(''); // '' = not yet chosen
+  const [modelsLoading, setModelsLoading] = useState(!isAdminRole);
 
   // Stamp for task qualification filter — empty for admin roles (bypass)
   const stampForFilter = !isAdminRole && stampNumber ? stampNumber : '';
 
-  // Fetch product lines on mount (non-admin only)
+  // Fetch models on mount (non-admin only)
   useEffect(() => {
     if (isAdminRole) return;
     const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
-    fetch('/api/portal/product-lines', {
+    fetch('/api/portal/aircraft-models', {
       headers: { 'x-portal-token': portalToken },
     })
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then((data: { id: number; name: string }[]) => setProductLines(data))
+      .then((data: string[]) => setModels(data))
       .catch(() => { /* keep empty */ })
-      .finally(() => setProductLinesLoading(false));
+      .finally(() => setModelsLoading(false));
   // isAdminRole is stable for the component lifetime
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -160,8 +160,8 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   // Build URL params helper
   function buildDropdownUrl(base: string, extra: Record<string, string> = {}): string {
     const params = new URLSearchParams();
-    // Line filter: use selectedLine for non-admins (always set before aircraft loads)
-    if (!isAdminRole && selectedLine) params.set('line', selectedLine);
+    // Model filter: use selectedModel for non-admins (always set before aircraft loads)
+    if (!isAdminRole && selectedModel) params.set('model', selectedModel);
     // Stamp filter: filter tasks to qualified only
     if (stampForFilter) params.set('stamp', stampForFilter);
     Object.entries(extra).forEach(([k, v]) => params.set(k, v));
@@ -169,9 +169,9 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
     return qs ? base + '?' + qs : base;
   }
 
-  // Initial load — fetch aircraft + tasks once a line is selected (or immediately for admins)
+  // Initial load — fetch aircraft + tasks once a model is selected (or immediately for admins)
   useEffect(() => {
-    if (!isAdminRole && !selectedLine) return; // wait for line selection
+    if (!isAdminRole && !selectedModel) return; // wait for model selection
     setDropdownsLoading(true);
     fetch(buildDropdownUrl('/api/timesheet/dropdowns'))
       .then(r => r.ok ? r.json() : Promise.reject())
@@ -184,7 +184,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       .catch(() => { /* keep empty */ })
       .finally(() => setDropdownsLoading(false));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedLine, isAdminRole]);
+  }, [selectedModel, isAdminRole]);
 
   // Re-fetch task list with S/N-resolved rev levels whenever aircraft selection changes
   function handleAircraftChange(sn: string) {
@@ -289,38 +289,38 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
           />
         </div>
 
-        {/* Product Line selector — non-admin only; must pick before S/N loads */}
+        {/* Model selector — non-admin only; must pick before S/N loads */}
         {!isAdminRole && (
           <div className="flex flex-col gap-1.5">
             <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-              <span>Product Line</span>
+              <span>Model</span>
             </label>
-            {productLinesLoading ? (
+            {modelsLoading ? (
               <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading…</p>
-            ) : productLines.length === 0 ? (
-              <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>No product lines configured</p>
+            ) : models.length === 0 ? (
+              <p className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>No models configured</p>
             ) : (
               <div className="flex flex-wrap gap-2">
-                {productLines.map(pl => (
+                {models.map(m => (
                   <button
-                    key={pl.id}
+                    key={m}
                     type="button"
-                    onClick={() => setSelectedLine(pl.name)}
+                    onClick={() => setSelectedModel(m)}
                     disabled={isReadOnly}
                     className="px-3 py-1.5 rounded-sm text-xs font-mono font-semibold tracking-wide transition-all duration-150"
                     style={{
-                      background: selectedLine === pl.name
+                      background: selectedModel === m
                         ? 'hsl(var(--primary))'
                         : 'hsl(var(--muted) / 0.4)',
-                      color: selectedLine === pl.name
+                      color: selectedModel === m
                         ? 'hsl(var(--portal-btn-text))'
                         : 'hsl(var(--muted-foreground))',
-                      border: selectedLine === pl.name
+                      border: selectedModel === m
                         ? '1px solid hsl(var(--primary))'
                         : '1px solid hsl(var(--primary) / 0.15)',
                     }}
                   >
-                    {pl.name}
+                    {m}
                   </button>
                 ))}
               </div>
@@ -340,13 +340,13 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
-            disabled={dropdownsLoading || isReadOnly || (!isAdminRole && !selectedLine)}
+            disabled={dropdownsLoading || isReadOnly || (!isAdminRole && !selectedModel)}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
               {dropdownsLoading
                 ? 'Loading…'
-                : (!isAdminRole && !selectedLine)
-                  ? 'Select a product line first'
+                : (!isAdminRole && !selectedModel)
+                  ? 'Select a model first'
                   : timesheet.form.fields.aircraftPlaceholder}
             </option>
             {aircraftOptions.map(opt => (
@@ -369,13 +369,13 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
-            disabled={dropdownsLoading || tasksLoading || isReadOnly || (!isAdminRole && !selectedLine)}
+            disabled={dropdownsLoading || tasksLoading || isReadOnly || (!isAdminRole && !selectedModel)}
           >
             <option value="" disabled style={{ color: 'hsl(var(--muted-foreground))' }}>
               {dropdownsLoading || tasksLoading
                 ? 'Loading…'
-                : (!isAdminRole && !selectedLine)
-                  ? 'Select a product line first'
+                : (!isAdminRole && !selectedModel)
+                  ? 'Select a model first'
                   : timesheet.form.fields.taskPlaceholder}
             </option>
             {taskOptions.map(opt => (

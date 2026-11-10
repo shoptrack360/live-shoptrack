@@ -18,22 +18,34 @@ export default async function handler(req: Request, res: Response) {
       ? req.query.line.trim().toUpperCase()
       : null;
 
+    // Optional: ?model=QF-400 — filter aircraft to a specific model.
+    // Takes precedence over ?line= when both are present (model is more specific).
+    const modelFilter = typeof req.query.model === 'string' && req.query.model.trim()
+      ? req.query.model.trim()
+      : null;
+
     // Optional: ?stamp=1042 — filter tasks to those the tech is trained for.
     // null/missing = show all tasks (admin bypass or no stamp).
     const stampFilter = typeof req.query.stamp === 'string' && req.query.stamp.trim()
       ? req.query.stamp.trim()
       : null;
 
-    const aircraftWhere = lineFilter
+    const aircraftWhere = modelFilter
       ? and(
           eq(aircraft.tenantId, tenant.id),
           eq(aircraft.active, 1 as unknown as boolean),
-          or(
-            eq(aircraft.productLine, lineFilter),
-            isNull(aircraft.productLine),
-          ),
+          eq(aircraft.model, modelFilter),
         )
-      : and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean));
+      : lineFilter
+        ? and(
+            eq(aircraft.tenantId, tenant.id),
+            eq(aircraft.active, 1 as unknown as boolean),
+            or(
+              eq(aircraft.productLine, lineFilter),
+              isNull(aircraft.productLine),
+            ),
+          )
+        : and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean));
 
     // If stamp filter is present, resolve qualified task numbers from employee_training.
     // badge_number in employee_training stores the stamp number (operational ID).
