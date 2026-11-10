@@ -473,7 +473,7 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
   const snListUrl = filters.line
     ? `/api/reports/sn-list?pl=${encodeURIComponent(filters.line)}`
     : null;
-  const { data: snListData, loading: loadingSns } = useReportData<{ sns: string[] }>(snListUrl, [filters.line]);
+  const { data: snListData } = useReportData<{ sns: string[] }>(snListUrl, [filters.line]);
   const allowedSns: Set<string> | null = snListData
     ? new Set(snListData.sns.map((s: string) => s.toUpperCase()))
     : null;
@@ -482,6 +482,12 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
     const upper = raw.toUpperCase().trim();
     return upper.startsWith('S/N ') ? upper.slice(4).trim() : upper;
   };
+
+  // When a line filter is active, hold the spinner until the SN allowlist has
+  // arrived — regardless of the loadingSns flag (covers remount / cache-miss races).
+  // This must come BEFORE filtered is computed so we never render a zero-row table
+  // while allowedSns is still null.
+  if (loading || (filters.line && !snListData)) return <LoadingRow />;
 
   const filtered = rows.filter((r) => {
     const sn = normSn(r.aircraftNumber ?? '');
@@ -492,11 +498,6 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
     if (filters.task.length && !filters.task.some((f: string) => (r.taskNumber ?? '').toUpperCase().includes(f.toUpperCase()))) return false;
     return true;
   });
-
-  // Block render while either the main data or the SN list (when a line filter is
-  // active) is still loading — prevents unfiltered rows flashing before allowedSns
-  // is populated.
-  if (loading || (filters.line && loadingSns && !snListData)) return <LoadingRow />;
 
   return (
     <ReportTable

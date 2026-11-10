@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets } from '../../../db/schema.js';
-import { desc, gte, or, eq, and, SQL } from 'drizzle-orm';
+import { desc, gte, or, eq, and, isNull, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -13,9 +13,18 @@ export default async function handler(req: Request, res: Response) {
 
     const conditions: SQL[] = [eq(taskTimesheets.tenantId, tenant.id) as SQL];
 
-    // Product line filter — taskTimesheets.productLine is populated at clock-in
+    // Product line filter — include rows that match the line OR have NULL productLine
+    // (NULL = legacy rows clocked in before productLine was written to the timesheet).
+    // The client-side allowedSns set (built from the aircraft registry) is the
+    // authoritative filter; the server only pre-narrows to avoid returning every
+    // tenant row when a line is selected.
     if (line) {
-      conditions.push(eq(taskTimesheets.productLine, line) as SQL);
+      conditions.push(
+        or(
+          eq(taskTimesheets.productLine, line),
+          isNull(taskTimesheets.productLine),
+        ) as SQL,
+      );
     }
 
     if (range) {
