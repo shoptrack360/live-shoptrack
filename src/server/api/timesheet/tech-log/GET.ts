@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets, aircraft } from '../../../db/schema.js';
+import { taskTimesheets } from '../../../db/schema.js';
 import { desc, gte, or, eq, and, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -18,15 +18,12 @@ export default async function handler(req: Request, res: Response) {
     // table stores serial_number as "QF-2001". Strip the prefix before comparing.
     // This covers all historical rows regardless of whether productLine was populated.
     if (line) {
-      const snSubquery = db
-        .select({ sn: aircraft.serialNumber })
-        .from(aircraft)
-        .where(and(
-          eq(aircraft.tenantId, tenant.id),
-          eq(aircraft.productLine, line),
-        ));
+      // Scalar interpolation into the sql tag — Drizzle serializes scalar values as
+      // parameterized placeholders correctly. Interpolating a query-builder object
+      // (snSubquery pattern) does NOT work; MySQL silently ignores the IN clause.
+      const tenantIdVal = tenant.id;
       conditions.push(
-        sql`TRIM(REPLACE(${taskTimesheets.aircraftNumber}, 'S/N ', '')) IN (${snSubquery})` as SQL,
+        sql`TRIM(REPLACE(${taskTimesheets.aircraftNumber}, 'S/N ', '')) IN (SELECT serial_number FROM aircraft WHERE tenant_id = ${tenantIdVal} AND product_line = ${line})` as SQL,
       );
     }
 

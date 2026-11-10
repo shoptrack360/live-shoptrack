@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { taskTimesheets, aircraft } from '../../../db/schema.js';
+import { taskTimesheets } from '../../../db/schema.js';
 import { isNotNull, isNull, and, gte, or, eq, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -53,15 +53,9 @@ export default async function handler(req: Request, res: Response) {
     const lineParam = typeof req.query.line === 'string' && req.query.line.trim()
       ? req.query.line.trim() : null;
     if (lineParam) {
-      const snSubquery = db
-        .select({ sn: aircraft.serialNumber })
-        .from(aircraft)
-        .where(and(
-          eq(aircraft.tenantId, tenant.id),
-          eq(aircraft.productLine, lineParam),
-        ));
+      const tenantIdVal = tenant.id;
       conditions.push(
-        sql`TRIM(REPLACE(${taskTimesheets.aircraftNumber}, 'S/N ', '')) IN (${snSubquery})` as SQL,
+        sql`TRIM(REPLACE(${taskTimesheets.aircraftNumber}, 'S/N ', '')) IN (SELECT serial_number FROM aircraft WHERE tenant_id = ${tenantIdVal} AND product_line = ${lineParam})` as SQL,
       );
     }
 
