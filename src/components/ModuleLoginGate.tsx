@@ -506,20 +506,28 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
               onAuth(currentPortalUser, role, stamp);
             }
           } else if (!isCachedReadOnly) {
-            // Privileged portal user + privileged cached role — safe to restore
+            // Privileged portal user + privileged cached role — safe to restore ONLY if
+            // the cached session belongs to the same portal user. A mismatch means a
+            // different user left a stale module session; discard it and show the login form.
+            const currentPortalUser = (sessionStorage.getItem(PORTAL_SESSION_KEY) ?? '').toLowerCase();
+            const cachedUsername = (parsed.username ?? '').toLowerCase();
+            if (currentPortalUser && cachedUsername && currentPortalUser !== cachedUsername) {
+              // Stale session from a different user — clear it and fall through to login form
+              sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
+              setReady(true);
+              return;
+            }
             const role = cachedRole;
             const allowed = ALLOWED_ROLES[mod];
             if (allowed.includes(role)) {
               setModuleAuthed(true);
-              const currentPortalUser = (sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username).toLowerCase();
-              onAuth(currentPortalUser, role, stamp);
+              onAuth(currentPortalUser || cachedUsername, role, stamp);
             } else {
               // Role not in hardcoded list — verify matrix access before restoring session
               checkMatrixAccess(mod).then((matrixApproved) => {
                 if (matrixApproved) {
                   setModuleAuthed(true);
-                  const currentPortalUser = (sessionStorage.getItem(PORTAL_SESSION_KEY) ?? parsed.username).toLowerCase();
-                  onAuth(currentPortalUser, role, stamp);
+                  onAuth(currentPortalUser || cachedUsername, role, stamp);
                 }
                 setReady(true);
               }).catch(() => setReady(true));
