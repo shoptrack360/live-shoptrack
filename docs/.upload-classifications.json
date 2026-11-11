@@ -11536,6 +11536,22 @@
       "classifiedAt": 1794381470577,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794381395568_file_3eQgbzjA51.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a time-tracking/task management interface showing a clock-in form with user credentials and an active task assignment. User is providing this as evidence of a system issue, not for website display.",
+      "fileName": "screenshot-2026-11-11T07-20-53.jpg",
+      "classifiedAt": 1794381696901,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794381653763_file_fuWaGZHDoO.jpg"
     }
   ]
 }

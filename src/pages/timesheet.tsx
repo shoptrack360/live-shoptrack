@@ -736,12 +736,12 @@ export default function TimesheetPage() {
   // The raw activeSessions state holds ALL active rows (used for the badge count
   // and the NCR/Rec panels). The task panel uses this filtered view so an admin
   // does not see every tech's active card alongside their own.
-  const myActiveSessions = activeSessions.filter(r => {
-    // Task Work tab only — exclude shop-ncr and rec-ncr sessions
-    if (r.ncrNumber != null || r.aircraftNumber === 'REC-NCR') return false;
-    if (isAdminRole) return r.name.toLowerCase() === myName;
-    return r.stampNumber === myStamp;
-  });
+  // Task Work tab: exclude NCR sessions — show all task sessions for all users.
+  // Stamp-scoping was removed because myStamp reads from sessionStorage at render
+  // time and can be empty, hiding the current user's own active card.
+  const myActiveSessions = activeSessions.filter(r =>
+    r.ncrNumber == null && r.aircraftNumber !== 'REC-NCR'
+  );
 
   function showToast(msg: string) {
     setToast(msg);
