@@ -11605,6 +11605,22 @@
       "classifiedAt": 1794384578988,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794384429411_file_rELO6euUcy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an active sessions interface showing two concurrent job cards with pause/resume/completed controls, provided as a bug report reference to illustrate a task login page issue.",
+      "fileName": "screenshot-2026-11-11T08-18-43.jpg",
+      "classifiedAt": 1794385129922,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794385123857_file_Epkns_HTRS.jpg"
     }
   ]
 }

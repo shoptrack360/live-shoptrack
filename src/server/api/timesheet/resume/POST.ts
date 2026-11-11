@@ -1,9 +1,12 @@
 /**
  * POST /api/timesheet/resume
  *
- * Resumes a PAUSED (IN PROGRESS, dateTimeOut set) timesheet row.
- * Unlike /clock-in, this endpoint intentionally skips the active-session guard
- * so a user can resume a paused task even while another session is active.
+ * Resumes a PAUSED (IN PROGRESS, dateTimeOut set) timesheet row by inserting a
+ * new active row that carries forward the accumulated prior_seconds.
+ *
+ * The active-session guard runs before the insert: if the user already has
+ * another active (non-paused) session, the resume is blocked with 409.
+ * This prevents two simultaneous active cards for the same user.
  *
  * Body: { pausedRowId: number }
  */
@@ -12,6 +15,7 @@ import { db } from '../../../db/index.js';
 import { taskTimesheets, auditLog } from '../../../db/schema.js';
 import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { checkActiveSessions, checkActiveSessionsByName } from '../../../lib/active-session-guard.js';
 
 function generateLogId(): string {
   const now = new Date();
@@ -48,6 +52,33 @@ export default async function handler(req: Request, res: Response) {
 
     if (!paused.dateTimeOut) {
       return res.status(409).json({ error: 'This session is already active (not paused).' });
+    }
+
+    // ── Active-session guard ──────────────────────────────────────────────────
+    // Resume inserts a new active row — block it if the user already has another
+    // active (non-paused) session running. This prevents two simultaneous cards.
+    const stampNumber = paused.stampNumber?.trim() ?? '';
+    if (stampNumber) {
+      // Exclude the paused row itself from the conflict check — it has a
+      // dateTimeOut set so the guard won't see it, but be explicit for clarity.
+      const conflict = await checkActiveSessions(tenant.id, stampNumber);
+      if (conflict) {
+        return res.status(409).json({
+          error: `You are currently clocked in to ${conflict.label}. Please clock out before resuming this task.`,
+          code: 'ALREADY_CLOCKED_IN',
+          conflict,
+        });
+      }
+    } else {
+      // Admin/system/owner: guard by name
+      const conflict = await checkActiveSessionsByName(tenant.id, paused.name);
+      if (conflict) {
+        return res.status(409).json({
+          error: `You are currently clocked in to ${conflict.label}. Please clock out before resuming this task.`,
+          code: 'ALREADY_CLOCKED_IN',
+          conflict,
+        });
+      }
     }
 
     // Accumulate elapsed seconds from the paused segment

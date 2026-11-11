@@ -461,8 +461,8 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
     setResuming(true);
     const portalToken = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
     try {
-      // Use the dedicated /resume endpoint which skips the active-session guard,
-      // allowing resume of a paused task even while another session is active.
+      // Resume endpoint checks for an active conflicting session before inserting
+      // the new active row — a 409 is returned if the user is already clocked in elsewhere.
       const res = await fetch('/api/timesheet/resume', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(portalToken ? { 'X-Portal-Token': portalToken } : {}) },
