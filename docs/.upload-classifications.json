@@ -11705,6 +11705,22 @@
       "classifiedAt": 1794387007746,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794386948767_file_MqKEp7ianR.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an internal task management/timesheet interface showing filters for aircraft S/N and task numbers, with a task timesheet table. The user is providing feedback on the UI design and requesting a feature modification (total bar in charts).",
+      "fileName": "screenshot-2026-11-11T08-57-23.jpg",
+      "classifiedAt": 1794387611290,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794387443900_file_VIOtNe3fq5.jpg"
     }
   ]
 }

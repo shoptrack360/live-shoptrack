@@ -518,34 +518,60 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
     return true;
   });
 
-  return (
-    <ReportTable
-      columns={['Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'Rework', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
-      empty={filtered.length === 0}>
-      
-      {filtered.map((row, ri) => {
-        const dtIn = row.dateTimeIn ?
-        (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
-        '—';
-        const dtOut = row.dateTimeOut ?
-        (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeOut) ? new Date(row.dateTimeOut) : new Date(row.dateTimeOut.replace(' ', 'T') + 'Z')).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
-        '—';
-        return (
-          <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
-            <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
-            <TCell>{row.name}</TCell>
-            <TCell>{row.stampNumber}</TCell>
-            <TCell>{row.aircraftNumber}</TCell>
-            <TCell>{row.taskNumber}</TCell>
-            <TCell color={row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)'} bold>{row.rework ? 'Yes' : '—'}</TCell>
-            <TCell>{dtIn}</TCell>
-            <TCell>{dtOut}</TCell>
-            <TCell>{row.totalHours ? `${row.totalHours}h` : '—'}</TCell>
-            <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
-          </tr>);
+  // Totals for footer bar
+  const totalStd  = filtered.reduce((s, r) => s + (!r.rework && r.totalHours ? parseFloat(r.totalHours) : 0), 0);
+  const totalRwk  = filtered.reduce((s, r) => s + (r.rework  && r.totalHours ? parseFloat(r.totalHours) : 0), 0);
+  const totalAll  = totalStd + totalRwk;
 
-      })}
-    </ReportTable>);
+  return (
+    <div className="flex flex-col">
+      <ReportTable
+        columns={['Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'Rework', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
+        empty={filtered.length === 0}>
+        
+        {filtered.map((row, ri) => {
+          const dtIn = row.dateTimeIn ?
+          (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
+          '—';
+          const dtOut = row.dateTimeOut ?
+          (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeOut) ? new Date(row.dateTimeOut) : new Date(row.dateTimeOut.replace(' ', 'T') + 'Z')).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
+          '—';
+          return (
+            <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
+              <td className="sticky left-0 z-10 text-center px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground) / 0.4)' }}>{ri + 1}</td>
+              <TCell>{row.name}</TCell>
+              <TCell>{row.stampNumber}</TCell>
+              <TCell>{row.aircraftNumber}</TCell>
+              <TCell>{row.taskNumber}</TCell>
+              <TCell color={row.rework ? 'hsl(var(--portal-status-amber))' : 'hsl(var(--muted-foreground) / 0.4)'} bold>{row.rework ? 'Yes' : '—'}</TCell>
+              <TCell>{dtIn}</TCell>
+              <TCell>{dtOut}</TCell>
+              <TCell>{row.totalHours ? `${row.totalHours}h` : '—'}</TCell>
+              <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
+            </tr>);
+
+        })}
+      </ReportTable>
+      {filtered.length > 0 && totalAll > 0 && (
+        <div className="flex items-center gap-6 px-4 py-2.5 text-[11px] font-mono" style={{ borderTop: '2px solid hsl(var(--primary) / 0.25)', background: 'hsl(var(--primary) / 0.06)' }}>
+          <span className="font-bold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--primary))' }}>Total</span>
+          <span className="tabular-nums" style={{ color: 'hsl(var(--portal-status-green))' }}>
+            Std: <strong>{totalStd.toFixed(2)}h</strong>
+          </span>
+          {totalRwk > 0 && (
+            <span className="tabular-nums" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+              Rework: <strong>{totalRwk.toFixed(2)}h</strong>
+            </span>
+          )}
+          <span className="tabular-nums font-bold" style={{ color: 'hsl(var(--foreground))' }}>
+            Combined: {totalAll.toFixed(2)}h
+          </span>
+          <span className="tabular-nums" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+            {filtered.length} {filtered.length === 1 ? 'entry' : 'entries'}
+          </span>
+        </div>
+      )}
+    </div>);
 
 }
 
@@ -773,19 +799,6 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
             </tbody>
           </table>
           </div>
-          {filteredTask.length > 0 && (
-            <table className="w-full text-[11px] font-mono border-collapse" style={{ borderTop: '2px solid hsl(var(--primary) / 0.3)' }}>
-              <tbody>
-                <tr style={{ background: 'hsl(var(--primary) / 0.08)' }}>
-                  <td className="w-8 px-2 py-2 border-r select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
-                  <td colSpan={2} className="px-3 py-2 border-r font-bold tracking-[0.08em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>Grand Total</td>
-                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-green))' }}>{taskTotals.hoursNo.toFixed(2)}</td>
-                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>{taskTotals.hoursYes.toFixed(2)}</td>
-                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>{taskTotals.grandTotal.toFixed(2)}</td>
-                </tr>
-              </tbody>
-            </table>
-          )}
         </div>
       }
 
@@ -834,19 +847,6 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
             </tbody>
           </table>
           </div>
-          {filteredWo.length > 0 && (
-            <table className="w-full text-[11px] font-mono border-collapse" style={{ borderTop: '2px solid hsl(var(--primary) / 0.3)' }}>
-              <tbody>
-                <tr style={{ background: 'hsl(var(--primary) / 0.08)' }}>
-                  <td className="w-8 px-2 py-2 border-r select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
-                  <td colSpan={2} className="px-3 py-2 border-r font-bold tracking-[0.08em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>Grand Total</td>
-                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-green))' }}>{woTotals.hoursNo.toFixed(2)}</td>
-                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>{woTotals.hoursYes.toFixed(2)}</td>
-                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>{woTotals.grandTotal.toFixed(2)}</td>
-                </tr>
-              </tbody>
-            </table>
-          )}
         </div>
       }
     </div>);
