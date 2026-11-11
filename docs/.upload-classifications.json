@@ -11801,6 +11801,28 @@
       "classifiedAt": 1794389289502,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794389068366_file_A6r4pZCubM.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00D084",
+        "#00A8E8",
+        "#0099FF",
+        "#FF3333",
+        "#1A1A1A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a dark-themed login/access control interface for a WO Timesheet Tracker module, showing UI elements including input fields, error messaging, and a call-to-action button. Provides visual reference for color palette and component styling.",
+      "fileName": "screenshot-2026-11-11T09-33-20.jpg",
+      "classifiedAt": 1794389606901,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794389601017_file_JsS4hnyN5H.jpg"
     }
   ]
 }
