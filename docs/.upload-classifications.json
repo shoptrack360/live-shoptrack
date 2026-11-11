@@ -12016,6 +12016,22 @@
       "classifiedAt": 1794417615864,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794417565018_file_a0Msmho2-T.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A database or transaction log screenshot showing bulk entry records for user 'mike m' with transaction IDs, dates, and status information. This is operational/administrative data, not a website design asset.",
+      "fileName": "screenshot-2026-11-11T17-33-32.jpg",
+      "classifiedAt": 1794418458944,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794418413773_file_gy_RxzAzbS.jpg"
     }
   ]
 }
