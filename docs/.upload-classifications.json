@@ -11721,6 +11721,22 @@
       "classifiedAt": 1794387611290,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794387443900_file_VIOtNe3fq5.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task management or aircraft maintenance interface showing filter panels with aircraft S/N, model/MRO, and task timesheet data. User is providing this as a reference to correct or clarify existing work, not requesting it be placed on a website.",
+      "fileName": "screenshot-2026-11-11T09-04-17.jpg",
+      "classifiedAt": 1794388001369,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794387443900_file_VIOtNe3fq5.jpg"
     }
   ]
 }

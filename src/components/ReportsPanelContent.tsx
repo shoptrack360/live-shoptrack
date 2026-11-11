@@ -244,9 +244,15 @@ export default function ReportsPanelContent({
           .then((data: { sns: string[] }) => setSnSuggestions(data.sns ?? [])),
         fetch('/api/admin/registry/tasks', { headers: token ? { 'X-Portal-Token': token } : {} })
           .then((r) => r.ok ? r.json() : [])
-          .then((rows: { taskNumber?: string }[]) =>
-            setTaskSuggestions([...new Set(rows.map((r) => r.taskNumber ?? '').filter(Boolean))].sort())
-          ),
+          .then((rows: { taskNumber?: string }[]) => {
+            const all = [...new Set(rows.map((r) => r.taskNumber ?? '').filter(Boolean))].sort();
+            // When a product line is selected, only show task numbers whose prefix matches
+            // that line (e.g. "TRI-200" → show only "TRI-200-XXXX" tasks).
+            const scoped = filters.line
+              ? all.filter((tn) => tn.toUpperCase().startsWith(filters.line.toUpperCase()))
+              : all;
+            setTaskSuggestions(scoped);
+          }),
       ]).catch(() => { /* suggestions are best-effort */ });
     } else if (activeReport === 'wo-timesheet') {
       // wo-timesheet: load WO numbers from the work_orders registry (authoritative source).
