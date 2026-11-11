@@ -1207,6 +1207,9 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
 
     const prefix = idPrefix.trim().toUpperCase() || 'TRN';
 
+    // Safety net: never let the button stay stuck longer than 15 seconds
+    const safetyTimer = setTimeout(() => setAdding(false), 15_000);
+
     if (bulkMode) {
       if (selectedTasks.size === 0) { setErr('Select at least one task'); return; }
       setAdding(true); setErr(''); setBulkResult(null);
@@ -1239,20 +1242,24 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
       } catch (e) {
         setErr('Unexpected error — please try again');
       } finally {
+        clearTimeout(safetyTimer);
         setAdding(false);
       }
       return;
     }
 
-    // Single add — server auto-generates the trainingId
+    // Single add — server auto-generates the trainingId (v2: no next-id pre-fetch)
     setAdding(true); setErr('');
     try {
       const res = await fetch('/api/admin/employee-training', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ employeeName, badgeNumber, trainingType, taskNumber, mfgWo, completionDate, expiryDate, instructor, changedBy: planner }),
       });
-      if (!res.ok) { const d = await res.json() as { error?: string }; setErr(d.error || 'Failed'); }
-      else {
+      if (!res.ok) {
+        let errMsg = 'Failed';
+        try { const d = await res.json() as { error?: string }; errMsg = d.error || `HTTP ${res.status}`; } catch { errMsg = `HTTP ${res.status}`; }
+        setErr(errMsg);
+      } else {
         setEmployeeName(''); setBadgeNumber(''); setTrainingType(''); setTaskNumber('');
         setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
         load();
@@ -1263,6 +1270,7 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
     } catch (e) {
       setErr('Unexpected error — please try again');
     } finally {
+      clearTimeout(safetyTimer);
       setAdding(false);
     }
   }
