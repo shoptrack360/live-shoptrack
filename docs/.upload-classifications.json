@@ -11573,6 +11573,22 @@
       "classifiedAt": 1794383935606,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794383870436_file_x7YISPI5qj.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task management interface showing duplicate paused task cards. User is reporting a UI bug or issue, not requesting the image be placed on a site.",
+      "fileName": "screenshot-2026-11-11T08-03-20.jpg",
+      "classifiedAt": 1794384266851,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794384201088_file_sH7-m6jS5f.jpg"
     }
   ]
 }

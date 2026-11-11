@@ -743,8 +743,13 @@ export default function TimesheetPage() {
   // Task Work tab: exclude NCR sessions — show all task sessions for all users.
   // Stamp-scoping was removed because myStamp reads from sessionStorage at render
   // time and can be empty, hiding the current user's own active card.
+  // Active sessions: exclude NCR rows and exclude paused rows (dateTimeOut !== null
+  // with status IN PROGRESS). Paused rows are shown in the MY PAUSED TASKS panel
+  // above — showing them here too would produce duplicate cards.
   const myActiveSessions = activeSessions.filter(r =>
-    r.ncrNumber == null && r.aircraftNumber !== 'REC-NCR'
+    r.ncrNumber == null &&
+    r.aircraftNumber !== 'REC-NCR' &&
+    r.dateTimeOut === null
   );
 
   function showToast(msg: string) {
@@ -798,7 +803,7 @@ export default function TimesheetPage() {
         if (refreshRes.ok) {
           const refreshed: TimesheetRow[] = await refreshRes.json();
           setAllRows(refreshed);
-          setActiveSessions(refreshed.filter(r => !r.dateTimeOut || r.status === 'IN PROGRESS'));
+          setActiveSessions(refreshed.filter(r => !r.dateTimeOut));
         } else {
           setAllRows(prev => prev.map(r => r.id === id ? updated : r));
         }
