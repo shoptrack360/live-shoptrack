@@ -11383,6 +11383,22 @@
       "classifiedAt": 1794378476421,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794378470680_file_X-GxzhnWlZ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a certification status interface showing an active certification with a failed tooling update. The user is referencing this state as a model for how the site should display or behave.",
+      "fileName": "screenshot-2026-11-11T06-31-02.jpg",
+      "classifiedAt": 1794378700168,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794378662939_file_XpX7AvZKyW.jpg"
     }
   ]
 }

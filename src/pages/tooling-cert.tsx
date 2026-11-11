@@ -5,6 +5,15 @@ import { useNavigate } from 'react-router';
 import ModuleLoginGate, { clearModuleSession } from '../components/ModuleLoginGate';
 import { tooling_cert } from 'virtual:content';
 
+// ── Auth fetch helper ─────────────────────────────────────────────────────────
+function adminFetch(url: string, init?: RequestInit): Promise<Response> {
+  const headers = new Headers(init?.headers);
+  const token = sessionStorage.getItem('lst_portal_token')
+    || localStorage.getItem('lst_portal_token');
+  if (token) headers.set('X-Portal-Token', token);
+  return fetch(url, { ...init, headers });
+}
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 interface ToolRecord {
@@ -180,7 +189,7 @@ function ToolForm({ initial, onSave, onCancel, authUser, isReadOnly = false }: T
       const isEdit = !!initial;
       const url = isEdit ? `/api/admin/tooling-certs/${initial!.id}` : '/api/admin/tooling-certs';
       const method = isEdit ? 'PUT' : 'POST';
-      const res = await fetch(url, {
+      const res = await adminFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -400,7 +409,7 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
 
   const fetchTools = useCallback(async () => {
     try {
-      const res = await fetch('/api/admin/tooling-certs');
+      const res = await adminFetch('/api/admin/tooling-certs');
       if (res.ok) {
         const data = (await res.json()) as ToolRecord[];
         setTools(Array.isArray(data) ? data : []);
