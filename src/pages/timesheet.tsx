@@ -202,6 +202,26 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       setError('All fields are required.');
       return;
     }
+
+    // Cross-model guard: task number must start with a prefix that matches the
+    // selected model's product line. Task numbers follow the convention
+    // "<PRODUCT-LINE>-<seq>" (e.g. TF-200-0001). The model pill selector
+    // (e.g. "TF-200") is used as the prefix check.
+    // Only enforce when a model is selected (non-admin path).
+    if (!isAdminRole && selectedModel) {
+      const bareTaskForCheck = taskNumber.includes('(')
+        ? taskNumber.slice(0, taskNumber.lastIndexOf('(')).trim()
+        : taskNumber.trim();
+      // Derive expected prefix from the aircraft options: the product line is
+      // embedded in the task number prefix by convention. Use selectedModel as
+      // a fallback prefix (model names match product line names in this system).
+      const expectedPrefix = selectedModel.toUpperCase() + '-';
+      if (!bareTaskForCheck.toUpperCase().startsWith(expectedPrefix)) {
+        setError(`Task ${bareTaskForCheck} does not belong to model ${selectedModel}. Please select the correct model first.`);
+        return;
+      }
+    }
+
     setLoading(true);
     try {
       // The task dropdown value is the full display string: "01-0300  (Rev B)"
@@ -653,6 +673,7 @@ export default function TimesheetPage() {
   // Pre-fill NCR number from deep-link
   const prefillNcr = searchParams.get('ncr') ?? undefined;
   const [activeSessions, setActiveSessions] = useState<TimesheetRow[]>([]);
+  const [activeLoading, setActiveLoading] = useState(true);
   const [allRows, setAllRows] = useState<TimesheetRow[]>([]);
   const [clockingOut, setClockingOut] = useState<number | null>(null);
 
@@ -696,7 +717,9 @@ export default function TimesheetPage() {
         const data: TimesheetRow[] = await res.json();
         setActiveSessions(data);
       }
-    } catch { /* silent */ }
+    } catch { /* silent */ } finally {
+      setActiveLoading(false);
+    }
   }, []);
 
   const fetchAll = useCallback(async () => {
@@ -1030,7 +1053,11 @@ export default function TimesheetPage() {
                     <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                       Active Sessions
                     </p>
-                    {activeSessions.filter(r => r.ncrNumber != null && r.aircraftNumber !== 'REC-NCR').length === 0 ? (
+                    {activeLoading ? (
+                      <div className="rounded-sm p-6 flex items-center justify-center animate-pulse" style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--portal-status-amber) / 0.2)' }}>
+                        <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.3)' }}>Loading…</span>
+                      </div>
+                    ) : activeSessions.filter(r => r.ncrNumber != null && r.aircraftNumber !== 'REC-NCR').length === 0 ? (
                       <div
                         className="rounded-sm p-6 flex items-center justify-center"
                         style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--portal-status-amber) / 0.2)' }}
@@ -1157,7 +1184,11 @@ export default function TimesheetPage() {
                     <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                       Active Sessions
                     </p>
-                    {activeSessions.filter(r => r.aircraftNumber === 'REC-NCR').length === 0 ? (
+                    {activeLoading ? (
+                      <div className="rounded-sm p-6 flex items-center justify-center animate-pulse" style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--portal-status-amber) / 0.2)' }}>
+                        <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.3)' }}>Loading…</span>
+                      </div>
+                    ) : activeSessions.filter(r => r.aircraftNumber === 'REC-NCR').length === 0 ? (
                       <div
                         className="rounded-sm p-6 flex items-center justify-center"
                         style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--portal-status-amber) / 0.2)' }}
@@ -1311,7 +1342,11 @@ export default function TimesheetPage() {
                     <span>{timesheet.activeSessions.sectionLabel}</span>
                   </p>
 
-                  {myActiveSessions.length === 0 ? (
+                  {activeLoading ? (
+                    <div className="rounded-sm p-6 flex items-center justify-center animate-pulse" style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--primary) / 0.2)' }}>
+                      <span className="text-xs font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.3)' }}>Loading…</span>
+                    </div>
+                  ) : myActiveSessions.length === 0 ? (
                     <div
                       className="rounded-sm p-6 flex items-center justify-center"
                       style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--primary) / 0.2)' }}
@@ -1353,9 +1388,25 @@ export default function TimesheetPage() {
                   <span className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
                     <span>{timesheet.log.sectionLabel}</span>
                   </span>
-                  <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                    {allRows.length} records
-                  </span>
+                  <div className="flex items-center gap-3">
+                    <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                      {allRows.length} records
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => { fetchAll(); fetchActive(); }}
+                      className="flex items-center gap-1 text-[10px] font-mono tracking-[0.12em] uppercase transition-all duration-150 px-2 py-1 rounded-sm"
+                      style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)', background: 'transparent' }}
+                      onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; }}
+                      onMouseLeave={e => { e.currentTarget.style.background = 'transparent'; }}
+                    >
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="23 4 23 10 17 10" /><polyline points="1 20 1 14 7 14" />
+                        <path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15" />
+                      </svg>
+                      Refresh
+                    </button>
+                  </div>
                 </div>
 
                 <div className="hidden md:block overflow-x-auto" style={{ maxHeight: "400px", overflowY: "auto", userSelect: "none" }}>
