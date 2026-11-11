@@ -11435,6 +11435,22 @@
       "classifiedAt": 1794379891373,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794379886723_file_LyL2ZoGP5v.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a timesheet/task management application interface showing a clock-in form, active sessions panel, and timesheet log. The user is asking a question about a feature rather than requesting site changes.",
+      "fileName": "screenshot-2026-11-11T07-05-27.jpg",
+      "classifiedAt": 1794380762327,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794380728031_file_7sIbXIi1dA.jpg"
     }
   ]
 }

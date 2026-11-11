@@ -692,7 +692,10 @@ export default function TimesheetPage() {
   const fetchActive = useCallback(async () => {
     try {
       const res = await fetch('/api/timesheet/active');
-      if (res.ok) setActiveSessions(await res.json());
+      if (res.ok) {
+        const data: TimesheetRow[] = await res.json();
+        setActiveSessions(data);
+      }
     } catch { /* silent */ }
   }, []);
 
@@ -708,6 +711,9 @@ export default function TimesheetPage() {
     fetchAll();
     fetchShopNcrs();
     fetchRecNcrs();
+    // Poll active sessions every 30s so sessions from other tabs/devices appear
+    const poll = setInterval(fetchActive, 30_000);
+    return () => clearInterval(poll);
   }, [fetchActive, fetchAll, fetchShopNcrs, fetchRecNcrs]);
 
   // Paused rows: always scoped to the current user only.
@@ -786,7 +792,7 @@ export default function TimesheetPage() {
         if (refreshRes.ok) {
           const refreshed: TimesheetRow[] = await refreshRes.json();
           setAllRows(refreshed);
-          setActiveSessions(refreshed.filter(r => !r.dateTimeOut));
+          setActiveSessions(refreshed.filter(r => !r.dateTimeOut || r.status === 'IN PROGRESS'));
         } else {
           setAllRows(prev => prev.map(r => r.id === id ? updated : r));
         }
