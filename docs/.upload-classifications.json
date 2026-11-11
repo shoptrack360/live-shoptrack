@@ -11298,6 +11298,22 @@
       "classifiedAt": 1794370812748,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794370741431_file_lemhuRPYPj.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an Employee Training record form showing a data entry interface with fields for employee name, ID, dates, and instructor. User is reporting a functional issue with the form stalling during record addition.",
+      "fileName": "screenshot-2026-11-11T05-25-36.jpg",
+      "classifiedAt": 1794374780016,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794374736534_file_wIxzcansZG.jpg"
     }
   ]
 }
