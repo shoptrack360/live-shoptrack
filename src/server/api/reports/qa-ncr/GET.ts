@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { qaNcrReports, aircraft } from '../../../db/schema.js';
-import { desc, inArray, and, gte, eq, SQL } from 'drizzle-orm';
+import { desc, inArray, and, gte, eq, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -40,8 +40,7 @@ export default async function handler(req: Request, res: Response) {
         .from(aircraft)
         .where(and(
           eq(aircraft.tenantId, tenant.id),
-          eq(aircraft.productLine, lineVal),
-          eq(aircraft.active, 1 as unknown as boolean),
+          eq(aircraft.model, lineVal),
         ));
       const lineSns = new Set(lineAircraft.map((r) => r.sn));
       tenantSnList = tenantSnList.filter((s) => lineSns.has(s));
@@ -58,7 +57,11 @@ export default async function handler(req: Request, res: Response) {
 
     // Build conditions array
     const conditions: SQL[] = [];
-    conditions.push(inArray(qaNcrReports.aircraftNumber, effectiveSnList) as SQL);
+    // aircraftNumber may store "S/N QF-2001" or bare "QF-2001" — normalise in SQL
+    if (effectiveSnList.length) {
+      const snPh = sql.join(effectiveSnList.map((s) => sql`${s}`), sql`, `);
+      conditions.push(sql`TRIM(REPLACE(REPLACE(aircraft_number, 'S/N ', ''), 'S/N', '')) IN (${snPh})` as unknown as SQL);
+    }
     if (taskList.length) conditions.push(inArray(qaNcrReports.taskNumber, taskList) as SQL);
     if (range)           conditions.push(gte(qaNcrReports.createdAt, range.from) as SQL);
 

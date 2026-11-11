@@ -203,10 +203,10 @@ export default function ReportsPanelContent({
 
   useEffect(() => {
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
-    fetch('/api/portal/product-lines', { headers: { 'x-portal-token': token } })
+    fetch('/api/portal/aircraft-models', { headers: { 'x-portal-token': token } })
       .then(r => r.ok ? r.json() : [])
-      .then((rows: { id: number; name: string }[]) => {
-        setProductLines(rows.map((r) => r.name));
+      .then((rows: string[]) => {
+        setProductLines(rows);
       })
       .catch(() => { /* models are best-effort */ });
   }, []);

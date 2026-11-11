@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { qaTaskApprovals, receivingInspection, qaInspections, aircraft } from '../../../db/schema.js';
-import { desc, inArray, and, gte, lt, eq, SQL } from 'drizzle-orm';
+import { desc, inArray, and, gte, lt, eq, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -22,8 +22,7 @@ export default async function handler(req: Request, res: Response) {
         .from(aircraft)
         .where(and(
           eq(aircraft.tenantId, tenant.id),
-          eq(aircraft.productLine, lineVal),
-          eq(aircraft.active, 1 as unknown as boolean),
+          eq(aircraft.model, lineVal),
         ));
       const lineSns = lineAircraft.map((r) => r.sn);
       snList = snListRaw.length ? snListRaw.filter((s) => lineSns.includes(s)) : lineSns;
@@ -78,7 +77,10 @@ export default async function handler(req: Request, res: Response) {
 
     // ── QA Inspections (modal-based, with photo) ─────────────────────────────
     const inspConditions: SQL[] = [eq(qaInspections.tenantId, tenant.id) as SQL];
-    if (snList.length)   inspConditions.push(inArray(qaInspections.aircraftSN, snList));
+    if (snList.length) {
+      const snPh = sql.join(snList.map((s) => sql`${s}`), sql`, `);
+      inspConditions.push(sql`TRIM(REPLACE(REPLACE(aircraft_sn, 'S/N ', ''), 'S/N', '')) IN (${snPh})` as unknown as SQL);
+    }
     if (taskList.length) inspConditions.push(inArray(qaInspections.taskNumber, taskList));
     if (range) {
       inspConditions.push(gte(qaInspections.createdAt, range.from) as SQL);

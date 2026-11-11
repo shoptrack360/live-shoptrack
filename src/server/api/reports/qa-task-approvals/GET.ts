@@ -1,17 +1,13 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { qaTaskApprovals, qaInspections, aircraft } from '../../../db/schema.js';
-import { desc, inArray, and, gte, eq, SQL } from 'drizzle-orm';
+import { desc, inArray, and, gte, eq, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
 // qaTaskApprovals.aircraftNumber stores "S/N QF-2001" (prefixed)
 // qaInspections.aircraftSN stores "QF-2001" (bare)
 // aircraft.serialNumber stores "QF-2001" (bare)
-
-function toQaApprovalSn(bare: string): string {
-  return bare.startsWith('S/N ') ? bare : `S/N ${bare}`;
-}
 
 function toBare(sn: string): string {
   return sn.replace(/^S\/N\s*/i, '').trim();
@@ -42,8 +38,7 @@ export default async function handler(req: Request, res: Response) {
         .from(aircraft)
         .where(and(
           eq(aircraft.tenantId, tenant.id),
-          eq(aircraft.productLine, lineVal),
-          eq(aircraft.active, 1 as unknown as boolean),
+          eq(aircraft.model, lineVal),
         ));
       const lineBare = lineAircraft.map((r) => r.sn);
       effectiveBareSns = snListBare.length
@@ -60,9 +55,15 @@ export default async function handler(req: Request, res: Response) {
     // No workOrder column — exclude these rows entirely when WO filter is active
     const qaConditions: SQL[] = [eq(qaTaskApprovals.tenantId, tenant.id) as SQL];
     if (effectiveBareSns.length) {
-      // Build prefixed list for matching against qaTaskApprovals.aircraftNumber
-      const prefixedSns = effectiveBareSns.map(toQaApprovalSn);
-      qaConditions.push(inArray(qaTaskApprovals.aircraftNumber, prefixedSns));
+      // aircraftNumber stores "S/N QF-2001" — strip prefix variants in SQL
+      // Handles regular space, non-breaking space, and any leading/trailing whitespace
+      const snPlaceholders = sql.join(
+        effectiveBareSns.map((s) => sql`${s}`),
+        sql`, `,
+      );
+      qaConditions.push(
+        sql`TRIM(REPLACE(REPLACE(REPLACE(aircraft_number, 'S/N\u00a0', ''), 'S/N ', ''), 'S/N', '')) IN (${snPlaceholders})` as unknown as SQL,
+      );
     }
     if (taskList.length) qaConditions.push(inArray(qaTaskApprovals.taskNumber, taskList));
     if (range)           qaConditions.push(gte(qaTaskApprovals.dateTime, range.from) as SQL);
@@ -77,9 +78,17 @@ export default async function handler(req: Request, res: Response) {
           .limit(500);
 
     // ── qaInspections (portal QA Tracker modal) ──────────────────────────────
-    // aircraftSN stored as bare "QF-2001"
+    // aircraftSN may store bare "QF-2001" or prefixed "S/N QF-2001" — normalise in SQL
     const inspConditions: SQL[] = [eq(qaInspections.tenantId, tenant.id) as SQL];
-    if (effectiveBareSns.length) inspConditions.push(inArray(qaInspections.aircraftSN, effectiveBareSns));
+    if (effectiveBareSns.length) {
+      const snPlaceholders2 = sql.join(
+        effectiveBareSns.map((s) => sql`${s}`),
+        sql`, `,
+      );
+      inspConditions.push(
+        sql`TRIM(REPLACE(REPLACE(aircraft_sn, 'S/N ', ''), 'S/N', '')) IN (${snPlaceholders2})` as unknown as SQL,
+      );
+    }
     if (taskList.length)         inspConditions.push(inArray(qaInspections.taskNumber, taskList));
     if (woList.length)           inspConditions.push(inArray(qaInspections.workOrderNumber, woList));
     if (range)                   inspConditions.push(gte(qaInspections.createdAt, range.from) as SQL);
