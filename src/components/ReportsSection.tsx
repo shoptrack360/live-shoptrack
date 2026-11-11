@@ -553,7 +553,7 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
         })}
       </ReportTable>
       {filtered.length > 0 && totalAll > 0 && (
-        <div className="flex items-center gap-6 px-4 py-2.5 text-[11px] font-mono" style={{ borderTop: '2px solid hsl(var(--primary) / 0.25)', background: 'hsl(var(--primary) / 0.06)' }}>
+        <div className="sticky bottom-0 z-10 flex items-center gap-6 px-4 py-2.5 text-[11px] font-mono" style={{ borderTop: '2px solid hsl(var(--primary) / 0.25)', background: 'hsl(var(--primary) / 0.06)' }}>
           <span className="font-bold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--primary))' }}>Total</span>
           <span className="tabular-nums" style={{ color: 'hsl(var(--portal-status-green))' }}>
             Std: <strong>{totalStd.toFixed(2)}h</strong>

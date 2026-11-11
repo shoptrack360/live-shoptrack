@@ -11737,6 +11737,22 @@
       "classifiedAt": 1794388001369,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794387443900_file_VIOtNe3fq5.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a filters UI showing aircraft S/N, model/MRO fields, and task number input. The user is providing feedback on interaction design and layout issues, not requesting this image be placed on a site.",
+      "fileName": "screenshot-2026-11-11T09-11-37.jpg",
+      "classifiedAt": 1794388471992,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794388297698_file_eohsM7ofxA.jpg"
     }
   ]
 }

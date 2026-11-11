@@ -237,9 +237,11 @@ export default function ReportsPanelContent({
       // S/Ns come from the aircraft registry (authoritative), filtered by active product line.
       // Task numbers come from the tasks registry (authoritative).
       // Never derive suggestions from timesheet history — it carries stale/deleted values.
-      const plParam = filters.line ? `?pl=${encodeURIComponent(filters.line)}` : '';
+      // The Model/MRO dropdown is populated from aircraft-models (model values like "QF-400"),
+      // so scope S/N suggestions with ?model= — not ?pl= (product line).
+      const modelParam = filters.line ? `?model=${encodeURIComponent(filters.line)}` : '';
       Promise.all([
-        fetch(`/api/reports/sn-list${plParam}`, { headers: token ? { 'X-Portal-Token': token } : {} })
+        fetch(`/api/reports/sn-list${modelParam}`, { headers: token ? { 'X-Portal-Token': token } : {} })
           .then((r) => r.ok ? r.json() : { sns: [] })
           .then((data: { sns: string[] }) => setSnSuggestions(data.sns ?? [])),
         fetch('/api/admin/registry/tasks', { headers: token ? { 'X-Portal-Token': token } : {} })
@@ -287,8 +289,9 @@ export default function ReportsPanelContent({
     } else {
       // team-hours-rollup: load S/Ns from the aircraft registry (authoritative source).
       // Pass active product line as `pl` so the list is pre-filtered by program.
+      // team-hours-rollup: same model-based scoping as task-timesheet
       const plParam = filters.line
-        ? `?pl=${encodeURIComponent(filters.line)}`
+        ? `?model=${encodeURIComponent(filters.line)}`
         : '';
       fetch(`/api/reports/sn-list${plParam}`, {
         headers: token ? { 'X-Portal-Token': token } : {},
