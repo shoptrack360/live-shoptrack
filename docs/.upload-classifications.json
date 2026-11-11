@@ -11246,6 +11246,58 @@
       "classifiedAt": 1794369773756,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794369683819_file_SYU_Ka65mI.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task/timesheet management dashboard showing filters, aircraft models, task reports, and QA data in a dark-themed interface. No accompanying user instruction provided.",
+      "fileName": "screenshot-2026-11-11T04-20-07.jpg",
+      "classifiedAt": 1794370812397,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794370807918_file_bkm1ECf2CN.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#FF6600",
+        "#00CCFF",
+        "#000000"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a QA task reporting interface showing a timesheet system with filters and task data. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-11-11T04-19-31.jpg",
+      "classifiedAt": 1794370812523,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794370771793_file_LMOU6LiTKB.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A dark-themed QA task report interface showing timesheet data, filters, and task status tracking with approval/rejection statuses and timestamps. This is an internal operational dashboard or admin panel design, not a customer-facing website asset.",
+      "fileName": "screenshot-2026-11-11T04-19-01.jpg",
+      "classifiedAt": 1794370812748,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794370741431_file_lemhuRPYPj.jpg"
     }
   ]
 }

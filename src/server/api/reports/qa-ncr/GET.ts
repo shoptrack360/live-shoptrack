@@ -40,7 +40,7 @@ export default async function handler(req: Request, res: Response) {
         .from(aircraft)
         .where(and(
           eq(aircraft.tenantId, tenant.id),
-          eq(aircraft.model, lineVal),
+          sql`TRIM(${aircraft.model}) = TRIM(${lineVal})` as unknown as SQL,
         ));
       const lineSns = new Set(lineAircraft.map((r) => r.sn));
       tenantSnList = tenantSnList.filter((s) => lineSns.has(s));

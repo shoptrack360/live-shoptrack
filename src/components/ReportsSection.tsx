@@ -33,6 +33,8 @@ deps: unknown[] = [])
   const prevRef = React.useRef<string>(cached ? JSON.stringify(cached) : '');
   const hasDataRef = React.useRef(cached !== undefined);
   const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
+  // Track the URL we last fetched so we can detect URL changes and reset state
+  const activeUrlRef = React.useRef<string>(url ?? '');
 
   const urlKey = url ?? '';
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -57,6 +59,16 @@ deps: unknown[] = [])
   useEffect(() => {
     if (!url) return;
     prevRef.current = ''; // bust dedup so next fetch always compares fresh
+
+    // When the URL changes, immediately seed from cache (or null) so the table
+    // shows the correct data for the new URL rather than stale data from the old one.
+    if (activeUrlRef.current !== url) {
+      activeUrlRef.current = url;
+      const newCached = reportDataCache.get(url) as T | undefined;
+      setData(newCached ?? null);
+      hasDataRef.current = newCached !== undefined;
+    }
+
     // Only show spinner when we have no data at all (not in cache, not yet fetched)
     if (!hasDataRef.current) setLoading(true);
     doFetch();
