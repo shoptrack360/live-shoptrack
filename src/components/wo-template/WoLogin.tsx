@@ -1,6 +1,6 @@
 /**
  * WoLogin — standalone login gate for the /wo-template page.
- * Roles allowed: admin | qa | tech | inspector | manufacturing_engineer
+ * Roles allowed: all shop roles + planner + bypass roles (admin, system, owner)
  *
  * Visual style matches ModuleLoginGate: dark card, rounded-sm, reticle corners,
  * mono font labels, step indicator. Username pre-filled from portal session.
@@ -9,7 +9,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import type { WoSession } from './types';
 
-const ALLOWED_ROLES = ['admin', 'qa', 'tech', 'inspector', 'manufacturing_engineer'];
+// All shop roles plus planner roles and the three bypass roles.
+// Note: DB stores 'mfg_engineer' not 'manufacturing_engineer'.
+const ALLOWED_ROLES = ['admin', 'system', 'owner', 'qa', 'tech', 'inspector', 'mfg_engineer', 'planner', 'p_planning'];
 
 interface Props {
   onLogin: (session: WoSession) => void;
@@ -154,7 +156,7 @@ export default function WoLogin({ onLogin }: Props) {
               WO Planning
             </h1>
             <p className="text-[10px] font-mono text-center" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              Inspector · Mfg Engineer · Tech · QA · Admin
+              Inspector · Mfg Engineer · Tech · QA · Planner · Admin
             </p>
           </div>
 
