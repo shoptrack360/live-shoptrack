@@ -1203,6 +1203,7 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
   }
 
   async function handleAdd() {
+    console.log('[ET-handleAdd] fired — adding:', adding, 'emp:', employeeName, 'badge:', badgeNumber, 'type:', trainingType);
     if (!employeeName.trim()) { setErr('Employee name required'); return; }
     if (!badgeNumber.trim())  { setErr('Badge number required'); return; }
     if (!trainingType.trim()) { setErr('Training type required'); return; }
