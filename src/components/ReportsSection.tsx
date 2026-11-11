@@ -525,10 +525,10 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
       
       {filtered.map((row, ri) => {
         const dtIn = row.dateTimeIn ?
-        new Date(row.dateTimeIn).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
+        (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
         '—';
         const dtOut = row.dateTimeOut ?
-        new Date(row.dateTimeOut).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
+        (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeOut) ? new Date(row.dateTimeOut) : new Date(row.dateTimeOut.replace(' ', 'T') + 'Z')).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
         '—';
         return (
           <tr key={row.id} style={{ background: ri % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--card) / 0.5)' }}>
@@ -622,10 +622,10 @@ export function WoTimesheetReport({ period }: {filters: FilterState;period: Peri
         empty={rows.length === 0}>
         {rows.map((row, ri) => {
           const dtIn = row.dateTimeIn
-            ? new Date(row.dateTimeIn).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
+            ? (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
             : '—';
           const dtOut = row.dateTimeOut
-            ? new Date(row.dateTimeOut).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
+            ? (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeOut) ? new Date(row.dateTimeOut) : new Date(row.dateTimeOut.replace(' ', 'T') + 'Z')).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true })
             : '—';
           const hoursVal = row.totalHours ? parseFloat(row.totalHours) : 0;
           const hoursDisplay = hoursVal > 0 ? `${hoursVal.toFixed(2)}h` : '—';

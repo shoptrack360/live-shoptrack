@@ -394,7 +394,7 @@ function ReworkCorrectionPanel() {
                     <tr key={row.id} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)', borderBottom: isEditing ? 'none' : '1px solid hsl(var(--primary) / 0.08)' }}>
                       <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.logId}</td>
                       <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                        {new Date(row.dateTimeIn).toLocaleDateString()} {new Date(row.dateTimeIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                        {(/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).toLocaleDateString()} {(/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </td>
                       <td className="px-3 py-2 whitespace-nowrap font-semibold" style={{ color: 'hsl(var(--foreground))' }}>{row.name}</td>
                       <td className="px-3 py-2 whitespace-nowrap" style={{ color: 'hsl(var(--muted-foreground))' }}>{row.stampNumber}</td>
@@ -438,7 +438,7 @@ function ReworkCorrectionPanel() {
                         <td colSpan={11} className="px-4 py-3">
                           <div className="flex flex-col gap-3">
                             <p className="text-[10px] font-mono font-semibold" style={{ color: 'hsl(var(--foreground))' }}>
-                              Correcting: <span style={{ color: 'hsl(var(--primary))' }}>{row.logId}</span> — {row.name} · {row.taskNumber} · {new Date(row.dateTimeIn).toLocaleDateString()}
+                              Correcting: <span style={{ color: 'hsl(var(--primary))' }}>{row.logId}</span> — {row.name} · {row.taskNumber} · {(/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).toLocaleDateString()}
                             </p>
 
                             {/* Toggle: set rework to YES or NO */}

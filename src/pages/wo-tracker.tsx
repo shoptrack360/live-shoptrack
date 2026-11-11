@@ -417,7 +417,7 @@ function ActiveCard({ row, onStop, stopping, isReadOnly = false }: ActiveCardPro
 
   useEffect(() => {
     function tick() {
-      const diff = Date.now() - new Date(row.dateTimeIn).getTime();
+      const diff = Date.now() - (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).getTime();
       const h = Math.floor(diff / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
       const s = Math.floor((diff % 60000) / 1000);

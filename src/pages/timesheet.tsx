@@ -35,7 +35,8 @@ interface TimesheetRow {
 
 function formatDateTime(iso: string | null): string {
   if (!iso) return '—';
-  const d = new Date(iso);
+  // Force UTC interpretation — MySQL returns datetimes without timezone suffix
+  const d = /[Zz]$|[+-]d{2}:d{2}$/.test(iso) ? new Date(iso) : new Date(iso.replace(' ', 'T') + 'Z');
   return d.toLocaleString('en-US', {
     month: '2-digit', day: '2-digit', year: '2-digit',
     hour: '2-digit', minute: '2-digit', hour12: true,
@@ -484,7 +485,7 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
     const priorMs = (row.priorSeconds ?? 0) * 1000;
     if (isPaused) {
       // Show frozen elapsed time: prior segments + current paused segment
-      const segMs = new Date(row.dateTimeOut!).getTime() - new Date(row.dateTimeIn).getTime();
+      const segMs = toUtc(row.dateTimeOut!).getTime() - toUtc(row.dateTimeIn).getTime();
       const total = priorMs + segMs;
       const h = Math.floor(total / 3600000);
       const m = Math.floor((total % 3600000) / 60000);
@@ -493,7 +494,7 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
       return;
     }
     function tick() {
-      const segMs = Date.now() - new Date(row.dateTimeIn).getTime();
+      const segMs = Date.now() - toUtc(row.dateTimeIn).getTime();
       const total = priorMs + segMs;
       const h = Math.floor(total / 3600000);
       const m = Math.floor((total % 3600000) / 60000);

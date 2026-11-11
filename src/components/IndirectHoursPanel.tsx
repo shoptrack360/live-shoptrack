@@ -66,7 +66,7 @@ function ActiveIndirectCard({
 
   useEffect(() => {
     function tick() {
-      const diff = Date.now() - new Date(row.dateTimeIn).getTime();
+      const diff = Date.now() - (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).getTime();
       const h = Math.floor(diff / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
       const s = Math.floor((diff % 60000) / 1000);
@@ -444,14 +444,14 @@ export default function IndirectHoursPanel({ isReadOnly = false, sessionRole = '
                 </tr>
               ) : (
                 allRows.map((row, ri) => {
-                  const dateIn = row.dateTimeIn ? new Date(row.dateTimeIn) : null;
+                  const dateIn = row.dateTimeIn ? (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')) : null;
                   const dateStr = dateIn
                     ? dateIn.toLocaleDateString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit' })
                     : '—';
                   const timeInStr = dateIn
                     ? dateIn.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
                     : '—';
-                  const dateOut = row.dateTimeOut ? new Date(row.dateTimeOut) : null;
+                  const dateOut = row.dateTimeOut ? (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeOut) ? new Date(row.dateTimeOut) : new Date(row.dateTimeOut.replace(' ', 'T') + 'Z')) : null;
                   const timeOutStr = dateOut
                     ? dateOut.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true })
                     : '—';
