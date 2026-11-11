@@ -1212,7 +1212,8 @@ export function QaActivitiesReport({ filters }: {filters: FilterState;period: Pe
   if (filters.sn.length) params.set('sn', filters.sn.join(','));
   if (filters.task.length) params.set('task', filters.task.join(','));
   if (filters.wo.length) params.set('wo', filters.wo.join(','));
-  const { data, loading } = useReportData<QaActivitiesRow[]>(`/api/reports/qa-activities?${params}`, [filters.sn.join(','), filters.task.join(','), filters.wo.join(',')]);
+  if (filters.line) params.set('line', filters.line);
+  const { data, loading } = useReportData<QaActivitiesRow[]>(`/api/reports/qa-activities?${params}`, [filters.sn.join(','), filters.task.join(','), filters.wo.join(','), filters.line]);
   const rows = data ?? [];
 
   if (loading) return <LoadingRow />;
