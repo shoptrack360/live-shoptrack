@@ -16,7 +16,7 @@ export default async function handler(req: Request, res: Response) {
 
     const range = getPeriodRange(period);
 
-    // ── Resolve S/Ns for line (Model) filter ─────────────────────────────────
+    // ── Resolve S/Ns for line (Model) filter ────────────────────────────────────
     let effectiveSnList = snList;
     if (lineVal) {
       const lineAircraft = await db

@@ -11166,6 +11166,54 @@
       "classifiedAt": 1794367521990,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794367493909_file_gd1GrZgWsg.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA Live Data dashboard showing filter controls and an empty data table. The user is referencing this as evidence of missing data that needs to be fixed before site publication.",
+      "fileName": "screenshot-2026-11-11T03-45-38.jpg",
+      "classifiedAt": 1794368852639,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794368738269_file_LphBKkcP2J.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA task report interface showing empty filtered results. User is flagging data issues that need to be resolved before site publication.",
+      "fileName": "screenshot-2026-11-11T03-46-37.jpg",
+      "classifiedAt": 1794368852740,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794368797569_file_ZPruOgADEH.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA NCR report interface showing filter fields and an empty data table. The user is flagging data issues that need to be resolved before publication.",
+      "fileName": "screenshot-2026-11-11T03-45-59.jpg",
+      "classifiedAt": 1794368852819,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794368759955_file_ZOFrJlbVqP.jpg"
     }
   ]
 }

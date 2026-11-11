@@ -33,8 +33,8 @@ export default async function handler(req: Request, res: Response) {
 
     const range = getPeriodRange(period);
 
-    // ── Resolve bare S/Ns for line (Model) filter ────────────────────────────
-    // When a model/line filter is active, resolve matching S/Ns from aircraft table.
+    // ── Resolve bare S/Ns for line (Model) filter ──────────────────────────────
+    // When a line filter is active, resolve matching S/Ns from aircraft table.
     let effectiveBareSns: string[] = snListBare; // bare S/Ns to match against
     if (lineVal) {
       const lineAircraft = await db

@@ -33,7 +33,7 @@ export default async function handler(req: Request, res: Response) {
       return;
     }
 
-    // When a model/line filter is active, further restrict tenantSnList to that model
+    // When a line filter is active, restrict tenantSnList to aircraft with that model
     if (lineVal) {
       const lineAircraft = await db
         .select({ sn: aircraft.serialNumber })

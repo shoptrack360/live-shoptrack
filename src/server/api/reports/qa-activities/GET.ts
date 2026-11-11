@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { qaTaskApprovals, receivingInspection, qaInspections } from '../../../db/schema.js';
+import { qaTaskApprovals, receivingInspection, qaInspections, aircraft } from '../../../db/schema.js';
 import { desc, inArray, and, gte, lt, eq, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
@@ -8,10 +8,27 @@ import { getTenant } from '../../../middleware/tenant.js';
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { date, sn, task, period } = req.query as Record<string, string | undefined>;
+    const { date, sn, task, line, period } = req.query as Record<string, string | undefined>;
 
-    const snList:   string[] = sn   ? sn.split(',').map((v) => v.trim()).filter(Boolean)   : [];
-    const taskList: string[] = task ? task.split(',').map((v) => v.trim()).filter(Boolean) : [];
+    const snListRaw: string[] = sn   ? sn.split(',').map((v) => v.trim()).filter(Boolean)   : [];
+    const taskList:  string[] = task ? task.split(',').map((v) => v.trim()).filter(Boolean) : [];
+    const lineVal    = line?.trim() ?? '';
+
+    // When a model filter is active, resolve matching S/Ns and restrict snList
+    let snList = snListRaw;
+    if (lineVal) {
+      const lineAircraft = await db
+        .select({ sn: aircraft.serialNumber })
+        .from(aircraft)
+        .where(and(
+          eq(aircraft.tenantId, tenant.id),
+          eq(aircraft.model, lineVal),
+          eq(aircraft.active, 1 as unknown as boolean),
+        ));
+      const lineSns = lineAircraft.map((r) => r.sn);
+      snList = snListRaw.length ? snListRaw.filter((s) => lineSns.includes(s)) : lineSns;
+      // Also build prefixed list for qaTaskApprovals (stores "S/N QF-2001")
+    }
 
     // Legacy single-date filter (still supported); period takes precedence if provided
     let dateStart: Date | null = null;
@@ -24,8 +41,10 @@ export default async function handler(req: Request, res: Response) {
     const range = getPeriodRange(period);
 
     // ── QA Task Approvals ────────────────────────────────────────────────────
+    // qaTaskApprovals.aircraftNumber stores "S/N QF-2001" — prefix bare S/Ns before matching
+    const snListPrefixed = snList.map((s) => s.startsWith('S/N ') ? s : 'S/N ' + s);
     const qaConditions: SQL[] = [eq(qaTaskApprovals.tenantId, tenant.id) as SQL];
-    if (snList.length)   qaConditions.push(inArray(qaTaskApprovals.aircraftNumber, snList));
+    if (snListPrefixed.length) qaConditions.push(inArray(qaTaskApprovals.aircraftNumber, snListPrefixed));
     if (taskList.length) qaConditions.push(inArray(qaTaskApprovals.taskNumber, taskList));
     if (range) {
       qaConditions.push(gte(qaTaskApprovals.dateTime, range.from) as SQL);
