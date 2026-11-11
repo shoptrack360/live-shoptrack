@@ -11855,6 +11855,22 @@
       "classifiedAt": 1794390416204,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794390271197_file_q1MaC5O6sL.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order form showing incorrect nomenclature (MRO-0001 instead of MFG-xxxxx). User is providing this as a reference to clarify the correct naming convention for task work orders.",
+      "fileName": "screenshot-2026-11-11T09-52-02.jpg",
+      "classifiedAt": 1794390799632,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794390722515_file_Fyrfw5AJQZ.jpg"
     }
   ]
 }

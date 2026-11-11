@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { workOrders, aircraft, woTemplates, tenantProductLines } from '../../../db/schema.js';
-import { asc, eq, and, or, isNull } from 'drizzle-orm';
+import { asc, eq, and, or, isNull, notInArray } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {
@@ -49,10 +49,27 @@ export default async function handler(req: Request, res: Response) {
         )
       : and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean));
 
+    // Fetch MRO WO numbers so we can exclude them from the task list.
+    // MRO WOs live in wo_templates with woType='mro'; they must never appear
+    // in the Task WO dropdown even if they were accidentally added to work_orders.
+    const mroWoNumbers = await db
+      .select({ woNumber: woTemplates.woNumber })
+      .from(woTemplates)
+      .where(and(eq(woTemplates.tenantId, tenant.id), eq(woTemplates.woType, 'mro')));
+    const mroSet = mroWoNumbers.map(r => r.woNumber);
+
+    const taskWoWhere = mroSet.length > 0
+      ? and(
+          eq(workOrders.tenantId, tenant.id),
+          eq(workOrders.active, 1 as unknown as boolean),
+          notInArray(workOrders.orderNumber, mroSet),
+        )
+      : and(eq(workOrders.tenantId, tenant.id), eq(workOrders.active, 1 as unknown as boolean));
+
     const [woRows, aircraftRows, productLineRows] = await Promise.all([
       db.select({ orderNumber: workOrders.orderNumber })
         .from(workOrders)
-        .where(and(eq(workOrders.tenantId, tenant.id), eq(workOrders.active, 1 as unknown as boolean)))
+        .where(taskWoWhere)
         .orderBy(asc(workOrders.orderNumber)),
       db.select({ serialNumber: aircraft.serialNumber, productLine: aircraft.productLine })
         .from(aircraft)
