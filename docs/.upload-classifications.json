@@ -11451,6 +11451,27 @@
       "classifiedAt": 1794380762327,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794380728031_file_7sIbXIi1dA.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FFA500",
+        "#00D4FF",
+        "#1A1A1A",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a task timesheet application interface showing a Rec NCR clock-in form and active session details. Demonstrates the current UI layout and functionality for reference.",
+      "fileName": "screenshot-2026-11-11T07-08-24.jpg",
+      "classifiedAt": 1794380950752,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794380905295_file_w3LU13J0an.jpg"
     }
   ]
 }
