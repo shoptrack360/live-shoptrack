@@ -9,7 +9,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'motion/react';
 import {
-  X, ExternalLink, Mail, ArrowLeft,
+  X, ExternalLink, Mail,
 } from 'lucide-react';
 
 // openWoTrackerPrint and WoTrackerPivotData are not needed here — WoTrackerHoursReport
@@ -419,7 +419,7 @@ export default function ReportsPanelContent({
 
   return (
     <div
-      className="flex flex-col min-h-screen"
+      className="flex flex-col min-h-screen pt-3"
       style={{
         background: 'hsl(var(--background))',
         overflow: 'hidden',
@@ -448,13 +448,12 @@ export default function ReportsPanelContent({
           <button
             type="button"
             onClick={onClose}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[9px] font-mono font-semibold tracking-[0.1em] uppercase transition-colors"
+            className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
-            onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--primary) / 0.08)'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}
           >
-            <ArrowLeft size={10} />
-            Workspace
+            ← Workspace
           </button>
         )}
       </div>

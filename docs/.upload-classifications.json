@@ -12112,6 +12112,22 @@
       "classifiedAt": 1794439436352,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794439321762_file_UUmqUe29X-.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Reports page showing UI inconsistencies (padding and back button styling) that need to be fixed during development.",
+      "fileName": "screenshot-2026-11-11T23-25-38.jpg",
+      "classifiedAt": 1794439754722,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794439539309_file_rtObddNSJD.jpg"
     }
   ]
 }
