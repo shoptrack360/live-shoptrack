@@ -11504,6 +11504,38 @@
       "classifiedAt": 1794381227641,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794381162203_file_d8989k_Sox.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet admin interface showing a Shop NCR clock-in form and active sessions log. User is providing this as evidence of a technical issue or bug for troubleshooting.",
+      "fileName": "screenshot-2026-11-11T07-16-58.jpg",
+      "classifiedAt": 1794381468709,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794381418681_file_qp0tHqgBTs.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet admin interface showing a receiving NCR clock-in form and active sessions log. User is providing this as evidence of a technical issue or bug report, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-11-11T07-16-34.jpg",
+      "classifiedAt": 1794381470577,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794381395568_file_3eQgbzjA51.jpg"
     }
   ]
 }
