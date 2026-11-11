@@ -16,7 +16,6 @@ export default async function handler(_req: Request, res: Response) {
       ncrCounterSeed:      tenants.ncrCounterSeed,
       rncrCounterSeed:     tenants.rncrCounterSeed,
       woCounterSeed:       tenants.woCounterSeed,
-      kioskAutoReturn:     tenants.kioskAutoReturn,
     }).from(tenants).where(eq(tenants.id, tenant.id));
 
     if (!rows.length) return res.status(404).json({ error: 'Tenant not found' });

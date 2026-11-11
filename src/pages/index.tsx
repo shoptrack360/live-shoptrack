@@ -366,8 +366,6 @@ export default function HomePage() {
   const [helpOpen, setHelpOpen] = useState(false);
   const [visitorEnabled, setVisitorEnabled] = useState(false);
   const [visitorLoading, setVisitorLoading] = useState(false);
-  // Cached tenant setting — fetched once when workspace loads; used by handleLock for kiosk auto-return
-  const [kioskAutoReturnEnabled, setKioskAutoReturnEnabled] = useState(false);
 
   // QR code state (mobile scanner tab only)
   // Lazy initializer runs synchronously on first render (client-only, no SSR window access needed
@@ -403,16 +401,7 @@ export default function HomePage() {
       .catch(() => { /* non-fatal */ });
   }, []);
 
-  // ── Tenant settings — fetch once when workspace is authorized ──────────────
-  useEffect(() => {
-    if (!authorized) return;
-    fetch('/api/admin/tenant-settings')
-      .then((r) => r.json())
-      .then((d: { kioskAutoReturn?: boolean }) => {
-        setKioskAutoReturnEnabled(Boolean(d.kioskAutoReturn));
-      })
-      .catch(() => { /* non-fatal — default false keeps safe behavior */ });
-  }, [authorized]);
+
   const [authError, setAuthError] = useState('');
   const [passkeyAvailable, setPasskeyAvailable] = useState(false);
   const [passkeyChecked, setPasskeyChecked] = useState(false);
@@ -474,17 +463,6 @@ export default function HomePage() {
         sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         localStorage.setItem(SESSION_TOKEN_KEY, data.token); // persist for G-Dash overhead monitor
       }
-      // Kiosk flag — suppresses username pre-fill on module login screens
-      if (data.isKiosk) {
-        sessionStorage.setItem('lst_portal_kiosk', '1');
-        // Persist kiosk credential for auto-return after named-user logout
-        sessionStorage.setItem('lst_kiosk_username', (data.username ?? '').toLowerCase());
-        if (data.token) sessionStorage.setItem('lst_kiosk_token', data.token);
-      } else {
-        sessionStorage.removeItem('lst_portal_kiosk');
-        sessionStorage.removeItem('lst_kiosk_username');
-        sessionStorage.removeItem('lst_kiosk_token');
-      }
       // Clear passcode before flipping authorized so the field is empty when
       // the login form unmounts — prevents Chrome's save-password prompt.
       setPasscode('');
@@ -540,42 +518,6 @@ export default function HomePage() {
   }
 
   function handleLock() {
-    // Capture kiosk auto-return state BEFORE clearing session
-    const wasKiosk      = sessionStorage.getItem('lst_portal_kiosk') === '1';
-    const kioskUsername = sessionStorage.getItem('lst_kiosk_username') ?? '';
-    const kioskToken    = sessionStorage.getItem('lst_kiosk_token') ?? '';
-
-    // Clear the named-user session
-    sessionStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem(SESSION_ROLE_KEY);
-    sessionStorage.removeItem(SESSION_TOKEN_KEY);
-    sessionStorage.removeItem('lst_portal_stamp');
-    sessionStorage.removeItem('lst_portal_product_lines');
-    sessionStorage.removeItem('lst_portal_kiosk');
-    sessionStorage.removeItem('lst_kiosk_username');
-    sessionStorage.removeItem('lst_kiosk_token');
-    localStorage.removeItem(SESSION_TOKEN_KEY);
-
-    // Kiosk auto-return: if this was a kiosk device and the tenant has auto-return ON,
-    // restore the kiosk workspace session without showing the login screen.
-    if (wasKiosk && kioskUsername && kioskToken && kioskAutoReturnEnabled) {
-      // Restore kiosk session synchronously — no network call needed (setting is cached in state)
-      sessionStorage.setItem(SESSION_KEY, kioskUsername);
-      sessionStorage.setItem(SESSION_ROLE_KEY, 'kiosk');
-      sessionStorage.setItem(SESSION_TOKEN_KEY, kioskToken);
-      sessionStorage.setItem('lst_portal_kiosk', '1');
-      sessionStorage.setItem('lst_kiosk_username', kioskUsername);
-      sessionStorage.setItem('lst_kiosk_token', kioskToken);
-      localStorage.setItem(SESSION_TOKEN_KEY, kioskToken);
-      setUsername(kioskUsername);
-      setPasscode('');
-      setAuthError('');
-      setAuthorized(true);
-      window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
-      return;
-    }
-
-    // Normal (non-kiosk) logout — drop to login screen
     setAuthorized(false);
     setUsername('');
     setPasscode('');
@@ -629,16 +571,6 @@ export default function HomePage() {
       if (result.token) {
         sessionStorage.setItem(SESSION_TOKEN_KEY, result.token);
         localStorage.setItem(SESSION_TOKEN_KEY, result.token); // persist for G-Dash overhead monitor
-      }
-      // Kiosk flag — passkey login must also set the kiosk flag if the role is kiosk
-      if ((result.role ?? '').toLowerCase() === 'kiosk') {
-        sessionStorage.setItem('lst_portal_kiosk', '1');
-        sessionStorage.setItem('lst_kiosk_username', (result.username ?? '').toLowerCase());
-        if (result.token) sessionStorage.setItem('lst_kiosk_token', result.token);
-      } else {
-        sessionStorage.removeItem('lst_portal_kiosk');
-        sessionStorage.removeItem('lst_kiosk_username');
-        sessionStorage.removeItem('lst_kiosk_token');
       }
       setPasscode('');
       setAuthorized(true);

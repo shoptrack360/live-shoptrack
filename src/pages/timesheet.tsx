@@ -114,16 +114,10 @@ interface ClockInFormProps {
 }
 
 function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
-  // Kiosk sessions: blank name/stamp so each tech enters their own details.
-  const isKiosk = typeof window !== 'undefined' && sessionStorage.getItem('lst_portal_kiosk') === '1';
-  const [name, setName] = useState(() =>
-    (typeof window !== 'undefined' && !isKiosk) ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
-  );
-  const sessionStamp = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : '';
   const sessionRole  = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
   const isAdminRole  = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
-  // Admin/system/owner never have a stamp — send empty string (backend allows it for those roles)
-  const [stampNumber] = useState(() => isKiosk ? '' : sessionStamp);
+  const [name, setName] = useState('');
+  const [stampNumber] = useState('');
   const [aircraftNumber, setAircraftNumber] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
   const [rework, setRework] = useState(false);
@@ -238,7 +232,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       }
       const row: TimesheetRow = await res.json();
       onSuccess(row);
-      setName((sessionStorage.getItem('lst_portal_kiosk') === '1' ? '' : (sessionStorage.getItem('lst_portal_user') ?? '')).toLowerCase()); setAircraftNumber(''); setTaskNumber(''); setRework(false);
+      setName(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Clock-in failed');
     } finally {
@@ -693,9 +687,7 @@ export default function TimesheetPage() {
   const [submittingQA, setSubmittingQA] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const [sessionRole, setSessionRole] = useState(() => sessionStorage.getItem('lst_portal_role') ?? '');
-  // Incremented in onAuth so ClockInForm remounts fresh after every module login,
-  // guaranteeing its useState reads storage AFTER onAuth has already cleared/set it.
-  const [authKey, setAuthKey] = useState(0);
+
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
 
   const fetchActive = useCallback(async () => {
@@ -841,27 +833,9 @@ export default function TimesheetPage() {
 
   return (
     <ModuleLoginGate module="timesheet" onAuth={(_username, role, stamp) => {
-      const isKioskSession = sessionStorage.getItem('lst_portal_kiosk') === '1';
-      if (!isKioskSession) {
-        // Named-user session: persist stamp so ClockInForm can pre-fill it
-        if (stamp) {
-          sessionStorage.setItem('lst_portal_stamp', stamp);
-        } else {
-          // Admin/system/owner get stampNumber: null from backend — clear any stale stamp
-          sessionStorage.removeItem('lst_portal_stamp');
-        }
-      } else {
-        // Kiosk session: actively clear any stamp left by a previous named-user session.
-        // ClockInForm reads lst_portal_stamp at useState init — if a stale value is
-        // present it will pre-fill even though isKiosk is true at that moment.
-        sessionStorage.removeItem('lst_portal_stamp');
-      }
       sessionStorage.setItem('lst_portal_role', role);
       setSessionRole(role);
       setIsReadOnly(['visitor'].includes(role));
-      // Remount ClockInForm so its useState reads storage after this onAuth has
-      // already cleared lst_portal_stamp (kiosk) or written it (named user).
-      setAuthKey((k) => k + 1);
     }}>
     <>
       <Helmet>
@@ -1288,7 +1262,7 @@ export default function TimesheetPage() {
                     <span>{timesheet.form.sectionLabel}</span>
                   </p>
                   <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
-                  <ClockInForm key={authKey} onSuccess={handleClockInSuccess} isReadOnly={isReadOnly} />
+                  <ClockInForm onSuccess={handleClockInSuccess} isReadOnly={isReadOnly} />
                 </motion.div>
 
                 {/* Right — Active Sessions */}

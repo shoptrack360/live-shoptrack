@@ -221,15 +221,11 @@ const SECTIONS: Section[] = [
         detail: 'Access to the Stockroom module (Stage 2 of inventory workflow). Can log kit movements and update stock status.'
       },
       {
-        label: 'kiosk — Shared device gateway credential',
-        detail: 'Opens and holds the workspace open on a shared floor device — no module access on its own. The kiosk credential logs in at the gateway and keeps the workspace visible all day. Each individual worker then does their own second login at the module level (Task Timesheet, QA Tracker, etc.) using their own username and passcode. The kiosk role has no stamp number and no badge number. Module sessions clear immediately when the worker navigates away, so the next person must re-login. See the "Kiosk Mode — Shared Device Setup" section for full setup instructions.'
-      },
-      {
         label: 'visitor — Read-only access',
         detail: 'Read-only workspace access. Cannot clock in or submit data. Used for client previews and tours.'
       }
     ],
-    footer: 'Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time. The kiosk role is the only role that does not grant module access directly — it is a gateway-only credential for shared devices.'
+    footer: 'Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time.'
   },
   {
     id: 'biometric-login',
@@ -374,46 +370,6 @@ const SECTIONS: Section[] = [
       }
     ],
     footer: 'All user changes (add, edit, role change, passcode reset, activate/deactivate) are written to the audit log automatically. Module access toggles are not currently audit-logged — this is a known gap.'
-  },
-  {
-    id: 'kiosk-mode',
-    title: 'Kiosk Mode — Shared Device Setup',
-    subtitle: 'For clients who need a shared floor device where multiple workers clock in and out throughout the day. One kiosk credential keeps the workspace open; each worker does their own module-level login.',
-    steps: [
-      {
-        label: 'What Kiosk Mode is for',
-        detail: 'Kiosk Mode is an optional feature for clients who operate shared workstations or tablets on the shop floor. Instead of each worker logging in and out of the workspace gateway throughout the day, a single kiosk credential keeps the workspace open continuously. Each worker then does their own second login at the module level (Task Timesheet, QA Tracker, etc.) using their own username and passcode — so all records are still attributed to the correct individual. This is entirely opt-in. Clients who do not need shared devices continue using the standard 360 process unchanged.'
-      },
-      {
-        label: 'Step 1 — Create a kiosk user in the User Registry',
-        detail: 'Go to Admin Panel → Users tab → "+ Add User." Set Role to "kiosk." Give it a recognizable username (e.g. "kiosk-floor1", "station-a"). Set a passcode that the floor supervisor knows. Leave Badge # and Stamp # blank — the kiosk role does not use them. Click "+ Add User" to save. You can create one kiosk user per device or shared station.'
-      },
-      {
-        label: 'Step 2 — Log in to the gateway with the kiosk credential',
-        detail: 'On the shared device, open the workspace and log in with the kiosk username and passcode. The workspace opens normally and stays open. The left rail will show the kiosk username. The device is now in kiosk mode — the workspace will remain visible until someone explicitly logs out.'
-      },
-      {
-        label: 'Step 3 — Workers do their own module-level login',
-        detail: 'When a worker approaches the device and taps a module tile (e.g. Task Timesheet), the module login screen appears with a blank username field and an amber "KIOSK — ENTER YOUR USERNAME" label. The worker types their own username and passcode. If their credentials are valid and their role is allowed for that module, they are granted access. All records created in that session are attributed to their username and stamp number — not the kiosk credential.'
-      },
-      {
-        label: 'Step 4 — Worker navigates away to end their session',
-        detail: 'When the worker is done, they navigate back to the workspace (e.g. click "← Workspace"). The module session clears immediately — the next person who taps the same module tile will see the blank login screen again. There is no explicit logout step required. If a worker leaves a module open without navigating away, the next person will see the previous session still active — this is a user-training and policy matter, not a system restriction.'
-      },
-      {
-        label: 'Auto-Return to Kiosk setting (Admin → System Settings)',
-        detail: 'The "Auto-Return to Kiosk Session After User Logout" toggle in Admin Panel → System Settings controls what happens if someone logs out of the gateway on a kiosk device. OFF (default): after a gateway logout, the device drops to the login screen and the kiosk credential must be re-entered manually. ON: after a gateway logout, the device automatically restores the kiosk workspace — the next worker sees the workspace open and ready without any manual re-login. Toggle this ON for devices that should never show the login screen during operating hours.'
-      },
-      {
-        label: 'What the kiosk role cannot do',
-        detail: 'The kiosk credential has no module access on its own. It cannot enter any tracker module, view any data, or perform any operations. It only holds the workspace open at the gateway level. The kiosk role is not shown in the Module Access Matrix and does not appear in any tracker logs. It has no stamp number, no badge number, and no product line assignment.'
-      },
-      {
-        label: 'Named users on their own devices are unaffected',
-        detail: 'Kiosk Mode only applies to sessions where the gateway login used a kiosk-role credential. Named users who log in with their own username on their own device see the standard experience — module login pre-fills their username as always. No changes are needed for non-kiosk clients or non-kiosk devices.'
-      }
-    ],
-    footer: 'Kiosk Mode is opt-in and off by default. No existing client sees any change unless their Admin creates a kiosk user and logs in with it. The Auto-Return toggle is also off by default — the current process is always the default.'
   },
   {
     id: 'product-line-workflow',

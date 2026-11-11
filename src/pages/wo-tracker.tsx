@@ -98,14 +98,9 @@ interface StartFormProps {
 
 function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFormProps) {
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
-  const isKiosk = typeof window !== 'undefined' && sessionStorage.getItem('lst_portal_kiosk') === '1';
   const [woMode, setWoMode] = useState<'task' | 'mro'>('task');
-  const [name, setName] = useState(() =>
-    (typeof window !== 'undefined' && !isKiosk) ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
-  );
-  const [stampNumber, setStampNumber] = useState(() =>
-    (typeof window !== 'undefined' && !isKiosk) ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
-  );
+  const [name, setName] = useState('');
+  const [stampNumber, setStampNumber] = useState('');
   const [workOrderNumber, setWorkOrderNumber] = useState('');
   const [aircraftSN, setAircraftSN] = useState('');
   const [stepNumber, setStepNumber] = useState('');
@@ -190,8 +185,8 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
       }
       const row: WoRow = await res.json();
       onSuccess(row);
-      setName(isKiosk ? '' : (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase());
-      setStampNumber(isKiosk ? '' : (sessionStorage.getItem('lst_portal_stamp') ?? ''));
+      setName('');
+      setStampNumber('');
       setWorkOrderNumber(''); setAircraftSN(''); setStepNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Start failed');
@@ -533,9 +528,7 @@ export default function WoTrackerPage() {
     ['visitor'].includes((sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase())
   );
   const [sessionRole, setSessionRole] = useState('');
-  // Incremented in onAuth so StartForm remounts fresh after every module login,
-  // guaranteeing its useState reads storage AFTER onAuth has already cleared/set it.
-  const [authKey, setAuthKey] = useState(0);
+
   
   const [activeSessions, setActiveSessions] = useState<WoRow[]>([]);
   const [allRows, setAllRows] = useState<WoRow[]>([]);
@@ -637,20 +630,9 @@ export default function WoTrackerPage() {
 
   return (
     <ModuleLoginGate module="wo-tracker" onAuth={(_username, role, stamp) => {
-      const isKioskSession = sessionStorage.getItem('lst_portal_kiosk') === '1';
-      if (!isKioskSession) {
-        if (stamp) sessionStorage.setItem('lst_portal_stamp', stamp);
-      } else {
-        // Kiosk session: clear any stale stamp left by a previous named-user session
-        // so StartForm's useState init always reads empty.
-        sessionStorage.removeItem('lst_portal_stamp');
-      }
       sessionStorage.setItem('lst_portal_role', role);
       setSessionRole(role);
       setIsReadOnly(['visitor'].includes(role));
-      // Remount StartForm so its useState reads storage after this onAuth has
-      // already cleared lst_portal_stamp (kiosk) or written it (named user).
-      setAuthKey((k) => k + 1);
       // Re-fetch active sessions immediately after auth resolves so paused
       // IN PROGRESS sessions are visible without requiring a manual refresh.
       fetchActive();
@@ -749,7 +731,7 @@ export default function WoTrackerPage() {
                 <span>{wo_tracker.form.sectionLabel}</span>
               </p>
               <div className="h-px w-full" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
-              <StartForm key={authKey} onSuccess={handleStartSuccess} isReadOnly={isReadOnly} sessionRole={sessionRole} />
+              <StartForm onSuccess={handleStartSuccess} isReadOnly={isReadOnly} sessionRole={sessionRole} />
             </motion.div>
 
             {/* Right — Active Sessions */}

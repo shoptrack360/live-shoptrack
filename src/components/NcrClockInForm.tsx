@@ -101,16 +101,8 @@ function inputStyle(): React.CSSProperties {
 
 export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false, prefillNcr, sessionRole = '' }: NcrClockInFormProps) {
   const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole);
-  // Kiosk sessions: the workspace credential belongs to the device, not the individual
-  // tech. Pre-filling name/stamp from the kiosk session would stamp every entry with
-  // the kiosk user's identity. Blank both fields so each tech enters their own details.
-  const isKiosk = typeof window !== 'undefined' && sessionStorage.getItem('lst_portal_kiosk') === '1';
-  const [name, setName] = useState(() =>
-    (typeof window !== 'undefined' && !isKiosk) ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
-  );
-  const [stampNumber, setStampNumber] = useState(() =>
-    (typeof window !== 'undefined' && !isKiosk) ? (sessionStorage.getItem('lst_portal_stamp') ?? '') : ''
-  );
+  const [name, setName] = useState('');
+  const [stampNumber, setStampNumber] = useState('');
 
   // Shop NCR state
   const [shopNcrs, setShopNcrs] = useState<ShopNcrOption[]>([]);

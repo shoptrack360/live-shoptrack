@@ -52,9 +52,6 @@ function portalFetch(url: string, init?: RequestInit): Promise<Response> {
 
 
 function LoginGate({ onAuth }: { onAuth: (username: string) => void }) {
-  // Kiosk sessions: the gateway was opened with a kiosk-role credential.
-  // Kiosk users have no stamp number — switch field label and auth payload to username.
-  const isKiosk = sessionStorage.getItem('lst_portal_kiosk') === '1';
 
   const [stamp, setStamp]       = useState('');
   const [passcode, setPasscode] = useState('');
@@ -64,15 +61,12 @@ function LoginGate({ onAuth }: { onAuth: (username: string) => void }) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!stamp.trim() || !passcode.trim()) {
-      setError(isKiosk ? 'Username and passcode required.' : 'Stamp number and passcode required.');
+      setError('Stamp number and passcode required.');
       return;
     }
     setBusy(true); setError('');
     try {
-      // Kiosk: send username. Named user: send stampNumber (existing behaviour).
-      const authBody = isKiosk
-        ? { username: stamp.trim(), passcode: passcode.trim() }
-        : { stampNumber: stamp.trim(), passcode: passcode.trim() };
+      const authBody = { stampNumber: stamp.trim(), passcode: passcode.trim() };
       const res  = await fetch('/api/portal/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -81,7 +75,6 @@ function LoginGate({ onAuth }: { onAuth: (username: string) => void }) {
       const data = await res.json() as { ok?: boolean; token?: string; username?: string; error?: string };
       if (!res.ok || !data.ok || !data.token) { setError(data.error ?? 'Invalid credentials'); return; }
       // Write to DR-specific key only — never overwrite the main portal token
-      // (which may belong to a kiosk session that must remain intact for workspace auto-return)
       sessionStorage.setItem(DR_SESSION_KEY, data.token);
       onAuth(data.username ?? stamp.trim());
     } catch { setError('Network error'); }
@@ -121,11 +114,10 @@ function LoginGate({ onAuth }: { onAuth: (username: string) => void }) {
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <div className="flex flex-col gap-1">
             <label className="text-xs font-semibold" style={{ color: 'hsl(var(--primary))' }}>
-              {isKiosk ? 'Username' : 'Stamp Number'}
-              {isKiosk && <span className="ml-1 text-[9px] tracking-widest" style={{ color: amber }}>KIOSK — ENTER YOUR USERNAME</span>}
+              {'Stamp Number'}
             </label>
             <input autoFocus autoComplete="off" value={stamp} onChange={e => setStamp(e.target.value)}
-              placeholder={isKiosk ? 'Your username' : 'e.g. 1042'}
+              placeholder="e.g. 1042"
               style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--border) / 0.4)', color: 'hsl(var(--foreground))', borderRadius: '4px', padding: '10px 12px', fontSize: '13px', width: '100%', outline: 'none', boxShadow: '0 0 0 0px hsl(var(--primary))', transition: 'box-shadow 150ms ease' }}
               onFocus={e => { e.currentTarget.style.boxShadow = '0 0 0 2px hsl(var(--primary) / 0.35)'; }}
               onBlur={e => { e.currentTarget.style.boxShadow = '0 0 0 0px hsl(var(--primary))'; }} />

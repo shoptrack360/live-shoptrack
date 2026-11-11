@@ -46,16 +46,14 @@ const MODULE_SESSION_KEYS: Record<TrackerModule, string> = {
 // Roles NOT listed here (e.g. 'visitor', ) fall back to the
 // userModuleAccess matrix check via GET /api/portal/module-access.
 const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
-  // 'kiosk' is included in every module so that kiosk-role sessions can reach
-  // the module login form. The module gate then requires a named-user second login.
-  'timesheet':          ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
-  'wo-tracker':         ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
-  'qa':                 ['qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
-  'receiving':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
-  'employee-training':  ['admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
-  'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
-  'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
-  'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'kiosk'],
+  'timesheet':          ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+  'wo-tracker':         ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+  'qa':                 ['qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+  'receiving':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+  'employee-training':  ['admin', 'system', 'owner', 'helpdesk', 'visitor'],
+  'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor'],
+  'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+  'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
 };
 
 /**
@@ -217,17 +215,12 @@ function PortalRequired({ mod }: { mod: TrackerModule }) {
 
 interface ModuleLoginFormProps {
   mod: TrackerModule;
-  portalUser: string;
-  portalStamp: string;
-  isKiosk: boolean;
   onAuth: (username: string, role: string, stampNumber: string) => void;
 }
 
-function ModuleLoginForm({ mod, portalUser, portalStamp, isKiosk, onAuth }: ModuleLoginFormProps) {
+function ModuleLoginForm({ mod, onAuth }: ModuleLoginFormProps) {
   const navigate = useNavigate();
-  // Kiosk sessions: username starts blank and is editable — the kiosk credential
-  // must not pre-populate the field so each individual user enters their own name.
-  const [username, setUsername] = useState(isKiosk ? '' : portalUser);
+  const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -237,26 +230,21 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, isKiosk, onAuth }: Modu
   // Defer focus by one frame so the input is fully painted before the browser
   // hands it focus — prevents the OS-level "grayed/disabled" visual glitch that
   // autoFocus can trigger when the component mounts mid-transition.
-  // Kiosk: focus username (blank, editable). Named user: focus passcode directly.
+  // Always focus username — all users type their own credentials fresh.
   useEffect(() => {
     const id = setTimeout(() => {
-      if (isKiosk) {
-        usernameRef.current?.focus();
-      } else {
-        passcodeRef.current?.focus();
-      }
+      usernameRef.current?.focus();
     }, 50);
     return () => clearTimeout(id);
-  }, [isKiosk]);
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (isKiosk && !username.trim()) { setError('Username required.'); return; }
+    if (!username.trim()) { setError('Username required.'); return; }
     if (!passcode) { setError('Passcode required.'); return; }
     setLoading(true);
-    // Kiosk: use the user-entered username. Named user: use the portal session username.
-    const loginUsername = isKiosk ? username.trim() : portalUser;
+    const loginUsername = username.trim();
     try {
       const res = await fetch('/api/portal/auth', {
         method: 'POST',
@@ -283,12 +271,11 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, isKiosk, onAuth }: Modu
         }
       }
 
-      // Stamp: prefer what the auth endpoint returns, fall back to portal session stamp
-      const stamp = data.stampNumber ?? portalStamp;
+      const stamp = data.stampNumber ?? '';
 
       // Store module session
       sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: (data.username ?? '').toLowerCase(), role: effectiveRole }));
-      onAuth((data.username ?? portalUser).toLowerCase(), effectiveRole, stamp);
+      onAuth((data.username ?? loginUsername).toLowerCase(), effectiveRole, stamp);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed');
     } finally {
@@ -346,33 +333,22 @@ function ModuleLoginForm({ mod, portalUser, portalStamp, isKiosk, onAuth }: Modu
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* Username — editable blank for kiosk sessions; read-only pre-fill for named users */}
             <div className="flex flex-col gap-1.5">
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
-                Username{isKiosk && <span className="ml-1 text-[9px] tracking-widest" style={{ color: 'hsl(var(--portal-status-amber))' }}>KIOSK — ENTER YOUR USERNAME</span>}
+                Username
               </label>
-              {isKiosk ? (
-                <input
-                  ref={usernameRef}
-                  type="text"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Your username"
-                  className={fieldClass}
-                  style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
-                  onFocus={onInputFocus}
-                  onBlur={onInputBlur}
-                  autoComplete="off"
-                />
-              ) : (
-                <input
-                  type="text"
-                  value={portalUser}
-                  readOnly
-                  className={fieldClass}
-                  style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))', opacity: 0.65, cursor: 'not-allowed' }}
-                />
-              )}
+              <input
+                ref={usernameRef}
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Your username"
+                className={fieldClass}
+                style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+                onFocus={onInputFocus}
+                onBlur={onInputBlur}
+                autoComplete="off"
+              />
             </div>
             <div className="flex flex-col gap-1.5">
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Module Passcode</label>
@@ -428,30 +404,15 @@ interface ModuleLoginGateProps {
  */
 export default function ModuleLoginGate({ module: mod, onAuth, children }: ModuleLoginGateProps) {
   const [portalUser, setPortalUser] = useState<string | null>(null);
-  const [portalStamp, setPortalStamp] = useState('');
-  const [isKiosk, setIsKiosk] = useState(false);
   const [moduleAuthed, setModuleAuthed] = useState(false);
   const [ready, setReady] = useState(false);
 
-  // Kiosk: clear module session on unmount so the next user must re-login.
-  // Must be declared here — before any conditional returns — to satisfy the
-  // Rules of Hooks (hooks must run unconditionally on every render).
-  // Named users: isKiosk is false so the cleanup is a no-op.
-  useEffect(() => {
-    if (!isKiosk) return;
-    return () => {
-      sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
-    };
-  }, [isKiosk, mod]);
+
 
   useEffect(() => {
     // SSR-safe: read sessionStorage only on client
     const portal = sessionStorage.getItem(PORTAL_SESSION_KEY);
-    const stamp  = sessionStorage.getItem('lst_portal_stamp') ?? '';
-    const kiosk  = sessionStorage.getItem('lst_portal_kiosk') === '1';
     setPortalUser(portal);
-    setPortalStamp(stamp);
-    setIsKiosk(kiosk);
 
     if (portal) {
       // Portal role is always authoritative.
@@ -558,9 +519,6 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
     return (
       <ModuleLoginForm
         mod={mod}
-        portalUser={portalUser}
-        portalStamp={portalStamp}
-        isKiosk={isKiosk}
         onAuth={(username, role, stamp) => {
           setModuleAuthed(true);
           onAuth(username, role, stamp);
