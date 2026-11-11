@@ -1635,19 +1635,34 @@ function RecordsTab() {
   const [workOrders, setWorkOrders] = useState<WorkOrderRow[]>([]);
   const [loading, setLoading]       = useState(true);
   const [showRegistry, setShowRegistry] = useState(false);
+  const [logSearch, setLogSearch]   = useState('');
+
+  const loadHistory = useCallback((search: string) => {
+    setLoading(true);
+    const qs = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+    fetch(`/api/admin/planning-history${qs}`).then(r => r.json())
+      .then((h: HistoryRow[]) => setHistory(Array.isArray(h) ? h : []))
+      .finally(() => setLoading(false));
+  }, []);
 
   const load = useCallback(() => {
     setLoading(true);
     Promise.all([
-      fetch('/api/admin/planning-history').then(r => r.json()),
+      fetch(`/api/admin/planning-history${logSearch.trim() ? `?search=${encodeURIComponent(logSearch.trim())}` : ''}`).then(r => r.json()),
       fetch('/api/admin/aircraft').then(r => r.json()),
       fetch('/api/admin/tasks').then(r => r.json()),
       fetch('/api/admin/work-orders').then(r => r.json()),
     ]).then(([h, a, t, w]) => {
       setHistory(Array.isArray(h) ? h : []); setAircraft(Array.isArray(a) ? a : []); setTasks(Array.isArray(t) ? t : []); setWorkOrders(Array.isArray(w) ? w : []);
     }).finally(() => setLoading(false));
-  }, []);
+  }, [logSearch]);
   useEffect(() => { load(); }, [load]);
+
+  // Debounce search — re-fetch history 400ms after user stops typing
+  useEffect(() => {
+    const t = setTimeout(() => loadHistory(logSearch), 400);
+    return () => clearTimeout(t);
+  }, [logSearch, loadHistory]);
 
   const actionColor = (action: string) => {
     if (action === 'added')       return 'hsl(var(--portal-status-green))';
@@ -1681,9 +1696,19 @@ function RecordsTab() {
 
       {/* Change log */}
       <div>
-        <p className="text-[10px] tracking-widest uppercase font-mono mb-2" style={{ color: 'hsl(var(--primary))' }}>
-          📋 Change Log — newest first
-        </p>
+        <div className="flex items-center justify-between gap-3 mb-2 flex-wrap">
+          <p className="text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            📋 Change Log — newest first
+          </p>
+          <input
+            type="text"
+            value={logSearch}
+            onChange={e => setLogSearch(e.target.value)}
+            placeholder="Search by name, ID, task…"
+            className="text-xs font-mono rounded px-2 py-1 w-52"
+            style={{ border: '1px solid hsl(var(--primary) / 0.3)', background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}
+          />
+        </div>
         <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
           <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
             <thead>
