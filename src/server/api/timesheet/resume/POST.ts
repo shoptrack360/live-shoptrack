@@ -13,7 +13,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets, auditLog } from '../../../db/schema.js';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, sql } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { checkActiveSessions, checkActiveSessionsByName } from '../../../lib/active-session-guard.js';
 
@@ -114,6 +114,13 @@ export default async function handler(req: Request, res: Response) {
       .from(taskTimesheets)
       .where(eq(taskTimesheets.id, insertId))
       .limit(1);
+
+    // Retire the old paused row so it no longer appears in the paused panel.
+    // Mark it COMPLETE with the same dateTimeOut it already has — the elapsed
+    // time was already accumulated into priorSeconds on the new active row.
+    await db.execute(sql.raw(
+      `UPDATE task_timesheets SET status = 'COMPLETE' WHERE id = ${pausedRowId} AND tenant_id = ${tenant.id}`
+    ));
 
     // Audit log
     try {

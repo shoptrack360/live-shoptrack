@@ -11621,6 +11621,38 @@
       "classifiedAt": 1794385129922,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794385123857_file_Epkns_HTRS.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a time-tracking or job management interface showing a clock-in form and active session details. User is providing this as a reference to illustrate a technical issue or bug with a persistent job card.",
+      "fileName": "screenshot-2026-11-11T08-21-10.jpg",
+      "classifiedAt": 1794385492092,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794385271153_file_VHza4VQKBY.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a task management interface showing paused and active sessions with job card details. User is providing this as a reference to illustrate a technical issue or bug with an older job card not disappearing.",
+      "fileName": "screenshot-2026-11-11T08-23-22.jpg",
+      "classifiedAt": 1794385492122,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794385403309_file_seOp3LaBk4.jpg"
     }
   ]
 }
