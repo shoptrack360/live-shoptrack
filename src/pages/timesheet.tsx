@@ -737,6 +737,8 @@ export default function TimesheetPage() {
   // and the NCR/Rec panels). The task panel uses this filtered view so an admin
   // does not see every tech's active card alongside their own.
   const myActiveSessions = activeSessions.filter(r => {
+    // Task Work tab only — exclude shop-ncr and rec-ncr sessions
+    if (r.ncrNumber != null || r.aircraftNumber === 'REC-NCR') return false;
     if (isAdminRole) return r.name.toLowerCase() === myName;
     return r.stampNumber === myStamp;
   });
@@ -1023,12 +1025,12 @@ export default function TimesheetPage() {
                     />
                   </div>
 
-                  {/* Right — Active Sessions */}
+                  {/* Right — Active Sessions (Shop NCR only) */}
                   <div className="flex flex-col gap-4">
                     <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                       Active Sessions
                     </p>
-                    {activeSessions.length === 0 ? (
+                    {activeSessions.filter(r => r.ncrNumber != null && r.aircraftNumber !== 'REC-NCR').length === 0 ? (
                       <div
                         className="rounded-sm p-6 flex items-center justify-center"
                         style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--portal-status-amber) / 0.2)' }}
@@ -1039,7 +1041,7 @@ export default function TimesheetPage() {
                       </div>
                     ) : (
                       <AnimatePresence>
-                        {activeSessions.map(row => (
+                        {activeSessions.filter(r => r.ncrNumber != null && r.aircraftNumber !== 'REC-NCR').map(row => (
                           <ActiveCard
                             key={row.id}
                             row={row}
@@ -1150,12 +1152,12 @@ export default function TimesheetPage() {
                     />
                   </div>
 
-                  {/* Right — Active Sessions */}
+                  {/* Right — Active Sessions (Rec NCR only) */}
                   <div className="flex flex-col gap-4">
                     <p className="text-[10px] tracking-[0.25em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
                       Active Sessions
                     </p>
-                    {activeSessions.length === 0 ? (
+                    {activeSessions.filter(r => r.aircraftNumber === 'REC-NCR').length === 0 ? (
                       <div
                         className="rounded-sm p-6 flex items-center justify-center"
                         style={{ background: 'hsl(var(--card))', border: '1px dashed hsl(var(--portal-status-amber) / 0.2)' }}
@@ -1166,7 +1168,7 @@ export default function TimesheetPage() {
                       </div>
                     ) : (
                       <AnimatePresence>
-                        {activeSessions.map(row => (
+                        {activeSessions.filter(r => r.aircraftNumber === 'REC-NCR').map(row => (
                           <ActiveCard
                             key={row.id}
                             row={row}

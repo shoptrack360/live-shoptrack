@@ -11472,6 +11472,38 @@
       "classifiedAt": 1794380950752,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794380905295_file_w3LU13J0an.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet admin interface showing task work tabs, active sessions, and a shop NCR log. User is providing this as a reference to clarify a UI distinction (task card vs. inspection card) for feedback or correction.",
+      "fileName": "screenshot-2026-11-11T07-13-11.jpg",
+      "classifiedAt": 1794381227592,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794381192027_file_G1rOGTDGUk.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet admin interface showing task work, shop NCR, and receiving NCR tabs with active sessions and NCR logs. User is providing this as a reference to clarify a distinction between task cards and inspection cards.",
+      "fileName": "screenshot-2026-11-11T07-12-41.jpg",
+      "classifiedAt": 1794381227641,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794381162203_file_d8989k_Sox.jpg"
     }
   ]
 }
