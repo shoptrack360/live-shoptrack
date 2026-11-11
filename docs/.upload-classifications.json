@@ -11061,6 +11061,22 @@
       "classifiedAt": 1794365457629,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794365453230_file_qb3ik8rGey.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin change log interface showing timesheet rework corrections and task records. User is providing this as a reference point for feedback or discussion, not requesting it be placed on a website.",
+      "fileName": "screenshot-2026-11-11T03-10-53.jpg",
+      "classifiedAt": 1794366679317,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794366653357_file_XWe3G_wkQf.jpg"
     }
   ]
 }
