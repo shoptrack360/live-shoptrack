@@ -33,6 +33,11 @@ const poolConnection = mysql.createPool({
   waitForConnections: true,
   connectionLimit,
   queueLimit: 0,
+  // Keep idle connections alive so the MySQL server's wait_timeout
+  // does not silently drop them and cause EPIPE / ER_CLIENT_INTERACTION_TIMEOUT
+  // on the next query (which manifests as buttons hanging indefinitely).
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 30_000, // ping every 30 s
 });
 
 export const db = drizzle(poolConnection, { schema, mode: 'default' });
