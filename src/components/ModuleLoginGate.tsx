@@ -500,6 +500,31 @@ export default function ModuleLoginGate({ module: mod, onAuth, children }: Modul
             sessionStorage.removeItem(MODULE_SESSION_KEYS[mod]);
           }
         } catch { /* invalid JSON — re-auth */ }
+      } else {
+        // No cached module session — check if this portal user has pre-approval via the
+        // admin matrix. If they do, bypass the module passcode gate entirely and write a
+        // module session so subsequent navigations also skip the gate.
+        // This is the normal path for a tech who was pre-approved on the Admin Users page.
+        const currentPortalUser = portal.toLowerCase();
+        const allowed = ALLOWED_ROLES[mod];
+        if (allowed.includes(portalRole)) {
+          // Role is in the hardcoded allow list — bypass immediately.
+          sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: currentPortalUser, role: portalRole }));
+          setModuleAuthed(true);
+          onAuth(currentPortalUser, portalRole, '');
+          setReady(true);
+          return;
+        }
+        // Role not in hardcoded list — check the admin matrix.
+        checkMatrixAccess(mod).then((matrixApproved) => {
+          if (matrixApproved) {
+            sessionStorage.setItem(MODULE_SESSION_KEYS[mod], JSON.stringify({ username: currentPortalUser, role: portalRole }));
+            setModuleAuthed(true);
+            onAuth(currentPortalUser, portalRole, '');
+          }
+          setReady(true);
+        }).catch(() => setReady(true));
+        return; // setReady called inside the async branch above
       }
     }
     setReady(true);
