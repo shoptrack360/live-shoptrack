@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets, auditLog, taskPlanning } from '../../../db/schema.js';
-import { and, eq, isNotNull, isNull, ne } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 
@@ -37,39 +37,9 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'Already paused' });
     }
 
-    // ── Pause guard: only one paused row allowed per tech at a time ───────────
-    if (finalStatus === 'IN PROGRESS') {
-      const rawHeader = req.headers['x-portal-token'];
-      const portalToken = Array.isArray(rawHeader) ? rawHeader[0] : (rawHeader ?? '');
-      const session = await validatePortalTokenAsync(portalToken);
-      const isAdminRole = session ? ['admin', 'system', 'owner'].includes(session.role.toLowerCase()) : false;
-
-      // Determine the identifier to check by — stamp for techs, name for admins
-      const checkByStamp = existing.stampNumber && !isAdminRole;
-
-      const alreadyPaused = await db
-        .select({ id: taskTimesheets.id })
-        .from(taskTimesheets)
-        .where(
-          and(
-            eq(taskTimesheets.tenantId, tenant.id),
-            checkByStamp
-              ? eq(taskTimesheets.stampNumber, existing.stampNumber)
-              : eq(taskTimesheets.name, existing.name),
-            eq(taskTimesheets.status, 'IN PROGRESS'),
-            isNotNull(taskTimesheets.dateTimeOut),   // already paused
-            ne(taskTimesheets.id, Number(id)),        // not this row
-          )
-        )
-        .limit(1);
-
-      if (alreadyPaused.length > 0) {
-        return res.status(409).json({
-          error: 'You already have a paused task. Resume or complete it before pausing another.',
-          code: 'ALREADY_PAUSED',
-        });
-      }
-    }
+    // Multiple paused rows are allowed — a tech may pause task A, clock in to
+    // task B, then pause task B as well. Both paused cards remain visible and
+    // either can be resumed independently. No guard needed here.
 
     // For a paused row being completed: keep the existing dateTimeOut and totalHours
     // (they were already set correctly at pause time, including priorSeconds accumulation).

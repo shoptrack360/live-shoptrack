@@ -49,32 +49,65 @@ export default async function handler(req: Request, res: Response) {
     // mode: 'task' (default) | 'shop-ncr' | 'rec-ncr'
     const mode: string = String(req.body.mode ?? 'task').trim();
 
-    // ── One active session rule ───────────────────────────────────────────────
-    // Resolve stampNumber early — it's present in all three mode bodies
+    // ── Auto-pause any currently active session ─────────────────────────────
+    // When a tech clocks in to a second task, their currently active session is
+    // automatically paused rather than blocked. This allows two (or more) paused
+    // cards to coexist — the tech can resume either one independently.
+    // Only active rows (dateTimeOut IS NULL, status IN PROGRESS) are auto-paused;
+    // already-paused rows are left untouched.
     const rawStamp = String(req.body.stampNumber ?? '').trim();
+    let autoPausedRow: { id: number; logId: string; taskNumber: string | null; aircraftNumber: string | null } | null = null;
 
     if (rawStamp) {
-      // Normal tech: guard by stamp number
       const conflict = await checkActiveSessions(tenant.id, rawStamp);
       if (conflict) {
-        return res.status(409).json({
-          error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,
-          code: 'ALREADY_CLOCKED_IN',
-          conflict,
-        });
+        // Auto-pause the active row by writing dateTimeOut = now
+        const now = new Date();
+        const [activeRow] = await db
+          .select({ id: taskTimesheets.id, logId: taskTimesheets.logId, taskNumber: taskTimesheets.taskNumber, aircraftNumber: taskTimesheets.aircraftNumber, dateTimeIn: taskTimesheets.dateTimeIn, priorSeconds: taskTimesheets.priorSeconds })
+          .from(taskTimesheets)
+          .where(and(
+            eq(taskTimesheets.tenantId, tenant.id),
+            eq(taskTimesheets.stampNumber, rawStamp),
+            eq(taskTimesheets.status, 'IN PROGRESS'),
+            isNull(taskTimesheets.dateTimeOut),
+          ))
+          .limit(1);
+        if (activeRow) {
+          const segMs = now.getTime() - new Date(activeRow.dateTimeIn).getTime();
+          const totalMs = segMs + (activeRow.priorSeconds ?? 0) * 1000;
+          const totalHours = (totalMs / (1000 * 60 * 60)).toFixed(2);
+          await db.update(taskTimesheets)
+            .set({ dateTimeOut: now, totalHours, status: 'IN PROGRESS' })
+            .where(eq(taskTimesheets.id, activeRow.id));
+          autoPausedRow = { id: activeRow.id, logId: activeRow.logId, taskNumber: activeRow.taskNumber, aircraftNumber: activeRow.aircraftNumber };
+        }
       }
     } else if (isAdminRole && session) {
-      // Admin/system/owner have no stamp — guard by name instead so they can't
-      // accumulate unlimited simultaneous active sessions
       const adminName = String(req.body.name ?? session.username ?? '').trim();
       if (adminName) {
         const conflict = await checkActiveSessionsByName(tenant.id, adminName);
         if (conflict) {
-          return res.status(409).json({
-            error: `You are currently clocked in to ${conflict.label}. Please clock out before starting a new session.`,
-            code: 'ALREADY_CLOCKED_IN',
-            conflict,
-          });
+          const now = new Date();
+          const [activeRow] = await db
+            .select({ id: taskTimesheets.id, logId: taskTimesheets.logId, taskNumber: taskTimesheets.taskNumber, aircraftNumber: taskTimesheets.aircraftNumber, dateTimeIn: taskTimesheets.dateTimeIn, priorSeconds: taskTimesheets.priorSeconds })
+            .from(taskTimesheets)
+            .where(and(
+              eq(taskTimesheets.tenantId, tenant.id),
+              sql`LOWER(name) = ${adminName.toLowerCase()}`,
+              eq(taskTimesheets.status, 'IN PROGRESS'),
+              isNull(taskTimesheets.dateTimeOut),
+            ))
+            .limit(1);
+          if (activeRow) {
+            const segMs = now.getTime() - new Date(activeRow.dateTimeIn).getTime();
+            const totalMs = segMs + (activeRow.priorSeconds ?? 0) * 1000;
+            const totalHours = (totalMs / (1000 * 60 * 60)).toFixed(2);
+            await db.update(taskTimesheets)
+              .set({ dateTimeOut: now, totalHours, status: 'IN PROGRESS' })
+              .where(eq(taskTimesheets.id, activeRow.id));
+            autoPausedRow = { id: activeRow.id, logId: activeRow.logId, taskNumber: activeRow.taskNumber, aircraftNumber: activeRow.aircraftNumber };
+          }
         }
       }
     }
@@ -135,7 +168,7 @@ export default async function handler(req: Request, res: Response) {
         });
       } catch { /* non-fatal */ }
 
-      return res.status(201).json(row);
+      return res.status(201).json({ ...row, autoPausedRow });
     }
 
     // ── REC NCR clock-in ──────────────────────────────────────────────────────
@@ -203,7 +236,7 @@ export default async function handler(req: Request, res: Response) {
         });
       } catch { /* non-fatal */ }
 
-      return res.status(201).json(row);
+      return res.status(201).json({ ...row, autoPausedRow });
     }
 
     // ── TASK clock-in (default) ───────────────────────────────────────────────
@@ -372,7 +405,7 @@ export default async function handler(req: Request, res: Response) {
       });
     } catch { /* non-fatal — don't fail the clock-in */ }
 
-    return res.status(201).json(row);
+    return res.status(201).json({ ...row, autoPausedRow });
   } catch (error) {
     return res.status(500).json({ error: 'Clock-in failed', message: String(error) });
   }

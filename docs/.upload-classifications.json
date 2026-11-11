@@ -11653,6 +11653,22 @@
       "classifiedAt": 1794385492122,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794385403309_file_seOp3LaBk4.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a time-tracking application UI showing paused and active task sessions with clock-in/out controls. User is providing this as a reference to explain a bug or UX issue with pause/resume logic across multiple task cards.",
+      "fileName": "screenshot-2026-11-11T08-29-46.jpg",
+      "classifiedAt": 1794386176743,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794385786534_file_kpq4eoRJ-P.jpg"
     }
   ]
 }

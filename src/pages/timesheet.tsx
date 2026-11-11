@@ -442,7 +442,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
 interface ActiveCardProps {
   row: TimesheetRow;
   onClockOut: (id: number, status: 'IN PROGRESS' | 'COMPLETE') => void;
-  onResume: (row: TimesheetRow) => void;
+  onResume: (row: TimesheetRow, resumedFromId: number) => void;
   clockingOut: boolean;
   isReadOnly?: boolean;
   hidePauseResume?: boolean;
@@ -473,7 +473,7 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
         throw new Error(data.error || 'Resume failed');
       }
       const newRow: TimesheetRow = await res.json();
-      onResume(newRow);
+      onResume(newRow, row.id);
     } catch (err) {
       setResumeError(err instanceof Error ? err.message : 'Resume failed');
       setResuming(false);
@@ -731,9 +731,8 @@ export default function TimesheetPage() {
       if (isAdminRole) return r.name.toLowerCase() === myName;
       return r.stampNumber === myStamp;
     });
-    // Only show the single most-recent paused row — ghost rows from before the
-    // one-paused guard was in place should not stack up in the UI.
-    return rows.slice(0, 1);
+    // Multiple paused rows are allowed — show all of them.
+    return rows;
   })();
 
   // Active sessions shown in the task panel: scoped to the current user only.
@@ -757,20 +756,32 @@ export default function TimesheetPage() {
     setTimeout(() => setToast(''), 3000);
   }
 
-  function handleClockInSuccess(row: TimesheetRow) {
-    setActiveSessions(prev => [row, ...prev]);
-    setAllRows(prev => [row, ...prev]);
-    showToast(`✓ ${row.name} clocked in — ${row.logId}`);
+  function handleClockInSuccess(row: TimesheetRow & { autoPausedRow?: { id: number } | null }) {
+    const { autoPausedRow, ...newRow } = row;
+    // If the server auto-paused an active row, update it in local state so the
+    // paused card appears immediately without waiting for the next poll.
+    if (autoPausedRow) {
+      setActiveSessions(prev => prev.map(r =>
+        r.id === autoPausedRow.id ? { ...r, dateTimeOut: new Date().toISOString() } : r
+      ));
+      setAllRows(prev => prev.map(r =>
+        r.id === autoPausedRow.id ? { ...r, dateTimeOut: new Date().toISOString() } : r
+      ));
+    }
+    setActiveSessions(prev => [newRow as TimesheetRow, ...prev]);
+    setAllRows(prev => [newRow as TimesheetRow, ...prev]);
+    showToast(`✓ ${newRow.name} clocked in — ${newRow.logId}`);
   }
 
-  function handleResumeSuccess(newRow: TimesheetRow) {
-    // Remove the paused row (same stamp+name) from activeSessions/allRows, add the new active row
+  function handleResumeSuccess(newRow: TimesheetRow, resumedFromId: number) {
+    // Remove only the specific paused row that was resumed (by id), not all paused rows.
+    // Other paused cards for the same user must remain visible.
     setActiveSessions(prev => {
-      const filtered = prev.filter(r => !(r.stampNumber === newRow.stampNumber && r.name === newRow.name && r.dateTimeOut !== null));
+      const filtered = prev.filter(r => r.id !== resumedFromId);
       return [newRow, ...filtered];
     });
     setAllRows(prev => {
-      const filtered = prev.filter(r => !(r.stampNumber === newRow.stampNumber && r.name === newRow.name && r.dateTimeOut !== null));
+      const filtered = prev.filter(r => r.id !== resumedFromId);
       return [newRow, ...filtered];
     });
     showToast(`▶ ${newRow.name} resumed — ${newRow.logId}`);
