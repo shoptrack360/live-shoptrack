@@ -1,0 +1,439 @@
+Activate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting selection state Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting selection state Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting selection state Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Empty selection - clearing state
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting selection state Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Empty selection - clearing state
+ [DEFAULT.AgentGenericService]: DEBUG : Received message Object
+ [DEFAULT.coreclients.valueRequester.AgentGeneric]: WARN : Got result for unknown request or request has already expired. Object
+printToConsole @ 99794.libs.chunk.js:1
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting selection state Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Empty selection - clearing state
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting selection state Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Empty selection - clearing state
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting selection state Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting selection state Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Empty selection - clearing state
+ [DEFAULT.AgentGenericService]: DEBUG : Received message Object
+ [DEFAULT.coreclients.valueRequester.AgentGeneric]: WARN : Got result for unknown request or request has already expired. Object
+printToConsole @ 99794.libs.chunk.js:1
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting selection state Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Event emitted and state updated
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleSelectionChange called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Empty selection - clearing state
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [VisualContext] Timeout: No response from iframe after 500ms - check VITE_PARENT_ORIGIN is set correctly
+e @ fs.js:2
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+2 Invalid key/value pair found in Traffic's custom properties (tData). Objects, arrays, and functions are not supported.
+
+Key: 'productSubscriptions' Value: '' Type: 'object'.
+e @ fs.js:2
+2 [DEFAULT]: WARN : Using DEFAULT root logger
+printToConsole @ 99794.libs.chunk.js:1
+ [Telemetry.TS.AgentsExperimentationService]: WARN : Requested gate not found in ALL_GATES:  personalized_humanizer_agent_poc_gate
+printToConsole @ 99794.libs.chunk.js:1
+ [Telemetry.TS.AgentsExperimentationService]: WARN : Requested experiment not found in ALL_EXPERIMENTS:  personalized_humanizer_v1
+printToConsole @ 99794.libs.chunk.js:1
+ cds-loader: direct API log transport failed: TypeError: Failed to fetch
+    at 7404-8a2b10937e463948.js:19:82740
+    at new Promise (<anonymous>)
+    at window.fetch (7404-8a2b10937e463948.js:19:82651)
+    at e (fs.js:2:35658)
+    at n.<computed>.n.<computed> (5201-01a7eaa69c1b3430.js:1:2436)
+    at scc-web-vitals.min.js:1:2809
+    at new Promise (<anonymous>)
+    at fetch (scc-web-vitals.min.js:1:2765)
+    at window.fetch (98c97aa.godaddyUnifiedPlansAndPricingLibraryEsm.es.js:23:135186)
+    at s (7404-8a2b10937e463948.js:1:160421)
+e @ fs.js:2
+ data = Object
+ data = Object
+ data = Object
+ pixel already configured.
+e @ fs.js:2
+ Snowplow: sp already exists
+e @ fs.js:2
+ Error CL001: Multiple Clarity tags detected.
+e @ fs.js:2
+99794.libs.chunk.js:1 [DEFAULT]: WARN : Using DEFAULT root logger
+printToConsole @ 99794.libs.chunk.js:1
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : handleContextAvailable called Object
+ [DEFAULT.ExplainerAgent.PageLoadActivate]: DEBUG : Setting page context Object
+ grm ERROR [AgentsReconnectingMessageBusRouterClient] ░░ Failed to reconnect to message bus server Error: Extension context invalidated.
+    at new ChromeContentScriptPort (Grammarly-check.js:1:381060)
+    at GenericContentScriptMessageApiImpl.createPortConnection (Grammarly-check.js:1:401791)
+    at createContentScriptPort (Agents-MessageBusClient.common.chunk.js:1:720)
+    at o (Agents-MessageBusClient.common.chunk.js:1:3765)
+    at v._getNewPort (Agents-MessageBusClient.common.chunk.js:1:3069)
+    at Agents-MessageBusClient.common.chunk.js:1:2341
+    at e._subscribe (Grammarly-check.js:1:206391)
+    at e._trySubscribe (Grammarly-check.js:1:196220)
+    at Grammarly-check.js:1:196143
+    at s (Grammarly-check.js:1:228884)
+write @ Grammarly-check.js:1
+ grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Grammarly-check.js:1:385593
+    at dispose (AAA-initAssistant.common.chunk.js:1:59585)
+    at dispose (AAA-initAssistant.common.chunk.js:1:58294)
+    at Object._ [as dispose] (AAA-initAssistant.common.chunk.js:1:58439)
+    at AAA-initAssistant.common.chunk.js:1:184299
+    at Array.forEach (<anonymous>)
+    at Object.ee [as dispose] (AAA-initAssistant.common.chunk.js:1:184286)
+    at Grammarly-check.js:1:273203
+    at Array.forEach (<anonymous>)
+    at AlwaysAvailableAssistantLoader._unload (Grammarly-check.js:1:273175)
+write @ Grammarly-check.js:1
+ grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Grammarly-check.js:1:385593
+    at dispose (AAA-initAssistant.common.chunk.js:1:55237)
+    at dispose (AAA-initAssistant.common.chunk.js:1:58298)
+    at Object._ [as dispose] (AAA-initAssistant.common.chunk.js:1:58439)
+    at AAA-initAssistant.common.chunk.js:1:184299
+    at Array.forEach (<anonymous>)
+    at Object.ee [as dispose] (AAA-initAssistant.common.chunk.js:1:184286)
+    at Grammarly-check.js:1:273203
+    at Array.forEach (<anonymous>)
+    at AlwaysAvailableAssistantLoader._unload (Grammarly-check.js:1:273175)
+write @ Grammarly-check.js:1
+ grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Grammarly-check.js:1:385593
+    at Object.dispose (AAA-initAssistant.common.chunk.js:1:181980)
+    at Object.dispose (AAA-initAssistant.common.chunk.js:1:182161)
+    at AAA-initAssistant.common.chunk.js:1:140783
+    at u (Grammarly-check.js:1:205153)
+    at e.unsubscribe (Grammarly-check.js:1:204038)
+    at t.unsubscribe (Grammarly-check.js:1:201893)
+    at t.unsubscribe (Grammarly-check.js:1:211472)
+    at u (Grammarly-check.js:1:205159)
+    at e.unsubscribe (Grammarly-check.js:1:204038)
+write @ Grammarly-check.js:1
+ grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly-check.js:1:385593)
+    at AAA-initAssistant.common.chunk.js:1:184299
+    at Array.forEach (<anonymous>)
+    at Object.ee [as dispose] (AAA-initAssistant.common.chunk.js:1:184286)
+    at Grammarly-check.js:1:273203
+    at Array.forEach (<anonymous>)
+    at AlwaysAvailableAssistantLoader._unload (Grammarly-check.js:1:273175)
+    at AlwaysAvailableAssistantLoader.dispose (Grammarly-check.js:1:273418)
+    at Grammarly-check.js:1:374882
+    at Array.forEach (<anonymous>)
+write @ Grammarly-check.js:1
+ grm ERROR [AgentsReconnectingMessageBusRouterClient] ░░ Failed to reconnect to message bus server Error: Extension context invalidated.
+    at new ChromeContentScriptPort (Grammarly-check.js:1:381060)
+    at GenericContentScriptMessageApiImpl.createPortConnection (Grammarly-check.js:1:401791)
+    at createContentScriptPort (Agents-MessageBusClient.common.chunk.js:1:720)
+    at o (Agents-MessageBusClient.common.chunk.js:1:3765)
+    at v._getNewPort (Agents-MessageBusClient.common.chunk.js:1:3069)
+    at Agents-MessageBusClient.common.chunk.js:1:2341
+    at e._subscribe (Grammarly-check.js:1:206391)
+    at e._trySubscribe (Grammarly-check.js:1:196220)
+    at Grammarly-check.js:1:196143
+    at s (Grammarly-check.js:1:228884)
+write @ Grammarly-check.js:1
+ grm ERROR [createClientPort] ░░ Error sending message to BG port Error: Extension context invalidated.
+    at ChromeContentScriptPort.postMessage (Grammarly-check.js:1:381205)
+    at Object.send (Agents-MessageBusClient.common.chunk.js:1:4311)
+    at c.send (83065.libs.chunk.js:1:301)
+    at Q.O (83065.libs.chunk.js:1:9551)
+    at Q.C (83065.libs.chunk.js:1:4255)
+    at Object.notifyDispose (83065.libs.chunk.js:1:3882)
+    at 83065.libs.chunk.js:1:10797
+    at DisposableStack.dispose (<anonymous>)
+    at [Symbol.dispose] (83065.libs.chunk.js:1:11277)
+write @ Grammarly-check.js:1
+Grammarly.js:2 grm ERROR [Telemetry.TS.log.Telemetry.TS.PredefinedPromptsAgent.CatalogService] ░░ Prompt catalog stream failed
+write @ Grammarly.js:2
+ [Telemetry.TS.PredefinedPromptsAgent.CatalogService]: ERROR : Prompt catalog stream failed Error: RPC client disposed
+    at 14247.libs.chunk.js:1:6491
+    at DisposableStack.dispose (<anonymous>)
+    at Symbol.dispose.s (14247.libs.chunk.js:1:7606)
+    at DisposableStack.dispose (<anonymous>)
+    at Proxy.<anonymous> (14247.libs.chunk.js:1:4973)
+    at DisposableStack.dispose (<anonymous>)
+    at [Symbol.dispose] (14247.libs.chunk.js:1:20325)
+printToConsole @ 99794.libs.chunk.js:1
+Grammarly.js:2 grm ERROR [AgentsReconnectingMessageBusRouterClient] ░░ Failed to reconnect to message bus server Error: Extension context invalidated.
+    at new dr (Grammarly.js:2:331298)
+    at l.createPortConnection (Grammarly.js:2:332095)
+    at createContentScriptPort (Agents-MessageBusClient.common.chunk.js:1:720)
+    at o (Agents-MessageBusClient.common.chunk.js:1:3765)
+    at v._getNewPort (Agents-MessageBusClient.common.chunk.js:1:3069)
+    at Agents-MessageBusClient.common.chunk.js:1:2341
+    at e._subscribe (69601.common.chunk.js:1:167)
+    at e._trySubscribe (Grammarly.js:2:1956498)
+    at Grammarly.js:2:1956421
+    at o (Grammarly.js:2:2003597)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly.js:2:275360)
+    at Grammarly.js:2:768287
+    at Array.forEach (<anonymous>)
+    at y.dispose (Grammarly.js:2:768260)
+    at h.dispose (Grammarly.js:2:430309)
+    at t.dispose (Grammarly.js:2:1233328)
+    at Object.dispose (Grammarly.js:2:1143916)
+    at Grammarly.js:2:1231931
+    at Array.forEach (<anonymous>)
+    at j._disposeIntegrations (Grammarly.js:2:1231550)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Grammarly.js:2:275360
+    at Object.dispose (Grammarly.js:2:370764)
+    at Grammarly.js:2:370992
+    at Array.forEach (<anonymous>)
+    at i (Grammarly.js:2:370979)
+    at Object.dispose (Grammarly.js:2:371282)
+    at Grammarly.js:2:768287
+    at Array.forEach (<anonymous>)
+    at y.dispose (Grammarly.js:2:768260)
+    at h.dispose (Grammarly.js:2:430309)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Grammarly.js:2:275360
+    at u (Grammarly.js:2:1965431)
+    at e.unsubscribe (Grammarly.js:2:1964316)
+    at [Symbol.dispose] (Agents-getDocumentIntegrationsObservable.common.chunk.js:2:25607)
+    at DisposableStack.dispose (<anonymous>)
+    at Agents-getDocumentIntegrationsObservable.common.chunk.js:2:27776
+    at u (Grammarly.js:2:1965431)
+    at e.unsubscribe (Grammarly.js:2:1964316)
+    at u (Grammarly.js:2:1965437)
+    at e.unsubscribe (Grammarly.js:2:1964316)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly.js:2:275360)
+    at Se.dispose (smartAgentRecommendationService.common.chunk.js:1:97162)
+    at Grammarly.js:2:913892
+    at Array.forEach (<anonymous>)
+    at Se.dispose (Grammarly.js:2:913879)
+    at ln.dispose (Grammarly.js:2:946764)
+    at Grammarly.js:2:768287
+    at Array.forEach (<anonymous>)
+    at y.dispose (Grammarly.js:2:768260)
+    at h.dispose (Grammarly.js:2:430309)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly.js:2:275360)
+    at ln.dispose (Grammarly.js:2:946842)
+    at Grammarly.js:2:768287
+    at Array.forEach (<anonymous>)
+    at y.dispose (Grammarly.js:2:768260)
+    at h.dispose (Grammarly.js:2:430309)
+    at t.dispose (Grammarly.js:2:1233328)
+    at Object.dispose (Grammarly.js:2:1143916)
+    at Grammarly.js:2:1231931
+    at Array.forEach (<anonymous>)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly.js:2:275360)
+    at Grammarly.js:2:768287
+    at Array.forEach (<anonymous>)
+    at y.dispose (Grammarly.js:2:768260)
+    at t.dispose (Grammarly.js:2:1233328)
+    at Grammarly.js:2:1231931
+    at Array.forEach (<anonymous>)
+    at j._disposeIntegrations (Grammarly.js:2:1231550)
+    at j.dispose (Grammarly.js:2:1229152)
+    at Ct.dispose (Grammarly.js:2:250879)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Grammarly.js:2:275360
+    at u (Grammarly.js:2:1965431)
+    at e.unsubscribe (Grammarly.js:2:1964316)
+    at [Symbol.dispose] (Agents-getDocumentIntegrationsObservable.common.chunk.js:2:25607)
+    at DisposableStack.dispose (<anonymous>)
+    at Agents-getDocumentIntegrationsObservable.common.chunk.js:2:27776
+    at u (Grammarly.js:2:1965431)
+    at e.unsubscribe (Grammarly.js:2:1964316)
+    at u (Grammarly.js:2:1965437)
+    at e.unsubscribe (Grammarly.js:2:1964316)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly.js:2:275360)
+    at Se.dispose (smartAgentRecommendationService.common.chunk.js:1:97162)
+    at Grammarly.js:2:913892
+    at Array.forEach (<anonymous>)
+    at Se.dispose (Grammarly.js:2:913879)
+    at ln.dispose (Grammarly.js:2:946764)
+    at Grammarly.js:2:768287
+    at Array.forEach (<anonymous>)
+    at y.dispose (Grammarly.js:2:768260)
+    at t.dispose (Grammarly.js:2:1233328)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly.js:2:275360)
+    at ln.dispose (Grammarly.js:2:946842)
+    at Grammarly.js:2:768287
+    at Array.forEach (<anonymous>)
+    at y.dispose (Grammarly.js:2:768260)
+    at t.dispose (Grammarly.js:2:1233328)
+    at Grammarly.js:2:1231931
+    at Array.forEach (<anonymous>)
+    at j._disposeIntegrations (Grammarly.js:2:1231550)
+    at j.dispose (Grammarly.js:2:1229152)
+write @ Grammarly.js:2
+Grammarly.js:2 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Grammarly.js:2:275360
+    at Object.dispose (Grammarly.js:2:298216)
+    at Grammarly.js:2:310207
+    at Array.forEach (<anonymous>)
+    at di.dispose (Grammarly.js:2:310179)
+    at Hi.unload (Grammarly.js:2:317658)
+    at Grammarly.js:2:316189
+    at n (Grammarly.js:2:1458462)
+    at Grammarly.js:2:1458369
+    at Grammarly.js:2:1422489
+write @ Grammarly.js:2
+Grammarly-check.js:1 grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly-check.js:1:385593)
+    at AAA-initAssistant.common.chunk.js:1:184528
+    at Array.forEach (<anonymous>)
+    at Object.dispose (AAA-initAssistant.common.chunk.js:1:184515)
+    at Grammarly-check.js:1:273203
+    at Array.forEach (<anonymous>)
+    at AlwaysAvailableAssistantLoader._unload (Grammarly-check.js:1:273175)
+    at AlwaysAvailableAssistantLoader.dispose (Grammarly-check.js:1:273418)
+    at Grammarly-check.js:1:374882
+    at Array.forEach (<anonymous>)
+write @ Grammarly-check.js:1
+ grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly-check.js:1:385593)
+    at AAA-initAssistant.common.chunk.js:1:184528
+    at Array.forEach (<anonymous>)
+    at Object.dispose (AAA-initAssistant.common.chunk.js:1:184515)
+    at Grammarly-check.js:1:273203
+    at Array.forEach (<anonymous>)
+    at AlwaysAvailableAssistantLoader._unload (Grammarly-check.js:1:273175)
+    at AlwaysAvailableAssistantLoader.dispose (Grammarly-check.js:1:273418)
+    at Grammarly-check.js:1:374882
+    at Array.forEach (<anonymous>)
+write @ Grammarly-check.js:1
+ grm ERROR [ChromeMV3SessionStorageApiImpl] ░░ error removing session storage listener Error: Extension context invalidated.
+    at Object.dispose (Grammarly-check.js:1:385593)
+    at AAA-initAssistant.common.chunk.js:1:184528
+    at Array.forEach (<anonymous>)
+    at Object.dispose (AAA-initAssistant.common.chunk.js:1:184515)
+    at Grammarly-check.js:1:273203
+    at Array.forEach (<anonymous>)
+    at AlwaysAvailableAssistantLoader._unload (Grammarly-check.js:1:273175)
+    at AlwaysAvailableAssistantLoader.dispose (Grammarly-check.js:1:273418)
+    at Grammarly-check.js:1:374882
+    at Array.forEach (<anonymous>)
+write @ Grammarly-check.js:1
+ [vite] connecting...
+client:789 [vite] connecting...
+ [vite] connected.
+ [DEFAULT]: WARN : Using DEFAULT root logger
+printToConsole @ 99794.libs.chunk.js:1
+client:912 [vite] connected.
+99794.libs.chunk.js:1 [DEFAULT]: WARN : Using DEFAULT root logger
+printToConsole @ 99794.libs.chunk.js:1
+ Unable to process {schema: 'add_virtual_page_view', version: 'v1', data: {…}} 
+
+ cmd: LogPageRequest duplicate page request detected, ignoring duplicate path
+e @ fs.js:2
+C @ scc-c2.min.js:1
+value @ scc-c2.min.js:1
+value @ scc-c2.min.js:1
+(anonymous) @ App.tsx:79
+(anonymous) @ chunk-LSZCYB5D.js?v=adee5bf7:1451
+updateState @ chunk-LSZCYB5D.js?v=adee5bf7:1451
+completeNavigation @ chunk-LSZCYB5D.js?v=adee5bf7:1504
+handleLoaders @ chunk-LSZCYB5D.js?v=adee5bf7:1825
+startNavigation @ chunk-LSZCYB5D.js?v=adee5bf7:1686
+(anonymous) @ chunk-LSZCYB5D.js?v=adee5bf7:1394
+handlePop @ chunk-LSZCYB5D.js?v=adee5bf7:239
+navigateToRoute @ DevelopmentMode.tsx:942
+executeWalk @ DevelopmentMode.tsx:985
+await in executeWalk
+run @ dom-snapshot.ts:20
+enqueue @ dom-snapshot.ts:48
+handleMessage @ DevelopmentMode.tsx:1285
+fs.js:2 Error loading remote css TypeError: Failed to fetch
+e @ fs.js:2
+(anonymous) @ html-to-image.js:692
+Promise.catch
+(anonymous) @ html-to-image.js:691
+(anonymous) @ html-to-image.js:678
+getCSSRules @ html-to-image.js:675
+parseWebFontRules @ html-to-image.js:733
+getWebFontCSS @ html-to-image.js:756
+embedWebFonts @ html-to-image.js:765
+toSvg @ html-to-image.js:782
+await in toSvg
+toCanvas @ html-to-image.js:790
+toPng @ html-to-image.js:818
+captureAndResizeScreenshot @ screenshot.ts:5
+handleMessage @ e8miftci25.preview.c24.airoapp.ai/dev-tools/src/components/DevelopmentMode.tsx:1262
+client:789 [vite] connecting...
+client:912 [vite] connected.
+99794.libs.chunk.js:1 [DEFAULT]: WARN : Using DEFAULT root logger

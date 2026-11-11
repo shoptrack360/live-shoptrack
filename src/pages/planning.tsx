@@ -1203,19 +1203,17 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
   }
 
   async function handleAdd() {
-    console.log('[ET-handleAdd] fired — adding:', adding, 'emp:', employeeName, 'badge:', badgeNumber, 'type:', trainingType);
     if (!employeeName.trim()) { setErr('Employee name required'); return; }
     if (!badgeNumber.trim())  { setErr('Badge number required'); return; }
     if (!trainingType.trim()) { setErr('Training type required'); return; }
 
     const prefix = idPrefix.trim().toUpperCase() || 'TRN';
 
-    // Safety net: never let the button stay stuck longer than 15 seconds
-    const safetyTimer = setTimeout(() => setAdding(false), 15_000);
-
     if (bulkMode) {
       if (selectedTasks.size === 0) { setErr('Select at least one task'); return; }
       setAdding(true); setErr(''); setBulkResult(null);
+      // Safety net: never let the button stay stuck longer than 15 seconds
+      const safetyTimer = setTimeout(() => setAdding(false), 15_000);
       try {
         // Single request — server handles all inserts sequentially with no ID races
         const tasks = Array.from(selectedTasks);
@@ -1253,6 +1251,8 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
 
     // Single add — server auto-generates the trainingId (v2: no next-id pre-fetch)
     setAdding(true); setErr('');
+    // Safety net: never let the button stay stuck longer than 15 seconds
+    const safetyTimer = setTimeout(() => setAdding(false), 15_000);
     try {
       const res = await fetch('/api/admin/employee-training', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
