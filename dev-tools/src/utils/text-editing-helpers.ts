@@ -751,15 +751,46 @@ export function waitForElement(
   };
 }
 
+/**
+ * `accept` decides whether a content-backed match is the element the caller is waiting FOR,
+ * not merely one at the right position. `selector` comes from `generatePreciseSelector`,
+ * which is pure `nth-child`, so a re-render that moved the element resolves it to a sibling
+ * with byte-identical markup. A rejected match keeps the wait open, so the caller's
+ * `onTimeout` is what runs when the element never comes back where it was — a degraded
+ * outcome, but a correct one, where opening the sibling is silently wrong.
+ *
+ * `onTimeout` is told which of the two it was, because they have different causes and the
+ * caller's report is the only place a reader can tell them apart. `'not-rendered'` means nothing
+ * content-backed ever resolved at the selector, so the write may not have reached the page at
+ * all; `'rejected'` means something did, repeatedly, and `accept` turned every one down — the
+ * write landed and the element moved.
+ */
+export const CONTENT_BACKED_TIMEOUT_REASON = {
+  NotRendered: "not-rendered",
+  Rejected: "rejected",
+} as const;
+
+export type ContentBackedTimeoutReason =
+  (typeof CONTENT_BACKED_TIMEOUT_REASON)[keyof typeof CONTENT_BACKED_TIMEOUT_REASON];
+
 export function waitForContentBacked(
   selector: string,
   cb: (el: HTMLElement) => void,
   timeoutMs: number,
+  onTimeout?: (reason: ContentBackedTimeoutReason) => void,
+  accept?: (el: HTMLElement) => boolean,
 ): () => void {
+  // Set by `check` when `accept` refused a content-backed match; read only in the timeout path,
+  // which is where it picks between the two `ContentBackedTimeoutReason` values.
+  let rejectedAMatch: boolean = false;
   const check = (): HTMLElement | null => {
     const el = document.querySelector(selector) as HTMLElement | null;
     if (!el) return null;
-    return resolveContentKeyAtOrWithin(el);
+    const backed: HTMLElement | null = resolveContentKeyAtOrWithin(el);
+    if (!backed) return null;
+    if (accept === undefined || accept(backed)) return backed;
+    rejectedAMatch = true;
+    return null;
   };
 
   const already = check();
@@ -784,6 +815,13 @@ export function waitForContentBacked(
   let timeoutHandle: ReturnType<typeof setTimeout> | null = setTimeout(() => {
     console.debug('[conform] waitForContentBacked timed out', selector);
     observer.disconnect();
+    // A write that landed on disk but never re-rendered is otherwise indistinguishable from
+    // nothing having happened. Conform passes no handler and stays silent; a repair has to report
+    // the outcome either way. No `cancelled` check: cancelling clears this timer, so reaching
+    // here means the wait was still live.
+    onTimeout?.(
+      rejectedAMatch ? CONTENT_BACKED_TIMEOUT_REASON.Rejected : CONTENT_BACKED_TIMEOUT_REASON.NotRendered,
+    );
   }, timeoutMs);
 
   return () => {

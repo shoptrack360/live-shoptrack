@@ -1,5 +1,5 @@
 import { safePostMessage } from "./postMessage";
-import { type ConformTarget } from "./element-detection";
+import { type ConformTarget, type ItemAddress } from "./element-detection";
 import { type ContentUpdatePayload } from "./content-edit-payload";
 
 /**
@@ -264,6 +264,34 @@ export type BusManualEditActionPayload =
 // ── Event map ─────────────────────────────────────────────────────────────
 export type HmrStaleTrigger = "load" | "parent-request";
 
+/**
+ * The outbound-to-builder repair request, paired with {@link REPAIR_ITEM_ID_REPLY}.
+ *
+ * The repair protocol's wire values cross a build boundary — the replies come from the
+ * independently built Builder UI — so they must stay byte-identical to their copies in
+ * `app/src/utils/eventBus.ts`.
+ */
+export const REPAIR_ITEM_ID_OP = {
+  Request: "REPAIR_ITEM_ID_REQUEST",
+} as const;
+
+export type RepairItemIdOp = (typeof REPAIR_ITEM_ID_OP)[keyof typeof REPAIR_ITEM_ID_OP];
+
+/**
+ * The two outbound-to-iframe replies to {@link REPAIR_ITEM_ID_OP.Request}.
+ *
+ * A `Succeeded` reply carries `{ requestId, id? }`, where `id` is the id the repair minted;
+ * `Failed` carries `{ requestId, code? }`. Both extra fields are optional on the wire: an
+ * older build on either side of the boundary omits them, and the receiver falls back to the
+ * behaviour it had before the field existed.
+ */
+export const REPAIR_ITEM_ID_REPLY = {
+  Succeeded: "REPAIR_ITEM_ID_SUCCEEDED",
+  Failed: "REPAIR_ITEM_ID_FAILED",
+} as const;
+
+export type RepairItemIdReply = (typeof REPAIR_ITEM_ID_REPLY)[keyof typeof REPAIR_ITEM_ID_REPLY];
+
 export interface BusEventMap {
   TRACK_EVENT: {
     kind: "click" | "impression";
@@ -365,6 +393,10 @@ export interface BusEventMap {
    *  The builder runs the heal conform and replies with CONFORM_SUCCEEDED or
    *  CONFORM_FAILED via raw window 'message' (not the bus — outbound-to-iframe only). */
   CONFORM_REQUEST: { data: ConformTarget; requestId: string };
+  /** Sent when the user clicks text whose collection item carries an id that cannot anchor a
+   *  content key. The builder re-mints it and replies with one of {@link REPAIR_ITEM_ID_REPLY}
+   *  via raw window 'message'. Addressed by position: the broken id cannot be the address. */
+  [REPAIR_ITEM_ID_OP.Request]: { data: ItemAddress; requestId: string };
   DOM_SNAPSHOT_RESPONSE: { requestId: string; routes: RouteSnapshot[] };
   HMR_EVENT: { kind: "update" | "full-reload" | "error"; timestamp: number; paths?: string[]; reason?: string; error?: string };
   HMR_STALE: { serverChanged: boolean; staleMs: number; trigger: HmrStaleTrigger };

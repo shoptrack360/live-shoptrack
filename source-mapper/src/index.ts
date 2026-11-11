@@ -336,7 +336,11 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
   function buildConcreteContentKey(
     template: string,
     frames: IterationFrame[],
-  ): { key: types.ConditionalExpression; readonly: types.ConditionalExpression } {
+  ): {
+    key: types.ConditionalExpression;
+    readonly: types.ConditionalExpression;
+    itemIdInvalid: types.ConditionalExpression;
+  } {
     const segments: string[] = template.split('[]');
     const reversedFrames: IterationFrame[] = [...frames].reverse();
     const items: Identifier[] = segments.slice(1).map(
@@ -352,6 +356,11 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
       t.memberExpression(t.cloneNode(item), t.identifier('id'))
     );
 
+    // Third copy of the id charset rule, and the only one a `ID_CHARSET` grep misses — here it is
+    // a string argument. `agents/src/tools/content-editor.ts` owns it, `content-plugin/src/keys.ts`
+    // holds the runtime copy; change all three together. This copy runs in the customer's browser
+    // while the server re-verifies a repair against its own, so a stricter copy here stamps
+    // `data-dev-item-id-invalid` on an id the server then refuses as already fine — a dead end.
     const validIds: Expression[] = ids.map((id: types.MemberExpression): Expression =>
       t.logicalExpression(
         '&&',
@@ -392,9 +401,15 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     const key: types.TemplateLiteral = t.templateLiteral(quasis, ids.map((id: types.MemberExpression): types.MemberExpression =>
       t.cloneNode(id)
     ));
+    // Same expression today, returned separately on purpose. `data-dev-content-readonly` is
+    // multi-cause — Text.tsx also sets it for an unresolvable key, a non-string value, and slug or
+    // derived keys — while `data-dev-item-id-invalid` means only that an id in this item's `.map()`
+    // frames cannot anchor an `[@id]` segment. Anything added to the readonly causes must not
+    // widen the repair trigger with it.
     return {
       key: t.conditionalExpression(t.cloneNode(condition), key, t.identifier('undefined')),
-      readonly: t.conditionalExpression(readonlyCondition, t.stringLiteral('true'), t.identifier('undefined')),
+      readonly: t.conditionalExpression(t.cloneNode(readonlyCondition), t.stringLiteral('true'), t.identifier('undefined')),
+      itemIdInvalid: t.conditionalExpression(t.cloneNode(readonlyCondition), t.stringLiteral('true'), t.identifier('undefined')),
     };
   }
 
@@ -1348,6 +1363,10 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
                 t.jsxAttribute(
                   t.jsxIdentifier('data-dev-content-readonly'),
                   t.jsxExpressionContainer(concrete.readonly),
+                ),
+                t.jsxAttribute(
+                  t.jsxIdentifier('data-dev-item-id-invalid'),
+                  t.jsxExpressionContainer(concrete.itemIdInvalid),
                 ),
               );
             }

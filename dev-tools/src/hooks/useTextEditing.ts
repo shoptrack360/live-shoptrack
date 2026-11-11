@@ -1,7 +1,7 @@
-import { type MutableRefObject, useEffect, useState, useCallback, useRef } from "react";
+import { type MutableRefObject, useEffect, useState, useCallback, useRef, type RefObject } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { isOriginAllowed } from "../utils/postMessage";
-import { type BusTextUpdatePayload, send, TextEditErrorCode, trackEventBus } from "../utils/eventBus";
+import { type BusTextUpdatePayload, REPAIR_ITEM_ID_OP, REPAIR_ITEM_ID_REPLY, send, TextEditErrorCode, trackEventBus } from "../utils/eventBus";
 import { t } from "../utils/translations";
 import { trackInlineEdit, trackNonEditableTextAttempt } from "../utils/inline-edit-tracking";
 import {
@@ -14,8 +14,11 @@ import {
   isBodyTextElement,
   resolveContentKey,
   resolveConformTarget,
+  resolveRepairTarget,
+  isWithinItem,
   isInsideNavSurface,
   type ConformTarget,
+  type ItemAddress,
 } from "../utils/element-detection";
 import { trySaveContentEdit } from "../utils/save-text-edit";
 import { setInlineEditActive } from "../utils/inline-edit-activity";
@@ -43,6 +46,8 @@ import {
   createFixedOverlay,
   watchTextReflected,
   waitForContentBacked,
+  CONTENT_BACKED_TIMEOUT_REASON,
+  type ContentBackedTimeoutReason,
   mergeRootAttrsOntoOverlay,
   mergeOriginalClasses,
   injectEditorCss,
@@ -81,32 +86,170 @@ export interface PendingConform extends ConformTarget {
   requestId: string;
 }
 
+/** An in-flight repair of a collection item id that cannot anchor a content key. */
+export interface PendingRepair extends ItemAddress {
+  selector: string;
+  requestId: string;
+}
+
+/**
+ * Whether an in-flight request already covers this click. Compared by address, not by selector,
+ * because a repair invalidates the positional selector. Same item is a duplicate to suppress; a
+ * different one supersedes and sends its own request.
+ *
+ * `expectedItemId` is in the comparison because the mapper peels `filter`/`slice`/`sort`, so two
+ * derived lists over one array share a `collectionKey` and index 0 of each is a different item.
+ * An absent id matches only an absent id — two id-less targets at one index stay a duplicate.
+ */
+function isSameTarget(pend: ItemAddress | null, next: ItemAddress): boolean {
+  return (
+    pend !== null &&
+    pend.collectionKey === next.collectionKey &&
+    pend.itemIndex === next.itemIndex &&
+    pend.expectedItemId === next.expectedItemId
+  );
+}
+
+/**
+ * The conform counterpart of {@link isSameTarget}: whether an in-flight conform already covers
+ * this click.
+ *
+ * Compared at ARRAY granularity, not item, because one conform heals the whole `.map()`.
+ * `conformId` is the array declarator's loc-id, stamped on every item of that array, so it
+ * discriminates two arrays in one page rather than two items. It is optional in the markup, and
+ * `undefined === undefined` treats two id-less targets in one array as the same. A mismatch
+ * supersedes rather than refusing: the branch cancels the earlier waits and sends its own.
+ */
+function isSameConformTarget(pend: ConformTarget | null, next: ConformTarget): boolean {
+  return (
+    pend !== null &&
+    pend.page === next.page &&
+    pend.arrayName === next.arrayName &&
+    pend.conformId === next.conformId
+  );
+}
+
+/**
+ * How long a repair or conform request waits for its reply before it is abandoned.
+ *
+ * Generous: the reply crosses the builder, the agents service, a git commit and a preview reload.
+ * Expiring early costs a click; never expiring leaves the item refusing clicks all session.
+ */
+const PENDING_REQUEST_TIMEOUT_MS = 30000;
+
+/** The part of a pending round-trip that settling it needs. */
+interface PendingReopen {
+  selector: string;
+  requestId: string;
+}
+
+/** How a reopen round-trip failed. See {@link handleReopenReply}'s `onFailure`. */
+export const REOPEN_FAILURE = {
+  Refused: "refused",
+  HmrTimeout: "hmr-timeout",
+  IdentityMismatch: "identity-mismatch",
+} as const;
+
+export type ReopenFailure = (typeof REOPEN_FAILURE)[keyof typeof REOPEN_FAILURE];
+
+/**
+ * How a round-trip settled, as {@link handleReopenReply} takes it.
+ *
+ * Not a wire value: each caller maps its own reply type ({@link REPAIR_ITEM_ID_REPLY}, or
+ * `CONFORM_SUCCEEDED` / `CONFORM_FAILED`) onto these two members.
+ */
+export const REOPEN_OUTCOME = {
+  Succeeded: "succeeded",
+  Failed: "failed",
+} as const;
+
+export type ReopenOutcome = (typeof REOPEN_OUTCOME)[keyof typeof REOPEN_OUTCOME];
+
+/**
+ * Settle a round-trip that makes a clicked element editable and then opens it:
+ * the server changed the file, HMR re-renders, and the element becomes
+ * content-backed. Shared by the conform cycle and by an item-id repair, which
+ * have the same shape and the same staleness hazard.
+ *
+ * `canReopen` is a predicate, not a boolean: the reply listener's effect bottoms out at `[]` and
+ * edit mode arrives later by message, so a captured boolean stays at its mount-time `false`.
+ *
+ * Returns `null`, not a no-op, when this reply armed no wait, so the caller can tell "nothing to
+ * cancel" from "cancel this" — a no-op would overwrite the live handle of the newer request and
+ * leave its observer running on the superseded item.
+ *
+ * `accept` lets a caller that knows its own identity reject a match at the right POSITION but the
+ * wrong element, since `pend.selector` is pure `nth-child`. Omitting it keeps the positional
+ * behaviour, which is all a conform can do.
+ *
+ * `onFailure` takes three causes because `accept` adds one: `identity-mismatch` means the write
+ * rendered and the element moved, `hmr-timeout` that nothing resolved there at all, and `refused`
+ * is the server's answer. Reporting the first as the second blames a working HMR pipeline.
+ */
+export function handleReopenReply<P extends PendingReopen>(
+  outcome: ReopenOutcome,
+  incomingRequestId: string | undefined,
+  pendingRef: { current: P | null },
+  startEditing: (el: HTMLElement) => void,
+  waitForContentBackedFn: (
+    selector: string,
+    cb: (el: HTMLElement) => void,
+    timeout: number,
+    onTimeout?: (reason: ContentBackedTimeoutReason) => void,
+    accept?: (el: HTMLElement) => boolean,
+  ) => () => void,
+  canReopen: () => boolean,
+  onFailure?: (pend: P, settled: ReopenFailure) => void,
+  accept?: (el: HTMLElement) => boolean,
+): (() => void) | null {
+  // Ignore stale replies from a previous click (A's reply arriving after user
+  // clicked B) — including stale failures, which must not clear B's ref.
+  if (incomingRequestId !== pendingRef.current?.requestId) return null;
+  const pend: P | null = pendingRef.current;
+  pendingRef.current = null;
+  if (!pend) return null;
+  if (outcome === REOPEN_OUTCOME.Failed) {
+    onFailure?.(pend, REOPEN_FAILURE.Refused);
+    return null;
+  }
+  if (canReopen()) {
+    // After HMR re-render, the same element is now content-backed. Poll briefly
+    // for the element to reappear with a content marker, then open it.
+    // A reply that said it succeeded but never re-renders is the same OUTCOME as an outright
+    // refusal and takes the same path, but it is a different cause — the repair committed —
+    // so it is distinguished for the caller. `onFailure` is called at most once either way.
+    return waitForContentBackedFn(pend.selector, (el: HTMLElement): void => {
+      if (canReopen()) startEditing(el);
+    }, 4000, (reason: ContentBackedTimeoutReason): void =>
+      onFailure?.(
+        pend,
+        reason === CONTENT_BACKED_TIMEOUT_REASON.Rejected
+          ? REOPEN_FAILURE.IdentityMismatch
+          : REOPEN_FAILURE.HmrTimeout,
+      ), accept);
+  }
+  return null;
+}
+
 export function handleConformReply(
   eventType: string,
   incomingRequestId: string | undefined,
   pendingConformRef: { current: PendingConform | null },
   startEditing: (el: HTMLElement) => void,
   waitForContentBackedFn: (selector: string, cb: (el: HTMLElement) => void, timeout: number) => () => void,
-  isEditModeActive: boolean,
-): () => void {
-  if (eventType === "CONFORM_SUCCEEDED") {
-    // Ignore stale replies from a previous click (A's reply arriving after user clicked B)
-    if (incomingRequestId !== pendingConformRef.current?.requestId) return () => {};
-    const pend: PendingConform | null = pendingConformRef.current;
-    pendingConformRef.current = null;
-    if (pend && isEditModeActive) {
-      // After HMR re-render, the same element is now content-backed. Poll briefly
-      // for the element to reappear with a content marker, then open it.
-      return waitForContentBackedFn(pend.selector, (el: HTMLElement) => {
-        if (isEditModeActive) startEditing(el);
-      }, 4000);
-    }
-  } else if (eventType === "CONFORM_FAILED") {
-    // Ignore stale failures — don't clear the ref for a different pending conform
-    if (incomingRequestId !== pendingConformRef.current?.requestId) return () => {};
-    pendingConformRef.current = null; // silent — stays shut off, no error surfaced
-  }
-  return () => {};
+  canReopen: () => boolean,
+): (() => void) | null {
+  if (eventType !== "CONFORM_SUCCEEDED" && eventType !== "CONFORM_FAILED") return null;
+  // No `onFailure`: a conform failure stays silent, which is the behaviour this
+  // path shipped with. A repair failure is not silent — see `reportRepairFailure`.
+  return handleReopenReply(
+    eventType === "CONFORM_SUCCEEDED" ? REOPEN_OUTCOME.Succeeded : REOPEN_OUTCOME.Failed,
+    incomingRequestId,
+    pendingConformRef,
+    startEditing,
+    waitForContentBackedFn,
+    canReopen,
+  );
 }
 
 /** Guards `handleEditResult` against an unrelated concurrent save's ack settling this one. */
@@ -214,6 +357,8 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
   const stateRef = useRef(state);
   stateRef.current = state;
+  const isEditModeActiveRef: RefObject<boolean> = useRef<boolean>(isEditModeActive);
+  isEditModeActiveRef.current = isEditModeActive;
   const updateState = useCallback((patch: Partial<TextEditingState>) => {
     stateRef.current = { ...stateRef.current, ...patch };
     setState((prev) => ({ ...prev, ...patch }));
@@ -231,6 +376,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
   useEffect(() => (): void => setInlineEditActive(false), []);
 
   const pendingConformRef = useRef<PendingConform | null>(null);
+  const pendingRepairRef: RefObject<PendingRepair | null> = useRef<PendingRepair | null>(null);
   const pendingSaveRef = useRef<PendingSave | null>(null);
   // A delegated save this hook settled as failed (Builder's TEXT_EDIT_FAILED at its 120 s watcher, or
   // the 150 s backstop) while its text and the persistent failure indicator stay up. Kept for the
@@ -239,6 +385,81 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
   const settledDelegatedRef: MutableRefObject<PendingSave | null> = useRef<PendingSave | null>(null);
   const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const conformWaitCancelRef = useRef<(() => void) | null>(null);
+  // Its own ref rather than sharing the conform one: the two waits can overlap
+  // across clicks, and overwriting a live cancel leaks its MutationObserver.
+  const repairWaitCancelRef: RefObject<(() => void) | null> = useRef<(() => void) | null>(null);
+  /**
+   * The bound on an unanswered request. Neither reply is guaranteed to arrive — the builder can
+   * drop the message, or the parent frame can navigate — and a pending ref left set makes every
+   * later click on that item a silent no-op until edit mode is toggled.
+   */
+  const pendingRequestTimerRef: RefObject<ReturnType<typeof setTimeout> | null> = useRef<
+    ReturnType<typeof setTimeout> | null
+  >(null);
+  /**
+   * Drops everything an earlier click left behind, so only the newest click can open an editor.
+   * Three things outlive a click:
+   *
+   * - A still-armed reopen wait. A settled reply does not mean none is armed: the observer stays
+   *   live for 4s on HMR, and `startEditing` on the old element first commits the editor it
+   *   replaces, closing the customer's newer one early. `editSessionRef` does not cover this.
+   * - An unsettled pending ref of EITHER kind — the repair and conform refs are separate.
+   * - The unanswered-request timer belonging to the abandoned request.
+   */
+  const cancelPendingReopenWaits: () => void = useCallback((): void => {
+    conformWaitCancelRef.current?.();
+    conformWaitCancelRef.current = null;
+    repairWaitCancelRef.current?.();
+    repairWaitCancelRef.current = null;
+    pendingConformRef.current = null;
+    pendingRepairRef.current = null;
+    if (pendingRequestTimerRef.current !== null) {
+      clearTimeout(pendingRequestTimerRef.current);
+      pendingRequestTimerRef.current = null;
+    }
+  }, []);
+  /**
+   * Release a request whose reply never came, after {@link PENDING_REQUEST_TIMEOUT_MS}.
+   *
+   * Without this the pending ref stays set and the click handler's duplicate-suppression check
+   * ({@link isSameTarget} for a repair, {@link isSameConformTarget} for a conform) silently
+   * ignores every later click on that same target until edit mode is toggled. Keyed on
+   * `requestId`, so a timer firing after its request settled, or after a newer click replaced it,
+   * clears nothing. Cleared by `cancelPendingReopenWaits` and by the exit and unmount effects.
+   */
+  const armPendingRequestTimeout: <P extends PendingReopen>(
+    pendingRef: RefObject<P | null>,
+    requestId: string,
+    onTimeout?: () => void,
+  ) => void = useCallback(
+    <P extends PendingReopen>(
+      pendingRef: RefObject<P | null>,
+      requestId: string,
+      onTimeout?: () => void,
+    ): void => {
+      pendingRequestTimerRef.current = setTimeout((): void => {
+        pendingRequestTimerRef.current = null;
+        if (pendingRef.current?.requestId !== requestId) return;
+        pendingRef.current = null;
+        onTimeout?.();
+      }, PENDING_REQUEST_TIMEOUT_MS);
+    },
+    [],
+  );
+  /**
+   * Whether a settled repair or conform may open its editor. Declines while another editor is
+   * open or saving. Every click path now cancels an earlier wait first — a repair, a conform and
+   * an ordinary click all call `cancelPendingReopenWaits` — so this is the guard for a reply that
+   * arrives while an editor opened by something other than a click is still up, not the only thing
+   * standing between a stale wait and the customer's editor.
+   */
+  const canReopenAfterReply: () => boolean = useCallback(
+    (): boolean =>
+      isEditModeActiveRef.current &&
+      stateRef.current.editingElement === null &&
+      stateRef.current.saveStatus !== "saving",
+    [],
+  );
   const currentSaveTokenRef = useRef<string>("");
   const earlyMutationRef = useRef<{ commitId: string; at: number } | null>(null);
   const earlyObserverCancelRef = useRef<(() => void) | null>(null);
@@ -1013,14 +1234,43 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
           e.stopPropagation();
           return;
         }
-        const conform = resolveConformTarget(rawTarget);
-        if (conform) {
-          if (!pendingConformRef.current) {
+        // A collection item whose id cannot anchor a content key is permanently uneditable until
+        // the id is re-minted: repair it, then open. Same shape as the conform cycle below; order
+        // does not currently matter (a conform target carries no content-key template), but this
+        // is the narrower marker, so it goes first.
+        const repair: ItemAddress | null = resolveRepairTarget(rawTarget);
+        if (repair) {
+          if (!isSameTarget(pendingRepairRef.current, repair)) {
             e.preventDefault();
             e.stopPropagation();
+            // Emitted here because this branch returns before the funnel call at the end of the
+            // block, and `content_readonly` is exactly the population a repair serves. Bounded to
+            // one event per element per tab session, so the refuse path's later call is a no-op.
+            trackNonEditableTextAttempt(rawTarget, e.clientX, e.clientY, resolution);
+            // This click is now the authoritative one, so an earlier request's wait must go.
+            cancelPendingReopenWaits();
+            const requestId: string = Math.random().toString(36).slice(2);
+            const pend: PendingRepair = { ...repair, selector: generatePreciseSelector(rawTarget), requestId };
+            pendingRepairRef.current = pend;
+            send({ type: REPAIR_ITEM_ID_OP.Request, data: repair, requestId });
+            armPendingRequestTimeout(pendingRepairRef, requestId, (): void =>
+              reportRepairFailure(pend, "no-reply"),
+            );
+          }
+          return;
+        }
+
+        const conform = resolveConformTarget(rawTarget);
+        if (conform) {
+          if (!isSameConformTarget(pendingConformRef.current, conform)) {
+            e.preventDefault();
+            e.stopPropagation();
+            cancelPendingReopenWaits();
             const requestId: string = Math.random().toString(36).slice(2);
             pendingConformRef.current = { ...conform, selector: generatePreciseSelector(rawTarget), requestId };
             send({ type: "CONFORM_REQUEST", data: conform, requestId });
+            // No failure report: a conform failure is silent, as this path shipped.
+            armPendingRequestTimeout(pendingConformRef, requestId);
           }
           return;
         }
@@ -1030,12 +1280,38 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
       e.preventDefault();
       e.stopPropagation();
+      // This click is the authoritative one too: an earlier repair's 4s reopen wait is still
+      // armed here, and `canReopenAfterReply` only declines while an editor is open — so once
+      // the customer closes this one, that wait would open an item they have left.
+      cancelPendingReopenWaits();
       startEditing(target, brParent);
     };
 
     document.addEventListener("click", handleClick, true);
     return () => document.removeEventListener("click", handleClick, true);
-  }, [isEditModeActive, cmsInlineEditEnabled, startEditing, dropEditSessionWithDetachedTarget]);
+  }, [isEditModeActive, cmsInlineEditEnabled, startEditing, dropEditSessionWithDetachedTarget, cancelPendingReopenWaits]);
+
+  // ── Repair failures ──
+
+  /**
+   * The single path every non-success repair outcome takes — a refusal, a failed write, an older
+   * per-project image answering 400 `invalid-value`, a repair that never re-rendered, or one that
+   * re-rendered on a different item. Reuses `showIndicator`, the chip the other inline-edit
+   * failures use; a dedicated hand-to-the-agent affordance is deferred to UX review.
+   *
+   * **No chip on `identity-mismatch`.** That outcome IS the proof `pend.selector` no longer
+   * addresses the repaired item, so anchoring there would mark an item that is fine. The event
+   * still fires, as it does when the element has left the DOM and the chip has no rect.
+   */
+  const reportRepairFailure: (pend: PendingRepair, reason: string) => void = useCallback(
+    (pend: PendingRepair, reason: string): void => {
+      trackEventBus.click("devtools.inline_edit.repair_failed", { reason });
+      if (reason === REOPEN_FAILURE.IdentityMismatch) return;
+      const el: HTMLElement | null = document.querySelector<HTMLElement>(pend.selector);
+      if (el) showIndicator(el, "error");
+    },
+    [],
+  );
 
   // ── Listen for save result from parent ──
 
@@ -1044,15 +1320,54 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       if (!isOriginAllowed(event)) return;
       if (!event.data?.type) return;
 
+      if (
+        event.data.type === REPAIR_ITEM_ID_REPLY.Succeeded ||
+        event.data.type === REPAIR_ITEM_ID_REPLY.Failed
+      ) {
+        // The refusal's own bounded code, which `reportRepairFailure` reports instead of the
+        // `refused` marker. The other two reasons come from the wait — see `handleReopenReply`.
+        const refusalCode: string =
+          typeof event.data.code === "string" && event.data.code.length > 0
+            ? event.data.code
+            : "unspecified";
+        // The id the repair minted, which is the only non-positional thing the reply carries and
+        // so the only way `accept` below can refuse a moved sibling. An older Builder's reply
+        // omits it, and the wait then stays positional.
+        const mintedId: string | undefined =
+          typeof event.data.id === "string" && event.data.id.length > 0
+            ? event.data.id
+            : undefined;
+        // Only a reply that armed a wait owns the handle. A stale one returns null and must
+        // leave the live handle alone — see `handleReopenReply`.
+        const armed: (() => void) | null = handleReopenReply(
+          event.data.type === REPAIR_ITEM_ID_REPLY.Succeeded
+            ? REOPEN_OUTCOME.Succeeded
+            : REOPEN_OUTCOME.Failed,
+          event.data.requestId as string | undefined,
+          pendingRepairRef,
+          startEditing,
+          waitForContentBacked,
+          canReopenAfterReply,
+          (pend: PendingRepair, settled: ReopenFailure): void =>
+            reportRepairFailure(pend, settled === REOPEN_FAILURE.Refused ? refusalCode : settled),
+          mintedId === undefined
+            ? undefined
+            : (el: HTMLElement): boolean => isWithinItem(el, mintedId),
+        );
+        if (armed) repairWaitCancelRef.current = armed;
+        return;
+      }
+
       if (event.data.type === "CONFORM_SUCCEEDED" || event.data.type === "CONFORM_FAILED") {
-        conformWaitCancelRef.current = handleConformReply(
+        const armed: (() => void) | null = handleConformReply(
           event.data.type,
           event.data.requestId as string | undefined,
           pendingConformRef,
           startEditing,
           waitForContentBacked,
-          isEditModeActive,
+          canReopenAfterReply,
         );
+        if (armed) conformWaitCancelRef.current = armed;
         return;
       }
 
@@ -1218,20 +1533,27 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
     window.addEventListener("message", handleEditResult);
     return () => window.removeEventListener("message", handleEditResult);
-  }, [cleanupOverlay, settleDelegatedFailure, updateState, startEditing]);
+  }, [
+    cleanupOverlay,
+    settleDelegatedFailure,
+    updateState,
+    startEditing,
+    reportRepairFailure,
+    canReopenAfterReply,
+  ]);
 
   // ── Cleanup on deactivation ──
 
   useEffect(() => {
     if (!isEditModeActive) {
-      conformWaitCancelRef.current?.();
-      conformWaitCancelRef.current = null;
+      cancelPendingReopenWaits();
       pendingConformRef.current = null;
+      pendingRepairRef.current = null;
       if (stateRef.current.editingElement) {
         stopEditing(false);
       }
     }
-  }, [isEditModeActive, stopEditing]);
+  }, [isEditModeActive, stopEditing, cancelPendingReopenWaits]);
 
   // ── Cleanup orphaned editors on mount (HMR can leave them behind) ──
 
@@ -1253,8 +1575,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
-      conformWaitCancelRef.current?.();
-      conformWaitCancelRef.current = null;
+      cancelPendingReopenWaits();
       cleanupEditor();
       cleanupOverlay();
       // A persistent failure indicator (delegated turn failed) outlives its save; it goes with the hook.
@@ -1269,7 +1590,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         activeWatch.finish();
       }
     };
-  }, [cleanupEditor, cleanupOverlay]);
+  }, [cleanupEditor, cleanupOverlay, cancelPendingReopenWaits]);
 
   return {
     editingElement: state.editingElement,

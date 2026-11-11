@@ -262,7 +262,21 @@ export function getTextEditRejectionReason(element: HTMLElement, cmsInlineEditEn
   return passesMarkerGate ? null : "other";
 }
 
-type ContentKeyResolution = { key: string; kind: "copy" | "richText" };
+/**
+ * Which editor a content-backed element takes, read from `data-dev-content-kind`.
+ *
+ * These are that attribute's own text, and they travel on as a content save's `kind` field to the
+ * agents service, which types the same pair as `ContentKind`. Three independently built artifacts
+ * compare these strings, so a rename here needs the other two.
+ */
+export const CONTENT_KIND = {
+  Copy: "copy",
+  RichText: "richText",
+} as const;
+
+export type ContentKind = (typeof CONTENT_KIND)[keyof typeof CONTENT_KIND];
+
+type ContentKeyResolution = { key: string; kind: ContentKind };
 export type ContentKeyResolutionWithElement = ContentKeyResolution & { element: HTMLElement };
 
 /**
@@ -283,7 +297,7 @@ export function resolveOwnContentKey(element: HTMLElement): ContentKeyResolution
 
   const direct: string | null = element.getAttribute("data-dev-content-key");
   const kindAttr: string | null = element.getAttribute("data-dev-content-kind");
-  const kind: "copy" | "richText" = kindAttr === "richText" ? "richText" : "copy";
+  const kind: ContentKind = kindAttr === CONTENT_KIND.RichText ? CONTENT_KIND.RichText : CONTENT_KIND.Copy;
   if (direct) {
     return { key: direct, kind };
   }
@@ -396,17 +410,19 @@ function hasContentKeyAttribution(element: HTMLElement): boolean {
   return element.querySelectorAll("[data-dev-content-key], [data-dev-content-key-template]").length > 0;
 }
 
-function resolveTemplateContentKey(
-  element: HTMLElement,
-  template: string,
-  kind: "copy" | "richText",
-): ContentKeyResolution | null {
-  // Walk ancestors (starting at the element itself) collecting (field, index) pairs.
-  // Supports both self-describing layout (field + index on same element) and
-  // ContentListContext layout (field on wrapper, index on child). Each [] in the
-  // template is resolved left→right by matching the prefix before that [] to a
-  // collected pair's field.
-  const pairs: Array<{ field: string; index: string; id: string | null }> = [];
+interface ListPair {
+  field: string;
+  index: string;
+  id: string | null;
+}
+
+/**
+ * Walk ancestors (starting at `element` itself) collecting (field, index) pairs.
+ * Supports both self-describing layout (field + index on same element) and
+ * ContentListContext layout (field on wrapper, index on child).
+ */
+function collectListPairs(element: HTMLElement): ListPair[] {
+  const pairs: ListPair[] = [];
   let pendingIndex: string | null = null;
   let pendingId: string | null = null;
   let cursor: HTMLElement | null = element;
@@ -434,6 +450,84 @@ function resolveTemplateContentKey(
     }
     cursor = cursor.parentElement;
   }
+  return pairs;
+}
+
+/**
+ * A collection item addressed by position, with an optional id the server checks the address
+ * against before it writes. See {@link ItemAddress.expectedItemId}.
+ */
+export interface ItemAddress {
+  /** Array path, template form with every enclosing `[]` made positional. */
+  readonly collectionKey: string;
+  /** Index of the item itself within that array. */
+  readonly itemIndex: number;
+  /**
+   * The id the clicked item renders right now, for the server to check the address against. Needed
+   * because the index is the `.map` callback's own and the mapper peels `filter`/`slice`/`sort`
+   * (`DERIVE_METHODS`), so a derived list emits identical attributes to the base one.
+   *
+   * Undefined for an absent or empty id attribute — never by itself a mismatch. See
+   * `MutateRequest.expectedItemId`.
+   */
+  readonly expectedItemId?: string;
+}
+
+/**
+ * Address the collection item that owns `element`'s text, by position, plus the id it renders
+ * right now for the server to confirm that position against.
+ *
+ * The id is the defect here, so it cannot also be the address: `resolveTemplateContentKey` prefers
+ * `data-dev-item-id` and would splice the broken id back into the key.
+ *
+ * `element` must carry `data-dev-content-key-template`. Returns null when the template names no
+ * collection, or an enclosing `[]` has no index. Applies no charset rule — which level is broken
+ * is the server's decision.
+ */
+export function resolveItemAddress(element: HTMLElement): ItemAddress | null {
+  const template: string | null = element.getAttribute("data-dev-content-key-template");
+  if (template === null) return null;
+  const segments: string[] = template.split("[]");
+  if (segments.length < 2) return null;
+
+  const pairs: ListPair[] = collectListPairs(element);
+  // Every `[]` resolves to the pair naming its own prefix; a missing one, or a
+  // non-index, means this element is not inside the list the template describes.
+  const resolved: Array<{ index: number; id: string | null }> = [];
+  for (const [i] of segments.slice(1).entries()) {
+    const pair: ListPair | undefined = pairs.find(
+      (p: ListPair): boolean => p.field === segments.slice(0, i + 1).join("[]"),
+    );
+    if (!pair) return null;
+    const index: number = Number(pair.index);
+    if (!Number.isInteger(index) || index < 0) return null;
+    resolved.push({ index, id: pair.id });
+  }
+  // The innermost `[]` is the item itself, so the array path stops before it and
+  // that pair supplies both the index and the id the server checks it against.
+  const innermost: { index: number; id: string | null } = resolved[resolved.length - 1]!;
+  const collectionKey: string = resolved
+    .slice(0, -1)
+    .reduce(
+      (key: string, level: { index: number }, i: number): string =>
+        `${key}[${level.index}]${segments[i + 1]}`,
+      segments[0],
+    );
+  return {
+    collectionKey,
+    itemIndex: innermost.index,
+    ...(innermost.id !== null && innermost.id !== "" ? { expectedItemId: innermost.id } : {}),
+  };
+}
+
+function resolveTemplateContentKey(
+  element: HTMLElement,
+  template: string,
+  kind: ContentKind,
+): ContentKeyResolution | null {
+  // Each [] in the template is resolved left→right by matching the prefix
+  // before that [] to a collected pair's field.
+  const pairs: ListPair[] = collectListPairs(element);
 
   // Substitute each [] left→right. The prefix before the i-th [] is the
   // template-form list path (e.g. "menu.categories[].items"); match it to a
@@ -690,6 +784,52 @@ export function resolveConformTarget(element: HTMLElement): ConformTarget | null
   if (!arrayName || !page) return null;
   const conformId = host.getAttribute("data-dev-conformable-id");
   return conformId ? { page, arrayName, conformId } : { page, arrayName };
+}
+
+/**
+ * Address the collection item to repair for a click on `element`, or null when
+ * the click is not on an item whose id has been marked as unable to anchor a key.
+ *
+ * `data-dev-item-id-invalid` is the only marker meaning "an id in this item's `.map()` frames
+ * cannot anchor an `[@id]` segment". `data-dev-content-readonly` is not usable: Text.tsx also sets
+ * it for causes minting an id would not fix.
+ *
+ * Looked up both ways, like `getTextEditRejectionReason`, because a click often lands on a styling
+ * wrapper above the marked leaf. The caller passes the raw event target.
+ *
+ * A descendant match must BELONG to the clicked item. Nothing filters the click first, so a click
+ * on space owning no text arrives here too, and an unscoped `querySelector` would repair the first
+ * marked item anywhere below it.
+ */
+export function resolveRepairTarget(element: HTMLElement): ItemAddress | null {
+  if (isCommerceManagedContent(element)) return null;
+  const enclosing: HTMLElement | null = element.closest<HTMLElement>("[data-dev-item-id-invalid]");
+  if (enclosing) return resolveItemAddress(enclosing);
+  const below: HTMLElement | null = element.querySelector<HTMLElement>("[data-dev-item-id-invalid]");
+  if (!below) return null;
+  const owner: HTMLElement | null = below.closest<HTMLElement>("[data-dev-content-list-index]");
+  return owner?.contains(element) ? resolveItemAddress(below) : null;
+}
+
+/**
+ * Whether `element` sits inside a collection item carrying `itemId`.
+ *
+ * Checks a repaired item's identity before its editor reopens. A pending repair's saved selector
+ * is purely positional, so a re-render that moved the item — a sort keyed on the very id the
+ * repair changed, a sibling inserted above it — resolves it to a byte-identical different item.
+ *
+ * Every enclosing item is checked, not only the nearest, so the check stays correct if the server
+ * ever widens what it will repair.
+ */
+export function isWithinItem(element: HTMLElement, itemId: string): boolean {
+  for (
+    let cursor: HTMLElement | null = element.closest<HTMLElement>("[data-dev-item-id]");
+    cursor !== null;
+    cursor = cursor.parentElement?.closest<HTMLElement>("[data-dev-item-id]") ?? null
+  ) {
+    if (cursor.getAttribute("data-dev-item-id") === itemId) return true;
+  }
+  return false;
 }
 
 /** Check if a URL is a media slot and extract the slot path */
