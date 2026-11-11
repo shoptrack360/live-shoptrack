@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { woTracker, qaInspections, toolingCertifications } from '../../../db/schema.js';
-import { eq, and, desc } from 'drizzle-orm';
+import { woTracker, toolingCertifications } from '../../../db/schema.js';
+import { eq, and } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { checkActiveSessions } from '../../../lib/active-session-guard.js';
@@ -50,12 +50,8 @@ export default async function handler(req: Request, res: Response) {
     if (!name || (!stampNumber && !isAdminRole) || (!workOrderNumber && !isAdminRole)) {
       return res.status(400).json({ error: 'Missing required fields: name, stampNumber, workOrderNumber' });
     }
-    if (!stepNumber && !isAdminRole) {
-      return res.status(400).json({ error: 'Missing required fields: stepNumber' });
-    }
-
-    // Admin with no step gets a sentinel so the row is still identifiable
-    const resolvedStep = stepNumber ? String(stepNumber).trim() : 'N/A — admin bypass';
+    // Step is optional — WOs may have no defined steps. Use 'N/A' when omitted.
+    const resolvedStep = stepNumber ? String(stepNumber).trim() : 'N/A';
 
     // ── One active session rule ───────────────────────────────────────────────
     // Admin/system/owner have no stamp — guard by name instead
@@ -111,28 +107,14 @@ export default async function handler(req: Request, res: Response) {
 
     const isResume = pausedRow.length > 0;
 
-    // Auto-rework: check only the MOST RECENT QA inspection for this WO# + Step.
-    // A historical rejection that was later followed by an APPROVED result must
-    // not force rework on new clock-ins — same logic as task timesheet.
+    // Rework: inherit from paused row on resume; otherwise honor the manual toggle only.
+    // WO tracker does not auto-force rework from QA rejection — the rejection is
+    // already visible in the log and the tech decides whether the new session is rework.
     let isRework: boolean;
     if (isResume) {
-      isRework = Boolean(pausedRow[0].rework);
+      isRework = pausedRow[0].rework === true || pausedRow[0].rework === (1 as unknown as boolean);
     } else {
-      const latestInspection = await db
-        .select({ result: qaInspections.result })
-        .from(qaInspections)
-        .where(
-          and(
-            eq(qaInspections.tenantId, tenant.id),
-            eq(qaInspections.inspectionType, 'WO_STEP'),
-            eq(qaInspections.workOrderNumber, String(workOrderNumber).trim()),
-            eq(qaInspections.stepNumber, resolvedStep),
-          )
-        )
-        .orderBy(desc(qaInspections.id))
-        .limit(1);
-      const latestIsRejected = latestInspection.length > 0 && latestInspection[0].result === 'REJECTED';
-      isRework = Boolean(rework) || latestIsRejected;
+      isRework = rework === true || rework === 'true';
     }
 
     const logId = generateLogId();

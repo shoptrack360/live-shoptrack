@@ -11839,6 +11839,22 @@
       "classifiedAt": 1794390030465,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794389897939_file_pw7OQ6xurs.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a timesheet module interface showing aircraft work order tracking with columns for step, rework, time in/out, and status. User is providing feedback on functional issues and requesting feature modifications (optional steps, rework logging bug).",
+      "fileName": "screenshot-2026-11-11T09-44-30.jpg",
+      "classifiedAt": 1794390416204,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794390271197_file_q1MaC5O6sL.jpg"
     }
   ]
 }

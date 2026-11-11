@@ -169,8 +169,8 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
-      setError('Name, Stamp #, Work Order #, and Step are required.');
+    if (!name || !stampNumber || !workOrderNumber) {
+      setError('Name, Stamp #, and Work Order # are required.');
       return;
     }
     setLoading(true);
@@ -323,9 +323,9 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{wo_tracker.form.fields.stepLabel}</span>
-            {isAdminRole && stepOptions.length === 0 && workOrderNumber && !stepsLoading && (
+            {stepOptions.length === 0 && workOrderNumber && !stepsLoading && (
               <span className="ml-2 text-[9px] italic" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                (no steps defined — admin bypass applies)
+                (optional — no steps defined for this WO)
               </span>
             )}
           </label>
@@ -336,15 +336,15 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
             style={selectStyle()}
             onFocus={onSelectFocus}
             onBlur={onSelectBlur}
-            disabled={!workOrderNumber || stepsLoading || (stepOptions.length === 0 && !isAdminRole)}
+            disabled={!workOrderNumber || stepsLoading}
           >
-            <option value="" disabled={!isAdminRole || stepOptions.length > 0} style={{ color: 'hsl(var(--muted-foreground))' }}>
+            <option value="" style={{ color: 'hsl(var(--muted-foreground))' }}>
               {stepsLoading
                 ? 'Loading steps…'
                 : !workOrderNumber
                   ? 'Select a Work Order first'
                   : stepOptions.length === 0
-                    ? isAdminRole ? 'N/A — admin bypass' : 'No available steps'
+                    ? 'N/A — no steps defined'
                     : wo_tracker.form.fields.stepPlaceholder}
             </option>
             {stepOptions.map(opt => (
@@ -588,7 +588,7 @@ export default function WoTrackerPage() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'x-portal-token': localStorage.getItem('lst_portal_token') ?? '',
+          'x-portal-token': sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '',
         },
         body: JSON.stringify({ id, status }),
       });
