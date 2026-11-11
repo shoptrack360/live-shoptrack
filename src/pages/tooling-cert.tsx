@@ -202,12 +202,6 @@ function ToolForm({ initial, onSave, onCancel, authUser, isReadOnly = false }: T
       const isEdit = !!initial;
       const url = isEdit ? `/api/admin/tooling-certs/${initial!.id}` : '/api/admin/tooling-certs';
       const method = isEdit ? 'PUT' : 'POST';
-
-      // Debug: identify null values before trim
-      const vals = { toolId, toolName, description, certificationDate, expiryDate, certifiedBy, authUser };
-      const nullKeys = Object.entries(vals).filter(([, v]) => v === null).map(([k]) => k);
-      if (nullKeys.length) throw new Error(`DEBUG null fields: ${nullKeys.join(', ')}`);
-
       const res = await adminFetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },

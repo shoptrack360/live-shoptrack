@@ -28,12 +28,12 @@ export default async function handler(req: Request, res: Response) {
     };
 
     await db.update(toolingCertifications).set({
-      ...(toolId !== undefined && { toolId: toolId.trim() }),
-      ...(toolName !== undefined && { toolName: toolName.trim() }),
-      ...(description !== undefined && { description: description.trim() || null }),
-      ...(certificationDate !== undefined && { certificationDate: certificationDate.trim() || null }),
-      ...(expiryDate !== undefined && { expiryDate: expiryDate.trim() || null }),
-      ...(certifiedBy !== undefined && { certifiedBy: certifiedBy.trim() || null }),
+      ...(toolId != null && { toolId: toolId.trim() }),
+      ...(toolName != null && { toolName: toolName.trim() }),
+      ...(description !== undefined && { description: description != null ? description.trim() || null : null }),
+      ...(certificationDate !== undefined && { certificationDate: certificationDate != null ? certificationDate.trim() || null : null }),
+      ...(expiryDate !== undefined && { expiryDate: expiryDate != null ? expiryDate.trim() || null : null }),
+      ...(certifiedBy !== undefined && { certifiedBy: certifiedBy != null ? certifiedBy.trim() || null : null }),
       ...(active !== undefined && { active: (active ? 1 : 0) as unknown as boolean }),
     }).where(and(eq(toolingCertifications.id, id), eq(toolingCertifications.tenantId, tenant.id)));
 
