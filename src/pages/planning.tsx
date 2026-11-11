@@ -1158,11 +1158,11 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
   const [taskFilter, setTaskFilter]           = useState('');
   const [bulkResult, setBulkResult]           = useState<{ ok: number; fail: number } | null>(null);
 
-  const load = useCallback(() => {
+  const loadRecords = useCallback(() => {
     setLoading(true);
     fetch('/api/admin/employee-training').then(r => r.json()).then(setRows).finally(() => setLoading(false));
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { loadRecords(); }, [loadRecords]);
 
   // Load task numbers from task_planning for the dropdown
   useEffect(() => {
@@ -1234,7 +1234,7 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
             setEmployeeName(''); setBadgeNumber(''); setTrainingType('');
             setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
             setSelectedTasks(new Set()); setTaskFilter('');
-            load();
+            loadRecords();
             fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
               .then(r => r.json()).then((nd: { nextId?: string }) => { if (nd.nextId) setNextIdPreview(nd.nextId); }).catch(() => {});
           }
@@ -1262,7 +1262,7 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
       } else {
         setEmployeeName(''); setBadgeNumber(''); setTrainingType(''); setTaskNumber('');
         setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
-        load();
+        loadRecords();
         // Refresh next-ID preview
         fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
           .then(r => r.json()).then((d: { nextId?: string }) => { if (d.nextId) setNextIdPreview(d.nextId); }).catch(() => {});
@@ -1280,7 +1280,7 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ trainingId: editTrainingId, employeeName: editEmpName, badgeNumber: editBadge, trainingType: editType, taskNumber: editTaskNumber, mfgWo: editMfgWo, completionDate: editCompletion, expiryDate: editExpiry, instructor: editInstructor, changedBy: planner }),
     });
-    setEditId(null); load();
+    setEditId(null); loadRecords();
   }
 
   async function handleToggleActive(r: EmployeeTrainingRow) {
@@ -1288,7 +1288,7 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ active: !r.active, changedBy: planner }),
     });
-    load();
+    loadRecords();
   }
 
   // Derived for bulk checklist
