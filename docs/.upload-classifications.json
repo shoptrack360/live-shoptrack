@@ -11314,6 +11314,22 @@
       "classifiedAt": 1794374780016,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794374736534_file_wIxzcansZG.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a form or interface showing fields for Mfg WO, Instructor, a date (2026/11/10), and an order ID (QD-400-0001), with an 'Adding...' state indicator. The user is reporting a technical issue with the form stalling during submission.",
+      "fileName": "screenshot-2026-11-11T05-34-02.jpg",
+      "classifiedAt": 1794375263354,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794375242236_file_nmXy264wrI.jpg"
     }
   ]
 }

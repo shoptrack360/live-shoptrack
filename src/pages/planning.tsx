@@ -1210,61 +1210,70 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
     if (bulkMode) {
       if (selectedTasks.size === 0) { setErr('Select at least one task'); return; }
       setAdding(true); setErr(''); setBulkResult(null);
+      try {
+        // Fetch enough sequential IDs for all selected tasks in one call
+        const tasks = Array.from(selectedTasks);
+        const idsRes = await fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=${tasks.length}`);
+        const idsData = idsRes.ok ? await idsRes.json() as { ids?: string[] } : {};
+        const ids = (idsData as { ids?: string[] }).ids ?? tasks.map((_, i) => `${prefix}-${String(i + 1).padStart(4, '0')}`);
 
-      // Fetch enough sequential IDs for all selected tasks in one call
-      const tasks = Array.from(selectedTasks);
-      const idsRes = await fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=${tasks.length}`);
-      const idsData = await idsRes.json() as { ids?: string[] };
-      const ids = idsData.ids ?? tasks.map((_, i) => `${prefix}-${String(i + 1).padStart(4, '0')}`);
-
-      const results = await Promise.all(tasks.map((tn, i) =>
-        fetch('/api/admin/employee-training', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            trainingId:  ids[i] ?? `${prefix}-BULK-${i + 1}`,
-            employeeName, badgeNumber, trainingType,
-            taskNumber:  tn,
-            mfgWo, completionDate, expiryDate, instructor,
-            changedBy:   planner,
-          }),
-        }).then(r => r.ok)
-      ));
-      const ok   = results.filter(Boolean).length;
-      const fail = results.length - ok;
-      setBulkResult({ ok, fail });
-      if (ok > 0) {
-        setEmployeeName(''); setBadgeNumber(''); setTrainingType('');
-        setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
-        setSelectedTasks(new Set()); setTaskFilter('');
-        load();
-        // Refresh next-ID preview
-        fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
-          .then(r => r.json()).then((d: { nextId?: string }) => { if (d.nextId) setNextIdPreview(d.nextId); }).catch(() => {});
+        const results = await Promise.all(tasks.map((tn, i) =>
+          fetch('/api/admin/employee-training', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              trainingId:  ids[i] ?? `${prefix}-BULK-${i + 1}`,
+              employeeName, badgeNumber, trainingType,
+              taskNumber:  tn,
+              mfgWo, completionDate, expiryDate, instructor,
+              changedBy:   planner,
+            }),
+          }).then(r => r.ok)
+        ));
+        const ok   = results.filter(Boolean).length;
+        const fail = results.length - ok;
+        setBulkResult({ ok, fail });
+        if (ok > 0) {
+          setEmployeeName(''); setBadgeNumber(''); setTrainingType('');
+          setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
+          setSelectedTasks(new Set()); setTaskFilter('');
+          load();
+          // Refresh next-ID preview
+          fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
+            .then(r => r.json()).then((d: { nextId?: string }) => { if (d.nextId) setNextIdPreview(d.nextId); }).catch(() => {});
+        }
+      } catch (e) {
+        setErr('Unexpected error — please try again');
+      } finally {
+        setAdding(false);
       }
-      setAdding(false);
       return;
     }
 
     // Single add — fetch next ID
     setAdding(true); setErr('');
-    const idRes  = await fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`);
-    const idData = await idRes.json() as { nextId?: string };
-    const trainingId = idData.nextId ?? `${prefix}-0001`;
+    try {
+      const idRes  = await fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`);
+      const idData = idRes.ok ? await idRes.json() as { nextId?: string } : {};
+      const trainingId = (idData as { nextId?: string }).nextId ?? `${prefix}-0001`;
 
-    const res = await fetch('/api/admin/employee-training', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trainingId, employeeName, badgeNumber, trainingType, taskNumber, mfgWo, completionDate, expiryDate, instructor, changedBy: planner }),
-    });
-    if (!res.ok) { const d = await res.json(); setErr(d.error || 'Failed'); }
-    else {
-      setEmployeeName(''); setBadgeNumber(''); setTrainingType(''); setTaskNumber('');
-      setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
-      load();
-      // Refresh next-ID preview
-      fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
-        .then(r => r.json()).then((d: { nextId?: string }) => { if (d.nextId) setNextIdPreview(d.nextId); }).catch(() => {});
+      const res = await fetch('/api/admin/employee-training', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trainingId, employeeName, badgeNumber, trainingType, taskNumber, mfgWo, completionDate, expiryDate, instructor, changedBy: planner }),
+      });
+      if (!res.ok) { const d = await res.json() as { error?: string }; setErr(d.error || 'Failed'); }
+      else {
+        setEmployeeName(''); setBadgeNumber(''); setTrainingType(''); setTaskNumber('');
+        setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
+        load();
+        // Refresh next-ID preview
+        fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
+          .then(r => r.json()).then((d: { nextId?: string }) => { if (d.nextId) setNextIdPreview(d.nextId); }).catch(() => {});
+      }
+    } catch (e) {
+      setErr('Unexpected error — please try again');
+    } finally {
+      setAdding(false);
     }
-    setAdding(false);
   }
 
   async function handleSaveEdit(id: number) {
