@@ -2639,26 +2639,27 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
     setFilters({ sn: [], task: [], wo: [], po: [], date: '', line: '' });
   }
 
-  // Load aircraft models once for the Model / MRO dropdown (reads aircraft.model — authoritative)
+  // Load product lines once for the Product Line / MRO dropdown
   useEffect(() => {
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
-    fetch('/api/portal/aircraft-models', {
+    fetch('/api/portal/product-lines', {
       headers: token ? { 'X-Portal-Token': token } : {},
     })
       .then((r) => r.ok ? r.json() : [])
-      .then((rows: string[]) => {
-        setProductLines(rows);
-        // Clear any stale line filter value that no longer exists in the new option list
-        setFilters((f) => f.line && !rows.includes(f.line) ? { ...f, line: '' } : f);
+      .then((rows: { id: number; name: string }[]) => {
+        const names = rows.map((r) => r.name);
+        setProductLines(names);
+        // Clear any stale line filter value that no longer exists in the option list
+        setFilters((f) => f.line && !names.includes(f.line) ? { ...f, line: '' } : f);
       })
       .catch(() => { /* best-effort */ });
   }, []);
 
-  // Fetch S/N suggestions scoped to the selected model (aircraft.model)
+  // Fetch S/N suggestions scoped to the selected product line
   useEffect(() => {
     if (!filters.line) { setSnSuggestions(null); return; }
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
-    fetch(`/api/reports/sn-list?model=${encodeURIComponent(filters.line)}`, {
+    fetch(`/api/reports/sn-list?pl=${encodeURIComponent(filters.line)}`, {
       headers: token ? { 'X-Portal-Token': token } : {},
     })
       .then((r) => r.ok ? r.json() : { sns: [] })

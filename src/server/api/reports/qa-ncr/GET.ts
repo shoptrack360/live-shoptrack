@@ -40,7 +40,7 @@ export default async function handler(req: Request, res: Response) {
         .from(aircraft)
         .where(and(
           eq(aircraft.tenantId, tenant.id),
-          eq(aircraft.model, lineVal),
+          eq(aircraft.productLine, lineVal),
           eq(aircraft.active, 1 as unknown as boolean),
         ));
       const lineSns = new Set(lineAircraft.map((r) => r.sn));

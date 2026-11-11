@@ -11230,6 +11230,22 @@
       "classifiedAt": 1794369484184,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794369398349_file_PMBZ1jP1av.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an internal QA task reporting dashboard showing aircraft S/B filters, task numbers, work orders, and approval statuses. The user is asking for clarification about the interface location or data filtering behavior, not requesting any site build or asset placement.",
+      "fileName": "screenshot-2026-11-11T04-01-23.jpg",
+      "classifiedAt": 1794369773756,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794369683819_file_SYU_Ka65mI.jpg"
     }
   ]
 }
