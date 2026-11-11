@@ -1249,16 +1249,12 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
       return;
     }
 
-    // Single add — fetch next ID
+    // Single add — server auto-generates the trainingId
     setAdding(true); setErr('');
     try {
-      const idRes  = await fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`);
-      const idData = idRes.ok ? await idRes.json() as { nextId?: string } : {};
-      const trainingId = (idData as { nextId?: string }).nextId ?? `${prefix}-0001`;
-
       const res = await fetch('/api/admin/employee-training', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trainingId, employeeName, badgeNumber, trainingType, taskNumber, mfgWo, completionDate, expiryDate, instructor, changedBy: planner }),
+        body: JSON.stringify({ employeeName, badgeNumber, trainingType, taskNumber, mfgWo, completionDate, expiryDate, instructor, changedBy: planner }),
       });
       if (!res.ok) { const d = await res.json() as { error?: string }; setErr(d.error || 'Failed'); }
       else {
