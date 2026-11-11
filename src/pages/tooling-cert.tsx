@@ -216,8 +216,8 @@ function ToolForm({ initial, onSave, onCancel, authUser, isReadOnly = false }: T
           changedBy: authUser
         })
       });
-      const data = (await res.json()) as ToolRecord & {error?: string;};
-      if (!res.ok) throw new Error(data.error ?? 'Save failed');
+      const data = (await res.json()) as ToolRecord & {error?: string; message?: string;};
+      if (!res.ok) throw new Error(data.message ?? data.error ?? `Save failed (${res.status})`);
       onSave(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Save failed');
