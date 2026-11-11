@@ -55,7 +55,7 @@ export default async function handler(req: Request, res: Response) {
     if (lineParam) {
       const tenantIdVal = tenant.id;
       conditions.push(
-        sql`TRIM(REPLACE(${woTracker.aircraftSN}, 'S/N ', '')) IN (SELECT serial_number FROM aircraft WHERE tenant_id = ${tenantIdVal} AND product_line = ${lineParam})` as SQL,
+        sql`TRIM(REPLACE(${woTracker.aircraftSN}, 'S/N ', '')) IN (SELECT serial_number FROM aircraft WHERE tenant_id = ${tenantIdVal} AND TRIM(model) = TRIM(${lineParam}))` as SQL,
       );
     }
 

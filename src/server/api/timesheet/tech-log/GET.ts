@@ -23,12 +23,8 @@ export default async function handler(req: Request, res: Response) {
       // Both conditions together ensure rows from other programs are excluded even when
       // aircraft.product_line is stale or unpopulated for historical imports.
       const tenantIdVal = tenant.id;
-      const linePrefix = `${line}-%`;
       conditions.push(
-        sql`TRIM(REPLACE(${taskTimesheets.aircraftNumber}, 'S/N ', '')) IN (SELECT serial_number FROM aircraft WHERE tenant_id = ${tenantIdVal} AND product_line = ${line})` as SQL,
-      );
-      conditions.push(
-        sql`${taskTimesheets.taskNumber} LIKE ${linePrefix}` as SQL,
+        sql`TRIM(REPLACE(${taskTimesheets.aircraftNumber}, 'S/N ', '')) IN (SELECT serial_number FROM aircraft WHERE tenant_id = ${tenantIdVal} AND TRIM(model) = TRIM(${line}))` as SQL,
       );
     }
 
