@@ -208,7 +208,7 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
   const accentColor = 'hsl(var(--portal-status-amber))';
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit} autoComplete="off" className="flex flex-col gap-5">
 
       {/* Rework badge — always on, no toggle */}
       <div className="flex items-center gap-2 px-3 py-2 rounded-sm" style={{ background: 'hsl(var(--portal-status-amber) / 0.1)', border: '1px solid hsl(var(--portal-status-amber) / 0.3)' }}>
@@ -228,6 +228,7 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
             value={name}
             onChange={e => setName(e.target.value)}
             placeholder="Full name"
+            autoComplete="off"
             className={fieldClass}
             style={inputStyle()}
             onFocus={onInputFocus}
@@ -244,6 +245,7 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
             value={isAdminRole ? '' : stampNumber}
             onChange={e => { if (!isAdminRole) setStampNumber(e.target.value); }}
             placeholder={isAdminRole ? 'N/A — admin role' : 'Stamp number'}
+            autoComplete="off"
             className={fieldClass}
             style={{
               ...inputStyle(),

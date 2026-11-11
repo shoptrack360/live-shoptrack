@@ -11098,6 +11098,26 @@
       "classifiedAt": 1794366791580,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794366733429_file_UHaaL_IE5-.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099FF",
+        "#1a1a1a",
+        "#333333"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an admin clock-in interface showing a login form with username/password fields, aircraft and task dropdowns, and a blue CLOCK IN button. The user's comment suggests this is a reference to existing functionality or a security concern, not a request to display this on the site.",
+      "fileName": "screenshot-2026-11-11T03-22-08.jpg",
+      "classifiedAt": 1794367363546,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794367329022_file_yQIOFfUNBH.jpg"
     }
   ]
 }

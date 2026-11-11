@@ -117,7 +117,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const sessionRole  = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_role') ?? '') : '';
   const isAdminRole  = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
   const [name, setName] = useState('');
-  const [stampNumber] = useState('');
+  const [stampNumber, setStampNumber] = useState('');
   const [aircraftNumber, setAircraftNumber] = useState('');
   const [taskNumber, setTaskNumber] = useState('');
   const [rework, setRework] = useState(false);
@@ -135,8 +135,8 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [selectedModel, setSelectedModel] = useState<string>(''); // '' = not yet chosen
   const [modelsLoading, setModelsLoading] = useState(!isAdminRole);
 
-  // Stamp for task qualification filter — empty for admin roles (bypass)
-  const stampForFilter = !isAdminRole && stampNumber ? stampNumber : '';
+  // Stamp for task qualification filter — used by all roles
+  const stampForFilter = stampNumber;
 
   // Fetch models on mount (non-admin only)
   useEffect(() => {
@@ -198,7 +198,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!name || (!stampNumber && !isAdminRole) || !aircraftNumber || !taskNumber) {
+    if (!name || !stampNumber || !aircraftNumber || !taskNumber) {
       setError('All fields are required.');
       return;
     }
@@ -232,7 +232,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       }
       const row: TimesheetRow = await res.json();
       onSuccess(row);
-      setName(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
+      setName(''); setStampNumber(''); setAircraftNumber(''); setTaskNumber(''); setRework(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Clock-in failed');
     } finally {
@@ -244,7 +244,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const fieldClass = 'rounded-sm px-3 py-2.5 text-sm font-mono outline-none transition-all duration-150 w-full';
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form onSubmit={handleSubmit} autoComplete="off" className="flex flex-col gap-5">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
 
         {/* Tech Name */}
@@ -257,6 +257,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
             value={name}
             onChange={e => setName(e.target.value)}
             placeholder={timesheet.form.fields.namePlaceholder}
+            autoComplete="off"
             className={fieldClass}
             style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
             onFocus={onInputFocus}
@@ -265,24 +266,22 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
           />
         </div>
 
-        {/* Stamp # — read-only, sourced from session; shows actual stamp so techs can verify */}
+        {/* Stamp # — entered by user; required for all roles */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{timesheet.form.fields.stampLabel}</span>
-            <span className="ml-1.5 text-[9px] tracking-widest font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>SESSION</span>
           </label>
           <input
             type="text"
-            value={isAdminRole ? 'no stamp' : (stampNumber || '')}
-            readOnly
+            value={stampNumber}
+            onChange={e => setStampNumber(e.target.value)}
             placeholder={timesheet.form.fields.stampPlaceholder}
+            autoComplete="off"
             className={fieldClass}
-            style={{
-              background: 'hsl(var(--muted) / 0.4)',
-              border: '1px solid hsl(var(--primary) / 0.15)',
-              color: isAdminRole ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
-              cursor: 'default',
-            }}
+            style={{ background: 'hsl(var(--background))', border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--foreground))' }}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
+            disabled={isReadOnly}
           />
         </div>
 
