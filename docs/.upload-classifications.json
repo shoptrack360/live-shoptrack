@@ -11214,6 +11214,22 @@
       "classifiedAt": 1794368852819,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794368759955_file_ZOFrJlbVqP.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a QA Live Data dashboard showing an empty report table with no matching records, used as a reference to discuss a technical issue with data filtering.",
+      "fileName": "screenshot-2026-11-11T03-56-38.jpg",
+      "classifiedAt": 1794369484184,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794369398349_file_PMBZ1jP1av.jpg"
     }
   ]
 }

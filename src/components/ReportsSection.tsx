@@ -2646,7 +2646,11 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
       headers: token ? { 'X-Portal-Token': token } : {},
     })
       .then((r) => r.ok ? r.json() : [])
-      .then((rows: string[]) => setProductLines(rows))
+      .then((rows: string[]) => {
+        setProductLines(rows);
+        // Clear any stale line filter value that no longer exists in the new option list
+        setFilters((f) => f.line && !rows.includes(f.line) ? { ...f, line: '' } : f);
+      })
       .catch(() => { /* best-effort */ });
   }, []);
 
