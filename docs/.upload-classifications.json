@@ -11984,6 +11984,22 @@
       "classifiedAt": 1794393586061,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794393355291_file_m-UyBR8rG_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a QA task report interface showing filter controls and a data table, provided as a reference to illustrate a bug or configuration issue with task dropdown and model selection behavior.",
+      "fileName": "screenshot-2026-11-11T16-56-12.jpg",
+      "classifiedAt": 1794416350026,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794416173062_file_wceygSJWmb.jpg"
     }
   ]
 }

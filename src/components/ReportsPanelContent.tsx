@@ -197,16 +197,22 @@ export default function ReportsPanelContent({
   woTemplateEnabled?: boolean;
 }) {
   const navigate = useNavigate();
-  // Aircraft model filter — loaded from aircraft registry (aircraft.model) once per mount
+  // Aircraft model filter — loaded from aircraft registry (aircraft.model) once per mount.
+  // API returns { model, productLine }[] so we can map model → product line for task filtering.
   const [productLines, setProductLines] = useState<string[]>([]);
+  const [modelToProductLine, setModelToProductLine] = useState<Record<string, string>>({});
   const [lineFilter, setLineFilter] = useState('');
 
   useEffect(() => {
     const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token') ?? '';
     fetch('/api/portal/aircraft-models', { headers: { 'x-portal-token': token } })
       .then(r => r.ok ? r.json() : [])
-      .then((rows: string[]) => {
-        setProductLines(rows);
+      .then((rows: { model: string; productLine: string }[]) => {
+        setProductLines(rows.map(r => r.model));
+        // Build model → productLine map for task-number prefix scoping
+        const map: Record<string, string> = {};
+        rows.forEach(r => { if (r.model) map[r.model] = r.productLine ?? ''; });
+        setModelToProductLine(map);
       })
       .catch(() => { /* models are best-effort */ });
   }, []);
@@ -248,12 +254,16 @@ export default function ReportsPanelContent({
           .then((r) => r.ok ? r.json() : [])
           .then((rows: { taskNumber?: string }[]) => {
             const all = [...new Set(rows.map((r) => r.taskNumber ?? '').filter(Boolean))].sort();
-            // When a product line is selected, only show task numbers whose prefix matches
-            // that line (e.g. "TRI-200" → show only "TRI-200-XXXX" tasks).
-            const scoped = filters.line
-              ? all.filter((tn) => tn.toUpperCase().startsWith(filters.line.toUpperCase()))
-              : all;
-            setTaskSuggestions(scoped);
+            // When a model is selected, resolve its product line via the map, then filter
+            // task numbers by that product line prefix (task numbers are prefixed with
+            // product line, not model — e.g. model "TRI-200" → product line "TF-200" →
+            // tasks "TF-200-XXXX"). Fall back to the model name itself if no map entry.
+            if (filters.line) {
+              const pl = (modelToProductLine[filters.line] || filters.line).toUpperCase();
+              setTaskSuggestions(all.filter((tn) => tn.toUpperCase().startsWith(pl)));
+            } else {
+              setTaskSuggestions(all);
+            }
           }),
       ]).catch(() => { /* suggestions are best-effort */ });
     } else if (activeReport === 'wo-timesheet') {
@@ -302,7 +312,7 @@ export default function ReportsPanelContent({
         })
         .catch(() => { /* suggestions are best-effort */ });
     }
-  }, [activeReport, filters.line]);
+  }, [activeReport, filters.line, modelToProductLine]);
 
   const handleWoRefresh = useCallback(() => {
     setWoRefreshing(true);

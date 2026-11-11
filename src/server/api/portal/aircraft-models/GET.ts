@@ -53,12 +53,14 @@ export default async function handler(req: Request, res: Response) {
       : baseWhere;
 
     const rows = await db
-      .selectDistinct({ model: aircraft.model })
+      .selectDistinct({ model: aircraft.model, productLine: aircraft.productLine })
       .from(aircraft)
       .where(whereClause)
       .orderBy(asc(aircraft.model));
 
-    res.json(rows.map(r => r.model as string));
+    // Return { model, productLine } pairs so the frontend can map model → product line
+    // for task-number prefix filtering (task numbers are prefixed with product line, not model).
+    res.json(rows.map(r => ({ model: r.model as string, productLine: r.productLine ?? '' })));
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch aircraft models', message: String(err) });
   }
