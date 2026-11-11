@@ -156,7 +156,7 @@ function IndirectClockInForm({ onSuccess, isReadOnly = false, sessionRole = '' }
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!name || (!stampNumber && !isAdminRole) || !category) {
+    if (!name || !stampNumber || !category) {
       setError('Name, stamp, and category are required.');
       return;
     }
@@ -199,22 +199,20 @@ function IndirectClockInForm({ onSuccess, isReadOnly = false, sessionRole = '' }
           />
         </div>
 
-        {/* Stamp — pre-filled from session; bypassed for admin roles */}
+        {/* Stamp — entered by user; required for all roles */}
         <div className="flex flex-col gap-1.5">
           <label className={labelClass} style={{ color: 'hsl(var(--portal-status-amber))' }}>Stamp #</label>
           <input
             type="text"
-            value={isAdminRole ? 'N/A — admin role' : stampNumber}
-            onChange={isAdminRole ? undefined : e => setStampNumber(e.target.value)}
-            readOnly={isAdminRole}
+            value={stampNumber}
+            onChange={e => setStampNumber(e.target.value)}
             placeholder="Stamp number"
+            autoComplete="off"
             className={fieldClass}
             style={{
-              background: isAdminRole ? 'hsl(var(--muted) / 0.4)' : 'hsl(var(--background))',
+              background: 'hsl(var(--background))',
               border: '1px solid hsl(var(--primary) / 0.3)',
-              color: isAdminRole ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
-              fontStyle: isAdminRole ? 'italic' : 'normal',
-              cursor: isAdminRole ? 'default' : 'text',
+              color: 'hsl(var(--foreground))',
             }}
           />
         </div>

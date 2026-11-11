@@ -151,7 +151,7 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
     e.preventDefault();
     setError('');
 
-    if (!name || (!stampNumber && !isAdminRole)) {
+    if (!name || !stampNumber) {
       setError('Name and stamp number are required.');
       return;
     }
@@ -242,9 +242,9 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
           <label className={labelClass} style={{ color: accentColor }}>Stamp #</label>
           <input
             type="text"
-            value={isAdminRole ? '' : stampNumber}
-            onChange={e => { if (!isAdminRole) setStampNumber(e.target.value); }}
-            placeholder={isAdminRole ? 'N/A — admin role' : 'Stamp number'}
+            value={stampNumber}
+            onChange={e => setStampNumber(e.target.value)}
+            placeholder="Stamp number"
             autoComplete="off"
             className={fieldClass}
             style={{
@@ -254,7 +254,7 @@ export default function NcrClockInForm({ ncrMode, onSuccess, isReadOnly = false,
             }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
-            disabled={isReadOnly || isAdminRole}
+            disabled={isReadOnly}
           />
         </div>
 

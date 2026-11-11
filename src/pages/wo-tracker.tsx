@@ -167,7 +167,7 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!name || (!stampNumber && !isAdminRole) || !workOrderNumber || (!stepNumber && !isAdminRole)) {
+    if (!name || !stampNumber || !workOrderNumber || !stepNumber) {
       setError('Name, Stamp #, Work Order #, and Step are required.');
       return;
     }
@@ -246,19 +246,19 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
           </label>
           <input
             type="text"
-            value={isAdminRole ? '' : stampNumber}
-            onChange={e => { if (!isAdminRole) setStampNumber(e.target.value); }}
-            placeholder={isAdminRole ? 'N/A — admin role' : wo_tracker.form.fields.stampPlaceholder}
+            value={stampNumber}
+            onChange={e => setStampNumber(e.target.value)}
+            placeholder={wo_tracker.form.fields.stampPlaceholder}
+            autoComplete="off"
             className={fieldClass}
             style={{
               background: 'hsl(var(--background))',
               border: '1px solid hsl(var(--primary) / 0.3)',
-              color: isAdminRole ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
-              fontStyle: isAdminRole ? 'italic' : 'normal',
+              color: 'hsl(var(--foreground))',
             }}
             onFocus={onInputFocus}
             onBlur={onInputBlur}
-            disabled={isReadOnly || isAdminRole}
+            disabled={isReadOnly}
           />
         </div>
 

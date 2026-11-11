@@ -11118,6 +11118,54 @@
       "classifiedAt": 1794367363546,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794367329022_file_yQIOFfUNBH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a technical interface showing an NCR clock-in form with fields for tech name, stamp number, and REC NCR selection. User is referencing it to discuss a recurring issue.",
+      "fileName": "screenshot-2026-11-11T03-24-35.jpg",
+      "classifiedAt": 1794367521891,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794367475470_file_vaB0riqjoy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a time-tracking form interface showing a clock-in system for indirect hours with employee name, stamp number, and activity category fields. User is referencing it to highlight a recurring issue.",
+      "fileName": "screenshot-2026-11-11T03-24-15.jpg",
+      "classifiedAt": 1794367521924,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794367455428_file_SZ16Wo_4oS.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Shop NCR Clock-In interface showing a form with tabs, input fields, and an active sessions panel. User is referencing it to discuss a technical issue, not requesting it be placed on a website.",
+      "fileName": "screenshot-2026-11-11T03-24-53.jpg",
+      "classifiedAt": 1794367521990,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794367493909_file_gd1GrZgWsg.jpg"
     }
   ]
 }
