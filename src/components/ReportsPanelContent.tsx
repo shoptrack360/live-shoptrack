@@ -259,8 +259,14 @@ export default function ReportsPanelContent({
             // product line, not model — e.g. model "TRI-200" → product line "TF-200" →
             // tasks "TF-200-XXXX"). Fall back to the model name itself if no map entry.
             if (filters.line) {
-              const pl = (modelToProductLine[filters.line] || filters.line).toUpperCase();
-              setTaskSuggestions(all.filter((tn) => tn.toUpperCase().startsWith(pl)));
+              // Wait for the model→productLine map to be populated before filtering.
+              // If the map is still empty (async race), the effect re-runs when it arrives.
+              const mappedPl = modelToProductLine[filters.line];
+              if (mappedPl !== undefined) {
+                const pl = (mappedPl || filters.line).toUpperCase();
+                setTaskSuggestions(all.filter((tn) => tn.toUpperCase().startsWith(pl)));
+              }
+              // else: map not ready yet — do nothing; effect will re-run when map populates
             } else {
               setTaskSuggestions(all);
             }
@@ -576,7 +582,7 @@ export default function ReportsPanelContent({
                       className="w-full h-full bg-transparent text-[10px] font-mono outline-none px-2 py-1 pr-6 appearance-none"
                       style={{ color: lineFilter ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))', cursor: 'pointer' }}
                     >
-                      <option value="">All lines</option>
+                      <option value="" disabled style={{ display: 'none' }}></option>
                       {activeReport === 'wo-tracker-hours' && (
                         <option value="MRO" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>MRO</option>
                       )}

@@ -2974,7 +2974,7 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                             className="w-full h-full bg-transparent text-[10px] font-mono outline-none px-2 py-1 pr-6 appearance-none"
                             style={{ color: filters.line ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))', cursor: 'pointer' }}
                           >
-                            <option value="">All lines</option>
+                            <option value="" disabled style={{ display: 'none' }}></option>
                             {activeReport === 'wo-tracker-hours' && (
                               <option value="MRO" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>MRO</option>
                             )}
