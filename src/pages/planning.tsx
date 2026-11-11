@@ -1163,6 +1163,8 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
     fetch('/api/admin/employee-training').then(r => r.json()).then(setRows).finally(() => setLoading(false));
   }, []);
   useEffect(() => { loadRecords(); }, [loadRecords]);
+  // Reset adding on mount — guards against stale state from a prior render cycle
+  useEffect(() => { setAdding(false); }, []);
 
   // Load task numbers from task_planning for the dropdown
   useEffect(() => {
