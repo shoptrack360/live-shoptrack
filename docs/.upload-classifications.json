@@ -11077,6 +11077,27 @@
       "classifiedAt": 1794366679317,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794366653357_file_XWe3G_wkQf.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099FF",
+        "#000000",
+        "#FFFFFF",
+        "#00FF00"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Task Timesheet application (ShopTrack 360) showing a clock-in form with fields for username, stamp number, model, aircraft S/N, and task. Provided as a reference to identify and fix a clocking issue in the interface.",
+      "fileName": "screenshot-2026-11-11T03-12-13.jpg",
+      "classifiedAt": 1794366791580,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794366733429_file_UHaaL_IE5-.jpg"
     }
   ]
 }
