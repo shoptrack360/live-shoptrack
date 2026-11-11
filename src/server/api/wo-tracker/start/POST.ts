@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { woTracker, toolingCertifications } from '../../../db/schema.js';
-import { eq, and } from 'drizzle-orm';
+import { woTracker, toolingCertifications, qaInspections } from '../../../db/schema.js';
+import { eq, and, desc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
 import { checkActiveSessions } from '../../../lib/active-session-guard.js';
@@ -107,14 +107,52 @@ export default async function handler(req: Request, res: Response) {
 
     const isResume = pausedRow.length > 0;
 
-    // Rework: inherit from paused row on resume; otherwise honor the manual toggle only.
-    // WO tracker does not auto-force rework from QA rejection — the rejection is
-    // already visible in the log and the tech decides whether the new session is rework.
+    // Auto-rework rules:
+    // 1. Resume → inherit the paused row's rework flag unchanged.
+    // 2. New clock-in → rework if:
+    //    a) manual toggle is on, OR
+    //    b) any prior COMPLETE row exists for this WO + step (any tech) — WO is
+    //       considered closed for inspection once any tech marks it complete, so
+    //       every subsequent clock-in is rework, OR
+    //    c) the most recent QA inspection for this WO + step was REJECTED.
     let isRework: boolean;
     if (isResume) {
       isRework = pausedRow[0].rework === true || pausedRow[0].rework === (1 as unknown as boolean);
     } else {
-      isRework = rework === true || rework === 'true';
+      // Check for any prior COMPLETE row on this WO + step (any tech)
+      const priorComplete = await db
+        .select({ id: woTracker.id })
+        .from(woTracker)
+        .where(
+          and(
+            eq(woTracker.tenantId, tenant.id),
+            eq(woTracker.workOrderNumber, String(workOrderNumber).trim()),
+            eq(woTracker.stepNumber, resolvedStep),
+            eq(woTracker.status, 'COMPLETE'),
+          )
+        )
+        .limit(1);
+
+      const hasPriorComplete = priorComplete.length > 0;
+
+      // Check most recent QA inspection for this WO + step
+      const latestInspection = await db
+        .select({ result: qaInspections.result })
+        .from(qaInspections)
+        .where(
+          and(
+            eq(qaInspections.tenantId, tenant.id),
+            eq(qaInspections.inspectionType, 'WO_STEP'),
+            eq(qaInspections.workOrderNumber, String(workOrderNumber).trim()),
+            eq(qaInspections.stepNumber, resolvedStep),
+          )
+        )
+        .orderBy(desc(qaInspections.id))
+        .limit(1);
+
+      const latestIsRejected = latestInspection.length > 0 && latestInspection[0].result === 'REJECTED';
+
+      isRework = rework === true || rework === 'true' || hasPriorComplete || latestIsRejected;
     }
 
     const logId = generateLogId();
