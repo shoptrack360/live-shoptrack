@@ -64,8 +64,8 @@ function WoPlannerIcon() {
 
 export default function WoLogin({ onLogin }: Props) {
   const navigate = useNavigate();
-  // Pre-fill username from portal session — read-only, same as ModuleLoginGate
-  const portalUser = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : '';
+  // NO pre-fill — two-gate auth standard requires blank username every time
+  const portalUser = '';
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

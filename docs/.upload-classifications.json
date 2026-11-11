@@ -11947,6 +11947,22 @@
       "classifiedAt": 1794392914929,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794392908097_file_zEQEMVXzIp.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a WO Planning module login interface showing a preprinted username field, shared as feedback/complaint about the current system design rather than for placement on a new site.",
+      "fileName": "screenshot-2026-11-11T10-32-17.jpg",
+      "classifiedAt": 1794393205505,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794393138360_file_fXe1tTiux2.jpg"
     }
   ]
 }
