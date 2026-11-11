@@ -203,25 +203,6 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       return;
     }
 
-    // Cross-model guard: task number must start with a prefix that matches the
-    // selected model's product line. Task numbers follow the convention
-    // "<PRODUCT-LINE>-<seq>" (e.g. TF-200-0001). The model pill selector
-    // (e.g. "TF-200") is used as the prefix check.
-    // Only enforce when a model is selected (non-admin path).
-    if (!isAdminRole && selectedModel) {
-      const bareTaskForCheck = taskNumber.includes('(')
-        ? taskNumber.slice(0, taskNumber.lastIndexOf('(')).trim()
-        : taskNumber.trim();
-      // Derive expected prefix from the aircraft options: the product line is
-      // embedded in the task number prefix by convention. Use selectedModel as
-      // a fallback prefix (model names match product line names in this system).
-      const expectedPrefix = selectedModel.toUpperCase() + '-';
-      if (!bareTaskForCheck.toUpperCase().startsWith(expectedPrefix)) {
-        setError(`Task ${bareTaskForCheck} does not belong to model ${selectedModel}. Please select the correct model first.`);
-        return;
-      }
-    }
-
     setLoading(true);
     try {
       // The task dropdown value is the full display string: "01-0300  (Rev B)"

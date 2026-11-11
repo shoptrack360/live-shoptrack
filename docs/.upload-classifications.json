@@ -11552,6 +11552,27 @@
       "classifiedAt": 1794381696901,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794381653763_file_fuWaGZHDoO.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00BFFF",
+        "#FF4444",
+        "#1A1A1A",
+        "#FFFFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a form/interface showing a validation error. User is providing this as a reference to discuss a logic bug in the error messaging, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-11-11T07-57-50.jpg",
+      "classifiedAt": 1794383935606,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794383870436_file_x7YISPI5qj.jpg"
     }
   ]
 }
