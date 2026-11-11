@@ -125,10 +125,12 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
     ? encodeURIComponent(assignedLines[0])
     : '';
 
-  // Reload WO list when mode changes
+  // Reload WO list when mode changes — clear all mode-specific state immediately
   useEffect(() => {
     setDropdownsLoading(true);
     setWorkOrderNumber('');
+    setAircraftSN('');
+    setAircraftOptions([]);
     setStepOptions([]);
     setStepNumber('');
     const url = lineParam

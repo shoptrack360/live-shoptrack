@@ -11823,6 +11823,22 @@
       "classifiedAt": 1794389606901,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794389601017_file_JsS4hnyN5H.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order clock-in interface showing a form with username, stamp number, work order, and aircraft serial number fields. User is reporting a functional issue with the clock-in button and noting the presence of MRO work orders.",
+      "fileName": "screenshot-2026-11-11T09-38-17.jpg",
+      "classifiedAt": 1794390030465,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794389897939_file_pw7OQ6xurs.jpg"
     }
   ]
 }

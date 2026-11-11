@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { woTemplates, woTracker } from '../../../db/schema.js';
-import { eq, and, or } from 'drizzle-orm';
+import { woTemplates, woSteps, woTracker } from '../../../db/schema.js';
+import { eq, and, or, asc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
 interface PlannedStep {
@@ -20,7 +20,7 @@ export default async function handler(req: Request, res: Response) {
 
     // Match by woNumber (MRO-xxxx) OR workOrderNumber (production WOs)
     const [wo] = await db
-      .select({ plannedSteps: woTemplates.plannedSteps, woNumber: woTemplates.woNumber })
+      .select({ plannedSteps: woTemplates.plannedSteps, woNumber: woTemplates.woNumber, id: woTemplates.id })
       .from(woTemplates)
       .where(
         and(
@@ -37,11 +37,23 @@ export default async function handler(req: Request, res: Response) {
       return res.json({ steps: [] });
     }
 
+    // Try plannedSteps JSON first; fall back to wo_steps table (newer system)
     let allSteps: PlannedStep[] = [];
     try {
       allSteps = JSON.parse(wo.plannedSteps ?? '[]') as PlannedStep[];
     } catch {
       allSteps = [];
+    }
+
+    if (allSteps.length === 0) {
+      // Fall back to wo_steps table rows for this WO
+      const woStepRows = await db
+        .select({ stepNumber: woSteps.stepNumber, description: woSteps.description })
+        .from(woSteps)
+        .where(and(eq(woSteps.tenantId, tenant.id), eq(woSteps.woId, wo.id)))
+        .orderBy(asc(woSteps.stepNumber));
+
+      allSteps = woStepRows.map(r => ({ seq: r.stepNumber, description: r.description ?? '' }));
     }
 
     if (allSteps.length === 0) {
