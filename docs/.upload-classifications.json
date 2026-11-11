@@ -11871,6 +11871,38 @@
       "classifiedAt": 1794390799632,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794390722515_file_Fyrfw5AJQZ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a WO Planning module login screen showing a workspace portal interface with username/passcode fields and an access denial error message. User is sharing this as a reference to discuss a workflow issue, not requesting it be placed on a website.",
+      "fileName": "screenshot-2026-11-11T10-18-53.jpg",
+      "classifiedAt": 1794392410331,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794392333854_file_Q6p9jiZn4x.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA sign-off form showing final notes, signed-by field, and sign-off date. User is sharing this as a reference point for discussing a work order (WO) process issue, not for website display.",
+      "fileName": "screenshot-2026-11-11T10-16-58.jpg",
+      "classifiedAt": 1794392411432,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794392218348_file_xfmLIh6-7-.jpg"
     }
   ]
 }

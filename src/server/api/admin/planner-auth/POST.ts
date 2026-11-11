@@ -21,7 +21,9 @@ import { getSecret } from '#airo/secrets';
 import { getTenant } from '../../../middleware/tenant.js';
 import { checkLockout, recordFailedAttempt, clearLockout } from '../../../lib/lockout.js';
 
-const ALLOWED_ROLES = ['planner', 'p_planning', 'admin'];
+// WO Planning is open to all shop roles — inspector, mfg_engineer, tech, qa,
+// planner, p_planning, plus the three bypass roles (admin, system, owner).
+const ALLOWED_ROLES = ['planner', 'p_planning', 'inspector', 'mfg_engineer', 'tech', 'qa', 'admin', 'system', 'owner'];
 
 export default async function handler(req: Request, res: Response) {
   try {
