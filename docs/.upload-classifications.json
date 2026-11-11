@@ -11415,6 +11415,26 @@
       "classifiedAt": 1794379639164,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794379632545_file_8h4hmcDUgK.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#2a2a2a",
+        "#ff4444",
+        "#00a8ff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a UI showing an error state with a toggle control and a TypeError message. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-11T06-51-26.jpg",
+      "classifiedAt": 1794379891373,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794379886723_file_LyL2ZoGP5v.jpg"
     }
   ]
 }

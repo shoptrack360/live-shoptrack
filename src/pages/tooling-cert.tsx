@@ -195,8 +195,8 @@ function ToolForm({ initial, onSave, onCancel, authUser, isReadOnly = false }: T
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    if (!toolId.trim()) {setError('Tool ID is required.');return;}
-    if (!toolName.trim()) {setError('Tool name is required.');return;}
+    if (!(toolId ?? '').trim()) {setError('Tool ID is required.');return;}
+    if (!(toolName ?? '').trim()) {setError('Tool name is required.');return;}
     setSaving(true);
     try {
       const isEdit = !!initial;
@@ -206,14 +206,14 @@ function ToolForm({ initial, onSave, onCancel, authUser, isReadOnly = false }: T
         method,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          toolId: toolId.trim(),
-          toolName: toolName.trim(),
-          description: description.trim() || null,
-          certificationDate: certificationDate.trim() || null,
-          expiryDate: expiryDate.trim() || null,
-          certifiedBy: certifiedBy.trim() || null,
+          toolId: (toolId ?? '').trim(),
+          toolName: (toolName ?? '').trim(),
+          description: (description ?? '').trim() || null,
+          certificationDate: (certificationDate ?? '').trim() || null,
+          expiryDate: (expiryDate ?? '').trim() || null,
+          certifiedBy: (certifiedBy ?? '').trim() || null,
           active,
-          changedBy: authUser
+          changedBy: authUser ?? null,
         })
       });
       const data = (await res.json()) as ToolRecord & {error?: string; message?: string;};
