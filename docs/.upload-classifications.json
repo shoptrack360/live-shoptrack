@@ -12096,6 +12096,22 @@
       "classifiedAt": 1794438909446,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794438643711_file_aFasaAaR0q.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a filter interface showing Aircraft S/N, Task #, and Work Order # fields with sample data, but the Model/MRO filter field is empty/black. User is reporting a UI issue or data problem.",
+      "fileName": "screenshot-2026-11-11T23-22-00.jpg",
+      "classifiedAt": 1794439436352,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794439321762_file_UUmqUe29X-.jpg"
     }
   ]
 }

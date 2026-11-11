@@ -582,7 +582,7 @@ export default function ReportsPanelContent({
                       className="w-full h-full bg-transparent text-[10px] font-mono outline-none px-2 py-1 pr-6 appearance-none"
                       style={{ color: lineFilter ? 'hsl(var(--foreground))' : 'hsl(var(--muted-foreground))', cursor: 'pointer' }}
                     >
-                      <option value="" disabled style={{ display: 'none' }}></option>
+                      <option value="" disabled style={{ background: 'hsl(var(--background))', color: 'hsl(var(--muted-foreground))' }}>e.g. QF-400</option>
                       {activeReport === 'wo-tracker-hours' && (
                         <option value="MRO" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>MRO</option>
                       )}
