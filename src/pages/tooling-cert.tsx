@@ -5,6 +5,19 @@ import { useNavigate } from 'react-router';
 import ModuleLoginGate, { clearModuleSession } from '../components/ModuleLoginGate';
 import { tooling_cert } from 'virtual:content';
 
+// ── Date helpers ──────────────────────────────────────────────────────────────
+// Normalize any date string to YYYY-MM-DD for <input type="date">.
+// Accepts: "2026-10-17", "10/17/2026", "17/10/2026" (ambiguous — treated as MM/DD).
+function toInputDate(val: string | null | undefined): string {
+  if (!val) return '';
+  // Already ISO
+  if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+  // MM/DD/YYYY
+  const m = val.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+  return '';
+}
+
 // ── Auth fetch helper ─────────────────────────────────────────────────────────
 function adminFetch(url: string, init?: RequestInit): Promise<Response> {
   const headers = new Headers(init?.headers);
@@ -172,8 +185,8 @@ function ToolForm({ initial, onSave, onCancel, authUser, isReadOnly = false }: T
   const [toolId, setToolId] = useState(initial?.toolId ?? '');
   const [toolName, setToolName] = useState(initial?.toolName ?? '');
   const [description, setDescription] = useState(initial?.description ?? '');
-  const [certificationDate, setCertDate] = useState(initial?.certificationDate ?? '');
-  const [expiryDate, setExpiryDate] = useState(initial?.expiryDate ?? '');
+  const [certificationDate, setCertDate] = useState(toInputDate(initial?.certificationDate));
+  const [expiryDate, setExpiryDate] = useState(toInputDate(initial?.expiryDate));
   const [certifiedBy, setCertifiedBy] = useState(initial?.certifiedBy ?? '');
   const [active, setActive] = useState(initial?.active ?? true);
   const [saving, setSaving] = useState(false);
@@ -617,7 +630,7 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
             <ToolDetail
               key={`detail-${selected.id}`}
               tool={tools.find((t) => t.id === selected.id) ?? selected}
-              onEdit={() => handleEdit(selected)}
+              onEdit={() => handleEdit(tools.find((t) => t.id === selected.id) ?? selected)}
               onBack={() => setSelected(null)} />
 
             }
