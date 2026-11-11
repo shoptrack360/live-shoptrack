@@ -647,10 +647,10 @@ export default function ReportsPanelContent({
             {hasAnyFilter && <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>}
           </div>
 
-          {/* Scrollable data area */}
-          <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
+          {/* Data area — reports that have a totals bar manage their own internal scroll */}
+          <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
             <AnimatePresence mode="wait">
-              <motion.div key={`${activeReport}-${activePeriod}-${filters.line}`}
+              <motion.div className="flex-1 flex flex-col min-h-0 overflow-hidden" key={`${activeReport}-${activePeriod}-${filters.line}`}
                 initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
                 transition={{ duration: 0.15, ease: 'easeOut' as const }}>
                 {renderReport()}

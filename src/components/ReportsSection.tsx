@@ -445,7 +445,7 @@ function ReportTable({ columns, children, empty
 
 }: {columns: string[];children: React.ReactNode;empty?: boolean;}) {
   return (
-    <div className="w-full" style={{ userSelect: 'none' }}>
+    <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0 w-full" style={{ userSelect: 'none' }}>
       <table className="w-full text-[11px] font-mono border-collapse">
         <thead>
           <tr>
@@ -524,11 +524,10 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
   const totalAll  = totalStd + totalRwk;
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col min-h-0">
       <ReportTable
         columns={['Name', 'Stamp #', 'Aircraft S/N', 'Task #', 'Rework', 'Date/Time In', 'Date/Time Out', 'Total Hrs', 'Status']}
         empty={filtered.length === 0}>
-        
         {filtered.map((row, ri) => {
           const dtIn = row.dateTimeIn ?
           (/[Zz]$|[+-]d{2}:d{2}$/.test(row.dateTimeIn) ? new Date(row.dateTimeIn) : new Date(row.dateTimeIn.replace(' ', 'T') + 'Z')).toLocaleString('en-US', { month: '2-digit', day: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }) :
@@ -549,11 +548,10 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
               <TCell>{row.totalHours ? `${row.totalHours}h` : '—'}</TCell>
               <TCell color={statusColor(row.status)} bold>{row.status}</TCell>
             </tr>);
-
         })}
       </ReportTable>
       {filtered.length > 0 && totalAll > 0 && (
-        <div className="sticky bottom-0 z-10 flex items-center gap-6 px-4 py-2.5 text-[11px] font-mono" style={{ borderTop: '2px solid hsl(var(--primary) / 0.25)', background: 'hsl(var(--primary) / 0.06)' }}>
+        <div className="shrink-0 flex items-center gap-6 px-4 py-2.5 text-[11px] font-mono" style={{ borderTop: '2px solid hsl(var(--primary) / 0.25)', background: 'hsl(var(--primary) / 0.06)' }}>
           <span className="font-bold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--primary))' }}>Total</span>
           <span className="tabular-nums" style={{ color: 'hsl(var(--portal-status-green))' }}>
             Std: <strong>{totalStd.toFixed(2)}h</strong>
@@ -3047,10 +3045,10 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
                   <span className="text-[9px] font-mono shrink-0" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>Filtered</span>}
                 </div>
 
-                {/* Scrollable data area */}
-                <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
+                {/* Data area — reports that have a totals bar manage their own internal scroll */}
+                <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
                   <AnimatePresence mode="wait">
-                    <motion.div key={`${activeReport}-${activePeriod}-${filters.line}`}
+                    <motion.div className="flex-1 flex flex-col min-h-0 overflow-hidden" key={`${activeReport}-${activePeriod}-${filters.line}`}
                       initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }}
                       transition={{ duration: 0.15, ease: 'easeOut' as const }}>
                       {renderReport()}

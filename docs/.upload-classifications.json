@@ -11753,6 +11753,22 @@
       "classifiedAt": 1794388471992,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794388297698_file_eohsM7ofxA.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a data table UI showing admin records with a total bar at the bottom. The user is requesting a UX improvement: the total bar should be sticky or anchored to the footer so it remains visible while the table scrolls.",
+      "fileName": "screenshot-2026-11-11T09-19-50.jpg",
+      "classifiedAt": 1794389011552,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794388790654_file_ODUrI3t4Et.jpg"
     }
   ]
 }
