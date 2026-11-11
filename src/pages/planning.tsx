@@ -1835,7 +1835,7 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
       if (res.ok && data.ok) {
         onUnlock(data.username);
       } else {
-        setErr(data.error || 'Invalid credentials');
+        setErr(data.message || data.error || 'Invalid credentials');
         setShaking(true); setPin('');
         setTimeout(() => setShaking(false), 500);
       }

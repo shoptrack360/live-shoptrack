@@ -67,8 +67,8 @@ export default async function handler(req: Request, res: Response) {
 
     const user = rows[0];
 
-    if (!ALLOWED_ROLES.includes(user.role)) {
-      return res.status(403).json({ error: 'ACCESS_DENIED', message: 'Planner or admin role required' });
+    if (!ALLOWED_ROLES.includes(user.role.toLowerCase())) {
+      return res.status(403).json({ error: 'ACCESS_DENIED', message: 'Access denied for your role' });
     }
 
     const match = await bcrypt.compare(p, user.passcodeHash);
