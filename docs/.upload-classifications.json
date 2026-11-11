@@ -11769,6 +11769,38 @@
       "classifiedAt": 1794389011552,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794388790654_file_ODUrI3t4Et.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a user access control dashboard showing module permissions (Task Timesheet, QA Approval Tracker, WO Tracker, etc.) with approval/denial toggles per user. The user is reporting a login issue with the WO Tracker module for Mike M.",
+      "fileName": "screenshot-2026-11-11T09-26-48.jpg",
+      "classifiedAt": 1794389289482,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794389209059_file_Q2990x9grA.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a WO Timesheet Tracker login error screen showing a failed access attempt for user 'mike m' with a tech access denial message. Provided as a reference for troubleshooting or documentation purposes.",
+      "fileName": "screenshot-2026-11-11T09-24-28.jpg",
+      "classifiedAt": 1794389289502,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794389068366_file_A6r4pZCubM.jpg"
     }
   ]
 }

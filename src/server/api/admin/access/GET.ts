@@ -4,18 +4,31 @@ import { users, userModuleAccess } from '../../../db/schema.js';
 import { eq, asc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { validatePortalToken } from '../../../lib/portal-sessions.js';
+import { sql } from 'drizzle-orm';
 
 const ADMIN_ROLES = ['admin', 'system', 'owner'];
 
 // All defined tracker modules
+// IMPORTANT: keys must match the module= value used in ModuleLoginGate / portal/module-access
 export const MODULES = [
   { key: 'timesheet',    label: 'Task Timesheet' },
   { key: 'qa',           label: 'QA Approval Tracker' },
-  { key: 'wiseverse',    label: 'WO Tracker' },
+  { key: 'wo-tracker',   label: 'WO Tracker' },
   { key: 'ncr',          label: 'NCR Tracker' },
   { key: 'actual_hours', label: 'Actual Hours' },
   { key: 'p_planning',   label: 'P Planning' },
 ];
+
+/** One-time migration: rename legacy 'wiseverse' module key → 'wo-tracker' */
+async function migrateWoTrackerKey(): Promise<void> {
+  try {
+    await db.execute(
+      sql`UPDATE user_module_access SET module = 'wo-tracker' WHERE module = 'wiseverse'`
+    );
+  } catch {
+    // Non-fatal — migration may have already run or table may be empty
+  }
+}
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -26,6 +39,9 @@ export default async function handler(req: Request, res: Response) {
     if (!session || !ADMIN_ROLES.includes(session.role)) {
       return res.status(401).json({ error: 'UNAUTHORIZED', message: 'Admin access required' });
     }
+
+    // Migrate legacy 'wiseverse' key → 'wo-tracker' (idempotent, non-fatal)
+    await migrateWoTrackerKey();
 
     const allUsers = await db.select({
       id: users.id,
