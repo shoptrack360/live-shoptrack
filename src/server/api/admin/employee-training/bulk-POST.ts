@@ -62,7 +62,7 @@ export default async function handler(req: Request, res: Response) {
           completionDate: completionDate?.trim() || null,
           expiryDate:   expiryDate?.trim() || null,
           instructor:   instructor?.trim() || null,
-          active:       true,
+          active:       1 as unknown as boolean,
         }).$returningId();
 
         await recordHistory({
