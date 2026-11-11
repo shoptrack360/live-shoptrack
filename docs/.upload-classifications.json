@@ -11330,6 +11330,22 @@
       "classifiedAt": 1794375263354,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794375242236_file_nmXy264wrI.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a UI button showing a loading state ('Adding 120 records...') provided for functional review and reference.",
+      "fileName": "screenshot-2026-11-11T05-39-45.jpg",
+      "classifiedAt": 1794375640371,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794375585710_file_H2cuJy3pR-.jpg"
     }
   ]
 }

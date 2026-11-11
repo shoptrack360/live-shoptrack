@@ -1211,35 +1211,30 @@ function EmployeeTrainingTab({ planner }: { planner: string }) {
       if (selectedTasks.size === 0) { setErr('Select at least one task'); return; }
       setAdding(true); setErr(''); setBulkResult(null);
       try {
-        // Fetch enough sequential IDs for all selected tasks in one call
+        // Single request — server handles all inserts sequentially with no ID races
         const tasks = Array.from(selectedTasks);
-        const idsRes = await fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=${tasks.length}`);
-        const idsData = idsRes.ok ? await idsRes.json() as { ids?: string[] } : {};
-        const ids = (idsData as { ids?: string[] }).ids ?? tasks.map((_, i) => `${prefix}-${String(i + 1).padStart(4, '0')}`);
-
-        const results = await Promise.all(tasks.map((tn, i) =>
-          fetch('/api/admin/employee-training', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              trainingId:  ids[i] ?? `${prefix}-BULK-${i + 1}`,
-              employeeName, badgeNumber, trainingType,
-              taskNumber:  tn,
-              mfgWo, completionDate, expiryDate, instructor,
-              changedBy:   planner,
-            }),
-          }).then(r => r.ok)
-        ));
-        const ok   = results.filter(Boolean).length;
-        const fail = results.length - ok;
-        setBulkResult({ ok, fail });
-        if (ok > 0) {
-          setEmployeeName(''); setBadgeNumber(''); setTrainingType('');
-          setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
-          setSelectedTasks(new Set()); setTaskFilter('');
-          load();
-          // Refresh next-ID preview
-          fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
-            .then(r => r.json()).then((d: { nextId?: string }) => { if (d.nextId) setNextIdPreview(d.nextId); }).catch(() => {});
+        const res = await fetch('/api/admin/employee-training/bulk', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            rows: tasks.map(tn => ({ taskNumber: tn })),
+            employeeName, badgeNumber, trainingType,
+            mfgWo, completionDate, expiryDate, instructor,
+            changedBy: planner,
+          }),
+        });
+        const d = await res.json() as { ok?: number; fail?: number; error?: string };
+        if (!res.ok) {
+          setErr(d.error || 'Bulk insert failed');
+        } else {
+          setBulkResult({ ok: d.ok ?? 0, fail: d.fail ?? 0 });
+          if ((d.ok ?? 0) > 0) {
+            setEmployeeName(''); setBadgeNumber(''); setTrainingType('');
+            setMfgWo(''); setCompletionDate(''); setExpiryDate(''); setInstructor('');
+            setSelectedTasks(new Set()); setTaskFilter('');
+            load();
+            fetch(`/api/admin/employee-training/next-id?prefix=${encodeURIComponent(prefix)}&count=1`)
+              .then(r => r.json()).then((nd: { nextId?: string }) => { if (nd.nextId) setNextIdPreview(nd.nextId); }).catch(() => {});
+          }
         }
       } catch (e) {
         setErr('Unexpected error — please try again');
