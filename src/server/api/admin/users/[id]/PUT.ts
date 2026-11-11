@@ -46,7 +46,7 @@ export default async function handler(req: Request, res: Response) {
       ...(stampNumber   !== undefined && { stampNumber:  stampNumber ? stampNumber.trim() || null : null }),
       ...(passcodeHash  !== undefined && { passcodeHash }),
       ...(role          !== undefined && { role: role.trim() }),
-      ...(active        !== undefined && { active }),
+      ...(active        !== undefined && { active: (active ? 1 : 0) as unknown as boolean }),
       ...(productLines  !== undefined && { productLines: productLines ? productLines.trim() || null : null }),
     }).where(and(eq(users.id, id), eq(users.tenantId, tenant.id)));
 

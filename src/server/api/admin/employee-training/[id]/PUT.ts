@@ -50,7 +50,7 @@ export default async function handler(req: Request, res: Response) {
       ...(completionDate !== undefined && { completionDate: completionDate.trim() || null }),
       ...(expiryDate    !== undefined && { expiryDate:     expiryDate.trim() || null }),
       ...(instructor    !== undefined && { instructor:     instructor.trim() || null }),
-      ...(active        !== undefined && { active }),
+      ...(active        !== undefined && { active: (active ? 1 : 0) as unknown as boolean }),
     }).where(and(eq(employeeTraining.id, id), eq(employeeTraining.tenantId, tenant.id)));
 
     const rows = await db.select().from(employeeTraining)

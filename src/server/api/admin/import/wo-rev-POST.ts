@@ -96,7 +96,7 @@ export default async function handler(req: Request, res: Response) {
             orderNumber: woNumber,
             revLevel:    revLevel ?? null,
             productLine: productLine ?? null,
-            active:      true,
+            active:      1 as unknown as boolean,
           }).onDuplicateKeyUpdate({
             set: {
               revLevel:    sql`VALUES(rev_level)`,

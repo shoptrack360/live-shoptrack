@@ -49,7 +49,7 @@ export default async function handler(req: Request, res: Response) {
       stampNumber: stampNumber?.trim() || null,
       passcodeHash,
       role:        resolvedRole,
-      active:      true,
+      active:      1 as unknown as boolean,
     }).$returningId();
 
     const { eq } = await import('drizzle-orm');

@@ -11362,6 +11362,27 @@
       "classifiedAt": 1794376317810,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794376148371_file_wsEtAJH8z9.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#00A0E9",
+        "#FF4444",
+        "#1A1A1A",
+        "#00BFFF"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a certification management form with date fields, certifying authority input, status toggle, and error messaging. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-11T06-27-50.jpg",
+      "classifiedAt": 1794378476421,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794378470680_file_X-GxzhnWlZ.jpg"
     }
   ]
 }

@@ -28,7 +28,7 @@ export default async function handler(req: Request, res: Response) {
       ...(taskNumber   !== undefined && { taskNumber: taskNumber.trim() }),
       ...(revLevel     !== undefined && { revLevel: revLevel.trim() }),
       ...(description  !== undefined && { description: description.trim() || null }),
-      ...(active       !== undefined && { active }),
+      ...(active       !== undefined && { active: (active ? 1 : 0) as unknown as boolean }),
     }).where(and(eq(tasks.id, id), eq(tasks.tenantId, tenant.id)));
 
     const rows = await db.select().from(tasks)

@@ -120,7 +120,7 @@ export default async function handler(req: Request, res: Response) {
           productLine:  v.row.productLine  ?? null,
           deliveryDate:        v.row.deliveryDate        ?? null,
           promiseDeliveryDate: v.row.promiseDeliveryDate ?? null,
-          active:       true,
+          active:       1 as unknown as boolean,
         });
         results.push({ serialNumber: sn, status: 'inserted' });
         inserted++;

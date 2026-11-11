@@ -34,7 +34,7 @@ export default async function handler(req: Request, res: Response) {
       ...(certificationDate !== undefined && { certificationDate: certificationDate.trim() || null }),
       ...(expiryDate !== undefined && { expiryDate: expiryDate.trim() || null }),
       ...(certifiedBy !== undefined && { certifiedBy: certifiedBy.trim() || null }),
-      ...(active !== undefined && { active }),
+      ...(active !== undefined && { active: (active ? 1 : 0) as unknown as boolean }),
     }).where(and(eq(toolingCertifications.id, id), eq(toolingCertifications.tenantId, tenant.id)));
 
     const rows = await db.select().from(toolingCertifications)

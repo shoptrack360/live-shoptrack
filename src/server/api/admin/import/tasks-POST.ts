@@ -85,7 +85,7 @@ export default async function handler(req: Request, res: Response) {
             taskNumber:  r.taskNumber,
             revLevel:    r.revLevel,
             description: r.description,
-            active:      true,
+            active:      1 as unknown as boolean,
           }))
         ).onDuplicateKeyUpdate({
           set: { revLevel: sql`VALUES(rev_level)`, description: sql`VALUES(description)` },
@@ -112,7 +112,7 @@ export default async function handler(req: Request, res: Response) {
           try {
             await db.insert(tasks).values({
               tenantId: tenant.id, taskNumber: r.taskNumber,
-              revLevel: r.revLevel, description: r.description, active: true,
+              revLevel: r.revLevel, description: r.description, active: 1 as unknown as boolean,
             }).onDuplicateKeyUpdate({
               set: { revLevel: sql`VALUES(rev_level)`, description: sql`VALUES(description)` },
             });

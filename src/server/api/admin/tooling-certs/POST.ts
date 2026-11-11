@@ -24,7 +24,7 @@ export default async function handler(req: Request, res: Response) {
       certificationDate: certificationDate?.trim() || null,
       expiryDate: expiryDate?.trim() || null,
       certifiedBy: certifiedBy?.trim() || null,
-      active: true,
+      active: 1 as unknown as boolean,
     }).$returningId();
 
     const { eq } = await import('drizzle-orm');

@@ -138,7 +138,7 @@ export default async function handler(req: Request, res: Response) {
             stampNumber:  r.stampNumber?.toString().trim() || null,
             passcodeHash: hash,
             role:         r.role || 'tech',
-            active:       true,
+            active:       1 as unknown as boolean,
           });
           results.push({ username: r.username, status: 'inserted' });
           inserted++;

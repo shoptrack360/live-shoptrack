@@ -36,7 +36,7 @@ export default async function handler(req: Request, res: Response) {
       tenantId:  tenant.id,
       name:      cleanName,
       sortOrder: sortOrder ?? 0,
-      active:    true,
+      active:    1 as unknown as boolean,
     });
 
     res.status(201).json({ ok: true, name: cleanName });

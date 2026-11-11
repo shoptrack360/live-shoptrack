@@ -30,7 +30,7 @@ export default async function handler(req: Request, res: Response) {
       ...(serialNumber !== undefined && { serialNumber: serialNumber.trim() }),
       ...(model !== undefined && { model: model.trim() || null }),
       ...(description !== undefined && { description: description.trim() || null }),
-      ...(active !== undefined && { active }),
+      ...(active !== undefined && { active: (active ? 1 : 0) as unknown as boolean }),
       ...(promiseDeliveryDate !== undefined && { promiseDeliveryDate: promiseDeliveryDate?.trim() || null }),
       ...(productLine !== undefined && { productLine: productLine?.trim() || null }),
     }).where(and(eq(aircraft.id, id), eq(aircraft.tenantId, tenant.id)));

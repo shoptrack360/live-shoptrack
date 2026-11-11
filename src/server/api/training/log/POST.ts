@@ -51,7 +51,7 @@ export default async function handler(req: Request, res: Response) {
       courseName:     courseName?.trim() || null,
       completionDate: completionDate.trim(),
       expiryDate:     expiryDate?.trim() || null,
-      active:         true,
+      active:         1 as unknown as boolean,
     }).$returningId();
 
     const { eq } = await import('drizzle-orm');
