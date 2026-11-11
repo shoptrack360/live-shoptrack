@@ -731,6 +731,7 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
       {/* Task Actuals table */}
       {tab === 'task' &&
       <div className="w-full" style={{ userSelect: 'none' }}>
+          <div className="overflow-y-auto" style={{ maxHeight: '420px' }}>
           <table className="w-full text-[11px] font-mono border-collapse">
             <thead>
               <tr>
@@ -767,23 +768,31 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.grandTotal.toFixed(2)}</td>
                     </tr>
               )}
-                  <tr style={{ background: 'hsl(var(--primary) / 0.06)' }}>
-                    <td className="sticky left-0 z-10 px-2 py-2 border-r border-t select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
-                    <td colSpan={2} className="px-3 py-2 border-r border-t font-bold tracking-[0.08em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>Grand Total</td>
-                    <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-green))' }}>{taskTotals.hoursNo.toFixed(2)}</td>
-                    <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>{taskTotals.hoursYes.toFixed(2)}</td>
-                    <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>{taskTotals.grandTotal.toFixed(2)}</td>
-                  </tr>
                 </>
             }
             </tbody>
           </table>
+          </div>
+          {filteredTask.length > 0 && (
+            <table className="w-full text-[11px] font-mono border-collapse" style={{ borderTop: '2px solid hsl(var(--primary) / 0.3)' }}>
+              <tbody>
+                <tr style={{ background: 'hsl(var(--primary) / 0.08)' }}>
+                  <td className="w-8 px-2 py-2 border-r select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
+                  <td colSpan={2} className="px-3 py-2 border-r font-bold tracking-[0.08em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>Grand Total</td>
+                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-green))' }}>{taskTotals.hoursNo.toFixed(2)}</td>
+                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>{taskTotals.hoursYes.toFixed(2)}</td>
+                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>{taskTotals.grandTotal.toFixed(2)}</td>
+                </tr>
+              </tbody>
+            </table>
+          )}
         </div>
       }
 
       {/* WO Actuals table */}
       {tab === 'wo' &&
       <div className="w-full" style={{ userSelect: 'none' }}>
+          <div className="overflow-y-auto" style={{ maxHeight: '420px' }}>
           <table className="w-full text-[11px] font-mono border-collapse">
             <thead>
               <tr>
@@ -820,17 +829,24 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
                       <td className="px-3 py-1.5 border-r border-b whitespace-nowrap text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--foreground))' }}>{row.grandTotal.toFixed(2)}</td>
                     </tr>
               )}
-                  <tr style={{ background: 'hsl(var(--primary) / 0.06)' }}>
-                    <td className="sticky left-0 z-10 px-2 py-2 border-r border-t select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
-                    <td colSpan={2} className="px-3 py-2 border-r border-t font-bold tracking-[0.08em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>Grand Total</td>
-                    <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-green))' }}>{woTotals.hoursNo.toFixed(2)}</td>
-                    <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>{woTotals.hoursYes.toFixed(2)}</td>
-                    <td className="px-3 py-2 border-r border-t text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>{woTotals.grandTotal.toFixed(2)}</td>
-                  </tr>
                 </>
             }
             </tbody>
           </table>
+          </div>
+          {filteredWo.length > 0 && (
+            <table className="w-full text-[11px] font-mono border-collapse" style={{ borderTop: '2px solid hsl(var(--primary) / 0.3)' }}>
+              <tbody>
+                <tr style={{ background: 'hsl(var(--primary) / 0.08)' }}>
+                  <td className="w-8 px-2 py-2 border-r select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.2)' }} />
+                  <td colSpan={2} className="px-3 py-2 border-r font-bold tracking-[0.08em] uppercase" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--primary))' }}>Grand Total</td>
+                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-green))' }}>{woTotals.hoursNo.toFixed(2)}</td>
+                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--portal-status-amber))' }}>{woTotals.hoursYes.toFixed(2)}</td>
+                  <td className="px-3 py-2 border-r text-right tabular-nums font-bold" style={{ borderColor: 'hsl(var(--primary) / 0.2)', color: 'hsl(var(--foreground))' }}>{woTotals.grandTotal.toFixed(2)}</td>
+                </tr>
+              </tbody>
+            </table>
+          )}
         </div>
       }
     </div>);

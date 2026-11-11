@@ -11689,6 +11689,22 @@
       "classifiedAt": 1794386606783,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794386582303_file_IwmTYdOS0u.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance tracking dashboard showing task actuals, hours logged, and work order data. User is asking a question about the data/functionality, not requesting any website build or design work.",
+      "fileName": "screenshot-2026-11-11T08-49-08.jpg",
+      "classifiedAt": 1794387007746,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794386948767_file_MqKEp7ianR.jpg"
     }
   ]
 }
