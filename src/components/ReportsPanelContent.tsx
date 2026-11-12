@@ -37,7 +37,7 @@ import {
   TeamHoursRollupReport,
   REPORTS,
 } from '@/components/ReportsSection';
-import type { ReportId, PeriodId, FilterState } from '@/components/ReportsSection';
+import type { ReportId, PeriodId, FilterState, TaskTotals } from '@/components/ReportsSection';
 
 // ─── Chip input ───────────────────────────────────────────────────────────────
 
@@ -230,6 +230,8 @@ export default function ReportsPanelContent({
   const [shortcutMode, setShortcutMode] = useState(false);
   const [woRefreshKey, setWoRefreshKey] = useState(0);
   const [woRefreshing, setWoRefreshing] = useState(false);
+  const [taskTotals, setTaskTotals] = useState<TaskTotals | null>(null);
+  const handleTaskTotals = useCallback((t: TaskTotals | null) => setTaskTotals(t), []);
 
   // Autocomplete suggestions for task-timesheet filters — loaded once per session
   const [snSuggestions, setSnSuggestions]     = useState<string[]>([]);
@@ -369,7 +371,7 @@ export default function ReportsPanelContent({
 
   function renderReport() {
     switch (activeReport) {
-      case 'task-timesheet': return <TaskTimesheetReport filters={filters} period={activePeriod} />;
+      case 'task-timesheet': return <TaskTimesheetReport filters={filters} period={activePeriod} onTotals={handleTaskTotals} />;
       case 'wo-timesheet': return <WoTimesheetReport filters={filters} period={activePeriod} />;
       case 'qa-task': return <QaTaskApprovalsReport filters={filters} period={activePeriod} />;
       case 'qa-ncr': return <QaNcrReport filters={filters} period={activePeriod} />;
@@ -511,7 +513,7 @@ export default function ReportsPanelContent({
                 const isActive = activeReport === id;
                 return (
                   <button key={id} type="button"
-                    onClick={() => { setActiveReport(id as ReportId); setShortcutMode(false); }}
+                    onClick={() => { setActiveReport(id as ReportId); setShortcutMode(false); if (id !== 'task-timesheet') setTaskTotals(null); }}
                     className="w-full flex items-center gap-2 px-2 py-1.5 rounded-sm text-left mb-0.5 transition-colors"
                     style={{
                       background: isActive ? 'hsl(var(--primary) / 0.15)' : 'transparent',
@@ -622,6 +624,15 @@ export default function ReportsPanelContent({
                 <Mail size={10} strokeWidth={2} className="shrink-0" />
                 {emailSending ? 'Sending…' : emailStatus === 'sent' ? 'Sent ✓' : emailStatus === 'error' ? 'Failed ✗' : 'Email Report'}
               </button>
+            )}
+            {activeReport === 'task-timesheet' && taskTotals && (
+              <div className="flex items-center gap-4 text-[10px] font-mono shrink-0">
+                <span className="font-bold tracking-[0.06em] uppercase" style={{ color: 'hsl(var(--primary))' }}>Total</span>
+                <span className="tabular-nums" style={{ color: 'hsl(var(--portal-status-green))' }}>Std: <strong>{taskTotals.std.toFixed(2)}h</strong></span>
+                {taskTotals.rwk > 0 && <span className="tabular-nums" style={{ color: 'hsl(var(--portal-status-amber))' }}>Rework: <strong>{taskTotals.rwk.toFixed(2)}h</strong></span>}
+                <span className="tabular-nums font-bold" style={{ color: 'hsl(var(--foreground))' }}>Combined: {taskTotals.all.toFixed(2)}h</span>
+                <span className="tabular-nums" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>{taskTotals.count} {taskTotals.count === 1 ? 'entry' : 'entries'}</span>
+              </div>
             )}
             <div className="flex items-center gap-1 ml-auto">
               {activeReport === 'wo-tracker-hours' && (

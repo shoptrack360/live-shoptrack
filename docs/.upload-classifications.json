@@ -12272,6 +12272,26 @@
       "classifiedAt": 1794448143274,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794448038734_file_H4yN5cy2jW.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#1a1a1a",
+        "#00a8e8",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a task timesheet UI showing a navigation row with time period filters (Daily, Last 7 Days, Time Week, Cur Monthly, Cur Yearly). Provided as a reference for repositioning an element within the same row.",
+      "fileName": "screenshot-2026-11-12T02-00-10.jpg",
+      "classifiedAt": 1794448908927,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794448811888_file_GlO_uO7ZV1.jpg"
     }
   ]
 }

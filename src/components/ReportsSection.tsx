@@ -495,7 +495,9 @@ function TCell({ children, color, bold }: {children: React.ReactNode;color?: str
 
 // ─── Individual report panels ─────────────────────────────────────────────────
 
-export function TaskTimesheetReport({ filters, period }: {filters: FilterState;period: PeriodId;}) {
+export interface TaskTotals { std: number; rwk: number; all: number; count: number; }
+
+export function TaskTimesheetReport({ filters, period, onTotals }: {filters: FilterState;period: PeriodId;onTotals?: (t: TaskTotals | null) => void;}) {
   const params = new URLSearchParams({ period });
   if (filters.line) params.set('line', filters.line);
   const { data, loading } = useReportData<TechLogRow[]>(`/api/timesheet/tech-log?${params}`, [period, filters.line]);
@@ -503,7 +505,6 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
 
   // The server already scopes rows to the selected product line via the
   // productLine column written at clock-in — no client-side S/N allowlist needed.
-  if (loading) return <LoadingRow />;
 
   const normSn = (raw: string) => {
     const upper = raw.toUpperCase().trim();
@@ -518,10 +519,17 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
     return true;
   });
 
-  // Totals for footer bar
+  // Totals — reported up to header row via onTotals callback
   const totalStd  = filtered.reduce((s, r) => s + (!r.rework && r.totalHours ? parseFloat(r.totalHours) : 0), 0);
   const totalRwk  = filtered.reduce((s, r) => s + (r.rework  && r.totalHours ? parseFloat(r.totalHours) : 0), 0);
   const totalAll  = totalStd + totalRwk;
+
+  React.useEffect(() => {
+    if (loading) return;
+    if (onTotals) onTotals(filtered.length > 0 && totalAll > 0 ? { std: totalStd, rwk: totalRwk, all: totalAll, count: filtered.length } : null);
+  }, [loading, filtered.length, totalStd, totalRwk, totalAll, onTotals]);
+
+  if (loading) return <LoadingRow />;
 
   return (
     <div className="flex-1 flex flex-col min-h-0 overflow-hidden">
@@ -550,32 +558,7 @@ export function TaskTimesheetReport({ filters, period }: {filters: FilterState;p
             </tr>);
         })}
       </ReportTable>
-      {filtered.length > 0 && totalAll > 0 && (
-        <div
-          className="shrink-0 flex items-center gap-6 px-4 py-2.5 text-[11px] font-mono"
-          style={{
-            borderTop: '2px solid hsl(var(--primary) / 0.35)',
-            background: 'hsl(var(--card))',
-            boxShadow: '0 -2px 8px hsl(var(--background) / 0.85)',
-          }}
-        >
-          <span className="font-bold tracking-[0.08em] uppercase" style={{ color: 'hsl(var(--primary))' }}>Total</span>
-          <span className="tabular-nums" style={{ color: 'hsl(var(--portal-status-green))' }}>
-            Std: <strong>{totalStd.toFixed(2)}h</strong>
-          </span>
-          {totalRwk > 0 && (
-            <span className="tabular-nums" style={{ color: 'hsl(var(--portal-status-amber))' }}>
-              Rework: <strong>{totalRwk.toFixed(2)}h</strong>
-            </span>
-          )}
-          <span className="tabular-nums font-bold" style={{ color: 'hsl(var(--foreground))' }}>
-            Combined: {totalAll.toFixed(2)}h
-          </span>
-          <span className="tabular-nums" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
-            {filtered.length} {filtered.length === 1 ? 'entry' : 'entries'}
-          </span>
-        </div>
-      )}
+
     </div>);
 
 }
