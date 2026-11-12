@@ -534,13 +534,14 @@ export default function GDashPage() {
       });
     });
     if (Object.keys(actualMap).length > 0) {
-      // Sort in production flow order: Team 2 … Team N … Team 1 (Team 1 is always the finish line)
+      // Sort in production flow order: Team N → Team N-1 → … → Team 2 → Team 1 (Team 1 is always the finish line)
       const teamKeys = Object.keys(actualMap).sort((a, b) => {
         const numA = parseInt(a.replace(/\D/g, ''), 10) || 0;
         const numB = parseInt(b.replace(/\D/g, ''), 10) || 0;
-        const adjA = numA === 1 ? Infinity : numA;
-        const adjB = numB === 1 ? Infinity : numB;
-        return adjA - adjB;
+        // Production flow: highest team number first, Team 1 always last (finish line)
+        const adjA = numA === 1 ? -Infinity : numA;
+        const adjB = numB === 1 ? -Infinity : numB;
+        return adjB - adjA;
       });
       return teamKeys.map((team) => ({
         label:   team,
