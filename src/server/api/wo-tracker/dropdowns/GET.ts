@@ -58,11 +58,28 @@ export default async function handler(req: Request, res: Response) {
       .where(and(eq(woTemplates.tenantId, tenant.id), eq(woTemplates.woType, 'mro')));
     const mroSet = mroWoNumbers.map(r => r.woNumber);
 
-    const taskWoWhere = mroSet.length > 0
+    // Fetch WO template numbers that are CLOSED — these must be excluded from
+    // the clock-in dropdown (all steps approved + final signed off).
+    // Only MFG WOs live in wo_templates with woType='mfg'; MRO already handled above.
+    const closedWoTemplates = await db
+      .select({ workOrderNumber: woTemplates.workOrderNumber })
+      .from(woTemplates)
+      .where(and(
+        eq(woTemplates.tenantId, tenant.id),
+        eq(woTemplates.woStatus, 'CLOSED'),
+      ));
+    const closedWoNumbers = closedWoTemplates
+      .map(r => r.workOrderNumber)
+      .filter((v): v is string => !!v);
+
+    // Combine MRO exclusions + CLOSED WO exclusions
+    const excludedWoNumbers = [...new Set([...mroSet, ...closedWoNumbers])];
+
+    const taskWoWhere = excludedWoNumbers.length > 0
       ? and(
           eq(workOrders.tenantId, tenant.id),
           eq(workOrders.active, 1 as unknown as boolean),
-          notInArray(workOrders.orderNumber, mroSet),
+          notInArray(workOrders.orderNumber, excludedWoNumbers),
         )
       : and(eq(workOrders.tenantId, tenant.id), eq(workOrders.active, 1 as unknown as boolean));
 

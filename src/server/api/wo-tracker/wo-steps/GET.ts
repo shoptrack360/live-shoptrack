@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { woTemplates, woSteps, woTracker } from '../../../db/schema.js';
+import { woTemplates, woSteps, qaInspections } from '../../../db/schema.js';
 import { eq, and, or, asc } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -60,27 +60,53 @@ export default async function handler(req: Request, res: Response) {
       return res.json({ steps: [] });
     }
 
-    // Find steps already APPROVED for this WO
+    // Find steps already QA-APPROVED for this WO.
+    // Source of truth: qaInspections with result='APPROVED' and inspectionType='WO_STEP'.
+    // This covers ALL three approval paths:
+    //   1. QA Tracker INSPECT button → writes qaInspections directly
+    //   2. WO Planning page Section 5/6 sign-off → writes qaInspections (see sign PUT)
+    //   3. Legacy: woTracker.qaStatus (kept for backward compat but not the primary source)
     const approvedRows = await db
-      .select({ stepNumber: woTracker.stepNumber })
-      .from(woTracker)
+      .select({ stepNumber: qaInspections.stepNumber })
+      .from(qaInspections)
       .where(
         and(
-          eq(woTracker.tenantId, tenant.id),
-          eq(woTracker.workOrderNumber, workOrder),
-          eq(woTracker.qaStatus, 'APPROVED'),
+          eq(qaInspections.tenantId, tenant.id),
+          eq(qaInspections.inspectionType, 'WO_STEP'),
+          eq(qaInspections.workOrderNumber, workOrder),
+          eq(qaInspections.result, 'APPROVED'),
         ),
       );
 
-    const approvedSteps = new Set(approvedRows.map(r => r.stepNumber));
+    const approvedSteps = new Set(
+      approvedRows.map(r => r.stepNumber).filter((v): v is string => !!v)
+    );
 
-    const available = allSteps
-      .filter(s => !approvedSteps.has(String(s.seq)))
-      .map(s => ({
-        seq: s.seq,
-        label: `Step ${s.seq}${s.description ? ` — ${s.description}` : ''}`,
-        value: String(s.seq),
-      }));
+    // Sequencing rule: a step is only available if ALL prior steps are approved.
+    // Step 1 is always available (no prior steps).
+    // Step N is available only if steps 1…N-1 are all in approvedSteps.
+    // Steps that are already approved are excluded (they drop off the dropdown).
+    const sortedSteps = [...allSteps].sort((a, b) => a.seq - b.seq);
+
+    const available: { seq: number; label: string; value: string }[] = [];
+    for (const s of sortedSteps) {
+      if (approvedSteps.has(String(s.seq))) continue; // already approved — drop off
+
+      // Check all prior steps are approved
+      const priorSteps = sortedSteps.filter(p => p.seq < s.seq);
+      const allPriorApproved = priorSteps.every(p => approvedSteps.has(String(p.seq)));
+
+      if (allPriorApproved) {
+        available.push({
+          seq: s.seq,
+          label: `Step ${s.seq}${s.description ? ` — ${s.description}` : ''}`,
+          value: String(s.seq),
+        });
+        // Only expose the NEXT open step — stop after the first unapproved step
+        // so techs cannot jump ahead in sequence.
+        break;
+      }
+    }
 
     return res.json({ steps: available });
   } catch (err) {

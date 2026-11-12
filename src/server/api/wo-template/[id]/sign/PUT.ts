@@ -15,8 +15,8 @@
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/index.js';
-import { woTemplates } from '../../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { woTemplates, qaInspections, woSteps } from '../../../../db/schema.js';
+import { eq, and } from 'drizzle-orm';
 import { sendEmail } from '../../../../email.js';
 import { getComplianceRecipients } from '../../../../lib/compliance-recipients.js';
 import { getSecret } from '#airo/secrets';
@@ -202,6 +202,83 @@ export default async function handler(req: Request, res: Response) {
         if (stampNumber) update.qa1Stamp = stampNumber;
         const qa1 = (fields?.qa1Result as string | undefined) ?? 'APPROVED';
         update.woStatus = qa1 === 'REJECTED' ? 'QA1_FAILED' : 'QA1_PASSED';
+
+        // Write qaInspections rows for each planned step so the WO Tracker
+        // dropdown (wo-steps/GET) sees these approvals and filters accordingly.
+        // stepResults from the frontend carries per-step results when available;
+        // otherwise fall back to the overall qa1Result for all planned steps.
+        try {
+          const stepResults = Array.isArray(fields?.stepResults)
+            ? (fields.stepResults as { stepNumber: string | number; result: string }[])
+            : [];
+
+          // Fetch planned steps for this WO
+          const woRow = await db.select({
+            workOrderNumber: woTemplates.workOrderNumber,
+            woNumber: woTemplates.woNumber,
+            plannedSteps: woTemplates.plannedSteps,
+            tenantId: woTemplates.tenantId,
+          }).from(woTemplates).where(eq(woTemplates.id, id)).limit(1);
+
+          if (woRow.length) {
+            const { workOrderNumber: woNum, woNumber, plannedSteps, tenantId: woTenantId } = woRow[0];
+            const effectiveWoNum = woNum ?? woNumber;
+
+            // Parse planned steps from JSON or fall back to wo_steps table
+            let plannedStepList: { seq: number }[] = [];
+            try {
+              plannedStepList = (JSON.parse(plannedSteps ?? '[]') as { seq: number }[]);
+            } catch { plannedStepList = []; }
+
+            if (plannedStepList.length === 0) {
+              const woStepRows = await db
+                .select({ stepNumber: woSteps.stepNumber })
+                .from(woSteps)
+                .where(and(eq(woSteps.tenantId, woTenantId), eq(woSteps.woId, id)));
+              plannedStepList = woStepRows.map(r => ({ seq: r.stepNumber }));
+            }
+
+            // Write one qaInspections row per planned step
+            for (const ps of plannedStepList) {
+              const stepNum = String(ps.seq);
+              // Use per-step result if provided, otherwise use overall qa1Result
+              const perStep = stepResults.find(sr => String(sr.stepNumber) === stepNum);
+              const stepResult = perStep?.result ?? qa1;
+
+              // Avoid duplicate: skip if an APPROVED row already exists for this step
+              const existing = await db
+                .select({ id: qaInspections.id })
+                .from(qaInspections)
+                .where(and(
+                  eq(qaInspections.tenantId, woTenantId),
+                  eq(qaInspections.inspectionType, 'WO_STEP'),
+                  eq(qaInspections.workOrderNumber, effectiveWoNum ?? ''),
+                  eq(qaInspections.stepNumber, stepNum),
+                  eq(qaInspections.result, 'APPROVED'),
+                ))
+                .limit(1);
+
+              if (existing.length === 0) {
+                const inspId = `WO-QA5-${effectiveWoNum}-S${stepNum}-${Date.now()}`;
+                await db.insert(qaInspections).values({
+                  tenantId: woTenantId,
+                  inspectionId: inspId,
+                  inspectorName: signedBy,
+                  inspectorStamp: stampNumber ?? '',
+                  inspectionType: 'WO_STEP',
+                  workOrderNumber: effectiveWoNum ?? '',
+                  stepNumber: stepNum,
+                  result: stepResult,
+                  ncrRequired: false,
+                  notes: (fields?.qa1Notes as string | undefined) ?? null,
+                });
+              }
+            }
+          }
+        } catch (qaWriteErr) {
+          // Non-fatal — log but don't block the sign-off
+          console.error('[wo-template/sign step5] qaInspections write failed:', String(qaWriteErr));
+        }
         break;
       }
       case 6: {
