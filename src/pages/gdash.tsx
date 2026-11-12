@@ -533,11 +533,19 @@ export default function GDashPage() {
       });
     });
     if (Object.keys(actualMap).length > 0) {
-      return Object.keys(actualMap).sort().map((team) => ({
-        label: team,
-        Actual: parseFloat((actualMap[team] ?? 0).toFixed(2)),
-        Rework: parseFloat((reworkMap[team] ?? 0).toFixed(2)),
-      }));
+      // Sort in production flow order: Team 2 … Team N … Team 1 (Team 1 is always the finish line)
+    const teamKeys = Object.keys(actualMap).sort((a, b) => {
+      const numA = parseInt(a.replace(/\D/g, ''), 10) || 0;
+      const numB = parseInt(b.replace(/\D/g, ''), 10) || 0;
+      const adjA = numA === 1 ? Infinity : numA;
+      const adjB = numB === 1 ? Infinity : numB;
+      return adjA - adjB;
+    });
+    return teamKeys.map((team) => ({
+      label: team,
+      Actual: parseFloat((actualMap[team] ?? 0).toFixed(2)),
+      Rework: parseFloat((reworkMap[team] ?? 0).toFixed(2)),
+    }));
     }
     // Fallback: per-S/N actual + rework from aircraft-level fields
     return aircraft.map((a) => ({
