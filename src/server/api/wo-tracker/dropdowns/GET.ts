@@ -17,17 +17,22 @@ export default async function handler(req: Request, res: Response) {
       : null;
 
     if (woType === 'mro') {
-      // MRO WOs and their N Numbers come from wo_templates where woType = 'mro'
-      // MRO is not product-line-capped — show all MRO aircraft
+      // MRO WOs and their N-numbers come from wo_templates where woType = 'mro'.
+      // Rules mirror MFG:
+      //   1. WO dropdown — exclude CLOSED templates (same as MFG closed exclusion).
+      //   2. Aircraft dropdown — only N-numbers from OPEN MRO templates.
+      //      If no OPEN MRO templates exist, return a blank list (no fallback).
       const mroRows = await db
         .select({ woNumber: woTemplates.woNumber, woStatus: woTemplates.woStatus, aircraftSN: woTemplates.aircraftSN })
         .from(woTemplates)
         .where(and(eq(woTemplates.tenantId, tenant.id), eq(woTemplates.woType, 'mro')))
         .orderBy(asc(woTemplates.woNumber));
 
+      // N-numbers scoped to OPEN templates only — blank list when none are open.
+      const openMroRows = mroRows.filter(r => r.woStatus === 'OPEN');
       const nNumbers = Array.from(
         new Set(
-          mroRows
+          openMroRows
             .map(r => r.aircraftSN?.trim())
             .filter((v): v is string => !!v)
         )
