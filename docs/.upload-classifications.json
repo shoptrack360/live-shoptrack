@@ -12240,6 +12240,22 @@
       "classifiedAt": 1794444495902,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794444490622_file_ZDnLdFywUI.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order (WO) tracking interface showing filtering issues with closed MFG-0006 entries persisting in a dropdown menu. Provided as a reference for debugging dropdown functionality and S/N filtering logic.",
+      "fileName": "screenshot-2026-11-12T01-21-03.jpg",
+      "classifiedAt": 1794446978663,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794446464333_file_skcCtadr3B.jpg"
     }
   ]
 }

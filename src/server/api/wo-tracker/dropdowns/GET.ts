@@ -4,6 +4,8 @@ import { workOrders, aircraft, woTemplates, tenantProductLines } from '../../../
 import { asc, eq, and, or, isNull, notInArray } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 
+const SN_PREFIX = /^S\/N\s+/i;
+
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
@@ -40,7 +42,8 @@ export default async function handler(req: Request, res: Response) {
       });
     }
 
-    // Default: task WOs — apply targetAircraftInFlow cap per product line
+    // ── Task WO path ──────────────────────────────────────────────────────────
+
     const aircraftWhere = lineFilter
       ? and(
           eq(aircraft.tenantId, tenant.id),
@@ -50,27 +53,24 @@ export default async function handler(req: Request, res: Response) {
       : and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean));
 
     // Fetch MRO WO numbers so we can exclude them from the task list.
-    // MRO WOs live in wo_templates with woType='mro'; they must never appear
-    // in the Task WO dropdown even if they were accidentally added to work_orders.
     const mroWoNumbers = await db
       .select({ woNumber: woTemplates.woNumber })
       .from(woTemplates)
       .where(and(eq(woTemplates.tenantId, tenant.id), eq(woTemplates.woType, 'mro')));
     const mroSet = mroWoNumbers.map(r => r.woNumber);
 
-    // Fetch WO template numbers that are CLOSED — these must be excluded from
-    // the clock-in dropdown (all steps approved + final signed off).
-    // Only MFG WOs live in wo_templates with woType='mfg'; MRO already handled above.
+    // Fetch CLOSED MFG WO template numbers.
+    // IMPORTANT: use woNumber (e.g. "MFG-0006"), NOT workOrderNumber.
+    // woNumber is the canonical identifier used by the WO tracker clock-in form.
+    // workOrderNumber is a separate linked field that is often null for MFG templates.
     const closedWoTemplates = await db
-      .select({ workOrderNumber: woTemplates.workOrderNumber })
+      .select({ woNumber: woTemplates.woNumber })
       .from(woTemplates)
       .where(and(
         eq(woTemplates.tenantId, tenant.id),
         eq(woTemplates.woStatus, 'CLOSED'),
       ));
-    const closedWoNumbers = closedWoTemplates
-      .map(r => r.workOrderNumber)
-      .filter((v): v is string => !!v);
+    const closedWoNumbers = closedWoTemplates.map(r => r.woNumber);
 
     // Combine MRO exclusions + CLOSED WO exclusions
     const excludedWoNumbers = [...new Set([...mroSet, ...closedWoNumbers])];
@@ -82,6 +82,23 @@ export default async function handler(req: Request, res: Response) {
           notInArray(workOrders.orderNumber, excludedWoNumbers),
         )
       : and(eq(workOrders.tenantId, tenant.id), eq(workOrders.active, 1 as unknown as boolean));
+
+    // Fetch S/Ns from active (non-closed) MFG WO templates so the aircraft
+    // dropdown only shows aircraft that actually have open work orders.
+    const activeWoTemplates = await db
+      .select({ aircraftSN: woTemplates.aircraftSN })
+      .from(woTemplates)
+      .where(and(
+        eq(woTemplates.tenantId, tenant.id),
+        eq(woTemplates.woType, 'mfg'),
+        eq(woTemplates.woStatus, 'OPEN'),
+      ));
+    // Collect unique S/Ns from active MFG WO templates (strip "S/N " prefix if present)
+    const activeWoSnSet = new Set(
+      activeWoTemplates
+        .map(r => r.aircraftSN?.replace(SN_PREFIX, '').trim())
+        .filter((v): v is string => !!v)
+    );
 
     const [woRows, aircraftRows, productLineRows] = await Promise.all([
       db.select({ orderNumber: workOrders.orderNumber })
@@ -110,7 +127,7 @@ export default async function handler(req: Request, res: Response) {
     const seen = new Set<string>();
     const deduped = aircraftRows
       .map(r => ({
-        sn: r.serialNumber.replace(/^S\/N\s+/i, '').trim(),
+        sn: r.serialNumber.replace(SN_PREFIX, '').trim(),
         productLine: r.productLine?.toUpperCase() ?? null,
       }))
       .filter(r => {
@@ -131,11 +148,17 @@ export default async function handler(req: Request, res: Response) {
       return true;
     });
 
+    // Further filter to only S/Ns that appear on active (non-closed) MFG WO templates.
+    // If no active WO templates exist yet (fresh tenant), fall back to the full capped list.
+    const snFiltered = activeWoSnSet.size > 0
+      ? capped.filter(r => activeWoSnSet.has(r.sn))
+      : capped;
+
     // Dedup work order numbers (same WO may appear multiple times from historical inserts)
     const uniqueWOs = Array.from(new Set(woRows.map(r => r.orderNumber))).sort();
     res.json({
       workOrders: uniqueWOs,
-      aircraft: capped.map(r => `S/N ${r.sn}`),
+      aircraft: snFiltered.map(r => `S/N ${r.sn}`),
       steps: [],
     });
   } catch (err) {
