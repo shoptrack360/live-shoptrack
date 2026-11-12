@@ -520,12 +520,6 @@ export default function MetricsPage() {
     ? (aircraft.reduce((s, a) => s + a.productivity, 0) / aircraft.length).toFixed(1)
     : '—';
 
-  const taskDonutData = [
-    { name: 'Completed',   value: totalCompleted,                                               fill: chartGreen  },
-    { name: 'In Progress', value: aircraft.reduce((s, a) => s + a.tasksInProgress, 0),         fill: chartAmber  },
-    { name: 'Not Started', value: aircraft.reduce((s, a) => s + a.tasksNotStarted, 0),         fill: chartSlate  },
-  ].filter((d) => d.value > 0);
-
   // QA Status breakdown — aggregate across filtered aircraft
   const qaStatusChartData = (() => {
     const map: Record<string, number> = {};
@@ -759,7 +753,7 @@ export default function MetricsPage() {
               <KpiPill labelNode={<span>{metrics.kpis.snsActive}</span>}  value={aircraft.length}  colorVar="--metrics-chart-purple"   />
             </div>
 
-            {/* ── Row 1: Productivity + Task Donut ── */}
+            {/* ── Row 1: Productivity + Schedule Attainment ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
               <ChartCard titleNode={<span>{metrics.charts.productivity}</span>}>
@@ -777,43 +771,70 @@ export default function MetricsPage() {
                 </div>
               </ChartCard>
 
-              <ChartCard titleNode={<span>{metrics.charts.taskDonut}</span>}>
-                <ResponsiveContainer width="100%" height={CHART_H}>
-                  <PieChart>
-                    <Pie
-                      data={taskDonutData}
-                      cx="50%"
-                      cy="45%"
-                      innerRadius={55}
-                      outerRadius={80}
-                      paddingAngle={3}
-                      dataKey="value">
-                      {taskDonutData.map((entry, i) => (
-                        <Cell key={i} fill={entry.fill} />
-                      ))}
-                    </Pie>
-                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                    <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  </PieChart>
-                </ResponsiveContainer>
+              <ChartCard titleNode={<span>{metrics.charts.scheduleAttainment}</span>}>
+                {scheduleAttainmentData.length === 0 ? (
+                  <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                    No hours data
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={CHART_H}>
+                    <BarChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                      <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                      <YAxis tick={tickStyleDim} unit=" hrs" />
+                      <Tooltip
+                        contentStyle={makeTooltipStyle()}
+                        cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
+                        formatter={(v, name) => [`${v} hrs`, name]}
+                        labelFormatter={(label, payload) => {
+                          const pct = payload?.[0]?.payload?.pct ?? 0;
+                          return `S/N ${label} — ${pct}% attainment`;
+                        }}
+                      />
+                      <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={18} radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Planned" fill={chartSlate} maxBarSize={18} radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                )}
               </ChartCard>
             </div>
 
-            {/* ── Row 2: Task status per S/N ── */}
-            <ChartCard titleNode={<span>{metrics.charts.taskPerSn}</span>}>
-              <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                  <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
-                  <YAxis tick={tickStyleDim} />
-                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={32} />
-                  <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={32} />
-                  <Bar dataKey="Not Started" stackId="a" fill={chartSlate} maxBarSize={32} radius={[3, 3, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartCard>
+            {/* ── Row 2: Task Status by S/N + QA Task Status by S/N ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <ChartCard titleNode={<span>{metrics.charts.taskPerSn}</span>}>
+                <ResponsiveContainer width="100%" height={CHART_H}>
+                  <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                    <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                    <YAxis tick={tickStyleDim} />
+                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                    <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                    <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={32} />
+                    <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={32} />
+                    <Bar dataKey="Not Started" stackId="a" fill={chartSlate} maxBarSize={32} radius={[3, 3, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartCard>
+
+              <ChartCard titleNode={<span>{metrics.charts.qaStatus}</span>}>
+                {qaStatusChartData.length === 0 ? (
+                  <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                    No QA status data
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={CHART_H}>
+                    <PieChart>
+                      <Pie data={qaStatusChartData} cx="50%" cy="45%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
+                        {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                      </Pie>
+                      <Tooltip contentStyle={makeTooltipStyle()} />
+                      <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                )}
+              </ChartCard>
+            </div>
 
             {/* ── Row 3: NCR Workflow ── */}
             <ChartCard titleNode={<span>{metrics.charts.ncrWorkflow}</span>}>
@@ -912,55 +933,6 @@ export default function MetricsPage() {
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
-
-            {/* ── Row 6: QA Status + Team Hours ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <ChartCard titleNode={<span>{metrics.charts.qaStatus}</span>}>
-                {qaStatusChartData.length === 0 ? (
-                  <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-                    No QA status data
-                  </div>
-                ) : (
-                  <ResponsiveContainer width="100%" height={CHART_H}>
-                    <PieChart>
-                      <Pie data={qaStatusChartData} cx="50%" cy="45%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
-                        {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                      </Pie>
-                      <Tooltip contentStyle={makeTooltipStyle()} />
-                      <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                    </PieChart>
-                  </ResponsiveContainer>
-                )}
-              </ChartCard>
-
-              <ChartCard titleNode={<span>{metrics.charts.scheduleAttainment}</span>}>
-                {scheduleAttainmentData.length === 0 ? (
-                  <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-                    No hours data
-                  </div>
-                ) : (
-                  <ResponsiveContainer width="100%" height={CHART_H}>
-                    <BarChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                      <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
-                      <YAxis tick={tickStyleDim} unit=" hrs" />
-                      <Tooltip
-                        contentStyle={makeTooltipStyle()}
-                        cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
-                        formatter={(v, name) => [`${v} hrs`, name]}
-                        labelFormatter={(label, payload) => {
-                          const pct = payload?.[0]?.payload?.pct ?? 0;
-                          return `S/N ${label} — ${pct}% attainment`;
-                        }}
-                      />
-                      <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={18} radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="Planned" fill={chartSlate} maxBarSize={18} radius={[3, 3, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
-              </ChartCard>
-            </div>
 
             {/* Row 7: Delivery cards */}
             <ChartCard titleNode={<span>{metrics.charts.delivery}</span>}>

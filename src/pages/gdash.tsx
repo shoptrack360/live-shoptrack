@@ -453,12 +453,6 @@ export default function GDashPage() {
     'Quarantine':  a.invQuarantine,
   }));
 
-  const taskDonutData = [
-    { name: 'Completed',   value: totalCompleted,                                               fill: chartGreen },
-    { name: 'In Progress', value: aircraft.reduce((s, a) => s + a.tasksInProgress, 0),         fill: chartAmber },
-    { name: 'Not Started', value: aircraft.reduce((s, a) => s + a.tasksNotStarted, 0),         fill: chartSlate },
-  ].filter((d) => d.value > 0);
-
   // QA Status breakdown — aggregate across filtered aircraft
   const qaStatusChartData = (() => {
     const map: Record<string, number> = {};
@@ -715,7 +709,7 @@ export default function GDashPage() {
               <KpiPill labelNode={<span>{gdash.kpis.snsActive}</span>}  value={aircraft.length} colorVar="--metrics-chart-purple" />
             </div>
 
-            {/* ── Row 2: Productivity gauge + Task donut ── */}
+            {/* ── Row 2: Productivity + Schedule Attainment ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.productivity}</span>}>
                 <div className="flex flex-col items-center justify-center py-2 gap-1">
@@ -732,17 +726,65 @@ export default function GDashPage() {
                 </div>
               </Panel>
 
-              <Panel titleNode={<span>{gdash.panels.taskDonut}</span>}>
-                {taskDonutData.length === 0 ? (
-                  <EmptyState message="No task data" icon={CheckCircle2} />
+              <Panel titleNode={<span>{gdash.panels.scheduleAttainment}</span>}>
+                {scheduleAttainmentData.length === 0 ? (
+                  <EmptyState message="No hours data" icon={Activity} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                        <XAxis dataKey="sn" tick={tickStyle} />
+                        <YAxis tick={tickDim} unit=" hrs" />
+                        <Tooltip
+                          contentStyle={makeTooltipStyle()}
+                          cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
+                          formatter={(v, name) => [`${v} hrs`, name]}
+                          labelFormatter={(label, payload) => {
+                            const pct = payload?.[0]?.payload?.pct ?? 0;
+                            return `S/N ${label} — ${pct}% attainment`;
+                          }}
+                        />
+                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={20} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Planned" fill={chartSlate} maxBarSize={20} radius={[3, 3, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+            </div>
+
+            {/* ── Row 4: Task Status by S/N + QA Task Status by S/N ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <Panel titleNode={<span>{gdash.panels.taskPerSn}</span>}>
+                <div style={{ width: '100%', height: CHART_H }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                      <XAxis dataKey="sn" tick={tickStyle} />
+                      <YAxis tick={tickDim} />
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={40} />
+                      <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={40} />
+                      <Bar dataKey="Not Started" stackId="a" fill={chartSlate} maxBarSize={40} radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </Panel>
+
+              <Panel titleNode={<span>{gdash.panels.qaStatus}</span>}>
+                {qaStatusChartData.length === 0 ? (
+                  <EmptyState message="No QA status data" icon={Activity} />
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={taskDonutData} cx="50%" cy="45%" innerRadius={65} outerRadius={95} paddingAngle={3} dataKey="value">
-                          {taskDonutData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        <Pie data={qaStatusChartData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                          {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                         </Pie>
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                        <Tooltip contentStyle={makeTooltipStyle()} />
                         <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                       </PieChart>
                     </ResponsiveContainer>
@@ -750,24 +792,6 @@ export default function GDashPage() {
                 )}
               </Panel>
             </div>
-
-            {/* ── Row 4: Task status per S/N ── */}
-            <Panel titleNode={<span>{gdash.panels.taskPerSn}</span>}>
-              <div style={{ width: '100%', height: CHART_H }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="sn" tick={tickStyle} />
-                    <YAxis tick={tickDim} />
-                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                    <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                    <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={40} />
-                    <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={40} />
-                    <Bar dataKey="Not Started" stackId="a" fill={chartSlate} maxBarSize={40} radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </Panel>
 
             {/* ── Row 5: NCR Workflow ── */}
             <Panel titleNode={<span>{gdash.panels.ncrWorkflow}</span>}>
@@ -839,55 +863,6 @@ export default function GDashPage() {
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              </Panel>
-            </div>
-
-            {/* ── Row 7: QA Status + Team Hours side by side ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <Panel titleNode={<span>{gdash.panels.qaStatus}</span>}>
-                {qaStatusChartData.length === 0 ? (
-                  <EmptyState message="No QA status data" icon={Activity} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={qaStatusChartData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
-                          {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        </Pie>
-                        <Tooltip contentStyle={makeTooltipStyle()} />
-                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
-
-              <Panel titleNode={<span>{gdash.panels.scheduleAttainment}</span>}>
-                {scheduleAttainmentData.length === 0 ? (
-                  <EmptyState message="No hours data" icon={Activity} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} />
-                        <YAxis tick={tickDim} unit=" hrs" />
-                        <Tooltip
-                          contentStyle={makeTooltipStyle()}
-                          cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
-                          formatter={(v, name) => [`${v} hrs`, name]}
-                          labelFormatter={(label, payload) => {
-                            const pct = payload?.[0]?.payload?.pct ?? 0;
-                            return `S/N ${label} — ${pct}% attainment`;
-                          }}
-                        />
-                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={20} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Planned" fill={chartSlate} maxBarSize={20} radius={[3, 3, 0, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
               </Panel>
             </div>
 
