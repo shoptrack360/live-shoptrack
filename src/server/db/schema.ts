@@ -927,6 +927,21 @@ export const performanceMetrics = mysqlTable('performance_metrics', {
   index('idx_perf_metrics_tenant').on(t.tenantId),
 ]);
 
+// ── Portal Config ────────────────────────────────────────────────────────────
+// Key-value config store per tenant. configValue is a JSON string.
+// Used for: role-module permission overrides, future tenant settings.
+// configKey examples: 'role_module_permissions'
+export const portalConfig = mysqlTable('portal_config', {
+  id:          int('id').primaryKey().autoincrement(),
+  tenantId:    int('tenant_id').notNull().default(1),
+  configKey:   varchar('config_key', { length: 64 }).notNull(),
+  configValue: text('config_value').notNull().default('{}'),
+  updatedAt:   timestamp('updated_at').notNull().defaultNow(),
+}, (t) => [
+  uniqueIndex('uq_portal_config').on(t.tenantId, t.configKey),
+  index('idx_portal_config_tenant').on(t.tenantId),
+]);
+
 // ── Tenant Product Lines ──────────────────────────────────────────────────────
 // Canonical list of product lines per tenant (e.g. "TF-200", "TF-500").
 // Drives dropdowns in Admin Users tab, import templates, and module filters.

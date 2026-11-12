@@ -1053,6 +1053,11 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   const [showAddForm, setShowAddForm] = useState(false);
   const [showUserTable, setShowUserTable] = useState(false);
   const [showMatrix, setShowMatrix] = useState(false);
+  const [showRolePerms, setShowRolePerms] = useState(false);
+  const [rolePerms, setRolePerms] = useState<Record<string, Record<string, boolean>>>({});
+  const [rolePermsLoading, setRolePermsLoading] = useState(false);
+  const [rolePermsSaving, setRolePermsSaving] = useState(false);
+  const [rolePermsSaved, setRolePermsSaved] = useState(false);
 
   // ── Inline edit state ──
   const [editUserId, setEditUserId] = useState<number | null>(null);
@@ -1064,6 +1069,70 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   const [editSaving, setEditSaving] = useState(false);
 
   const needsStamp = STAMP_ROLES.includes(uRole);
+
+  // ── Role-module permissions ──
+  const MODULE_KEYS: { key: string; label: string }[] = [
+    { key: 'timesheet',         label: 'Timesheet' },
+    { key: 'wo-tracker',        label: 'WO Tracker' },
+    { key: 'qa',                label: 'QA' },
+    { key: 'receiving',         label: 'Receiving' },
+    { key: 'employee-training', label: 'Training' },
+    { key: 'tooling-cert',      label: 'Tooling' },
+    { key: 'inventory',         label: 'Inventory' },
+    { key: 'stockroom',         label: 'Stockroom' },
+  ];
+
+  // Roles that are always allowed for a module (hardcoded defaults — cannot be unchecked)
+  const HARDCODED_ALLOWED: Record<string, string[]> = {
+    'timesheet':          ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+    'wo-tracker':         ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+    'qa':                 ['qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+    'receiving':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+    'employee-training':  ['admin', 'system', 'owner', 'helpdesk', 'visitor'],
+    'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor'],
+    'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+    'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+  };
+
+  function isHardcoded(roleKey: string, moduleKey: string): boolean {
+    return (HARDCODED_ALLOWED[moduleKey] ?? []).includes(roleKey);
+  }
+
+  function loadRolePerms() {
+    setRolePermsLoading(true);
+    adminFetch('/api/admin/portal-config?key=role_module_permissions')
+      .then(r => r.json())
+      .then((data: { value?: Record<string, Record<string, boolean>> }) => {
+        setRolePerms(data.value ?? {});
+      })
+      .catch(() => setRolePerms({}))
+      .finally(() => setRolePermsLoading(false));
+  }
+
+  function handleRolePermToggle(roleKey: string, moduleKey: string) {
+    if (isHardcoded(roleKey, moduleKey)) return; // cannot override hardcoded defaults
+    setRolePerms(prev => {
+      const next = { ...prev };
+      if (!next[roleKey]) next[roleKey] = {};
+      next[roleKey] = { ...next[roleKey], [moduleKey]: !next[roleKey][moduleKey] };
+      return next;
+    });
+  }
+
+  async function saveRolePerms() {
+    setRolePermsSaving(true);
+    setRolePermsSaved(false);
+    try {
+      await adminFetch('/api/admin/portal-config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: 'role_module_permissions', value: rolePerms }),
+      });
+      setRolePermsSaved(true);
+      setTimeout(() => setRolePermsSaved(false), 2500);
+    } catch { /* ignore */ }
+    finally { setRolePermsSaving(false); }
+  }
 
   const loadUsers = useCallback(() => {
     setLoadingUsers(true);
@@ -1387,6 +1456,109 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
             </>)
 
         }
+      </div>
+
+      {/* ── Role → Module Permissions ── */}
+      <div>
+        <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+          <p className="text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
+            🛡 Role → Module Permissions
+          </p>
+          <button
+            onClick={() => {
+              const next = !showRolePerms;
+              setShowRolePerms(next);
+              if (next && Object.keys(rolePerms).length === 0 && !rolePermsLoading) loadRolePerms();
+            }}
+            className="px-3 py-1 rounded text-[10px] font-mono tracking-wider transition-all"
+            style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: showRolePerms ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}>
+            {showRolePerms ? '▲ Hide' : '▼ Show'}
+          </button>
+        </div>
+        {showRolePerms && (
+          rolePermsLoading
+            ? <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading permissions…</p>
+            : <>
+              <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+                Grant or restrict module access by role. <span style={{ color: 'hsl(var(--muted-foreground))' }}>Gray = hardcoded default (cannot be changed here).</span> Changes apply to all users with that role at next login.
+              </p>
+              <div className="overflow-auto rounded border mb-3" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
+                <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
+                  <thead>
+                    <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
+                      <th className="px-3 py-2 text-left font-semibold border-b border-r sticky left-0 z-10 whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.12)', minWidth: '160px' }}>Role</th>
+                      {MODULE_KEYS.map(m => (
+                        <th key={m.key} className="px-2 py-2 text-center font-semibold border-b border-r whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.15)', minWidth: '72px' }}>{m.label}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(ROLE_LABELS).map(([roleKey, roleLabel], i) => (
+                      <tr key={roleKey} style={{ background: i % 2 === 0 ? 'transparent' : 'hsl(var(--primary) / 0.03)' }}>
+                        <td className="px-3 py-2 border-r border-b font-semibold sticky left-0 whitespace-nowrap" style={{ borderColor: 'hsl(var(--primary) / 0.08)', color: roleColor(roleKey), background: i % 2 === 0 ? 'hsl(var(--background))' : 'hsl(var(--primary) / 0.03)' }}>
+                          {roleLabel}
+                        </td>
+                        {MODULE_KEYS.map(m => {
+                          const hardcoded = isHardcoded(roleKey, m.key);
+                          const checked = hardcoded || (rolePerms[roleKey]?.[m.key] === true);
+                          return (
+                            <td key={m.key} className="px-2 py-2 border-r border-b text-center" style={{ borderColor: 'hsl(var(--primary) / 0.08)' }}>
+                              <button
+                                type="button"
+                                onClick={() => handleRolePermToggle(roleKey, m.key)}
+                                disabled={hardcoded}
+                                title={hardcoded ? 'Hardcoded default — cannot be changed' : checked ? 'Click to revoke' : 'Click to grant'}
+                                className="w-8 h-8 rounded font-bold text-sm transition-all"
+                                style={{
+                                  background: hardcoded
+                                    ? 'hsl(var(--muted) / 0.5)'
+                                    : checked
+                                      ? 'hsl(var(--portal-status-green) / 0.15)'
+                                      : 'hsl(var(--destructive) / 0.08)',
+                                  color: hardcoded
+                                    ? 'hsl(var(--muted-foreground))'
+                                    : checked
+                                      ? 'hsl(var(--portal-status-green))'
+                                      : 'hsl(var(--destructive))',
+                                  border: hardcoded
+                                    ? '1px solid hsl(var(--muted-foreground) / 0.2)'
+                                    : checked
+                                      ? '1px solid hsl(var(--portal-status-green) / 0.4)'
+                                      : '1px solid hsl(var(--destructive) / 0.3)',
+                                  cursor: hardcoded ? 'default' : 'pointer',
+                                  opacity: hardcoded ? 0.6 : 1,
+                                }}
+                              >
+                                {hardcoded ? '—' : checked ? '✓' : '✗'}
+                              </button>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => void saveRolePerms()}
+                  disabled={rolePermsSaving}
+                  className="px-4 py-2 rounded text-xs font-bold tracking-wider transition-all"
+                  style={{
+                    background: rolePermsSaving ? 'hsl(var(--muted))' : 'hsl(var(--primary))',
+                    color: 'hsl(var(--primary-foreground))',
+                    cursor: rolePermsSaving ? 'not-allowed' : 'pointer',
+                    opacity: rolePermsSaving ? 0.6 : 1,
+                  }}>
+                  {rolePermsSaving ? 'Saving…' : 'Save Permissions'}
+                </button>
+                {rolePermsSaved && (
+                  <span className="text-xs font-mono" style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Saved</span>
+                )}
+              </div>
+            </>
+        )}
       </div>
 
       {/* ── Owner Credentials (owner only) ── */}

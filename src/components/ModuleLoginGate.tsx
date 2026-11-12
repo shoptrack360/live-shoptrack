@@ -56,6 +56,58 @@ const ALLOWED_ROLES: Record<TrackerModule, string[]> = {
   'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
 };
 
+// ── Role-module permission config (fetched once per page load) ───────────────
+// Merges DB overrides into ALLOWED_ROLES so Admin can grant extra roles
+// access to modules without a code deploy.
+// Shape: { [roleKey]: { [moduleKey]: true } }
+let _roleModuleConfig: Record<string, Record<string, boolean>> | null = null;
+let _roleModuleConfigFetching = false;
+let _roleModuleConfigPromise: Promise<void> | null = null;
+
+async function loadRoleModuleConfig(): Promise<void> {
+  if (_roleModuleConfig !== null) return;
+  if (_roleModuleConfigFetching) { await _roleModuleConfigPromise; return; }
+  _roleModuleConfigFetching = true;
+  _roleModuleConfigPromise = (async () => {
+    try {
+      const token = sessionStorage.getItem('lst_portal_token') ?? localStorage.getItem('lst_portal_token');
+      if (!token) { _roleModuleConfig = {}; return; }
+      const res = await fetch('/api/admin/portal-config?key=role_module_permissions', {
+        headers: { 'X-Portal-Token': token },
+      });
+      if (!res.ok) { _roleModuleConfig = {}; return; }
+      const data = await res.json() as { value?: Record<string, Record<string, boolean>> };
+      _roleModuleConfig = data.value ?? {};
+    } catch {
+      _roleModuleConfig = {};
+    } finally {
+      _roleModuleConfigFetching = false;
+    }
+  })();
+  await _roleModuleConfigPromise;
+}
+
+/**
+ * Returns the effective allowed roles for a module, merging DB overrides
+ * into the hardcoded ALLOWED_ROLES defaults.
+ * owner/system/admin are always included regardless of config.
+ */
+function getEffectiveAllowedRoles(mod: TrackerModule): string[] {
+  const base = [...ALLOWED_ROLES[mod]];
+  const config = _roleModuleConfig ?? {};
+  // Add any role that has this module set to true in the config
+  for (const [roleKey, moduleMap] of Object.entries(config)) {
+    if (moduleMap[mod] === true && !base.includes(roleKey)) {
+      base.push(roleKey);
+    }
+  }
+  // Permanent constraint: owner/system/admin always allowed
+  for (const r of ['owner', 'system', 'admin']) {
+    if (!base.includes(r)) base.push(r);
+  }
+  return base;
+}
+
 /**
  * Check module access via the matrix for roles not in ALLOWED_ROLES.
  * Calls GET /api/portal/module-access?module=<key> with the portal token.
@@ -261,10 +313,12 @@ function ModuleLoginForm({ mod, onAuth }: ModuleLoginFormProps) {
       const portalRole = (sessionStorage.getItem('lst_portal_role') ?? '').toLowerCase();
       const effectiveRole = ['visitor', ].includes(portalRole) ? portalRole : role;
 
-      const allowed = ALLOWED_ROLES[mod];
+      // Load DB config overrides (cached after first call)
+      await loadRoleModuleConfig();
+      const allowed = getEffectiveAllowedRoles(mod);
 
       if (!allowed.includes(effectiveRole)) {
-        // Role not in the hardcoded list — check the userModuleAccess matrix
+        // Role not in the hardcoded list or DB config — check the userModuleAccess matrix
         const matrixApproved = await checkMatrixAccess(mod);
         if (!matrixApproved) {
           throw new Error(`${MODULE_ROLE_LABELS[mod]} — your role (${role || 'unknown'}) does not have access.`);
