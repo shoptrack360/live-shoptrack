@@ -803,18 +803,25 @@ export default function MetricsPage() {
             {/* ── Row 2: Task Status by S/N + QA Task Status by S/N ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <ChartCard titleNode={<span>{metrics.charts.taskPerSn}</span>}>
-                <ResponsiveContainer width="100%" height={CHART_H}>
-                  <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
-                    <YAxis tick={tickStyleDim} />
-                    <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                    <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                    <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={32} />
-                    <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={32} />
-                    <Bar dataKey="Not Started" stackId="a" fill={chartSlate} maxBarSize={32} radius={[3, 3, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+                {(() => {
+                  const donut = [
+                    { name: 'Completed',   value: taskStatusData.reduce((s, r) => s + r.Completed,         0), fill: chartGreen },
+                    { name: 'In Progress', value: taskStatusData.reduce((s, r) => s + r['In Progress'],    0), fill: chartAmber },
+                    { name: 'Not Started', value: taskStatusData.reduce((s, r) => s + r['Not Started'],    0), fill: chartSlate },
+                  ].filter((d) => d.value > 0);
+                  if (donut.length === 0) return <span className="text-[11px] font-mono py-8 flex items-center justify-center" style={{ color: 'hsl(var(--metrics-text-mid))' }}>No task data</span>;
+                  return (
+                    <ResponsiveContainer width="100%" height={CHART_H}>
+                      <PieChart>
+                        <Pie data={donut} cx="50%" cy="45%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
+                          {donut.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Pie>
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                        <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  );
+                })()}
               </ChartCard>
 
               <ChartCard titleNode={<span>{metrics.charts.qaStatus}</span>}>

@@ -758,20 +758,27 @@ export default function GDashPage() {
             {/* ── Row 4: Task Status by S/N + QA Task Status by S/N ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.taskPerSn}</span>}>
-                <div style={{ width: '100%', height: CHART_H }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={taskStatusData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                      <XAxis dataKey="sn" tick={tickStyle} />
-                      <YAxis tick={tickDim} />
-                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="Completed"   stackId="a" fill={chartGreen} maxBarSize={40} />
-                      <Bar dataKey="In Progress" stackId="a" fill={chartAmber} maxBarSize={40} />
-                      <Bar dataKey="Not Started" stackId="a" fill={chartSlate} maxBarSize={40} radius={[3, 3, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+                {(() => {
+                  const donut = [
+                    { name: 'Completed',   value: taskStatusData.reduce((s, r) => s + r.Completed,         0), fill: chartGreen },
+                    { name: 'In Progress', value: taskStatusData.reduce((s, r) => s + r['In Progress'],    0), fill: chartAmber },
+                    { name: 'Not Started', value: taskStatusData.reduce((s, r) => s + r['Not Started'],    0), fill: chartSlate },
+                  ].filter((d) => d.value > 0);
+                  if (donut.length === 0) return <EmptyState message="No task data" icon={Activity} />;
+                  return (
+                    <div style={{ width: '100%', height: CHART_H }}>
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie data={donut} cx="50%" cy="45%" innerRadius={65} outerRadius={95} paddingAngle={3} dataKey="value">
+                            {donut.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                          </Pie>
+                          <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                          <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                  );
+                })()}
               </Panel>
 
               <Panel titleNode={<span>{gdash.panels.qaStatus}</span>}>
