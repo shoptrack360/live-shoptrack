@@ -194,18 +194,27 @@ function ProductivityGauge({ actual, target, tasksDone, totalTasks, snsActive }:
         <line x1={tInner.x} y1={tInner.y} x2={tOuter.x} y2={tOuter.y} stroke="hsl(var(--foreground))" strokeWidth={2.5} strokeLinecap="round" />
         <polygon points={`${nTip.x},${nTip.y} ${nB1.x},${nB1.y} ${nB2.x},${nB2.y}`} fill="hsl(var(--foreground))" opacity={0.9} />
         <circle cx={cx} cy={cy} r={6} fill="hsl(var(--metrics-surface))" stroke="hsl(var(--foreground))" strokeWidth={1.5} />
-        <text x={cx - Ro - 4} y={cy + 14} textAnchor="middle" fontSize={11} fontFamily="monospace" fill="hsl(var(--metrics-text-mid))">0</text>
-        <text x={cx + Ro + 4} y={cy + 14} textAnchor="middle" fontSize={11} fontFamily="monospace" fill="hsl(var(--metrics-text-mid))">100</text>
-        <text x={tOuter.x + (tOuter.x > cx ? 7 : -7)} y={tOuter.y - 3} textAnchor={tOuter.x > cx ? 'start' : 'end'} fontSize={10} fontFamily="monospace" fill="hsl(var(--foreground))">{target}%</text>
+        <text x={cx - Ro - 4} y={cy - 4} textAnchor="middle" fontSize={11} fontFamily="monospace" fill="hsl(var(--metrics-text-mid))">0</text>
+        <text x={cx + Ro + 4} y={cy - 4} textAnchor="middle" fontSize={11} fontFamily="monospace" fill="hsl(var(--metrics-text-mid))">100</text>
+        <text x={tOuter.x + (tOuter.x > cx ? 7 : -7)} y={Math.max(tOuter.y - 3, 12)} textAnchor={tOuter.x > cx ? 'start' : 'end'} fontSize={10} fontFamily="monospace" fill="hsl(var(--foreground))">{target}%</text>
       </svg>
-      <div className="flex items-center gap-2 text-[11px] font-mono -mt-1 flex-wrap justify-center">
-        <span style={{ color: labelColor }} className="text-[20px] font-bold tabular-nums leading-none">{actual.toFixed(1)}%</span>
-        <span style={{ color: 'hsl(var(--metrics-border))' }}>·</span>
-        <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Tgt <span style={{ color: 'hsl(var(--foreground))' }}>{target}%</span></span>
-        <span style={{ color: 'hsl(var(--metrics-border))' }}>·</span>
-        <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Tasks <span style={{ color: 'hsl(var(--foreground))' }}>{tasksDone}/{totalTasks}</span></span>
-        <span style={{ color: 'hsl(var(--metrics-border))' }}>·</span>
-        <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/Ns <span style={{ color: 'hsl(var(--foreground))' }}>{snsActive}</span></span>
+      <div className="mt-6 grid grid-cols-4 gap-x-4 gap-y-0 text-[11px] font-mono w-full px-2">
+        <div className="flex flex-col items-center gap-0.5">
+          <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Actual</span>
+          <span style={{ color: labelColor }} className="text-[17px] font-bold tabular-nums leading-none">{actual.toFixed(1)}%</span>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Target</span>
+          <span style={{ color: 'hsl(var(--foreground))' }} className="text-[17px] font-bold tabular-nums leading-none">{target}%</span>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Tasks</span>
+          <span style={{ color: 'hsl(var(--foreground))' }} className="text-[15px] font-bold tabular-nums leading-none">{tasksDone}/{totalTasks}</span>
+        </div>
+        <div className="flex flex-col items-center gap-0.5">
+          <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/Ns</span>
+          <span style={{ color: 'hsl(var(--foreground))' }} className="text-[17px] font-bold tabular-nums leading-none">{snsActive}</span>
+        </div>
       </div>
     </div>
   );

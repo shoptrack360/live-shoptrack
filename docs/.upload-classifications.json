@@ -12408,6 +12408,22 @@
       "classifiedAt": 1794452864098,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794452627173_file_CBghEsF2iZ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a dashboard or analytics UI showing an 'All Aircraft' donut chart with performance metrics. The user is asking for feedback on the layout and requesting a design adjustment to the legend positioning.",
+      "fileName": "screenshot-2026-11-12T03-18-12.jpg",
+      "classifiedAt": 1794453566293,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794453493553_file_M2u-yAvMgu.jpg"
     }
   ]
 }
