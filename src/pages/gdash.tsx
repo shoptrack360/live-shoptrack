@@ -831,7 +831,7 @@ export default function GDashPage() {
               </div>
             </Panel>
 
-            {/* ── Row 6: Hours + Inventory side by side ── */}
+            {/* ── Row 6: Hours + NCR per S/N side by side ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.hours}</span>}>
                 <div style={{ width: '100%', height: CHART_H }}>
@@ -850,26 +850,22 @@ export default function GDashPage() {
                 </div>
               </Panel>
 
-              <Panel titleNode={<span>{gdash.panels.inventory}</span>}>
-                <div style={{ width: '100%', height: CHART_H }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                      <XAxis dataKey="sn" tick={tickStyle} />
-                      <YAxis tick={tickDim} />
-                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}     maxBarSize={40} />
-                      <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}      maxBarSize={40} />
-                      <Bar dataKey="Staging"    stackId="c" fill={chartTeal}      maxBarSize={40} />
-                      <Bar dataKey="Moved"      stackId="c" fill={chartLightBlue} maxBarSize={40} />
-                      <Bar dataKey="In Stock"   stackId="c" fill={chartPurple}    maxBarSize={40} />
-                      <Bar dataKey="Temp N/A"   stackId="c" fill={chartAmber}     maxBarSize={40} />
-                      <Bar dataKey="Repurchase" stackId="c" fill={chartOrange}    maxBarSize={40} />
-                      <Bar dataKey="Quarantine" stackId="c" fill={chartRed}       maxBarSize={40} radius={[3, 3, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
+              <Panel titleNode={<span>{gdash.panels.ncrPerSn}</span>}>
+                {aircraft.length === 0 ? (
+                  <EmptyState message="No NCR data" icon={AlertTriangle} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={aircraft.map((a) => ({ sn: a.sn, NCRs: a.ncrCount }))} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                        <XAxis dataKey="sn" tick={tickStyle} />
+                        <YAxis tick={tickDim} allowDecimals={false} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Open NCRs']} />
+                        <Bar dataKey="NCRs" fill={chartRed} maxBarSize={40} radius={[3, 3, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
               </Panel>
             </div>
 
@@ -913,7 +909,7 @@ export default function GDashPage() {
               )}
             </Panel>
 
-            {/* ── Row 9: QA Stamp Approvals + Rec Inspection status ── */}
+            {/* ── Row 9: QA Stamp Approvals + Inventory ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.qaLive}</span>}>
                 {qaStampData.length === 0 ? (
@@ -924,6 +920,49 @@ export default function GDashPage() {
                       <PieChart>
                         <Pie data={qaStampData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
                           {qaStampData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                        </Pie>
+                        <Tooltip contentStyle={makeTooltipStyle()} />
+                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+
+              <Panel titleNode={<span>{gdash.panels.inventory}</span>}>
+                <div style={{ width: '100%', height: CHART_H }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                      <XAxis dataKey="sn" tick={tickStyle} />
+                      <YAxis tick={tickDim} />
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
+                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}     maxBarSize={40} />
+                      <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}      maxBarSize={40} />
+                      <Bar dataKey="Staging"    stackId="c" fill={chartTeal}      maxBarSize={40} />
+                      <Bar dataKey="Moved"      stackId="c" fill={chartLightBlue} maxBarSize={40} />
+                      <Bar dataKey="In Stock"   stackId="c" fill={chartPurple}    maxBarSize={40} />
+                      <Bar dataKey="Temp N/A"   stackId="c" fill={chartAmber}     maxBarSize={40} />
+                      <Bar dataKey="Repurchase" stackId="c" fill={chartOrange}    maxBarSize={40} />
+                      <Bar dataKey="Quarantine" stackId="c" fill={chartRed}       maxBarSize={40} radius={[3, 3, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </Panel>
+            </div>
+
+            {/* ── Row 10: Rec Inspection Status (both charts, same size, side by side) ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <Panel titleNode={<span>{gdash.panels.recInsp}</span>}>
+                {recInspData.length === 0 ? (
+                  <EmptyState message="No receiving inspection activity today" icon={Activity} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={recInspData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                          {recInspData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                         </Pie>
                         <Tooltip contentStyle={makeTooltipStyle()} />
                         <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />

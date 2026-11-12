@@ -27,6 +27,7 @@
     "qaLive": "QA Stamp Approvals",
     "recInsp": "Rec Inspection Status",
     "qaNcr": "QA NCR",
-    "tooling": "Tooling Cert Status"
+    "tooling": "Tooling Cert Status",
+    "ncrPerSn": "NCRs per S/N"
   }
 }

@@ -12392,6 +12392,22 @@
       "classifiedAt": 1794452473578,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794452358074_file_pkNffSt_EC.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a dashboard or application interface showing QA stamp approvals and REC inspection status panels, used as a reference for layout and chart reorganization.",
+      "fileName": "screenshot-2026-11-12T03-03-46.jpg",
+      "classifiedAt": 1794452864098,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794452627173_file_CBghEsF2iZ.jpg"
     }
   ]
 }

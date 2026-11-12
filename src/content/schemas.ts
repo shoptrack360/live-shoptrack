@@ -497,7 +497,8 @@ export const schemas = {
         "qaLive": z.string(),
         "recInsp": z.string(),
         "qaNcr": z.string(),
-        "tooling": z.string()
+        "tooling": z.string(),
+        "ncrPerSn": z.string()
       })
     }),
     inventory: z.object({
