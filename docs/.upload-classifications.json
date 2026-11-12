@@ -12256,6 +12256,22 @@
       "classifiedAt": 1794446978663,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794446464333_file_skcCtadr3B.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an existing reports interface showing a data table with totals row, provided as a visual reference for implementing a similar total bar UI component on the all reports page.",
+      "fileName": "screenshot-2026-11-12T01-47-17.jpg",
+      "classifiedAt": 1794448143274,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794448038734_file_H4yN5cy2jW.jpg"
     }
   ]
 }
