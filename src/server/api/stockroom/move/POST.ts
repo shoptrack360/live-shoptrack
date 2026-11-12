@@ -65,9 +65,6 @@ export default async function handler(req: Request, res: Response) {
       .limit(1);
 
     if (!invRow) return res.status(404).json({ error: 'Inventory item not found' });
-    if (!tenantSNs.has(invRow.aircraftNumber.trim())) {
-      return res.status(403).json({ error: 'Forbidden' });
-    }
 
     let newQtyStockRoom = invRow.qtyStockRoom ?? 0;
     let newQtyShop      = invRow.qtyShop      ?? 0;

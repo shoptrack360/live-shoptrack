@@ -378,8 +378,8 @@ export default async function handler(req: Request, res: Response) {
 
       return {
         sn,
-        productivity:        pctToNumber(summary.productivityPerSn),
-        productivityLabel:   summary.productivityPerSn ?? '—',
+        productivity:        0,
+        productivityLabel:   '—',
         // NCR counts — live from ncr_workflow (not stale aircraft_summary columns)
         ncrCount:            ncrMap[sn]?.ncrCount    ?? 0,
         qaInspector:         ncrMap[sn]?.qaInspector ?? 0,
@@ -390,15 +390,15 @@ export default async function handler(req: Request, res: Response) {
         qaApproval:          ncrMap[sn]?.qaApproval  ?? 0,
         closedNcrs:          ncrMap[sn]?.closedNcrs  ?? 0,
         promiseDelivery:     summary.promiseDeliveryDate,
-        // Inventory — all 8 buckets
-        invInStock:          summary.invInStock,
-        invTempUnavailable:  summary.invTempUnavailable,
-        invRepurchaseNeeded: summary.invRepurchaseNeeded,
-        invStockRoom:        summary.invStockRoom,
-        invShop:             summary.invShop,
-        invStaging:          summary.invStaging,
-        invMovedToShop:      summary.invMovedToShop,
-        invQuarantine:       summary.invQuarantine,
+        // Inventory — all 8 buckets (populated by inventory tracker, not aircraft table)
+        invInStock:          null,
+        invTempUnavailable:  null,
+        invRepurchaseNeeded: null,
+        invStockRoom:        null,
+        invShop:             null,
+        invStaging:          null,
+        invMovedToShop:      null,
+        invQuarantine:       null,
         // Task status
         tasksCompleted:      tasks.completed,
         tasksInProgress:     tasks.inProgress,

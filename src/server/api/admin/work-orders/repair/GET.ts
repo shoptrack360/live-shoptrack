@@ -1,7 +1,6 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../../db/index.js';
-import { workOrders } from '../../../../db/schema.js';
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { getTenant } from '../../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response) {

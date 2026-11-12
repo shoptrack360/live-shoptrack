@@ -485,7 +485,8 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
     const priorMs = (row.priorSeconds ?? 0) * 1000;
     if (isPaused) {
       // Show frozen elapsed time: prior segments + current paused segment
-      const segMs = toUtc(row.dateTimeOut!).getTime() - toUtc(row.dateTimeIn).getTime();
+      const parseUtc = (s: string) => new Date(/[Zz]$|[+-]\d{2}:\d{2}$/.test(s) ? s : s.replace(' ', 'T') + 'Z');
+      const segMs = parseUtc(row.dateTimeOut!).getTime() - parseUtc(row.dateTimeIn).getTime();
       const total = priorMs + segMs;
       const h = Math.floor(total / 3600000);
       const m = Math.floor((total % 3600000) / 60000);
@@ -494,7 +495,8 @@ function ActiveCard({ row, onClockOut, onResume, clockingOut, isReadOnly = false
       return;
     }
     function tick() {
-      const segMs = Date.now() - toUtc(row.dateTimeIn).getTime();
+      const parseUtc2 = (s: string) => new Date(/[Zz]$|[+-]\d{2}:\d{2}$/.test(s) ? s : s.replace(' ', 'T') + 'Z');
+      const segMs = Date.now() - parseUtc2(row.dateTimeIn).getTime();
       const total = priorMs + segMs;
       const h = Math.floor(total / 3600000);
       const m = Math.floor((total % 3600000) / 60000);

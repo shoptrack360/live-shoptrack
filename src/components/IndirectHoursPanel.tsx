@@ -135,7 +135,6 @@ function ActiveIndirectCard({
 // ── Clock-In Form ─────────────────────────────────────────────────────────────
 
 function IndirectClockInForm({ onSuccess, isReadOnly = false, sessionRole = '' }: { onSuccess: (row: IndirectRow) => void; isReadOnly?: boolean; sessionRole?: string }) {
-  const isAdminRole = ['admin', 'system', 'owner'].includes(sessionRole.toLowerCase());
   const [name, setName] = useState('');
   const [stampNumber, setStampNumber] = useState('');
   const [category, setCategory] = useState('');

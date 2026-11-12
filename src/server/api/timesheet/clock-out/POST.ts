@@ -1,9 +1,9 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets, auditLog, taskPlanning } from '../../../db/schema.js';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, isNull, ne } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
-import { validatePortalTokenAsync } from '../../../lib/portal-sessions.js';
+
 
 export default async function handler(req: Request, res: Response) {
   try {

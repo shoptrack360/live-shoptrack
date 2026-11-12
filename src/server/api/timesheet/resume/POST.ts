@@ -126,11 +126,11 @@ export default async function handler(req: Request, res: Response) {
     try {
       await db.insert(auditLog).values({
         tenantId:  tenant.id,
+        username:  paused.name,
         action:    'TIMESHEET_RESUME',
         entityType: 'task_timesheet',
         entityId:  String(insertId),
-        performedBy: paused.name,
-        details:   JSON.stringify({
+        newValue:  JSON.stringify({
           logId,
           aircraftNumber: paused.aircraftNumber,
           taskNumber:     paused.taskNumber,

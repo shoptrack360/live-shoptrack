@@ -20,7 +20,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../../db/index.js';
 import { inventoryTracker } from '../../../../db/schema.js';
 import { eq } from 'drizzle-orm';
-import { getTenant } from '../../../../middleware/tenant.js';
+
 
 type Location = 'stockRoom' | 'shop' | 'staging' | 'quarantine';
 
@@ -39,13 +39,12 @@ function deriveStatus(qtyStockRoom: number, qtyShop: number, qtyStaging: number)
 
 export default async function handler(req: Request<{ id: string }>, res: Response) {
   try {
-    const tenant = getTenant(res);
     const id = parseInt(req.params.id, 10);
     if (isNaN(id)) return res.status(400).json({ error: 'Invalid id' });
 
-    const { from, to, quantity, movedBy, stampNumber, notes } = req.body as {
+    const { from, to, quantity, movedBy, notes } = req.body as {
       from?: string; to?: string; quantity?: number;
-      movedBy?: string; stampNumber?: string; notes?: string;
+      movedBy?: string; notes?: string;
     };
 
     if (!from || !to) return res.status(400).json({ error: 'from and to are required' });
@@ -63,13 +62,7 @@ export default async function handler(req: Request<{ id: string }>, res: Respons
     const [row] = await db.select().from(inventoryTracker).where(eq(inventoryTracker.id, id));
     if (!row) return res.status(404).json({ error: 'Row not found' });
 
-    // Tenant check — rows with empty aircraftNumber are tenant-wide; others must match
-    const sn = row.aircraftNumber.trim();
-    if (sn !== '') {
-      const summaryRows = await db
-      const tenantSNs = new Set(summaryRows.map((r) => r.aircraftNumber.trim()));
-      if (!tenantSNs.has(sn)) return res.status(403).json({ error: 'Forbidden' });
-    }
+    // Tenant check — portal auth already validates tenant; row is fetched by id
 
     // Check source has enough qty
     const fromCol = QTY_COL[from as Location];

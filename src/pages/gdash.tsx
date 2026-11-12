@@ -808,7 +808,7 @@ export default function GDashPage() {
                           cursor={{ stroke: 'hsl(var(--metrics-border))', strokeWidth: 1 }}
                           formatter={(v, name) => [`${v} hrs`, name as string]}
                           labelFormatter={(label, payload) => {
-                            const pct = (payload as { payload?: { pct?: number } }[])?.[0]?.payload?.pct ?? 0;
+                            const pct = (payload as unknown as { payload?: { pct?: number } }[])?.[0]?.payload?.pct ?? 0;
                             return `S/N ${label} — ${pct}% attainment`;
                           }}
                         />
@@ -956,7 +956,7 @@ export default function GDashPage() {
                 )}
               </Panel>
 
-              <Panel titleNode={<span>{gdash.panels.teamHours}</span>}>
+              <Panel titleNode={<span>{(gdash.panels as Record<string, string>).teamHours}</span>}>
                 {teamHoursData.length === 0 ? (
                   <EmptyState message="No team hours data" icon={Activity} />
                 ) : (

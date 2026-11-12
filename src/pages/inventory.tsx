@@ -51,17 +51,6 @@ function qtyForLocation(row: InvRow, key: LocationKey): number {
   return 0;
 }
 
-// ── Status dot ────────────────────────────────────────────────────────────────
-
-function StatusDot({ color }: { color: string }) {
-  return (
-    <span
-      className="inline-block w-2 h-2 rounded-full flex-shrink-0"
-      style={{ background: color }}
-    />
-  );
-}
-
 // ── Summary counter ───────────────────────────────────────────────────────────
 
 interface CounterProps {
@@ -113,7 +102,7 @@ function MovePopover({ row, onClose, onMove, anchorRef }: MovePopoverProps) {
   const [quantity, setQuantity]   = useState('1');
   const [movedBy, setMovedBy]     = useState(sessionStorage.getItem('lst_portal_user') ?? '');
   const [stampNumber, setStampNumber] = useState(sessionStorage.getItem('lst_portal_stamp') ?? '');
-  const [notes, setNotes]         = useState('');
+  const [notes, _setNotes]        = useState('');
   const [saving, setSaving]       = useState(false);
   const [error, setError]         = useState<string | null>(null);
   const popRef = useRef<HTMLDivElement>(null);

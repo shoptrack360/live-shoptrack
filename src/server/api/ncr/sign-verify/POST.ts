@@ -38,7 +38,7 @@ export default async function handler(req: Request, res: Response) {
     const s = stampNumber.trim();
 
     // ── Master key bypass (owner) ─────────────────────────────────────────────
-    const ownerUsername = getSecret('OWNER_USERNAME');
+    const ownerUsername = (getSecret('OWNER_USERNAME') as string | undefined)?.trim();
     if (ownerUsername && u === ownerUsername.toLowerCase()) {
       // Owner has no stamp — return null stamp, still allow sign
       return res.json({ ok: true, stampNumber: null });
