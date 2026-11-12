@@ -45,7 +45,7 @@ export interface AircraftMetric {
   avgTaskProductivity: number | null;
   avgTarget: number | null;
   // Team hours breakdown from team_hours table
-  teamHours: Array<{ team: string; actual: number; planned: number }>;
+  teamHours: Array<{ team: string; actual: number; rework: number; planned: number }>;
 }
 
 export interface MetricsSummary {

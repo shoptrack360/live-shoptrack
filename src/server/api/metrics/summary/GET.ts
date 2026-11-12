@@ -10,13 +10,14 @@
  *   - actualHours / reworkHours / nonReworkHours per S/N
  *   - productivityPerTask avg + target avg per S/N (from task_planning)
  *   - teamHours breakdown per S/N:
- *       actual  = SUM of task_planning.actualHours grouped by team × S/N  (live, calculated)
- *       planned = from team_hours table (bulk-imported planning baseline per team × S/N)
+ *       actual  = Σ task_timesheets.totalHours (non-rework, COMPLETED) joined to task_planning for team
+ *       rework  = Σ task_timesheets.totalHours (rework=1, COMPLETED) joined to task_planning for team
+ *       planned = Σ task_planning.plannedHours grouped by team × S/N
  *   - all 8 inventory bucket totals including temp-unavailable + repurchase-needed
  */
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { aircraft, taskPlanning, taskTimesheets, tenants, teamHours, ncrWorkflow } from '../../../db/schema.js';
+import { aircraft, taskPlanning, taskTimesheets, tenants, ncrWorkflow } from '../../../db/schema.js';
 import { eq, sql, and, notLike } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { resolveRevForSN } from '../../../lib/resolve-rev.js';
@@ -151,28 +152,46 @@ export default async function handler(req: Request, res: Response) {
       .from(taskPlanning)
       .where(eq(taskPlanning.tenantId, tenant.id));
 
-    // 2d. Team hours per S/N:
-    //   - plannedHours comes from team_hours table (bulk-imported planning baseline per team × S/N)
-    //   - actualHours is calculated by summing task_planning.actualHours grouped by team × S/N
-    //     (task_planning is the live source of truth; team_hours.actualHours is never written)
-    const teamHoursPlannedRows = await db
-      .select({
-        aircraftNumber: teamHours.aircraftNumber,
-        team:           teamHours.team,
-        plannedHours:   teamHours.plannedHours,
-      })
-      .from(teamHours)
-      .where(eq(teamHours.tenantId, tenant.id));
+    // 2d. Team hours per S/N — all three buckets derived from task-level data:
+    //   - plannedHours: Σ task_planning.plannedHours grouped by team × S/N (bulk-imported or planner-edited)
+    //   - actualHours:  Σ task_timesheets.totalHours (non-rework) joined to task_planning for team assignment
+    //   - reworkHours:  Σ task_timesheets.totalHours where rework=1, same join
+    //   The team_hours table is no longer used for actuals — task_timesheets is the single source of truth.
 
-    // Actual hours per team × S/N — aggregated live from task_planning rows
-    const teamActualRows = await db
+    // Planned hours per team × S/N — summed from task_planning task rows
+    const teamPlannedRows = await db
       .select({
         aircraftNumber: taskPlanning.aircraftNumber,
         team:           taskPlanning.team,
-        actualHours:    taskPlanning.actualHours,
+        plannedHours:   taskPlanning.plannedHours,
       })
       .from(taskPlanning)
       .where(eq(taskPlanning.tenantId, tenant.id));
+
+    // Actual + rework hours per team × S/N — from task_timesheets joined to task_planning for team
+    const teamTimesheetRows = await db
+      .select({
+        aircraftNumber: taskTimesheets.aircraftNumber,
+        taskNumber:     taskTimesheets.taskNumber,
+        totalHours:     taskTimesheets.totalHours,
+        rework:         taskTimesheets.rework,
+        team:           taskPlanning.team,
+      })
+      .from(taskTimesheets)
+      .innerJoin(
+        taskPlanning,
+        and(
+          eq(taskTimesheets.tenantId,     taskPlanning.tenantId),
+          eq(taskTimesheets.aircraftNumber, taskPlanning.aircraftNumber),
+          eq(taskTimesheets.taskNumber,   taskPlanning.taskNumber),
+        )
+      )
+      .where(
+        and(
+          eq(taskTimesheets.tenantId, tenant.id),
+          sql`${taskTimesheets.status} = 'COMPLETED'`,
+        )
+      );
 
     // 3. Actual + rework hours per S/N — summed directly from task_timesheets (live tracker).
     //    totalHours is a decimal; rework flag splits the two buckets.
@@ -258,26 +277,33 @@ export default async function handler(req: Request, res: Response) {
       taskDetailMap[sn].nonReworkHoursSum += hmsToHours(row.nonReworkHours);
     }
 
-    // Build planned hours map: sn → team → plannedHours (from team_hours bulk-import baseline)
+    // Build planned hours map: sn → team → Σ task_planning.plannedHours
     const teamPlannedMap: Record<string, Record<string, number>> = {};
-    for (const row of teamHoursPlannedRows) {
+    for (const row of teamPlannedRows) {
+      if (!row.team) continue;
       const sn = normSN(row.aircraftNumber);
       if (!teamPlannedMap[sn]) teamPlannedMap[sn] = {};
-      if (row.team) teamPlannedMap[sn][row.team] = hmsToHours(row.plannedHours);
+      teamPlannedMap[sn][row.team] = (teamPlannedMap[sn][row.team] ?? 0) + hmsToHours(row.plannedHours);
     }
 
-    // Build actual hours map: sn → team → sum of task_planning.actualHours
-    // This is the live source — calculated from individual task rows, not the team_hours table
-    const teamActualMap: Record<string, Record<string, number>> = {};
-    for (const row of teamActualRows) {
+    // Build actual + rework hours map: sn → team → { actual, rework }
+    // Source: task_timesheets (completed rows) joined to task_planning for team assignment
+    const teamActualMap: Record<string, Record<string, { actual: number; rework: number }>> = {};
+    for (const row of teamTimesheetRows) {
       if (!row.team) continue;
       const sn = normSN(row.aircraftNumber);
       if (!teamActualMap[sn]) teamActualMap[sn] = {};
-      teamActualMap[sn][row.team] = (teamActualMap[sn][row.team] ?? 0) + hmsToHours(row.actualHours);
+      if (!teamActualMap[sn][row.team]) teamActualMap[sn][row.team] = { actual: 0, rework: 0 };
+      const hrs = parseFloat(row.totalHours ?? '0') || 0;
+      if (row.rework) {
+        teamActualMap[sn][row.team].rework += hrs;
+      } else {
+        teamActualMap[sn][row.team].actual += hrs;
+      }
     }
 
     // Merge into teamHoursMap — union of all teams seen in either source
-    const teamHoursMap: Record<string, Array<{ team: string; actual: number; planned: number }>> = {};
+    const teamHoursMap: Record<string, Array<{ team: string; actual: number; rework: number; planned: number }>> = {};
     const allSnTeamKeys = new Set([
       ...Object.keys(teamPlannedMap).flatMap(sn => Object.keys(teamPlannedMap[sn]).map(t => `${sn}||${t}`)),
       ...Object.keys(teamActualMap).flatMap(sn => Object.keys(teamActualMap[sn]).map(t => `${sn}||${t}`)),
@@ -287,7 +313,8 @@ export default async function handler(req: Request, res: Response) {
       if (!teamHoursMap[sn]) teamHoursMap[sn] = [];
       teamHoursMap[sn].push({
         team,
-        actual:  parseFloat((teamActualMap[sn]?.[team] ?? 0).toFixed(2)),
+        actual:  parseFloat(((teamActualMap[sn]?.[team]?.actual) ?? 0).toFixed(2)),
+        rework:  parseFloat(((teamActualMap[sn]?.[team]?.rework) ?? 0).toFixed(2)),
         planned: parseFloat((teamPlannedMap[sn]?.[team] ?? 0).toFixed(2)),
       });
     }
@@ -388,7 +415,8 @@ export default async function handler(req: Request, res: Response) {
         avgTaskProductivity,
         avgTarget,
         // Team hours breakdown for this S/N
-        // actual = summed from task_planning rows (live); planned = from team_hours bulk-import baseline
+        // actual + rework = Σ task_timesheets (COMPLETED) joined to task_planning for team assignment
+        // planned = Σ task_planning.plannedHours per team
         teamHours:           teamHoursMap[sn] ?? [],
         // Per-task resolved rev levels for this S/N
         taskRevLevels:       taskRevLevelsMap[sn] ?? {},

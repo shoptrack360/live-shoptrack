@@ -516,42 +516,45 @@ export default function GDashPage() {
   })();
 
   // ── Chart data: Team Hours — actual + rework per S/N, aggregated across teams ──
-  // Team Hours chart: group by team name when task_planning.team is populated;
-  // fall back to per-S/N view when no team data exists yet.
+  // Team Hours chart: group by team name (from task_planning.team assignment);
+  // actual + rework come from task_timesheets (completed rows) joined to task_planning;
+  // planned comes from task_planning.plannedHours summed per team.
+  // Falls back to per-S/N actual/rework from aircraft-level fields when no team data exists.
   const teamHoursData = (() => {
-    // Try team-grouped first
     const actualMap: Record<string, number> = {};
     const reworkMap: Record<string, number> = {};
+    const plannedMap: Record<string, number> = {};
     aircraft.forEach((a) => {
-      const snTotalActual = a.teamHours.reduce((s, th) => s + th.actual, 0);
       a.teamHours.forEach((th) => {
         const key = th.team && th.team.trim() ? th.team.trim() : null;
         if (!key) return;
-        actualMap[key] = (actualMap[key] ?? 0) + th.actual;
-        const share = snTotalActual > 0 ? th.actual / snTotalActual : 1 / Math.max(a.teamHours.length, 1);
-        reworkMap[key] = (reworkMap[key] ?? 0) + a.reworkHours * share;
+        actualMap[key]  = (actualMap[key]  ?? 0) + th.actual;
+        reworkMap[key]  = (reworkMap[key]  ?? 0) + th.rework;
+        plannedMap[key] = (plannedMap[key] ?? 0) + th.planned;
       });
     });
     if (Object.keys(actualMap).length > 0) {
       // Sort in production flow order: Team 2 … Team N … Team 1 (Team 1 is always the finish line)
-    const teamKeys = Object.keys(actualMap).sort((a, b) => {
-      const numA = parseInt(a.replace(/\D/g, ''), 10) || 0;
-      const numB = parseInt(b.replace(/\D/g, ''), 10) || 0;
-      const adjA = numA === 1 ? Infinity : numA;
-      const adjB = numB === 1 ? Infinity : numB;
-      return adjA - adjB;
-    });
-    return teamKeys.map((team) => ({
-      label: team,
-      Actual: parseFloat((actualMap[team] ?? 0).toFixed(2)),
-      Rework: parseFloat((reworkMap[team] ?? 0).toFixed(2)),
-    }));
+      const teamKeys = Object.keys(actualMap).sort((a, b) => {
+        const numA = parseInt(a.replace(/\D/g, ''), 10) || 0;
+        const numB = parseInt(b.replace(/\D/g, ''), 10) || 0;
+        const adjA = numA === 1 ? Infinity : numA;
+        const adjB = numB === 1 ? Infinity : numB;
+        return adjA - adjB;
+      });
+      return teamKeys.map((team) => ({
+        label:   team,
+        Actual:  parseFloat((actualMap[team]  ?? 0).toFixed(2)),
+        Rework:  parseFloat((reworkMap[team]  ?? 0).toFixed(2)),
+        Planned: parseFloat((plannedMap[team] ?? 0).toFixed(2)),
+      }));
     }
-    // Fallback: per-S/N actual + rework from aircraft-level fields
+    // Fallback: per-S/N actual + rework from aircraft-level timesheet totals
     return aircraft.map((a) => ({
-      label: a.sn,
-      Actual: parseFloat(a.actualHours.toFixed(2)),
-      Rework: parseFloat(a.reworkHours.toFixed(2)),
+      label:   a.sn,
+      Actual:  parseFloat(a.actualHours.toFixed(2)),
+      Rework:  parseFloat(a.reworkHours.toFixed(2)),
+      Planned: parseFloat(a.plannedHours.toFixed(2)),
     }));
   })();
 
@@ -968,8 +971,9 @@ export default function GDashPage() {
                           formatter={(v, name) => [`${(v as number).toFixed(1)} hrs`, name as string]}
                         />
                         <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        <Bar dataKey="Actual" fill={chartBlue}  maxBarSize={24} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Rework" fill={chartRed}   maxBarSize={24} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={24} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={24} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Planned" fill={chartSlate} maxBarSize={24} radius={[3, 3, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
