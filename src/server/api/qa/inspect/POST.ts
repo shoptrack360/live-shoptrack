@@ -24,12 +24,14 @@ import { db } from '../../../db/index.js';
 import {
   taskTimesheets,
   woTracker,
+  woTemplates,
+  woSteps,
   ncrWorkflow,
   recNcrForms,
   qaInspections,
   auditLog,
 } from '../../../db/schema.js';
-import { eq } from 'drizzle-orm';
+import { eq, and, asc, or } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
 import { sendEmail } from '../../../email.js';
 import { getComplianceRecipients } from '../../../lib/compliance-recipients.js';
@@ -289,6 +291,69 @@ export default async function handler(req: Request, res: Response) {
       notes: notes ? String(notes).trim() : null,
       photoUrl: photoUrl ? String(photoUrl).trim() : null,
     });
+
+    // ── Option B: auto-close WO template when all steps are QA-approved ──────
+    // Runs only for WO_STEP APPROVED results. Non-fatal — never blocks the response.
+    if (inspectionType === 'WO_STEP' && result === 'APPROVED' && workOrderNumber) {
+      try {
+        // Resolve the WO template by woNumber (e.g. "MFG-0006")
+        const [woTpl] = await db
+          .select({ id: woTemplates.id, woStatus: woTemplates.woStatus, plannedSteps: woTemplates.plannedSteps })
+          .from(woTemplates)
+          .where(and(
+            eq(woTemplates.tenantId, tenant.id),
+            or(
+              eq(woTemplates.woNumber, workOrderNumber),
+              eq(woTemplates.workOrderNumber, workOrderNumber),
+            ),
+          ))
+          .limit(1);
+
+        if (woTpl && woTpl.woStatus === 'OPEN') {
+          // Get all defined steps (plannedSteps JSON → fall back to wo_steps table)
+          interface PlannedStep { seq: number }
+          let definedSteps: PlannedStep[] = [];
+          try {
+            definedSteps = JSON.parse(woTpl.plannedSteps ?? '[]') as PlannedStep[];
+          } catch { definedSteps = []; }
+
+          if (definedSteps.length === 0) {
+            const woStepRows = await db
+              .select({ stepNumber: woSteps.stepNumber })
+              .from(woSteps)
+              .where(and(eq(woSteps.tenantId, tenant.id), eq(woSteps.woId, woTpl.id)))
+              .orderBy(asc(woSteps.stepNumber));
+            definedSteps = woStepRows.map(r => ({ seq: r.stepNumber }));
+          }
+
+          if (definedSteps.length > 0) {
+            // Get all approved steps for this WO (includes the row just inserted)
+            const approvedRows = await db
+              .select({ stepNumber: qaInspections.stepNumber })
+              .from(qaInspections)
+              .where(and(
+                eq(qaInspections.tenantId, tenant.id),
+                eq(qaInspections.inspectionType, 'WO_STEP'),
+                eq(qaInspections.workOrderNumber, workOrderNumber),
+                eq(qaInspections.result, 'APPROVED'),
+              ));
+            const approvedSet = new Set(approvedRows.map(r => r.stepNumber).filter((v): v is string => !!v));
+
+            const allApproved = definedSteps.every(s => approvedSet.has(String(s.seq)));
+            if (allApproved) {
+              // eslint-disable-next-line @typescript-eslint/no-explicit-any
+              await (db.update(woTemplates) as any)
+                .set({ woStatus: 'CLOSED' })
+                .where(eq(woTemplates.id, woTpl.id));
+              console.log(`[qa/inspect] WO template ${workOrderNumber} auto-closed — all ${definedSteps.length} steps approved`);
+            }
+          }
+        }
+      } catch (autoCloseErr) {
+        // Non-fatal — log but never block the inspection response
+        console.error('[qa/inspect] WO auto-close check failed:', String(autoCloseErr));
+      }
+    }
 
     // ── Audit log — QA inspection event ─────────────────────────────────────
     try {
