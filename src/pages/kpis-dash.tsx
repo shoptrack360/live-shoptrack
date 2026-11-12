@@ -819,7 +819,7 @@ export default function KpisDashPage() {
         style={{ background: 'hsl(var(--metrics-header))', borderBottom: `1px solid ${COLORS.border}` }}>
 
         {/* Header row */}
-        <div className="flex items-center justify-between px-6 py-3 gap-4">
+        <div className="flex items-center justify-between px-6 pt-5 pb-3 gap-4">
 
           {/* Left — brand eyebrow */}
           <div>

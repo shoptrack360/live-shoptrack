@@ -12360,6 +12360,22 @@
       "classifiedAt": 1794449822465,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794449685395_file_Teo-GqhIx3.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an existing operational KPIs dashboard showing the current header layout and spacing, provided as a reference for a padding adjustment request.",
+      "fileName": "screenshot-2026-11-12T02-41-15.jpg",
+      "classifiedAt": 1794451347519,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794451276120_file_iq1TpifDZK.jpg"
     }
   ]
 }
