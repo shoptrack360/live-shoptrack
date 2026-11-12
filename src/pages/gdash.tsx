@@ -792,7 +792,7 @@ export default function GDashPage() {
                     <div style={{ width: '100%', height: CHART_H }}>
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
-                          <Pie data={donut} cx="50%" cy="45%" innerRadius={65} outerRadius={95} paddingAngle={3} dataKey="value">
+                          <Pie data={donut} cx="50%" cy="45%" outerRadius={95} paddingAngle={3} dataKey="value">
                             {donut.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                           </Pie>
                           <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
@@ -811,7 +811,7 @@ export default function GDashPage() {
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={qaStatusChartData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                        <Pie data={qaStatusChartData} cx="50%" cy="45%" outerRadius={90} paddingAngle={3} dataKey="value">
                           {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                         </Pie>
                         <Tooltip contentStyle={makeTooltipStyle()} />
@@ -941,7 +941,7 @@ export default function GDashPage() {
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={qaStampData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                        <Pie data={qaStampData} cx="50%" cy="45%" outerRadius={90} paddingAngle={3} dataKey="value">
                           {qaStampData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                         </Pie>
                         <Tooltip contentStyle={makeTooltipStyle()} />
@@ -984,7 +984,7 @@ export default function GDashPage() {
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={recInspData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                        <Pie data={recInspData} cx="50%" cy="45%" outerRadius={90} paddingAngle={3} dataKey="value">
                           {recInspData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                         </Pie>
                         <Tooltip contentStyle={makeTooltipStyle()} />
@@ -1002,7 +1002,7 @@ export default function GDashPage() {
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
-                        <Pie data={recInspData} cx="50%" cy="45%" innerRadius={60} outerRadius={90} paddingAngle={3} dataKey="value">
+                        <Pie data={recInspData} cx="50%" cy="45%" outerRadius={90} paddingAngle={3} dataKey="value">
                           {recInspData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
                         </Pie>
                         <Tooltip contentStyle={makeTooltipStyle()} />
