@@ -12440,6 +12440,22 @@
       "classifiedAt": 1794454074568,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794453998458_file_j2jgPE3a99.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a data visualization chart showing team hours (actual vs rework) across multiple quarters. The user's comment suggests this may be incomplete or missing expected team data.",
+      "fileName": "screenshot-2026-11-12T03-28-45.jpg",
+      "classifiedAt": 1794454175379,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794454126523_file_1dMNlOXhWL.jpg"
     }
   ]
 }

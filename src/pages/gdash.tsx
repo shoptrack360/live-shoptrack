@@ -516,22 +516,34 @@ export default function GDashPage() {
   })();
 
   // ── Chart data: Team Hours — actual + rework per S/N, aggregated across teams ──
+  // Team Hours chart: group by team name when task_planning.team is populated;
+  // fall back to per-S/N view when no team data exists yet.
   const teamHoursData = (() => {
-    const map: Record<string, { actual: number; rework: number }> = {};
+    // Try team-grouped first
+    const actualMap: Record<string, number> = {};
+    const reworkMap: Record<string, number> = {};
     aircraft.forEach((a) => {
+      const snTotalActual = a.teamHours.reduce((s, th) => s + th.actual, 0);
       a.teamHours.forEach((th) => {
-        const key = a.sn;
-        if (!map[key]) map[key] = { actual: 0, rework: 0 };
-        map[key].actual += th.actual;
+        const key = th.team && th.team.trim() ? th.team.trim() : null;
+        if (!key) return;
+        actualMap[key] = (actualMap[key] ?? 0) + th.actual;
+        const share = snTotalActual > 0 ? th.actual / snTotalActual : 1 / Math.max(a.teamHours.length, 1);
+        reworkMap[key] = (reworkMap[key] ?? 0) + a.reworkHours * share;
       });
-      // rework hours come from the aircraft-level reworkHours field
-      if (!map[a.sn]) map[a.sn] = { actual: 0, rework: 0 };
-      map[a.sn].rework = parseFloat(a.reworkHours.toFixed(2));
     });
-    return Object.entries(map).map(([sn, v]) => ({
-      sn,
-      Actual: parseFloat(v.actual.toFixed(2)),
-      Rework: parseFloat(v.rework.toFixed(2)),
+    if (Object.keys(actualMap).length > 0) {
+      return Object.keys(actualMap).sort().map((team) => ({
+        label: team,
+        Actual: parseFloat((actualMap[team] ?? 0).toFixed(2)),
+        Rework: parseFloat((reworkMap[team] ?? 0).toFixed(2)),
+      }));
+    }
+    // Fallback: per-S/N actual + rework from aircraft-level fields
+    return aircraft.map((a) => ({
+      label: a.sn,
+      Actual: parseFloat(a.actualHours.toFixed(2)),
+      Rework: parseFloat(a.reworkHours.toFixed(2)),
     }));
   })();
 
@@ -940,7 +952,7 @@ export default function GDashPage() {
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={teamHoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} />
+                        <XAxis dataKey="label" tick={tickStyle} />
                         <YAxis tick={tickDim} unit=" hrs" />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}

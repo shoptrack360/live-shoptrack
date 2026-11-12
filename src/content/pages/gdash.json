@@ -29,6 +29,6 @@
     "qaNcr": "QA NCR",
     "tooling": "Tooling Cert Status",
     "ncrPerSn": "NCRs per S/N",
-    "teamHours": "Team Hours — Actual vs Rework per S/N"
+    "teamHours": "Team Hours — Actual vs Rework"
   }
 }
