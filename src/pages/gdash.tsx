@@ -25,6 +25,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
+  AreaChart, Area,
 } from 'recharts';
 import {
   ArrowLeft, RefreshCw, LayoutDashboard, AlertTriangle,
@@ -152,7 +153,9 @@ function DeliveryCard({ metric }: { metric: AircraftMetric }) {
 }
 
 // ── Productivity half-donut gauge ─────────────────────────────────────────────
-function ProductivityGauge({ actual, target }: { actual: number; target: number }) {
+function ProductivityGauge({ actual, target, tasksDone, totalTasks, snsActive }: {
+  actual: number; target: number; tasksDone: number; totalTasks: number; snsActive: number;
+}) {
   const W = 240; const H = 130;
   const cx = W / 2; const cy = H - 4;
   const Ro = 104; const Ri = 74;
@@ -195,13 +198,14 @@ function ProductivityGauge({ actual, target }: { actual: number; target: number 
         <text x={cx + Ro + 4} y={cy + 14} textAnchor="middle" fontSize={11} fontFamily="monospace" fill="hsl(var(--metrics-text-mid))">100</text>
         <text x={tOuter.x + (tOuter.x > cx ? 7 : -7)} y={tOuter.y - 3} textAnchor={tOuter.x > cx ? 'start' : 'end'} fontSize={10} fontFamily="monospace" fill="hsl(var(--foreground))">{target}%</text>
       </svg>
-      <div className="flex items-center gap-5 text-[11px] font-mono -mt-2">
-        <span style={{ color: labelColor }} className="text-[22px] font-bold tabular-nums">{actual.toFixed(1)}%</span>
-        <div className="flex flex-col gap-0.5">
-          <span className="flex items-center gap-1.5" style={{ color: 'hsl(var(--metrics-text-mid))' }}><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: chartGreen }} />≥ target</span>
-          <span className="flex items-center gap-1.5" style={{ color: 'hsl(var(--metrics-text-mid))' }}><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: chartAmber }} />75 – {target}%</span>
-          <span className="flex items-center gap-1.5" style={{ color: 'hsl(var(--metrics-text-mid))' }}><span className="inline-block w-2.5 h-2.5 rounded-sm" style={{ background: chartRed }} />&lt; 75%</span>
-        </div>
+      <div className="flex items-center gap-2 text-[11px] font-mono -mt-1 flex-wrap justify-center">
+        <span style={{ color: labelColor }} className="text-[20px] font-bold tabular-nums leading-none">{actual.toFixed(1)}%</span>
+        <span style={{ color: 'hsl(var(--metrics-border))' }}>·</span>
+        <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Tgt <span style={{ color: 'hsl(var(--foreground))' }}>{target}%</span></span>
+        <span style={{ color: 'hsl(var(--metrics-border))' }}>·</span>
+        <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Tasks <span style={{ color: 'hsl(var(--foreground))' }}>{tasksDone}/{totalTasks}</span></span>
+        <span style={{ color: 'hsl(var(--metrics-border))' }}>·</span>
+        <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/Ns <span style={{ color: 'hsl(var(--foreground))' }}>{snsActive}</span></span>
       </div>
     </div>
   );
@@ -718,7 +722,7 @@ export default function GDashPage() {
                       <span className="text-[10px] font-mono tracking-widest uppercase" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
                         {productivityGauge.label}
                       </span>
-                      <ProductivityGauge actual={productivityGauge.actual} target={productivityGauge.planned} />
+                      <ProductivityGauge actual={productivityGauge.actual} target={productivityGauge.planned} tasksDone={totalCompleted} totalTasks={totalTasks} snsActive={aircraft.length} />
                     </>
                   ) : (
                     <EmptyState message="No productivity data" icon={Activity} />
@@ -732,23 +736,33 @@ export default function GDashPage() {
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                      <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                        <defs>
+                          <linearGradient id="gradActual" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%"  stopColor={chartBlue}  stopOpacity={0.35} />
+                            <stop offset="95%" stopColor={chartBlue}  stopOpacity={0.04} />
+                          </linearGradient>
+                          <linearGradient id="gradPlanned" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%"  stopColor={chartSlate} stopOpacity={0.25} />
+                            <stop offset="95%" stopColor={chartSlate} stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                         <XAxis dataKey="sn" tick={tickStyle} />
                         <YAxis tick={tickDim} unit=" hrs" />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}
-                          cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
-                          formatter={(v, name) => [`${v} hrs`, name]}
+                          cursor={{ stroke: 'hsl(var(--metrics-border))', strokeWidth: 1 }}
+                          formatter={(v, name) => [`${v} hrs`, name as string]}
                           labelFormatter={(label, payload) => {
-                            const pct = payload?.[0]?.payload?.pct ?? 0;
+                            const pct = (payload as { payload?: { pct?: number } }[])?.[0]?.payload?.pct ?? 0;
                             return `S/N ${label} — ${pct}% attainment`;
                           }}
                         />
                         <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={20} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Planned" fill={chartSlate} maxBarSize={20} radius={[3, 3, 0, 0]} />
-                      </BarChart>
+                        <Area type="monotone" dataKey="Actual"  stroke={chartBlue}  strokeWidth={2} fill="url(#gradActual)"  dot={{ r: 3, fill: chartBlue,  strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                        <Area type="monotone" dataKey="Planned" stroke={chartSlate} strokeWidth={2} fill="url(#gradPlanned)" dot={{ r: 3, fill: chartSlate, strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                      </AreaChart>
                     </ResponsiveContainer>
                   </div>
                 )}
