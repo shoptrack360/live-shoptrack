@@ -12456,6 +12456,22 @@
       "classifiedAt": 1794454175379,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794454126523_file_1dMNlOXhWL.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A bar chart showing team hours (actual vs rework) with a data labeling issue. The user is providing this as feedback/reference to highlight a problem, not requesting it be placed on the site.",
+      "fileName": "screenshot-2026-11-12T04-05-37.jpg",
+      "classifiedAt": 1794456369629,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794456338373_file_TNoORoUMYP.jpg"
     }
   ]
 }

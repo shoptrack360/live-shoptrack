@@ -189,7 +189,7 @@ export default async function handler(req: Request, res: Response) {
       .where(
         and(
           eq(taskTimesheets.tenantId, tenant.id),
-          sql`${taskTimesheets.status} = 'COMPLETED'`,
+          sql`${taskTimesheets.status} = 'COMPLETE'`,
         )
       );
 
