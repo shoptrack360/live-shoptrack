@@ -12340,6 +12340,26 @@
       "classifiedAt": 1794449479278,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794449427977_file_e3SE5mN_vz.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099FF",
+        "#00FF99",
+        "#1A1A2E"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an operational KPIs dashboard showing a tabbed navigation interface. User is providing visual feedback on the button belt design, requesting it be enlarged and made more prominent.",
+      "fileName": "screenshot-2026-11-12T02-14-44.jpg",
+      "classifiedAt": 1794449822465,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794449685395_file_Teo-GqhIx3.jpg"
     }
   ]
 }
