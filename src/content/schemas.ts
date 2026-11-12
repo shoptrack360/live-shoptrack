@@ -498,7 +498,8 @@ export const schemas = {
         "recInsp": z.string(),
         "qaNcr": z.string(),
         "tooling": z.string(),
-        "ncrPerSn": z.string()
+        "ncrPerSn": z.string(),
+        "teamHours": z.string()
       })
     }),
     inventory: z.object({

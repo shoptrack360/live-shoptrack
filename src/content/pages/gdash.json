@@ -28,6 +28,7 @@
     "recInsp": "Rec Inspection Status",
     "qaNcr": "QA NCR",
     "tooling": "Tooling Cert Status",
-    "ncrPerSn": "NCRs per S/N"
+    "ncrPerSn": "NCRs per S/N",
+    "teamHours": "Team Hours — Actual vs Rework per S/N"
   }
 }

@@ -515,6 +515,26 @@ export default function GDashPage() {
       .slice(0, 10);
   })();
 
+  // ── Chart data: Team Hours — actual + rework per S/N, aggregated across teams ──
+  const teamHoursData = (() => {
+    const map: Record<string, { actual: number; rework: number }> = {};
+    aircraft.forEach((a) => {
+      a.teamHours.forEach((th) => {
+        const key = a.sn;
+        if (!map[key]) map[key] = { actual: 0, rework: 0 };
+        map[key].actual += th.actual;
+      });
+      // rework hours come from the aircraft-level reworkHours field
+      if (!map[a.sn]) map[a.sn] = { actual: 0, rework: 0 };
+      map[a.sn].rework = parseFloat(a.reworkHours.toFixed(2));
+    });
+    return Object.entries(map).map(([sn, v]) => ({
+      sn,
+      Actual: parseFloat(v.actual.toFixed(2)),
+      Rework: parseFloat(v.rework.toFixed(2)),
+    }));
+  })();
+
   // ── Chart data: Rec NCR — count per PO number (top 15) ──────────────────
   const recNcrPoData = (() => {
     const map: Record<string, { open: number; closed: number }> = {};
@@ -892,24 +912,50 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 8: WO Hours — full width ── */}
-            <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
-              {woHoursData.length === 0 ? (
-                <EmptyState message="No work order entries today" icon={Clock} />
-              ) : (
-                <div style={{ width: '100%', height: CHART_H }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={woHoursData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                      <XAxis type="number" tick={tickDim} unit=" hrs" />
-                      <YAxis type="category" dataKey="wo" tick={tickStyle} width={90} />
-                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`, 'Hours']} />
-                      <Bar dataKey="hours" fill={chartTeal} maxBarSize={20} radius={[0, 3, 3, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              )}
-            </Panel>
+            {/* ── Row 8: WO Hours + Team Hours — side by side ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
+                {woHoursData.length === 0 ? (
+                  <EmptyState message="No work order entries today" icon={Clock} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={woHoursData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} unit=" hrs" />
+                        <YAxis type="category" dataKey="wo" tick={tickStyle} width={90} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} hrs`, 'Hours']} />
+                        <Bar dataKey="hours" fill={chartTeal} maxBarSize={20} radius={[0, 3, 3, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+
+              <Panel titleNode={<span>{gdash.panels.teamHours}</span>}>
+                {teamHoursData.length === 0 ? (
+                  <EmptyState message="No team hours data" icon={Activity} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={teamHoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                        <XAxis dataKey="sn" tick={tickStyle} />
+                        <YAxis tick={tickDim} unit=" hrs" />
+                        <Tooltip
+                          contentStyle={makeTooltipStyle()}
+                          cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
+                          formatter={(v, name) => [`${(v as number).toFixed(1)} hrs`, name as string]}
+                        />
+                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                        <Bar dataKey="Actual" fill={chartBlue}  maxBarSize={24} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Rework" fill={chartRed}   maxBarSize={24} radius={[3, 3, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+            </div>
 
             {/* ── Row 8: Rec NCR by PO — full width ── */}
             <Panel titleNode={<span>{gdash.panels.recNcr}</span>}>
