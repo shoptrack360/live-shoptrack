@@ -198,22 +198,22 @@ function ProductivityGauge({ actual, target, tasksDone, totalTasks, snsActive }:
         <text x={cx + Ro + 4} y={cy - 4} textAnchor="middle" fontSize={11} fontFamily="monospace" fill="hsl(var(--metrics-text-mid))">100</text>
         <text x={tOuter.x + (tOuter.x > cx ? 7 : -7)} y={Math.max(tOuter.y - 3, 12)} textAnchor={tOuter.x > cx ? 'start' : 'end'} fontSize={10} fontFamily="monospace" fill="hsl(var(--foreground))">{target}%</text>
       </svg>
-      <div className="mt-6 grid grid-cols-4 gap-x-4 gap-y-0 text-[11px] font-mono w-full px-2">
-        <div className="flex flex-col items-center gap-0.5">
+      <div className="mt-10 grid grid-cols-4 gap-x-10 gap-y-0 text-[12px] font-mono w-full px-0">
+        <div className="flex flex-col items-center gap-1">
           <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Actual</span>
-          <span style={{ color: labelColor }} className="text-[17px] font-bold tabular-nums leading-none">{actual.toFixed(1)}%</span>
+          <span style={{ color: labelColor }} className="text-[20px] font-bold tabular-nums leading-none">{actual.toFixed(1)}%</span>
         </div>
-        <div className="flex flex-col items-center gap-0.5">
+        <div className="flex flex-col items-center gap-1">
           <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Target</span>
-          <span style={{ color: 'hsl(var(--foreground))' }} className="text-[17px] font-bold tabular-nums leading-none">{target}%</span>
+          <span style={{ color: 'hsl(var(--foreground))' }} className="text-[20px] font-bold tabular-nums leading-none">{target}%</span>
         </div>
-        <div className="flex flex-col items-center gap-0.5">
+        <div className="flex flex-col items-center gap-1">
           <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>Tasks</span>
-          <span style={{ color: 'hsl(var(--foreground))' }} className="text-[15px] font-bold tabular-nums leading-none">{tasksDone}/{totalTasks}</span>
+          <span style={{ color: 'hsl(var(--foreground))' }} className="text-[18px] font-bold tabular-nums leading-none">{tasksDone}/{totalTasks}</span>
         </div>
-        <div className="flex flex-col items-center gap-0.5">
+        <div className="flex flex-col items-center gap-1">
           <span style={{ color: 'hsl(var(--metrics-text-mid))' }}>S/Ns</span>
-          <span style={{ color: 'hsl(var(--foreground))' }} className="text-[17px] font-bold tabular-nums leading-none">{snsActive}</span>
+          <span style={{ color: 'hsl(var(--foreground))' }} className="text-[20px] font-bold tabular-nums leading-none">{snsActive}</span>
         </div>
       </div>
     </div>

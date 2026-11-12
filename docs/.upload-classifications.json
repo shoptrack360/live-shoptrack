@@ -12424,6 +12424,22 @@
       "classifiedAt": 1794453566293,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794453493553_file_M2u-yAvMgu.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a gauge/dashboard chart showing aircraft metrics (Actual, Target, Tasks, S/Ns). The user is requesting a layout adjustment to the legend elements.",
+      "fileName": "screenshot-2026-11-12T03-26-37.jpg",
+      "classifiedAt": 1794454074568,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794453998458_file_j2jgPE3a99.jpg"
     }
   ]
 }
