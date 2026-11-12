@@ -749,20 +749,27 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
           <table className="w-full text-[11px] font-mono border-collapse">
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
-                <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>S/N</th>
-                <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Task #</th>
-                <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-green))' }}>Standard</th>
-                <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-amber))' }}>Rework</th>
-                <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Grand Total</th>
+                <th className="sticky top-0 left-0 z-20 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
+                <th className="sticky top-0 z-10 px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>S/N</th>
+                <th className="sticky top-0 z-10 px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Task #</th>
+                <th className="sticky top-0 z-10 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-green))' }}>Standard</th>
+                <th className="sticky top-0 z-10 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-amber))' }}>Rework</th>
+                <th className="sticky top-0 z-10 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Grand Total</th>
               </tr>
               <tr>
-                <th className="sticky left-0 z-10 w-8 px-2 py-1 border-r border-b select-none" style={thSubStyle} />
-                <th className="px-3 py-1 border-r border-b select-none" style={thSubStyle} />
-                <th className="px-3 py-1 border-r border-b select-none" style={thSubStyle} />
-                <th className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-green))' }}>hrs</th>
-                <th className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-amber))' }}>hrs</th>
-                <th className="px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+                <th className="sticky top-[37px] left-0 z-20 w-8 px-2 py-1 border-r border-b select-none" style={thSubStyle} />
+                <th className="sticky top-[37px] z-10 px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+                <th className="sticky top-[37px] z-10 px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+                <th className="sticky top-[37px] z-10 px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-green))' }}>hrs</th>
+                <th className="sticky top-[37px] z-10 px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-amber))' }}>hrs</th>
+                <th className="sticky top-[37px] z-10 px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+              </tr>
+              <tr>
+                <th className="sticky top-[61px] left-0 z-20 w-8 px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)' }} />
+                <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b select-none text-left font-bold tracking-[0.08em] uppercase text-[10px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }} colSpan={2}>Total</th>
+                <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-green))' }}>{taskTotals.hoursNo > 0 ? taskTotals.hoursNo.toFixed(2) : '—'}</th>
+                <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-amber))' }}>{taskTotals.hoursYes > 0 ? taskTotals.hoursYes.toFixed(2) : '—'}</th>
+                <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--foreground))' }}>{taskTotals.grandTotal.toFixed(2)}</th>
               </tr>
             </thead>
             <tbody>
@@ -797,20 +804,27 @@ export function ActualHoursReport({ filters, period }: {filters: FilterState;per
           <table className="w-full text-[11px] font-mono border-collapse">
             <thead>
               <tr>
-                <th className="sticky left-0 z-10 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
-                <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>S/N</th>
-                <th className="px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Work Order #</th>
-                <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-green))' }}>Standard</th>
-                <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-amber))' }}>Rework</th>
-                <th className="px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Grand Total</th>
+                <th className="sticky top-0 left-0 z-20 w-8 px-2 py-2 border-r border-b select-none" style={thStyle} />
+                <th className="sticky top-0 z-10 px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>S/N</th>
+                <th className="sticky top-0 z-10 px-3 py-2 text-left font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Work Order #</th>
+                <th className="sticky top-0 z-10 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-green))' }}>Standard</th>
+                <th className="sticky top-0 z-10 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle, color: 'hsl(var(--portal-status-amber))' }}>Rework</th>
+                <th className="sticky top-0 z-10 px-3 py-2 text-right font-semibold tracking-[0.08em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thStyle }}>Grand Total</th>
               </tr>
               <tr>
-                <th className="sticky left-0 z-10 w-8 px-2 py-1 border-r border-b select-none" style={thSubStyle} />
-                <th className="px-3 py-1 border-r border-b select-none" style={thSubStyle} />
-                <th className="px-3 py-1 border-r border-b select-none" style={thSubStyle} />
-                <th className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-green))' }}>hrs</th>
-                <th className="px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-amber))' }}>hrs</th>
-                <th className="px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+                <th className="sticky top-[37px] left-0 z-20 w-8 px-2 py-1 border-r border-b select-none" style={thSubStyle} />
+                <th className="sticky top-[37px] z-10 px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+                <th className="sticky top-[37px] z-10 px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+                <th className="sticky top-[37px] z-10 px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-green))' }}>hrs</th>
+                <th className="sticky top-[37px] z-10 px-3 py-1 text-center font-medium tracking-[0.06em] uppercase whitespace-nowrap border-r border-b select-none" style={{ ...thSubStyle, color: 'hsl(var(--portal-status-amber))' }}>hrs</th>
+                <th className="sticky top-[37px] z-10 px-3 py-1 border-r border-b select-none" style={thSubStyle} />
+              </tr>
+              <tr>
+                <th className="sticky top-[61px] left-0 z-20 w-8 px-2 py-1.5 border-r border-b select-none" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)' }} />
+                <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b select-none text-left font-bold tracking-[0.08em] uppercase text-[10px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--primary))' }} colSpan={2}>Total</th>
+                <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-green))' }}>{woTotals.hoursNo > 0 ? woTotals.hoursNo.toFixed(2) : '—'}</th>
+                <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--portal-status-amber))' }}>{woTotals.hoursYes > 0 ? woTotals.hoursYes.toFixed(2) : '—'}</th>
+                <th className="sticky top-[61px] z-10 px-3 py-1.5 border-r border-b text-right tabular-nums font-bold text-[11px]" style={{ background: 'hsl(var(--card))', borderColor: 'hsl(var(--primary) / 0.15)', color: 'hsl(var(--foreground))' }}>{woTotals.grandTotal.toFixed(2)}</th>
               </tr>
             </thead>
             <tbody>

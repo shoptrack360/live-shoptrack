@@ -12292,6 +12292,38 @@
       "classifiedAt": 1794448908927,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794448811888_file_GlO_uO7ZV1.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a data table showing HRS columns (Standard and Rework) with totals, used as a reference to identify a UI layout issue where totals data positioning needs adjustment.",
+      "fileName": "screenshot-2026-11-12T02-07-39.jpg",
+      "classifiedAt": 1794449265678,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794449260828_file_aEdfFuz3o0.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an actual hours tracking dashboard showing task actuals with standard and rework hours. The user is providing this as a reference to discuss UI layout feedback—specifically that totals data placement needs adjustment to align with the total bar at the top.",
+      "fileName": "screenshot-2026-11-12T02-04-01.jpg",
+      "classifiedAt": 1794449265681,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794449042701_file_WJRA50VC9I.jpg"
     }
   ]
 }
