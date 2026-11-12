@@ -12324,6 +12324,22 @@
       "classifiedAt": 1794449265681,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794449042701_file_WJRA50VC9I.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order timesheet interface showing work order number, step, standard/rework hours, and grand total. The prompt references a prior fix but provides no clear directive for how this image should be used in the website build.",
+      "fileName": "screenshot-2026-11-12T02-10-26.jpg",
+      "classifiedAt": 1794449479278,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794449427977_file_e3SE5mN_vz.jpg"
     }
   ]
 }
