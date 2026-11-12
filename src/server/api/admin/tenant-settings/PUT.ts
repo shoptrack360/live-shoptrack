@@ -12,11 +12,13 @@ export default async function handler(req: Request, res: Response) {
       ncrCounterSeed,
       rncrCounterSeed,
       woCounterSeed,
+      recNcrEnabled,
     } = req.body as {
       plannedProductivity?: number;
       ncrCounterSeed?:      number;
       rncrCounterSeed?:     number;
       woCounterSeed?:       number;
+      recNcrEnabled?:       boolean;
     };
 
     // Build update payload — only include fields that were sent
@@ -25,6 +27,7 @@ export default async function handler(req: Request, res: Response) {
       ncrCounterSeed:      number;
       rncrCounterSeed:     number;
       woCounterSeed:       number;
+      recNcrEnabled:       number;
     }> = {};
 
     if (plannedProductivity !== undefined) {
@@ -49,6 +52,10 @@ export default async function handler(req: Request, res: Response) {
       const v = Math.max(0, Math.round(Number(woCounterSeed)));
       if (isNaN(v)) return res.status(400).json({ error: 'woCounterSeed must be a non-negative integer' });
       update.woCounterSeed = v;
+    }
+
+    if (recNcrEnabled !== undefined) {
+      update.recNcrEnabled = recNcrEnabled ? 1 : 0;
     }
 
     if (Object.keys(update).length === 0) {

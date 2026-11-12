@@ -2118,7 +2118,10 @@ function SystemStatusTab() {
   const [seedSaving, setSeedSaving] = useState(false);
   const [seedMsg, setSeedMsg] = useState('');
 
-
+  // ── Receiving NCR Toggle ────────────────────────────────────────────────────
+  const [recNcrEnabled, setRecNcrEnabled] = useState(true);
+  const [recNcrSaving, setRecNcrSaving] = useState(false);
+  const [recNcrMsg, setRecNcrMsg] = useState('');
 
   useEffect(() => {
     adminFetch('/api/admin/tenant-settings')
@@ -2130,7 +2133,7 @@ function SystemStatusTab() {
       setNcrSeed(String(d.ncrCounterSeed ?? 0));
       setRncrSeed(String(d.rncrCounterSeed ?? 0));
       setWoSeed(String(d.woCounterSeed ?? 0));
-
+      setRecNcrEnabled(d.recNcrEnabled !== 0);
     }).
     catch(() => { setBenchmark(85); setBenchmarkInput('85'); });
   }, []);
@@ -2165,6 +2168,22 @@ function SystemStatusTab() {
     if (res.ok) {setSeedMsg('Saved');setTimeout(() => setSeedMsg(''), 2500);} else
     {setSeedMsg('Save failed');}
     setSeedSaving(false);
+  }
+
+  async function saveRecNcr(enabled: boolean) {
+    setRecNcrSaving(true); setRecNcrMsg('');
+    const res = await adminFetch('/api/admin/tenant-settings', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ recNcrEnabled: enabled }),
+    });
+    if (res.ok) {
+      setRecNcrEnabled(enabled);
+      setRecNcrMsg('Saved');
+      setTimeout(() => setRecNcrMsg(''), 2500);
+    } else {
+      setRecNcrMsg('Save failed');
+    }
+    setRecNcrSaving(false);
   }
 
   return (
@@ -2284,6 +2303,48 @@ function SystemStatusTab() {
               {seedMsg}
             </span>
           }
+        </div>
+      </div>
+
+      {/* ── Receiving NCR Process ── */}
+      <div className="rounded-xl border p-5 flex flex-col gap-4"
+        style={{ background: 'hsl(var(--portal-status-amber) / 0.06)', borderColor: 'hsl(var(--portal-status-amber) / 0.3)' }}>
+        <div>
+          <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+            ⚠️ Receiving Process Setting
+          </p>
+          <h2 className="text-sm font-bold mb-1" style={{ color: 'hsl(var(--foreground))' }}>
+            Auto-Create RNCR on Receiving Rejection
+          </h2>
+          <p className="text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            When enabled, a REJECTED receiving inspection automatically opens an RNCR record and assigns it a number.
+            Disable for clients whose QMS combines NCR and RNCR into a single process — they will not use the RNCR module
+            and rejected inspections will simply be logged without generating an RNCR.
+          </p>
+        </div>
+        <div className="flex items-center gap-4 flex-wrap">
+          <button
+            onClick={() => saveRecNcr(!recNcrEnabled)}
+            disabled={recNcrSaving}
+            className="flex items-center gap-2.5 px-4 py-2 rounded-lg text-xs font-bold tracking-wider transition-all disabled:opacity-50"
+            style={{
+              background: recNcrEnabled ? 'hsl(var(--portal-status-green) / 0.15)' : 'hsl(var(--muted) / 0.5)',
+              border: `1px solid ${recNcrEnabled ? 'hsl(var(--portal-status-green) / 0.5)' : 'hsl(var(--border))'}`,
+              color: recNcrEnabled ? 'hsl(var(--portal-status-green))' : 'hsl(var(--muted-foreground))',
+            }}>
+            <span className="text-base leading-none">{recNcrEnabled ? '✅' : '⬜'}</span>
+            {recNcrSaving ? 'Saving…' : recNcrEnabled ? 'Enabled — click to disable' : 'Disabled — click to enable'}
+          </button>
+          {recNcrMsg && (
+            <span className="text-xs font-mono" style={{ color: recNcrMsg === 'Saved' ? 'hsl(var(--portal-status-green))' : 'hsl(var(--destructive))' }}>
+              {recNcrMsg}
+            </span>
+          )}
+          <span className="text-xs ml-auto font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
+            Current: <span className="font-bold" style={{ color: recNcrEnabled ? 'hsl(var(--portal-status-green))' : 'hsl(var(--portal-status-amber))' }}>
+              {recNcrEnabled ? 'ON' : 'OFF'}
+            </span>
+          </span>
         </div>
       </div>
 

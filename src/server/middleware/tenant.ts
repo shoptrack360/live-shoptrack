@@ -33,6 +33,7 @@ export interface Tenant {
   name: string;
   plan: string;
   active: boolean;
+  recNcrEnabled: boolean;
 }
 
 // Augment Express locals so TypeScript knows about res.locals.tenant
@@ -75,7 +76,7 @@ async function fetchTenantById(id: number): Promise<Tenant | null> {
   if (cached) return cached;
 
   const result = await db.execute(sql`
-    SELECT id, slug, name, plan, active FROM tenants WHERE id = ${id} LIMIT 1
+    SELECT id, slug, name, plan, active, rec_ncr_enabled FROM tenants WHERE id = ${id} LIMIT 1
   `) as unknown;
   // mysql2 returns [rows[], fields[]] — rows is result[0]
   const rows: unknown[] = (Array.isArray(result) && Array.isArray(result[0]))
@@ -91,6 +92,7 @@ async function fetchTenantById(id: number): Promise<Tenant | null> {
     name:   String(row.name),
     plan:   String(row.plan),
     active: Boolean(row.active),
+    recNcrEnabled: Number(row.rec_ncr_enabled ?? 1) !== 0,
   };
   cacheSet(cacheKey, tenant);
   cacheSet(`slug:${tenant.slug}`, tenant);
@@ -107,7 +109,7 @@ async function fetchTenantBySlug(slug: string): Promise<Tenant | null> {
   if (!safeSlug) return null;
 
   const result = await db.execute(sql`
-    SELECT id, slug, name, plan, active
+    SELECT id, slug, name, plan, active, rec_ncr_enabled
     FROM tenants
     WHERE slug = ${safeSlug}
     LIMIT 1
@@ -125,6 +127,7 @@ async function fetchTenantBySlug(slug: string): Promise<Tenant | null> {
     name:   String(row.name),
     plan:   String(row.plan),
     active: Boolean(row.active),
+    recNcrEnabled: Number(row.rec_ncr_enabled ?? 1) !== 0,
   };
   cacheSet(cacheKey, tenant);
   cacheSet(`id:${tenant.id}`, tenant);
@@ -143,7 +146,7 @@ async function fetchTenantByDomain(domain: string): Promise<Tenant | null> {
   // tenant_domains table may not exist yet — guard with try/catch
   try {
     const result = await db.execute(sql`
-      SELECT t.id, t.slug, t.name, t.plan, t.active
+      SELECT t.id, t.slug, t.name, t.plan, t.active, t.rec_ncr_enabled
       FROM tenants t
       JOIN tenant_domains td ON td.tenant_id = t.id
       WHERE td.domain = ${safeDomain}
@@ -162,6 +165,7 @@ async function fetchTenantByDomain(domain: string): Promise<Tenant | null> {
       name:   String(row.name),
       plan:   String(row.plan),
       active: Boolean(row.active),
+      recNcrEnabled: Number(row.rec_ncr_enabled ?? 1) !== 0,
     };
     cacheSet(cacheKey, tenant);
     return tenant;

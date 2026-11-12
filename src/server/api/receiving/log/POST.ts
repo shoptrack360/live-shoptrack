@@ -113,9 +113,9 @@ export default async function handler(req: Request, res: Response) {
       });
     } catch { /* non-fatal */ }
 
-    // Auto-RNCR on REJECTED
+    // Auto-RNCR on REJECTED — only when tenant has rec_ncr_enabled = 1
     let autoNcr: { id: number; ncrNumber: string } | undefined;
-    if (result === 'REJECTED') {
+    if (result === 'REJECTED' && tenant.recNcrEnabled) {
       const rncrNumber = await nextNcrNumber(tenantKey, 'RNCR', year);
 
       const kitPart = [

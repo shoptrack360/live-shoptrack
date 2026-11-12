@@ -25,6 +25,9 @@ export const tenants = mysqlTable('tenants', {
   ncrCounterSeed:       int('ncr_counter_seed').notNull().default(0),
   rncrCounterSeed:      int('rncr_counter_seed').notNull().default(0),
   woCounterSeed:        int('wo_counter_seed').notNull().default(0),
+  // When false (0), REJECTED receiving inspections do NOT auto-create an RNCR.
+  // Use for clients whose QMS combines NCR + RNCR into a single process.
+  recNcrEnabled:        int('rec_ncr_enabled').notNull().default(1),
   active:               boolean('active').notNull().default(true),
   qaEmail:              varchar('qa_email', { length: 255 }),                  // QA lead email — delivery-readiness alerts, NCR notifications, nightly export
   adminEmail:           varchar('admin_email', { length: 255 }),               // Admin contact email
