@@ -108,6 +108,7 @@ export default function DevelopmentMode() {
 
   const {
     hoveredElement,
+    editingElement,
     toolbarMode,
     setToolbarMode,
     handleBarMouseEnter,
@@ -136,6 +137,17 @@ export default function DevelopmentMode() {
   // markup, and tears its affordances down when edit mode is switched off.
   useComplianceFieldEditor(isEditModeActive);
   const [quickEditActive, setQuickEditActive] = useState(false);
+
+  // Hover alone is not a selection. Chat references also stay separate from
+  // the element toolbar and inline editor so they can keep driving chat.
+  const isElementSelected: boolean =
+    isEditModeActive && (toolbarMode || quickEditActive || Boolean(editingElement));
+  useEffect(function reportElementSelection(): void {
+    send({ type: 'PREVIEW_ELEMENT_SELECTION_CHANGED', selected: isElementSelected });
+  }, [isElementSelected]);
+  useEffect(function clearElementSelectionOnUnmount(): () => void {
+    return (): void => send({ type: 'PREVIEW_ELEMENT_SELECTION_CHANGED', selected: false });
+  }, []);
 
   useEffect(
     function mirrorContainerSelectFlagToModuleScope() {
