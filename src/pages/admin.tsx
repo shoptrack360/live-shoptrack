@@ -7,14 +7,15 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import AuditLogTab from '../components/admin/AuditLogTab';
 import InstructionsTab from '../components/admin/InstructionsTab';
 import KpiDataTab from '../components/admin/KpiDataTab';
-import { STATUS_REPORT, STATUS_REPORT_DATE, STATUS_BADGE, SESSION_LOG } from '../lib/status-report';
+import DeveloperTab from '../components/admin/DeveloperTab';
+
 
 // ── Types ──────────────────────────────────────────────────────────────────────
 interface ModuleAccess {key: string;label: string;approved: boolean;}
 interface UserAccess {id: number;username: string;stampNumber: string;role: string;active: boolean;modules: ModuleAccess[];}
 interface UserRow {id: number;username: string;badgeNumber: string;stampNumber: string | null;hasPasscode: boolean;role: string;active: boolean;productLines: string | null;}
 
-type AdminTab = 'records' | 'users' | 'audit' | 'import' | 'support' | 'instructions' | 'kpi-data' | 'product-lines';
+type AdminTab = 'records' | 'users' | 'audit' | 'import' | 'support' | 'instructions' | 'kpi-data' | 'product-lines' | 'developer';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -4933,7 +4934,7 @@ export default function AdminPage() {
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<AdminTab>(() => {
     const qTab = searchParams.get('tab') as AdminTab | null;
-    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'import', 'support', 'instructions', 'kpi-data', 'product-lines'];
+    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'import', 'support', 'instructions', 'kpi-data', 'product-lines', 'developer'];
     if (qTab && validTabs.includes(qTab)) return qTab;
     return (sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab) ?? 'records';
   });
@@ -4956,8 +4957,10 @@ export default function AdminPage() {
   if (!planner || !adminRole) return <PinGate onUnlock={handleUnlock} />;
 
   // Redirect away from tabs the current role cannot see
+  const ownerOnly: AdminTab[]            = ['developer'];
   const ownerSystemAdminOnly: AdminTab[] = ['product-lines'];
   const effectiveTab: AdminTab =
+    (adminRole !== 'owner' && ownerOnly.includes(tab)) ||
     (!['owner', 'system', 'admin'].includes(adminRole) && ownerSystemAdminOnly.includes(tab))
       ? 'records'
       : tab;
@@ -4967,6 +4970,7 @@ export default function AdminPage() {
   ) as Record<AdminTab, {icon: string;label: string;}>;
 
   const visibleTabs = (Object.entries(TAB_META) as [AdminTab, {icon: string;label: string;}][]).filter(([id]) => {
+    if (ownerOnly.includes(id as AdminTab)) return adminRole === 'owner';
     if (ownerSystemAdminOnly.includes(id as AdminTab)) return ['owner', 'system', 'admin'].includes(adminRole);
     return true;
   });
@@ -5053,6 +5057,7 @@ export default function AdminPage() {
 
             {effectiveTab === 'kpi-data' && <KpiDataTab adminRole={adminRole} />}
             {effectiveTab === 'product-lines' && <ProductLinesPanel />}
+            {effectiveTab === 'developer' && <DeveloperTab />}
 
 
           </div>

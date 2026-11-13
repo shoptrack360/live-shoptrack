@@ -51,6 +51,11 @@
       "id": "product-lines",
       "label": "Product Lines",
       "icon": "🏭"
+    },
+    {
+      "id": "developer",
+      "label": "Developer",
+      "icon": "🛠️"
     }
   ],
   "authGate": {
