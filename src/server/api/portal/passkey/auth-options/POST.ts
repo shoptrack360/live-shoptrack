@@ -46,12 +46,16 @@ export default async function handler(req: Request, res: Response) {
     const pk = passkeys[0];
     const rpId = (req.headers[RP_ID_HEADER] as string | undefined)?.split(':')[0] ?? req.hostname;
 
+    // Force platform authenticator (Face ID / Touch ID) — prevents QR/cross-device flow
+    const storedTransports = (pk.transports ?? '').split(',').filter(Boolean) as AuthenticatorTransport[];
+    const transports: AuthenticatorTransport[] = storedTransports.length > 0 ? storedTransports : ['internal'];
+
     const options = await generateAuthenticationOptions({
       rpID: rpId,
       userVerification: 'preferred',
       allowCredentials: [{
         id: pk.credential_id,
-        transports: (pk.transports ?? '').split(',').filter(Boolean) as AuthenticatorTransport[],
+        transports,
       }],
     });
 

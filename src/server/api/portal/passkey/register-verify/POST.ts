@@ -71,7 +71,7 @@ export default async function handler(req: Request, res: Response) {
         ${credential.counter},
         '${((cred.deviceType ?? 'singleDevice') as string).replace(/'/g, '')}',
         ${cred.backedUp ? 1 : 0},
-        '${(credential.transports ?? []).join(',').replace(/'/g, '')}'
+        'internal'
       )
     `));
 
