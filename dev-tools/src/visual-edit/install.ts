@@ -378,9 +378,8 @@ export function installVisualReceiver(): () => void {
         import.meta.hot &&
         window.__airoRenderReceipts &&
         window.__airoHmrCheckpointSupported === true
-          ? async (check: () => void): Promise<void> => {
-              await applyCheckpoint(import.meta.hot!, refreshSource, check);
-            }
+          ? (check: () => void): Promise<void> =>
+              applyCheckpoint(import.meta.hot!, refreshSource, check)
           : undefined,
     });
     state.receiver.receive(event);
