@@ -1096,6 +1096,27 @@ export default function HomePage() {
                       </div>
                     </div>
 
+                    {/* Biometric login — above Authorize button */}
+                    <motion.button
+                      type="button"
+                      onClick={handlePasskeyLogin}
+                      disabled={passkeyLoading}
+                      className="w-full py-3 rounded-md text-sm font-bold tracking-[0.12em] uppercase font-mono flex items-center justify-center gap-2"
+                      style={{
+                        background: passkeyAvailable ? 'hsl(var(--primary) / 0.12)' : 'hsl(var(--primary) / 0.06)',
+                        color: 'hsl(var(--primary))',
+                        border: '1px solid hsl(var(--primary) / 0.5)',
+                        cursor: passkeyLoading ? 'wait' : 'pointer',
+                      }}
+                      whileHover={{ filter: 'brightness(1.1)' }}
+                      whileTap={{ scale: 0.98 }}>
+                      <Fingerprint size={15} />
+                      <span>{passkeyLoading ? 'Verifying…' : passkeyAvailable ? 'Use Biometrics' : 'Biometric Login'}</span>
+                      {passkeyChecked && !passkeyAvailable && (
+                        <span className="text-[9px] font-normal opacity-60 ml-1">(not enrolled)</span>
+                      )}
+                    </motion.button>
+
                     {/* Authorize button */}
                     <motion.button
                       type="button"
@@ -1135,27 +1156,7 @@ export default function HomePage() {
                       </button>
                     </p>
 
-                    {/* Biometric login — always visible; username check happens inside handlePasskeyLogin */}
-                    <motion.button
-                      type="button"
-                      onClick={handlePasskeyLogin}
-                      disabled={passkeyLoading}
-                      className="w-full py-1.5 rounded-md text-[8px] font-bold tracking-[0.15em] uppercase font-mono flex items-center justify-center gap-1"
-                      style={{
-                        background: passkeyAvailable
-                          ? (passkeyLoading ? 'hsl(var(--primary) / 0.08)' : 'hsl(var(--primary) / 0.1)')
-                          : 'hsl(var(--primary) / 0.04)',
-                        color: passkeyAvailable ? 'hsl(var(--primary))' : 'hsl(var(--primary) / 0.5)',
-                        border: passkeyAvailable
-                          ? '1px solid hsl(var(--primary) / 0.4)'
-                          : '1px solid hsl(var(--primary) / 0.2)',
-                        cursor: passkeyLoading ? 'wait' : 'pointer',
-                      }}
-                      whileHover={{ filter: 'brightness(1.1)' }}
-                      whileTap={{ scale: 0.98 }}>
-                      <Fingerprint size={10} />
-                      {passkeyLoading ? 'Verifying…' : passkeyAvailable ? 'Use Biometrics' : 'Biometric Login'}
-                    </motion.button>
+
 
                     {authError &&
                     <p className="text-xs text-center font-mono" style={{ color: 'hsl(var(--destructive))' }}>
