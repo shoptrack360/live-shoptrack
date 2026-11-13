@@ -45,7 +45,8 @@ export default async function handler(req: Request, res: Response) {
 
     if (ownerUsername && ownerPasscode && u === ownerUsername && p === ownerPasscode) {
       const token = await issuePortalToken(1, u, 'owner');
-      return res.json({ ok: true, username: u, role: 'owner', stampNumber: null, token });
+      const ownerStamp = (getSecret('OWNER_STAMP') as string | undefined)?.trim() ?? null;
+      return res.json({ ok: true, username: u, role: 'owner', stampNumber: ownerStamp, token });
     }
     // ─────────────────────────────────────────────────────────────────────────
 

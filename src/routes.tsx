@@ -20,6 +20,7 @@ import EmployeeTrainingPage from './pages/employee-training';
 import ToolingCertPage from './pages/tooling-cert';
 import WoTemplatePage from './pages/wo-template';
 import TenantAdminPage from './pages/tenant-admin';
+import Owner360Page from './pages/owner-360';
 import OnboardingPage from './pages/onboarding';
 import QrLoginPage from './pages/qr-login';
 import QrGeneratePage from './pages/qr-generate';
@@ -102,6 +103,10 @@ export const routes: RouteObject[] = [
   {
     path: '/tenant-admin',
     element: <TenantAdminPage />,
+  },
+  {
+    path: '/owner-360',
+    element: <Owner360Page />,
   },
   {
     path: '/onboarding',
