@@ -17,18 +17,7 @@ export async function migratePasskeys(): Promise<void> {
         AND TABLE_NAME = 'user_passkeys'
     `)) as unknown as [{ cnt: number }[]];
 
-    if (rows[0]?.cnt > 0) {
-      // Table exists — repair any rows with cross-device transports (hybrid/cable/ble/nfc)
-      // These were saved by an earlier bug; platform-authenticator registrations must use 'internal'.
-      await db.execute(sql.raw(`
-        UPDATE user_passkeys
-        SET transports = 'internal'
-        WHERE transports IS NULL
-           OR transports = ''
-           OR transports REGEXP '(hybrid|cable|ble|nfc)'
-      `));
-      return;
-    }
+    if (rows[0]?.cnt > 0) return; // table already exists
 
     await db.execute(sql.raw(`
       CREATE TABLE user_passkeys (

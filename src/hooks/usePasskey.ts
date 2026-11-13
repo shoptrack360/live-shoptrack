@@ -100,16 +100,20 @@ export async function authenticateWithPasskey(username: string): Promise<{
 }
 
 // ── Check if a passkey is registered for a username ───────────────────────────
+// Uses a dedicated endpoint that does NOT generate a challenge, so it is safe
+// to call on every keystroke without interfering with the auth-options challenge.
 
 export async function checkPasskeyExists(username: string): Promise<boolean> {
   if (!username.trim()) return false;
   try {
-    const res = await fetch('/api/portal/passkey/auth-options', {
+    const res = await fetch('/api/portal/passkey/check-exists', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username }),
     });
-    return res.ok;
+    if (!res.ok) return false;
+    const data = await res.json() as { exists?: boolean };
+    return data.exists === true;
   } catch {
     return false;
   }

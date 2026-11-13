@@ -554,8 +554,16 @@ export default function HomePage() {
     try {
       const result = await authenticateWithPasskey(username.trim());
       if (!result.ok) {
-        if (result.error === 'NO_PASSKEY') { setPasskeyAvailable(false); return; }
-        setAuthError(result.error ?? 'Biometric login failed.');
+        if (result.error === 'NO_PASSKEY') {
+          setPasskeyAvailable(false);
+          setAuthError('No passkey registered for this account. Use your passcode to log in, then register a passkey from the workspace.');
+          return;
+        }
+        if (result.error === 'Biometric prompt was dismissed or denied.') {
+          setAuthError('Biometric prompt was cancelled. Use your passcode to log in instead.');
+          return;
+        }
+        setAuthError(result.error ?? 'Biometric login failed. Use your passcode to log in.');
         return;
       }
       sessionStorage.setItem(SESSION_KEY, (result.username ?? '').toLowerCase());
