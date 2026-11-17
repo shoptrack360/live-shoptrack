@@ -1,6 +1,6 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion, AnimatePresence } from 'motion/react';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router';
 import { timesheet } from 'virtual:content';
 import ModuleLoginGate from '../components/ModuleLoginGate';
@@ -128,6 +128,11 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
   const [taskOptions, setTaskOptions] = useState<string[]>([]);
   const [dropdownsLoading, setDropdownsLoading] = useState(true);
   const [tasksLoading, setTasksLoading] = useState(false);
+  // Ref-based submission lock — prevents mobile double-tap from firing two
+  // concurrent clock-in requests before the first setLoading(true) re-render
+  // propagates. Ref mutations are synchronous and do not trigger re-renders,
+  // so the second tap is rejected before any fetch is initiated.
+  const submittingRef = useRef(false);
 
   // ── Model state ───────────────────────────────────────────────────────────
   // All users (including multi-model techs) must pick a model first.
@@ -198,13 +203,20 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    // ── Submission lock: reject double-tap before any state update fires ──
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    // Set loading synchronously so the button disables on the same tick as
+    // the lock, before the first await yields control back to the event loop.
+    setLoading(true);
     setError('');
     if (!name || !stampNumber || !aircraftNumber || !taskNumber) {
       setError('All fields are required.');
+      setLoading(false);
+      submittingRef.current = false;
       return;
     }
 
-    setLoading(true);
     try {
       // The task dropdown value is the full display string: "01-0300  (Rev B)"
       // Split it into bare taskNumber + taskRevLevel before sending to the API.
@@ -239,6 +251,7 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       setError(err instanceof Error ? err.message : 'Clock-in failed');
     } finally {
       setLoading(false);
+      submittingRef.current = false;
     }
   }
 
