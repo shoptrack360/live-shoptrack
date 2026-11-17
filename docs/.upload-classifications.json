@@ -12541,6 +12541,22 @@
       "classifiedAt": 1794896501671,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794896490078_file_YkSoUY8BIM.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Technical error log or console output showing asset loading failures and debugging information. Provides no visual design direction or site structure guidance.",
+      "fileName": "screenshot-2026-11-17T06-31-01.jpg",
+      "classifiedAt": 1794897066241,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794897061385_file_uYW4hO6UvP.jpg"
     }
   ]
 }

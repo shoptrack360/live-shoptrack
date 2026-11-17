@@ -152,7 +152,9 @@ function ClockInForm({ onSuccess, isReadOnly = false }: ClockInFormProps) {
       headers: { 'x-portal-token': portalToken },
     })
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then((data: string[]) => setModels(data))
+      .then((data: { model: string; productLine: string }[] | string[]) =>
+        setModels(data.map((r) => (typeof r === 'string' ? r : r.model)))
+      )
       .catch(() => { /* keep empty */ })
       .finally(() => setModelsLoading(false));
   // isAdminRole is stable for the component lifetime
