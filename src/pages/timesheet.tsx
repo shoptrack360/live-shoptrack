@@ -36,7 +36,7 @@ interface TimesheetRow {
 function formatDateTime(iso: string | null): string {
   if (!iso) return '—';
   // Force UTC interpretation — MySQL returns datetimes without timezone suffix
-  const d = /[Zz]$|[+-]d{2}:d{2}$/.test(iso) ? new Date(iso) : new Date(iso.replace(' ', 'T') + 'Z');
+  const d = /[Zz]$|[+-]\d{2}:\d{2}$/.test(iso) ? new Date(iso) : new Date(iso.replace(' ', 'T') + 'Z');
   return d.toLocaleString('en-US', {
     month: '2-digit', day: '2-digit', year: '2-digit',
     hour: '2-digit', minute: '2-digit', hour12: true,

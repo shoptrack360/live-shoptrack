@@ -45,7 +45,9 @@ export default async function handler(req: Request, res: Response) {
     // (they were already set correctly at pause time, including priorSeconds accumulation).
     const dateTimeOut = isPaused ? new Date(existing.dateTimeOut!) : new Date();
     const inTime = new Date(existing.dateTimeIn).getTime();
-    const currentSegmentMs = dateTimeOut.getTime() - inTime;
+    // Math.max guards against clock skew or a stale paused dateTimeOut
+    // producing a negative segment, which would silently undercount totalHours.
+    const currentSegmentMs = Math.max(0, dateTimeOut.getTime() - inTime);
     const priorMs = (existing.priorSeconds ?? 0) * 1000;
     const totalMs = currentSegmentMs + priorMs;
     const totalHours = isPaused
