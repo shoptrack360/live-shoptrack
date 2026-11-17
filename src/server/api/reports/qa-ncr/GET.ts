@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
-import { qaNcrReports, aircraft } from '../../../db/schema.js';
-import { desc, inArray, and, gte, eq, sql, SQL } from 'drizzle-orm';
+import { ncrWorkflow, aircraft } from '../../../db/schema.js';
+import { desc, and, gte, eq, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -9,31 +9,14 @@ export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
     const { sn, task, line, period } = req.query as Record<string, string | undefined>;
-    // wo filter is not applicable — qaNcrReports has no workOrder column
     const snList:   string[] = sn   ? sn.split(',').map((v) => v.trim()).filter(Boolean) : [];
     const taskList: string[] = task ? task.split(',').map((v) => v.trim()).filter(Boolean) : [];
     const lineVal   = line?.trim() ?? '';
 
-    // Scope to this tenant's aircraft numbers (qaNcrReports has no tenantId column)
-    let tenantSnList: string[] = [];
-    try {
-      const tenantAircraft = await db
-        .select({ sn: aircraft.serialNumber })
-        .from(aircraft)
-        .where(and(eq(aircraft.tenantId, tenant.id), eq(aircraft.active, 1 as unknown as boolean)));
-      tenantSnList = tenantAircraft.map((r) => r.sn);
-    } catch (scopeErr) {
-      console.error('[qa-ncr] Failed to scope tenant aircraft:', String(scopeErr));
-      res.json([]);
-      return;
-    }
+    const range = getPeriodRange(period);
 
-    if (tenantSnList.length === 0) {
-      res.json([]);
-      return;
-    }
-
-    // When a line filter is active, restrict tenantSnList to aircraft with that model
+    // ── Resolve S/Ns for line (Model) filter ────────────────────────────────
+    let effectiveSnList = snList;
     if (lineVal) {
       const lineAircraft = await db
         .select({ sn: aircraft.serialNumber })
@@ -42,37 +25,90 @@ export default async function handler(req: Request, res: Response) {
           eq(aircraft.tenantId, tenant.id),
           sql`TRIM(${aircraft.model}) = TRIM(${lineVal})` as unknown as SQL,
         ));
-      const lineSns = new Set(lineAircraft.map((r) => r.sn));
-      tenantSnList = tenantSnList.filter((s) => lineSns.has(s));
-      if (tenantSnList.length === 0) { res.json([]); return; }
+      const lineSns = lineAircraft.map((r) => r.sn);
+      effectiveSnList = snList.length
+        ? snList.filter((s) => lineSns.includes(s))
+        : lineSns;
+      if (effectiveSnList.length === 0) { res.json([]); return; }
     }
 
-    // If explicit sn filter provided, intersect with tenantSnList
-    const effectiveSnList = snList.length
-      ? snList.filter((s) => tenantSnList.includes(s))
-      : tenantSnList;
-    if (effectiveSnList.length === 0) { res.json([]); return; }
+    // ── Scope to tenant aircraft when no explicit S/N filter ─────────────────
+    if (!effectiveSnList.length) {
+      const tenantAircraft = await db
+        .select({ sn: aircraft.serialNumber })
+        .from(aircraft)
+        .where(and(
+          eq(aircraft.tenantId, tenant.id),
+          eq(aircraft.active, 1 as unknown as boolean),
+        ));
+      effectiveSnList = tenantAircraft.map((r) => r.sn);
+      if (effectiveSnList.length === 0) { res.json([]); return; }
+    }
 
-    const range = getPeriodRange(period);
+    const conditions: SQL[] = [
+      eq(ncrWorkflow.tenantId, tenant.id) as SQL,
+      eq(ncrWorkflow.source, 'shop') as SQL,
+    ];
 
-    // Build conditions array
-    const conditions: SQL[] = [];
-    // aircraftNumber may store "S/N QF-2001" or bare "QF-2001" — normalise in SQL
     if (effectiveSnList.length) {
+      // ncr_workflow.aircraft_sn stores "S/N QF-2001"; aircraft.serial_number stores "QF-2001"
+      // Strip the "S/N " prefix before comparing
       const snPh = sql.join(effectiveSnList.map((s) => sql`${s}`), sql`, `);
-      conditions.push(sql`TRIM(REPLACE(REPLACE(aircraft_number, 'S/N ', ''), 'S/N', '')) IN (${snPh})` as unknown as SQL);
+      conditions.push(
+        sql`TRIM(REPLACE(REPLACE(${ncrWorkflow.aircraftSN}, 'S/N ', ''), 'S/N', '')) IN (${snPh})` as unknown as SQL,
+      );
     }
-    if (taskList.length) conditions.push(inArray(qaNcrReports.taskNumber, taskList) as SQL);
-    if (range)           conditions.push(gte(qaNcrReports.createdAt, range.from) as SQL);
+    if (taskList.length) {
+      const taskPh = sql.join(taskList.map((t) => sql`${t}`), sql`, `);
+      conditions.push(sql`TRIM(${ncrWorkflow.taskNumber}) IN (${taskPh})` as unknown as SQL);
+    }
+    if (range) conditions.push(gte(ncrWorkflow.createdAt, range.from) as SQL);
 
     const rows = await db
-      .select()
-      .from(qaNcrReports)
-      .where(conditions.length === 1 ? conditions[0] : and(...conditions))
-      .orderBy(desc(qaNcrReports.createdAt))
+      .select({
+        id:              ncrWorkflow.id,
+        ncrNumber:       ncrWorkflow.ncrNumber,
+        aircraftSN:      ncrWorkflow.aircraftSN,
+        taskNumber:      ncrWorkflow.taskNumber,
+        workOrder:       ncrWorkflow.workOrder,
+        ncDescription:   ncrWorkflow.ncDescription,
+        ncType:          ncrWorkflow.ncType,
+        severity:        ncrWorkflow.severity,
+        disposition:     ncrWorkflow.disposition,
+        step2SignedBy:   ncrWorkflow.step2SignedBy,   // MRB engineer
+        techStamp:       ncrWorkflow.techStamp,
+        qaApprovalStamp: ncrWorkflow.qaApprovalStamp,
+        step6SignedAt:   ncrWorkflow.step6SignedAt,   // approval date
+        status:          ncrWorkflow.ncrStatus,
+        currentStep:     ncrWorkflow.currentStep,
+        initiatedBy:     ncrWorkflow.initiatedBy,
+        createdAt:       ncrWorkflow.createdAt,
+      })
+      .from(ncrWorkflow)
+      .where(and(...conditions))
+      .orderBy(desc(ncrWorkflow.createdAt))
       .limit(500);
 
-    res.json(rows);
+    res.json(rows.map((r) => ({
+      id:               r.id,
+      ncrNumber:        r.ncrNumber,
+      aircraftNumber:   r.aircraftSN,
+      taskNumber:       r.taskNumber ?? '—',
+      workOrder:        r.workOrder ?? null,
+      ncDescription:    r.ncDescription ?? null,
+      ncType:           r.ncType ?? null,
+      severity:         r.severity ?? null,
+      disposition:      r.disposition ?? null,
+      mrbEngineer:      r.step2SignedBy ?? null,
+      techStamp:        r.techStamp ?? null,
+      qaApprovalStamp:  r.qaApprovalStamp ?? null,
+      approvalDate:     r.step6SignedAt ?? null,
+      ncrStatus:        r.status,
+      currentStep:      r.currentStep,
+      initiatedBy:      r.initiatedBy,
+      reportedDate:     r.createdAt,
+      createdAt:        r.createdAt,
+    })));
   } catch (error) {
     console.error('[qa-ncr] Unhandled error:', String(error));
     res.status(500).json({ error: 'Failed to fetch QA NCR reports', message: String(error) });
