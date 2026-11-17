@@ -12504,6 +12504,22 @@
       "classifiedAt": 1794894943351,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794894786313_file__ncTRnm2t2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a browser console showing an Unexpected Application Error with multiple asset loading warnings from a Shopify CDN. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-11-17T06-14-28.jpg",
+      "classifiedAt": 1794896073931,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794896068876_file_PwhB7OPE0D.jpg"
     }
   ]
 }

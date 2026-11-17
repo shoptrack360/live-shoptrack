@@ -2677,10 +2677,13 @@ export default function ReportsSection({ woTemplateEnabled = true }: {woTemplate
       headers: token ? { 'X-Portal-Token': token } : {},
     })
       .then((r) => r.ok ? r.json() : [])
-      .then((rows: string[]) => {
-        setProductLines(rows);
+      .then((rows: { model: string; productLine: string }[] | string[]) => {
+        // API returns { model, productLine }[] — extract model strings.
+        // Guard against a legacy string[] shape just in case.
+        const models = rows.map((r) => (typeof r === 'string' ? r : r.model));
+        setProductLines(models);
         // Clear any stale filter value that no longer exists in the new option list
-        setFilters((f) => f.line && !rows.includes(f.line) ? { ...f, line: '' } : f);
+        setFilters((f) => f.line && !models.includes(f.line) ? { ...f, line: '' } : f);
       })
       .catch(() => { /* best-effort */ });
   }, []);
