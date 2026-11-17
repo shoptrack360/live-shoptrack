@@ -12557,6 +12557,22 @@
       "classifiedAt": 1794897066241,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794897061385_file_uYW4hO6UvP.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA Tracker interface showing a pending queue with four tasks. User is referencing this to test workflow behavior, not to build website content.",
+      "fileName": "screenshot-2026-11-17T06-43-45.jpg",
+      "classifiedAt": 1794897904325,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794897825951_file_2sViDeCiVM.jpg"
     }
   ]
 }
