@@ -13,6 +13,7 @@ import type { Request, Response } from 'express';
 import { db } from '../../../../../db/index.js';
 import { ncrWorkflow, recNcrForms, tenants } from '../../../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
+import { validatePortalTokenAsync } from '../../../../../lib/portal-sessions.js';
 import { sendEmail } from '../../../../../email.js';
 import { getComplianceRecipients } from '../../../../../lib/compliance-recipients.js';
 
@@ -126,31 +127,40 @@ async function sendNcrClosureEmail(
   }
 }
 
-// Role gates mirror STEP_ROLE_GATES in NcrWorkflow.tsx — kept in sync here.
+// Role gates — admin intentionally excluded per FAA/AS9100 audit requirements.
+// Role is pulled from the authenticated portal session, never from the client body.
+// Keep in sync with STEP_ROLE_GATES in NcrWorkflow.tsx.
 const STEP_ROLE_GATES: Record<number, string[]> = {
-  1: ['inspector', 'admin'],
-  2: ['manufacturing_engineer', 'admin'],
-  3: ['mrb_engineer', 'admin'],
-  4: ['manufacturing_engineer', 'admin'],
-  5: ['tech', 'manufacturing_engineer', 'admin'],
-  6: ['qa', 'inspector', 'admin'],
+  1: ['inspector'],
+  2: ['manufacturing_engineer'],
+  3: ['mrb_engineer'],
+  4: ['manufacturing_engineer'],
+  5: ['tech'],
+  6: ['qa', 'inspector'],
 };
 
 export default async function handler(req: Request, res: Response) {
   try {
     const id = Number(req.params.id);
-    const { type, step, signedBy, stampNumber, fields, role } = req.body as {
+    const { type, step, signedBy, stampNumber, fields } = req.body as {
       type: 'shop' | 'rec';
       step: number;
       signedBy: string;
       stampNumber?: string;
       fields?: Record<string, unknown>;
-      role?: string;
     };
 
     if (!id || !step || !signedBy) {
       return res.status(400).json({ error: 'id, step, and signedBy are required' });
     }
+
+    // ── Guard 0: resolve role from authenticated session (never trust client) ──
+    const token = req.headers['x-portal-token'];
+    const session = await validatePortalTokenAsync(token);
+    if (!session) {
+      return res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', message: 'Valid portal session required' });
+    }
+    const sessionRole = session.role;
 
     // ── Guard 1: step must be in range ────────────────────────────────────────
     if (step < 1 || step > 6) {
@@ -178,11 +188,12 @@ export default async function handler(req: Request, res: Response) {
       });
     }
 
-    // ── Guard 3: role must be permitted for this step ─────────────────────────
+    // ── Guard 3: role from session must be permitted for this step ────────────
+    // admin is intentionally excluded — NCR steps require the specific qualified role.
     const allowedRoles = STEP_ROLE_GATES[step] ?? [];
-    if (role && !allowedRoles.includes(role)) {
+    if (!allowedRoles.includes(sessionRole)) {
       return res.status(403).json({
-        error: `Role '${role}' is not permitted to sign step ${step}`,
+        error: `Role '${sessionRole}' is not permitted to sign step ${step}`,
       });
     }
 

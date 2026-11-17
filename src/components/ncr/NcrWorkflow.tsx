@@ -27,13 +27,16 @@ interface Props {
   onSupersede: () => void;
 }
 
+// admin intentionally excluded per FAA/AS9100 audit requirements.
+// Must stay in sync with STEP_ROLE_GATES in src/server/api/ncr/workflow/[id]/sign/PUT.ts.
+// Backend enforces this from the authenticated session — this is UI-only gating.
 const STEP_ROLE_GATES: Record<number, string[]> = {
-  1: ['inspector', 'admin'],
-  2: ['manufacturing_engineer', 'admin'],
-  3: ['mrb_engineer', 'admin'],
-  4: ['manufacturing_engineer', 'admin'],
-  5: ['tech', 'manufacturing_engineer', 'admin'],   // Tech sign-off — technician performs correction
-  6: ['qa', 'inspector', 'admin'],                  // QA approval — QA/inspection function
+  1: ['inspector'],
+  2: ['manufacturing_engineer'],
+  3: ['mrb_engineer'],
+  4: ['manufacturing_engineer'],
+  5: ['tech'],                                      // Tech sign-off — technician performs correction
+  6: ['qa', 'inspector'],                           // QA approval — QA/inspection function
 };
 
 const STEP_LABELS: Record<number, string> = {
@@ -503,7 +506,6 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
           step,
           signedBy: session.username,
           stampNumber: stampToUse,
-          role: session.role,
           fields,
         }),
       });

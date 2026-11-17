@@ -17,13 +17,14 @@ import { eq, and } from 'drizzle-orm';
 import { getSecret } from '#airo/secrets';
 import { getTenant } from '../../../middleware/tenant.js';
 
+// admin intentionally excluded — NCR steps require the specific qualified role
+// per FAA/AS9100 audit requirements. owner/system retain access for emergency override.
 const NCR_ALLOWED_ROLES = new Set([
   'inspector',
   'manufacturing_engineer',
   'mrb_engineer',
   'qa',
   'tech',
-  'admin',
   'owner',
   'system',
 ]);
