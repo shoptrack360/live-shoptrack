@@ -12573,6 +12573,38 @@
       "classifiedAt": 1794897904325,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794897825951_file_2sViDeCiVM.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a QA NCR reporting dashboard showing a data retrieval issue. The user is providing this as a reference to document a technical problem, not requesting it be placed on or used to design a website.",
+      "fileName": "screenshot-2026-11-17T06-54-28.jpg",
+      "classifiedAt": 1794898498158,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794898468412_file_WBPWmBfIYj.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a QA reporting dashboard showing a QA NCR Report interface with empty data results. The user is reporting a data retrieval issue with this report view.",
+      "fileName": "screenshot-2026-11-17T06-53-17.jpg",
+      "classifiedAt": 1794898498625,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794898397405_file_TN3kQADMn4.jpg"
     }
   ]
 }
