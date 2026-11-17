@@ -25,6 +25,7 @@ const NCR_ALLOWED_ROLES = new Set([
   'manufacturing_engineer',
   'mrb_engineer',
   'qa',
+  'tech',
   'admin',
   'owner',
   'system',
