@@ -233,21 +233,27 @@ export default async function handler(req: Request, res: Response) {
         return res.status(400).json({ error: 'Invalid step number' });
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (db.update(table) as any).set(update).where(eq(table.id, id));
+    // ── Atomic transaction: NCR step update + legacy log sync (step 6 only) ──
+    // Wrapping both writes together means a log-sync failure rolls back the
+    // status update too — the NCR never appears CLOSED without a log entry.
+    // The closure email is deferred until after the transaction commits so it
+    // never fires for a rolled-back sign operation.
+    let pendingEmail = false;
 
-    // ── Step 6: sync to legacy log tables + fire closure email ───────────────
-    // The NCR Log report and nightly compliance export read from ncr_log /
-    // rec_ncr_log. Without this sync, closed NCRs are invisible to both.
-    // INSERT IGNORE: silently skips if the NCR number already exists in the
-    // legacy table (e.g. imported from AppSheet). Never overwrites existing data.
-    if (step === 6) {
-      try {
+    await db.transaction(async (tx) => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (tx.update(table) as any).set(update).where(eq(table.id, id));
+
+      // ── Step 6 only: sync to legacy log tables ──────────────────────────
+      // The NCR Log report and nightly compliance export read from ncr_log /
+      // rec_ncr_log. INSERT IGNORE silently skips if the NCR number already
+      // exists (e.g. imported from AppSheet). Never overwrites existing data.
+      if (step === 6) {
         if (type === 'rec') {
-          const rows = await db.select().from(recNcrForms).where(eq(recNcrForms.id, id)).limit(1);
+          const rows = await tx.select().from(recNcrForms).where(eq(recNcrForms.id, id)).limit(1);
           if (rows.length) {
             const r = rows[0];
-            await db.execute(
+            await tx.execute(
               sql`INSERT IGNORE INTO rec_ncr_log
                     (tenant_id, rec_ncr_number, po_number, kit_number, discrepancy,
                      qa_closing_sign, date_closed)
@@ -257,10 +263,10 @@ export default async function handler(req: Request, res: Response) {
             );
           }
         } else {
-          const rows = await db.select().from(ncrWorkflow).where(eq(ncrWorkflow.id, id)).limit(1);
+          const rows = await tx.select().from(ncrWorkflow).where(eq(ncrWorkflow.id, id)).limit(1);
           if (rows.length) {
             const r = rows[0];
-            await db.execute(
+            await tx.execute(
               sql`INSERT IGNORE INTO ncr_log
                     (tenant_id, aircraft_number, ncr_number, generating_doc,
                      discrepancy, qa_closing_sign, date_closed)
@@ -270,12 +276,14 @@ export default async function handler(req: Request, res: Response) {
             );
           }
         }
-      } catch (syncErr) {
-        // Non-fatal — log sync failure should not block the sign response
-        console.error('[ncr/sign] Log sync failed:', String(syncErr));
+        // Flag the email to fire after the transaction commits (see below).
+        pendingEmail = true;
       }
+    }); // ── end db.transaction ────────────────────────────────────────────────
 
-      // Fetch tenant emails for per-tenant routing (non-fatal if missing)
+    // ── Step 6 closure email — fires only after the transaction has committed ─
+    if (pendingEmail) {
+      // Fetch tenant emails for per-tenant routing (non-fatal if missing).
       let tenantQaEmail: string | null = null;
       let tenantShopEmail: string | null = null;
       try {

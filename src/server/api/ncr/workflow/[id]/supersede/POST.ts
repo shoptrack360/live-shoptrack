@@ -26,61 +26,74 @@ export default async function handler(req: Request, res: Response) {
     }
 
     if (type === 'rec') {
-      // Get original to copy header fields
+      // Fetch original outside the transaction — read-only guard, no rollback needed.
       const origRows = await db.select().from(recNcrForms).where(eq(recNcrForms.id, originalId));
       if (!origRows.length) return res.status(404).json({ error: 'Original NCR not found' });
       const orig = origRows[0];
 
-      // Mark original as superseded
-      await db.update(recNcrForms).set({ supersededBy: newNumber, ncrStatus: 'SUPERSEDED' }).where(eq(recNcrForms.id, originalId));
+      // ── Atomic: mark original SUPERSEDED + create successor ───────────────
+      // If the insert fails the original is NOT left stranded as SUPERSEDED.
+      let newId: number | undefined;
+      await db.transaction(async (tx) => {
+        await tx.update(recNcrForms)
+          .set({ supersededBy: newNumber, ncrStatus: 'SUPERSEDED' })
+          .where(eq(recNcrForms.id, originalId));
 
-      // Create new NCR — inherit tenantId from the original row
-      const [result] = await db.insert(recNcrForms).values({
-        tenantId: orig.tenantId,
-        recNcrNumber: newNumber,
-        poNumber: orig.poNumber,
-        kitNumber: orig.kitNumber,
-        partNumber: orig.partNumber,
-        partDescription: orig.partDescription,
-        lotNumber: orig.lotNumber,
-        serialNumber: orig.serialNumber,
-        quantity: orig.quantity,
-        initiatedBy,
-        ncType: (step1Fields.ncType as string) || orig.ncType,
-        severity: (step1Fields.severity as string) || orig.severity,
-        ncDescription: (step1Fields.ncDescription as string) || null,
-        supersedes: orig.recNcrNumber,
-        currentStep: 1,
-        ncrStatus: 'OPEN',
+        const [result] = await tx.insert(recNcrForms).values({
+          tenantId: orig.tenantId,
+          recNcrNumber: newNumber,
+          poNumber: orig.poNumber,
+          kitNumber: orig.kitNumber,
+          partNumber: orig.partNumber,
+          partDescription: orig.partDescription,
+          lotNumber: orig.lotNumber,
+          serialNumber: orig.serialNumber,
+          quantity: orig.quantity,
+          initiatedBy,
+          ncType: (step1Fields.ncType as string) || orig.ncType,
+          severity: (step1Fields.severity as string) || orig.severity,
+          ncDescription: (step1Fields.ncDescription as string) || null,
+          supersedes: orig.recNcrNumber,
+          currentStep: 1,
+          ncrStatus: 'OPEN',
+        });
+        newId = (result as { insertId: number }).insertId;
       });
 
-      return res.status(201).json({ ok: true, id: (result as { insertId: number }).insertId });
+      return res.status(201).json({ ok: true, id: newId });
     }
 
-    // Shop NCR
+    // ── Shop NCR ──────────────────────────────────────────────────────────────
+    // Fetch original outside the transaction — read-only guard, no rollback needed.
     const origRows = await db.select().from(ncrWorkflow).where(eq(ncrWorkflow.id, originalId));
     if (!origRows.length) return res.status(404).json({ error: 'Original NCR not found' });
     const orig = origRows[0];
 
-    await db.update(ncrWorkflow).set({ supersededBy: newNumber, ncrStatus: 'SUPERSEDED' }).where(eq(ncrWorkflow.id, originalId));
+    // ── Atomic: mark original SUPERSEDED + create successor ───────────────────
+    let newId: number | undefined;
+    await db.transaction(async (tx) => {
+      await tx.update(ncrWorkflow)
+        .set({ supersededBy: newNumber, ncrStatus: 'SUPERSEDED' })
+        .where(eq(ncrWorkflow.id, originalId));
 
-    // Inherit tenantId from the original row
-    const [result] = await db.insert(ncrWorkflow).values({
-      tenantId: orig.tenantId,
-      ncrNumber: newNumber,
-      aircraftSN: orig.aircraftSN,
-      taskNumber: orig.taskNumber ?? null,
-      workOrder: orig.workOrder,
-      ncDescription: (step1Fields.ncDescription as string) || null,
-      ncType: (step1Fields.ncType as string) || orig.ncType,
-      severity: (step1Fields.severity as string) || orig.severity,
-      initiatedBy,
-      supersedes: orig.ncrNumber,
-      currentStep: 1,
-      ncrStatus: 'OPEN',
+      const [result] = await tx.insert(ncrWorkflow).values({
+        tenantId: orig.tenantId,
+        ncrNumber: newNumber,
+        aircraftSN: orig.aircraftSN,
+        taskNumber: orig.taskNumber ?? null,
+        workOrder: orig.workOrder,
+        ncDescription: (step1Fields.ncDescription as string) || null,
+        ncType: (step1Fields.ncType as string) || orig.ncType,
+        severity: (step1Fields.severity as string) || orig.severity,
+        initiatedBy,
+        supersedes: orig.ncrNumber,
+        currentStep: 1,
+        ncrStatus: 'OPEN',
+      });
+      newId = (result as { insertId: number }).insertId;
     });
 
-    return res.status(201).json({ ok: true, id: (result as { insertId: number }).insertId });
+    return res.status(201).json({ ok: true, id: newId });
   } catch (err) {
     res.status(500).json({ error: 'Failed to supersede NCR', message: String(err) });
   }
