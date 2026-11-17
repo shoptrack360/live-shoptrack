@@ -33,8 +33,8 @@ export default async function handler(req: Request, res: Response) {
     const laborRows = await db
       .select({
         month:       sql<string>`DATE_FORMAT(date_time_in, '%Y-%m')`,
-        actualHours: sql<number>`ROUND(SUM(total_hours), 1)`,
-        reworkHours: sql<number>`ROUND(SUM(CASE WHEN rework = 1 THEN total_hours ELSE 0 END), 1)`,
+        actualHours: sql<number>`ROUND(COALESCE(SUM(total_hours), 0), 1)`,
+        reworkHours: sql<number>`ROUND(COALESCE(SUM(CASE WHEN rework = 1 THEN total_hours ELSE 0 END), 0), 1)`,
       })
       .from(taskTimesheets)
       .where(
@@ -54,7 +54,7 @@ export default async function handler(req: Request, res: Response) {
       .select({
         month:  sql<string>`DATE_FORMAT(created_at, '%Y-%m')`,
         opened: sql<number>`COUNT(*)`,
-        closed: sql<number>`SUM(CASE WHEN UPPER(ncr_status) = 'CLOSED' THEN 1 ELSE 0 END)`,
+        closed: sql<number>`COALESCE(SUM(CASE WHEN UPPER(ncr_status) = 'CLOSED' THEN 1 ELSE 0 END), 0)`,
       })
       .from(ncrWorkflow)
       .where(
@@ -72,8 +72,8 @@ export default async function handler(req: Request, res: Response) {
     const wfRows = await db
       .select({
         month:       sql<string>`SUBSTR(event_date, 1, 7)`,
-        newHires:    sql<number>`SUM(CASE WHEN event_type = 'new_hire' THEN 1 ELSE 0 END)`,
-        separations: sql<number>`SUM(CASE WHEN event_type IN ('voluntary','involuntary','retirement') THEN 1 ELSE 0 END)`,
+        newHires:    sql<number>`COALESCE(SUM(CASE WHEN event_type = 'new_hire' THEN 1 ELSE 0 END), 0)`,
+        separations: sql<number>`COALESCE(SUM(CASE WHEN event_type IN ('voluntary','involuntary','retirement') THEN 1 ELSE 0 END), 0)`,
       })
       .from(workforceEvents)
       .where(
@@ -89,10 +89,10 @@ export default async function handler(req: Request, res: Response) {
     const safetyRows = await db
       .select({
         month:       sql<string>`SUBSTR(event_date, 1, 7)`,
-        recordables: sql<number>`SUM(CASE WHEN event_type = 'recordable' THEN 1 ELSE 0 END)`,
-        nearMisses:  sql<number>`SUM(CASE WHEN event_type = 'near_miss' THEN 1 ELSE 0 END)`,
-        lostTime:    sql<number>`SUM(CASE WHEN event_type = 'lost_time' THEN 1 ELSE 0 END)`,
-        firstAid:    sql<number>`SUM(CASE WHEN event_type = 'first_aid' THEN 1 ELSE 0 END)`,
+        recordables: sql<number>`COALESCE(SUM(CASE WHEN event_type = 'recordable' THEN 1 ELSE 0 END), 0)`,
+        nearMisses:  sql<number>`COALESCE(SUM(CASE WHEN event_type = 'near_miss' THEN 1 ELSE 0 END), 0)`,
+        lostTime:    sql<number>`COALESCE(SUM(CASE WHEN event_type = 'lost_time' THEN 1 ELSE 0 END), 0)`,
+        firstAid:    sql<number>`COALESCE(SUM(CASE WHEN event_type = 'first_aid' THEN 1 ELSE 0 END), 0)`,
       })
       .from(safetyEvents)
       .where(
