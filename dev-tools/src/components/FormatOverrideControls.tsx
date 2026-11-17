@@ -7,7 +7,7 @@ import TextSizeStepperButton from "./TextSizeStepperButton";
 import { ToolbarPopover } from "./ToolbarPopover";
 import { applyOptimisticFormatPreview } from "../utils/formatOverridePreview";
 import { t } from "../utils/translations";
-import { send } from "../utils/eventBus";
+import { send, trackEventBus } from "../utils/eventBus";
 import { extractThemeColors } from "../utils/text-editing-helpers";
 import { remForSizeClass, type SizeClass } from "../utils/text-size";
 import {
@@ -98,18 +98,22 @@ export default function FormatOverrideControls({ selectedElement, colorMenu, pop
   }, [selectedElement]);
 
   const toggleBold = useCallback(() => {
+    trackEventBus.click("devtools.toolbar.bold");
     postMarks({ ...marks, bold: !marks.bold });
   }, [marks, postMarks]);
 
   const toggleItalic = useCallback(() => {
+    trackEventBus.click("devtools.toolbar.italic");
     postMarks({ ...marks, italic: !marks.italic });
   }, [marks, postMarks]);
 
   const changeColor = useCallback((color: string) => {
+    trackEventBus.click("devtools.toolbar.text_color");
     postMarks({ ...marks, color });
   }, [marks, postMarks]);
 
   const clearColor = useCallback(() => {
+    trackEventBus.click("devtools.toolbar.text_color");
     postMarks({ ...marks, color: null });
   }, [marks, postMarks]);
 

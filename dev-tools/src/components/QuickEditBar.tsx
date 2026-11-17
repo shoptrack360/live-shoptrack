@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowUp, Mic, SlidersHorizontal, X } from "lucide-react";
 import { SOLID_SHELL_MAX_WIDTH_RATIO } from "../utils/hover-bar-placement";
 import { t } from "../utils/translations";
+import { trackEventBus } from "../utils/eventBus";
 import { HoverBar, HoverBarButton } from "./HoverBar";
 
 interface SpeechController {
@@ -177,7 +178,7 @@ export function QuickEditBar({
             background: isListening ? "#dc2626" : "transparent",
             color: isListening ? "#fff" : "#6b7280",
           }}
-          onClick={(e) => { e.stopPropagation(); speech!.toggle(); }}
+          onClick={(e) => { e.stopPropagation(); trackEventBus.click("devtools.toolbar.microphone"); speech!.toggle(); }}
         >
           <Mic width={20} height={20} />
         </button>

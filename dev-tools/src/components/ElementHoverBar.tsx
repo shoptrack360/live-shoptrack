@@ -376,6 +376,14 @@ export default function ElementHoverBar({
     });
   }, [toolbarMode]);
 
+  const askAiroViewVisible: boolean = askAiroToolbarEnabled && toolbarMode && quickEditMode && !repositionMode && !clickActionMode && fix.state.status !== "preview";
+  const askAiroSourceRef = useRef<"open" | "back">("open");
+  useEffect(() => {
+    if (!askAiroViewVisible) return;
+    trackEventBus.impression("devtools.toolbar.ask_airo_view", { source: askAiroSourceRef.current });
+    askAiroSourceRef.current = "open";
+  }, [askAiroViewVisible]);
+
   // Release the freeze when this component unmounts
   useEffect(() => {
     return () => onQuickEditModeChange?.(false);
@@ -779,12 +787,15 @@ export default function ElementHoverBar({
   }, [buildContextData, isCommerceMutationBlocked, setToolbarMode]);
 
   const handleShowProperties = useCallback((): void => {
+    trackEventBus.click("devtools.toolbar.properties");
     focusPropertiesOnSwitchRef.current = true;
     setOpenMenu(null);
     setQuickEditMode(false);
   }, []);
 
   const handleBackToAiro = useCallback((): void => {
+    trackEventBus.click("devtools.toolbar.back_to_airo");
+    askAiroSourceRef.current = "back";
     setOpenMenu(null);
     setQuickEditMode(true);
   }, []);
