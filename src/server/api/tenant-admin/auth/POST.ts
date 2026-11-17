@@ -13,16 +13,11 @@
  */
 import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
+import { eq, and, inArray } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
-import { sql } from 'drizzle-orm';
+import { superAdmins, users } from '../../../db/schema.js';
 import { logAudit } from '../../../lib/audit.js';
 import { issueSuperAdminToken, isMasterKey } from '../../../middleware/super-admin-auth.js';
-
-function extractRows(result: unknown): Array<Record<string, unknown>> {
-  if (Array.isArray(result) && Array.isArray(result[0])) return result[0] as Array<Record<string, unknown>>;
-  if (Array.isArray(result)) return result as Array<Record<string, unknown>>;
-  return ((result as { rows?: unknown[] }).rows ?? []) as Array<Record<string, unknown>>;
-}
 
 export default async function handler(req: Request, res: Response) {
   try {
@@ -43,34 +38,37 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── DB lookup — super_admins table ───────────────────────────────────────
-    const rows = extractRows(
-      await db.execute(sql.raw(
-        `SELECT id, username, passcode_hash, active FROM super_admins WHERE username = '${u.replace(/'/g, "''")}' LIMIT 1`
-      ))
-    );
+    const [adminRow] = await db
+      .select()
+      .from(superAdmins)
+      .where(eq(superAdmins.username, u))
+      .limit(1);
 
-    if (rows.length && rows[0].active) {
-      const match = await bcrypt.compare(p, String(rows[0].passcode_hash));
+    if (adminRow?.active) {
+      const match = await bcrypt.compare(p, adminRow.passcodeHash);
       if (match) {
-        const token = issueSuperAdminToken(String(rows[0].username));
-        logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_SUCCESS', entityType: 'super_admin', entityId: String(rows[0].id), usernameOverride: u });
-        return res.json({ ok: true, token, username: String(rows[0].username), role: 'super_admin' });
+        const token = issueSuperAdminToken(adminRow.username);
+        logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_SUCCESS', entityType: 'super_admin', entityId: String(adminRow.id), usernameOverride: u });
+        return res.json({ ok: true, token, username: adminRow.username, role: 'super_admin' });
       }
     }
 
     // ── DB lookup — regular users table (owner or admin role only) ───────────
-    const userRows = extractRows(
-      await db.execute(sql.raw(
-        `SELECT id, username, passcode_hash, role, active FROM users WHERE username = '${u.replace(/'/g, "''")}' AND role IN ('owner','admin') LIMIT 1`
+    const [userRow] = await db
+      .select()
+      .from(users)
+      .where(and(
+        eq(users.username, u),
+        inArray(users.role, ['owner', 'admin']),
       ))
-    );
+      .limit(1);
 
-    if (userRows.length && userRows[0].active) {
-      const match = await bcrypt.compare(p, String(userRows[0].passcode_hash));
+    if (userRow?.active) {
+      const match = await bcrypt.compare(p, userRow.passcodeHash);
       if (match) {
-        const token = issueSuperAdminToken(String(userRows[0].username));
-        logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_SUCCESS', entityType: 'super_admin', entityId: String(userRows[0].id), usernameOverride: u });
-        return res.json({ ok: true, token, username: String(userRows[0].username), role: String(userRows[0].role) });
+        const token = issueSuperAdminToken(userRow.username);
+        logAudit(req, res, { action: 'SUPER_ADMIN_LOGIN_SUCCESS', entityType: 'super_admin', entityId: String(userRow.id), usernameOverride: u });
+        return res.json({ ok: true, token, username: userRow.username, role: userRow.role });
       }
     }
 

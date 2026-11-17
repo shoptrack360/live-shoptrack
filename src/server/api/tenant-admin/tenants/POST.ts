@@ -5,23 +5,16 @@
  */
 import type { Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
+import { eq } from 'drizzle-orm';
 import { db } from '../../../db/index.js';
-import { sql } from 'drizzle-orm';
+import { tenants, users } from '../../../db/schema.js';
 import { logAudit } from '../../../lib/audit.js';
-
-function extractRows(result: unknown): Array<Record<string, unknown>> {
-  if (Array.isArray(result) && Array.isArray(result[0])) return result[0] as Array<Record<string, unknown>>;
-  if (Array.isArray(result)) return result as Array<Record<string, unknown>>;
-  return ((result as { rows?: unknown[] }).rows ?? []) as Array<Record<string, unknown>>;
-}
 
 export default async function handler(req: Request, res: Response) {
   try {
-    const { name, slug, plan, ownerUsername, ownerBadge, ownerPasscode, itar_controlled, contact_email } = req.body as {
+    const { name, slug, plan, ownerUsername, ownerBadge, ownerPasscode } = req.body as {
       name: string; slug: string; plan?: string;
       ownerUsername: string; ownerBadge: string; ownerPasscode: string;
-      itar_controlled?: boolean | number;
-      contact_email?: string;
     };
 
     if (!name?.trim() || !slug?.trim() || !ownerUsername?.trim() || !ownerBadge?.trim() || !ownerPasscode?.trim()) {
@@ -31,32 +24,44 @@ export default async function handler(req: Request, res: Response) {
     const cleanSlug = slug.trim().toLowerCase().replace(/[^a-z0-9-]/g, '-');
     const resolvedPlan = plan?.trim() || 'starter';
 
-    // Check slug uniqueness
-    const existing = extractRows(await db.execute(sql.raw(
-      `SELECT id FROM tenants WHERE slug = '${cleanSlug.replace(/'/g, "''")}' LIMIT 1`
-    )));
-    if (existing.length) {
+    // Check slug uniqueness — parameterized via Drizzle eq()
+    const [existing] = await db
+      .select({ id: tenants.id })
+      .from(tenants)
+      .where(eq(tenants.slug, cleanSlug))
+      .limit(1);
+
+    if (existing) {
       return res.status(409).json({ error: 'SLUG_TAKEN', message: `Slug "${cleanSlug}" is already in use` });
     }
 
-    const itarVal = itar_controlled ? 1 : 0;
-    const emailVal = contact_email?.trim() ? `'${contact_email.trim().replace(/'/g, "''")}'` : 'NULL';
+    // Insert tenant — Drizzle insert().values() is fully parameterized
+    await db.insert(tenants).values({
+      slug: cleanSlug,
+      name: name.trim(),
+      plan: resolvedPlan,
+      active: true,
+    });
 
-    // Insert tenant
-    await db.execute(sql.raw(
-      `INSERT INTO tenants (slug, name, plan, active, itar_controlled, contact_email) VALUES ('${cleanSlug}', '${name.trim().replace(/'/g, "''")}', '${resolvedPlan}', 1, ${itarVal}, ${emailVal})`
-    ));
-    const tenantRows = extractRows(await db.execute(sql.raw(
-      `SELECT id FROM tenants WHERE slug = '${cleanSlug}' LIMIT 1`
-    )));
-    const tenantId = Number(tenantRows[0]?.id);
+    // Fetch the new tenant's auto-incremented id
+    const [newTenant] = await db
+      .select({ id: tenants.id })
+      .from(tenants)
+      .where(eq(tenants.slug, cleanSlug))
+      .limit(1);
 
-    // Seed owner user
+    const tenantId = newTenant.id;
+
+    // Seed owner user — Drizzle insert().values() is fully parameterized
     const hash = await bcrypt.hash(ownerPasscode.trim(), 12);
-    await db.execute(sql.raw(
-      `INSERT INTO users (tenant_id, username, badge_number, passcode_hash, role, active)
-       VALUES (${tenantId}, '${ownerUsername.trim().replace(/'/g, "''")}', '${ownerBadge.trim().replace(/'/g, "''")}', '${hash}', 'admin', 1)`
-    ));
+    await db.insert(users).values({
+      tenantId,
+      username: ownerUsername.trim(),
+      badgeNumber: ownerBadge.trim(),
+      passcodeHash: hash,
+      role: 'admin',
+      active: true,
+    });
 
     logAudit(req, res, {
       action: 'TENANT_CREATE',
