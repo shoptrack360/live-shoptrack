@@ -12472,6 +12472,38 @@
       "classifiedAt": 1794456369629,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794456338373_file_TNoORoUMYP.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA Tracker admin interface showing a pending queue with no tasks. User is providing this as evidence of a bug or workflow issue with the NCR button functionality.",
+      "fileName": "screenshot-2026-11-17T05-52-23.jpg",
+      "classifiedAt": 1794894943088,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794894743372_file_4usouNqbSN.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR Module admin interface showing a log of non-conformance reports. User is providing this as evidence of a potential bug or workflow issue, not for display on a website.",
+      "fileName": "screenshot-2026-11-17T05-53-06.jpg",
+      "classifiedAt": 1794894943351,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794894786313_file__ncTRnm2t2.jpg"
     }
   ]
 }

@@ -1164,12 +1164,54 @@ export default function QaTrackerPage() {
   }, [inspectorName, loadQueue]);
 
   function handleInspectionDone(result: InspectResult) {
-    const inspectedId = selectedItem?.id;
+    const inspectedId   = selectedItem?.id;
     const inspectedSource = selectedItem?.source;
+    // Capture item fields before closing the modal — needed for NCR creation below.
+    const itemAircraftSN     = selectedItem?.aircraftSN     ?? null;
+    const itemTaskNumber     = selectedItem?.taskNumber     ?? null;
+    const itemWorkOrder      = selectedItem?.workOrderNumber ?? null;
+
     setSelectedItem(null);
     setToast(result);
     setQueue(q => q.filter(i => !(i.id === inspectedId && i.source === inspectedSource)));
     setSearchResults(r => r.filter(i => !(i.id === inspectedId && i.source === inspectedSource)));
+
+    // ── Auto-create Shop NCR when QA rejects a TASK and flags ncrRequired ────
+    // The backend stores ncrRequired as a flag on qa_inspections but never
+    // creates the NCR record itself — that must be done here. Without this
+    // call the "Issue NCR" toast message is cosmetic only and no NCR appears
+    // in the NCR module.
+    if (
+      result.result === 'REJECTED' &&
+      result.ncrRequired &&
+      result.ncrType === 'SHOP' &&
+      inspectedSource === 'TASK' &&
+      itemAircraftSN &&
+      itemTaskNumber
+    ) {
+      const portalToken =
+        sessionStorage.getItem('lst_portal_token') ??
+        localStorage.getItem('lst_portal_token') ?? '';
+
+      fetch('/api/ncr/workflow', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...(portalToken ? { 'X-Portal-Token': portalToken } : {}),
+        },
+        body: JSON.stringify({
+          type:        'shop',
+          ncrOrigin:   'aircraft_work',
+          aircraftSN:  itemAircraftSN,
+          taskNumber:  itemTaskNumber,
+          workOrder:   itemWorkOrder ?? undefined,
+          initiatedBy: inspectorName || 'QA',
+        }),
+      }).catch((err: unknown) => {
+        // Non-fatal — log so the dev console shows it but don't crash the UI.
+        console.error('[qa-tracker] Auto NCR creation failed:', err);
+      });
+    }
   }
 
   const displayItems = activeTab === 'queue' ? queue : searchResults;
