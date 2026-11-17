@@ -53,6 +53,7 @@ import { migratePerformanceIndexes } from "./db/migrate-performance-indexes.js";
 import { migrateWoRevToTeamHours } from "./db/migrations/add-wo-rev-to-team-hours.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter, signVerifyLimiter } from "./middleware/rate-limit.js";
+import { requireSuperAdmin } from "./middleware/super-admin-auth.js";
 
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";
@@ -551,6 +552,9 @@ app.get("/api/support/issues", support__issues__get);
 app.post("/api/support/issues", support__issues__post);
 app.patch("/api/support/issues/:id", support__issues__id__patch);
 app.post("/api/tenant-admin/auth", tenant_admin__auth__post);
+// All tenant-admin routes below this line require a valid super-admin session token.
+// The auth endpoint above is intentionally excluded — it is the login gate itself.
+app.use('/api/tenant-admin', requireSuperAdmin);
 app.get("/api/tenant-admin/tenants", tenant_admin__tenants__get);
 app.post("/api/tenant-admin/tenants", tenant_admin__tenants__post);
 app.put("/api/tenant-admin/tenants/:id", tenant_admin__tenants__id__put);
