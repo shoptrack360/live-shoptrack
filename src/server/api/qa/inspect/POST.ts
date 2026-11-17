@@ -199,98 +199,123 @@ export default async function handler(req: Request, res: Response) {
     }
 
     const now = new Date();
+
+    // Variables populated inside the transaction and read after it commits.
     let aircraftSN: string | null = null;
     let taskNumber: string | null = null;
     let workOrderNumber: string | null = null;
     let stepNumber: string | null = null;
     let ncrNumber: string | null = null;
-
-    // ── Handle each source type ────────────────────────────────────────────────
-
-    if (inspectionType === 'TASK') {
-      const [row] = await db.select().from(taskTimesheets).where(eq(taskTimesheets.id, sourceId)).limit(1);
-      if (!row) return res.status(404).json({ error: 'Task record not found' });
-      aircraftSN = row.aircraftNumber;
-      taskNumber = row.taskNumber;
-      workOrderNumber = row.workOrder ?? null;
-      await db.update(taskTimesheets)
-        .set({ qaStatus: result === 'APPROVED' ? 'APPROVED' : 'REJECTED' })
-        .where(eq(taskTimesheets.id, sourceId));
-
-    } else if (inspectionType === 'WO_STEP') {
-      const [row] = await db.select().from(woTracker).where(eq(woTracker.id, sourceId)).limit(1);
-      if (!row) return res.status(404).json({ error: 'WO record not found' });
-      aircraftSN = row.aircraftSN ?? null;
-      workOrderNumber = row.workOrderNumber;
-      stepNumber = row.stepNumber;
-      await db.update(woTracker)
-        .set({ qaStatus: result === 'APPROVED' ? 'APPROVED' : 'REJECTED' })
-        .where(eq(woTracker.id, sourceId));
-
-    } else if (inspectionType === 'NCR') {
-      const [row] = await db.select().from(ncrWorkflow).where(eq(ncrWorkflow.id, sourceId)).limit(1);
-      if (!row) return res.status(404).json({ error: 'NCR record not found' });
-      if (row.currentStep !== 6) {
-        return res.status(400).json({ error: 'NCR is not at Step 6 — cannot inspect' });
-      }
-      aircraftSN = row.aircraftSN;
-      taskNumber = row.taskNumber;
-      workOrderNumber = row.workOrder ?? null;
-      stepNumber = '6';
-      ncrNumber = row.ncrNumber;
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (db.update(ncrWorkflow) as any).set({
-        step6SignedBy: inspectorName,
-        step6SignedAt: now,
-        qaApprovalStamp: inspectorStamp,
-        ncrStatus: result === 'APPROVED' ? 'CLOSED' : 'REJECTED',
-        currentStep: 7, // past step 6 — workflow complete
-      }).where(eq(ncrWorkflow.id, sourceId));
-
-      void sendNcrClosureEmail('NCR', sourceId, inspectorName, inspectorStamp, now, result);
-
-    } else {
-      // REC_NCR
-      const [row] = await db.select().from(recNcrForms).where(eq(recNcrForms.id, sourceId)).limit(1);
-      if (!row) return res.status(404).json({ error: 'Rec NCR record not found' });
-      if (row.currentStep !== 6) {
-        return res.status(400).json({ error: 'Rec NCR is not at Step 6 — cannot inspect' });
-      }
-      workOrderNumber = row.poNumber; // PO # maps to workOrderNumber in the unified type
-      ncrNumber = row.recNcrNumber;
-      stepNumber = '6';
-
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (db.update(recNcrForms) as any).set({
-        step6SignedBy: inspectorName,
-        step6SignedAt: now,
-        qaApprovalStamp: inspectorStamp,
-        ncrStatus: result === 'APPROVED' ? 'CLOSED' : 'REJECTED',
-        currentStep: 7,
-      }).where(eq(recNcrForms.id, sourceId));
-
-      void sendNcrClosureEmail('REC_NCR', sourceId, inspectorName, inspectorStamp, now, result);
-    }
-
-    // ── Write qa_inspections record ────────────────────────────────────────────
+    // Tracks which NCR closure email to fire after the transaction commits.
+    let pendingClosureEmail: { type: 'NCR' | 'REC_NCR'; id: number } | null = null;
     const inspectionId = generateInspectionId();
-    await db.insert(qaInspections).values({
-      tenantId: tenant.id,
-      inspectionId,
-      inspectorName: String(inspectorName).trim(),
-      inspectorStamp: String(inspectorStamp).trim(),
-      inspectionType,
-      aircraftSN,
-      taskNumber,
-      workOrderNumber: workOrderNumber ?? (ncrNumber ?? null),
-      stepNumber,
-      result,
-      ncrRequired: inspectionType === 'TASK' || inspectionType === 'WO_STEP' ? Boolean(ncrRequired) : false,
-      ncrType: (inspectionType === 'TASK' || inspectionType === 'WO_STEP') && ncrRequired && ncrType ? ncrType : null,
-      notes: notes ? String(notes).trim() : null,
-      photoUrl: photoUrl ? String(photoUrl).trim() : null,
-    });
+
+    // ── Atomic transaction: source-row update + qa_inspections insert ─────────
+    // Both writes succeed or both roll back together. The closure email is
+    // intentionally deferred until after the transaction commits so it never
+    // fires for a rolled-back inspection.
+    await db.transaction(async (tx) => {
+
+      if (inspectionType === 'TASK') {
+        const [row] = await tx.select().from(taskTimesheets).where(eq(taskTimesheets.id, sourceId)).limit(1);
+        if (!row) throw Object.assign(new Error('Task record not found'), { statusCode: 404 });
+        aircraftSN = row.aircraftNumber;
+        taskNumber = row.taskNumber;
+        workOrderNumber = row.workOrder ?? null;
+        await tx.update(taskTimesheets)
+          .set({ qaStatus: result === 'APPROVED' ? 'APPROVED' : 'REJECTED' })
+          .where(eq(taskTimesheets.id, sourceId));
+
+      } else if (inspectionType === 'WO_STEP') {
+        const [row] = await tx.select().from(woTracker).where(eq(woTracker.id, sourceId)).limit(1);
+        if (!row) throw Object.assign(new Error('WO record not found'), { statusCode: 404 });
+        aircraftSN = row.aircraftSN ?? null;
+        workOrderNumber = row.workOrderNumber;
+        stepNumber = row.stepNumber;
+        await tx.update(woTracker)
+          .set({ qaStatus: result === 'APPROVED' ? 'APPROVED' : 'REJECTED' })
+          .where(eq(woTracker.id, sourceId));
+
+      } else if (inspectionType === 'NCR') {
+        const [row] = await tx.select().from(ncrWorkflow).where(eq(ncrWorkflow.id, sourceId)).limit(1);
+        if (!row) throw Object.assign(new Error('NCR record not found'), { statusCode: 404 });
+        if (row.currentStep !== 6) {
+          throw Object.assign(new Error('NCR is not at Step 6 — cannot inspect'), { statusCode: 400 });
+        }
+        aircraftSN = row.aircraftSN;
+        taskNumber = row.taskNumber;
+        workOrderNumber = row.workOrder ?? null;
+        stepNumber = '6';
+        ncrNumber = row.ncrNumber;
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await (tx.update(ncrWorkflow) as any).set({
+          step6SignedBy: inspectorName,
+          step6SignedAt: now,
+          qaApprovalStamp: inspectorStamp,
+          ncrStatus: result === 'APPROVED' ? 'CLOSED' : 'REJECTED',
+          currentStep: 7, // past step 6 — workflow complete
+        }).where(eq(ncrWorkflow.id, sourceId));
+
+        // Schedule closure email — fires after transaction commits (see below).
+        pendingClosureEmail = { type: 'NCR', id: sourceId };
+
+      } else {
+        // REC_NCR
+        const [row] = await tx.select().from(recNcrForms).where(eq(recNcrForms.id, sourceId)).limit(1);
+        if (!row) throw Object.assign(new Error('Rec NCR record not found'), { statusCode: 404 });
+        if (row.currentStep !== 6) {
+          throw Object.assign(new Error('Rec NCR is not at Step 6 — cannot inspect'), { statusCode: 400 });
+        }
+        workOrderNumber = row.poNumber; // PO # maps to workOrderNumber in the unified type
+        ncrNumber = row.recNcrNumber;
+        stepNumber = '6';
+
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        await (tx.update(recNcrForms) as any).set({
+          step6SignedBy: inspectorName,
+          step6SignedAt: now,
+          qaApprovalStamp: inspectorStamp,
+          ncrStatus: result === 'APPROVED' ? 'CLOSED' : 'REJECTED',
+          currentStep: 7,
+        }).where(eq(recNcrForms.id, sourceId));
+
+        // Schedule closure email — fires after transaction commits (see below).
+        pendingClosureEmail = { type: 'REC_NCR', id: sourceId };
+      }
+
+      // ── Write qa_inspections record (same transaction) ─────────────────────
+      await tx.insert(qaInspections).values({
+        tenantId: tenant.id,
+        inspectionId,
+        inspectorName: String(inspectorName).trim(),
+        inspectorStamp: String(inspectorStamp).trim(),
+        inspectionType,
+        aircraftSN,
+        taskNumber,
+        workOrderNumber: workOrderNumber ?? (ncrNumber ?? null),
+        stepNumber,
+        result,
+        ncrRequired: inspectionType === 'TASK' || inspectionType === 'WO_STEP' ? Boolean(ncrRequired) : false,
+        ncrType: (inspectionType === 'TASK' || inspectionType === 'WO_STEP') && ncrRequired && ncrType ? ncrType : null,
+        notes: notes ? String(notes).trim() : null,
+        photoUrl: photoUrl ? String(photoUrl).trim() : null,
+      });
+
+    }); // ── end db.transaction ─────────────────────────────────────────────────
+
+    // ── NCR closure email — fires only after the transaction has committed ────
+    // Using void so the async email send does not block the HTTP response.
+    if (pendingClosureEmail) {
+      void sendNcrClosureEmail(
+        pendingClosureEmail.type,
+        pendingClosureEmail.id,
+        inspectorName,
+        inspectorStamp,
+        now,
+        result,
+      );
+    }
 
     // ── Option B: auto-close WO template when all steps are QA-approved ──────
     // Runs only for WO_STEP APPROVED results. Non-fatal — never blocks the response.
@@ -389,6 +414,12 @@ export default async function handler(req: Request, res: Response) {
       ncrType: (inspectionType === 'TASK' || inspectionType === 'WO_STEP') && ncrRequired && ncrType ? ncrType : null,
     });
   } catch (err) {
+    // Errors thrown inside db.transaction() with a statusCode property are
+    // domain errors (404 not found, 400 bad state) — surface them directly.
+    const statusCode = (err as { statusCode?: number }).statusCode;
+    if (statusCode === 404 || statusCode === 400) {
+      return res.status(statusCode).json({ error: (err as Error).message });
+    }
     return res.status(500).json({ error: 'Inspection submit failed', message: String(err) });
   }
 }
