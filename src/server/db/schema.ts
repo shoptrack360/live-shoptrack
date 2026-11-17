@@ -67,7 +67,11 @@ export const taskTimesheets = mysqlTable('task_timesheets', {
   status:      varchar('status', { length: 32 }).notNull().default('IN PROGRESS'),
   qaStatus:    varchar('qa_status', { length: 16 }).notNull().default('PENDING_QA'),
   createdAt:   timestamp('created_at').defaultNow(),
-}, (t) => [index('idx_task_timesheets_tenant').on(t.tenantId)]);
+}, (t) => [
+  index('idx_task_timesheets_tenant').on(t.tenantId),
+  index('idx_task_timesheets_tenant_status').on(t.tenantId, t.status),
+  index('idx_task_timesheets_tenant_status_dti').on(t.tenantId, t.status, t.dateTimeIn),
+]);
 
 // ── Users (for future DB-backed auth) ─────────────────────────────────────────
 export const users = mysqlTable('users', {
@@ -187,7 +191,10 @@ export const qaTaskApprovals = mysqlTable('qa_task_approvals', {
   status:         varchar('status', { length: 64 }).notNull().default('Approved'),
   dateTime:       timestamp('date_time').notNull(),
   createdAt:      timestamp('created_at').defaultNow(),
-}, (t) => [index('idx_qa_task_approvals_tenant').on(t.tenantId)]);
+}, (t) => [
+  index('idx_qa_task_approvals_tenant').on(t.tenantId),
+  index('idx_qa_task_approvals_tenant_dt').on(t.tenantId, t.dateTime),
+]);
 
 // ── QA NCR Reports ────────────────────────────────────────────────────────────
 // Full 6-step NCR conformance workflow
@@ -453,7 +460,11 @@ export const ncrWorkflow = mysqlTable('ncr_workflow', {
   linkedRiId:           varchar('linked_ri_id', { length: 36 }),
   photoUrls:            text('photo_urls'),
   createdAt:            timestamp('created_at').defaultNow(),
-}, (t) => [index('idx_ncr_workflow_tenant').on(t.tenantId)]);
+}, (t) => [
+  index('idx_ncr_workflow_tenant').on(t.tenantId),
+  index('idx_ncr_workflow_tenant_status').on(t.tenantId, t.ncrStatus),
+  index('idx_ncr_workflow_tenant_step').on(t.tenantId, t.currentStep),
+]);
 
 // ── Rec NCR Forms (new — receiving NCRs) ──────────────────────────────────────
 export const recNcrForms = mysqlTable('rec_ncr_forms', {
@@ -600,7 +611,10 @@ export const qaInspections = mysqlTable('qa_inspections', {
   notes:            text('notes'),
   photoUrl:         varchar('photo_url', { length: 512 }),
   createdAt:        timestamp('created_at').defaultNow(),
-}, (t) => [index('idx_qa_inspections_tenant').on(t.tenantId)]);
+}, (t) => [
+  index('idx_qa_inspections_tenant').on(t.tenantId),
+  index('idx_qa_inspections_tenant_created').on(t.tenantId, t.createdAt),
+]);
 
 // ── Datastream Sync Log ───────────────────────────────────────────────────────
 // Tracks every export batch and Datastream webhook event per table.
@@ -783,6 +797,7 @@ export const taskPlanning = mysqlTable('task_planning', {
 }, (t) => [
   index('idx_task_planning_tenant').on(t.tenantId),
   uniqueIndex('uq_task_planning_key').on(t.tenantId, t.aircraftNumber, t.taskNumber),
+  index('idx_task_planning_tenant_ac_task').on(t.tenantId, t.aircraftNumber, t.taskNumber),
 ]);
 
 // ── Team Hours / WO & Rev (Template #6) ──────────────────────────────────────
