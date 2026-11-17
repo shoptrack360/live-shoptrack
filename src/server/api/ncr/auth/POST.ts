@@ -26,6 +26,8 @@ const NCR_ALLOWED_ROLES = new Set([
   'mrb_engineer',
   'qa',
   'admin',
+  'owner',
+  'system',
 ]);
 
 export default async function handler(req: Request, res: Response) {

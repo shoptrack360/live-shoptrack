@@ -12520,6 +12520,27 @@
       "classifiedAt": 1794896073931,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1794896068876_file_PwhB7OPE0D.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#00D084",
+        "#00A8E8",
+        "#FFFFFF",
+        "#1A1A1A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR Workflow login interface showing a dark theme with cyan and green accents, username/password fields, and an 'Enter Module' button. User is reporting a login issue, not requesting site integration.",
+      "fileName": "screenshot-2026-11-17T06-21-29.jpg",
+      "classifiedAt": 1794896501671,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1794896490078_file_YkSoUY8BIM.jpg"
     }
   ]
 }
