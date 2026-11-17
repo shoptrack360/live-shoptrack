@@ -1207,9 +1207,22 @@ export default function QaTrackerPage() {
           workOrder:   itemWorkOrder ?? undefined,
           initiatedBy: inspectorName || 'QA',
         }),
+      }).then(async (r) => {
+        if (!r.ok) {
+          // Surface server-side rejections so they are not silently swallowed.
+          const body = await r.json().catch(() => ({})) as { error?: string };
+          console.error('[qa-tracker] NCR creation rejected by server:', r.status, body);
+          setToast({
+            ok: false,
+            inspectionId: '',
+            result: 'REJECTED',
+            ncrRequired: true,
+            ncrType: 'SHOP',
+          });
+        }
       }).catch((err: unknown) => {
-        // Non-fatal — log so the dev console shows it but don't crash the UI.
-        console.error('[qa-tracker] Auto NCR creation failed:', err);
+        // Network-level failure — log only, do not crash the UI.
+        console.error('[qa-tracker] Auto NCR creation network error:', err);
       });
     }
   }
