@@ -54,6 +54,7 @@ import { migrateWoRevToTeamHours } from "./db/migrations/add-wo-rev-to-team-hour
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter, signVerifyLimiter } from "./middleware/rate-limit.js";
 import { requireSuperAdmin } from "./middleware/super-admin-auth.js";
+import { datastreamAuth } from "./middleware/datastream-auth.js";
 
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";
@@ -456,6 +457,8 @@ app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
 app.put("/api/admin/work-orders/:id", admin__work_orders__id__put);
 app.post("/api/contact", contact__post);
 app.post("/api/datastream/notify", datastream__notify__post);
+// All /api/export/* routes require a valid Datastream bearer token.
+app.use('/api/export', datastreamAuth);
 app.get("/api/export/aircraft", export__aircraft__get);
 app.get("/api/export/inventory-tracker", export__inventory_tracker__get);
 app.get("/api/export/ncr-log", export__ncr_log__get);

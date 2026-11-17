@@ -7,14 +7,16 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { taskTimesheets, datastreamSyncLog } from '../../../db/schema.js';
-import { gte } from 'drizzle-orm';
+import { gte, eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
+    const tenant = getTenant(res);
     const since = req.query.since as string | undefined;
     const rows = since
-      ? await db.select().from(taskTimesheets).where(gte(taskTimesheets.createdAt, new Date(since)))
-      : await db.select().from(taskTimesheets);
+      ? await db.select().from(taskTimesheets).where(and(eq(taskTimesheets.tenantId, tenant.id), gte(taskTimesheets.createdAt, new Date(since))))
+      : await db.select().from(taskTimesheets).where(eq(taskTimesheets.tenantId, tenant.id));
 
     // Log the export
     await db.insert(datastreamSyncLog).values({

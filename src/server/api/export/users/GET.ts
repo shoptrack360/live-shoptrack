@@ -7,14 +7,16 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { users, datastreamSyncLog } from '../../../db/schema.js';
-import { gte } from 'drizzle-orm';
+import { gte, eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
+    const tenant = getTenant(res);
     const since = req.query.since as string | undefined;
     const allRows = since
-      ? await db.select().from(users).where(gte(users.createdAt, new Date(since)))
-      : await db.select().from(users);
+      ? await db.select().from(users).where(and(eq(users.tenantId, tenant.id), gte(users.createdAt, new Date(since))))
+      : await db.select().from(users).where(eq(users.tenantId, tenant.id));
 
     // Strip passcode_hash before sending to BigQuery
     const rows = allRows.map(({ passcodeHash: _omit, ...safe }) => safe);

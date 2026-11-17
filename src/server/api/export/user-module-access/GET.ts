@@ -1,14 +1,16 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { userModuleAccess, datastreamSyncLog } from '../../../db/schema.js';
-import { gte } from 'drizzle-orm';
+import { gte, eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
+    const tenant = getTenant(res);
     const since = req.query.since as string | undefined;
     const rows = since
-      ? await db.select().from(userModuleAccess).where(gte(userModuleAccess.updatedAt, new Date(since)))
-      : await db.select().from(userModuleAccess);
+      ? await db.select().from(userModuleAccess).where(and(eq(userModuleAccess.tenantId, tenant.id), gte(userModuleAccess.updatedAt, new Date(since))))
+      : await db.select().from(userModuleAccess).where(eq(userModuleAccess.tenantId, tenant.id));
 
     await db.insert(datastreamSyncLog).values({
       tableName: 'user_module_access',

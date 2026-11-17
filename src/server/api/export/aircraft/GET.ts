@@ -1,14 +1,16 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { aircraft, datastreamSyncLog } from '../../../db/schema.js';
-import { gte } from 'drizzle-orm';
+import { gte, eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
+    const tenant = getTenant(res);
     const since = req.query.since as string | undefined;
     const rows = since
-      ? await db.select().from(aircraft).where(gte(aircraft.createdAt, new Date(since)))
-      : await db.select().from(aircraft);
+      ? await db.select().from(aircraft).where(and(eq(aircraft.tenantId, tenant.id), gte(aircraft.createdAt, new Date(since))))
+      : await db.select().from(aircraft).where(eq(aircraft.tenantId, tenant.id));
 
     await db.insert(datastreamSyncLog).values({
       tableName: 'aircraft',

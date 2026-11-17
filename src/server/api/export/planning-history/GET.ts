@@ -1,14 +1,16 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { planningHistory, datastreamSyncLog } from '../../../db/schema.js';
-import { gte } from 'drizzle-orm';
+import { gte, eq, and } from 'drizzle-orm';
+import { getTenant } from '../../../middleware/tenant.js';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
+    const tenant = getTenant(res);
     const since = req.query.since as string | undefined;
     const rows = since
-      ? await db.select().from(planningHistory).where(gte(planningHistory.changedAt, new Date(since)))
-      : await db.select().from(planningHistory);
+      ? await db.select().from(planningHistory).where(and(eq(planningHistory.tenantId, tenant.id), gte(planningHistory.changedAt, new Date(since))))
+      : await db.select().from(planningHistory).where(eq(planningHistory.tenantId, tenant.id));
 
     await db.insert(datastreamSyncLog).values({
       tableName: 'planning_history',
