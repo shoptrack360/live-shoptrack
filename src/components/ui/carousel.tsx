@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
+import "./carousel.css"
 
 type AutoplayEventHook = (event: "autoplay:play", fn: () => void) => void
 
