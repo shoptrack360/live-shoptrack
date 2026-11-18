@@ -81,6 +81,7 @@ export function contentPlugin(options: Options = {}): Plugin {
           s.config.logger.info(`[airo-content] ${label} not yet in module graph — skipping reload`);
           return;
         }
+        s.moduleGraph.invalidateModule(mod);
         void s.reloadModule(mod)
           .then(() => {
             s.config.logger.info(`[airo-content] reloaded ${label} (HMR propagating)`);
