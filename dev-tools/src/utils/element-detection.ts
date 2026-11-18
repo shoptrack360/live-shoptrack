@@ -184,6 +184,7 @@ export type TextEditRejectionReason = "commerce_managed" | "content_readonly" | 
 
 export function getTextEditRejectionReason(element: HTMLElement, cmsInlineEditEnabled: boolean): TextEditRejectionReason | null {
   if (isCommerceManagedContent(element)) return "commerce_managed";
+  if (MEDIA_TAGS.has(element.tagName.toLowerCase())) return "unsupported_structure";
 
   // Content-layer elements are editable only when CMS inline-edit is enabled.
   // When the flag is off they are NOT editable AND must not fall through to the
@@ -308,6 +309,13 @@ export function resolveOwnContentKey(element: HTMLElement): ContentKeyResolution
   return resolveTemplateContentKey(element, template, kind);
 }
 
+/** Background bindings are separate from text bindings on the same element. */
+export function resolveBackgroundImageKey(element: HTMLElement): ContentKeyResolution | null {
+  if (element.hasAttribute("data-dev-content-readonly")) return null;
+  const key: string | null = element.getAttribute("data-dev-background-image-key");
+  return key ? resolveTemplateContentKey(element, key, "copy") : null;
+}
+
 /**
  * Resolve a concrete content key for an element, following the same
  * attributes as {@link resolveOwnContentKey}.
@@ -319,8 +327,8 @@ export function resolveOwnContentKey(element: HTMLElement): ContentKeyResolution
  * `motion.div`, a Tailwind padding `<li>`) cannot themselves be the `<Text>`
  * primitive, so a click frequently lands on an unkeyed ancestor instead of
  * the keyed leaf. It resolves only when exactly one descendant is keyed,
- * that descendant's trimmed textContent equals the element's own trimmed
- * textContent, AND every level from `element` down to that descendant has
+ * that descendant is not media, its trimmed textContent equals the element's
+ * own trimmed textContent, AND every level from `element` down to that descendant has
  * exactly one element child — otherwise the parent's text/markup is not
  * fully owned by that one key (ambiguous, partially covered, or sharing the
  * wrapper with an unrelated element such as an `<img>`), and guessing would
@@ -368,6 +376,7 @@ function resolveContentKeyFromDescendant(element: HTMLElement): ContentKeyResolu
   if (keyedDescendants.length !== 1) return null;
 
   const descendant: HTMLElement = keyedDescendants[0];
+  if (MEDIA_TAGS.has(descendant.tagName.toLowerCase())) return null;
   const descendantText: string = (descendant.textContent ?? "").trim();
   const elementText: string = (element.textContent ?? "").trim();
   if (descendantText !== elementText) return null;

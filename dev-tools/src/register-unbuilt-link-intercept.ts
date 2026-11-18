@@ -12,6 +12,13 @@ import {
 } from './unbuilt-link-rule';
 import type { UnbuiltPageClickDetail } from './unbuilt-page-click-detail';
 import {
+  createFeaturePromptHost,
+  featureRouteKey,
+  loadFeaturePrompts,
+  type FeaturePrompt,
+  type FeaturePromptHost,
+} from './feature-prompt-links';
+import {
   hasManagedDocMarkup,
   isInsideNavSurface,
   isInsideSiteNavigation,
@@ -28,7 +35,7 @@ interface RouteRegistry {
   dispose(): void;
 }
 
-function createRouteRegistry(): RouteRegistry {
+function createRouteRegistry(onChange: (authority: RouteAuthority | null) => void): RouteRegistry {
   const state: { authority: RouteAuthority | null; generation: number } = {
     authority: null,
     generation: 0,
@@ -44,10 +51,12 @@ function createRouteRegistry(): RouteRegistry {
         routeMatcher: mountedRegistry.matches,
         routePathMatcher: mountedRegistry.matchesRoutePath,
       };
+      onChange(state.authority);
       return;
     }
 
     state.authority = null;
+    onChange(state.authority);
     if (!canUseLegacyRouteRegistry()) return;
 
     void loadRoutesSource()
@@ -64,11 +73,13 @@ function createRouteRegistry(): RouteRegistry {
             routeMatcher: latestMountedRegistry.matches,
             routePathMatcher: latestMountedRegistry.matchesRoutePath,
           };
+          onChange(state.authority);
           return;
         }
         if (!canUseLegacyRouteRegistry()) return;
 
         state.authority = { kind: 'legacy', routePaths };
+        onChange(state.authority);
       });
   }
 
@@ -120,10 +131,55 @@ function hasScrollTarget(fragment: string): boolean {
   return document.getElementById(id) !== null || document.getElementsByName(id).length > 0;
 }
 
+/** The feature routes that are still unbuilt, so their links get the icon. */
+function unbuiltFeatureRoutes(
+  features: ReadonlyMap<string, FeaturePrompt>,
+  authority: RouteAuthority | null,
+): string[] {
+  if (authority === null) return [];
+  return [...features.keys()].filter((route: string): boolean =>
+    unbuiltPathForHref(route, {
+      routeAuthority: authority,
+      currentPathname: window.location.pathname,
+      hasAnchor: (): boolean => false,
+      inSiteNavigation: false,
+    }) !== null);
+}
+
+/**
+ * Builder preview only. A click on a link to a page that is not built yet
+ * offers to build it. When `docs/feature-prompts.json` names that route, the
+ * click shows the feature's prompt instead, and every link to the route is
+ * marked with a small icon.
+ */
 export function registerUnbuiltLinkInterceptListener(): () => void {
   if (!isFramedByBuilder()) return NOOP_CLEANUP;
 
-  const registry: RouteRegistry = createRouteRegistry();
+  const host: FeaturePromptHost = createFeaturePromptHost();
+  const features: {
+    current: ReadonlyMap<string, FeaturePrompt>;
+    authority: RouteAuthority | null;
+    generation: number;
+  } = { current: new Map(), authority: null, generation: 0 };
+  const refreshBadges = (): void => {
+    host.setBadgedRoutes(unbuiltFeatureRoutes(features.current, features.authority));
+  };
+  // The planner can rewrite the features file at any time, so each route
+  // refresh reads it again.
+  const reloadFeatures = (): void => {
+    features.generation += 1;
+    const capturedGeneration: number = features.generation;
+    void loadFeaturePrompts().then((loaded: Map<string, FeaturePrompt>): void => {
+      if (capturedGeneration !== features.generation) return;
+      features.current = loaded;
+      refreshBadges();
+    });
+  };
+  const registry: RouteRegistry = createRouteRegistry((authority: RouteAuthority | null): void => {
+    features.authority = authority;
+    refreshBadges();
+    reloadFeatures();
+  });
 
   const handleClick = (event: MouseEvent): void => {
     if (event.button !== 0 || isModifiedClick(event)) return;
@@ -168,11 +224,17 @@ export function registerUnbuiltLinkInterceptListener(): () => void {
         ? fragment
         : undefined;
 
-    const sourceDevContext: BusDevContext | undefined = extractDevContext(anchor);
-
     event.preventDefault();
     // stopPropagation needed: react-router <Link> ignores defaultPrevented
     event.stopPropagation();
+
+    const feature: FeaturePrompt | undefined = features.current.get(featureRouteKey(path));
+    if (feature !== undefined) {
+      host.open(feature);
+      return;
+    }
+
+    const sourceDevContext: BusDevContext | undefined = extractDevContext(anchor);
 
     const detail: UnbuiltPageClickDetail = {
       path,
@@ -189,7 +251,9 @@ export function registerUnbuiltLinkInterceptListener(): () => void {
   document.addEventListener('click', handleClick, true);
 
   return (): void => {
+    features.generation += 1;
     registry.dispose();
+    host.dispose();
     document.removeEventListener('click', handleClick, true);
   };
 }

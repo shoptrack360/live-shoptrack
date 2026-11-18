@@ -68,10 +68,14 @@ type PluginState = PluginPass & {
 };
 
 interface IterationFrame {
-  paramName: string;
+  bindings: Map<string, { local: Identifier; path: (string | number)[] }>;
   pathBase: string;
+  scope: NodePath['scope'];
   // Set only for a duplicated-array frame (see resolveDuplicatedSpreadListBase) — the base's `.length`.
   dupLengthExpr?: Expression;
+  requiresItemId: boolean;
+  item?: Expression;
+  paramName?: string;
 }
 
 const CONTENT_MODULE = 'virtual:content';
@@ -115,6 +119,51 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     return attrs.some(
       (attr) => t.isJSXAttribute(attr) && t.isJSXIdentifier(attr.name) && attr.name.name === name,
     );
+  }
+
+  function effectiveImageSourceExpression(opening: JSXElement['openingElement']): Expression | null {
+    for (let index: number = opening.attributes.length - 1; index >= 0; index -= 1) {
+      const attribute: types.JSXAttribute | types.JSXSpreadAttribute = opening.attributes[index];
+      if (t.isJSXSpreadAttribute(attribute)) return null;
+      if (!t.isJSXAttribute(attribute) || !t.isJSXIdentifier(attribute.name, { name: 'src' })) continue;
+      return t.isJSXExpressionContainer(attribute.value) && t.isExpression(attribute.value.expression)
+        ? attribute.value.expression : null;
+    }
+    return null;
+  }
+
+  // Attribute only a single URL whose value is a content scalar. Transformed
+  // URLs, multiple layers and style spreads cannot safely identify that scalar.
+  function backgroundImageExpression(opening: JSXElement['openingElement']): Expression | null {
+    if (opening.attributes.some((attr: types.JSXAttribute | types.JSXSpreadAttribute): boolean => t.isJSXSpreadAttribute(attr))) return null;
+    const styles: types.JSXAttribute[] = opening.attributes.filter((attr: types.JSXAttribute | types.JSXSpreadAttribute): attr is types.JSXAttribute =>
+      t.isJSXAttribute(attr) && t.isJSXIdentifier(attr.name, { name: 'style' }));
+    if (styles.length !== 1) return null;
+    const style: types.JSXAttribute = styles[0];
+    if (!t.isJSXExpressionContainer(style.value) || !t.isObjectExpression(style.value.expression)) return null;
+    const properties: types.ObjectExpression['properties'] = style.value.expression.properties;
+    if (properties.some((prop: types.ObjectExpression['properties'][number]): boolean => !t.isObjectProperty(prop) || prop.computed)) return null;
+    const backgrounds: types.ObjectProperty[] = properties.filter((prop: types.ObjectExpression['properties'][number]): prop is types.ObjectProperty =>
+      t.isObjectProperty(prop) && (t.isIdentifier(prop.key, { name: 'backgroundImage' }) || t.isStringLiteral(prop.key, { value: 'backgroundImage' }) ||
+        t.isIdentifier(prop.key, { name: 'background' }) || t.isStringLiteral(prop.key, { value: 'background' })));
+    if (backgrounds.length !== 1) return null;
+    const value: types.ObjectProperty['value'] = backgrounds[0].value;
+    let prefix: string | null = null;
+    let suffix: string | null = null;
+    let source: types.Node | null = null;
+    if (t.isTemplateLiteral(value) && value.expressions.length === 1) {
+      prefix = value.quasis[0].value.cooked ?? null;
+      suffix = value.quasis[1].value.cooked ?? null;
+      source = value.expressions[0];
+    } else if (t.isBinaryExpression(value, { operator: '+' }) && t.isStringLiteral(value.right) &&
+      t.isBinaryExpression(value.left, { operator: '+' }) && t.isStringLiteral(value.left.left)) {
+      prefix = value.left.left.value;
+      suffix = value.right.value;
+      source = value.left.right;
+    }
+    const isSingleUrl: boolean = (prefix === 'url(' && suffix === ')') ||
+      (prefix === 'url("' && suffix === '")') || (prefix === "url('" && suffix === "')");
+    return isSingleUrl && t.isExpression(source) ? source : null;
   }
 
   function ensurePreLineStyle(openingElement: JSXElement['openingElement']): void {
@@ -336,24 +385,42 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
   function buildConcreteContentKey(
     template: string,
     frames: IterationFrame[],
+    scope: NodePath['scope'],
   ): {
-    key: types.ConditionalExpression;
-    readonly: types.ConditionalExpression;
-    itemIdInvalid: types.ConditionalExpression;
+    key: Expression;
+    readonly: Expression;
+    itemIdInvalid: Expression;
   } {
     const segments: string[] = template.split('[]');
     const reversedFrames: IterationFrame[] = [...frames].reverse();
-    const items: Identifier[] = segments.slice(1).map(
-      (_segment: string, index: number): Identifier => {
+    const matchingFrames: (IterationFrame | undefined)[] = segments.slice(1).map(
+      (_segment: string, index: number): IterationFrame | undefined => {
         const prefix: string = segments.slice(0, index + 1).join('[]');
-        const frame: IterationFrame = reversedFrames.find(
-          (candidate: IterationFrame): boolean => candidate.pathBase === prefix,
-        )!;
-        return t.identifier(frame.paramName);
+        return reversedFrames.find((candidate: IterationFrame): boolean => candidate.pathBase === prefix);
       },
     );
-    const ids: types.MemberExpression[] = items.map((item: Identifier): types.MemberExpression =>
-      t.memberExpression(t.cloneNode(item), t.identifier('id'))
+    const hasUnavailableItem: boolean = matchingFrames.some((frame: IterationFrame | undefined): boolean => {
+      if (!frame?.item) return true;
+      const names: string[] = [];
+      t.traverseFast(frame.item, (node: types.Node): void => {
+        if (t.isIdentifier(node)) names.push(node.name);
+      });
+      return names.some((name: string): boolean => {
+        const binding: Binding | undefined = scope.getBinding(name);
+        return binding !== frame.scope.getBinding(name) || binding?.constant === false || (!!binding && isMutationUnsafe(binding));
+      });
+    });
+    if (hasUnavailableItem) return {
+      key: t.identifier('undefined'),
+      readonly: t.stringLiteral('true'),
+      itemIdInvalid: t.identifier('undefined'),
+    };
+    const items: Expression[] = matchingFrames.map((frame: IterationFrame | undefined): Expression =>
+      frame?.item ? t.cloneNode(frame.item) : t.unaryExpression('void', t.numericLiteral(0)),
+    );
+    const ids: Expression[] = items.map((item: Expression): Expression =>
+      t.isIdentifier(item) ? t.memberExpression(t.cloneNode(item), t.identifier('id'))
+        : t.optionalMemberExpression(t.cloneNode(item), t.identifier('id'), false, true)
     );
 
     // Third copy of the id charset rule, and the only one a `ID_CHARSET` grep misses — here it is
@@ -361,7 +428,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     // holds the runtime copy; change all three together. This copy runs in the customer's browser
     // while the server re-verifies a repair against its own, so a stricter copy here stamps
     // `data-dev-item-id-invalid` on an id the server then refuses as already fine — a dead end.
-    const validIds: Expression[] = ids.map((id: types.MemberExpression): Expression =>
+    const validIds: Expression[] = ids.map((id: Expression): Expression =>
       t.logicalExpression(
         '&&',
         t.binaryExpression('===', t.unaryExpression('typeof', t.cloneNode(id)), t.stringLiteral('string')),
@@ -376,7 +443,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
         t.logicalExpression('&&', current, validId),
       validIds[0]!,
     );
-    const invalidObjectIds: Expression[] = items.map((item: Identifier, index: number): Expression =>
+    const invalidObjectIds: Expression[] = items.map((item: Expression, index: number): Expression =>
       t.logicalExpression(
         '&&',
         t.logicalExpression(
@@ -398,7 +465,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
         : `]${segment}${index < segments.length - 1 ? '[@' : ''}`;
       return t.templateElement({ raw: value, cooked: value }, index === segments.length - 1);
     });
-    const key: types.TemplateLiteral = t.templateLiteral(quasis, ids.map((id: types.MemberExpression): types.MemberExpression =>
+    const key: types.TemplateLiteral = t.templateLiteral(quasis, ids.map((id: Expression): Expression =>
       t.cloneNode(id)
     ));
     // Same expression today, returned separately on purpose. `data-dev-content-readonly` is
@@ -426,8 +493,8 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     if (!t.isIdentifier(node.callee.property, { name: 'map' })) return null;
     const cb = node.arguments[0];
     if (!cb || (!t.isArrowFunctionExpression(cb) && !t.isFunctionExpression(cb))) return null;
-    const first = cb.params[0];
-    if (!t.isIdentifier(first)) return null;
+    const first: types.FunctionParameter | undefined = cb.params[0];
+    if (!first || (!t.isIdentifier(first) && !t.isObjectPattern(first) && !t.isArrayPattern(first) && !t.isAssignmentPattern(first))) return null;
     // Resolve the iterated chain to a content path. This handles both a direct
     // content root (`menu.categories` → `menu.categories`) and a NESTED map over
     // an outer loop param (`cat.items` → `menu.categories[].items`), so nested
@@ -451,11 +518,52 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     }
     const resolvedPathBase: string | undefined = pathBase ?? duplicated?.pathBase;
     if (!resolvedPathBase) return null;
-    return {
-      paramName: first.name,
-      pathBase: resolvedPathBase,
-      ...(duplicated ? { dupLengthExpr: duplicated.lengthExpr } : {}),
-    };
+    const bindings: IterationFrame['bindings'] = new Map();
+    const pending: Array<{ node: types.Node; path: (string | number)[] }> = [{ node: first, path: [] }];
+    // Visit each pattern node once. Rest/computed properties cannot identify a
+    // single stored field; leave those bindings unattributed.
+    while (pending.length > 0) {
+      const entry: { node: types.Node; path: (string | number)[] } = pending.pop()!;
+      if (t.isIdentifier(entry.node)) {
+        bindings.set(entry.node.name, { local: entry.node, path: entry.path });
+      } else if (t.isAssignmentPattern(entry.node)) {
+        pending.push({ node: entry.node.left, path: entry.path });
+      } else if (t.isObjectPattern(entry.node)) {
+        for (const property of entry.node.properties) {
+          if (!t.isObjectProperty(property) || property.computed) continue;
+          const key: string | null = t.isIdentifier(property.key) ? property.key.name
+            : t.isStringLiteral(property.key) ? property.key.value : null;
+          if (key !== null && /^[A-Za-z_$][\w$]*$/.test(key)) {
+            pending.push({ node: property.value, path: [...entry.path, key] });
+          }
+        }
+      } else if (t.isArrayPattern(entry.node)) {
+        entry.node.elements.forEach((element: types.ArrayPattern['elements'][number], index: number): void => {
+          if (element) pending.push({ node: element, path: [...entry.path, index] });
+        });
+      }
+    }
+    return { bindings, pathBase: resolvedPathBase, scope: (path.get('arguments.0') as NodePath).scope, requiresItemId: isDerivedCollection(node.callee.object as Expression, scope),
+      ...(t.isIdentifier(first) ? { paramName: first.name, item: t.identifier(first.name) } : {}),
+      ...(duplicated ? { dupLengthExpr: duplicated.lengthExpr } : {}) };
+  }
+
+  // A displayed index cannot address storage after filtering/slicing,
+  // including through a local alias. Keep attribution, but require an item ID.
+  function isDerivedCollection(node: Expression, scope?: NodePath['scope'] | null, depth = 0): boolean {
+    if (depth >= 8) return true;
+    if (t.isCallExpression(node) || t.isOptionalCallExpression(node)) return true;
+    if (t.isLogicalExpression(node)) return isDerivedCollection(node.left, scope, depth + 1);
+    if (t.isMemberExpression(node) || t.isOptionalMemberExpression(node)) {
+      return isDerivedCollection(node.object as Expression, scope, depth + 1);
+    }
+    if (t.isIdentifier(node)) {
+      const bindingPath: NodePath | undefined = scope?.getBinding(node.name)?.path;
+      if (bindingPath?.isVariableDeclarator() && bindingPath.node.init) {
+        return isDerivedCollection(bindingPath.node.init, bindingPath.scope, depth + 1);
+      }
+    }
+    return false;
   }
 
   // Unlike isAnyMapCall below, matches a named-callback `.map()` too — a rendered list either way.
@@ -585,18 +693,49 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
       cb.params.push(t.identifier(idxParamName));
     }
 
-    const firstParam = cb.params[0];
-    const itemParamName =
-      firstParam !== undefined && t.isIdentifier(firstParam) ? firstParam.name : null;
+    // Read the actual mapped item, independently of destructured fields/defaults.
+    // Adding `id` to an object pattern would change the value of its rest binding.
+    const firstParam: types.FunctionParameter = cb.params[0];
+    const cbPath: NodePath = mapPath.get('arguments.0') as NodePath;
+    if (!t.isIdentifier(firstParam) && cb.params.length === 2) {
+      cb.params.push(t.identifier(cbPath.scope.generateUid('airoItems')));
+    }
+    const thirdParam: types.FunctionParameter | undefined = cb.params[2];
+    const firstBinding: Binding | undefined = t.isIdentifier(firstParam) ? cbPath.scope.getBinding(firstParam.name) : undefined;
+    const thirdBinding: Binding | undefined = t.isIdentifier(thirdParam) ? cbPath.scope.getBinding(thirdParam.name) : undefined;
+    const hasStableItemIndex: boolean = cbPath.scope.getBinding(idxParamName)?.constant !== false;
+    const hasStableItemAccess: boolean = t.isIdentifier(firstParam)
+      ? firstBinding?.constant !== false && (!firstBinding || !isMutationUnsafe(firstBinding)) : (
+      t.isIdentifier(thirdParam) &&
+      hasStableItemIndex &&
+      thirdBinding?.constant !== false &&
+      (!thirdBinding || !isMutationUnsafe(thirdBinding))
+    );
+    frame.item = t.isIdentifier(firstParam) && hasStableItemAccess ? t.identifier(firstParam.name)
+      : t.isIdentifier(thirdParam) && hasStableItemAccess ? t.memberExpression(t.identifier(thirdParam.name), t.identifier(idxParamName), true) : undefined;
+    const itemId: Expression | null = t.isIdentifier(firstParam) && hasStableItemAccess
+      ? t.memberExpression(t.identifier(firstParam.name), t.identifier('id'))
+      : t.isIdentifier(thirdParam) && hasStableItemAccess
+        ? t.optionalMemberExpression(
+          t.memberExpression(t.identifier(thirdParam.name), t.identifier(idxParamName), true),
+          t.identifier('id'), false, true,
+        )
+        : null;
+    const itemIndex: Expression = !hasStableItemAccess || !hasStableItemIndex
+      ? t.unaryExpression('void', t.numericLiteral(0)) : frame.requiresItemId
+      ? itemId
+        ? t.conditionalExpression(t.cloneNode(itemId), t.identifier(idxParamName), t.unaryExpression('void', t.numericLiteral(0)))
+        : t.unaryExpression('void', t.numericLiteral(0))
+      : t.identifier(idxParamName);
 
     for (const root of roots) {
       const attrs = root.openingElement.attributes;
       // Guard: skip if already carries data-dev-content-list (e.g. manual ContentListContext)
       if (hasAttr(attrs, 'data-dev-content-list')) continue;
       // Wrap a duplicated-array frame's index back into the real array's range, so both copies of an item share a key.
-      const indexExpr: Expression = frame.dupLengthExpr
+      const indexExpr: Expression = frame.dupLengthExpr && hasStableItemAccess && hasStableItemIndex
         ? t.binaryExpression('%', t.identifier(idxParamName), t.cloneNode(frame.dupLengthExpr))
-        : t.identifier(idxParamName);
+        : t.cloneNode(itemIndex);
       attrs.push(
         t.jsxAttribute(t.jsxIdentifier('data-dev-content-list'), t.stringLiteral(frame.pathBase)),
         t.jsxAttribute(
@@ -604,15 +743,12 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
           t.jsxExpressionContainer(indexExpr),
         ),
       );
-      // Defensive: analyzeMapCall already gated on `t.isIdentifier(first)`, so
-      // itemParamName should always be non-null here. But injectListAttrs is safe
-      // if that invariant ever loosens (e.g., a new call site, a relaxed gate).
-      if (itemParamName !== null && !hasAttr(attrs, 'data-dev-item-id')) {
+      if (itemId && !hasAttr(attrs, 'data-dev-item-id')) {
         attrs.push(
           t.jsxAttribute(
             t.jsxIdentifier('data-dev-item-id'),
             t.jsxExpressionContainer(
-              t.memberExpression(t.identifier(itemParamName), t.identifier('id')),
+              t.cloneNode(itemId),
             ),
           ),
         );
@@ -717,11 +853,12 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
       return renderChain([binding.canonicalRoot, ...rest]);
     }
     for (let i = s.mapStack.length - 1; i >= 0; i--) {
-      if (s.mapStack[i].paramName === root) {
-        const rest = chain.slice(1);
-        return rest.length === 0
-          ? `${s.mapStack[i].pathBase}[]`
-          : `${s.mapStack[i].pathBase}[].${renderChain(rest)}`;
+      const frame: IterationFrame = s.mapStack[i];
+      const binding: { local: Identifier; path: (string | number)[] } | undefined = frame.bindings.get(root);
+      const scopedBinding: Binding | undefined = scope?.getBinding(root);
+      if (binding && scopedBinding?.identifier === binding.local && scopedBinding.constant) {
+        const suffix: string = renderChain(['_', ...binding.path, ...chain.slice(1)]).slice(1);
+        return `${frame.pathBase}[]${suffix}`;
       }
     }
     // Alias-following: `const book = catalog[0]; book.retailers.map(...)`
@@ -766,7 +903,6 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
       t.isIdentifier(node, { name: 'undefined' });
   }
 
-  // `requireProvablyEmpty` defaults to lenient; only duplicate-index math callers need `true`.
   function stripContentFallback(
     node: Expression,
     s: PluginState,
@@ -810,7 +946,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
         return true;
       }
 
-      if (!computed && propertyName !== 'length') return false;
+      if (!computed && propertyName !== 'length' && propertyName !== 'id') return false;
       const writer = parent.parentPath;
       if (writer?.isAssignmentExpression() && writer.node.left === parent.node) return true;
       if (writer?.isUpdateExpression() && writer.node.argument === parent.node) return true;
@@ -1036,14 +1172,28 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
 
     const frame = analyzeMapCall(path, state);
     if (frame) {
-      if (
-        isDevBuild() &&
-        state.mapStack.some((parent: IterationFrame): boolean => parent.paramName === frame.paramName)
-      ) {
+      if (isDevBuild()) {
         const cbPath: NodePath = path.get('arguments.0') as NodePath;
-        const uniqueParamName: string = cbPath.scope.generateUid(frame.paramName);
-        cbPath.scope.rename(frame.paramName, uniqueParamName);
-        frame.paramName = uniqueParamName;
+        const ancestorItemNames: Set<string> = new Set();
+        for (const parent of state.mapStack) {
+          if (!parent.item) continue;
+          t.traverseFast(parent.item, (node: types.Node): void => {
+            if (t.isIdentifier(node)) ancestorItemNames.add(node.name);
+          });
+        }
+        for (const name of ancestorItemNames) {
+          if (!cbPath.scope.getOwnBinding(name)) continue;
+          const uniqueName: string = cbPath.scope.generateUid(name);
+          cbPath.scope.rename(name, uniqueName);
+          const binding: { local: Identifier; path: (string | number)[] } | undefined = frame.bindings.get(name);
+          const renamed: Identifier | undefined = cbPath.scope.getOwnBinding(uniqueName)?.identifier;
+          frame.bindings.delete(name);
+          if (binding && renamed) frame.bindings.set(uniqueName, { ...binding, local: renamed });
+          if (frame.paramName === name) {
+            frame.paramName = uniqueName;
+            frame.item = t.identifier(uniqueName);
+          }
+        }
       }
       state.mapFrames.set(path.node, frame);
       state.mapStack.push(frame);
@@ -1278,9 +1428,23 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
           }
 
           // Content key attribution
+          const backgroundExpression: Expression | null = isDevBuild() && isNativeTagParent(openingElement)
+            ? backgroundImageExpression(openingElement) : null;
+          const backgroundKey: string | null = backgroundExpression
+            ? resolveContentKey(backgroundExpression, state, path.scope, 0, false) : null;
+          if (backgroundKey && backgroundExpression && !hasAttr(openingElement.attributes, 'data-dev-background-image-key')) {
+            openingElement.attributes.push(
+              t.jsxAttribute(t.jsxIdentifier('data-dev-background-image-key'), t.stringLiteral(backgroundKey)),
+              t.jsxAttribute(t.jsxIdentifier('data-dev-background-image-value'), t.jsxExpressionContainer(t.cloneNode(backgroundExpression))),
+            );
+          }
           const expressionContainer = pickSoleExpressionContainer(path.node);
           const expression = expressionContainer?.expression as Expression | undefined;
-          const contentKey = expression ? resolveContentKey(expression, state, path.scope) : null;
+          const imageExpression: Expression | null = rawTagName === 'img'
+            ? effectiveImageSourceExpression(openingElement) : null;
+          const contentKey: string | null = imageExpression
+            ? resolveContentKey(imageExpression, state, path.scope, 0, false)
+            : expression ? resolveContentKey(expression, state, path.scope) : null;
           const derivedContentKey =
             isDevBuild() && !contentKey && expression
               ? resolveDerivedContentKey(expression, path, state)
@@ -1354,6 +1518,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
               const concrete: ReturnType<typeof buildConcreteContentKey> = buildConcreteContentKey(
                 contentKey,
                 state.mapStack,
+                path.scope,
               );
               openingElement.attributes.push(
                 t.jsxAttribute(

@@ -23,7 +23,7 @@ import {
 import { trySaveContentEdit } from "../utils/save-text-edit";
 import { setInlineEditActive } from "../utils/inline-edit-activity";
 import { generateUniqueId } from "../utils/crypto-utils";
-import { classifyDeleteStrategy, dispatchElementDelete } from "../utils/delete-strategy";
+import { classifyDeleteStrategy, DELETE_DISPATCH_RESULT, dispatchElementDelete } from "../utils/delete-strategy";
 import { resolveHoverableAnchorAtPoint } from "./useImageHoverDetection";
 import InlineLexicalEditor from "../components/InlineLexicalEditor";
 import { htmlToJsxStructured } from "../utils/html-to-jsx";
@@ -657,8 +657,8 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       // restore rather than commit an empty edit.
       if (!newText.trim()) {
         const deleteStrategy = classifyDeleteStrategy(element);
-        if (deleteStrategy) {
-          dispatchElementDelete(element, deleteStrategy);
+        if (dispatchElementDelete(element, deleteStrategy) === DELETE_DISPATCH_RESULT.Refused) {
+          send({ type: "MEDIA_DELETE_UNSUPPORTED" });
         }
         silentCleanup(element);
         return;

@@ -178,6 +178,8 @@ export interface BusElementDeletePayload {
   skipAst?: boolean;
   /** Set for an image rendered from a markdown content file; the server edits that file directly. */
   contentFileImage?: BusContentFileImage;
+  /** Present only on DELETE_CONTENT_IMAGE; null refuses an unattributed image without deleting shared JSX. */
+  contentField?: { contentKey: string; expectedCurrent: string } | null;
 }
 
 export interface BusMediaRepositionPayload {
@@ -327,6 +329,7 @@ export interface BusEventMap {
   };
   REPLACE_IMAGE: { data?: BusAiEditContextPayload };
   DELETE_ELEMENT: { data: BusElementDeletePayload };
+  DELETE_CONTENT_IMAGE: { data: BusElementDeletePayload & { contentField: { contentKey: string; expectedCurrent: string } | null } };
   DELETE_BACKGROUND_IMAGE: { data: BusElementDeletePayload };
   MEDIA_DELETE_UNSUPPORTED: object;
   DELETE_CONTENT_ITEM: { data: { collectionKey: string; itemId: string | null; itemIndex: number | null } };
@@ -358,6 +361,13 @@ export interface BusEventMap {
   "request-processing-state": object;
   "request-media-edit-lock": object;
   "build-page-request": { pathToBuild: string; sourceHref?: string; sourceDevContext?: BusDevContext; requestId?: string };
+  /**
+   * The customer chose "Build this" on a link to a feature that is not built
+   * yet. `route` and `prompt` come from docs/feature-prompts.json. The prompt is
+   * sent as the next chat message, with the route as its build target.
+   * Older Builders do not register this type and never reply.
+   */
+  "feature-prompt-request": { route: string; featureName: string; prompt: string; requestId: string };
   "build-error-fix-request": {
     appId: string;
     errorMessage: string;

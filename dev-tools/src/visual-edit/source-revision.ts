@@ -3,9 +3,10 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { constants, type Stats } from 'node:fs'
 import { open, readdir, type FileHandle } from 'node:fs/promises'
 import { relative, resolve, sep } from 'node:path'
+import { URLSearchParams } from 'node:url'
 import type { HtmlTagDescriptor, ViteDevServer } from 'vite'
-import { installRenderReceipts } from './render-receipts'
-import { cssReceiptProperty } from './receipt-transform'
+import { installRenderReceipts } from './render-receipts.js'
+import { cssReceiptProperty } from './receipt-transform.js'
 
 interface Snapshot { revision: string; files: Map<string, string> }
 interface SourceRevisionTracker {

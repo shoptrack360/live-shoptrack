@@ -182,9 +182,9 @@ export default function DevelopmentMode() {
     [openToolbarFor]
   );
 
-  // Keep the frozen ref up to date whenever hover/toolbar state changes, except
-  // during quick-edit input where the anchor must stay on the clicked element.
-  if (!quickEditActive && hoveredElement) {
+  // Toolbar mode blocks hover drift in useImageHoverDetection, so a new anchor
+  // there is an explicit selection. Auxiliary inputs keep their frozen anchor.
+  if ((!quickEditActive || toolbarMode) && hoveredElement) {
     frozenElementRef.current = hoveredElement;
   }
 

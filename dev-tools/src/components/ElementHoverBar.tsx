@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { type BusAiEditContextPayload, type BusElementInfo, type BusManualEditActionPayload, send } from "../utils/eventBus";
+import { type BusAiEditContextPayload, type BusElementDeletePayload, type BusElementInfo, type BusManualEditActionPayload, send } from "../utils/eventBus";
 import { setCarouselSlotEdit, setCarouselToolbarPause } from "../utils/carousel-slot-edit";
 import { hasActiveCarouselTimers } from "../utils/edit-mode-timer-pause";
 import { openMediaSlotDialogForElement } from "../utils/open-media-slot-dialog";
@@ -18,7 +18,7 @@ import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Expand, Image
 import { isClickable, isTextElement, isTextBlockElement, isListElement, isTextFixSaveable } from "../utils/element-detection";
 import { findEditableContainer } from "../utils/text-editing-helpers";
 import { findSelectableContainerAncestor, isSelectableContainer } from "../utils/container-selection";
-import { classifyDeleteStrategy, dispatchElementDelete, wouldSendUnidentifiedGalleryImage, type DeleteStrategy } from "../utils/delete-strategy";
+import { classifyDeleteStrategy, DELETE_DISPATCH_RESULT, dispatchElementDelete, wouldSendUnidentifiedGalleryImage, type DeleteStrategy } from "../utils/delete-strategy";
 import { followClickableElement, resolveFollowTarget } from "../utils/link-follow";
 import {
   clipBoundsToParent,
@@ -657,18 +657,12 @@ export default function ElementHoverBar({
       return;
     }
     const strategy: DeleteStrategy | null = backgroundOnly ? null : classifyDeleteStrategy(el);
-    // Non-image elements the classifier can't route are not deletable. Images
-    // fall through to direct media deletion below even when unclassified
-    // (e.g. media slots without data-dev-file), preserving existing behavior.
-    if ((!strategy && !hoveredIsImage) || wouldSendUnidentifiedGalleryImage(el, strategy)) {
-      setToolbarMode(false);
-      return;
+    const dispatchResult = backgroundOnly ? DELETE_DISPATCH_RESULT.Deferred
+      : dispatchElementDelete(el, strategy, { deferDirectDelete: true });
+    if (dispatchResult === DELETE_DISPATCH_RESULT.Refused) {
+      send({ type: "MEDIA_DELETE_UNSUPPORTED" });
     }
-
-    // content-item / conformable-item / content-file-image / agent-fallback — route
-    // them through the shared dispatcher so this and the text-clear path stay in sync.
-    if (strategy && strategy.type !== "static-leaf" && strategy.type !== "container") {
-      dispatchElementDelete(el, strategy);
+    if (dispatchResult !== DELETE_DISPATCH_RESULT.Deferred || (!strategy && !hoveredIsImage)) {
       setToolbarMode(false);
       return;
     }
@@ -691,19 +685,28 @@ export default function ElementHoverBar({
       preciseSelector,
       devContext,
     };
-    send({
-      type: backgroundOnly ? "DELETE_BACKGROUND_IMAGE" : "DELETE_ELEMENT",
-      data: {
-        selector: preciseSelector,
-        preciseSelector,
-        devContext,
-        elementInfo,
-        isVideo: capturedIsVideo,
-        imageUrl: capturedImageUrl,
-        alt: imgEl?.alt || undefined,
-        ...(strategy?.type === "container" ? { forceContainer: true } : {}),
-      },
-    });
+    const deletePayload: BusElementDeletePayload = {
+      selector: preciseSelector,
+      preciseSelector,
+      devContext,
+      elementInfo,
+      isVideo: capturedIsVideo,
+      imageUrl: capturedImageUrl,
+      alt: imgEl?.alt || undefined,
+      ...(strategy?.type === "container" ? { forceContainer: true } : {}),
+    };
+    if (backgroundOnly) {
+      send({ type: "DELETE_BACKGROUND_IMAGE", data: deletePayload });
+    } else if (strategy?.type === "content-image") {
+      // A distinct event makes an older builder ignore this operation rather
+      // than accidentally interpreting a field deletion as shared AST removal.
+      send({ type: "DELETE_CONTENT_IMAGE", data: {
+        ...deletePayload,
+        contentField: { contentKey: strategy.contentKey, expectedCurrent: strategy.expectedCurrent },
+      } });
+    } else {
+      send({ type: "DELETE_ELEMENT", data: deletePayload });
+    }
     setToolbarMode(false);
   }, []);
 
