@@ -2,7 +2,12 @@ import { generateUniqueId } from './utils/crypto-utils';
 import { send, type BusDevContext } from './utils/eventBus';
 import { isOriginAllowed } from './utils/postMessage';
 
-const BUILD_PAGE_REQUEST_TIMEOUT_MS: number = 5_000;
+/**
+ * How long the preview waits for the Builder's reply before it shows "we could not confirm it". The
+ * Builder replies after its chat send returns, and that send can take several seconds on a cold agent
+ * or while it reopens the chat stream, so a short wait showed that state for requests that went through.
+ */
+const BUILD_PAGE_REQUEST_TIMEOUT_MS: number = 20_000;
 
 export type BuildPageRequestOutcome = 'accepted' | 'rejected' | 'unconfirmed';
 
