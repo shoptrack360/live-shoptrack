@@ -24,7 +24,8 @@ const HMR_LIVENESS_PROBE_ID_MAX_LENGTH: number = 128;
 const MAX_EDIT_HOLD_MS: number = 20 * 60 * 1000;
 
 /**
- * Suppresses Vite HMR updates while an agent turn is in progress.
+ * Suppresses Vite HMR updates during Develop turns. Airo sessions explicitly
+ * opt into native HMR through the existing processing-state relay.
  *
  * Signal path: builder postMessage(AGENT_PROCESSING_STATE) → iframe error-client.ts
  * → import.meta.hot.send('airo:hmr-gate') → this plugin's configureServer handler.
@@ -51,6 +52,8 @@ const MAX_EDIT_HOLD_MS: number = 20 * 60 * 1000;
 export function hmrGatePlugin(): Plugin {
   const bootId: string = randomUUID();
   const activeClients: Set<WsSocket> = new Set<WsSocket>();
+  const liveClients = new Set<WsSocket>();
+  const liveEditHold: { timer?: ReturnType<typeof setTimeout> } = {};
   // Clients with an inline edit currently open/saving block checkpoints and
   // reloads. This does not suppress ordinary HMR on its own (handleHotUpdate still
   // gates purely on activeClients, so the content-save re-render is unaffected).
@@ -66,7 +69,41 @@ export function hmrGatePlugin(): Plugin {
   // turn (re)activates the gate.
   let heldMs: number = 0;
 
+  function clearLiveEditHoldTimer(): void {
+    if (liveEditHold.timer !== undefined) clearTimeout(liveEditHold.timer);
+    delete liveEditHold.timer;
+  }
+
+  function armLiveEditHoldTimer(server: ViteDevServer): void {
+    // Keep idle edits protected. Start the cap only when a reload is waiting.
+    if (suppressedCount === 0 || ![...editHoldClients].some(socket => liveClients.has(socket))) {
+      clearLiveEditHoldTimer();
+      return;
+    }
+    if (liveEditHold.timer !== undefined) return;
+    liveEditHold.timer = setTimeout((): void => {
+      clearLiveEditHoldTimer();
+      // Develop's gate and inline editors retain their existing recovery policy.
+      if (
+        activeClients.size > 0 ||
+        [...editHoldClients].some(socket => !liveClients.has(socket))
+      ) return;
+      if (suppressedCount === 0) return;
+      const count: number = suppressedCount;
+      editHoldClients.clear();
+      suppressedCount = 0;
+      checkpoint.pending.clear();
+      delete application.awaiting;
+      checkpoint.reloadRequired = false;
+      server.config.logger.warn('[airo-hmr-gate] inline edit hold expired with a pending reload');
+      server.ws.send('airo:hmr-gate-timeout', { suppressedCount: count });
+      server.ws.send('airo:hmr-catchup-reload', { reason: 'edit-hold-timeout' });
+    }, MAX_EDIT_HOLD_MS);
+  }
+
   function maybeReload(server: ViteDevServer): void {
+    if (editHoldClients.size === 0) clearLiveEditHoldTimer();
+    else armLiveEditHoldTimer(server);
     if (activeClients.size > 0 || editHoldClients.size > 0) return;
     if (safetyTimer !== null) {
       clearTimeout(safetyTimer);
@@ -87,6 +124,7 @@ export function hmrGatePlugin(): Plugin {
     closeHandled.add(socket);
     socket.once('close', () => {
       activeClients.delete(socket);
+      liveClients.delete(socket);
       editHoldClients.delete(socket);
       if (application.awaiting?.socket === socket) delete application.awaiting;
       maybeReload(server);
@@ -165,6 +203,7 @@ export function hmrGatePlugin(): Plugin {
           if (typeof payload !== 'string' && payload.type === 'full-reload' && (activeClients.size > 0 || editHoldClients.size > 0 || checkpoint.flushing)) {
             checkpoint.reloadRequired = true;
             suppressedCount++;
+            armLiveEditHoldTimer(server);
             send('airo:checkpoint-invalidated', { reason: 'reload_required' });
             return;
           }
@@ -222,8 +261,12 @@ export function hmrGatePlugin(): Plugin {
         response.end(JSON.stringify({ bootId, heartbeatSupported: true }));
       });
 
-      server.ws.on('airo:hmr-gate', (data: { active?: boolean }, client: WebSocketClient) => {
-        if (data?.active) {
+      server.ws.on('airo:hmr-gate', (data: { active?: boolean; liveHmr?: boolean }, client: WebSocketClient) => {
+        if (data?.liveHmr === true) liveClients.add(client.socket);
+        else liveClients.delete(client.socket);
+        ensureCloseCleanup(server, client.socket);
+        armLiveEditHoldTimer(server);
+        if (data?.active && data.liveHmr !== true) {
           activateForClient(server, client.socket);
         } else {
           deactivateForClient(server, client.socket);
@@ -244,6 +287,7 @@ export function hmrGatePlugin(): Plugin {
       );
 
       server.httpServer?.once('close', (): void => {
+        clearLiveEditHoldTimer();
         if (safetyTimer !== null) clearTimeout(safetyTimer);
         checkpoint.pending.clear();
         delete application.awaiting;
@@ -255,6 +299,7 @@ export function hmrGatePlugin(): Plugin {
         if (data?.active) {
           editHoldClients.add(client.socket);
           ensureCloseCleanup(server, client.socket);
+          armLiveEditHoldTimer(server);
         } else {
           editHoldClients.delete(client.socket);
           maybeReload(server);

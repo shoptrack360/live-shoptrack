@@ -7,9 +7,15 @@ import { isOriginAllowed } from './utils/postMessage';
 import { SR_ONLY_STYLE } from './utils/srOnly';
 import { setTranslations, t } from './utils/translations';
 import { createHmrCatchupReload } from './utils/hmr-catchup-reload';
-import { createHmrGateRelay } from './utils/hmr-gate-relay';
+import {
+  createHmrGateRelay,
+  hmrGateMessagePayload,
+  type HmrGatePayload,
+} from './utils/hmr-gate-relay';
 import { isInlineEditActive, onInlineEditActiveChange } from './utils/inline-edit-activity';
 import { showEditDiscardedNotice } from './utils/text-editing-helpers';
+
+export { hmrGateMessagePayload } from './utils/hmr-gate-relay';
 
 /**
  * postMessage helper that short-circuits when the preview is loaded
@@ -856,18 +862,6 @@ if (import.meta.env.MODE === 'development') {
   }) as EventListener);
 }
 
-/**
- * Pure message filter for the HMR gate relay.
- * Returns the payload to forward, or null when the message should be ignored.
- * Exported for unit testing; the relay handler in the import.meta.hot block
- * calls this and passes the result straight to import.meta.hot.send.
- */
-export function hmrGateMessagePayload(e: MessageEvent): { active: boolean } | null {
-  if (!e.origin || !isOriginAllowed(e)) return null;
-  if (e.data?.type !== 'AGENT_PROCESSING_STATE') return null;
-  return { active: Boolean(e.data.isProcessing) };
-}
-
 /** Vite `beforeUpdate`. Posts even when the HMR audit drawer is off. */
 export function handlePreviewBeforeUpdate(): void {
   beginNewRenderCycle();
@@ -954,7 +948,7 @@ if (import.meta.env.MODE === 'development' && import.meta.hot) {
   // defers the gate's turn-end full-reload while an inline edit is open, so a
   // reload never silently discards an in-progress edit (AIROBUILD-7781).
   const hmrGateRelay = createHmrGateRelay({
-    send: (payload: { active: boolean }): void => import.meta.hot!.send('airo:hmr-gate', payload),
+    send: (payload: HmrGatePayload): void => import.meta.hot!.send('airo:hmr-gate', payload),
     isEditActive: isInlineEditActive,
   });
   // Catchup reload: the plugin asks us to reload instead of sending a Vite

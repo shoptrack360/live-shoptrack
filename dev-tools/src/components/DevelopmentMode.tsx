@@ -1,3 +1,4 @@
+import { isCheckpointHmrEnabled } from '../utils/hmr-gate-relay';
 import { installVisualReceiver, refreshSource } from '../visual-edit/install';
 import {
   applyCheckpoint,
@@ -81,6 +82,18 @@ import {
 import { HOVER_BAR_VIEWPORT_CHANGE_EVENT } from '../utils/hover-bar-placement';
 import { applyThemePreview, revertThemePreview } from '../utils/theme-preview';
 import { applyFontPreview, revertFontPreview } from '../utils/font-preview';
+
+const ROUTE_REVEAL_STATUS = {
+  navigated: 'navigated',
+  reloading: 'reloading',
+  failed: 'reveal_failed',
+  checkpointBlocked: 'checkpoint_blocked',
+  checkpointBusy: 'checkpoint_busy',
+  checkpointSuperseded: 'checkpoint_superseded',
+  revealSuperseded: 'reveal_superseded',
+  revealTimeout: 'reveal_timeout',
+} as const;
+type RouteRevealStatus = (typeof ROUTE_REVEAL_STATUS)[keyof typeof ROUTE_REVEAL_STATUS];
 
 export default function DevelopmentMode() {
   const [isEditModeActive, setIsEditModeActive] = useState(false); // off by default, parent enables via EDIT_MODE_ENABLED message
@@ -1659,61 +1672,70 @@ export default function DevelopmentMode() {
             }
           };
 
-          if (
-            event.data.waitForRoute === true &&
-            url &&
-            !modulePath &&
-            import.meta.hot &&
-            window.__airoHmrCheckpointSupported === true
-          ) {
-            const target = new URL(url, window.location.href);
-            if (target.origin !== window.location.origin) return;
-            const hot = import.meta.hot;
-            const requestId: string | undefined =
-              typeof event.data.revealRequestId === 'string' &&
-              /^[0-9a-f-]{36}$/i.test(event.data.revealRequestId)
-                ? event.data.revealRequestId
-                : undefined;
-            const report = (status: string): void =>
-              safePostMessage(window.parent, {
-                type: 'PREVIEW_ROUTE_REVEAL_RESULT',
-                requestId,
-                status,
-              });
-            void revealRouteAfterCheckpoint({
-              checkpoint: (check) => applyCheckpoint(hot, refreshSource, check),
-              matchesRoute: () => getMountedRouteRegistry()?.matches(target.pathname) ?? null,
-              prepareReload: () => prepareCheckpointReload(hot),
-              navigate: () => applyNavigation(url, true),
-              reload: () => {
-                report('reloading');
-                window.location.replace(target.href);
-              },
-              isCurrent: () =>
-                revealGeneration.current === generation &&
-                window.location.pathname + window.location.search + window.location.hash ===
-                  currentPath,
-            })
-              .then((status) => {
-                if (status === 'navigated') report(status);
-              })
-              .catch((cause: unknown) => {
-                const code = cause instanceof Error ? cause.message : '';
-                report(
-                  [
-                    'checkpoint_blocked',
-                    'checkpoint_busy',
-                    'checkpoint_superseded',
-                    'reveal_superseded',
-                    'reveal_timeout',
-                  ].includes(code)
-                    ? code
-                    : 'reveal_failed'
-                );
-              });
-          } else if (url && !modulePath) {
-            // Older parents and ordinary URL/scroll restores retain synchronous navigation.
-            applyNavigation(url !== currentPath ? url : null);
+          const requestId: string | undefined =
+            typeof event.data.revealRequestId === 'string' &&
+            /^[0-9a-f-]{36}$/i.test(event.data.revealRequestId)
+              ? event.data.revealRequestId
+              : undefined;
+          const report = (status: RouteRevealStatus): void => {
+            if (!requestId) return;
+            safePostMessage(window.parent, {
+              type: 'PREVIEW_ROUTE_REVEAL_RESULT',
+              requestId,
+              status,
+            });
+          };
+          const reportFailure = (cause: unknown): void => {
+            const code = cause instanceof Error ? cause.message : '';
+            const status = [
+              ROUTE_REVEAL_STATUS.checkpointBlocked,
+              ROUTE_REVEAL_STATUS.checkpointBusy,
+              ROUTE_REVEAL_STATUS.checkpointSuperseded,
+              ROUTE_REVEAL_STATUS.revealSuperseded,
+              ROUTE_REVEAL_STATUS.revealTimeout,
+            ].find((value) => value === code);
+            report(status ?? ROUTE_REVEAL_STATUS.failed);
+          };
+          if (url && !modulePath) {
+            try {
+              const target = new URL(url, window.location.href);
+              if (target.origin !== window.location.origin) {
+                report(ROUTE_REVEAL_STATUS.failed);
+              } else if (
+                event.data.waitForRoute === true &&
+                import.meta.hot &&
+                isCheckpointHmrEnabled()
+              ) {
+                const hot = import.meta.hot;
+                void revealRouteAfterCheckpoint({
+                  checkpoint: (check) => applyCheckpoint(hot, refreshSource, check),
+                  matchesRoute: () => getMountedRouteRegistry()?.matches(target.pathname) ?? null,
+                  prepareReload: () => prepareCheckpointReload(hot),
+                  navigate: () => applyNavigation(url, true),
+                  reload: () => {
+                    report(ROUTE_REVEAL_STATUS.reloading);
+                    window.location.replace(target.href);
+                  },
+                  isCurrent: () =>
+                    revealGeneration.current === generation &&
+                    window.location.pathname + window.location.search + window.location.hash ===
+                      currentPath,
+                })
+                  .then((status) => {
+                    if (status === ROUTE_REVEAL_STATUS.navigated) report(status);
+                  })
+                  .catch(reportFailure);
+              } else if (window.__airoLiveHmr === true) {
+                // Native Airo HMR can replace the not-found route at the current URL.
+                applyNavigation(url, event.data.waitForRoute === true);
+                if (event.data.waitForRoute === true) report(ROUTE_REVEAL_STATUS.navigated);
+              } else {
+                // Older parents and ordinary Develop restores retain synchronous navigation.
+                applyNavigation(url !== currentPath ? url : null);
+              }
+            } catch (cause: unknown) {
+              reportFailure(cause);
+            }
           } else {
             // modulePath present (agent checkout hint): resolve against registry
             // to map source files to their registered route paths.

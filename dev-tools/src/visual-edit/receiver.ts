@@ -264,7 +264,8 @@ export class VisualReceiver {
           previewInstanceId: this.previewInstanceId,
           status: request.supportedVersions.includes(1) ? 'completed' : 'unsupported_version',
           operations: [
-            ...(this.dependencies.checkpoint ? ['checkpoint', 'prepareReload'] : []),
+            ...(this.dependencies.checkpoint ? ['checkpoint'] : []),
+            ...(this.dependencies.prepareReload ? ['prepareReload'] : []),
             'observe',
             'verify',
             'inspect',
@@ -565,44 +566,75 @@ export class VisualReceiver {
       .flat()
       .map((element) => element.getBoundingClientRect());
     if (!rectangles.length) return viewport;
-    const padding = 32;
-    const x = Math.max(
-      0,
-      Math.floor(Math.min(scrollX, ...rectangles.map((rect) => rect.left + scrollX - padding)))
-    );
-    const y = Math.max(
-      0,
-      Math.floor(Math.min(...rectangles.map((rect) => rect.top + scrollY - padding)))
-    );
-    const right = Math.min(
-      document.documentElement.scrollWidth,
-      Math.ceil(
-        Math.max(scrollX + innerWidth, ...rectangles.map((rect) => rect.right + scrollX + padding))
-      )
-    );
-    const bottom = Math.min(
-      document.documentElement.scrollHeight,
-      Math.ceil(
-        Math.max(y + innerHeight, ...rectangles.map((rect) => rect.bottom + scrollY + padding))
-      )
-    );
-    const region: VisualCaptureRegion = {
-      x,
-      y,
-      width: Math.max(innerWidth, right - x),
-      height: Math.max(1, bottom - y),
-      scope: VISUAL_CAPTURE_SCOPE.targets,
-      limited: false,
+    const regionFor = (rectangles: DOMRect[]): VisualCaptureRegion => {
+      const padding = 32;
+      const x = Math.max(
+        0,
+        Math.floor(Math.min(scrollX, ...rectangles.map((rect) => rect.left + scrollX - padding)))
+      );
+      const y = Math.max(
+        0,
+        Math.floor(Math.min(...rectangles.map((rect) => rect.top + scrollY - padding)))
+      );
+      // Scroll extents round fractional layout sizes. Include each target's
+      // enclosing pixel so the last row or column remains inside the image.
+      const contentRight = Math.ceil(
+        Math.max(
+          document.documentElement.scrollWidth,
+          ...rectangles.map((rect) => rect.right + scrollX)
+        )
+      );
+      const contentBottom = Math.ceil(
+        Math.max(
+          document.documentElement.scrollHeight,
+          ...rectangles.map((rect) => rect.bottom + scrollY)
+        )
+      );
+      const right = Math.min(
+        contentRight,
+        Math.ceil(
+          Math.max(
+            scrollX + innerWidth,
+            ...rectangles.map((rect) => rect.right + scrollX + padding)
+          )
+        )
+      );
+      const bottom = Math.min(
+        contentBottom,
+        Math.ceil(
+          Math.max(y + innerHeight, ...rectangles.map((rect) => rect.bottom + scrollY + padding))
+        )
+      );
+      const region: VisualCaptureRegion = {
+        x,
+        y,
+        width: Math.max(innerWidth, right - x),
+        height: Math.max(1, bottom - y),
+        scope: VISUAL_CAPTURE_SCOPE.targets,
+        limited: false,
+      };
+      return region;
     };
-    if (
-      region.width > VISUAL_LIMITS.maxDimension ||
-      region.height > VISUAL_LIMITS.maxDimension ||
-      region.x > 100000 ||
-      region.y > 100000
-    )
-      return { ...viewport, limited: true };
-    return region;
+    const fits = (region: VisualCaptureRegion): boolean =>
+      region.width <= VISUAL_LIMITS.maxDimension &&
+      region.height <= VISUAL_LIMITS.maxDimension &&
+      region.x <= 100000 &&
+      region.y <= 100000;
+    const full = regionFor(rectangles);
+    if (fits(full)) return full;
+    // Keep the real viewport and scroll state. Bound the image to the largest
+    // leading section; measurements still describe every requested target.
+    const ordered = rectangles.slice().sort((a, b) => a.top - b.top);
+    const section: DOMRect[] = [];
+    for (const rectangle of ordered) {
+      if (!fits(regionFor([...section, rectangle]))) break;
+      section.push(rectangle);
+    }
+    return section.length
+      ? { ...regionFor(section), limited: true }
+      : { ...viewport, limited: true };
   }
+
   private async bounded<T>(work: Promise<T>, deadline: number): Promise<T> {
     const timer: { id?: ReturnType<typeof setTimeout> } = {};
     try {
@@ -1002,13 +1034,15 @@ export class VisualReceiver {
           break;
         }
         case 'awaitSource': {
+          // Entry motion can commit React state while source proof is in flight.
+          // Attest only after the same bounded settling used for capture.
+          await this.settle(check, deadline);
           await this.dependencies.refreshSource();
           if (
             !this.dependencies.sourceAcknowledgement ||
             this.dependencies.sourceRevision() === null
           )
             throw new Error('unsupported_operation');
-          await this.ready(check, deadline);
           if (this.dependencies.sourceRevision() !== request.params.targetSourceRevision)
             throw new Error('revision_conflict');
           const state: VisualState = this.state();
@@ -1121,7 +1155,7 @@ export class VisualReceiver {
   private async settle(
     check: () => void,
     deadline: number,
-    selectors: string[],
+    selectors?: string[],
     region?: VisualCaptureRegion
   ): Promise<void> {
     const retryDeadline = Math.min(deadline, Date.now() + (document.hidden ? 8000 : 2000));

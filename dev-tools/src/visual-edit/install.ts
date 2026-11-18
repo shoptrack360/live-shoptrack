@@ -1,3 +1,4 @@
+import { isCheckpointHmrEnabled } from '../utils/hmr-gate-relay';
 import type { RenderReceipt } from './render-receipts';
 import { applyCheckpoint, prepareCheckpointReload } from './checkpoint-client';
 import { VISUAL_OVERLAYS } from './overlays';
@@ -42,7 +43,7 @@ export async function refreshSource(): Promise<string | null> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         revision: source.initialRevision,
-        modules: window.__airoHmrCheckpointSupported === true ? [] : modules,
+        modules: window.__airoRenderReceipts ? [] : modules,
         checkpoint: true,
         receipts,
       }),
@@ -374,13 +375,13 @@ export function installVisualReceiver(): () => void {
       prepareReload: import.meta.hot
         ? (): Promise<void> => prepareCheckpointReload(import.meta.hot!)
         : undefined,
-      checkpoint:
-        import.meta.hot &&
-        window.__airoRenderReceipts &&
-        window.__airoHmrCheckpointSupported === true
+      // The receiver outlives agent turns; resolve session policy when it is used.
+      get checkpoint() {
+        return import.meta.hot && window.__airoRenderReceipts && isCheckpointHmrEnabled()
           ? (check: () => void): Promise<void> =>
               applyCheckpoint(import.meta.hot!, refreshSource, check)
-          : undefined,
+          : undefined;
+      },
     });
     state.receiver.receive(event);
   };
