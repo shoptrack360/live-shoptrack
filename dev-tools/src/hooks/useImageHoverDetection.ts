@@ -199,6 +199,35 @@ export function resolveHoverableAnchorAtPoint(
   return primary;
 }
 
+/** Resolve the toolbar target shared by explicit selection and its hover preview. */
+export function resolveSelectionAnchorAtPoint(
+  target: HTMLElement,
+  clientX: number,
+  clientY: number,
+): HoveredElement | null {
+  if (isDevToolsElement(target) || isInsideNavSurface(target)) return null;
+
+  let anchor = resolveHoverableAnchorAtPoint(target, clientX, clientY);
+  if (!anchor) {
+    // A wrapper can fall back to its nearest content parent.
+    let current: HTMLElement | null = target.parentElement;
+    while (current && current !== document.body) {
+      const tag = current.tagName.toLowerCase();
+      if (tag !== "body" && tag !== "html" && isContentElement(current)) {
+        anchor = { type: "content", element: current };
+        break;
+      }
+      current = current.parentElement;
+    }
+  }
+
+  // Conformable cards belong to useTextEditing's earlier document listener.
+  // Its stopPropagation cannot stop another listener on document; selecting the
+  // container too would open a toolbar under the pending conform-then-edit UI.
+  if (anchor?.type === "container" && resolveConformTarget(target)) return null;
+  return anchor;
+}
+
 function isRankableAnchor(anchor: HoveredElement): anchor is RankableAnchor {
   return anchor.type !== "container";
 }
@@ -679,26 +708,8 @@ export function useImageHoverDetection(
       // bar over the link before (or instead of) the route change.
       if (isInsideNavSurface(rawTarget)) return;
 
-      let anchor = resolveHoverableAnchorAtPoint(rawTarget, e.clientX, e.clientY);
-      if (!anchor) {
-        // Click-only fallback: wrappers don't get continuous pointer events to land on a content child.
-        let current: HTMLElement | null = rawTarget.parentElement;
-        while (current && current !== document.body) {
-          const t = current.tagName.toLowerCase();
-          if (t !== "body" && t !== "html" && isContentElement(current)) {
-            anchor = { type: "content", element: current };
-            break;
-          }
-          current = current.parentElement;
-        }
-      }
+      const anchor = resolveSelectionAnchorAtPoint(rawTarget, e.clientX, e.clientY);
       if (!anchor) return;
-
-      // A conformable-array card belongs to useTextEditing's conform-then-edit flow,
-      // which claimed this same click from an earlier listener on document — where
-      // its stopPropagation() cannot reach us. Selecting it as a container too would
-      // open the toolbar under the editor the conform reply is about to start.
-      if (anchor.type === "container" && resolveConformTarget(rawTarget)) return;
 
       // Text/image clicks are already consumed by useTextEditing's earlier capture
       // listener, which preventDefaults them. A container anchor is not, so without

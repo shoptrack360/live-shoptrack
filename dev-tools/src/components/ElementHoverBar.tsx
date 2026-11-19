@@ -1221,6 +1221,8 @@ export default function ElementHoverBar({
           </HoverBar>
           <QuickEditBar
             style={{ flex: 1, minWidth: 0 }}
+            draft={quickEditDraft}
+            onDraftChange={setQuickEditDraft}
             onSubmit={handleQuickEditSubmit}
             onDismiss={handleQuickEditDismiss}
             speech={speech}

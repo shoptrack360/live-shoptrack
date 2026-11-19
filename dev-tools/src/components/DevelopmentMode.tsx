@@ -29,6 +29,7 @@ import { usePendingEditTarget } from '../hooks/usePendingEditTarget';
 import { usePreviewEditInteraction } from '../hooks/usePreviewEditInteraction';
 import AnnotationMode from './AnnotationMode';
 import { EditHoverElementTag } from './EditHoverElementTag';
+import { SelectionHoverPreview } from './SelectionHoverPreview';
 import ElementHoverBar from './ElementHoverBar';
 import { PreviewEditAffordance } from './PreviewEditAffordance';
 import { setTranslations } from '../utils/translations';
@@ -176,7 +177,8 @@ export default function DevelopmentMode() {
   const handleSelectParent = useCallback(
     (container: HTMLElement) => {
       const anchor: HoveredElement = { type: 'container', element: container };
-      frozenElementRef.current = anchor; // effectiveElement reads the frozen ref while the toolbar is open, so an explicit re-anchor has to write through the freeze
+      // Parent selection explicitly moves the toolbar, including during quick edit.
+      frozenElementRef.current = anchor;
       openToolbarFor(anchor);
     },
     [openToolbarFor]
@@ -188,8 +190,7 @@ export default function DevelopmentMode() {
     frozenElementRef.current = hoveredElement;
   }
 
-  // Freeze the anchor while the toolbar or quick-edit UI is open so hover drift
-  // over nearby elements does not retarget the bar mid-interaction.
+  // Keep the toolbar pinned during hover; explicit selection updates the ref above.
   const effectiveElement =
     toolbarMode || quickEditActive ? frozenElementRef.current : hoveredElement;
 
@@ -2027,6 +2028,9 @@ export default function DevelopmentMode() {
             cmsInlineEditEnabled={cmsInlineEditEnabled}
           />
         )}
+      {isContainerSelectActive && isEditModeActive && !isManagedDoc && toolbarMode && effectiveElement && (
+        <SelectionHoverPreview selectedElement={effectiveElement.element} />
+      )}
       {isContainerSelectActive &&
       isEditModeActive &&
       !isManagedDoc &&
