@@ -1087,23 +1087,25 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   ];
 
   // Roles that are always allowed for a module (hardcoded defaults — cannot be unchecked).
-  // admin/system/owner must appear in every module per platform constraint.
+  // admin/system/owner must appear in every module per platform constraint (role-access.md).
   // NCR module access ≠ NCR step-signing rights — admin can enter the module but
   // cannot sign steps (step gates are enforced server-side from the session role).
+  // leadership: read-only observer — hardcoded for KPIs, Reports, Training, Tooling, Inventory.
+  //   No floor-ops access (Timesheet, WO Tracker, QA, Receiving, Stockroom, NCR) by default.
+  // p_planning: hardcoded for Training, Tooling, Inventory, KPIs, Reports — planning visibility.
+  //   No hardcoded floor-ops access; toggleable per user if needed.
   const HARDCODED_ALLOWED: Record<string, string[]> = {
     'timesheet':          ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
     'wo-tracker':         ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
     'qa':                 ['qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
     'receiving':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
-    'employee-training':  ['admin', 'system', 'owner', 'helpdesk', 'visitor'],
-    'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor'],
-    'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+    'employee-training':  ['admin', 'system', 'owner', 'helpdesk', 'visitor', 'leadership', 'p_planning'],
+    'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor', 'leadership', 'p_planning'],
+    'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor', 'leadership', 'p_planning'],
     'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
-    // NCR: all five qualified roles hardcoded; admin/system/owner bypass per platform constraint
     'ncr':                ['inspector', 'manufacturing_engineer', 'mrb_engineer', 'qa', 'tech', 'admin', 'system', 'owner'],
-    // KPIs and Reports: management/admin view — admin/system/owner hardcoded; others toggleable
-    'kpis':               ['admin', 'system', 'owner'],
-    'reports':            ['admin', 'system', 'owner'],
+    'kpis':               ['leadership', 'p_planning', 'admin', 'system', 'owner'],
+    'reports':            ['leadership', 'p_planning', 'admin', 'system', 'owner'],
   };
 
   function isHardcoded(roleKey: string, moduleKey: string): boolean {
