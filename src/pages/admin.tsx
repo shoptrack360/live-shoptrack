@@ -1081,9 +1081,15 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
     { key: 'tooling-cert',      label: 'Tooling' },
     { key: 'inventory',         label: 'Inventory' },
     { key: 'stockroom',         label: 'Stockroom' },
+    { key: 'ncr',               label: 'NCR' },
+    { key: 'kpis',              label: 'KPIs' },
+    { key: 'reports',           label: 'Reports' },
   ];
 
-  // Roles that are always allowed for a module (hardcoded defaults — cannot be unchecked)
+  // Roles that are always allowed for a module (hardcoded defaults — cannot be unchecked).
+  // admin/system/owner must appear in every module per platform constraint.
+  // NCR module access ≠ NCR step-signing rights — admin can enter the module but
+  // cannot sign steps (step gates are enforced server-side from the session role).
   const HARDCODED_ALLOWED: Record<string, string[]> = {
     'timesheet':          ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
     'wo-tracker':         ['tech', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
@@ -1093,6 +1099,11 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
     'tooling-cert':       ['admin', 'system', 'owner', 'helpdesk', 'visitor'],
     'inventory':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
     'stockroom':          ['receiving', 'qa', 'admin', 'system', 'owner', 'helpdesk', 'visitor'],
+    // NCR: all five qualified roles hardcoded; admin/system/owner bypass per platform constraint
+    'ncr':                ['inspector', 'manufacturing_engineer', 'mrb_engineer', 'qa', 'tech', 'admin', 'system', 'owner'],
+    // KPIs and Reports: management/admin view — admin/system/owner hardcoded; others toggleable
+    'kpis':               ['admin', 'system', 'owner'],
+    'reports':            ['admin', 'system', 'owner'],
   };
 
   function isHardcoded(roleKey: string, moduleKey: string): boolean {
