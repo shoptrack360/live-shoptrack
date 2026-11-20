@@ -1,3 +1,5 @@
+import { hexToRgb } from './color.js'
+
 const PREVIEW_PALETTE_KEY: string = 'airo-dev-preview-theme'
 const PRIOR_INLINE_ATTR: string = 'data-airo-theme-preview-prior'
 
@@ -21,12 +23,20 @@ export interface ThemePreviewPalette {
   destructive?: string
   destructiveForeground?: string
   foreground?: string
+  info?: string
+  infoForeground?: string
   muted?: string
   mutedForeground?: string
+  name?: string
   primary?: string
   primaryForeground?: string
   secondary?: string
   secondaryForeground?: string
+  sidebarForeground?: string
+  success?: string
+  successForeground?: string
+  warning?: string
+  warningForeground?: string
 }
 
 /** Every CSS custom property a palette preview can write. */
@@ -36,8 +46,8 @@ const THEME_CSS_VARS: ReadonlyArray<{
 }> = [
   { key: '--background', read: (p: ThemePreviewPalette): string | undefined => p.background },
   { key: '--foreground', read: (p: ThemePreviewPalette): string | undefined => p.foreground },
-  { key: '--card', read: (p: ThemePreviewPalette): string | undefined => p.card ?? p.muted },
-  { key: '--card-foreground', read: (p: ThemePreviewPalette): string | undefined => p.cardForeground ?? p.foreground },
+  { key: '--card', read: (p: ThemePreviewPalette): string | undefined => p.card ?? (isNamedPalette(p) ? p.muted : undefined) },
+  { key: '--card-foreground', read: (p: ThemePreviewPalette): string | undefined => p.cardForeground ?? (isNamedPalette(p) ? p.foreground : undefined) },
   { key: '--popover', read: (p: ThemePreviewPalette): string | undefined => p.background },
   { key: '--popover-foreground', read: (p: ThemePreviewPalette): string | undefined => p.foreground },
   { key: '--primary', read: (p: ThemePreviewPalette): string | undefined => p.primary },
@@ -50,6 +60,12 @@ const THEME_CSS_VARS: ReadonlyArray<{
   { key: '--accent-foreground', read: (p: ThemePreviewPalette): string | undefined => p.accentForeground },
   { key: '--destructive', read: (p: ThemePreviewPalette): string | undefined => p.destructive },
   { key: '--destructive-foreground', read: (p: ThemePreviewPalette): string | undefined => p.destructiveForeground },
+  { key: '--success', read: (p: ThemePreviewPalette): string | undefined => p.success },
+  { key: '--success-foreground', read: (p: ThemePreviewPalette): string | undefined => p.successForeground },
+  { key: '--warning', read: (p: ThemePreviewPalette): string | undefined => p.warning },
+  { key: '--warning-foreground', read: (p: ThemePreviewPalette): string | undefined => p.warningForeground },
+  { key: '--info', read: (p: ThemePreviewPalette): string | undefined => p.info },
+  { key: '--info-foreground', read: (p: ThemePreviewPalette): string | undefined => p.infoForeground },
   { key: '--border', read: (p: ThemePreviewPalette): string | undefined => p.border },
   { key: '--input', read: (p: ThemePreviewPalette): string | undefined => p.border },
   { key: '--ring', read: (p: ThemePreviewPalette): string | undefined => p.primary },
@@ -59,7 +75,7 @@ const THEME_CSS_VARS: ReadonlyArray<{
   { key: '--chart-4', read: (p: ThemePreviewPalette): string | undefined => p.chart4 },
   { key: '--chart-5', read: (p: ThemePreviewPalette): string | undefined => p.chart5 },
   { key: '--sidebar', read: (p: ThemePreviewPalette): string | undefined => p.muted },
-  { key: '--sidebar-foreground', read: (p: ThemePreviewPalette): string | undefined => p.foreground },
+  { key: '--sidebar-foreground', read: readSidebarForeground },
   { key: '--sidebar-primary', read: (p: ThemePreviewPalette): string | undefined => p.primary },
   { key: '--sidebar-primary-foreground', read: (p: ThemePreviewPalette): string | undefined => p.primaryForeground },
   { key: '--sidebar-accent', read: (p: ThemePreviewPalette): string | undefined => p.accent },
@@ -68,13 +84,39 @@ const THEME_CSS_VARS: ReadonlyArray<{
   { key: '--sidebar-ring', read: (p: ThemePreviewPalette): string | undefined => p.primary },
 ]
 
-function hexToHsl(hex: string): string {
-  const result: RegExpExecArray | null = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex)
-  if (!result) return '0 0% 0%'
+function parseRgb(color: string): [number, number, number] | undefined {
+  const value = color.trim()
+  // Match the comma-separated RGB formats accepted by the stylesheet writer, which drops alpha.
+  const rgb = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i.exec(value)
+  if (rgb) {
+    const channels: [number, number, number] = [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])]
+    const alpha = Number(rgb[4] ?? 1)
+    const hasValidRgb = channels.every((channel) => channel >= 0 && channel <= 255)
+    return hasValidRgb && alpha >= 0 && alpha <= 1 ? channels : undefined
+  }
 
-  const r: number = parseInt(result[1], 16) / 255
-  const g: number = parseInt(result[2], 16) / 255
-  const b: number = parseInt(result[3], 16) / 255
+  return hexToRgb(value) ?? undefined
+}
+
+function isNamedPalette(palette: ThemePreviewPalette): boolean {
+  return typeof palette.name === 'string'
+}
+
+function readSidebarForeground(palette: ThemePreviewPalette): string | undefined {
+  const fill = palette.muted
+  // A rejected fill must restore the existing text as well.
+  if (fill !== undefined && (typeof fill !== 'string' || !parseRgb(fill))) return fill
+  const usePageForeground = fill !== undefined || isNamedPalette(palette)
+  return palette.sidebarForeground ?? (usePageForeground ? palette.foreground : undefined)
+}
+
+function colorToHsl(color: string): string | undefined {
+  const channels = parseRgb(color)
+  if (!channels) return undefined
+  const [red, green, blue] = channels
+  const r = red / 255
+  const g = green / 255
+  const b = blue / 255
 
   const max: number = Math.max(r, g, b)
   const min: number = Math.min(r, g, b)
@@ -93,7 +135,11 @@ function hexToHsl(hex: string): string {
     }
   }
 
-  return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`
+  // Preserve 8-bit RGB colors through the HSL conversion used by the stylesheet.
+  const [hue, saturation, lightness] = [h * 360, s * 100, l * 100].map((channel) =>
+    Number(channel.toFixed(3))
+  )
+  return `${hue} ${saturation}% ${lightness}%`
 }
 
 function readPriorInline(root: HTMLElement): Record<string, PriorInline> {
@@ -110,19 +156,38 @@ function readPriorInline(root: HTMLElement): Record<string, PriorInline> {
   }
 }
 
+function restoreInline(style: CSSStyleDeclaration, key: string, { value, priority }: PriorInline): void {
+  if (value) {
+    style.setProperty(key, value, priority)
+  } else {
+    style.removeProperty(key)
+  }
+}
+
 /** Writes palette colours as inline custom properties on the document root. */
 export function applyThemePreview(palette: ThemePreviewPalette): void {
   const root: HTMLElement = document.documentElement
   const prior: Record<string, PriorInline> = readPriorInline(root)
+  // The Builder includes a name when a selection replaces the whole preview.
+  const replacesPalette = isNamedPalette(palette)
 
   for (const { key, read } of THEME_CSS_VARS) {
     const value: string | undefined = read(palette)
-    if (!value) continue
+    if (value === undefined && !replacesPalette) continue
+    const hsl = typeof value === 'string' ? colorToHsl(value) : undefined
+    if (hsl === undefined) {
+      const previous = prior[key]
+      if (previous) {
+        restoreInline(root.style, key, previous)
+        delete prior[key]
+      }
+      continue
+    }
 
     if (!(key in prior)) {
       prior[key] = { value: root.style.getPropertyValue(key), priority: root.style.getPropertyPriority(key) }
     }
-    root.style.setProperty(key, hexToHsl(value))
+    root.style.setProperty(key, hsl)
   }
 
   root.setAttribute(PRIOR_INLINE_ATTR, JSON.stringify(prior))
@@ -138,12 +203,8 @@ export function revertThemePreview(): void {
   const root: HTMLElement = document.documentElement
   const prior: Record<string, PriorInline> = readPriorInline(root)
 
-  for (const [key, { value, priority }] of Object.entries(prior)) {
-    if (value) {
-      root.style.setProperty(key, value, priority)
-    } else {
-      root.style.removeProperty(key)
-    }
+  for (const [key, previous] of Object.entries(prior)) {
+    restoreInline(root.style, key, previous)
   }
 
   root.removeAttribute(PRIOR_INLINE_ATTR)
