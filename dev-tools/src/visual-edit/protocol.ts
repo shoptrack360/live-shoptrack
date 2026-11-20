@@ -46,8 +46,11 @@ export const visualCaptureRegionSchema: z.ZodType<VisualCaptureRegion> = z.objec
 export interface VisualExpected {
   renderGeneration: number;
   sourceRevision: string | null;
+  locationVersion?: string | undefined;
 }
 export interface VisualState extends VisualExpected {
+  inlineEditActive?: boolean | undefined;
+  nonViewportGeneration?: number | undefined;
   route: string;
   viewport: { width: number; height: number; devicePixelRatio: number };
   scroll: { x: number; y: number };
@@ -84,9 +87,18 @@ export type VisualCommand =
       expected: VisualExpected;
     }
   | { operation: 'clearHighlight'; params: { proposalId: string; revision: number } }
-  | { operation: 'setView'; params: { scroll: { x: number; y: number } }; expected: VisualExpected }
+  | {
+      operation: 'setView';
+      params: {
+        scroll?: { x: number; y: number } | undefined;
+        route?: string | undefined;
+        viewport?: { width: number; height: number } | undefined;
+      };
+      expected: VisualExpected;
+    }
   | {
       operation: 'awaitSource';
+      expected?: VisualExpected | undefined;
       params: {
         targetSourceRevision: string;
         route: string;
@@ -107,6 +119,24 @@ const coordinate: z.ZodType<number> = z.number().finite().min(0).max(100000);
 const expected: z.ZodType<VisualExpected> = z.object({
   renderGeneration: z.number().int().nonnegative(),
   sourceRevision: identifier.nullable(),
+  locationVersion: identifier.optional(),
+});
+const setViewCommand = z.object({
+  operation: z.literal('setView'),
+  params: z
+    .object({
+      scroll: z.object({ x: coordinate, y: coordinate }).optional(),
+      route: z.string().min(1).max(2048).optional(),
+      viewport: z
+        .object({
+          width: z.number().int().positive().max(VISUAL_LIMITS.maxDimension),
+          height: z.number().int().positive().max(VISUAL_LIMITS.maxDimension),
+        })
+        .optional(),
+    })
+    .strict()
+    .refine((params) => Object.values(params).some((value) => value !== undefined)),
+  expected,
 });
 export const visualCommandSchema: z.ZodType<VisualCommand> = z.union([
   z.object({
@@ -165,13 +195,10 @@ export const visualCommandSchema: z.ZodType<VisualCommand> = z.union([
     operation: z.literal('clearHighlight'),
     params: z.object({ proposalId: identifier, revision: z.number().int().positive() }),
   }),
-  z.object({
-    operation: z.literal('setView'),
-    params: z.object({ scroll: z.object({ x: coordinate, y: coordinate }) }),
-    expected,
-  }),
+  setViewCommand,
   z.object({
     operation: z.literal('awaitSource'),
+    expected: expected.optional(),
     params: z.object({
       targetSourceRevision: identifier,
       route: z.string().min(1).max(2048),
@@ -187,6 +214,15 @@ export const visualCommandSchema: z.ZodType<VisualCommand> = z.union([
   }),
 ]);
 
+// Preceding Builders reject changeView instead of stripping route and viewport
+// from a combined request and applying its scroll to the wrong view.
+export const visualClientCommandSchema: z.ZodType<VisualCommand> = z.union([
+  setViewCommand
+    .extend({ operation: z.literal('changeView') })
+    .transform((command) => ({ ...command, operation: 'setView' as const })),
+  visualCommandSchema,
+]);
+
 export interface VisualIdentity {
   protocolVersion: 1;
   previewInstanceId: string;
@@ -195,7 +231,19 @@ export interface VisualIdentity {
   operationId: string;
 }
 export type VisualRequest = VisualIdentity &
-  VisualCommand & { type: 'VISUAL_EDIT_REQUEST'; timeoutMs: number };
+  (
+    | VisualCommand
+    | { operation: 'getViewState'; params: Record<string, never> }
+    | {
+        operation: 'navigateView';
+        params: { route: string; reload?: boolean | undefined };
+        expected: VisualExpected;
+      }
+  ) & {
+    type: 'VISUAL_EDIT_REQUEST';
+    timeoutMs: number;
+    deadlineAt?: number | undefined;
+  };
 export interface VisualControl extends VisualIdentity {
   type: 'VISUAL_EDIT_OPEN' | 'VISUAL_EDIT_RENEW' | 'VISUAL_EDIT_CANCEL';
   leaseMs?: number | undefined;
@@ -206,7 +254,33 @@ export interface VisualHello {
   handshakeId: string;
   supportedVersions: number[];
 }
-export type VisualMessage = VisualHello | VisualControl | VisualRequest;
+export const VISUAL_VIEWPORT_PERMIT_MS = 4000;
+const viewportPermitMessage = z.union([
+  z.object({
+    type: z.literal('VISUAL_VIEWPORT_ACQUIRE'),
+    permitId: identifier,
+    deadlineAt: z.number().int().positive(),
+    locationVersion: identifier.optional(),
+  }),
+  z.object({
+    type: z.literal('VISUAL_VIEWPORT_RELEASE'),
+    permitId: identifier,
+    viewport: z
+      .object({ width: z.number().int().nonnegative(), height: z.number().int().nonnegative() })
+      .optional(),
+  }),
+]);
+export type VisualViewportPermitMessage = z.infer<typeof viewportPermitMessage>;
+export const visualViewportPermitReply = z.object({
+  type: z.literal('VISUAL_VIEWPORT_PERMIT'),
+  permitId: identifier,
+  status: z.enum(['granted', 'editing', 'busy', 'stale', 'released']),
+});
+export type VisualMessage =
+  | VisualHello
+  | VisualControl
+  | VisualRequest
+  | VisualViewportPermitMessage;
 export const identity: z.ZodType<VisualIdentity> = z.object({
   protocolVersion: z.literal(1),
   previewInstanceId: identifier,
@@ -215,6 +289,7 @@ export const identity: z.ZodType<VisualIdentity> = z.object({
   operationId: identifier,
 });
 export const visualMessageSchema: z.ZodType<VisualMessage> = z.union([
+  viewportPermitMessage,
   z.object({
     type: z.literal('VISUAL_EDIT_HELLO'),
     handshakeId: identifier,
@@ -229,10 +304,27 @@ export const visualMessageSchema: z.ZodType<VisualMessage> = z.union([
     })
   ),
   z.intersection(
-    z.intersection(identity, visualCommandSchema),
+    z.intersection(
+      identity,
+      z.union([
+        visualCommandSchema,
+        z.object({ operation: z.literal('getViewState'), params: z.object({}).strict() }),
+        z.object({
+          operation: z.literal('navigateView'),
+          params: z
+            .object({
+              route: z.string().min(1).max(2048),
+              reload: z.boolean().optional(),
+            })
+            .strict(),
+          expected,
+        }),
+      ])
+    ),
     z.object({
       type: z.literal('VISUAL_EDIT_REQUEST'),
       timeoutMs: z.number().int().positive().max(VISUAL_LIMITS.operationTimeoutMs),
+      deadlineAt: z.number().int().positive().optional(),
     })
   ),
 ]);
@@ -273,8 +365,11 @@ export function parseExplicitVisualEntry(message: string): ExplicitVisualEntry |
 
 export const visualStateSchema: z.ZodType<VisualState> = z.object({
   renderGeneration: z.number().int().nonnegative(),
+  inlineEditActive: z.boolean().optional(),
+  nonViewportGeneration: z.number().int().nonnegative().optional(),
   sourceRevision: identifier.nullable(),
   route: z.string().min(1).max(2048),
+  locationVersion: identifier.optional(),
   viewport: z.object({
     width: z.number().positive().max(VISUAL_LIMITS.maxDimension),
     height: z.number().positive().max(VISUAL_LIMITS.maxDimension),
@@ -383,6 +478,8 @@ export interface VisualCapabilities {
   operations: string[];
   captureFormats: ('image/png' | 'image/jpeg')[];
   captureScopes?: VisualCaptureScope[] | undefined;
+  viewControl?: boolean | undefined;
+  viewportPermit?: boolean | undefined;
   captureFidelity: 'dom-reconstruction';
   viewportPresets: string[];
   limits: typeof VISUAL_LIMITS;
@@ -403,6 +500,8 @@ export const visualCapabilitiesSchema: z.ZodType<VisualCapabilities> = z.object(
     .array(z.enum([VISUAL_CAPTURE_SCOPE.viewport, VISUAL_CAPTURE_SCOPE.targets]))
     .max(2)
     .optional(),
+  viewControl: z.boolean().optional(),
+  viewportPermit: z.boolean().optional(),
   captureFidelity: z.literal('dom-reconstruction'),
   viewportPresets: z.array(z.string().max(64)).max(10),
   limits: z.object({

@@ -21,7 +21,7 @@ import {
   type ItemAddress,
 } from "../utils/element-detection";
 import { trySaveContentEdit } from "../utils/save-text-edit";
-import { setInlineEditActive } from "../utils/inline-edit-activity";
+import { isInlineEditLockedForViewport, setInlineEditActive } from "../utils/inline-edit-activity";
 import { generateUniqueId } from "../utils/crypto-utils";
 import { classifyDeleteStrategy, DELETE_DISPATCH_RESULT, dispatchElementDelete } from "../utils/delete-strategy";
 import { resolveHoverableAnchorAtPoint } from "./useImageHoverDetection";
@@ -1038,6 +1038,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
   const startEditing = useCallback(
     (element: HTMLElement, brParent?: HTMLElement) => {
+      if (isInlineEditLockedForViewport()) return;
       trackInlineEdit("field", resolveContentKey(element));
       if (!import.meta.env.VITE_ENABLE_LEXICAL_EDITOR) {
         startEditingLegacy(element, brParent);

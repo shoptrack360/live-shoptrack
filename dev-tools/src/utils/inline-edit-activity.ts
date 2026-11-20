@@ -18,6 +18,7 @@
 type Listener = (active: boolean) => void;
 
 let active = false;
+let viewportLocked = false;
 const listeners = new Set<Listener>();
 
 /** Report whether an inline-edit session is open. No-ops when unchanged. */
@@ -32,6 +33,19 @@ export function isInlineEditActive(): boolean {
   return active;
 }
 
+/** A viewport write and the opening of an inline editor must not overlap. */
+export function tryLockInlineEditForViewport(): (() => void) | undefined {
+  if (active || viewportLocked) return;
+  viewportLocked = true;
+  return () => {
+    viewportLocked = false;
+  };
+}
+
+export function isInlineEditLockedForViewport(): boolean {
+  return viewportLocked;
+}
+
 /** Subscribe to session-state changes. Returns an unsubscribe function. */
 export function onInlineEditActiveChange(listener: Listener): () => void {
   listeners.add(listener);
@@ -43,5 +57,6 @@ export function onInlineEditActiveChange(listener: Listener): () => void {
 /** Reset module state. Test-only. */
 export function resetInlineEditActivityForTest(): void {
   active = false;
+  viewportLocked = false;
   listeners.clear();
 }

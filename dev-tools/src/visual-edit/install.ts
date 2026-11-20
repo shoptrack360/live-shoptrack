@@ -3,8 +3,8 @@ import type { RenderReceipt } from './render-receipts';
 import { applyCheckpoint, prepareCheckpointReload } from './checkpoint-client';
 import { VISUAL_OVERLAYS } from './overlays';
 import { isOriginAllowed } from '../utils/postMessage';
-import { VisualReceiver } from './receiver';
-import { VISUAL_LIMITS, VISUAL_CAPTURE_SCOPE, type VisualCaptureRegion } from './protocol';
+import { VisualReceiver, isScrollDrivenAnimation } from './receiver';
+import { VISUAL_LIMITS, type VisualCaptureRegion } from './protocol';
 
 interface SourceState {
   initialRevision: string;
@@ -19,7 +19,7 @@ declare global {
   }
 }
 
-export async function refreshSource(): Promise<string | null> {
+export async function refreshSource(signal?: AbortSignal): Promise<string | null> {
   const source: SourceState | undefined = window.__airoVisualSource;
   if (!source) return null;
   const generation: number = source.generation ?? 0;
@@ -48,11 +48,14 @@ export async function refreshSource(): Promise<string | null> {
         receipts,
       }),
       cache: 'no-store',
-      signal: AbortSignal.timeout(5000),
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(5000)])
+        : AbortSignal.timeout(5000),
     });
   const first = await request();
   if (!first.ok) throw new Error('source_revision_unavailable');
   const prepared: unknown = await first.json();
+  signal?.throwIfAborted();
   const styles: RenderReceipt[] = [];
   const styleEvidence = { complete: true };
   if (
@@ -79,11 +82,13 @@ export async function refreshSource(): Promise<string | null> {
   const response: Response = await request(
     rendered?.committed && styleEvidence.complete ? [...rendered.modules, ...styles] : undefined
   );
+  signal?.throwIfAborted();
   if (!response.ok) {
     source.revision = null;
     throw new Error('source_revision_unavailable');
   }
   const result: unknown = await response.json();
+  signal?.throwIfAborted();
   if (!result || typeof result !== 'object') throw new Error('source_revision_unavailable');
   if (generation !== (source.generation ?? 0)) throw new Error('source_revision_unavailable');
   const data: { sourceRevision?: unknown; currentSourceRevision?: unknown } = result;
@@ -102,7 +107,7 @@ export async function refreshSource(): Promise<string | null> {
 }
 
 /** Check visible assets with the same CORS policy as canvas rendering. */
-async function verifyCaptureAssets(elements: Element[]): Promise<void> {
+async function verifyCaptureAssets(elements: Element[], operationSignal: AbortSignal): Promise<void> {
   const urls: Set<string> = new Set<string>();
   for (const element of elements) {
     if (element instanceof HTMLImageElement && (element.currentSrc || element.src))
@@ -134,35 +139,43 @@ async function verifyCaptureAssets(elements: Element[]): Promise<void> {
     }
   }
   if (urls.size > 256) throw new Error('capture_limit_exceeded');
-  const timer: { id?: ReturnType<typeof setTimeout> } = {};
+  const signal = AbortSignal.any([operationSignal, AbortSignal.timeout(5000)]);
+  const images: HTMLImageElement[] = [];
+  const abort: { listener?: () => void } = {};
   try {
+    signal.throwIfAborted();
     await Promise.race([
       Promise.all(
         [...urls].map(async (url: string): Promise<void> => {
           const image: HTMLImageElement = new Image();
+          images.push(image);
           image.crossOrigin = 'anonymous';
           image.src = url;
           await image.decode();
         })
       ),
       new Promise<never>(
-        (_resolve: (value: never) => void, reject: (error: Error) => void): void => {
-          timer.id = setTimeout((): void => reject(new Error('asset_load_timeout')), 5000);
+        (_resolve: (value: never) => void, reject: (reason: unknown) => void): void => {
+          abort.listener = () => reject(signal.reason);
+          signal.addEventListener('abort', abort.listener, { once: true });
         }
       ),
     ]);
   } catch (cause: unknown) {
+    for (const image of images) image.removeAttribute('src');
     throw new Error('asset_unavailable', { cause });
   } finally {
-    clearTimeout(timer.id);
+    if (abort.listener) signal.removeEventListener('abort', abort.listener);
   }
 }
 
 /** Preserve the sampled animation frame when the renderer reconstructs the DOM. */
 function freezeCloneAnimations(clone: Document): void {
   const rules: string[] = [];
+  const ordinals = new WeakMap<Element, number>();
+  const selectors = new WeakMap<Element, string>();
   for (const animation of document.getAnimations()) {
-    if (animation.playState !== 'paused') continue;
+    if (animation.playState !== 'paused' && !isScrollDrivenAnimation(animation)) continue;
     const effect = animation.effect;
     if (
       !(effect instanceof KeyframeEffect) ||
@@ -170,20 +183,24 @@ function freezeCloneAnimations(clone: Document): void {
       effect.target.closest(VISUAL_OVERLAYS)
     )
       continue;
-    const path: string[] = [];
-    for (let element: Element | null = effect.target; element; element = element.parentElement) {
-      const target = element;
-      const siblings = target.parentElement
-        ? [...target.parentElement.children].filter(
-            (sibling: Element) =>
-              sibling.localName === target.localName && !sibling.matches(VISUAL_OVERLAYS)
-          )
-        : [target];
-      path.unshift(
-        `${CSS.escape(element.localName)}:nth-of-type(${siblings.indexOf(element) + 1})`
-      );
+    let selector = selectors.get(effect.target);
+    if (selector === undefined) {
+      const path: string[] = [];
+      for (let element: Element | null = effect.target; element; element = element.parentElement) {
+        if (element.parentElement && !ordinals.has(element)) {
+          const counts = new Map<string, number>();
+          for (const sibling of element.parentElement.children) {
+            if (sibling.matches(VISUAL_OVERLAYS)) continue;
+            const ordinal = (counts.get(sibling.localName) ?? 0) + 1;
+            counts.set(sibling.localName, ordinal);
+            ordinals.set(sibling, ordinal);
+          }
+        }
+        path.unshift(`${CSS.escape(element.localName)}:nth-of-type(${ordinals.get(element) ?? 1})`);
+      }
+      selector = path.join(' > ');
+      selectors.set(effect.target, selector);
     }
-    const selector = path.join(' > ');
     const target = clone.querySelector<HTMLElement | SVGElement>(selector);
     if (!target?.style) throw new Error('capture_surface_unsupported');
     const style = getComputedStyle(effect.target, effect.pseudoElement);
@@ -221,16 +238,8 @@ function freezeCloneAnimations(clone: Document): void {
   }
 }
 
-async function capture(
-  region: VisualCaptureRegion = {
-    x: scrollX,
-    y: scrollY,
-    width: innerWidth,
-    height: innerHeight,
-    scope: VISUAL_CAPTURE_SCOPE.viewport,
-    limited: false,
-  }
-): Promise<string> {
+async function capture(region: VisualCaptureRegion, operationSignal: AbortSignal): Promise<string> {
+  operationSignal.throwIfAborted();
   if (
     region.width > VISUAL_LIMITS.maxDimension ||
     region.height > VISUAL_LIMITS.maxDimension ||
@@ -279,10 +288,11 @@ async function capture(
       })
   )
     throw new Error('capture_surface_unsupported');
-  await verifyCaptureAssets([document.documentElement, document.body, ...visible]);
+  await verifyCaptureAssets([document.documentElement, document.body, ...visible], operationSignal);
   const { default: html2canvas }: typeof import('html2canvas-pro') = await import(
     'html2canvas-pro'
   );
+  operationSignal.throwIfAborted();
   const width: number = region.width;
   const height: number = region.height;
   const contentWidth: number = document.documentElement.clientWidth;
@@ -296,6 +306,12 @@ async function capture(
   const frames: MutationObserver = new MutationObserver((): void => {
     container.querySelector('iframe')?.setAttribute('scrolling', 'auto');
   });
+  const signal = AbortSignal.any([operationSignal, AbortSignal.timeout(15000)]);
+  const cleanup = (): void => {
+    frames.disconnect();
+    container.remove();
+  };
+  signal.addEventListener('abort', cleanup, { once: true });
   frames.observe(container, { childList: true });
   document.body.append(container);
   const image: string = await (async (): Promise<string> => {
@@ -316,7 +332,7 @@ async function capture(
         imageTimeout: 5000,
         // Same-origin URLs can redirect to a CDN. Use CORS for those loads too.
         customIsSameOrigin: (): boolean => false,
-        signal: AbortSignal.timeout(15000),
+        signal,
         iframeContainer: container,
         ignoreElements: (element: Element): boolean => element.matches(VISUAL_OVERLAYS),
         onclone: (clone: Document): void => {
@@ -334,8 +350,8 @@ async function capture(
         throw new Error('asset_unavailable', { cause });
       }
     } finally {
-      frames.disconnect();
-      container.remove();
+      signal.removeEventListener('abort', cleanup);
+      cleanup();
     }
   })();
   if (image.length > Math.ceil(VISUAL_LIMITS.maxImageBytes / 3) * 4 + 32)
@@ -373,13 +389,13 @@ export function installVisualReceiver(): () => void {
       sourceAcknowledgement: window.__airoVisualSource !== undefined,
       refreshSource,
       prepareReload: import.meta.hot
-        ? (): Promise<void> => prepareCheckpointReload(import.meta.hot!)
+        ? (signal: AbortSignal): Promise<void> => prepareCheckpointReload(import.meta.hot!, signal)
         : undefined,
       // The receiver outlives agent turns; resolve session policy when it is used.
       get checkpoint() {
         return import.meta.hot && window.__airoRenderReceipts && isCheckpointHmrEnabled()
-          ? (check: () => void): Promise<void> =>
-              applyCheckpoint(import.meta.hot!, refreshSource, check)
+          ? (check: () => void, refresh: () => Promise<string | null>): Promise<void> =>
+              applyCheckpoint(import.meta.hot!, refresh, check)
           : undefined;
       },
     });

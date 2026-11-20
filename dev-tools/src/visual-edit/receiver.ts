@@ -1,9 +1,11 @@
 import { VISUAL_OVERLAYS } from './overlays';
 import { isOriginAllowed } from '../utils/postMessage';
+import { isInlineEditActive, tryLockInlineEditForViewport } from '../utils/inline-edit-activity';
 import {
   visualMessageSchema,
   identity,
   VISUAL_LIMITS,
+  VISUAL_VIEWPORT_PERMIT_MS,
   VISUAL_CAPTURE_SCOPE,
   type VisualCaptureRegion,
   type VisualCandidate,
@@ -14,7 +16,14 @@ import {
   type VisualRequest,
   type VisualResult,
   type VisualState,
+  type VisualViewportPermitMessage,
 } from './protocol';
+
+export function isScrollDrivenAnimation(animation: Animation): boolean {
+  const ScrollTimeline = (window as Window & { ScrollTimeline?: new () => AnimationTimeline })
+    .ScrollTimeline;
+  return ScrollTimeline !== undefined && animation.timeline instanceof ScrollTimeline;
+}
 
 interface Observation {
   id: string;
@@ -24,7 +33,7 @@ interface Observation {
 interface OperationRecord {
   payload: string;
   promise: Promise<VisualResult>;
-  cancelled: boolean;
+  controller: AbortController;
 }
 interface Session {
   id: string;
@@ -40,12 +49,12 @@ interface Proposal {
   timer: ReturnType<typeof setTimeout>;
 }
 export interface VisualReceiverDependencies {
-  prepareReload?: (() => Promise<void>) | undefined;
-  checkpoint?: ((check: () => void) => Promise<void>) | undefined;
-  capture: (region?: VisualCaptureRegion) => Promise<string>;
+  prepareReload?: ((signal: AbortSignal) => Promise<void>) | undefined;
+  checkpoint?: ((check: () => void, refreshSource: () => Promise<string | null>) => Promise<void>) | undefined;
+  capture: (region: VisualCaptureRegion, signal: AbortSignal) => Promise<string>;
   sourceRevision: () => string | null;
   sourceAcknowledgement: boolean;
-  refreshSource: () => Promise<string | null>;
+  refreshSource: (signal?: AbortSignal) => Promise<string | null>;
 }
 const STYLES: readonly string[] = [
   'display',
@@ -83,8 +92,13 @@ const EXCLUDED: string = `${VISUAL_OVERLAYS}, script, style, input, textarea, se
 export class VisualReceiver {
   readonly previewInstanceId: string = crypto.randomUUID();
   private generation: number = 0;
+  private nonViewportGeneration = 0;
+  private locationHref: string = window.location.href;
+  private locationVersion: string = crypto.randomUUID();
+  private dimensions = { width: innerWidth, height: innerHeight, devicePixelRatio };
   private viewportScroll = { x: window.scrollX, y: window.scrollY };
   private session: Session | undefined;
+  private viewportPermit?: { id: string; release: () => void; deadline: number; signal: AbortSignal };
   private observation: Observation | undefined;
   private proposal: Proposal | undefined;
   private disposed: boolean = false;
@@ -98,6 +112,7 @@ export class VisualReceiver {
   private readonly mutations: MutationObserver;
   private readonly expiryTimer: ReturnType<typeof setInterval>;
   private readonly invalidate: () => void;
+  private readonly syncView: () => void;
   private readonly onScroll: (event: Event) => void;
   private readonly listener: (event: MessageEvent<unknown>) => void;
 
@@ -106,10 +121,35 @@ export class VisualReceiver {
       if (event.key === 'Escape') this.clearProposal();
     };
     window.addEventListener('keydown', this.escape);
-    this.invalidate = (): void => {
+    const invalidateRender = (viewportOnly: boolean): void => {
+      if (this.locationHref !== window.location.href) {
+        this.locationHref = window.location.href;
+        this.locationVersion = crypto.randomUUID();
+      }
+      this.dimensions = { width: innerWidth, height: innerHeight, devicePixelRatio };
       this.generation++;
+      if (!viewportOnly) this.nonViewportGeneration++;
       this.observation = undefined;
       this.clearProposal();
+    };
+    this.invalidate = (): void => invalidateRender(false);
+    this.syncView = (): void => {
+      const scroll = { x: window.scrollX, y: window.scrollY };
+      if (
+        window.location.href !== this.locationHref ||
+        scroll.x !== this.viewportScroll.x ||
+        scroll.y !== this.viewportScroll.y
+      ) {
+        this.viewportScroll = scroll;
+        this.invalidate();
+        return;
+      }
+      if (
+        innerWidth !== this.dimensions.width ||
+        innerHeight !== this.dimensions.height ||
+        devicePixelRatio !== this.dimensions.devicePixelRatio
+      )
+        invalidateRender(true);
     };
     this.onScroll = (event: Event): void => {
       if (event.target === document || event.target === window) {
@@ -163,8 +203,9 @@ export class VisualReceiver {
       characterData: true,
     });
     window.addEventListener('scroll', this.onScroll, true);
-    window.addEventListener('resize', this.invalidate);
+    window.addEventListener('resize', this.syncView);
     window.addEventListener('popstate', this.invalidate);
+    window.addEventListener('hashchange', this.syncView);
     window.addEventListener('airo:visual-source-invalidated', this.invalidate);
     this.listener = (event: MessageEvent<unknown>): void => {
       this.receive(event);
@@ -183,16 +224,19 @@ export class VisualReceiver {
     window.removeEventListener('message', this.listener);
     window.removeEventListener('keydown', this.escape);
     window.removeEventListener('scroll', this.onScroll, true);
-    window.removeEventListener('resize', this.invalidate);
+    window.removeEventListener('resize', this.syncView);
     window.removeEventListener('popstate', this.invalidate);
+    window.removeEventListener('hashchange', this.syncView);
     window.removeEventListener('airo:visual-source-invalidated', this.invalidate);
   }
 
   private state(): VisualState {
     return {
       renderGeneration: this.generation,
+      nonViewportGeneration: this.nonViewportGeneration,
       sourceRevision: this.dependencies.sourceRevision(),
       route: location.pathname + location.hash,
+      locationVersion: this.locationVersion,
       viewport: { width: innerWidth, height: innerHeight, devicePixelRatio },
       scroll: { x: scrollX, y: scrollY },
     };
@@ -206,7 +250,7 @@ export class VisualReceiver {
   private close(): void {
     this.clearProposal();
     this.observation = undefined;
-    for (const operation of this.session?.ledger.values() ?? []) operation.cancelled = true;
+    for (const operation of this.session?.ledger.values() ?? []) operation.controller.abort();
     if (this.session) this.retired.add(`${this.session.id}:${this.session.epoch}`);
     this.session = undefined;
   }
@@ -255,6 +299,10 @@ export class VisualReceiver {
       return;
     }
     const request: VisualMessage = parsed.data;
+    if (request.type === 'VISUAL_VIEWPORT_ACQUIRE' || request.type === 'VISUAL_VIEWPORT_RELEASE') {
+      this.handleViewportPermit(request, event.origin);
+      return;
+    }
     if (request.type === 'VISUAL_EDIT_HELLO') {
       this.reply(
         {
@@ -265,7 +313,7 @@ export class VisualReceiver {
           status: request.supportedVersions.includes(1) ? 'completed' : 'unsupported_version',
           operations: [
             ...(this.dependencies.checkpoint ? ['checkpoint'] : []),
-            ...(this.dependencies.prepareReload ? ['prepareReload'] : []),
+            ...(this.dependencies.prepareReload ? ['prepareReload', 'navigateView'] : []),
             'observe',
             'verify',
             'inspect',
@@ -274,9 +322,12 @@ export class VisualReceiver {
             'setView',
             'awaitSource',
             'getState',
+            'getViewState',
             'closeSession',
           ],
           sourceAcknowledgement: this.dependencies.sourceAcknowledgement,
+          viewControl: true,
+          viewportPermit: true,
           captureScopes: [VISUAL_CAPTURE_SCOPE.viewport, VISUAL_CAPTURE_SCOPE.targets],
           viewportPresets: [],
           captureFormats: ['image/png'],
@@ -380,30 +431,90 @@ export class VisualReceiver {
       this.reply(this.result(request, operation, 'limit_exceeded'), event.origin);
       return;
     }
+    this.reply({ ...request, type: 'VISUAL_EDIT_RECEIVED', operation }, event.origin);
+    if (request.operation === 'closeSession') {
+      this.close();
+      const closed: VisualResult = {
+        ...this.result(request, operation),
+        effectState: 'cleared',
+      };
+      this.controlResults.set(controlKey, { payload, promise: Promise.resolve(closed) });
+      this.reply(closed, event.origin);
+      return;
+    }
     const record: OperationRecord = {
       payload,
-      cancelled: false,
+      controller: new AbortController(),
       promise: Promise.resolve(this.result(request, operation, 'unknown')),
     };
     session.ledger.set(request.operationId, record);
-    const deadline: number = Math.min(Date.now() + request.timeoutMs, session.expiresAt);
-    this.reply({ ...request, type: 'VISUAL_EDIT_RECEIVED', operation }, event.origin);
+    const deadline: number = Math.min(
+      Date.now() + request.timeoutMs,
+      request.deadlineAt ?? Infinity,
+      session.expiresAt
+    );
     record.promise = this.queue.then(
       (): Promise<VisualResult> => this.execute(request, session, record, deadline)
     );
-    if (request.operation === 'closeSession')
-      this.controlResults.set(controlKey, { payload, promise: record.promise });
     this.queue = record.promise.then((): void => undefined);
     void record.promise.then((result: VisualResult): void => {
       this.reply(result, event.origin);
     });
+  }
+  private handleViewportPermit(request: VisualViewportPermitMessage, origin: string): void {
+    if (request.type === 'VISUAL_VIEWPORT_RELEASE') {
+      const permit = this.viewportPermit;
+      if (permit?.id !== request.permitId) return;
+      const viewport = request.viewport;
+      if (!viewport) {
+        permit.release();
+        return;
+      }
+      // Wait for the dimensions and the ensuing resize handlers before reopening editing.
+      const settled = async (): Promise<void> => {
+        do {
+          await this.layoutSample(permit.deadline, permit.deadline, permit.signal);
+        } while (innerWidth !== viewport.width || innerHeight !== viewport.height);
+        await this.layoutSample(permit.deadline, permit.deadline, permit.signal);
+      };
+      const finish = (status: 'released' | 'stale'): void => {
+        permit.release();
+        this.reply(
+          { type: 'VISUAL_VIEWPORT_PERMIT', permitId: request.permitId, status },
+          origin
+        );
+      };
+      void settled().then(() => finish('released'), () => finish('stale'));
+      return;
+    }
+
+    this.syncView();
+    const deadline = Math.min(request.deadlineAt, Date.now() + VISUAL_VIEWPORT_PERMIT_MS);
+    const stale =
+      deadline <= Date.now() ||
+      (request.locationVersion !== undefined && request.locationVersion !== this.locationVersion);
+    const unlock = stale ? undefined : tryLockInlineEditForViewport();
+    const status = stale ? 'stale' : unlock ? 'granted' : isInlineEditActive() ? 'editing' : 'busy';
+    if (unlock) {
+      const controller = new AbortController();
+      const release = (): void => {
+        if (this.viewportPermit?.id !== request.permitId) return;
+        this.viewportPermit = undefined;
+        clearTimeout(timer);
+        controller.abort();
+        unlock();
+      };
+      const timer = setTimeout(release, deadline - Date.now());
+      this.viewportPermit = { id: request.permitId, release, deadline, signal: controller.signal };
+    }
+    this.reply({ type: 'VISUAL_VIEWPORT_PERMIT', permitId: request.permitId, status }, origin);
   }
   private control(request: VisualControl, session: Session, key: string): void {
     if (request.type === 'VISUAL_EDIT_RENEW' && request.leaseMs)
       session.expiresAt = Date.now() + request.leaseMs;
     else if (request.type === 'VISUAL_EDIT_CANCEL' && request.targetOperationId) {
       const target: OperationRecord | undefined = session.ledger.get(request.targetOperationId);
-      if (target) target.cancelled = true;
+      target?.controller.abort();
       const promise: Promise<VisualResult> = target
         ? target.promise.then(
             (result: VisualResult): VisualResult => ({
@@ -430,16 +541,20 @@ export class VisualReceiver {
     session: Session,
     record: OperationRecord,
     deadline: number,
-    expected?: VisualExpected
+    expected?: VisualExpected,
+    allowRenderChange = false
   ): void {
-    if (record.cancelled || this.disposed) throw new Error('cancelled');
+    if (record.controller.signal.aborted || this.disposed) throw new Error('cancelled');
     if (this.session !== session || session.expiresAt <= Date.now())
       throw new Error('stale_session');
     if (Date.now() >= deadline) throw new Error('operation_timeout');
+    // A view change can be observable before its event, or produce no event with the History API.
+    this.syncView();
     if (
       expected &&
-      (expected.renderGeneration !== this.generation ||
-        expected.sourceRevision !== this.dependencies.sourceRevision())
+      ((!allowRenderChange && expected.renderGeneration !== this.generation) ||
+        expected.sourceRevision !== this.dependencies.sourceRevision() ||
+        (expected.locationVersion !== undefined && expected.locationVersion !== this.locationVersion))
     )
       throw new Error('stale_observation');
   }
@@ -635,13 +750,20 @@ export class VisualReceiver {
       : { ...viewport, limited: true };
   }
 
-  private async bounded<T>(work: Promise<T>, deadline: number): Promise<T> {
+  private async bounded<T>(work: Promise<T>, deadline: number, signal?: AbortSignal): Promise<T> {
     const timer: { id?: ReturnType<typeof setTimeout> } = {};
+    const abort: { callback?: () => void } = {};
     try {
       return await Promise.race([
         work,
         new Promise<never>(
           (_resolve: (value: never) => void, reject: (cause: unknown) => void): void => {
+            abort.callback = () => reject(new Error('cancelled'));
+            if (signal?.aborted) {
+              abort.callback();
+              return;
+            }
+            signal?.addEventListener('abort', abort.callback, { once: true });
             timer.id = setTimeout(
               (): void => reject(new Error('operation_timeout')),
               Math.max(1, deadline - Date.now())
@@ -651,10 +773,41 @@ export class VisualReceiver {
       ]);
     } finally {
       clearTimeout(timer.id);
+      if (abort.callback) signal?.removeEventListener('abort', abort.callback);
     }
   }
-  private async layoutSample(deadline: number, backgroundDeadline: number): Promise<void> {
+  private async withOperationDeadline<T>(
+    work: (signal: AbortSignal) => Promise<T>,
+    deadline: number,
+    operationSignal: AbortSignal
+  ): Promise<T> {
+    const lifetime = new AbortController();
+    try {
+      return await this.bounded(
+        work(AbortSignal.any([operationSignal, lifetime.signal])),
+        deadline,
+        operationSignal
+      );
+    } finally {
+      // End pending work before the receiver queue advances after a deadline.
+      lifetime.abort();
+    }
+  }
+  private refreshSource(deadline: number, operationSignal: AbortSignal): Promise<string | null> {
+    return this.withOperationDeadline(this.dependencies.refreshSource, deadline, operationSignal);
+  }
+  private async prepareReload(deadline: number, operationSignal: AbortSignal): Promise<void> {
+    const prepare = this.dependencies.prepareReload;
+    if (!prepare) throw new Error('unsupported_operation');
+    await this.withOperationDeadline(prepare, deadline, operationSignal);
+  }
+  private async layoutSample(
+    deadline: number,
+    backgroundDeadline: number,
+    signal: AbortSignal
+  ): Promise<void> {
     await new Promise<void>((resolve, reject) => {
+      signal.throwIfAborted();
       const pending: {
         frame?: number;
         sample?: ReturnType<typeof setTimeout>;
@@ -665,9 +818,11 @@ export class VisualReceiver {
         clearTimeout(pending.sample);
         clearTimeout(pending.timeout);
         document.removeEventListener('visibilitychange', schedule);
+        signal.removeEventListener('abort', abort);
         if (error) reject(error);
         else resolve();
       };
+      const abort = (): void => finish(new Error('cancelled'));
       const schedule = (): void => {
         if (pending.frame !== undefined) cancelAnimationFrame(pending.frame);
         clearTimeout(pending.sample);
@@ -689,13 +844,22 @@ export class VisualReceiver {
         else pending.frame = requestAnimationFrame(sampled);
       };
       document.addEventListener('visibilitychange', schedule);
+      signal.addEventListener('abort', abort, { once: true });
       schedule();
     });
   }
-  private async pauseLoopingAnimations(paused: Animation[], deadline: number): Promise<void> {
+  private async pauseLoopingAnimations(
+    paused: Animation[],
+    deadline: number,
+    signal: AbortSignal
+  ): Promise<void> {
     for (const animation of document.getAnimations()) {
       const effect = animation.effect;
-      if (animation.playState !== 'running' || effect?.getTiming().iterations !== Infinity)
+      if (
+        animation.playState !== 'running' ||
+        effect?.getTiming().iterations !== Infinity ||
+        isScrollDrivenAnimation(animation)
+      )
         continue;
       if (!(effect instanceof KeyframeEffect) || !(effect.target instanceof Element))
         throw new Error('capture_surface_unsupported');
@@ -708,12 +872,14 @@ export class VisualReceiver {
     }
     await this.bounded(
       Promise.all(paused.map((animation: Animation) => animation.ready)),
-      deadline
+      deadline,
+      signal
     );
   }
   private async ready(
     check: () => void,
     operationDeadline: number,
+    signal: AbortSignal,
     selectors?: string[],
     region: VisualCaptureRegion = this.captureRegion()
   ): Promise<void> {
@@ -722,7 +888,7 @@ export class VisualReceiver {
     const deadline = document.hidden
       ? backgroundDeadline
       : Math.min(operationDeadline, started + 3000);
-    await this.bounded(document.fonts.ready, deadline);
+    await this.bounded(document.fonts.ready, deadline, signal);
     check();
     if ([...document.fonts].some((font: FontFace): boolean => font.status === 'error'))
       throw new Error('asset_unavailable');
@@ -742,23 +908,25 @@ export class VisualReceiver {
     try {
       await this.bounded(
         Promise.all(images.map((image: HTMLImageElement): Promise<void> => image.decode())),
-        deadline
+        deadline,
+        signal
       );
     } catch (cause: unknown) {
       throw new Error('asset_unavailable', { cause });
     }
     if (
-      document
-        .getAnimations()
-        .some(
-          (animation: Animation): boolean =>
-            animation.playState === 'running' &&
-            !(
-              animation.effect instanceof KeyframeEffect &&
-              animation.effect.target instanceof Element &&
-              animation.effect.target.closest(VISUAL_OVERLAYS)
-            )
-        )
+      document.getAnimations().some(
+        (animation: Animation): boolean =>
+          animation.playState === 'running' &&
+          // Scroll/view timelines can stay running indefinitely at a fixed scroll
+          // position. The layout samples and final state check still detect drift.
+          !isScrollDrivenAnimation(animation) &&
+          !(
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target instanceof Element &&
+            animation.effect.target.closest(VISUAL_OVERLAYS)
+          )
+      )
     )
       throw new Error('unstable_capture');
     const layout: () => string = (): string =>
@@ -770,7 +938,7 @@ export class VisualReceiver {
       );
     const before: string = layout();
     for (let frame: number = 0; frame < 3; frame++) {
-      await this.layoutSample(deadline, backgroundDeadline);
+      await this.layoutSample(deadline, backgroundDeadline, signal);
       check();
       if (before !== layout()) throw new Error('unstable_capture');
     }
@@ -781,9 +949,20 @@ export class VisualReceiver {
     record: OperationRecord,
     deadline: number
   ): Promise<VisualResult> {
+    const signal = record.controller.signal;
     const expected: VisualExpected | undefined =
       'expected' in request ? request.expected : undefined;
-    const check: () => void = (): void => this.check(session, record, deadline, expected);
+    // Attesting dimensions after the parent resizes the frame has no scroll
+    // or route effect. Responsive markup may still update as the resize settles.
+    const attestsViewport =
+      request.operation === 'setView' &&
+      request.params.viewport !== undefined &&
+      request.params.scroll === undefined &&
+      (request.params.route === undefined ||
+        request.params.route === location.pathname + location.hash) &&
+      expected?.locationVersion !== undefined;
+    const check: () => void = (): void =>
+      this.check(session, record, deadline, expected, attestsViewport);
     const paused: Animation[] = [];
     const visibility = { background: document.hidden };
     const trackVisibility = (): void => {
@@ -808,7 +987,7 @@ export class VisualReceiver {
           this.clearProposal();
           const warnings: string[] = ['dom_reconstruction', 'native_scrollbars_omitted'];
           try {
-            await this.dependencies.refreshSource();
+            await this.refreshSource(deadline, record.controller.signal);
           } catch (cause: unknown) {
             // Source transport failure must not discard usable screenshot/DOM evidence.
             warnings.push(new Error('source_revision_unavailable', { cause }).message);
@@ -818,8 +997,10 @@ export class VisualReceiver {
             !warnings.includes('source_revision_unavailable')
           )
             warnings.push('source_revision_unverified');
-          await this.pauseLoopingAnimations(paused, deadline);
+          await this.pauseLoopingAnimations(paused, deadline, signal);
           if (paused.length) warnings.push('animations_temporarily_paused_still_capture');
+          if (document.getAnimations().some((animation) => isScrollDrivenAnimation(animation)))
+            warnings.push('scroll_driven_animations_still_capture');
           const regionSelectors =
             request.operation === 'verify' &&
             request.params.capture === VISUAL_CAPTURE_SCOPE.targets
@@ -829,8 +1010,8 @@ export class VisualReceiver {
           if (region.scope === VISUAL_CAPTURE_SCOPE.targets)
             warnings.push('extended_region_still_capture');
           if (request.operation === 'verify')
-            await this.settle(check, deadline, request.params.targets, region);
-          else await this.ready(check, deadline);
+            await this.settle(check, deadline, signal, request.params.targets, region);
+          else await this.ready(check, deadline, signal);
           if (JSON.stringify(region) !== JSON.stringify(this.captureRegion(regionSelectors)))
             throw new Error('unstable_capture');
           const state: VisualState = this.state();
@@ -876,15 +1057,17 @@ export class VisualReceiver {
                 })
               : undefined;
           if (state.sourceRevision !== null) {
-            await this.dependencies.refreshSource();
+            await this.refreshSource(deadline, record.controller.signal);
             if (state.sourceRevision !== this.dependencies.sourceRevision())
               throw new Error('unstable_capture');
           }
-          const screenshot: string = await this.bounded(
-            this.dependencies.capture(region),
-            deadline
+          const screenshot: string = await this.withOperationDeadline(
+            (signal) => this.dependencies.capture(region, signal),
+            deadline,
+            record.controller.signal
           );
-          if (state.sourceRevision !== null) await this.dependencies.refreshSource();
+          if (state.sourceRevision !== null)
+            await this.refreshSource(deadline, record.controller.signal);
           check();
           if (JSON.stringify(region) !== JSON.stringify(this.captureRegion(regionSelectors)))
             throw new Error('unstable_capture');
@@ -1018,26 +1201,86 @@ export class VisualReceiver {
           break;
         }
         case 'setView': {
-          window.scrollTo({
-            ...request.params.scroll,
-            left: request.params.scroll.x,
-            top: request.params.scroll.y,
-            behavior: 'instant',
-          });
-          this.viewportScroll = { x: window.scrollX, y: window.scrollY };
-          this.invalidate();
+          if (request.params.route !== undefined) {
+            const destination = new URL(request.params.route, location.origin);
+            // Document navigation uses navigateView. Fragment changes need no load.
+            if (
+              destination.origin !== location.origin ||
+              destination.pathname !== location.pathname ||
+              destination.search
+            )
+              throw new Error('view_mismatch');
+            if (location.hash !== destination.hash) {
+              location.hash = destination.hash;
+              this.syncView();
+            }
+          }
+          if (request.params.scroll) {
+            window.scrollTo({
+              left: request.params.scroll.x,
+              top: request.params.scroll.y,
+              behavior: 'instant',
+            });
+            this.viewportScroll = { x: window.scrollX, y: window.scrollY };
+            this.invalidate();
+          }
           // Deliver native scroll handlers and their mutations before acknowledging.
-          await this.layoutSample(deadline, deadline);
-          this.check(session, record, deadline);
+          await this.layoutSample(deadline, deadline, signal);
+          this.check(
+            session,
+            record,
+            deadline,
+            attestsViewport ? expected : undefined,
+            attestsViewport
+          );
+          const state = this.state();
+          if (
+            (request.params.route !== undefined && state.route !== request.params.route) ||
+            (request.params.viewport !== undefined &&
+              (state.viewport.width !== request.params.viewport.width ||
+                state.viewport.height !== request.params.viewport.height))
+          )
+            throw new Error('view_mismatch');
           result.effectState = 'applied';
-          result.state = this.state();
+          result.state = state;
+          break;
+        }
+        case 'navigateView': {
+          const route = new URL(request.params.route, location.origin);
+          if (
+            route.origin !== location.origin ||
+            route.search ||
+            route.pathname + route.hash !== request.params.route ||
+            (route.pathname === location.pathname && !request.params.reload)
+          )
+            throw new Error('view_mismatch');
+          await this.prepareReload(deadline, record.controller.signal);
+          // Commit in the same task as the final checks. Waiting for a second
+          // parent message here would let a route change or inline edit slip in.
+          check();
+          if (isInlineEditActive()) throw new Error('checkpoint_blocked');
+          const destination = new URL(location.href);
+          destination.pathname = route.pathname;
+          destination.hash = route.hash;
+          if (destination.searchParams.has('airoShareToken'))
+            destination.searchParams.delete('airoShareToken');
+          if (destination.pathname === location.pathname && destination.search === location.search) {
+            if (destination.hash !== location.hash)
+              history.replaceState(history.state, '', destination.href);
+            location.reload();
+          } else {
+            location.assign(destination.href);
+          }
+          this.close();
+          result.effectState = 'applied';
           break;
         }
         case 'awaitSource': {
           // Entry motion can commit React state while source proof is in flight.
           // Attest only after the same bounded settling used for capture.
-          await this.settle(check, deadline);
-          await this.dependencies.refreshSource();
+          await this.settle(check, deadline, signal);
+          await this.refreshSource(deadline, record.controller.signal);
+          check();
           if (
             !this.dependencies.sourceAcknowledgement ||
             this.dependencies.sourceRevision() === null
@@ -1056,38 +1299,58 @@ export class VisualReceiver {
           break;
         }
         case 'prepareReload': {
-          if (!this.dependencies.prepareReload) throw new Error('unsupported_operation');
-          await this.bounded(this.dependencies.prepareReload(), deadline);
+          await this.prepareReload(deadline, record.controller.signal);
           check();
           break;
         }
         case 'checkpoint': {
-          if (!this.dependencies.checkpoint) throw new Error('unsupported_operation');
-          await this.bounded(this.dependencies.checkpoint(check), deadline);
+          const checkpoint = this.dependencies.checkpoint;
+          if (!checkpoint) throw new Error('unsupported_operation');
+          await this.withOperationDeadline(
+            (signal) => checkpoint(check, () => this.dependencies.refreshSource(signal)),
+            deadline,
+            record.controller.signal
+          );
           check();
-          await this.pauseLoopingAnimations(paused, deadline);
-          await this.ready(check, deadline);
+          await this.pauseLoopingAnimations(paused, deadline, signal);
+          await this.ready(check, deadline, signal);
           result.state = this.state();
           break;
         }
-        case 'getState':
+        case 'getViewState':
+          if (isInlineEditActive()) result.state = { ...this.state(), inlineEditActive: true };
+          break;
+        case 'getState': {
+          // The current view is still usable without source proof. Cancellation and
+          // operation expiry still fail the read through the check below.
+          // Allow time to return the state even when the source fetch stalls.
+          const sourceDeadline =
+            deadline - Math.min(250, Math.floor((deadline - Date.now()) / 4));
+          const source = await this.refreshSource(sourceDeadline, record.controller.signal)
+            .then((revision) => ({ revision, unavailable: false }))
+            .catch(() => ({ revision: null, unavailable: true }));
+          check();
           result.result = {
-            checkpointSupported: !!this.dependencies.checkpoint,
-            currentSourceRevision: await this.dependencies.refreshSource(),
+            checkpointSupported: !source.unavailable && !!this.dependencies.checkpoint,
+            currentSourceRevision: source.revision,
+            ...(source.unavailable && { warnings: ['source_revision_unavailable'] }),
             proposal: this.proposal
               ? { id: this.proposal.id, revision: this.proposal.revision }
               : null,
           };
-          result.state = this.state();
+          const state: VisualState = {
+            ...this.state(),
+            ...(isInlineEditActive() && { inlineEditActive: true }),
+          };
+          result.state = source.unavailable ? { ...state, sourceRevision: null } : state;
           break;
-        case 'closeSession':
-          this.close();
-          result.effectState = 'cleared';
-          break;
+        }
       }
       return result;
     } catch (error: unknown) {
-      const code: string = error instanceof Error ? error.message : 'capture_failed';
+      const code: string = record.controller.signal.aborted
+        ? 'cancelled'
+        : error instanceof Error ? error.message : 'capture_failed';
       return this.result(
         request,
         request.operation,
@@ -1107,6 +1370,7 @@ export class VisualReceiver {
           'stale_session',
           'operation_timeout',
           'stale_observation',
+          'view_mismatch',
           'target_missing',
           'asset_unavailable',
           'unstable_capture',
@@ -1155,6 +1419,7 @@ export class VisualReceiver {
   private async settle(
     check: () => void,
     deadline: number,
+    signal: AbortSignal,
     selectors?: string[],
     region?: VisualCaptureRegion
   ): Promise<void> {
@@ -1163,7 +1428,7 @@ export class VisualReceiver {
     for (;;) {
       check();
       try {
-        await this.ready(check, deadline, selectors, region);
+        await this.ready(check, deadline, signal, selectors, region);
         return;
       } catch (cause: unknown) {
         if (
@@ -1176,7 +1441,8 @@ export class VisualReceiver {
           new Promise<void>((resolve: () => void): void => {
             setTimeout(resolve, 50);
           }),
-          deadline
+          deadline,
+          signal
         );
       }
     }

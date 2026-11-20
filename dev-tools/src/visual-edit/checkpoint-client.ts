@@ -77,13 +77,19 @@ export async function applyCheckpoint(
 }
 
 /** Check both the local editor and other WebSocket owners before a caller-authorized reload. */
-export async function prepareCheckpointReload(hot: Hot): Promise<void> {
+export async function prepareCheckpointReload(hot: Hot, signal?: AbortSignal): Promise<void> {
+  signal?.throwIfAborted();
   if (isInlineEditActive()) throw new Error('checkpoint_blocked');
   await new Promise<void>((resolve, reject) => {
     const id = window.crypto.randomUUID();
     const cleanup = (): void => {
       window.clearTimeout(timer);
       hot.off('airo:hmr-reload-permission-result', receive);
+      signal?.removeEventListener('abort', abort);
+    };
+    const abort = (): void => {
+      cleanup();
+      reject(new Error('cancelled', { cause: signal?.reason }));
     };
     const receive = (data: { id: string; permitted: boolean }): void => {
       if (data.id !== id) return;
@@ -96,6 +102,7 @@ export async function prepareCheckpointReload(hot: Hot): Promise<void> {
       reject(new Error('checkpoint_timeout'));
     }, 2000);
     hot.on('airo:hmr-reload-permission-result', receive);
+    signal?.addEventListener('abort', abort, { once: true });
     hot.send('airo:hmr-reload-permission', { id });
   });
 }
