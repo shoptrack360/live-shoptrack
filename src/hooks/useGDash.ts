@@ -214,7 +214,7 @@ export function useGDash(enabled: boolean, line?: string) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [line]);
 
   useEffect(() => {
     if (!enabled) return;
