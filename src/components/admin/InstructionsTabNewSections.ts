@@ -46,6 +46,42 @@ export const NEW_SECTIONS: InstructionSection[] = [
     footer: 'After running either KPI baseline import, navigate to the KPIs Dashboard \u2192 Workforce Attrition or Safety & OSHA tab to verify the data loaded correctly.',
   },
   {
+    id: 'kpi-data-tab',
+    title: 'Admin KPI Data Tab — Logging Workforce & Safety Events',
+    subtitle: 'The KPI Data tab (Admin → KPI Data) is where ongoing workforce and safety events are entered after go-live. Each event is logged individually — bulk import is for initial baseline load only.',
+    steps: [
+      {
+        label: 'Accessing the KPI Data tab',
+        detail: 'Log in to the Admin Panel (admin, system, or owner role required). Click the KPI Data tab. The tab has two sub-sections: Workforce Events and Safety Events. Each has a Log Event form at the top and a scrollable history table below.',
+      },
+      {
+        label: 'Logging a Workforce Event',
+        detail: 'Required fields: Event Type (new_hire, voluntary, involuntary, retirement, role_change), Employee Name, Event Date (MM-DD-YYYY). Optional fields: Badge Number, Department, Notes. Click Log Event to save. The event is written to the workforce_events table and immediately reflected in the Workforce Attrition KPI tab on the next poll (within 60 seconds).',
+      },
+      {
+        label: 'Workforce event types',
+        detail: 'new_hire: a new employee has joined. voluntary: employee resigned voluntarily. involuntary: employee was terminated or laid off. retirement: employee retired. role_change: employee changed role or department (does not affect headcount, but is logged for audit purposes).',
+      },
+      {
+        label: 'Logging a Safety Event',
+        detail: 'Required fields: Event Type (recordable, lost_time, first_aid, near_miss, training_complete, property_damage), Employee Name, Event Date (MM-DD-YYYY). Optional fields: Badge Number, Description, Days Lost (for lost_time events), Resolved (checkbox — check when the event has been formally closed). Click Log Event to save. The event is written to the safety_events table and immediately reflected in the Safety & OSHA KPI tab.',
+      },
+      {
+        label: 'Safety event types',
+        detail: 'recordable: an OSHA-recordable injury or illness. lost_time: a recordable that resulted in days away from work (enter Days Lost). first_aid: a minor injury treated with first aid only — not OSHA-recordable. near_miss: a close call with no injury. training_complete: a safety training session was completed (increments Training Completions YTD). property_damage: equipment or facility damage with no injury.',
+      },
+      {
+        label: 'Deleting an event',
+        detail: 'Each row in the history table has a delete button (trash icon). Deleting an event is permanent and immediately removes it from the KPI calculations. Use this only to correct data entry errors — not to remove legitimate events.',
+      },
+      {
+        label: 'When to use bulk import instead',
+        detail: 'The KPI Data tab is for ongoing event entry after go-live. If you need to load historical data (e.g. the past 12 months of hires and separations before the client went live), use the workforce-baseline or safety-baseline bulk import modes in the Import tab instead. See the KPI Baseline Import section for details.',
+      },
+    ],
+    footer: 'All KPI Data tab entries are tenant-scoped. Events entered for one tenant are never visible to another. The history table shows the 100 most recent events; older events are retained in the database and still count toward KPI calculations.',
+  },
+  {
     id: 'ncr-workflow',
     title: 'NCR Workflow \u2014 Shop NCR & Receiving NCR',
     subtitle: 'Two types of Non-Conformance Reports: Shop NCR (manufacturing defects) and Receiving NCR (incoming parts). Both follow a locked 6-step workflow with named signatories at each step.',

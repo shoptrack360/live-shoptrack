@@ -31,22 +31,23 @@
       "desc": "MRB and engineering personnel who review NCRs, issue dispositions, and approve corrective actions."
     },
     {
-      "id": "management",
-      "label": "Management",
+      "id": "leadership",
+      "label": "Leadership / Mgmt",
       "cssVar": "--role-management",
-      "desc": "Supervisors and managers who monitor productivity, review reports, and oversee all modules."
+      "desc": "Supervisors and managers with read-only visibility across KPIs, Reports, Employee Training, Tooling DB, and Inventory. Cannot clock in or write operational data. Role key: leadership."
     },
     {
-      "id": "hr-admin",
-      "label": "HR / Admin",
-      "cssVar": "--role-hr",
-      "desc": "HR and admin staff who manage user accounts, training records, and compliance exports."
+      "id": "p_planning",
+      "label": "Production Planning",
+      "cssVar": "--portal-status-purple",
+      "desc": "Production planners with read-only visibility across KPIs, Reports, Employee Training, Tooling DB, and Inventory. Designed for planning staff who need operational data without floor-ops access. Role key: p_planning."
     },
+
     {
       "id": "admin-owner",
       "label": "Admin / Owner",
       "cssVar": "--portal-status-amber",
-      "desc": "Full platform access including the Admin Panel (all 9 tabs). admin, system, and owner roles share this access level. Admin accounts have no stamp number — stamp fields are bypassed automatically."
+      "desc": "Full platform access including the Admin Panel (all 9 tabs: Records, Users, Audit, Import, Support, Instructions, System Status, KPI Data, Product Lines). admin, system, and owner roles share this access level. Admin accounts have no stamp number — stamp fields are bypassed automatically."
     },
     {
       "id": "helpdesk",

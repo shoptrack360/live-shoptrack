@@ -190,7 +190,7 @@ const SECTIONS: Section[] = [
   {
     id: 'user-roles',
     title: 'User Roles & Module Access',
-    subtitle: 'Eight distinct roles control module access, data visibility, and Admin Panel permissions. Roles are assigned at import or via the Users tab — one role per user.',
+    subtitle: 'Ten distinct roles control module access, data visibility, and Admin Panel permissions. Roles are assigned at import or via the Users tab — one role per user.',
     steps: [
       {
         label: 'owner — Master key login only',
@@ -223,9 +223,17 @@ const SECTIONS: Section[] = [
       {
         label: 'visitor — Read-only access',
         detail: 'Read-only workspace access. Cannot clock in or submit data. Used for client previews and tours.'
+      },
+      {
+        label: 'leadership — Management visibility (read-only)',
+        detail: 'Hardcoded read-only access to KPIs Dashboard, Reports, Employee Training, Tooling DB, and Inventory. Designed for supervisors and managers who need platform-wide visibility without floor-ops write access. Cannot clock in, submit inspections, or write any operational data. No per-user module toggle is required — access is granted automatically by role.'
+      },
+      {
+        label: 'p_planning — Production planning visibility (read-only)',
+        detail: 'Hardcoded read-only access to KPIs Dashboard, Reports, Employee Training, Tooling DB, and Inventory. Designed for production planners who need operational and workforce data without floor-ops access. Cannot clock in or write operational data. No per-user module toggle is required — access is granted automatically by role.'
       }
     ],
-    footer: 'Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time.'
+    footer: 'Roles are assigned during CSV import (3-users.csv) or manually in the User Access tab. A user can only hold one role at a time. leadership and p_planning access is hardcoded — no module toggle needed in the Users tab.'
   },
   {
     id: 'biometric-login',

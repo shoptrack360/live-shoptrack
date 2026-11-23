@@ -8,11 +8,11 @@
     {
       "id": "user-roles",
       "title": "User Roles & Module Access",
-      "subtitle": "Eight distinct roles control module access, data visibility, and Admin Panel permissions. Roles are assigned at import or via the Users tab — one role per user.",
+      "subtitle": "Ten distinct roles control module access, data visibility, and Admin Panel permissions. Roles are assigned at import or via the Users tab — one role per user.",
       "steps": [
         {
           "label": "admin / system — Full workspace + Admin Panel",
-          "detail": "Access to all workspace modules and the full Admin Panel including all 10 tabs (Records, Users, Audit, Import, Support, Instructions, System Status, Tenants, KPI Data, Product Lines). Suitable for internal managers and system administrators. Admin accounts have no stamp number — stamp fields are bypassed automatically.",
+          "detail": "Access to all workspace modules and the full Admin Panel including all 9 tabs (Records, Users, Audit, Import, Support, Instructions, System Status, KPI Data, Product Lines). Suitable for internal managers and system administrators. Admin accounts have no stamp number — stamp fields are bypassed automatically.",
           "id": "WJac_hQ9kMfqlv3brJO0h"
         },
         {
@@ -49,6 +49,16 @@
           "label": "visitor — Read-only observer",
           "detail": "Can view the workspace and navigate modules but cannot clock in, start WO sessions, or write any data. Assigned to observers, auditors, or guests who need visibility without write access.",
           "id": "Z3d0JPKa0Y9C8b76zrUCG"
+        },
+        {
+          "label": "leadership — Management visibility across KPIs, Reports, and planning modules",
+          "detail": "Read-only access to KPIs Dashboard, Reports, Employee Training, Tooling DB, and Inventory. Designed for supervisors and managers who need visibility across the platform without floor-ops write access. Cannot clock in, submit inspections, or write any operational data. Module access is hardcoded — no per-user toggle required.",
+          "id": "leadership_role_001"
+        },
+        {
+          "label": "p_planning — Production planning visibility",
+          "detail": "Read-only access to KPIs Dashboard, Reports, Employee Training, Tooling DB, and Inventory. Designed for production planners who need visibility into workforce and operational data. Cannot clock in or write operational data. Module access is hardcoded — no per-user toggle required.",
+          "id": "p_planning_role_001"
         }
       ],
       "footer": "Roles are assigned during CSV import (users import mode) or manually in the User Access tab of the Admin Panel. A user can only hold one role at a time. Role changes take effect on the user's next login."
