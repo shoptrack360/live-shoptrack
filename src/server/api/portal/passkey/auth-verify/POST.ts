@@ -80,7 +80,9 @@ export default async function handler(req: Request, res: Response) {
     logAudit(req, res, { action: 'LOGIN_SUCCESS', entityType: 'portal', entityId: String(user.id), usernameOverride: u, newValue: { method: 'passkey' } });
 
     const token = await issuePortalToken(tenant.id, user.username, user.role);
-    res.json({ ok: true, username: user.username, role: user.role, token });
+    const stampOut = user.stampNumber ?? null;
+    const productLinesOut = user.productLines ?? null;
+    res.json({ ok: true, username: user.username, role: user.role, stampNumber: stampOut, productLines: productLinesOut, token });
   } catch (err) {
     res.status(500).json({ error: 'SERVER_ERROR', message: String(err) });
   }
