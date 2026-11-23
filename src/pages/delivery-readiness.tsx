@@ -370,33 +370,35 @@ export default function DeliveryReadinessPage() {
         <meta name="description" content="Open QA items per aircraft S/N that must be cleared before delivery. Live-updated task, work order, and NCR tracking." />
         <meta name="robots" content="noindex, nofollow" />
       </Helmet>
-      <header className="sticky top-0 z-30 px-4 py-3 flex items-center gap-3"
-        style={{ background: 'hsl(var(--background) / 0.95)', borderBottom: '1px solid hsl(var(--border) / 0.2)', backdropFilter: 'blur(8px)' }}>
-        <button type="button" onClick={() => navigate('/')}
-          className="flex items-center gap-1.5 text-xs font-mono shrink-0"
-          style={{ color: 'hsl(var(--muted-foreground))' }}
-          onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
-          onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
-          <ArrowLeft size={13} /> Workspace
-        </button>
-        <div className="h-4 w-px" style={{ background: 'hsl(var(--border) / 0.3)' }} />
-        <div className="flex flex-col flex-1 min-w-0">
-          <p className="text-[8px] font-mono tracking-[0.25em] uppercase leading-none" style={{ color: rose }}>
-            ShopTrack <span style={{ color: 'hsl(var(--portal-status-amber))' }}>360</span>
+      <header className="sticky top-0 z-30 px-4 sm:px-6 pt-5 pb-4 flex items-start justify-between gap-4"
+        style={{ background: 'hsl(var(--background) / 0.97)', borderBottom: '1px solid hsl(var(--border) / 0.2)', backdropFilter: 'blur(8px)' }}>
+        {/* Left — brand eyebrow + H1 + username */}
+        <div>
+          <p className="text-[10px] tracking-[0.3em] uppercase font-mono mb-1">
+            <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+            <span style={{ color: 'hsl(var(--accent))' }}>360</span>
           </p>
-          <h1 className="text-lg font-bold leading-tight truncate" style={{ fontFamily: 'var(--font-heading)', color: 'hsl(var(--foreground))' }}>
+          <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'hsl(var(--foreground))' }}>
             {delivery_readiness.pageTitle}
           </h1>
+          <p className="text-xs font-mono mt-0.5" style={{ color: 'hsl(var(--primary))' }}>{username}</p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
-          <span className="text-[9px] font-mono hidden sm:block" style={{ color: 'hsl(var(--primary))' }}>{username}</span>
+        {/* Right — refresh + back */}
+        <div className="flex items-center gap-2 shrink-0 pt-1">
           <button type="button" onClick={() => { void fetchData(); }}
-            className="flex items-center gap-1 text-[9px] font-mono px-2 py-1 rounded"
-            style={{ border: '1px solid hsl(var(--border) / 0.3)', color: 'hsl(var(--muted-foreground))' }}
-            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
-            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; }}>
+            className="flex items-center gap-1 text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150"
+            style={{ border: '1px solid hsl(var(--primary) / 0.2)', color: 'hsl(var(--muted-foreground))' }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
             <RefreshCw size={10} className={loading ? 'animate-spin' : ''} />
             {lastRefresh ? lastRefresh.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Refresh'}
+          </button>
+          <button type="button" onClick={() => navigate('/')}
+            className="flex items-center gap-1.5 text-[10px] font-mono px-2.5 py-1.5 rounded-sm transition-all duration-150"
+            style={{ border: '1px solid hsl(var(--primary) / 0.2)', color: 'hsl(var(--muted-foreground))' }}
+            onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
+            onMouseLeave={e => { e.currentTarget.style.color = 'hsl(var(--muted-foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.2)'; }}>
+            <ArrowLeft size={11} /> Workspace
           </button>
         </div>
       </header>

@@ -12626,6 +12626,22 @@
       "classifiedAt": 1795206566963,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795206514820_file_wwNr_1rWe7.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a 'Delivery Readiness' report page header showing a design inconsistency that needs to be aligned with other report pages.",
+      "fileName": "screenshot-2026-11-23T22-14-56.jpg",
+      "classifiedAt": 1795472273490,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795472096682_file_MHk25UsS5W.jpg"
     }
   ]
 }
