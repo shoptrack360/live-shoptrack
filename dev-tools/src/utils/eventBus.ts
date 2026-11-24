@@ -312,6 +312,8 @@ export interface BusEventMap {
   EDIT_WITH_AI: { data: BusAiEditContextPayload };
   REMOVE_SELECTION_FROM_PREVIEW: { data: { number: number } };
   CLEAR_AI_EDIT_CONTEXT: object;
+  /** A click landed outside the element of a Replace session that asked for `dismissOnClickOutside`. */
+  MEDIA_REPLACE_DISMISSED: object;
   /** Open element toolbar or inline editor; absent on older previews. */
   PREVIEW_ELEMENT_SELECTION_CHANGED: { selected: boolean };
   SELECTIONS_CLEARED_BY_NAVIGATION: object;

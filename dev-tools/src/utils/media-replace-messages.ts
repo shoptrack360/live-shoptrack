@@ -6,7 +6,32 @@ import {
   startMediaReplaceSession,
 } from "./media-replace-session";
 import { previewMediaSlot, revertMediaSlotPreview } from "./media-slot-preview";
+import {
+  hideMediaSlotSavingIndicator,
+  hideMediaSlotSavingIndicatorWhenRendered,
+  showMediaSlotSavingIndicator,
+} from "./media-slot-saving-indicator";
 import { clearSelectionOverlay, showSelectionOverlay } from "./selection-overlay";
+import { send } from "./eventBus";
+
+let removeDismissListener: (() => void) | null = null;
+
+function stopDismissOnClickOutside(): void {
+  removeDismissListener?.();
+  removeDismissListener = null;
+}
+
+/** Capture phase, so the click is seen before element handlers start a new selection. */
+function dismissOnClickOutside(target: HTMLElement | null): void {
+  stopDismissOnClickOutside();
+  const onClick = (event: MouseEvent): void => {
+    if (target && event.target instanceof Node && target.contains(event.target)) return;
+    stopDismissOnClickOutside();
+    send({ type: "MEDIA_REPLACE_DISMISSED" });
+  };
+  document.addEventListener("click", onClick, true);
+  removeDismissListener = () => document.removeEventListener("click", onClick, true);
+}
 
 function isMediaReplaceParentMessage(data: unknown): data is MediaReplaceParentMessage {
   if (!data || typeof data !== "object") {
@@ -17,7 +42,8 @@ function isMediaReplaceParentMessage(data: unknown): data is MediaReplaceParentM
     type === "PREVIEW_MEDIA_SLOT" ||
     type === "REVERT_MEDIA_SLOT" ||
     type === "MEDIA_REPLACE_SESSION_START" ||
-    type === "MEDIA_REPLACE_SESSION_END"
+    type === "MEDIA_REPLACE_SESSION_END" ||
+    type === "MEDIA_SLOT_SAVING"
   )
 }
 
@@ -67,6 +93,11 @@ export function handleMediaReplaceParentMessage(data: unknown): boolean {
           ? matches[Math.max(0, Math.min(occurrenceIndex, matches.length - 1))] ?? null
           : null
       startMediaReplaceSession(target)
+      if (data.dismissOnClickOutside === true) {
+        dismissOnClickOutside(target)
+      } else {
+        stopDismissOnClickOutside()
+      }
       if (target) {
         setMediaReplaceLockedElement(target)
         showSelectionOverlay(target)
@@ -79,8 +110,23 @@ export function handleMediaReplaceParentMessage(data: unknown): boolean {
       return true
     }
     case "MEDIA_REPLACE_SESSION_END": {
+      stopDismissOnClickOutside()
       endMediaReplaceSession()
       clearSelectionOverlay({ force: true })
+      hideMediaSlotSavingIndicator()
+      return true
+    }
+    case "MEDIA_SLOT_SAVING": {
+      if (!data.slotPath || typeof data.saving !== "boolean") {
+        return false
+      }
+      if (data.saving) {
+        const occurrenceIndex: number =
+          typeof data.occurrenceIndex === "number" ? data.occurrenceIndex : 0
+        showMediaSlotSavingIndicator(data.slotPath, occurrenceIndex)
+      } else {
+        hideMediaSlotSavingIndicatorWhenRendered(data.slotPath)
+      }
       return true
     }
     default: {

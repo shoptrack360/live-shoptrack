@@ -91,6 +91,11 @@ export interface MediaReplaceSessionStartMessage {
   type: 'MEDIA_REPLACE_SESSION_START'
   slotPath: string
   occurrenceIndex?: number
+  /**
+   * When true, the first click outside the replaced element during this session sends
+   * `MEDIA_REPLACE_DISMISSED` to the builder, which closes the panel. Older builders omit it.
+   */
+  dismissOnClickOutside?: boolean
 }
 
 /**
@@ -100,12 +105,27 @@ export interface MediaReplaceSessionEndMessage {
   type: 'MEDIA_REPLACE_SESSION_END'
 }
 
+/**
+ * Grey out the image being saved and show a spinner over it. `saving: false` for the same
+ * `slotPath` hides it: a target that is or contains an `<img>` (including `<picture>`) waits
+ * for that image to load; other targets, and a failed save, hide at once. After a fork, the
+ * clicked image may not show the new path yet, so the indicator can hide before the new image
+ * renders. Older previews ignore this message.
+ */
+export interface MediaSlotSavingMessage {
+  type: 'MEDIA_SLOT_SAVING'
+  slotPath: string
+  occurrenceIndex?: number
+  saving: boolean
+}
+
 /** Parent→iframe messages handled by media-replace-messages.ts */
 export type MediaReplaceParentMessage =
   | PreviewMediaSlotMessage
   | RevertMediaSlotMessage
   | MediaReplaceSessionStartMessage
   | MediaReplaceSessionEndMessage
+  | MediaSlotSavingMessage
 
 /**
  * Message to open the media slot dialog from dev-tools

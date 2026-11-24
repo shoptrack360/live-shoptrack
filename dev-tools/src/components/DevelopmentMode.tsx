@@ -1886,7 +1886,8 @@ export default function DevelopmentMode() {
           event.data?.type === 'PREVIEW_MEDIA_SLOT' ||
           event.data?.type === 'REVERT_MEDIA_SLOT' ||
           event.data?.type === 'MEDIA_REPLACE_SESSION_START' ||
-          event.data?.type === 'MEDIA_REPLACE_SESSION_END'
+          event.data?.type === 'MEDIA_REPLACE_SESSION_END' ||
+          event.data?.type === 'MEDIA_SLOT_SAVING'
         ) {
           handleMediaReplaceParentMessage(event.data);
         } else if (event.data?.type === 'PREVIEW_THEME' && event.data.palette) {
