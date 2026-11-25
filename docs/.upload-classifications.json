@@ -12658,6 +12658,22 @@
       "classifiedAt": 1795473101878,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795472096682_file_MHk25UsS5W.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a dashboard showing a productivity gauge chart with a legend that the user wants repositioned for better readability. This is a reference image for UI/UX feedback and modification, not a file to be displayed on the website itself.",
+      "fileName": "screenshot-2026-11-25T19-52-47.jpg",
+      "classifiedAt": 1795636505438,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795636367494_file_TGS0kkgI59.jpg"
     }
   ]
 }

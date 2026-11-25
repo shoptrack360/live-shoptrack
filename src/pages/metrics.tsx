@@ -383,20 +383,19 @@ function ProductivityGauge({ actual, target }: { actual: number; target: number 
         >{target}%</text>
       </svg>
 
-      {/* Actual value + legend row */}
-      <div className="flex items-center gap-4 text-[10px] font-mono -mt-2">
-        <span style={{ color: labelColor }} className="text-[18px] font-bold tabular-nums">{actual.toFixed(1)}%</span>
-        <div className="flex flex-col gap-0.5">
-          <span className="flex items-center gap-1" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-            <span className="inline-block w-2 h-2 rounded-sm" style={{ background: chartGreen }} />≥ target
-          </span>
-          <span className="flex items-center gap-1" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-            <span className="inline-block w-2 h-2 rounded-sm" style={{ background: chartAmber }} />75 – {target}%
-          </span>
-          <span className="flex items-center gap-1" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-            <span className="inline-block w-2 h-2 rounded-sm" style={{ background: chartRed }} />&lt; 75%
-          </span>
-        </div>
+      {/* Actual value */}
+      <span style={{ color: labelColor }} className="text-[18px] font-bold tabular-nums font-mono -mt-2">{actual.toFixed(1)}%</span>
+      {/* Legend — horizontal row, clear of the dial */}
+      <div className="flex items-center gap-4 text-[10px] font-mono mt-1">
+        <span className="flex items-center gap-1" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+          <span className="inline-block w-2 h-2 rounded-sm shrink-0" style={{ background: chartGreen }} />≥ target
+        </span>
+        <span className="flex items-center gap-1" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+          <span className="inline-block w-2 h-2 rounded-sm shrink-0" style={{ background: chartAmber }} />75 – {target}%
+        </span>
+        <span className="flex items-center gap-1" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+          <span className="inline-block w-2 h-2 rounded-sm shrink-0" style={{ background: chartRed }} />&lt; 75%
+        </span>
       </div>
     </div>
   );

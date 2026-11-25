@@ -216,6 +216,18 @@ function ProductivityGauge({ actual, target, tasksDone, totalTasks, snsActive }:
           <span style={{ color: 'hsl(var(--foreground))' }} className="text-[20px] font-bold tabular-nums leading-none">{snsActive}</span>
         </div>
       </div>
+      {/* Legend — horizontal row, clear of the dial */}
+      <div className="flex items-center gap-4 text-[11px] font-mono mt-2">
+        <span className="flex items-center gap-1.5" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+          <span className="inline-block w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: chartGreen }} />≥ target
+        </span>
+        <span className="flex items-center gap-1.5" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+          <span className="inline-block w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: chartAmber }} />75 – {target}%
+        </span>
+        <span className="flex items-center gap-1.5" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+          <span className="inline-block w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: chartRed }} />&lt; 75%
+        </span>
+      </div>
     </div>
   );
 }
