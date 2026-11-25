@@ -12904,6 +12904,58 @@
       "classifiedAt": 1795645380221,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795645348113_file_EU-icwHaAQ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a bar chart showing NCRS per S/N data with red bars. The user is providing this as a reference to identify UI/UX issues (overcrowding, axis label overlap) that need to be fixed in the dashboard.",
+      "fileName": "screenshot-2026-11-25T22-24-52.jpg",
+      "classifiedAt": 1795645747973,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795645492572_file_LrlvGWB142.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A dashboard chart screenshot showing hours comparison (Actual vs Rework vs Planned) with productivity metrics. User is providing feedback on chart clarity and layout issues for refinement.",
+      "fileName": "screenshot-2026-11-25T22-24-31.jpg",
+      "classifiedAt": 1795645748043,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795645471250_file_KmDbUtM7I5.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#00D9D9",
+        "#0066FF",
+        "#FF3333"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a bar chart (G-Dash) showing Actual, Planned, and Rework data with hours on Y-axis and S/N values on X-axis. User is providing this as a reference to identify UI/UX issues (overcrowding, axis overlap, missing Team labels) for chart redesign and review.",
+      "fileName": "screenshot-2026-11-25T22-25-20.jpg",
+      "classifiedAt": 1795645748908,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795645522618_file_g3RgWFqgUp.jpg"
     }
   ]
 }

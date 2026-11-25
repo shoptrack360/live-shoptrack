@@ -25,7 +25,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
-  AreaChart, Area, LabelList, ComposedChart, Line,
+  AreaChart, Area, LabelList,
 } from 'recharts';
 import {
   ArrowLeft, RefreshCw, LayoutDashboard, AlertTriangle,
@@ -537,7 +537,7 @@ export default function GDashPage() {
         return adjB - adjA;
       });
       return teamKeys.map((team) => ({
-        label:   team,
+        label:   /^\d+$/.test(team.trim()) ? `Team ${team.trim()}` : team,
         Actual:  parseFloat((actualMap[team]  ?? 0).toFixed(2)),
         Rework:  parseFloat((reworkMap[team]  ?? 0).toFixed(2)),
         Planned: parseFloat((plannedMap[team] ?? 0).toFixed(2)),
@@ -892,28 +892,20 @@ export default function GDashPage() {
               <Panel titleNode={<span>{gdash.panels.hours}</span>}>
                 <div style={{ width: '100%', height: CHART_H }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisHeight }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                      <XAxis dataKey="sn" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
-                      <YAxis yAxisId="hrs" tick={tickDim} unit=" h" />
-                      <YAxis yAxisId="pct" orientation="right" tick={tickDim} unit="%" domain={[0, 120]} />
+                    <BarChart data={hoursData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                      <XAxis type="number" tick={tickDim} unit=" h" />
+                      <YAxis type="category" dataKey="sn" tick={tickStyle} width={72} />
                       <Tooltip
                         contentStyle={makeTooltipStyle()}
                         cursor={{ fill: 'hsl(var(--metrics-border) / 0.15)' }}
-                        formatter={(v: unknown, name: unknown) => {
-                          const n = name as string;
-                          return n.includes('%') || n.includes('Prod')
-                            ? [`${(v as number).toFixed(1)}%`, n]
-                            : [`${(v as number).toFixed(1)} hrs`, n];
-                        }}
+                        formatter={(v: unknown, name: unknown) => [`${(v as number).toFixed(1)} hrs`, name as string]}
                       />
                       <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar yAxisId="hrs" dataKey="Actual"  fill={chartBlue}  maxBarSize={10} radius={[3, 3, 0, 0]} />
-                      <Bar yAxisId="hrs" dataKey="Rework"  fill={chartRed}   maxBarSize={10} radius={[3, 3, 0, 0]} />
-                      <Bar yAxisId="hrs" dataKey="Planned" fill={chartTeal}  maxBarSize={10} radius={[3, 3, 0, 0]} />
-                      <Line yAxisId="pct" type="monotone" dataKey="Productivity %"    stroke={chartGreen}  strokeWidth={2} dot={{ r: 3, fill: chartGreen,  strokeWidth: 0 }} activeDot={{ r: 5 }} />
-                      <Line yAxisId="pct" type="monotone" dataKey="Plan Productivity" stroke="hsl(var(--portal-status-amber))" strokeWidth={2} strokeDasharray="5 3" dot={{ r: 3, fill: 'hsl(var(--portal-status-amber))', strokeWidth: 0 }} activeDot={{ r: 5 }} />
-                    </ComposedChart>
+                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={10} radius={[0, 3, 3, 0]} />
+                      <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={10} radius={[0, 3, 3, 0]} />
+                      <Bar dataKey="Planned" fill={chartTeal}  maxBarSize={10} radius={[0, 3, 3, 0]} />
+                    </BarChart>
                   </ResponsiveContainer>
                 </div>
               </Panel>
@@ -924,12 +916,12 @@ export default function GDashPage() {
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={aircraft.map((a) => ({ sn: a.sn, NCRs: a.ncrCount }))} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
-                        <YAxis tick={tickDim} allowDecimals={false} />
+                      <BarChart data={aircraft.map((a) => ({ sn: a.sn.replace(/^S\/N\s*/i, ''), NCRs: a.ncrCount }))} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                        <YAxis type="category" dataKey="sn" tick={tickStyle} width={64} />
                         <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Open NCRs']} />
-                        <Bar dataKey="NCRs" fill={chartRed} maxBarSize={14} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="NCRs" fill={chartRed} maxBarSize={14} radius={[0, 3, 3, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
