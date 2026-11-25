@@ -550,9 +550,9 @@ export default function MetricsPage() {
 
   // Taller charts on mobile so bars aren't squashed; angled labels when many S/Ns on narrow screen
   const CHART_H = isMobile ? 200 : 220;
-  const manyBars = aircraft.length > 8;
-  const xAxisProps = isMobile && manyBars
-    ? { angle: -45, textAnchor: 'end' as const, interval: 0, height: 48 }
+  const manyBars = aircraft.length > 5;
+  const xAxisProps = manyBars
+    ? { angle: -40, textAnchor: 'end' as const, interval: 0, height: 44 }
     : { angle: 0,   textAnchor: 'middle' as const, interval: 'preserveStartEnd' as const, height: 20 };
   const tickStyle = { fontSize: isMobile ? 8 : 9, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
   const tickStyleDim = { fontSize: isMobile ? 8 : 9, fill: 'hsl(var(--metrics-text-dim))', fontFamily: 'monospace' } as const;
@@ -882,13 +882,13 @@ export default function MetricsPage() {
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} />
                   <Tooltip content={(props) => <NcrTooltip active={props.active} payload={props.payload ? [...props.payload] : undefined} label={String(props.label ?? '')} />} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
-                  <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={32} />
-                  <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={32} />
-                  <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={32} />
-                  <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={32} />
-                  <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={32} />
-                  <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={32} />
-                  <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={32} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={12} />
+                  <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={12} />
+                  <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={12} />
+                  <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={12} />
+                  <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={12} />
+                  <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={12} />
+                  <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={12} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -902,9 +902,9 @@ export default function MetricsPage() {
                   <YAxis tick={tickStyleDim} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={18} radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={18} radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="Planned" fill={chartSlate} maxBarSize={18} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={8} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={8} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Planned" fill={chartSlate} maxBarSize={8} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
@@ -943,14 +943,14 @@ export default function MetricsPage() {
                   <YAxis tick={tickStyleDim} allowDecimals={false} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}     maxBarSize={36} />
-                  <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}      maxBarSize={36} />
-                  <Bar dataKey="Staging"    stackId="c" fill={chartTeal}      maxBarSize={36} />
-                  <Bar dataKey="Moved"      stackId="c" fill={chartLightBlue} maxBarSize={36} />
-                  <Bar dataKey="In Stock"   stackId="c" fill={chartPurple}    maxBarSize={36} />
-                  <Bar dataKey="Temp N/A"   stackId="c" fill={chartAmber}     maxBarSize={36} />
-                  <Bar dataKey="Repurchase" stackId="c" fill={chartOrange}    maxBarSize={36} />
-                  <Bar dataKey="Quarantine" stackId="c" fill={chartRed}       maxBarSize={36} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}     maxBarSize={12} />
+                  <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}      maxBarSize={12} />
+                  <Bar dataKey="Staging"    stackId="c" fill={chartTeal}      maxBarSize={12} />
+                  <Bar dataKey="Moved"      stackId="c" fill={chartLightBlue} maxBarSize={12} />
+                  <Bar dataKey="In Stock"   stackId="c" fill={chartPurple}    maxBarSize={12} />
+                  <Bar dataKey="Temp N/A"   stackId="c" fill={chartAmber}     maxBarSize={12} />
+                  <Bar dataKey="Repurchase" stackId="c" fill={chartOrange}    maxBarSize={12} />
+                  <Bar dataKey="Quarantine" stackId="c" fill={chartRed}       maxBarSize={12} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>

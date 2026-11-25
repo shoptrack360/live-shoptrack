@@ -629,8 +629,12 @@ export default function GDashPage() {
 
   // ── Shared chart config ──────────────────────────────────────────────────
   const CHART_H   = 260;
-  const tickStyle = { fontSize: 11, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
-  const tickDim   = { fontSize: 11, fill: 'hsl(var(--metrics-text-dim))', fontFamily: 'monospace' } as const;
+  const tickStyle  = { fontSize: 10, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
+  const tickDim    = { fontSize: 10, fill: 'hsl(var(--metrics-text-dim))', fontFamily: 'monospace' } as const;
+  const manyBars   = aircraft.length > 6;
+  const xAxisAngle = manyBars ? -40 : 0;
+  const xAxisAnchor = manyBars ? ('end' as const) : ('middle' as const);
+  const xAxisHeight = manyBars ? 44 : 20;
   const gridColor = 'hsl(var(--metrics-border))';
 
   return (
@@ -897,18 +901,18 @@ export default function GDashPage() {
               </div>
               <div style={{ width: '100%', height: CHART_H }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                  <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisHeight }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="sn" tick={tickStyle} />
+                    <XAxis dataKey="sn" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
                     <YAxis tick={tickDim} />
                     <Tooltip content={(p) => <NcrTooltip active={p.active} payload={p.payload ? [...p.payload] : undefined} label={String(p.label ?? '')} />} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
-                    <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={40} />
-                    <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={40} />
-                    <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={40} />
-                    <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={40} />
-                    <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={40} />
-                    <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={40} />
-                    <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={40} radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={14} />
+                    <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={14} />
+                    <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={14} />
+                    <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={14} />
+                    <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={14} />
+                    <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={14} />
+                    <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={14} radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -921,13 +925,13 @@ export default function GDashPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                      <XAxis dataKey="sn" tick={tickStyle} />
-                      <YAxis tick={tickDim} />
-                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
-                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={20} radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={20} radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="Planned" fill={chartSlate} maxBarSize={20} radius={[3, 3, 0, 0]} />
+                      <XAxis dataKey="sn" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
+                        <YAxis tick={tickDim} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
+                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={10} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={10} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Planned" fill={chartSlate} maxBarSize={10} radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -941,10 +945,10 @@ export default function GDashPage() {
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={aircraft.map((a) => ({ sn: a.sn, NCRs: a.ncrCount }))} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} />
+                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
                         <YAxis tick={tickDim} allowDecimals={false} />
                         <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Open NCRs']} />
-                        <Bar dataKey="NCRs" fill={chartRed} maxBarSize={40} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="NCRs" fill={chartRed} maxBarSize={14} radius={[3, 3, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -980,7 +984,7 @@ export default function GDashPage() {
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={teamHoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="label" tick={tickStyle} />
+                        <XAxis dataKey="label" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
                         <YAxis tick={tickDim} unit=" hrs" />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}
@@ -988,9 +992,9 @@ export default function GDashPage() {
                           formatter={(v, name) => [`${(v as number).toFixed(1)} hrs`, name as string]}
                         />
                         <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={24} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={24} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Planned" fill={chartSlate} maxBarSize={24} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={12} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={12} radius={[3, 3, 0, 0]} />
+                        <Bar dataKey="Planned" fill={chartSlate} maxBarSize={12} radius={[3, 3, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
