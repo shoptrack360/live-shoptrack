@@ -126,31 +126,36 @@ function SingleSnCard({
   const ordered = [...steps].reverse();
 
   // ── Layout in real pixels ─────────────────────────────────────────────────
-  const HEADER = 22;
-  const FOOTER = 4;
-  const plotH  = height - HEADER - FOOTER;
-  const rowH   = plotH / ordered.length;
+  // Staggered layout: each step gets its own x position spread across the full
+  // width, so circles never overlap and the chart fills the panel.
+  // S/N label is large and sits at the bottom centre.
+  const SN_LABEL_H = 28;          // reserved height for S/N label at bottom
+  const PAD_T      = singleCircleR + 8;  // top padding so top circle isn't clipped
+  const PAD_LR     = singleCircleR + 8;  // left/right padding so edge circles aren't clipped
+  const plotH      = height - PAD_T - SN_LABEL_H;
+  const n          = ordered.length;
 
-  // Two-column: label right-aligns to 52% of width; circle centres at 52% + gap + r
-  const MID     = svgW * 0.52;
-  const labelX  = MID - 14;
-  const circleX = MID + singleCircleR + 10;
-
-  function rowCY(i: number) {
-    return HEADER + rowH * i + rowH / 2;
+  // Each step gets an evenly-spaced x position across the full width
+  function stepX(i: number): number {
+    if (n <= 1) return svgW / 2;
+    return PAD_LR + ((i) / (n - 1)) * (svgW - PAD_LR * 2);
   }
+
+  // All circles share the same vertical centre (middle of the plot area)
+  const CY = PAD_T + plotH / 2;
 
   function handleEnter(e: React.MouseEvent, i: number) {
     const svg = svgRef.current;
     if (!svg) return;
     const rect = svg.getBoundingClientRect();
-    const cy = rowCY(i) + rect.top;
+    const scaleX = rect.width / svgW;
+    const cx = stepX(i) * scaleX + rect.left;
     const tooltipRows = ordered.map(({ key, color }) => ({
       key,
       color,
       value: Number((row as Record<string, unknown>)[key] ?? 0),
     }));
-    setTooltip({ visible: true, x: rect.right - 10, y: cy, sn: row.sn, rows: tooltipRows });
+    setTooltip({ visible: true, x: cx, y: rect.top + 20, sn: row.sn, rows: tooltipRows });
   }
 
   function handleLeave() {
@@ -176,22 +181,19 @@ function SingleSnCard({
           </filter>
         </defs>
 
-        {/* S/N header centred at top */}
-        <text
-          x={svgW / 2}
-          y={HEADER - 4}
-          textAnchor="middle"
-          fontSize={11}
-          fontFamily="monospace"
-          fontWeight="600"
-          fill="hsl(var(--metrics-text-mid))"
-          opacity="0.8"
-        >
-          {row.sn}
-        </text>
+        {/* Horizontal connector line through all circle centres */}
+        {n > 1 && (
+          <line
+            x1={stepX(0)} x2={stepX(n - 1)}
+            y1={CY} y2={CY}
+            stroke="hsl(var(--metrics-border))"
+            strokeWidth="1"
+            opacity="0.2"
+          />
+        )}
 
         {ordered.map(({ key, color }, i) => {
-          const cy = rowCY(i);
+          const cx  = stepX(i);
           const val = Number((row as Record<string, unknown>)[key] ?? 0);
 
           return (
@@ -201,43 +203,9 @@ function SingleSnCard({
               onMouseEnter={(e) => handleEnter(e, i)}
               onMouseLeave={handleLeave}
             >
-              {/* Subtle full-width row band */}
-              <rect
-                x={0} y={HEADER + rowH * i}
-                width={svgW} height={rowH}
-                fill={color}
-                opacity="0.03"
-              />
-
-              {/* Step label — right-aligned to midpoint */}
-              <text
-                x={labelX}
-                y={cy}
-                dy="5"
-                textAnchor="end"
-                fontSize={stepLabelSize}
-                fontFamily="monospace"
-                fontWeight="600"
-                fill={color}
-                opacity="0.9"
-                style={{ pointerEvents: 'none', userSelect: 'none' }}
-              >
-                {key}
-              </text>
-
-              {/* Connector tick between label and circle */}
-              <line
-                x1={labelX + 6} x2={circleX - singleCircleR - 4}
-                y1={cy} y2={cy}
-                stroke={color}
-                strokeWidth="1"
-                opacity="0.25"
-              />
-
               {/* Open circle */}
               <circle
-                cx={circleX}
-                cy={cy}
+                cx={cx} cy={CY}
                 r={singleCircleR}
                 fill="hsl(var(--metrics-surface))"
                 stroke={color}
@@ -247,8 +215,7 @@ function SingleSnCard({
 
               {/* Count inside circle */}
               <text
-                x={circleX}
-                y={cy}
+                x={cx} y={CY}
                 dy="5"
                 textAnchor="middle"
                 fontSize={countSize}
@@ -260,20 +227,37 @@ function SingleSnCard({
                 {val}
               </text>
 
-              {/* Row separator */}
-              {i < ordered.length - 1 && (
-                <line
-                  x1={0} x2={svgW}
-                  y1={HEADER + rowH * (i + 1)}
-                  y2={HEADER + rowH * (i + 1)}
-                  stroke="hsl(var(--metrics-border))"
-                  strokeWidth="1"
-                  opacity="0.15"
-                />
-              )}
+              {/* Step label below circle */}
+              <text
+                x={cx}
+                y={CY + singleCircleR + 14}
+                textAnchor="middle"
+                fontSize={stepLabelSize}
+                fontFamily="monospace"
+                fontWeight="600"
+                fill={color}
+                opacity="0.85"
+                style={{ pointerEvents: 'none', userSelect: 'none' }}
+              >
+                {key}
+              </text>
             </g>
           );
         })}
+
+        {/* Large S/N label at bottom centre */}
+        <text
+          x={svgW / 2}
+          y={height - 6}
+          textAnchor="middle"
+          fontSize={18}
+          fontFamily="monospace"
+          fontWeight="700"
+          fill="hsl(var(--metrics-text-mid))"
+          opacity="0.85"
+        >
+          {row.sn}
+        </text>
       </svg>
 
       <NcrTooltip tooltip={tooltip} />
