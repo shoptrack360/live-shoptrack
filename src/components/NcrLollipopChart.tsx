@@ -90,8 +90,8 @@ function SingleSnCard({
   row,
   steps,
   height,
-  stepLabelSize = 12,
-  countSize = 16,
+  stepLabelSize = 13,
+  countSize = 15,
   singleCircleR = 22,
 }: {
   row: NcrRow;
@@ -104,33 +104,63 @@ function SingleSnCard({
   const [tooltip, setTooltip] = useState<TooltipState>({
     visible: false, x: 0, y: 0, sn: '', rows: [],
   });
+  const [svgW, setSvgW] = useState(600);
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  // Measure actual rendered SVG width so all x positions are in real pixels
+  React.useEffect(() => {
+    const el = svgRef.current;
+    if (!el) return;
+    const obs = new ResizeObserver((entries) => {
+      const w = entries[0]?.contentRect.width;
+      if (w && w > 0) setSvgW(w);
+    });
+    obs.observe(el);
+    // Initial read
+    const w = el.getBoundingClientRect().width;
+    if (w > 0) setSvgW(w);
+    return () => obs.disconnect();
+  }, []);
 
   // Closed at top → Description at bottom
   const ordered = [...steps].reverse();
 
-  const rowH = height / ordered.length;
-  const cx = singleCircleR + 4; // circle x — left-aligned with a small margin
-  const labelX = cx * 2 + 12;   // step label starts after the circle
+  // ── Layout in real pixels ─────────────────────────────────────────────────
+  const HEADER = 22;
+  const FOOTER = 4;
+  const plotH  = height - HEADER - FOOTER;
+  const rowH   = plotH / ordered.length;
 
-  function handleEnter(e: React.MouseEvent, stepKey: string) {
-    const rect = (e.currentTarget as SVGElement).getBoundingClientRect();
+  // Two-column: label right-aligns to 52% of width; circle centres at 52% + gap + r
+  const MID     = svgW * 0.52;
+  const labelX  = MID - 14;
+  const circleX = MID + singleCircleR + 10;
+
+  function rowCY(i: number) {
+    return HEADER + rowH * i + rowH / 2;
+  }
+
+  function handleEnter(e: React.MouseEvent, i: number) {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    const cy = rowCY(i) + rect.top;
     const tooltipRows = ordered.map(({ key, color }) => ({
       key,
       color,
       value: Number((row as Record<string, unknown>)[key] ?? 0),
     }));
-    setTooltip({ visible: true, x: rect.right, y: rect.top, sn: row.sn, rows: tooltipRows });
+    setTooltip({ visible: true, x: rect.right - 10, y: cy, sn: row.sn, rows: tooltipRows });
   }
 
   function handleLeave() {
     setTooltip((t) => ({ ...t, visible: false }));
   }
 
-  // Dynamic SVG width: circle diameter + gap + longest label estimate
-  // We use 100% width and let the label truncate naturally
   return (
     <div style={{ position: 'relative', width: '100%', height }}>
       <svg
+        ref={svgRef}
         width="100%"
         height={height}
         style={{ display: 'block', overflow: 'visible' }}
@@ -146,21 +176,67 @@ function SingleSnCard({
           </filter>
         </defs>
 
+        {/* S/N header centred at top */}
+        <text
+          x={svgW / 2}
+          y={HEADER - 4}
+          textAnchor="middle"
+          fontSize={11}
+          fontFamily="monospace"
+          fontWeight="600"
+          fill="hsl(var(--metrics-text-mid))"
+          opacity="0.8"
+        >
+          {row.sn}
+        </text>
+
         {ordered.map(({ key, color }, i) => {
-          const cy = rowH * i + rowH / 2;
+          const cy = rowCY(i);
           const val = Number((row as Record<string, unknown>)[key] ?? 0);
 
           return (
             <g
               key={key}
               style={{ cursor: 'pointer' }}
-              onMouseEnter={(e) => handleEnter(e, key)}
+              onMouseEnter={(e) => handleEnter(e, i)}
               onMouseLeave={handleLeave}
             >
-              {/* Row background highlight on hover — handled via opacity */}
+              {/* Subtle full-width row band */}
+              <rect
+                x={0} y={HEADER + rowH * i}
+                width={svgW} height={rowH}
+                fill={color}
+                opacity="0.03"
+              />
+
+              {/* Step label — right-aligned to midpoint */}
+              <text
+                x={labelX}
+                y={cy}
+                dy="5"
+                textAnchor="end"
+                fontSize={stepLabelSize}
+                fontFamily="monospace"
+                fontWeight="600"
+                fill={color}
+                opacity="0.9"
+                style={{ pointerEvents: 'none', userSelect: 'none' }}
+              >
+                {key}
+              </text>
+
+              {/* Connector tick between label and circle */}
+              <line
+                x1={labelX + 6} x2={circleX - singleCircleR - 4}
+                y1={cy} y2={cy}
+                stroke={color}
+                strokeWidth="1"
+                opacity="0.25"
+              />
+
               {/* Open circle */}
               <circle
-                cx={cx}
+                cx={circleX}
                 cy={cy}
                 r={singleCircleR}
                 fill="hsl(var(--metrics-surface))"
@@ -168,9 +244,10 @@ function SingleSnCard({
                 strokeWidth="2.5"
                 filter="url(#ncr-single-glow)"
               />
+
               {/* Count inside circle */}
               <text
-                x={cx}
+                x={circleX}
                 y={cy}
                 dy="5"
                 textAnchor="middle"
@@ -182,47 +259,21 @@ function SingleSnCard({
               >
                 {val}
               </text>
-              {/* Step label */}
-              <text
-                x={labelX}
-                y={cy}
-                dy="5"
-                textAnchor="start"
-                fontSize={stepLabelSize}
-                fontFamily="monospace"
-                fontWeight="600"
-                fill={color}
-                opacity="0.9"
-                style={{ pointerEvents: 'none', userSelect: 'none' }}
-              >
-                {key}
-              </text>
-              {/* Subtle row separator */}
+
+              {/* Row separator */}
               {i < ordered.length - 1 && (
                 <line
-                  x1={0} x2="100%"
-                  y1={rowH * (i + 1)} y2={rowH * (i + 1)}
+                  x1={0} x2={svgW}
+                  y1={HEADER + rowH * (i + 1)}
+                  y2={HEADER + rowH * (i + 1)}
                   stroke="hsl(var(--metrics-border))"
                   strokeWidth="1"
-                  opacity="0.2"
+                  opacity="0.15"
                 />
               )}
             </g>
           );
         })}
-
-        {/* S/N label centered at bottom */}
-        <text
-          x="50%"
-          y={height - 4}
-          textAnchor="middle"
-          fontSize={10}
-          fontFamily="monospace"
-          fill="hsl(var(--metrics-text-dim))"
-          opacity="0.7"
-        >
-          {row.sn}
-        </text>
       </svg>
 
       <NcrTooltip tooltip={tooltip} />
