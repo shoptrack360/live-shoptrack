@@ -37,6 +37,7 @@ import type { ToolingCertRow } from '@/hooks/useGDash';
 import { useRedTaggedTools } from '@/hooks/useRedTaggedTools';
 import type { AircraftMetric } from '@/hooks/useMetrics';
 import { gdash } from 'virtual:content';
+import { NcrLollipopChart } from '@/components/NcrLollipopChart';
 
 const SESSION_TOKEN_KEY = 'lst_portal_token';
 
@@ -61,7 +62,7 @@ const NCR_STEPS: { key: string; color: string }[] = [
   { key: 'QA Appr',     color: chartGreen     },
   { key: 'Closed',      color: chartBlue      },
 ];
-const NCR_STEPS_TOOLTIP = [...NCR_STEPS].reverse();
+
 
 // ── Tooltip helpers ───────────────────────────────────────────────────────────
 function makeTooltipStyle(): React.CSSProperties {
@@ -76,29 +77,7 @@ function makeTooltipStyle(): React.CSSProperties {
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function NcrTooltip({ active, payload, label }: { active?: boolean; payload?: any[]; label?: string }) {
-  if (!active) return null;
-  const byKey: Record<string, number> = {};
-  for (const p of (payload ?? [])) {
-    const key = String(p.dataKey ?? p.name ?? '');
-    if (key) byKey[key] = Number(Array.isArray(p.value) ? p.value[0] : p.value) || 0;
-  }
-  return (
-    <div style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', borderRadius: 6, padding: '8px 12px', fontSize: 12, fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }}>
-      <div style={{ marginBottom: 4, fontWeight: 600, color: 'hsl(var(--foreground))' }}>{label}</div>
-      {NCR_STEPS_TOOLTIP.map(({ key, color }) => {
-        const val = byKey[key] ?? 0;
-        return (
-          <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-            <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: color, flexShrink: 0 }} />
-            <span style={{ color }}>{key}</span>
-            <span style={{ marginLeft: 'auto', paddingLeft: 12, color: 'hsl(var(--foreground))' }}>{val}</span>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+
 
 // ── Shared panel card ─────────────────────────────────────────────────────────
 function Panel({ titleNode, children, className = '' }: { titleNode: React.ReactNode; children: React.ReactNode; className?: string }) {
@@ -903,35 +882,16 @@ export default function GDashPage() {
 
             {/* ── Row 5: NCR Workflow ── */}
             <Panel titleNode={<span>{gdash.panels.ncrWorkflow}</span>}>
-              <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mb-1">
-                {([
-                  ['Description', chartRed], ['Mfg Eng', chartOrange], ['MRB Eng', chartAmber],
-                  ['Mfg Plan', chartTeal], ['Correction', chartLightBlue], ['QA Appr', chartGreen], ['Closed', chartBlue],
-                ] as [string, string][]).map(([label, color]) => (
-                  <span key={label} className="flex items-center gap-1.5 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-                    <span className="inline-block w-2.5 h-2.5 rounded-sm shrink-0" style={{ background: color }} />{label}
-                  </span>
-                ))}
-              </div>
-              <div style={{ width: '100%', height: CHART_H }}>
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 18, bottom: xAxisHeight }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                    <XAxis dataKey="sn" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
-                    <YAxis tick={tickDim} />
-                    <Tooltip content={(p) => <NcrTooltip active={p.active} payload={p.payload ? [...p.payload] : undefined} label={String(p.label ?? '')} />} cursor={{ fill: 'hsl(var(--metrics-border) / 0.3)' }} />
-                    <Bar dataKey="Description" stackId="b" fill={chartRed}       maxBarSize={14} />
-                    <Bar dataKey="Mfg Eng"     stackId="b" fill={chartOrange}    maxBarSize={14} />
-                    <Bar dataKey="MRB Eng"     stackId="b" fill={chartAmber}     maxBarSize={14} />
-                    <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={14} />
-                    <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={14} />
-                    <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={14} />
-                    <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={14} radius={[3, 3, 0, 0]}>
-                      <LabelList dataKey="total" position="top" style={{ fontSize: '11px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))', fontWeight: 600 }} />
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <NcrLollipopChart
+                height={CHART_H}
+                steps={NCR_STEPS.map(({ key, color }) => ({
+                  key, color,
+                  value: ncrData.reduce((s, row) => s + ((row as Record<string, number>)[key] || 0), 0),
+                }))}
+                labelSize={11}
+                countSize={11}
+                circleR={13}
+              />
             </Panel>
 
             {/* ── Row 6: Hours + NCR per S/N side by side ── */}

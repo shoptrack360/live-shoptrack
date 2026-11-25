@@ -12744,6 +12744,29 @@
       "classifiedAt": 1795639412296,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795639048356_file_Cv8A6WGRnH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#1a1f2e",
+        "#4a5568",
+        "#10b981",
+        "#ef4444",
+        "#3b82f6",
+        "#f59e0b"
+      ],
+      "extractedPages": null,
+      "summary": "A screenshot of a UI component showing a steps progress indicator with numbered circles (1-6), QA status badge, and date field. User is seeking confirmation of the interaction/intersection logic between the horizontal step line and vertical data bar.",
+      "fileName": "screenshot-2026-11-25T21-18-37.jpg",
+      "classifiedAt": 1795641696541,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795641517169_file_pTaNyWNK-J.jpg"
     }
   ]
 }
