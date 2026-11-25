@@ -12888,6 +12888,22 @@
       "classifiedAt": 1795644925826,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795644698377_file_Ubw5yU41_t.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A bar chart screenshot showing team hours comparison (Actual vs Rework) for a specific quarter, with the user asking a clarification question about the chart data rather than requesting any site build or asset generation.",
+      "fileName": "screenshot-2026-11-25T22-22-28.jpg",
+      "classifiedAt": 1795645380221,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795645348113_file_EU-icwHaAQ.jpg"
     }
   ]
 }
