@@ -420,7 +420,7 @@ export default function GDashPage() {
   // Cap at 10 unless user toggled "Show all"
   const aircraft  = showAll ? allAircraftFiltered : allAircraftFiltered.slice(0, 10);
   const hasMore   = allAircraftFiltered.length > 10;
-  const snOptions = allAircraft.map((a) => a.sn);
+  const snOptions = (lineFilter ? allAircraftFiltered : allAircraft).map((a) => a.sn);
 
   // ── KPI totals ───────────────────────────────────────────────────────────
   const totalNcrs      = aircraft.reduce((s, a) => s + a.ncrCount, 0);
