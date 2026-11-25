@@ -20,6 +20,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
+  AreaChart, Area, LabelList,
 } from 'recharts';
 import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock, SlidersHorizontal, Search, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -777,23 +778,37 @@ export default function MetricsPage() {
                   </div>
                 ) : (
                   <ResponsiveContainer width="100%" height={CHART_H}>
-                    <BarChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
+                    <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: xAxisProps.height }}>
+                      <defs>
+                        <linearGradient id="gradActualM" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%"  stopColor={chartBlue}  stopOpacity={0.35} />
+                          <stop offset="95%" stopColor={chartBlue}  stopOpacity={0.04} />
+                        </linearGradient>
+                        <linearGradient id="gradPlannedM" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%"  stopColor={chartSlate} stopOpacity={0.25} />
+                          <stop offset="95%" stopColor={chartSlate} stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                       <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                       <YAxis tick={tickStyleDim} unit=" hrs" />
                       <Tooltip
                         contentStyle={makeTooltipStyle()}
-                        cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
-                        formatter={(v, name) => [`${v} hrs`, name]}
-                        labelFormatter={(label, payload) => {
-                          const pct = payload?.[0]?.payload?.pct ?? 0;
+                        cursor={{ stroke: 'hsl(var(--metrics-border))', strokeWidth: 1 }}
+                        formatter={(v: unknown, name: unknown) => [`${v} hrs`, name as string]}
+                        labelFormatter={(label: unknown, payload: unknown) => {
+                          const pct = (payload as { payload?: { pct?: number } }[])?.[0]?.payload?.pct ?? 0;
                           return `S/N ${label} — ${pct}% attainment`;
                         }}
                       />
                       <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={18} radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="Planned" fill={chartSlate} maxBarSize={18} radius={[3, 3, 0, 0]} />
-                    </BarChart>
+                      <Area type="monotone" dataKey="Actual"  stroke={chartBlue}  strokeWidth={2} fill="url(#gradActualM)"  dot={{ r: 3, fill: chartBlue,  strokeWidth: 0 }} activeDot={{ r: 5 }}>
+                        <LabelList dataKey="Actual"  position="top" style={{ fontSize: '10px', fontFamily: 'monospace', fill: chartBlue,  fontWeight: 600 }} formatter={(v: number) => `${v}h`} />
+                      </Area>
+                      <Area type="monotone" dataKey="Planned" stroke={chartSlate} strokeWidth={2} fill="url(#gradPlannedM)" dot={{ r: 3, fill: chartSlate, strokeWidth: 0 }} activeDot={{ r: 5 }}>
+                        <LabelList dataKey="Planned" position="top" style={{ fontSize: '10px', fontFamily: 'monospace', fill: chartSlate, fontWeight: 400 }} formatter={(v: number) => `${v}h`} />
+                      </Area>
+                    </AreaChart>
                   </ResponsiveContainer>
                 )}
               </ChartCard>

@@ -25,7 +25,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
-  AreaChart, Area,
+  AreaChart, Area, LabelList,
 } from 'recharts';
 import {
   ArrowLeft, RefreshCw, LayoutDashboard, AlertTriangle,
@@ -801,7 +801,7 @@ export default function GDashPage() {
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                      <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: 4 }}>
                         <defs>
                           <linearGradient id="gradActual" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%"  stopColor={chartBlue}  stopOpacity={0.35} />
@@ -825,8 +825,12 @@ export default function GDashPage() {
                           }}
                         />
                         <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        <Area type="monotone" dataKey="Actual"  stroke={chartBlue}  strokeWidth={2} fill="url(#gradActual)"  dot={{ r: 3, fill: chartBlue,  strokeWidth: 0 }} activeDot={{ r: 5 }} />
-                        <Area type="monotone" dataKey="Planned" stroke={chartSlate} strokeWidth={2} fill="url(#gradPlanned)" dot={{ r: 3, fill: chartSlate, strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                        <Area type="monotone" dataKey="Actual"  stroke={chartBlue}  strokeWidth={2} fill="url(#gradActual)"  dot={{ r: 3, fill: chartBlue,  strokeWidth: 0 }} activeDot={{ r: 5 }}>
+                          <LabelList dataKey="Actual"  position="top" style={{ fontSize: '11px', fontFamily: 'monospace', fill: chartBlue,  fontWeight: 600 }} formatter={(v: number) => `${v}h`} />
+                        </Area>
+                        <Area type="monotone" dataKey="Planned" stroke={chartSlate} strokeWidth={2} fill="url(#gradPlanned)" dot={{ r: 3, fill: chartSlate, strokeWidth: 0 }} activeDot={{ r: 5 }}>
+                          <LabelList dataKey="Planned" position="top" style={{ fontSize: '11px', fontFamily: 'monospace', fill: chartSlate, fontWeight: 400 }} formatter={(v: number) => `${v}h`} />
+                        </Area>
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
