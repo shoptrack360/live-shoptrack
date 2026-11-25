@@ -429,17 +429,17 @@ export default function GDashPage() {
 
   // ── Chart data ───────────────────────────────────────────────────────────
   const taskStatusData = aircraft.map((a) => ({
-    sn: a.sn, Completed: a.tasksCompleted, 'In Progress': a.tasksInProgress, 'Not Started': a.tasksNotStarted,
+    sn: a.sn.replace(/^S\/N\s*/i, ''), Completed: a.tasksCompleted, 'In Progress': a.tasksInProgress, 'Not Started': a.tasksNotStarted,
   }));
 
   const ncrData = aircraft.map((a) => ({
-    sn: a.sn,
+    sn: a.sn.replace(/^S\/N\s*/i, ''),
     Description: a.qaInspector, 'Mfg Eng': a.mfgEng, 'MRB Eng': a.mrbEng,
     'Mfg Plan': a.mfgEngPlan, Correction: a.correctionBy, 'QA Appr': a.qaApproval, Closed: a.closedNcrs,
   }));
 
   const hoursData = aircraft.map((a) => ({
-    sn:                  a.sn,
+    sn:                  a.sn.replace(/^S\/N\s*/i, ''),
     Actual:              parseFloat(a.actualHours.toFixed(2)),
     Rework:              parseFloat(a.reworkHours.toFixed(2)),
     Planned:             parseFloat(a.plannedHours.toFixed(2)),
@@ -448,7 +448,7 @@ export default function GDashPage() {
   }));
 
   const invData = aircraft.map((a) => ({
-    sn: a.sn,
+    sn: a.sn.replace(/^S\/N\s*/i, ''),
     'On Shelf':    a.invStockRoom,
     'In Shop':     a.invShop,
     'Staging':     a.invStaging,
@@ -481,7 +481,7 @@ export default function GDashPage() {
 
   // Schedule Attainment — Actual vs Planned hours per S/N
   const scheduleAttainmentData = aircraft.map((a) => ({
-    sn:      a.sn,
+    sn:      a.sn.replace(/^S\/N\s*/i, ''),
     Actual:  parseFloat(a.actualHours.toFixed(1)),
     Planned: parseFloat(a.plannedHours.toFixed(1)),
     pct:     a.plannedHours > 0 ? parseFloat(((a.actualHours / a.plannedHours) * 100).toFixed(1)) : 0,
@@ -545,7 +545,7 @@ export default function GDashPage() {
     }
     // Fallback: per-S/N actual + rework from aircraft-level timesheet totals
     return aircraft.map((a) => ({
-      label:   a.sn,
+      label:   a.sn.replace(/^S\/N\s*/i, ''),
       Actual:  parseFloat(a.actualHours.toFixed(2)),
       Rework:  parseFloat(a.reworkHours.toFixed(2)),
       Planned: parseFloat(a.plannedHours.toFixed(2)),
@@ -892,10 +892,10 @@ export default function GDashPage() {
               <Panel titleNode={<span>{gdash.panels.hours}</span>}>
                 <div style={{ width: '100%', height: CHART_H }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={hoursData} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                    <BarChart data={hoursData} layout="vertical" margin={{ left: 4, right: 28, top: 4, bottom: 4 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
                       <XAxis type="number" tick={tickDim} unit=" h" />
-                      <YAxis type="category" dataKey="sn" tick={tickStyle} width={72} />
+                      <YAxis type="category" dataKey="sn" tick={tickStyle} width={56} />
                       <Tooltip
                         contentStyle={makeTooltipStyle()}
                         cursor={{ fill: 'hsl(var(--metrics-border) / 0.15)' }}

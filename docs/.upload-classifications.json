@@ -12956,6 +12956,38 @@
       "classifiedAt": 1795645748908,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795645522618_file_g3RgWFqgUp.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A bar chart screenshot showing data over time with axis labels that the user wants edited for clarity and spacing.",
+      "fileName": "screenshot-2026-11-25T22-31-21.jpg",
+      "classifiedAt": 1795646103984,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795645881591_file_QIRYMv_x3J.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Gantt-style chart showing hours (actual vs rework vs planned) across multiple quarters. The user is providing feedback on the current design and requesting specific label removals to reduce visual overlap.",
+      "fileName": "screenshot-2026-11-25T22-33-56.jpg",
+      "classifiedAt": 1795646104315,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795646036018_file_4w_QuRZWzz.jpg"
     }
   ]
 }
