@@ -852,8 +852,8 @@ export default function MetricsPage() {
                 steps={NCR_STEPS}
                 snLabelSize={10}
                 stepLabelSize={10}
-                countSize={10}
-                circleR={12}
+                countSize={9}
+                circleR={7}
               />
             </ChartCard>
 

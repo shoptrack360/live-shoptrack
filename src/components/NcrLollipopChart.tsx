@@ -53,7 +53,7 @@ interface Props {
   stepLabelSize?: number;
   /** font size for count inside circle */
   countSize?: number;
-  /** circle radius */
+  /** circle radius — keep small (6–8) to avoid crowding */
   circleR?: number;
 }
 
@@ -63,8 +63,8 @@ export function NcrLollipopChart({
   height,
   snLabelSize = 9,
   stepLabelSize = 9,
-  countSize = 10,
-  circleR = 12,
+  countSize = 9,
+  circleR = 7,
 }: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const [tooltip, setTooltip] = useState<TooltipState>({
@@ -75,11 +75,11 @@ export function NcrLollipopChart({
   const m = steps.length; // 7
 
   // ── Padding (px) ──────────────────────────────────────────────────────────
-  // PAD_L must accommodate the longest step label
-  const PAD_L = 62;
-  const PAD_R = 12;
-  const PAD_T = circleR + 6;   // room for top circle
-  const PAD_B = snLabelSize + 14; // room for S/N labels
+  // PAD_L must accommodate the longest step label + circle radius
+  const PAD_L = 72;
+  const PAD_R = circleR + 8;
+  const PAD_T = circleR + 10;  // room for top circle
+  const PAD_B = snLabelSize + 18 + circleR; // room for bottom circle + S/N labels
 
   // ── Derived geometry ──────────────────────────────────────────────────────
   // plotW / plotH are in % of SVG width/height — we use SVG % attributes.
@@ -199,31 +199,45 @@ export function NcrLollipopChart({
                 const val = Number((row as Record<string, unknown>)[key] ?? 0);
                 return (
                   <g key={key}>
-                    {/* Open circle */}
-                    <circle
-                      cx={cx} cy={cy}
-                      r={circleR}
-                      fill="hsl(var(--metrics-surface))"
-                      stroke={color}
-                      strokeWidth="2"
-                      filter="url(#ncr-dot-glow)"
-                      style={{ cursor: 'pointer' }}
-                      onMouseEnter={(e) => handleCircleEnter(e, row.sn, colIdx)}
-                      onMouseLeave={handleLeave}
-                    />
-                    {/* Count inside circle */}
-                    <text
-                      x={cx} y={cy}
-                      dy="4"
-                      textAnchor="middle"
-                      fontSize={countSize}
-                      fontWeight="700"
-                      fontFamily="monospace"
-                      fill={color}
-                      style={{ pointerEvents: 'none', userSelect: 'none' }}
-                    >
-                      {val}
-                    </text>
+                    {/* Only render circle + count when val > 0 */}
+                    {val > 0 ? (
+                      <>
+                        {/* Open circle */}
+                        <circle
+                          cx={cx} cy={cy}
+                          r={circleR}
+                          fill="hsl(var(--metrics-surface))"
+                          stroke={color}
+                          strokeWidth="1.5"
+                          filter="url(#ncr-dot-glow)"
+                          style={{ cursor: 'pointer' }}
+                          onMouseEnter={(e) => handleCircleEnter(e, row.sn, colIdx)}
+                          onMouseLeave={handleLeave}
+                        />
+                        {/* Count inside circle */}
+                        <text
+                          x={cx} y={cy}
+                          dy="3"
+                          textAnchor="middle"
+                          fontSize={countSize}
+                          fontWeight="700"
+                          fontFamily="monospace"
+                          fill={color}
+                          style={{ pointerEvents: 'none', userSelect: 'none' }}
+                        >
+                          {val}
+                        </text>
+                      </>
+                    ) : (
+                      /* Zero: tiny dot on the line, no circle, no number */
+                      <circle
+                        cx={cx} cy={cy}
+                        r={2}
+                        fill={color}
+                        opacity="0.35"
+                        style={{ pointerEvents: 'none' }}
+                      />
+                    )}
                   </g>
                 );
               })}

@@ -882,8 +882,8 @@ export default function GDashPage() {
                 steps={NCR_STEPS}
                 snLabelSize={11}
                 stepLabelSize={11}
-                countSize={11}
-                circleR={13}
+                countSize={9}
+                circleR={7}
               />
             </Panel>
 

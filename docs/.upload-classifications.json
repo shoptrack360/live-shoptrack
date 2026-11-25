@@ -12790,6 +12790,29 @@
       "classifiedAt": 1795642955105,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795641517169_file_pTaNyWNK-J.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0066FF",
+        "#00CC66",
+        "#9933FF",
+        "#00CCCC",
+        "#FF9900",
+        "#FF3333"
+      ],
+      "extractedPages": null,
+      "summary": "A screenshot of a workflow chart with colored nodes and connecting lines. The user is providing feedback on the design (overlapping elements, sizing issues) and requesting refinements to the visualization, not asking to place this image on the site.",
+      "fileName": "screenshot-2026-11-25T21-48-10.jpg",
+      "classifiedAt": 1795643496657,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795643290516_file_VrbhGs-kBu.jpg"
     }
   ]
 }
