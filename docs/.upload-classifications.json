@@ -12712,6 +12712,22 @@
       "classifiedAt": 1795638574372,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795638312740_file_AE-DMaglEi.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a data analytics dashboard (G-Dash) displaying multiple charts, gauges, and metrics with a dark theme. User is asking for confirmation/clarification about the dashboard itself, not requesting any site integration.",
+      "fileName": "screenshot-2026-11-25T20-37-28.jpg",
+      "classifiedAt": 1795639066684,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795639048356_file_Cv8A6WGRnH.jpg"
     }
   ]
 }
