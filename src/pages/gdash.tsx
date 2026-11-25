@@ -453,11 +453,17 @@ export default function GDashPage() {
     sn: a.sn, Completed: a.tasksCompleted, 'In Progress': a.tasksInProgress, 'Not Started': a.tasksNotStarted,
   }));
 
-  const ncrData = aircraft.map((a) => ({
-    sn: a.sn,
-    Description: a.qaInspector, 'Mfg Eng': a.mfgEng, 'MRB Eng': a.mrbEng,
-    'Mfg Plan': a.mfgEngPlan, Correction: a.correctionBy, 'QA Appr': a.qaApproval, Closed: a.closedNcrs,
-  }));
+  const ncrData = aircraft.map((a) => {
+    const Description = a.qaInspector, MfgEng = a.mfgEng, MrbEng = a.mrbEng;
+    const MfgPlan = a.mfgEngPlan, Correction = a.correctionBy, QaAppr = a.qaApproval, Closed = a.closedNcrs;
+    const total = Description + MfgEng + MrbEng + MfgPlan + Correction + QaAppr + Closed;
+    return {
+      sn: a.sn,
+      Description, 'Mfg Eng': MfgEng, 'MRB Eng': MrbEng,
+      'Mfg Plan': MfgPlan, Correction, 'QA Appr': QaAppr, Closed,
+      total: total > 0 ? total : null,
+    };
+  });
 
   const hoursData = aircraft.map((a) => ({
     sn:                  a.sn,
@@ -921,15 +927,7 @@ export default function GDashPage() {
                     <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={14} />
                     <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={14} />
                     <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={14} radius={[3, 3, 0, 0]}>
-                      <LabelList
-                        valueAccessor={(entry: Record<string, unknown>) => {
-                          const keys = ['Description', 'Mfg Eng', 'MRB Eng', 'Mfg Plan', 'Correction', 'QA Appr', 'Closed'];
-                          const total = keys.reduce((s, k) => s + ((entry[k] as number) || 0), 0);
-                          return total > 0 ? total : '';
-                        }}
-                        position="top"
-                        style={{ fontSize: '11px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))', fontWeight: 600 }}
-                      />
+                      <LabelList dataKey="total" position="top" style={{ fontSize: '11px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))', fontWeight: 600 }} />
                     </Bar>
                   </BarChart>
                 </ResponsiveContainer>
