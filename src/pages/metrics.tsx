@@ -19,7 +19,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, Cell, PieChart, Pie, Legend,
+  ResponsiveContainer, Cell, Legend,
   AreaChart, Area, LabelList, ComposedChart, Line,
 } from 'recharts';
 import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock, SlidersHorizontal, Search, X } from 'lucide-react';
@@ -820,21 +820,24 @@ export default function MetricsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <ChartCard titleNode={<span>{metrics.charts.taskPerSn}</span>}>
                 {(() => {
-                  const donut = [
-                    { name: 'Completed',   value: taskStatusData.reduce((s, r) => s + r.Completed,         0), fill: chartGreen },
-                    { name: 'In Progress', value: taskStatusData.reduce((s, r) => s + r['In Progress'],    0), fill: chartAmber },
-                    { name: 'Not Started', value: taskStatusData.reduce((s, r) => s + r['Not Started'],    0), fill: chartSlate },
+                  const bars = [
+                    { name: 'Completed',   value: taskStatusData.reduce((s, r) => s + r.Completed,      0), fill: chartGreen },
+                    { name: 'In Progress', value: taskStatusData.reduce((s, r) => s + r['In Progress'], 0), fill: chartAmber },
+                    { name: 'Not Started', value: taskStatusData.reduce((s, r) => s + r['Not Started'], 0), fill: chartSlate },
                   ].filter((d) => d.value > 0);
-                  if (donut.length === 0) return <span className="text-[11px] font-mono py-8 flex items-center justify-center" style={{ color: 'hsl(var(--metrics-text-mid))' }}>No task data</span>;
+                  if (bars.length === 0) return <span className="text-[11px] font-mono py-8 flex items-center justify-center" style={{ color: 'hsl(var(--metrics-text-mid))' }}>No task data</span>;
                   return (
                     <ResponsiveContainer width="100%" height={CHART_H}>
-                      <PieChart>
-                        <Pie data={donut} cx="50%" cy="45%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
-                          {donut.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        </Pie>
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                        <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      </PieChart>
+                      <BarChart data={bars} layout="vertical" margin={{ left: 8, right: 36, top: 8, bottom: 8 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
+                        <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
+                        <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
+                          {bars.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                          <LabelList dataKey="value" position="right" style={{ fontSize: '10px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
+                        </Bar>
+                      </BarChart>
                     </ResponsiveContainer>
                   );
                 })()}
@@ -847,13 +850,16 @@ export default function MetricsPage() {
                   </div>
                 ) : (
                   <ResponsiveContainer width="100%" height={CHART_H}>
-                    <PieChart>
-                      <Pie data={qaStatusChartData} cx="50%" cy="45%" innerRadius={55} outerRadius={80} paddingAngle={3} dataKey="value">
+                    <BarChart data={qaStatusChartData} layout="vertical" margin={{ left: 8, right: 36, top: 8, bottom: 8 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                      <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
+                      <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
+                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
+                      <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
                         {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                      </Pie>
-                      <Tooltip contentStyle={makeTooltipStyle()} />
-                      <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                    </PieChart>
+                        <LabelList dataKey="value" position="right" style={{ fontSize: '10px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
+                      </Bar>
+                    </BarChart>
                   </ResponsiveContainer>
                 )}
               </ChartCard>

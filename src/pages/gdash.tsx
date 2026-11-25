@@ -848,22 +848,25 @@ export default function GDashPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.taskPerSn}</span>}>
                 {(() => {
-                  const donut = [
-                    { name: 'Completed',   value: taskStatusData.reduce((s, r) => s + r.Completed,         0), fill: chartGreen },
-                    { name: 'In Progress', value: taskStatusData.reduce((s, r) => s + r['In Progress'],    0), fill: chartAmber },
-                    { name: 'Not Started', value: taskStatusData.reduce((s, r) => s + r['Not Started'],    0), fill: chartSlate },
+                  const bars = [
+                    { name: 'Completed',   value: taskStatusData.reduce((s, r) => s + r.Completed,      0), fill: chartGreen },
+                    { name: 'In Progress', value: taskStatusData.reduce((s, r) => s + r['In Progress'], 0), fill: chartAmber },
+                    { name: 'Not Started', value: taskStatusData.reduce((s, r) => s + r['Not Started'], 0), fill: chartSlate },
                   ].filter((d) => d.value > 0);
-                  if (donut.length === 0) return <EmptyState message="No task data" icon={Activity} />;
+                  if (bars.length === 0) return <EmptyState message="No task data" icon={Activity} />;
                   return (
                     <div style={{ width: '100%', height: CHART_H }}>
                       <ResponsiveContainer width="100%" height="100%">
-                        <PieChart>
-                          <Pie data={donut} cx="50%" cy="45%" outerRadius={95} paddingAngle={3} dataKey="value">
-                            {donut.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                          </Pie>
-                          <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} />
-                          <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        </PieChart>
+                        <BarChart data={bars} layout="vertical" margin={{ left: 8, right: 40, top: 8, bottom: 8 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                          <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                          <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
+                          <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
+                          <Bar dataKey="value" maxBarSize={22} radius={[0, 4, 4, 0]}>
+                            {bars.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                            <LabelList dataKey="value" position="right" style={{ fontSize: '11px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
+                          </Bar>
+                        </BarChart>
                       </ResponsiveContainer>
                     </div>
                   );
@@ -876,13 +879,16 @@ export default function GDashPage() {
                 ) : (
                   <div style={{ width: '100%', height: CHART_H }}>
                     <ResponsiveContainer width="100%" height="100%">
-                      <PieChart>
-                        <Pie data={qaStatusChartData} cx="50%" cy="45%" outerRadius={90} paddingAngle={3} dataKey="value">
+                      <BarChart data={qaStatusChartData} layout="vertical" margin={{ left: 8, right: 40, top: 8, bottom: 8 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                        <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
+                        <Bar dataKey="value" maxBarSize={22} radius={[0, 4, 4, 0]}>
                           {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        </Pie>
-                        <Tooltip contentStyle={makeTooltipStyle()} />
-                        <Legend iconType="circle" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      </PieChart>
+                          <LabelList dataKey="value" position="right" style={{ fontSize: '11px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
+                        </Bar>
+                      </BarChart>
                     </ResponsiveContainer>
                   </div>
                 )}
