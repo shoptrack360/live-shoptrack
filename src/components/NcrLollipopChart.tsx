@@ -34,6 +34,7 @@ interface TooltipState {
   y: number;
   sn: string;
   rows: { key: string; color: string; value: number }[];
+  flipLeft?: boolean;
 }
 
 interface Props {
@@ -52,12 +53,17 @@ interface Props {
 // ── Shared tooltip ────────────────────────────────────────────────────────────
 function NcrTooltip({ tooltip }: { tooltip: TooltipState }) {
   if (!tooltip.visible) return null;
+  const TOOLTIP_W = 160;
+  const leftPos = tooltip.flipLeft
+    ? tooltip.x - TOOLTIP_W - 8
+    : tooltip.x + 14;
   return (
     <div
       style={{
         position: 'fixed',
-        left: tooltip.x + 14,
+        left: leftPos,
         top: tooltip.y - 8,
+        width: TOOLTIP_W,
         background: 'hsl(var(--metrics-surface))',
         border: '1px solid hsl(var(--metrics-border))',
         borderRadius: 6,
@@ -67,7 +73,6 @@ function NcrTooltip({ tooltip }: { tooltip: TooltipState }) {
         color: 'hsl(var(--metrics-text-mid))',
         pointerEvents: 'none',
         zIndex: 9999,
-        minWidth: 150,
         boxShadow: '0 4px 16px hsl(var(--metrics-border) / 0.4)',
       }}
     >
@@ -122,23 +127,26 @@ function SingleSnCard({
     return () => obs.disconnect();
   }, []);
 
-  // Closed at top → Description at bottom
-  const ordered = [...steps].reverse();
+  // Description (left) → Closed (right) — natural workflow direction, no reverse
+  const ordered = [...steps];
 
   // ── Layout in real pixels ─────────────────────────────────────────────────
   // Staggered layout: each step gets its own x position spread across the full
   // width, so circles never overlap and the chart fills the panel.
+  // Tighten the group: use 60% of the panel width centred, not edge-to-edge.
   // S/N label is large and sits at the bottom centre.
-  const SN_LABEL_H = 28;          // reserved height for S/N label at bottom
-  const PAD_T      = singleCircleR + 8;  // top padding so top circle isn't clipped
-  const PAD_LR     = singleCircleR + 8;  // left/right padding so edge circles aren't clipped
+  const SN_LABEL_H = 28;
+  const PAD_T      = singleCircleR + 8;
   const plotH      = height - PAD_T - SN_LABEL_H;
   const n          = ordered.length;
 
-  // Each step gets an evenly-spaced x position across the full width
+  // Group occupies 62% of panel width, centred
+  const groupW   = svgW * 0.62;
+  const groupL   = (svgW - groupW) / 2;
+
   function stepX(i: number): number {
     if (n <= 1) return svgW / 2;
-    return PAD_LR + ((i) / (n - 1)) * (svgW - PAD_LR * 2);
+    return groupL + (i / (n - 1)) * groupW;
   }
 
   // All circles share the same vertical centre (middle of the plot area)
@@ -150,12 +158,14 @@ function SingleSnCard({
     const rect = svg.getBoundingClientRect();
     const scaleX = rect.width / svgW;
     const cx = stepX(i) * scaleX + rect.left;
+    // Flip tooltip to left side when circle is in the right half to avoid edge clipping
+    const flipLeft = cx > rect.left + rect.width / 2;
     const tooltipRows = ordered.map(({ key, color }) => ({
       key,
       color,
       value: Number((row as Record<string, unknown>)[key] ?? 0),
     }));
-    setTooltip({ visible: true, x: cx, y: rect.top + 20, sn: row.sn, rows: tooltipRows });
+    setTooltip({ visible: true, x: cx, y: rect.top + 20, sn: row.sn, rows: tooltipRows, flipLeft });
   }
 
   function handleLeave() {
