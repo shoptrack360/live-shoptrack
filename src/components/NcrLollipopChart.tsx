@@ -2,27 +2,55 @@
  * NcrLollipopChart
  *
  * Dot-plot / lollipop chart for NCR workflow steps.
- * X-axis = 7 workflow steps (evenly spaced invisible columns).
- * Y-axis = count.
- * Each step: a thin vertical stem from Y=0 to the count, topped by an open
- * circle (stroke = step color, transparent fill) with the count number inside.
  *
- * Pure SVG — no recharts dependency.
+ * Layout:
+ *   X-axis  = Aircraft S/N columns (one per S/N, evenly spaced, invisible)
+ *   Y-axis  = 7 NCR workflow steps as horizontal rows
+ *             Description (bottom) → Mfg Eng → MRB Eng → Mfg Plan →
+ *             Correction → QA Appr → Closed (top)
+ *
+ * Per step row:
+ *   - A thin horizontal line running the full plot width, colored in that
+ *     step's color.
+ *   - At each S/N column's X position: an open circle (stroke = step color,
+ *     transparent fill) with the count for that S/N at that step inside.
+ *   - Zero counts render as "0" so the grid is always complete.
+ *
+ * Tooltip:
+ *   Dark surface card — S/N as header, step color swatch + name in step
+ *   color, count right-aligned. Matches the existing NcrTooltip style.
  */
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
+
+export interface NcrRow {
+  /** Aircraft S/N label shown on the X-axis */
+  sn: string;
+  /** Count per step key — keys must match NcrStep.key */
+  [key: string]: string | number;
+}
 
 export interface NcrStep {
   key: string;
   color: string;
-  value: number;
+}
+
+interface TooltipState {
+  visible: boolean;
+  x: number;
+  y: number;
+  sn: string;
+  rows: { key: string; color: string; value: number }[];
 }
 
 interface Props {
+  rows: NcrRow[];
   steps: NcrStep[];
   height: number;
-  /** font size for step labels below x-axis */
-  labelSize?: number;
+  /** font size for S/N labels on X-axis */
+  snLabelSize?: number;
+  /** font size for step labels on Y-axis */
+  stepLabelSize?: number;
   /** font size for count inside circle */
   countSize?: number;
   /** circle radius */
@@ -30,148 +58,233 @@ interface Props {
 }
 
 export function NcrLollipopChart({
+  rows,
   steps,
   height,
-  labelSize = 9,
-  countSize = 11,
-  circleR = 13,
+  snLabelSize = 9,
+  stepLabelSize = 9,
+  countSize = 10,
+  circleR = 12,
 }: Props) {
-  const maxVal = Math.max(...steps.map((s) => s.value), 1);
-  const n = steps.length;
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [tooltip, setTooltip] = useState<TooltipState>({
+    visible: false, x: 0, y: 0, sn: '', rows: [],
+  });
 
-  // Fixed pixel padding
-  const PAD_T = 28;   // top — room for circle above max value
-  const PAD_B = 30;   // bottom — room for step labels
-  const PAD_L = 32;   // left — room for y-axis tick labels
-  const PAD_R = 12;   // right
+  const n = rows.length;
+  const m = steps.length; // 7
 
-  // Y-axis tick count
-  const TICKS = 4;
+  // ── Padding (px) ──────────────────────────────────────────────────────────
+  // PAD_L must accommodate the longest step label
+  const PAD_L = 62;
+  const PAD_R = 12;
+  const PAD_T = circleR + 6;   // room for top circle
+  const PAD_B = snLabelSize + 14; // room for S/N labels
+
+  // ── Derived geometry ──────────────────────────────────────────────────────
+  // plotW / plotH are in % of SVG width/height — we use SVG % attributes.
+  // For pixel math we need to know the rendered size; we use a fixed
+  // coordinate system via viewBox instead.
+  //
+  // We use a 1000 × height viewBox so all coordinates are in "viewBox units".
+  const VW = 1000;
+  const VH = height;
+
+  const plotLeft  = PAD_L;
+  const plotRight = VW - PAD_R;
+  const plotTop   = PAD_T;
+  const plotBot   = VH - PAD_B;
+  const plotW     = plotRight - plotLeft;
+  const plotH     = plotBot - plotTop;
+
+  // X centre for each S/N column
+  function xForCol(i: number): number {
+    if (n === 0) return plotLeft + plotW / 2;
+    if (n === 1) return plotLeft + plotW / 2;
+    return plotLeft + (i / (n - 1)) * plotW;
+  }
+
+  // Y centre for each step row (step 0 = Description = bottom)
+  function yForRow(stepIdx: number): number {
+    if (m === 1) return plotTop + plotH / 2;
+    return plotBot - (stepIdx / (m - 1)) * plotH;
+  }
+
+  // ── Tooltip handlers ──────────────────────────────────────────────────────
+  function handleCircleEnter(
+    e: React.MouseEvent<SVGCircleElement>,
+    sn: string,
+    colIdx: number,
+  ) {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    // Convert viewBox coords to screen coords
+    const scaleX = rect.width  / VW;
+    const scaleY = rect.height / VH;
+    const cx = xForCol(colIdx) * scaleX + rect.left;
+    const cy = yForRow(0) * scaleY + rect.top; // anchor near bottom of chart
+
+    const tooltipRows = steps.map(({ key, color }) => ({
+      key,
+      color,
+      value: Number((rows[colIdx] as Record<string, unknown>)[key] ?? 0),
+    })).reverse(); // Closed on top, Description on bottom — matches NcrTooltip
+
+    setTooltip({ visible: true, x: cx, y: cy, sn, rows: tooltipRows });
+  }
+
+  function handleLeave() {
+    setTooltip((t) => ({ ...t, visible: false }));
+  }
 
   return (
-    <svg
-      width="100%"
-      height={height}
-      style={{ display: 'block', overflow: 'visible' }}
-      aria-label="NCR workflow step counts"
-    >
-      <defs>
-        <filter id="ncr-lollipop-glow" x="-50%" y="-50%" width="200%" height="200%">
-          <feGaussianBlur stdDeviation="2.5" result="blur" />
-          <feMerge>
-            <feMergeNode in="blur" />
-            <feMergeNode in="SourceGraphic" />
-          </feMerge>
-        </filter>
-      </defs>
+    <div style={{ position: 'relative', width: '100%', height }}>
+      <svg
+        ref={svgRef}
+        width="100%"
+        height={height}
+        viewBox={`0 0 ${VW} ${VH}`}
+        preserveAspectRatio="xMidYMid meet"
+        style={{ display: 'block', overflow: 'visible' }}
+        aria-label="NCR workflow step counts by aircraft S/N"
+      >
+        <defs>
+          <filter id="ncr-dot-glow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
 
-      {/* ── Y-axis gridlines + tick labels ── */}
-      {Array.from({ length: TICKS + 1 }, (_, tick) => {
-        const fraction = tick / TICKS;
-        const yVal = Math.round(maxVal * fraction);
-        // pixel Y from top: PAD_T + (1 - fraction) * plotH
-        const plotH = height - PAD_T - PAD_B;
-        const yPx = PAD_T + (1 - fraction) * plotH;
-        return (
-          <g key={tick}>
-            <line
-              x1={PAD_L} x2="100%"
-              y1={yPx} y2={yPx}
-              stroke="hsl(var(--metrics-border))"
-              strokeWidth="1"
-              strokeDasharray="3 3"
-              opacity="0.35"
-            />
-            <text
-              x={PAD_L - 5}
-              y={yPx + 4}
-              textAnchor="end"
-              fontSize={9}
-              fontFamily="monospace"
-              fill="hsl(var(--metrics-text-dim))"
-            >
-              {yVal}
-            </text>
-          </g>
-        );
-      })}
+        {/* ── Step rows ── */}
+        {steps.map(({ key, color }, stepIdx) => {
+          const y = yForRow(stepIdx);
+          return (
+            <g key={key}>
+              {/* Horizontal step line */}
+              <line
+                x1={plotLeft} x2={plotRight}
+                y1={y} y2={y}
+                stroke={color}
+                strokeWidth="1.5"
+                opacity="0.45"
+              />
+              {/* Step label on Y-axis */}
+              <text
+                x={plotLeft - 6}
+                y={y}
+                dy="4"
+                textAnchor="end"
+                fontSize={stepLabelSize}
+                fontFamily="monospace"
+                fill={color}
+                opacity="0.9"
+              >
+                {key}
+              </text>
+            </g>
+          );
+        })}
 
-      {/* ── Lollipop stems + circles ── */}
-      {steps.map(({ key, color, value }, i) => {
-        const plotW = 100; // percentage — we use viewBox-relative math via SVG %
-        // X centre as a percentage string — evenly spaced within [PAD_L, 100%-PAD_R]
-        // We compute in pixels using a trick: express as a calc() in SVG
-        // SVG doesn't support calc() in attribute values, so we use a foreignObject-free
-        // approach: compute xPx as a fraction of the total width using SVG's width="100%"
-        // We can't know the rendered width at compile time, so we use SVG viewBox units.
-        // Instead, we use a <svg> with preserveAspectRatio and a fixed viewBox.
-        // Simpler: use percentage-based x via SVG's support for % on x/cx attributes.
-        const usableWidthPct = 100 - PAD_L - PAD_R; // in "%" units of SVG width
-        // xPct is the centre of column i as a % of SVG width
-        const xPct = PAD_L + ((i + 0.5) / n) * usableWidthPct;
-        const xStr = `${xPct}%`;
+        {/* ── S/N columns: circles at each step intersection ── */}
+        {rows.map((row, colIdx) => {
+          const cx = xForCol(colIdx);
+          return (
+            <g key={row.sn}>
+              {steps.map(({ key, color }, stepIdx) => {
+                const cy = yForRow(stepIdx);
+                const val = Number((row as Record<string, unknown>)[key] ?? 0);
+                return (
+                  <g key={key}>
+                    {/* Open circle */}
+                    <circle
+                      cx={cx} cy={cy}
+                      r={circleR}
+                      fill="hsl(var(--metrics-surface))"
+                      stroke={color}
+                      strokeWidth="2"
+                      filter="url(#ncr-dot-glow)"
+                      style={{ cursor: 'pointer' }}
+                      onMouseEnter={(e) => handleCircleEnter(e, row.sn, colIdx)}
+                      onMouseLeave={handleLeave}
+                    />
+                    {/* Count inside circle */}
+                    <text
+                      x={cx} y={cy}
+                      dy="4"
+                      textAnchor="middle"
+                      fontSize={countSize}
+                      fontWeight="700"
+                      fontFamily="monospace"
+                      fill={color}
+                      style={{ pointerEvents: 'none', userSelect: 'none' }}
+                    >
+                      {val}
+                    </text>
+                  </g>
+                );
+              })}
 
-        const plotH = height - PAD_T - PAD_B;
-        const yBase = PAD_T + plotH;                          // px — baseline
-        const yTop  = PAD_T + (1 - value / maxVal) * plotH;  // px — circle centre
+              {/* S/N label below plot */}
+              <text
+                x={cx}
+                y={plotBot + snLabelSize + 4}
+                textAnchor="middle"
+                fontSize={snLabelSize}
+                fontFamily="monospace"
+                fill="hsl(var(--metrics-text-mid))"
+              >
+                {row.sn}
+              </text>
+            </g>
+          );
+        })}
 
-        return (
-          <g key={key}>
-            {/* Vertical stem */}
-            <line
-              x1={xStr} x2={xStr}
-              y1={yBase} y2={yTop + circleR}
-              stroke={color}
-              strokeWidth="1.5"
-              opacity="0.65"
-            />
-            {/* Open circle */}
-            <circle
-              cx={xStr}
-              cy={yTop}
-              r={circleR}
-              fill="hsl(var(--metrics-surface))"
-              stroke={color}
-              strokeWidth="2"
-              filter="url(#ncr-lollipop-glow)"
-            />
-            {/* Count inside circle */}
-            <text
-              x={xStr}
-              y={yTop}
-              dy="4"
-              textAnchor="middle"
-              fontSize={countSize}
-              fontWeight="700"
-              fontFamily="monospace"
-              fill={color}
-            >
-              {value}
-            </text>
-            {/* Step label below baseline */}
-            <text
-              x={xStr}
-              y={yBase + 4}
-              dy={labelSize + 2}
-              textAnchor="middle"
-              fontSize={labelSize}
-              fontFamily="monospace"
-              fill="hsl(var(--metrics-text-mid))"
-            >
-              {key}
-            </text>
-          </g>
-        );
-      })}
+        {/* Baseline axis line */}
+        <line
+          x1={plotLeft} x2={plotRight}
+          y1={plotBot} y2={plotBot}
+          stroke="hsl(var(--metrics-border))"
+          strokeWidth="1"
+          opacity="0.3"
+        />
+      </svg>
 
-      {/* Baseline axis line */}
-      <line
-        x1={PAD_L} x2="100%"
-        y1={height - PAD_B} y2={height - PAD_B}
-        stroke="hsl(var(--metrics-border))"
-        strokeWidth="1"
-        opacity="0.5"
-      />
-    </svg>
+      {/* ── Tooltip ── */}
+      {tooltip.visible && (
+        <div
+          style={{
+            position: 'fixed',
+            left: tooltip.x + 12,
+            top: tooltip.y - 8,
+            background: 'hsl(var(--metrics-surface))',
+            border: '1px solid hsl(var(--metrics-border))',
+            borderRadius: 6,
+            padding: '8px 12px',
+            fontSize: 11,
+            fontFamily: 'monospace',
+            color: 'hsl(var(--metrics-text-mid))',
+            pointerEvents: 'none',
+            zIndex: 9999,
+            minWidth: 140,
+            boxShadow: '0 4px 16px hsl(var(--metrics-border) / 0.4)',
+          }}
+        >
+          <div style={{ marginBottom: 5, fontWeight: 700, fontSize: 12, color: 'hsl(var(--foreground))' }}>
+            {tooltip.sn}
+          </div>
+          {tooltip.rows.map(({ key, color, value }) => (
+            <div key={key} style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
+              <span style={{ display: 'inline-block', width: 8, height: 8, borderRadius: 2, background: color, flexShrink: 0 }} />
+              <span style={{ color }}>{key}</span>
+              <span style={{ marginLeft: 'auto', paddingLeft: 12, color: 'hsl(var(--foreground))', fontWeight: 600 }}>{value}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

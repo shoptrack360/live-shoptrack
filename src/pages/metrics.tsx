@@ -463,22 +463,16 @@ export default function MetricsPage() {
     'Not Started': a.tasksNotStarted,
   }));
 
-  const ncrData = aircraft.map((a) => {
-    const Description = a.qaInspector, MfgEng = a.mfgEng, MrbEng = a.mrbEng;
-    const MfgPlan = a.mfgEngPlan, Correction = a.correctionBy, QaAppr = a.qaApproval, Closed = a.closedNcrs;
-    const total = Description + MfgEng + MrbEng + MfgPlan + Correction + QaAppr + Closed;
-    return {
-      sn: a.sn,
-      'Description': Description,
-      'Mfg Eng':     MfgEng,
-      'MRB Eng':     MrbEng,
-      'Mfg Plan':    MfgPlan,
-      'Correction':  Correction,
-      'QA Appr':     QaAppr,
-      'Closed':      Closed,
-      total:         total > 0 ? total : null,
-    };
-  });
+  const ncrData = aircraft.map((a) => ({
+    sn:            a.sn,
+    'Description': a.qaInspector,
+    'Mfg Eng':     a.mfgEng,
+    'MRB Eng':     a.mrbEng,
+    'Mfg Plan':    a.mfgEngPlan,
+    'Correction':  a.correctionBy,
+    'QA Appr':     a.qaApproval,
+    'Closed':      a.closedNcrs,
+  }));
 
   const hoursData = aircraft.map((a) => ({
     sn:                  a.sn,
@@ -854,11 +848,10 @@ export default function MetricsPage() {
             <ChartCard titleNode={<span>{metrics.charts.ncrWorkflow}</span>}>
               <NcrLollipopChart
                 height={CHART_H}
-                steps={NCR_STEPS.map(({ key, color }) => ({
-                  key, color,
-                  value: ncrData.reduce((s, row) => s + ((row as Record<string, number>)[key] || 0), 0),
-                }))}
-                labelSize={10}
+                rows={ncrData}
+                steps={NCR_STEPS}
+                snLabelSize={10}
+                stepLabelSize={10}
                 countSize={10}
                 circleR={12}
               />
