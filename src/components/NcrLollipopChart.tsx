@@ -97,17 +97,22 @@ export function NcrLollipopChart({
   const plotW     = plotRight - plotLeft;
   const plotH     = plotBot - plotTop;
 
-  // X centre for each S/N column
+  // X centre for each S/N column.
+  // Use a half-column gutter on each side so the first and last circles
+  // never sit exactly on the Y-axis or right edge — start at -1 effectively.
   function xForCol(i: number): number {
     if (n === 0) return plotLeft + plotW / 2;
-    if (n === 1) return plotLeft + plotW / 2;
-    return plotLeft + (i / (n - 1)) * plotW;
+    // Divide plot width into n equal slots; place circle at slot centre
+    return plotLeft + ((i + 0.5) / n) * plotW;
   }
 
-  // Y centre for each step row (step 0 = Description = bottom)
+  // Y centre for each step row (step 0 = Description = bottom).
+  // Use a half-row gutter top and bottom so circles never sit on the
+  // baseline or top edge — start at -1 effectively.
   function yForRow(stepIdx: number): number {
-    if (m === 1) return plotTop + plotH / 2;
-    return plotBot - (stepIdx / (m - 1)) * plotH;
+    if (m === 0) return plotTop + plotH / 2;
+    // Divide plot height into m equal slots; place row at slot centre
+    return plotBot - ((stepIdx + 0.5) / m) * plotH;
   }
 
   // ── Tooltip handlers ──────────────────────────────────────────────────────
@@ -137,6 +142,11 @@ export function NcrLollipopChart({
   function handleLeave() {
     setTooltip((t) => ({ ...t, visible: false }));
   }
+
+  // Single-S/N view: scale up circles and font for shop-floor distance readability
+  const isSingle      = n === 1;
+  const effectiveR    = isSingle ? Math.round(circleR * 2.2) : circleR;
+  const effectiveFont = isSingle ? Math.round(countSize * 1.6) : countSize;
 
   return (
     <div style={{ position: 'relative', width: '100%', height }}>
@@ -205,7 +215,7 @@ export function NcrLollipopChart({
                         {/* Open circle */}
                         <circle
                           cx={cx} cy={cy}
-                          r={circleR}
+                          r={effectiveR}
                           fill="hsl(var(--metrics-surface))"
                           stroke={color}
                           strokeWidth="1.5"
@@ -219,7 +229,7 @@ export function NcrLollipopChart({
                           x={cx} y={cy}
                           dy="3"
                           textAnchor="middle"
-                          fontSize={countSize}
+                          fontSize={effectiveFont}
                           fontWeight="700"
                           fontFamily="monospace"
                           fill={color}

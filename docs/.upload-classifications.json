@@ -12813,6 +12813,38 @@
       "classifiedAt": 1795643496657,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795643290516_file_VrbhGs-kBu.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A workflow timeline visualization showing multiple S/N (serial number) entries across quarters from 2001–2010, with status indicators. The user is requesting UI/UX feedback and refinements to axis scaling and visual hierarchy for single-view display.",
+      "fileName": "screenshot-2026-11-25T21-54-11.jpg",
+      "classifiedAt": 1795644017916,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795643651479_file_dSh0ums4Kb.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a workflow diagram showing multiple stages (Closed, QA Appr, Correction, Mfg Plan, MRB Eng, Mfg Eng, Description) with timeline visualization. User is requesting feedback and UI adjustments for axis scaling and circle sizing in a data visualization tool.",
+      "fileName": "screenshot-2026-11-25T21-57-46.jpg",
+      "classifiedAt": 1795644018111,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795643866773_file_r7_KfTI1O3.jpg"
     }
   ]
 }
