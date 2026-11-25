@@ -25,7 +25,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
-  AreaChart, Area, LabelList,
+  AreaChart, Area, LabelList, ComposedChart, Line,
 } from 'recharts';
 import {
   ArrowLeft, RefreshCw, LayoutDashboard, AlertTriangle,
@@ -460,10 +460,12 @@ export default function GDashPage() {
   }));
 
   const hoursData = aircraft.map((a) => ({
-    sn:      a.sn,
-    Actual:  parseFloat(a.actualHours.toFixed(2)),
-    Rework:  parseFloat(a.reworkHours.toFixed(2)),
-    Planned: parseFloat(a.plannedHours.toFixed(2)),
+    sn:                  a.sn,
+    Actual:              parseFloat(a.actualHours.toFixed(2)),
+    Rework:              parseFloat(a.reworkHours.toFixed(2)),
+    Planned:             parseFloat(a.plannedHours.toFixed(2)),
+    'Productivity %':    parseFloat(a.productivity.toFixed(1)),
+    'Plan Productivity': parseFloat(a.plannedProductivity.toFixed(1)),
   }));
 
   const invData = aircraft.map((a) => ({
@@ -923,16 +925,28 @@ export default function GDashPage() {
               <Panel titleNode={<span>{gdash.panels.hours}</span>}>
                 <div style={{ width: '100%', height: CHART_H }}>
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: 4 }}>
+                    <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisHeight }}>
                       <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                       <XAxis dataKey="sn" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
-                        <YAxis tick={tickDim} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
-                        <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={10} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={10} radius={[3, 3, 0, 0]} />
-                        <Bar dataKey="Planned" fill={chartSlate} maxBarSize={10} radius={[3, 3, 0, 0]} />
-                    </BarChart>
+                      <YAxis yAxisId="hrs" tick={tickDim} unit=" h" />
+                      <YAxis yAxisId="pct" orientation="right" tick={tickDim} unit="%" domain={[0, 120]} />
+                      <Tooltip
+                        contentStyle={makeTooltipStyle()}
+                        cursor={{ fill: 'hsl(var(--metrics-border) / 0.15)' }}
+                        formatter={(v: unknown, name: unknown) => {
+                          const n = name as string;
+                          return n.includes('%') || n.includes('Prod')
+                            ? [`${(v as number).toFixed(1)}%`, n]
+                            : [`${(v as number).toFixed(1)} hrs`, n];
+                        }}
+                      />
+                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Bar yAxisId="hrs" dataKey="Actual"  fill={chartBlue}  maxBarSize={10} radius={[3, 3, 0, 0]} />
+                      <Bar yAxisId="hrs" dataKey="Rework"  fill={chartRed}   maxBarSize={10} radius={[3, 3, 0, 0]} />
+                      <Bar yAxisId="hrs" dataKey="Planned" fill={chartSlate} maxBarSize={10} radius={[3, 3, 0, 0]} />
+                      <Line yAxisId="pct" type="monotone" dataKey="Productivity %"    stroke={chartGreen}  strokeWidth={2} dot={{ r: 3, fill: chartGreen,  strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                      <Line yAxisId="pct" type="monotone" dataKey="Plan Productivity" stroke="hsl(var(--portal-status-amber))" strokeWidth={2} strokeDasharray="5 3" dot={{ r: 3, fill: 'hsl(var(--portal-status-amber))', strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                    </ComposedChart>
                   </ResponsiveContainer>
                 </div>
               </Panel>

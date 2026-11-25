@@ -12674,6 +12674,44 @@
       "classifiedAt": 1795636505438,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795636367494_file_TGS0kkgI59.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of an existing quality assurance dashboard showing various chart types (pie charts, bar charts, line graphs, stacked bar charts) and metrics layout for an aircraft manufacturing project. Provided as a reference for the user's preferred visualization style.",
+      "fileName": "screenshot-2026-11-25T20-28-29.jpg",
+      "classifiedAt": 1795638574189,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795638509813_file_L2Z790_af-.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#1f77b4",
+        "#ff7f0e",
+        "#9467bd",
+        "#2ca02c",
+        "#d62728"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of existing analytics dashboards showing multiple chart types (bar charts, line graphs, combo charts) used for productivity and delivery metrics. Provided as a reference for understanding the user's preferred visualization style and chart patterns.",
+      "fileName": "screenshot-2026-11-25T20-25-12.jpg",
+      "classifiedAt": 1795638574372,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795638312740_file_AE-DMaglEi.jpg"
     }
   ]
 }

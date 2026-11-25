@@ -20,7 +20,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, PieChart, Pie, Legend,
-  AreaChart, Area, LabelList,
+  AreaChart, Area, LabelList, ComposedChart, Line,
 } from 'recharts';
 import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock, SlidersHorizontal, Search, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -496,10 +496,12 @@ export default function MetricsPage() {
   }));
 
   const hoursData = aircraft.map((a) => ({
-    sn:      a.sn,
-    Actual:  parseFloat(a.actualHours.toFixed(2)),
-    Rework:  parseFloat(a.reworkHours.toFixed(2)),
-    Planned: parseFloat(a.plannedHours.toFixed(2)),
+    sn:                  a.sn,
+    Actual:              parseFloat(a.actualHours.toFixed(2)),
+    Rework:              parseFloat(a.reworkHours.toFixed(2)),
+    Planned:             parseFloat(a.plannedHours.toFixed(2)),
+    'Productivity %':    parseFloat(a.productivity.toFixed(1)),
+    'Plan Productivity': parseFloat(a.plannedProductivity.toFixed(1)),
   }));
 
   const invData = aircraft.map((a) => ({
@@ -893,19 +895,31 @@ export default function MetricsPage() {
               </ResponsiveContainer>
             </ChartCard>
 
-            {/* ── Row 4: Total Hours (Non-rework + Rework vs Planned) ── */}
+            {/* ── Row 4: Total Hours + Productivity overlay (combo chart) ── */}
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={hoursData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
+                <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
-                  <YAxis tick={tickStyleDim} />
-                  <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'transparent' }} formatter={(v) => [`${(v as number).toFixed(1)} hrs`]} />
+                  <YAxis yAxisId="hrs" tick={tickStyleDim} unit=" h" />
+                  <YAxis yAxisId="pct" orientation="right" tick={tickStyleDim} unit="%" domain={[0, 120]} />
+                  <Tooltip
+                    contentStyle={makeTooltipStyle()}
+                    cursor={{ fill: 'hsl(var(--metrics-border) / 0.15)' }}
+                    formatter={(v: unknown, name: unknown) => {
+                      const n = name as string;
+                      return n.includes('%') || n.includes('Prod')
+                        ? [`${(v as number).toFixed(1)}%`, n]
+                        : [`${(v as number).toFixed(1)} hrs`, n];
+                    }}
+                  />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                  <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={8} radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={8} radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="Planned" fill={chartSlate} maxBarSize={8} radius={[3, 3, 0, 0]} />
-                </BarChart>
+                  <Bar yAxisId="hrs" dataKey="Actual"  fill={chartBlue}  maxBarSize={8} radius={[3, 3, 0, 0]} />
+                  <Bar yAxisId="hrs" dataKey="Rework"  fill={chartRed}   maxBarSize={8} radius={[3, 3, 0, 0]} />
+                  <Bar yAxisId="hrs" dataKey="Planned" fill={chartSlate} maxBarSize={8} radius={[3, 3, 0, 0]} />
+                  <Line yAxisId="pct" type="monotone" dataKey="Productivity %"    stroke={chartGreen}  strokeWidth={2} dot={{ r: 3, fill: chartGreen,  strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                  <Line yAxisId="pct" type="monotone" dataKey="Plan Productivity" stroke="hsl(var(--portal-status-amber))" strokeWidth={2} strokeDasharray="5 3" dot={{ r: 3, fill: 'hsl(var(--portal-status-amber))', strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                </ComposedChart>
               </ResponsiveContainer>
             </ChartCard>
 
