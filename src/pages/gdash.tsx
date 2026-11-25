@@ -909,7 +909,7 @@ export default function GDashPage() {
               </div>
               <div style={{ width: '100%', height: CHART_H }}>
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisHeight }}>
+                  <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 18, bottom: xAxisHeight }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                     <XAxis dataKey="sn" tick={tickStyle} angle={xAxisAngle} textAnchor={xAxisAnchor} interval={0} height={xAxisHeight} />
                     <YAxis tick={tickDim} />
@@ -920,7 +920,17 @@ export default function GDashPage() {
                     <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={14} />
                     <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={14} />
                     <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={14} />
-                    <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={14} radius={[3, 3, 0, 0]} />
+                    <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={14} radius={[3, 3, 0, 0]}>
+                      <LabelList
+                        valueAccessor={(entry: Record<string, unknown>) => {
+                          const keys = ['Description', 'Mfg Eng', 'MRB Eng', 'Mfg Plan', 'Correction', 'QA Appr', 'Closed'];
+                          const total = keys.reduce((s, k) => s + ((entry[k] as number) || 0), 0);
+                          return total > 0 ? total : '';
+                        }}
+                        position="top"
+                        style={{ fontSize: '11px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))', fontWeight: 600 }}
+                      />
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>

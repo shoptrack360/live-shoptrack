@@ -12728,6 +12728,22 @@
       "classifiedAt": 1795639066684,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795639048356_file_Cv8A6WGRnH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an analytics dashboard showing NCR flow charts and various data visualizations. User is providing this as a reference to request UI improvements (tooltips) to existing charts, not for display on the site.",
+      "fileName": "screenshot-2026-11-25T20-41-35.jpg",
+      "classifiedAt": 1795639412296,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795639048356_file_Cv8A6WGRnH.jpg"
     }
   ]
 }

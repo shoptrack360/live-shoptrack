@@ -885,7 +885,7 @@ export default function MetricsPage() {
                 ))}
               </div>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
+                <BarChart data={ncrData} margin={{ left: 0, right: 8, top: 18, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} />
@@ -896,7 +896,17 @@ export default function MetricsPage() {
                   <Bar dataKey="Mfg Plan"    stackId="b" fill={chartTeal}      maxBarSize={12} />
                   <Bar dataKey="Correction"  stackId="b" fill={chartPurple}    maxBarSize={12} />
                   <Bar dataKey="QA Appr"     stackId="b" fill={chartGreen}     maxBarSize={12} />
-                  <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={12} radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="Closed"      stackId="b" fill={chartBlue}      maxBarSize={12} radius={[3, 3, 0, 0]}>
+                    <LabelList
+                      valueAccessor={(entry: Record<string, unknown>) => {
+                        const keys = ['Description', 'Mfg Eng', 'MRB Eng', 'Mfg Plan', 'Correction', 'QA Appr', 'Closed'];
+                        const total = keys.reduce((s, k) => s + ((entry[k] as number) || 0), 0);
+                        return total > 0 ? total : '';
+                      }}
+                      position="top"
+                      style={{ fontSize: '10px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))', fontWeight: 600 }}
+                    />
+                  </Bar>
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
