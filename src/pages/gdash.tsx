@@ -239,7 +239,7 @@ function SnDropdown({ value, onChange, options }: { value: string; onChange: (v:
         className="flex items-center gap-2 rounded-md px-3 py-1.5 text-[13px] font-mono w-full"
         style={{ background: 'hsl(var(--metrics-select-bg))', border: '1px solid hsl(var(--metrics-select-border))', color: 'hsl(var(--metrics-select-text))' }}>
         <Search size={12} style={{ color: 'hsl(var(--muted-foreground))' }} />
-        <span className="flex-1 text-left truncate">{value || '— All Aircraft —'}</span>
+        <span className="flex-1 text-left truncate">{value ? value.replace(/^S\/N\s*/i, '') : '— All Aircraft —'}</span>
       </button>
       {open && (
         <div
@@ -268,7 +268,7 @@ function SnDropdown({ value, onChange, options }: { value: string; onChange: (v:
                 onClick={() => { onChange(sn); setOpen(false); setSearch(''); }}
                 className="w-full text-left px-3 py-1.5 text-[12px] font-mono hover:bg-white/5 transition-colors"
                 style={{ color: sn === value ? 'hsl(var(--primary))' : 'hsl(var(--foreground))' }}>
-                {sn}
+                {sn.replace(/^S\/N\s*/i, '')}
               </button>
             ))}
             {filtered.length === 0 && (
@@ -422,7 +422,7 @@ export default function GDashPage() {
     : '—';
 
   const productivityGauge = aircraft.length > 0 ? {
-    label:   snFilter || 'All Aircraft',
+    label:   snFilter ? snFilter.replace(/^S\/N\s*/i, '') : 'All Aircraft',
     actual:  parseFloat((aircraft.reduce((s, a) => s + a.productivity, 0) / aircraft.length).toFixed(1)),
     planned: parseFloat((aircraft.reduce((s, a) => s + a.plannedProductivity, 0) / aircraft.length).toFixed(1)),
   } : null;
