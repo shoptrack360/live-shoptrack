@@ -483,29 +483,23 @@ export default function MetricsPage() {
     'Plan Productivity': parseFloat(a.plannedProductivity.toFixed(1)),
   }));
 
-  // Cap the hours Y-axis using IQR-based outlier detection so even a single
-  // extreme S/N (e.g. 340h planned) doesn't crush all other bars to near-zero.
-  // Tooltip still shows real values; clipped bars get a ⚠ marker in the label.
-  const { hoursYMax, hoursClippedSns } = (() => {
+  // IQR-based outlier exclusion: S/Ns with extreme planned/actual hours are
+  // removed from the chart entirely so they don't crush the scale for everyone
+  // else. They are listed below the chart with their actual values.
+  const { hoursChartData, hoursYMax, hoursExcludedSns } = (() => {
     const maxPerSn = hoursData.map((d) => Math.max(d.Actual + d.Rework, d.Planned));
-    if (maxPerSn.length === 0) return { hoursYMax: 100, hoursClippedSns: new Set<string>() };
+    if (maxPerSn.length === 0) return { hoursChartData: hoursData, hoursYMax: 100, hoursExcludedSns: [] as typeof hoursData };
     const sorted = [...maxPerSn].sort((a, b) => a - b);
     const q1 = sorted[Math.floor(sorted.length * 0.25)];
     const q3 = sorted[Math.floor(sorted.length * 0.75)];
     const iqr = q3 - q1;
-    // IQR fence: anything above Q3 + 1.5×IQR is an outlier
     const fence = iqr > 0 ? q3 + 1.5 * iqr : q3 * 2;
-    // Non-outlier max drives the axis; fall back to overall max if all are outliers
     const nonOutlierMax = sorted.filter((v) => v <= fence).pop() ?? sorted[sorted.length - 1];
     const step = nonOutlierMax > 200 ? 50 : nonOutlierMax > 50 ? 10 : 5;
     const cap = Math.ceil((nonOutlierMax * 1.2) / step) * step;
-    // Which S/Ns are clipped (their max exceeds the cap)?
-    const clipped = new Set(
-      hoursData
-        .filter((d) => Math.max(d.Actual + d.Rework, d.Planned) > cap)
-        .map((d) => d.sn)
-    );
-    return { hoursYMax: cap, hoursClippedSns: clipped };
+    const included = hoursData.filter((d) => Math.max(d.Actual + d.Rework, d.Planned) <= cap);
+    const excluded = hoursData.filter((d) => Math.max(d.Actual + d.Rework, d.Planned) > cap);
+    return { hoursChartData: included, hoursYMax: cap, hoursExcludedSns: excluded };
   })();
 
   const invData = aircraft.map((a) => ({
@@ -916,30 +910,15 @@ export default function MetricsPage() {
                   ))}
                 </div>
                 <ResponsiveContainer width="100%" height={isMobile ? 220 : 340}>
-                  <ComposedChart data={hoursData} margin={{ left: 0, right: isMobile ? 8 : 12, top: 4, bottom: xAxisProps.height }}>
+                  <ComposedChart data={hoursChartData} margin={{ left: 0, right: isMobile ? 8 : 12, top: 4, bottom: xAxisProps.height }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                     <XAxis
                       dataKey="sn"
-                      tick={(props: { x: number; y: number; payload: { value: string } }) => {
-                        const { x, y, payload } = props;
-                        const isClipped = hoursClippedSns.has(payload.value);
-                        const label = payload.value.replace('S/N ', '');
-                        return (
-                          <g transform={`translate(${x},${y})`}>
-                            <text
-                              x={0} y={0}
-                              dy={4}
-                              textAnchor="end"
-                              transform={`rotate(${xAxisProps.angle})`}
-                              style={{ fontSize: tickStyle.fontSize, fontFamily: tickStyle.fontFamily, fill: isClipped ? 'hsl(var(--portal-status-amber))' : tickStyle.fill }}
-                            >
-                              {isClipped ? `⚠ ${label}` : label}
-                            </text>
-                          </g>
-                        );
-                      }}
-                      height={xAxisProps.height}
+                      tick={tickStyle}
+                      angle={xAxisProps.angle}
+                      textAnchor={xAxisProps.textAnchor}
                       interval={xAxisProps.interval}
+                      height={xAxisProps.height}
                     />
                     <YAxis yAxisId="hrs" tick={tickStyleDim} unit=" h" domain={[0, hoursYMax]} />
                     <Tooltip
@@ -957,10 +936,15 @@ export default function MetricsPage() {
                     <Bar yAxisId="hrs" dataKey="Planned" fill={chartTeal}  maxBarSize={isMobile ? 10 : 14} radius={[3, 3, 0, 0]} />
                   </ComposedChart>
                 </ResponsiveContainer>
-                {hoursClippedSns.size > 0 && (
-                  <p className="mt-2 px-1 text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
-                    ⚠ {Array.from(hoursClippedSns).map((s) => s.replace('S/N ', '')).join(', ')} — hours exceed axis scale. Hover for actual values.
-                  </p>
+                {hoursExcludedSns.length > 0 && (
+                  <div className="mt-2 px-1 text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
+                    <span>⚠ Excluded from chart (outlier hours):</span>
+                    {hoursExcludedSns.map((d) => (
+                      <span key={d.sn} className="ml-3">
+                        {d.sn.replace('S/N ', '')} — {d.Actual.toFixed(1)}h actual · {d.Rework.toFixed(1)}h rework · {d.Planned.toFixed(1)}h planned
+                      </span>
+                    ))}
+                  </div>
                 )}
               </div>
             </ChartCard>

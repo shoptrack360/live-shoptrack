@@ -13180,6 +13180,22 @@
       "classifiedAt": 1795661823767,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795661467527_file_PZbwJhsfZC.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Qlik Sense error message (QF-2601) indicating a data axis scale issue, provided as evidence of a technical problem rather than as a design or content asset for the website.",
+      "fileName": "screenshot-2026-11-26T02-58-25.jpg",
+      "classifiedAt": 1795662000469,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795661905407_file_eRjRTfCscW.jpg"
     }
   ]
 }
