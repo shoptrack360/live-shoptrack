@@ -672,7 +672,7 @@ export default function SystemStatusPage() {
                   { phase: 4, label: 'Admin KPI Data tab',         status: 'live',    note: 'Workforce + Safety event logs · Performance metrics · 9th admin tab' },
                   { phase: 5, label: 'KPI dashboard live wiring',  status: 'live',    note: 'All 3 tabs live · Performance + Workforce + Safety · 60s poll' },
                   { phase: 6, label: 'Module filtering',           status: 'live',    note: 'Clock-in dropdowns · Planning + Reports filters · ?line= param on monitors' },
-                  { phase: 7, label: 'GCP Datastream stream update', status: 'pending', note: 'Add workforce_events + safety_events to stream · 15-min GCP console step' },
+                  { phase: 7, label: 'GCP Datastream stream update', status: 'live',    note: 'workforce_events + safety_events added to stream · Manually configured in GCP console · Nov 26 2026' },
                 ].map(p => (
                   <div key={p.phase} className="flex items-start gap-3 px-3 py-2.5 rounded-lg"
                     style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--border))' }}>

@@ -773,6 +773,34 @@
         }
       ],
       "footer": "All modules are tenant-scoped. Users can only access modules their role permits. Admin and system roles bypass module-level secondary authentication."
+    },
+    {
+      "id": "gcp-datastream",
+      "title": "GCP Datastream — Live Data Pipeline",
+      "subtitle": "ShopTrack 360 streams operational data to Google BigQuery via GCP Datastream for analytics, reporting, and long-term data retention. Phase 7 of the Product Line rollout is complete.",
+      "steps": [
+        {
+          "label": "What is streamed",
+          "detail": "All core operational tables are included in the Datastream stream: task_timesheets, work_orders, wo_tracker, ncr_workflow, qa_inspections, aircraft, task_planning, inventory_tracker, qa_ncr_reports, tooling_certifications, employee_training, rec_ncr_forms, workforce_events, and safety_events. The last two tables (workforce_events and safety_events) were added manually in the GCP console on November 26, 2026 as part of Phase 7.",
+          "id": "gcp-ds-what"
+        },
+        {
+          "label": "Phase 7 — Completed November 26, 2026",
+          "detail": "Phase 7 was a manual GCP console step: the existing Datastream stream was edited to include the workforce_events and safety_events tables. No code change was required. Both tables now flow into BigQuery alongside all other operational tables. All 7 phases of the Product Line rollout are now LIVE.",
+          "id": "gcp-ds-phase7"
+        },
+        {
+          "label": "Sync log and stream status",
+          "detail": "The Admin Panel → System Status tab shows the Datastream sync log, stream health, and last-sync timestamps for all streamed tables. Any stream errors or lag alerts are written to the datastream_sync_log table and surfaced in the Sync Status panel.",
+          "id": "gcp-ds-sync"
+        },
+        {
+          "label": "BigQuery access",
+          "detail": "Streamed data lands in the configured BigQuery dataset. Access is controlled by GCP IAM — contact your system administrator for BigQuery project credentials. The ShopTrack 360 platform does not expose BigQuery directly; it is used for external analytics and long-term archival.",
+          "id": "gcp-ds-bq"
+        }
+      ],
+      "footer": "GCP Datastream is a platform-level integration managed by the system owner. It does not affect day-to-day platform operations. All ShopTrack 360 modules continue to read and write from the live MySQL database regardless of stream status."
     }
   ],
   "CATEGORIES": [
@@ -827,7 +855,8 @@
       "label": "Admin Panel",
       "color": "--portal-status-amber",
       "sectionIds": [
-        "admin-panel-overview"
+        "admin-panel-overview",
+        "gcp-datastream"
       ],
       "id": "PL3XAJl_0DJes-S2LQvog"
     },
