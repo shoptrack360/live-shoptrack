@@ -817,10 +817,10 @@ export default function MetricsPage() {
                   return (
                     <div style={{ width: '100%' }}>
                       <ResponsiveContainer width="100%" height={CHART_H}>
-                        <BarChart data={bars} layout="vertical" margin={{ left: 8, right: 36, top: 8, bottom: 8 }}>
+                        <BarChart data={bars} layout="vertical" margin={{ left: 8, right: isMobile ? 24 : 36, top: 8, bottom: 8 }}>
                           <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
                           <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
-                          <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
+                          <YAxis type="category" dataKey="name" tick={tickStyle} width={isMobile ? 48 : 72} />
                           <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
                           <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
                             {bars.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
@@ -841,10 +841,10 @@ export default function MetricsPage() {
                 ) : (
                   <div style={{ width: '100%' }}>
                     <ResponsiveContainer width="100%" height={CHART_H}>
-                      <BarChart data={qaStatusChartData} layout="vertical" margin={{ left: 8, right: 36, top: 8, bottom: 8 }}>
+                      <BarChart data={qaStatusChartData} layout="vertical" margin={{ left: 8, right: isMobile ? 24 : 36, top: 8, bottom: 8 }}>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
                         <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
-                        <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
+                        <YAxis type="category" dataKey="name" tick={tickStyle} width={isMobile ? 48 : 72} />
                         <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
                         <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
                           {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
@@ -879,7 +879,7 @@ export default function MetricsPage() {
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <div style={{ width: '100%' }}>
                 <ResponsiveContainer width="100%" height={CHART_H}>
-                  <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisProps.height }}>
+                  <ComposedChart data={hoursData} margin={{ left: 0, right: isMobile ? 24 : 36, top: 4, bottom: xAxisProps.height }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                     <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                     <YAxis yAxisId="hrs" tick={tickStyleDim} unit=" h" />
