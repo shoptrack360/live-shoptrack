@@ -20,6 +20,9 @@ export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
     const line = (req.query.line as string | undefined)?.trim() ?? '';
+    // ?sn= accepts a single S/N value (with or without "S/N " prefix)
+    const snRaw = (req.query.sn as string | undefined)?.trim() ?? '';
+    const sn    = snRaw.replace(/^S\/N\s*/i, '').trim(); // strip prefix for comparison
 
     // Optional product-line filter via aircraft table
     const lineClause = line
@@ -31,6 +34,14 @@ export default async function handler(req: Request, res: Response) {
         )`
       : sql``;
 
+    // Optional S/N filter — restrict to rows for a specific aircraft serial number
+    const snClauseTp = sn
+      ? sql`AND (tp.aircraft_number = ${'S/N ' + sn} OR tp.aircraft_number = ${sn} OR tp.aircraft_number = '')`
+      : sql``;
+    const snClauseTs = sn
+      ? sql`AND (ts.aircraft_number = ${'S/N ' + sn} OR ts.aircraft_number = ${sn})`
+      : sql``;
+
     // Planned count: distinct tasks in task_planning per team
     const plannedRows = await db.execute(sql`
       SELECT
@@ -39,10 +50,20 @@ export default async function handler(req: Request, res: Response) {
       FROM task_planning tp
       WHERE tp.tenant_id = ${tenant.id}
         ${lineClause}
+        ${snClauseTp}
       GROUP BY COALESCE(tp.team, 'Unassigned')
     `);
 
     // In-progress count: task_timesheets rows with status IN_PROGRESS joined to task_planning for team
+    const lineClauseTs = line
+      ? sql`AND EXISTS (
+          SELECT 1 FROM aircraft ac
+          WHERE ac.tenant_id = ts.tenant_id
+            AND ac.serial_number = TRIM(REPLACE(ts.aircraft_number, 'S/N ', ''))
+            AND ac.product_line = ${line}
+        )`
+      : sql``;
+
     const inProgressRows = await db.execute(sql`
       SELECT
         COALESCE(tp.team, 'Unassigned') AS team,
@@ -54,12 +75,8 @@ export default async function handler(req: Request, res: Response) {
         AND (tp.aircraft_number = ts.aircraft_number OR tp.aircraft_number = '')
       WHERE ts.tenant_id = ${tenant.id}
         AND ts.status = 'IN_PROGRESS'
-        ${line ? sql`AND EXISTS (
-          SELECT 1 FROM aircraft ac
-          WHERE ac.tenant_id = ts.tenant_id
-            AND ac.serial_number = TRIM(REPLACE(ts.aircraft_number, 'S/N ', ''))
-            AND ac.product_line = ${line}
-        )` : sql``}
+        ${lineClauseTs}
+        ${snClauseTs}
       GROUP BY COALESCE(tp.team, 'Unassigned')
     `);
 
@@ -75,12 +92,8 @@ export default async function handler(req: Request, res: Response) {
         AND (tp.aircraft_number = ts.aircraft_number OR tp.aircraft_number = '')
       WHERE ts.tenant_id = ${tenant.id}
         AND ts.status = 'COMPLETE'
-        ${line ? sql`AND EXISTS (
-          SELECT 1 FROM aircraft ac
-          WHERE ac.tenant_id = ts.tenant_id
-            AND ac.serial_number = TRIM(REPLACE(ts.aircraft_number, 'S/N ', ''))
-            AND ac.product_line = ${line}
-        )` : sql``}
+        ${lineClauseTs}
+        ${snClauseTs}
       GROUP BY COALESCE(tp.team, 'Unassigned')
     `);
 

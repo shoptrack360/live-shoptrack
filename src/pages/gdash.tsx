@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useGDash } from '@/hooks/useGDash';
-import type { ToolingCertRow } from '@/hooks/useGDash';
+import type { ToolingCertRow, TeamTaskStatusRow } from '@/hooks/useGDash';
 import { useRedTaggedTools } from '@/hooks/useRedTaggedTools';
 import type { AircraftMetric } from '@/hooks/useMetrics';
 import { gdash } from 'virtual:content';
@@ -365,11 +365,12 @@ export default function GDashPage() {
   const [searchParams] = useSearchParams();
   // ?line=TF-200 query param — applied once on mount (for bookmarked overhead URLs)
   const lineParamInit = searchParams.get('line') ?? '';
-  const [authed,      setAuthed]      = useState(false);
-  const [hydrated,    setHydrated]    = useState(false);
-  const [snFilter,    setSnFilter]    = useState('');
-  const [lineFilter,  setLineFilter]  = useState('');
-  const [showAll,     setShowAll]     = useState(false);
+  const [authed,       setAuthed]       = useState(false);
+  const [hydrated,     setHydrated]     = useState(false);
+  const [snFilter,     setSnFilter]     = useState('');
+  const [lineFilter,   setLineFilter]   = useState('');
+  const [showAll,      setShowAll]      = useState(false);
+  const [teamTaskRows, setTeamTaskRows] = useState<TeamTaskStatusRow[]>([]);
 
   useEffect(() => {
     setHydrated(true);
@@ -384,6 +385,21 @@ export default function GDashPage() {
   const lineParam = lineFilter || undefined;
   const { data, loading, error, lastUpdated, lastPolled, dataChanged } = useGDash(authed, lineParam);
   const { tools: redTaggedTools }             = useRedTaggedTools(authed);
+
+  // ── Team task status — fetched locally so snFilter + lineFilter changes apply immediately ──
+  useEffect(() => {
+    if (!authed) return;
+    const token = sessionStorage.getItem(SESSION_TOKEN_KEY) ?? localStorage.getItem(SESSION_TOKEN_KEY);
+    const headers: Record<string, string> = token ? { 'x-portal-token': token } : {};
+    const params = new URLSearchParams();
+    if (lineFilter) params.set('line', lineFilter);
+    if (snFilter)   params.set('sn',   snFilter.replace(/^S\/N\s*/i, ''));
+    const qs = params.toString();
+    fetch('/api/reports/team-task-status' + (qs ? '?' + qs : ''), { headers })
+      .then((r) => r.ok ? r.json() as Promise<{ teams: TeamTaskStatusRow[] }> : Promise.resolve({ teams: [] }))
+      .then((d) => setTeamTaskRows(d.teams))
+      .catch(() => {});
+  }, [authed, snFilter, lineFilter]);
 
   if (!hydrated) return null;
 
@@ -472,7 +488,6 @@ export default function GDashPage() {
   const qaActivityRows  = data?.qaActivities ?? [];
   const recNcrRows      = data?.recNcr       ?? [];
   const toolingCertRows  = data?.toolingCerts    ?? [];
-  const teamTaskRows    = data?.teamTaskStatus ?? [];
 
   // ── Chart data: WO Timesheet — hours per Work Order (top 10) ────────────
   const woHoursData = (() => {
@@ -908,62 +923,7 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 5: NCR Workflow ── */}
-            <Panel titleNode={<span>{gdash.panels.ncrWorkflow}</span>}>
-              <NcrLollipopChart
-                height={CHART_H}
-                rows={ncrData}
-                steps={NCR_STEPS}
-                snLabelSize={11}
-                stepLabelSize={11}
-                countSize={9}
-                circleR={7}
-              />
-            </Panel>
-
-            {/* ── Row 6: Hours + NCR per S/N side by side ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-              <Panel titleNode={<span>{gdash.panels.hours}</span>}>
-                <div style={{ width: '100%', height: CHART_H }}>
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={hoursData} layout="vertical" margin={{ left: 4, right: 28, top: 4, bottom: 4 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                      <XAxis type="number" tick={tickDim} unit=" h" />
-                      <YAxis type="category" dataKey="sn" tick={tickStyle} width={56} />
-                      <Tooltip
-                        contentStyle={makeTooltipStyle()}
-                        cursor={{ fill: 'hsl(var(--metrics-border) / 0.15)' }}
-                        formatter={(v: unknown, name: unknown) => [`${(v as number).toFixed(1)} hrs`, name as string]}
-                      />
-                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={10} radius={[0, 3, 3, 0]} />
-                      <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={10} radius={[0, 3, 3, 0]} />
-                      <Bar dataKey="Planned" fill={chartTeal}  maxBarSize={10} radius={[0, 3, 3, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </Panel>
-
-              <Panel titleNode={<span>{gdash.panels.ncrPerSn}</span>}>
-                {aircraft.length === 0 ? (
-                  <EmptyState message="No NCR data" icon={AlertTriangle} />
-                ) : (
-                  <div style={{ width: '100%', height: CHART_H }}>
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={aircraft.map((a) => ({ sn: a.sn.replace(/^S\/N\s*/i, ''), NCRs: a.ncrCount }))} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
-                        <YAxis type="category" dataKey="sn" tick={tickStyle} width={64} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Open NCRs']} />
-                        <Bar dataKey="NCRs" fill={chartRed} maxBarSize={14} radius={[0, 3, 3, 0]} />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                )}
-              </Panel>
-            </div>
-
-            {/* ── Row 8: Team Task Progress (5) + Team Hours Actual vs Planned (6) ── */}
+            {/* ── Row 5: Team Task Progress + Team Hours Actual vs Planned ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               {/* Chart 5 — Team Task Progress */}
               <Panel titleNode={<span>Team Task Progress</span>}>
@@ -974,7 +934,7 @@ export default function GDashPage() {
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart
                         data={teamTaskRows.map((r) => ({
-                          team:          /^d+$/.test(r.team.trim()) ? `Team ${r.team.trim()}` : r.team,
+                          team:          /^\d+$/.test(r.team.trim()) ? `Team ${r.team.trim()}` : r.team,
                           Planned:       r.planned,
                           'In Progress': r.inProgress,
                           Completed:     r.completed,
@@ -1059,7 +1019,62 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 9: WO Hours + Team Hours — side by side ── */}
+            {/* ── Row 6: NCR Workflow ── */}
+            <Panel titleNode={<span>{gdash.panels.ncrWorkflow}</span>}>
+              <NcrLollipopChart
+                height={CHART_H}
+                rows={ncrData}
+                steps={NCR_STEPS}
+                snLabelSize={11}
+                stepLabelSize={11}
+                countSize={9}
+                circleR={7}
+              />
+            </Panel>
+
+            {/* ── Row 7: Hours + NCR per S/N side by side ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <Panel titleNode={<span>{gdash.panels.hours}</span>}>
+                <div style={{ width: '100%', height: CHART_H }}>
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={hoursData} layout="vertical" margin={{ left: 4, right: 28, top: 4, bottom: 4 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                      <XAxis type="number" tick={tickDim} unit=" h" />
+                      <YAxis type="category" dataKey="sn" tick={tickStyle} width={56} />
+                      <Tooltip
+                        contentStyle={makeTooltipStyle()}
+                        cursor={{ fill: 'hsl(var(--metrics-border) / 0.15)' }}
+                        formatter={(v: unknown, name: unknown) => [`${(v as number).toFixed(1)} hrs`, name as string]}
+                      />
+                      <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '11px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={10} radius={[0, 3, 3, 0]} />
+                      <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={10} radius={[0, 3, 3, 0]} />
+                      <Bar dataKey="Planned" fill={chartTeal}  maxBarSize={10} radius={[0, 3, 3, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </Panel>
+
+              <Panel titleNode={<span>{gdash.panels.ncrPerSn}</span>}>
+                {aircraft.length === 0 ? (
+                  <EmptyState message="No NCR data" icon={AlertTriangle} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={aircraft.map((a) => ({ sn: a.sn.replace(/^S\/N\s*/i, ''), NCRs: a.ncrCount }))} layout="vertical" margin={{ left: 8, right: 28, top: 4, bottom: 4 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickDim} allowDecimals={false} />
+                        <YAxis type="category" dataKey="sn" tick={tickStyle} width={64} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} NCR${(v as number) !== 1 ? 's' : ''}`, 'Open NCRs']} />
+                        <Bar dataKey="NCRs" fill={chartRed} maxBarSize={14} radius={[0, 3, 3, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+              </Panel>
+            </div>
+
+            {/* ── Row 8: WO Hours + Team Hours — side by side ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
                 {woHoursData.length === 0 ? (
@@ -1105,7 +1120,7 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 8: Rec NCR by PO — full width ── */}
+            {/* ── Row 9: Rec NCR by PO — full width ── */}
             <Panel titleNode={<span>{gdash.panels.recNcr}</span>}>
               {recNcrPoData.length === 0 ? (
                 <EmptyState message="No receiving NCRs" icon={AlertTriangle} />
@@ -1126,7 +1141,7 @@ export default function GDashPage() {
               )}
             </Panel>
 
-            {/* ── Row 9: QA Stamp Approvals + Inventory ── */}
+            {/* ── Row 10: QA Stamp Approvals + Inventory ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.qaLive}</span>}>
                 {qaStampData.length === 0 ? (
@@ -1169,7 +1184,7 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 10: Rec Inspection Status (both charts, same size, side by side) ── */}
+            {/* ── Row 11: Rec Inspection Status (both charts, same size, side by side) ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.recInsp}</span>}>
                 {recInspData.length === 0 ? (
@@ -1208,7 +1223,7 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 10: Tooling cert status — full width ── */}
+            {/* ── Row 12: Tooling cert status — full width ── */}
             <Panel titleNode={<span>{gdash.panels.tooling}</span>}>
               {toolingStatusData.length === 0 ? (
                 <EmptyState message="No tooling records" icon={Activity} />
