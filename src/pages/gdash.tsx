@@ -590,12 +590,16 @@ export default function GDashPage() {
 
   // ── Shared chart config ──────────────────────────────────────────────────
   const CHART_H   = 260;
-  const tickStyle  = { fontSize: 10, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
-  const tickDim    = { fontSize: 10, fill: 'hsl(var(--metrics-text-dim))', fontFamily: 'monospace' } as const;
-  const manyBars   = aircraft.length > 6;
-  const xAxisAngle = manyBars ? -40 : 0;
-  const xAxisAnchor = manyBars ? ('end' as const) : ('middle' as const);
-  const xAxisHeight = manyBars ? 44 : 20;
+  const tickStyle    = { fontSize: 10, fill: 'hsl(var(--metrics-text-mid))', fontFamily: 'monospace' } as const;
+  const tickDim      = { fontSize: 10, fill: 'hsl(var(--metrics-text-dim))', fontFamily: 'monospace' } as const;
+  const tickStyleDim = { fontSize: 10, fill: 'hsl(var(--metrics-text-dim))', fontFamily: 'monospace' } as const;
+  const manyBars     = aircraft.length > 6;
+  const xAxisAngle   = manyBars ? -40 : 0;
+  const xAxisAnchor  = manyBars ? ('end' as const) : ('middle' as const);
+  const xAxisHeight  = manyBars ? 44 : 20;
+  const xAxisProps   = manyBars
+    ? { angle: -40, textAnchor: 'end' as const, interval: 0 as const, height: 44 }
+    : { angle: 0,   textAnchor: 'middle' as const, interval: 'preserveStartEnd' as const, height: 20 };
   const gridColor = 'hsl(var(--metrics-border))';
 
   return (
