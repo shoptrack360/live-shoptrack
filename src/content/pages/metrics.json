@@ -20,11 +20,11 @@
   "charts": {
     "productivity": "Productivity per S/N",
     "taskDonut": "Task Status",
-    "taskPerSn": "Tasks per S/N",
+    "taskPerSn": "Task Status by S/N",
     "ncrWorkflow": "NCR Workflow",
     "hours": "Hours — Actual vs Rework vs Planned",
     "inventory": "Inventory",
-    "qaStatus": "QA Status per Task",
+    "qaStatus": "QA Status by S/N",
     "scheduleAttainment": "Schedule Attainment — Actual vs Planned hrs per S/N",
     "delivery": "Delivery"
   }
