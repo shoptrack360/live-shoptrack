@@ -13132,6 +13132,22 @@
       "classifiedAt": 1795660294535,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795660261276_file_-_XQD86J_n.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A project management dashboard screenshot showing hours tracked (actual vs rework vs planned) with productivity metrics. User is sharing for feedback/discussion, not for placement on a website.",
+      "fileName": "screenshot-2026-11-26T02-45-30.jpg",
+      "classifiedAt": 1795661218509,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795661131194_file_5RBGc3Rvx6.jpg"
     }
   ]
 }
