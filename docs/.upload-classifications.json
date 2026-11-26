@@ -13100,6 +13100,38 @@
       "classifiedAt": 1795659896348,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795659687740_file_ePdu5wo6F_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Mobile screenshot of a dashboard (Pulse-Dash) showing readability issues with charts and metrics in mobile view. User is providing this as a reference to highlight a design problem that needs fixing.",
+      "fileName": "screenshot-2026-11-26T02-31-01.jpg",
+      "classifiedAt": 1795660294499,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795660261276_file_-_XQD86J_n.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Mobile screenshot of a dashboard (Pulse-Dash) showing readability issues with charts and metrics in mobile view. User is providing this as a reference to highlight a design problem that needs fixing.",
+      "fileName": "screenshot-2026-11-26T02-31-23.jpg",
+      "classifiedAt": 1795660294535,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795660261276_file_-_XQD86J_n.jpg"
     }
   ]
 }
