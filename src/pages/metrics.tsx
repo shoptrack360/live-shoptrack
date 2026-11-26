@@ -530,7 +530,7 @@ export default function MetricsPage() {
   }));
 
   // Taller charts on mobile so bars aren't squashed; angled labels when many S/Ns on narrow screen
-  const CHART_H = isMobile ? 200 : 220;
+  const CHART_H = isMobile ? 220 : 280;
   const manyBars = aircraft.length > 5;
   const xAxisProps = manyBars
     ? { angle: -40, textAnchor: 'end' as const, interval: 0, height: 44 }
