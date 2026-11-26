@@ -13276,6 +13276,28 @@
       "classifiedAt": 1795708154663,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795708016822_file_58--gyKG3t.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FF4444",
+        "#44DD88",
+        "#4488FF",
+        "#FFAA44",
+        "#1a1f3a"
+      ],
+      "extractedPages": null,
+      "summary": "A dashboard screenshot showing a metrics/analytics UI with gauges, line charts, bar charts, and data tables. The user is referencing an existing design (pulse-dash) as a visual template but notes that actual metric data is not yet available.",
+      "fileName": "screenshot-2026-11-26T16-58-03.jpg",
+      "classifiedAt": 1795712363141,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795712283423_file_awEAnWJu1F.jpg"
     }
   ]
 }

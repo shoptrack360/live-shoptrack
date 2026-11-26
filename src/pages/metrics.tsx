@@ -19,7 +19,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
-  ResponsiveContainer, Cell, Legend,
+  ResponsiveContainer, Legend,
   AreaChart, Area, LabelList, ComposedChart,
 } from 'recharts';
 import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock, SlidersHorizontal, Search, X } from 'lucide-react';
@@ -527,25 +527,6 @@ export default function MetricsPage() {
     : '—';
 
   // QA Status breakdown — aggregate across filtered aircraft
-  const qaStatusChartData = (() => {
-    const map: Record<string, number> = {};
-    for (const a of aircraft) {
-      for (const [status, count] of Object.entries(a.qaStatusBreakdown)) {
-        map[status] = (map[status] ?? 0) + count;
-      }
-    }
-    const colorMap: Record<string, string> = {
-      'Approved':    chartGreen,
-      'Rejected':    chartRed,
-      'Pending':     chartAmber,
-      'Not Started': chartSlate,
-      'In Progress': chartLightBlue,
-    };
-    return Object.entries(map)
-      .filter(([, v]) => v > 0)
-      .map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartPurple }));
-  })();
-
   // Schedule Attainment — Actual vs Planned hours aggregated by TEAM across all
   // visible S/Ns. Sorted in production flow order: Team 2 → … → Team N → Team 1.
   const scheduleAttainmentData = (() => {
@@ -853,54 +834,113 @@ export default function MetricsPage() {
 
             {/* ── Row 2: Task Status by S/N + QA Task Status by S/N ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              {/* Chart 3 — Task Status by S/N: grouped bars per aircraft */}
               <ChartCard titleNode={<span>{metrics.charts.taskPerSn}</span>}>
-                {(() => {
-                  const bars = [
-                    { name: 'Completed',   value: taskStatusData.reduce((s, r) => s + r.Completed,      0), fill: chartGreen },
-                    { name: 'In Progress', value: taskStatusData.reduce((s, r) => s + r['In Progress'], 0), fill: chartAmber },
-                    { name: 'Not Started', value: taskStatusData.reduce((s, r) => s + r['Not Started'], 0), fill: chartSlate },
-                  ].filter((d) => d.value > 0);
-                  if (bars.length === 0) return <span className="text-[11px] font-mono py-8 flex items-center justify-center" style={{ color: 'hsl(var(--metrics-text-mid))' }}>No task data</span>;
-                  return (
-                    <div style={{ width: '100%' }}>
-                      <ResponsiveContainer width="100%" height={CHART_H}>
-                        <BarChart data={bars} layout="vertical" margin={{ left: 8, right: isMobile ? 24 : 36, top: 8, bottom: 8 }}>
-                          <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                          <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
-                          <YAxis type="category" dataKey="name" tick={tickStyle} width={isMobile ? 48 : 72} />
-                          <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
-                          <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
-                            {bars.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                            <LabelList dataKey="value" position="right" style={{ fontSize: '10px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
-                          </Bar>
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                  );
-                })()}
-              </ChartCard>
-
-              <ChartCard titleNode={<span>{metrics.charts.qaStatus}</span>}>
-                {qaStatusChartData.length === 0 ? (
-                  <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-                    No QA status data
-                  </div>
+                {taskStatusData.length === 0 ? (
+                  <span className="text-[11px] font-mono py-8 flex items-center justify-center" style={{ color: 'hsl(var(--metrics-text-mid))' }}>No task data</span>
                 ) : (
                   <div style={{ width: '100%' }}>
                     <ResponsiveContainer width="100%" height={CHART_H}>
-                      <BarChart data={qaStatusChartData} layout="vertical" margin={{ left: 8, right: isMobile ? 24 : 36, top: 8, bottom: 8 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                        <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
-                        <YAxis type="category" dataKey="name" tick={tickStyle} width={isMobile ? 48 : 72} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
-                        <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
-                          {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                          <LabelList dataKey="value" position="right" style={{ fontSize: '10px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
+                      <BarChart
+                        data={taskStatusData}
+                        margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <YAxis tick={tickStyleDim} allowDecimals={false} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v: unknown, name: unknown) => [`${v} tasks`, name as string]} />
+                        <Legend content={() => null} />
+                        <Bar dataKey="Completed"   fill={chartGreen} maxBarSize={10} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="Completed"   position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartGreen }} />
+                        </Bar>
+                        <Bar dataKey="In Progress" fill={chartAmber} maxBarSize={10} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="In Progress" position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartAmber }} />
+                        </Bar>
+                        <Bar dataKey="Not Started" fill={chartSlate} maxBarSize={10} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="Not Started" position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartSlate }} />
                         </Bar>
                       </BarChart>
                     </ResponsiveContainer>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 px-1">
+                      {([
+                        { label: 'Completed',   color: chartGreen },
+                        { label: 'In Progress', color: chartAmber },
+                        { label: 'Not Started', color: chartSlate },
+                      ] as { label: string; color: string }[]).map(({ label, color }) => (
+                        <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                          <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 )}
+              </ChartCard>
+
+              {/* Chart 4 — QA Status by S/N: grouped bars per aircraft */}
+              <ChartCard titleNode={<span>{metrics.charts.qaStatus}</span>}>
+                {(() => {
+                  // Build per-S/N QA status rows from aircraft data
+                  const qaPerSn = aircraft.map((a) => ({
+                    sn:           a.sn,
+                    Approved:     (a.qaStatusBreakdown['Approved']    ?? 0),
+                    Rejected:     (a.qaStatusBreakdown['Rejected']    ?? 0),
+                    Pending:      (a.qaStatusBreakdown['Pending']     ?? 0),
+                    'Not Started':(a.qaStatusBreakdown['Not Started'] ?? 0),
+                    'In Progress':(a.qaStatusBreakdown['In Progress'] ?? 0),
+                  }));
+                  const hasData = qaPerSn.some((r) =>
+                    r.Approved + r.Rejected + r.Pending + r['Not Started'] + r['In Progress'] > 0
+                  );
+                  if (!hasData) return (
+                    <div className="flex items-center justify-center py-12 text-[11px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                      No QA status data
+                    </div>
+                  );
+                  return (
+                    <div style={{ width: '100%' }}>
+                      <ResponsiveContainer width="100%" height={CHART_H}>
+                        <BarChart
+                          data={qaPerSn}
+                          margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                        >
+                          <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                          <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                          <YAxis tick={tickStyleDim} allowDecimals={false} />
+                          <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v: unknown, name: unknown) => [`${v} tasks`, name as string]} />
+                          <Legend content={() => null} />
+                          <Bar dataKey="Approved"    fill={chartGreen}     maxBarSize={10} radius={[3, 3, 0, 0]}>
+                            <LabelList dataKey="Approved"    position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartGreen }} />
+                          </Bar>
+                          <Bar dataKey="In Progress" fill={chartLightBlue} maxBarSize={10} radius={[3, 3, 0, 0]}>
+                            <LabelList dataKey="In Progress" position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartLightBlue }} />
+                          </Bar>
+                          <Bar dataKey="Pending"     fill={chartAmber}     maxBarSize={10} radius={[3, 3, 0, 0]}>
+                            <LabelList dataKey="Pending"     position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartAmber }} />
+                          </Bar>
+                          <Bar dataKey="Rejected"    fill={chartRed}       maxBarSize={10} radius={[3, 3, 0, 0]}>
+                            <LabelList dataKey="Rejected"    position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartRed }} />
+                          </Bar>
+                          <Bar dataKey="Not Started" fill={chartSlate}     maxBarSize={10} radius={[3, 3, 0, 0]}>
+                            <LabelList dataKey="Not Started" position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartSlate }} />
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 px-1">
+                        {([
+                          { label: 'Approved',    color: chartGreen     },
+                          { label: 'In Progress', color: chartLightBlue },
+                          { label: 'Pending',     color: chartAmber     },
+                          { label: 'Rejected',    color: chartRed       },
+                          { label: 'Not Started', color: chartSlate     },
+                        ] as { label: string; color: string }[]).map(({ label, color }) => (
+                          <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                            <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
               </ChartCard>
             </div>
 
