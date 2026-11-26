@@ -483,22 +483,29 @@ export default function MetricsPage() {
     'Plan Productivity': parseFloat(a.plannedProductivity.toFixed(1)),
   }));
 
-  // IQR-based outlier exclusion: S/Ns with extreme planned/actual hours are
-  // removed from the chart entirely so they don't crush the scale for everyone
-  // else. They are listed below the chart with their actual values.
+  // IQR-based outlier exclusion: S/Ns whose planned hours are extreme outliers
+  // are removed from the chart so they don't crush the scale for everyone else.
+  // The axis cap is derived from the included S/Ns only, so bars always fill the chart.
   const { hoursChartData, hoursYMax, hoursExcludedSns } = (() => {
+    if (hoursData.length === 0) return { hoursChartData: hoursData, hoursYMax: 100, hoursExcludedSns: [] as typeof hoursData };
+
+    // Step 1: identify outliers via IQR on the per-S/N max value
     const maxPerSn = hoursData.map((d) => Math.max(d.Actual + d.Rework, d.Planned));
-    if (maxPerSn.length === 0) return { hoursChartData: hoursData, hoursYMax: 100, hoursExcludedSns: [] as typeof hoursData };
     const sorted = [...maxPerSn].sort((a, b) => a - b);
     const q1 = sorted[Math.floor(sorted.length * 0.25)];
     const q3 = sorted[Math.floor(sorted.length * 0.75)];
     const iqr = q3 - q1;
     const fence = iqr > 0 ? q3 + 1.5 * iqr : q3 * 2;
-    const nonOutlierMax = sorted.filter((v) => v <= fence).pop() ?? sorted[sorted.length - 1];
-    const step = nonOutlierMax > 200 ? 50 : nonOutlierMax > 50 ? 10 : 5;
-    const cap = Math.ceil((nonOutlierMax * 1.2) / step) * step;
-    const included = hoursData.filter((d) => Math.max(d.Actual + d.Rework, d.Planned) <= cap);
-    const excluded = hoursData.filter((d) => Math.max(d.Actual + d.Rework, d.Planned) > cap);
+
+    const included = hoursData.filter((_, i) => maxPerSn[i] <= fence);
+    const excluded = hoursData.filter((_, i) => maxPerSn[i] > fence);
+
+    // Step 2: derive the Y-axis cap from the INCLUDED data only
+    const includedMax = included.reduce((m, d) => Math.max(m, d.Actual + d.Rework, d.Planned), 0);
+    const safeMax = includedMax > 0 ? includedMax : 1;
+    const step = safeMax > 200 ? 50 : safeMax > 50 ? 10 : safeMax > 10 ? 5 : safeMax > 1 ? 1 : 0.5;
+    const cap = Math.ceil((safeMax * 1.2) / step) * step;
+
     return { hoursChartData: included, hoursYMax: cap, hoursExcludedSns: excluded };
   })();
 

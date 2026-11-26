@@ -13196,6 +13196,22 @@
       "classifiedAt": 1795662000469,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795661905407_file_eRjRTfCscW.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a chart showing hours (actual vs rework vs planned) with a question about Y-axis scaling. This is a reference image for feedback/discussion, not a file to be placed on the site.",
+      "fileName": "screenshot-2026-11-26T03-03-15.jpg",
+      "classifiedAt": 1795662200136,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795662195682_file_ksXuiYglN6.jpg"
     }
   ]
 }
