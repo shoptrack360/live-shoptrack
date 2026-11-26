@@ -991,22 +991,6 @@ export default function MetricsPage() {
                     <Bar dataKey="Quarantine" stackId="c" fill={chartRed}       maxBarSize={12} radius={[3, 3, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 px-1">
-                  {([
-                    { label: 'On Shelf',   color: chartGreen },
-                    { label: 'In Shop',    color: chartBlue },
-                    { label: 'Staging',    color: chartTeal },
-                    { label: 'Moved',      color: chartLightBlue },
-                    { label: 'In Stock',   color: chartPurple },
-                    { label: 'Temp N/A',   color: chartAmber },
-                    { label: 'Repurchase', color: chartOrange },
-                    { label: 'Quarantine', color: chartRed },
-                  ] as { label: string; color: string }[]).map(({ label, color }) => (
-                    <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-                      <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
-                    </span>
-                  ))}
-                </div>
               </div>
             </ChartCard>
 

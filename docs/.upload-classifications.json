@@ -13228,6 +13228,22 @@
       "classifiedAt": 1795662369260,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795662338718_file_nfP2_K8UNy.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an inventory dashboard showing a chart with duplicate legend displays (one at top, one at bottom), uploaded for feedback/discussion about the UI design.",
+      "fileName": "screenshot-2026-11-26T03-07-06.jpg",
+      "classifiedAt": 1795662477400,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795662426892_file_sK6a5ZzsX-.jpg"
     }
   ]
 }
