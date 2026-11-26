@@ -20,7 +20,7 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, Cell, Legend,
-  AreaChart, Area, LabelList, ComposedChart, Line,
+  AreaChart, Area, LabelList, ComposedChart,
 } from 'recharts';
 import { ArrowLeft, RefreshCw, Activity, AlertTriangle, CheckCircle2, Clock, SlidersHorizontal, Search, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
@@ -903,7 +903,19 @@ export default function MetricsPage() {
             {/* ── Row 4: Total Hours + Productivity overlay (combo chart) ── */}
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <div style={{ width: '100%' }}>
-                <ResponsiveContainer width="100%" height={CHART_H}>
+                {/* Legend — top center, above chart */}
+                <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mb-2">
+                  {([
+                    { label: 'Actual',  color: chartBlue },
+                    { label: 'Rework',  color: chartRed  },
+                    { label: 'Planned', color: chartTeal },
+                  ] as { label: string; color: string }[]).map(({ label, color }) => (
+                    <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                      <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
+                    </span>
+                  ))}
+                </div>
+                <ResponsiveContainer width="100%" height={isMobile ? 220 : 340}>
                   <ComposedChart data={hoursData} margin={{ left: 0, right: isMobile ? 8 : 12, top: 4, bottom: xAxisProps.height }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                     <XAxis
@@ -945,17 +957,6 @@ export default function MetricsPage() {
                     <Bar yAxisId="hrs" dataKey="Planned" fill={chartTeal}  maxBarSize={isMobile ? 10 : 14} radius={[3, 3, 0, 0]} />
                   </ComposedChart>
                 </ResponsiveContainer>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 px-1">
-                  {([
-                    { label: 'Actual',  color: chartBlue },
-                    { label: 'Rework',  color: chartRed  },
-                    { label: 'Planned', color: chartTeal },
-                  ] as { label: string; color: string }[]).map(({ label, color }) => (
-                    <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
-                      <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
-                    </span>
-                  ))}
-                </div>
                 {hoursClippedSns.size > 0 && (
                   <p className="mt-2 px-1 text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
                     ⚠ {Array.from(hoursClippedSns).map((s) => s.replace('S/N ', '')).join(', ')} — hours exceed axis scale. Hover for actual values.
