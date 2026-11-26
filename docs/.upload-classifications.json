@@ -13052,6 +13052,22 @@
       "classifiedAt": 1795658838230,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795658748152_file__iCqZxBzPA.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a data visualization dashboard showing productivity metrics and inventory charts with overlapping legend elements. The user is providing this as a reference to highlight a UI/UX issue (legend overlap with axis labels).",
+      "fileName": "screenshot-2026-11-26T02-17-45.jpg",
+      "classifiedAt": 1795659541833,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795659465522_file_5lprFNJlfr.jpg"
     }
   ]
 }
