@@ -486,8 +486,8 @@ export default function MetricsPage() {
   // IQR-based outlier exclusion: S/Ns whose planned hours are extreme outliers
   // are removed from the chart so they don't crush the scale for everyone else.
   // The axis cap is derived from the included S/Ns only, so bars always fill the chart.
-  const { hoursChartData, hoursYMax, hoursExcludedSns } = (() => {
-    if (hoursData.length === 0) return { hoursChartData: hoursData, hoursYMax: 100, hoursExcludedSns: [] as typeof hoursData };
+  const { hoursChartData, hoursYMax } = (() => {
+    if (hoursData.length === 0) return { hoursChartData: hoursData, hoursYMax: 100 };
 
     // Step 1: identify outliers via IQR on the per-S/N max value
     const maxPerSn = hoursData.map((d) => Math.max(d.Actual + d.Rework, d.Planned));
@@ -498,7 +498,6 @@ export default function MetricsPage() {
     const fence = iqr > 0 ? q3 + 1.5 * iqr : q3 * 2;
 
     const included = hoursData.filter((_, i) => maxPerSn[i] <= fence);
-    const excluded = hoursData.filter((_, i) => maxPerSn[i] > fence);
 
     // Step 2: derive the Y-axis cap from the INCLUDED data only
     const includedMax = included.reduce((m, d) => Math.max(m, d.Actual + d.Rework, d.Planned), 0);
@@ -506,7 +505,7 @@ export default function MetricsPage() {
     const step = safeMax > 200 ? 50 : safeMax > 50 ? 10 : safeMax > 10 ? 5 : safeMax > 1 ? 1 : 0.5;
     const cap = Math.ceil((safeMax * 1.2) / step) * step;
 
-    return { hoursChartData: included, hoursYMax: cap, hoursExcludedSns: excluded };
+    return { hoursChartData: included, hoursYMax: cap };
   })();
 
   const invData = aircraft.map((a) => ({
@@ -943,16 +942,7 @@ export default function MetricsPage() {
                     <Bar yAxisId="hrs" dataKey="Planned" fill={chartTeal}  maxBarSize={isMobile ? 10 : 14} radius={[3, 3, 0, 0]} />
                   </ComposedChart>
                 </ResponsiveContainer>
-                {hoursExcludedSns.length > 0 && (
-                  <div className="mt-2 px-1 text-[10px] font-mono" style={{ color: 'hsl(var(--portal-status-amber))' }}>
-                    <span>⚠ Excluded from chart (outlier hours):</span>
-                    {hoursExcludedSns.map((d) => (
-                      <span key={d.sn} className="ml-3">
-                        {d.sn.replace('S/N ', '')} — {d.Actual.toFixed(1)}h actual · {d.Rework.toFixed(1)}h rework · {d.Planned.toFixed(1)}h planned
-                      </span>
-                    ))}
-                  </div>
-                )}
+
               </div>
             </ChartCard>
 

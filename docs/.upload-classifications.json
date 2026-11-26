@@ -13212,6 +13212,22 @@
       "classifiedAt": 1795662200136,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795662195682_file_ksXuiYglN6.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a system warning message about excluded chart data (outlier hours), showing actual vs. planned time metrics. The user is asking a clarification question about the note itself, not requesting any site build action.",
+      "fileName": "screenshot-2026-11-26T03-05-38.jpg",
+      "classifiedAt": 1795662369260,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795662338718_file_nfP2_K8UNy.jpg"
     }
   ]
 }
