@@ -13148,6 +13148,22 @@
       "classifiedAt": 1795661218509,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795661131194_file_5RBGc3Rvx6.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a project management dashboard chart showing hours tracked (actual vs rework vs planned) with productivity metrics. The user is requesting modifications to remove specific chart elements.",
+      "fileName": "screenshot-2026-11-26T02-51-07.jpg",
+      "classifiedAt": 1795661557859,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795661467527_file_PZbwJhsfZC.jpg"
     }
   ]
 }

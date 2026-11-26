@@ -904,7 +904,7 @@ export default function MetricsPage() {
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <div style={{ width: '100%' }}>
                 <ResponsiveContainer width="100%" height={CHART_H}>
-                  <ComposedChart data={hoursData} margin={{ left: 0, right: isMobile ? 24 : 36, top: 4, bottom: xAxisProps.height }}>
+                  <ComposedChart data={hoursData} margin={{ left: 0, right: isMobile ? 8 : 12, top: 4, bottom: xAxisProps.height }}>
                     <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                     <XAxis
                       dataKey="sn"
@@ -930,36 +930,26 @@ export default function MetricsPage() {
                       interval={xAxisProps.interval}
                     />
                     <YAxis yAxisId="hrs" tick={tickStyleDim} unit=" h" domain={[0, hoursYMax]} />
-                    <YAxis yAxisId="pct" orientation="right" tick={tickStyleDim} unit="%" domain={[0, 120]} />
                     <Tooltip
                       contentStyle={makeTooltipStyle()}
                       cursor={{ fill: 'hsl(var(--metrics-border) / 0.15)' }}
                       formatter={(v: unknown, name: unknown) => {
-                        const n = name as string;
-                        if (n.includes('%') || n.includes('Prod')) {
-                          return [`${(v as number).toFixed(1)}%`, n];
-                        }
                         const num = v as number;
-                        // Use enough decimal places so sub-0.1h values don't round to "0.0"
                         const decimals = num < 0.1 ? 3 : num < 1 ? 2 : 1;
-                        return [`${num.toFixed(decimals)} hrs`, n];
+                        return [`${num.toFixed(decimals)} hrs`, name as string];
                       }}
                     />
                     <Legend content={() => null} />
                     <Bar yAxisId="hrs" dataKey="Actual"  fill={chartBlue}  maxBarSize={isMobile ? 10 : 14} radius={[3, 3, 0, 0]} />
                     <Bar yAxisId="hrs" dataKey="Rework"  fill={chartRed}   maxBarSize={isMobile ? 10 : 14} radius={[3, 3, 0, 0]} />
                     <Bar yAxisId="hrs" dataKey="Planned" fill={chartTeal}  maxBarSize={isMobile ? 10 : 14} radius={[3, 3, 0, 0]} />
-                    <Line yAxisId="pct" type="monotone" dataKey="Productivity %"    stroke={chartGreen}  strokeWidth={2} dot={{ r: 3, fill: chartGreen,  strokeWidth: 0 }} activeDot={{ r: 5 }} />
-                    <Line yAxisId="pct" type="monotone" dataKey="Plan Productivity" stroke="hsl(var(--portal-status-amber))" strokeWidth={2} strokeDasharray="5 3" dot={{ r: 3, fill: 'hsl(var(--portal-status-amber))', strokeWidth: 0 }} activeDot={{ r: 5 }} />
                   </ComposedChart>
                 </ResponsiveContainer>
                 <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 px-1">
                   {([
-                    { label: 'Actual',           color: chartBlue },
-                    { label: 'Rework',           color: chartRed },
-                    { label: 'Planned',          color: chartTeal },
-                    { label: 'Productivity %',   color: chartGreen },
-                    { label: 'Plan Productivity',color: 'hsl(var(--portal-status-amber))' },
+                    { label: 'Actual',  color: chartBlue },
+                    { label: 'Rework',  color: chartRed  },
+                    { label: 'Planned', color: chartTeal },
                   ] as { label: string; color: string }[]).map(({ label, color }) => (
                     <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
                       <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
