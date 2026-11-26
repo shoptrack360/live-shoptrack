@@ -10,8 +10,8 @@ import { Helmet } from '@dr.pogodin/react-helmet';
 import { tenant_admin } from 'virtual:content';
 
 // ── Session keys ──────────────────────────────────────────────────────────────
-const SA_SESSION_KEY = 'sa_user';
-const SA_TOKEN_KEY   = 'sa_token';
+export const SA_SESSION_KEY = 'sa_user';
+export const SA_TOKEN_KEY   = 'sa_token';
 const SA_TAB_KEY     = 'sa_tab';
 const SA_IMPERSONATE = 'sa_impersonate_tenant';
 
@@ -1123,5 +1123,89 @@ export default function TenantAdminPage() {
         </div>
       </div>
     </>
+  );
+}
+
+// ── Embedded variant (no page chrome) — used by Admin Developer tab ───────────
+export function OwnerPortalEmbed() {
+  const [superAdmin, setSuperAdmin] = useState<string | null>(
+    () => sessionStorage.getItem(SA_SESSION_KEY)
+  );
+  const [tab, setTab] = useState<Tab>(() => {
+    const saved = sessionStorage.getItem(SA_TAB_KEY) as Tab;
+    return (['tenants', 'create', 'domains'] as Tab[]).includes(saved) ? saved : 'tenants';
+  });
+
+  function handleUnlock(username: string) {
+    sessionStorage.setItem(SA_SESSION_KEY, username);
+    setSuperAdmin(username);
+  }
+  function handleTab(t: Tab) {
+    sessionStorage.setItem(SA_TAB_KEY, t);
+    setTab(t);
+  }
+  function handleSignOut() {
+    sessionStorage.removeItem(SA_SESSION_KEY);
+    sessionStorage.removeItem(SA_TOKEN_KEY);
+    sessionStorage.removeItem(SA_TAB_KEY);
+    sessionStorage.removeItem(SA_IMPERSONATE);
+    setSuperAdmin(null);
+  }
+
+  if (!superAdmin) return <SuperAdminLogin onUnlock={handleUnlock} />;
+
+  const tabDefs: Record<Tab, { icon: string; label: string }> = {
+    tenants: { icon: tenant_admin.tabs.tenants.icon, label: tenant_admin.tabs.tenants.label },
+    create:  { icon: tenant_admin.tabs.create.icon,  label: tenant_admin.tabs.create.label  },
+    domains: { icon: tenant_admin.tabs.domains.icon, label: tenant_admin.tabs.domains.label },
+  };
+
+  return (
+    <div className="flex flex-col rounded-xl overflow-hidden"
+      style={{ border: '1px solid hsl(var(--primary) / 0.2)' }}>
+
+      {/* Sub-tab bar */}
+      <div className="flex items-center justify-between px-4 py-2 border-b"
+        style={{ borderColor: 'hsl(var(--primary) / 0.15)', background: 'hsl(var(--primary) / 0.04)' }}>
+        <div className="flex items-center gap-1">
+          {(Object.entries(tabDefs) as [Tab, { icon: string; label: string }][]).map(([id, meta]) => (
+            <button key={id} onClick={() => handleTab(id)}
+              className="px-3 py-1.5 rounded text-[11px] font-bold tracking-wider whitespace-nowrap transition-all"
+              style={{
+                background: tab === id ? 'hsl(var(--primary))' : 'transparent',
+                color:      tab === id ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                border:     tab === id ? 'none' : '1px solid hsl(var(--primary) / 0.2)',
+              }}>
+              {meta.icon} {meta.label}
+            </button>
+          ))}
+        </div>
+        <button onClick={handleSignOut}
+          className="text-[10px] px-2 py-1 rounded font-mono"
+          style={{ background: 'hsl(var(--muted) / 0.5)', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}>
+          <span>{tenant_admin.signOutLabel}</span>
+        </button>
+      </div>
+
+      {/* Content */}
+      <div className="p-4">
+        <div className="flex items-center gap-2 mb-4">
+          <span className="text-base">{tabDefs[tab].icon}</span>
+          <h2 className="text-xs font-bold tracking-widest uppercase" style={{ color: 'hsl(var(--primary))' }}>
+            <span>{tabDefs[tab].label}</span>
+          </h2>
+          <div className="flex-1 h-px ml-2" style={{ background: 'hsl(var(--primary) / 0.2)' }} />
+        </div>
+        {tab === 'tenants' && <TenantsTab superAdmin={superAdmin} />}
+        {tab === 'create'  && <CreateTenantTab superAdmin={superAdmin} onCreated={() => handleTab('tenants')} />}
+        {tab === 'domains' && <DomainsTab superAdmin={superAdmin} />}
+      </div>
+
+      {/* Footer */}
+      <div className="px-4 py-2 border-t text-center text-[10px]"
+        style={{ borderColor: 'hsl(var(--primary) / 0.1)', color: 'hsl(var(--muted-foreground))' }}>
+        <span>{tenant_admin.footerText}</span>
+      </div>
+    </div>
   );
 }

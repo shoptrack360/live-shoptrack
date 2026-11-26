@@ -5,10 +5,11 @@
  * Component lives in src/components/admin/ — NOT a routed page.
  */
 import { useState } from 'react';
+import Owner360Embed from './Owner360Embed';
 
 // ── Section registry ──────────────────────────────────────────────────────────
 
-type DevSection = 'overview' | 'schema' | 'routes' | 'secrets';
+type DevSection = 'overview' | 'schema' | 'routes' | 'secrets' | 'owner-portal';
 
 interface DevSectionMeta {
   id: DevSection;
@@ -18,10 +19,11 @@ interface DevSectionMeta {
 }
 
 const SECTIONS: DevSectionMeta[] = [
-  { id: 'overview', icon: '🛠️', label: 'Overview',          description: 'Platform build info, environment, and quick-reference links.' },
-  { id: 'schema',   icon: '🗄️', label: 'Schema Reference',  description: 'Live database table and column reference for all tenant tables.' },
-  { id: 'routes',   icon: '🔌', label: 'API Routes',         description: 'Registered API endpoints and their expected request shapes.' },
-  { id: 'secrets',  icon: '🔑', label: 'Secrets Checklist',  description: 'Required secrets and their current configured state.' },
+  { id: 'overview',      icon: '🛠️', label: 'Overview',          description: 'Platform build info, environment, and quick-reference links.' },
+  { id: 'schema',        icon: '🗄️', label: 'Schema Reference',  description: 'Live database table and column reference for all tenant tables.' },
+  { id: 'routes',        icon: '🔌', label: 'API Routes',         description: 'Registered API endpoints and their expected request shapes.' },
+  { id: 'secrets',       icon: '🔑', label: 'Secrets Checklist',  description: 'Required secrets and their current configured state.' },
+  { id: 'owner-portal',  icon: '🏢', label: 'Owner 360 Portal',   description: 'Tenant management — create, edit, and audit tenants and domains.' },
 ];
 
 // ── Overview ──────────────────────────────────────────────────────────────────
@@ -281,10 +283,11 @@ export default function DeveloperTab() {
       </p>
 
       {/* Section content */}
-      {activeSection === 'overview' && <OverviewSection />}
-      {activeSection === 'schema'   && <SchemaSection />}
-      {activeSection === 'routes'   && <RoutesSection />}
-      {activeSection === 'secrets'  && <SecretsSection />}
+      {activeSection === 'overview'      && <OverviewSection />}
+      {activeSection === 'schema'        && <SchemaSection />}
+      {activeSection === 'routes'        && <RoutesSection />}
+      {activeSection === 'secrets'       && <SecretsSection />}
+      {activeSection === 'owner-portal'  && <Owner360Embed />}
     </div>
   );
 }
