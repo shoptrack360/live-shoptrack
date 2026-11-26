@@ -815,18 +815,20 @@ export default function MetricsPage() {
                   ].filter((d) => d.value > 0);
                   if (bars.length === 0) return <span className="text-[11px] font-mono py-8 flex items-center justify-center" style={{ color: 'hsl(var(--metrics-text-mid))' }}>No task data</span>;
                   return (
-                    <ResponsiveContainer width="100%" height={CHART_H}>
-                      <BarChart data={bars} layout="vertical" margin={{ left: 8, right: 36, top: 8, bottom: 8 }}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                        <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
-                        <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
-                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
-                        <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
-                          {bars.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                          <LabelList dataKey="value" position="right" style={{ fontSize: '10px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
+                    <div style={{ width: '100%' }}>
+                      <ResponsiveContainer width="100%" height={CHART_H}>
+                        <BarChart data={bars} layout="vertical" margin={{ left: 8, right: 36, top: 8, bottom: 8 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                          <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
+                          <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
+                          <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
+                          <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
+                            {bars.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                            <LabelList dataKey="value" position="right" style={{ fontSize: '10px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
+                          </Bar>
+                        </BarChart>
+                      </ResponsiveContainer>
+                    </div>
                   );
                 })()}
               </ChartCard>
@@ -837,33 +839,40 @@ export default function MetricsPage() {
                     No QA status data
                   </div>
                 ) : (
-                  <ResponsiveContainer width="100%" height={CHART_H}>
-                    <BarChart data={qaStatusChartData} layout="vertical" margin={{ left: 8, right: 36, top: 8, bottom: 8 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
-                      <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
-                      <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
-                      <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
-                      <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
-                        {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
-                        <LabelList dataKey="value" position="right" style={{ fontSize: '10px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                  <div style={{ width: '100%' }}>
+                    <ResponsiveContainer width="100%" height={CHART_H}>
+                      <BarChart data={qaStatusChartData} layout="vertical" margin={{ left: 8, right: 36, top: 8, bottom: 8 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} horizontal={false} />
+                        <XAxis type="number" tick={tickStyleDim} allowDecimals={false} />
+                        <YAxis type="category" dataKey="name" tick={tickStyle} width={72} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v) => [`${v} tasks`]} />
+                        <Bar dataKey="value" maxBarSize={20} radius={[0, 4, 4, 0]}>
+                          {qaStatusChartData.map((entry, i) => <Cell key={i} fill={entry.fill} />)}
+                          <LabelList dataKey="value" position="right" style={{ fontSize: '10px', fontFamily: 'monospace', fill: 'hsl(var(--metrics-text-mid))' }} />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 )}
               </ChartCard>
             </div>
 
             {/* ── Row 3: NCR Workflow ── */}
             <ChartCard titleNode={<span>{metrics.charts.ncrWorkflow}</span>}>
-              <NcrLollipopChart
-                height={CHART_H}
-                rows={ncrData}
-                steps={NCR_STEPS}
-                snLabelSize={10}
-                stepLabelSize={10}
-                countSize={9}
-                circleR={7}
-              />
+              {/* On mobile: horizontal scroll so the dot-plot stays legible instead of crushing */}
+              <div style={{ width: '100%', overflowX: isMobile ? 'auto' : 'visible' }}>
+                <div style={{ minWidth: isMobile ? Math.max(ncrData.length * 52 + 80, 320) : '100%' }}>
+                  <NcrLollipopChart
+                    height={CHART_H}
+                    rows={ncrData}
+                    steps={NCR_STEPS}
+                    snLabelSize={isMobile ? 8 : 10}
+                    stepLabelSize={isMobile ? 8 : 10}
+                    countSize={isMobile ? 8 : 9}
+                    circleR={isMobile ? 6 : 7}
+                  />
+                </div>
+              </div>
             </ChartCard>
 
             {/* ── Row 4: Total Hours + Productivity overlay (combo chart) ── */}
