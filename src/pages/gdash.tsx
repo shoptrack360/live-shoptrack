@@ -370,6 +370,7 @@ export default function GDashPage() {
   const [snFilter,     setSnFilter]     = useState('');
   const [lineFilter,   setLineFilter]   = useState('');
   const [showAll,      setShowAll]      = useState(false);
+  // teamTaskRows: fetched locally so snFilter + lineFilter changes apply immediately
   const [teamTaskRows, setTeamTaskRows] = useState<TeamTaskStatusRow[]>([]);
 
   useEffect(() => {
