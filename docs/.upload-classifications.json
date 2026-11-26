@@ -13244,6 +13244,22 @@
       "classifiedAt": 1795662477400,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795662426892_file_sK6a5ZzsX-.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a ShopTrack graphic dashboard displaying aircraft production metrics, including S/N productivity, delivery dates, task status, and inventory tracking. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-26T15-25-40.jpg",
+      "classifiedAt": 1795706745958,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795706740124_file_Z5tIFJgS0T.jpg"
     }
   ]
 }
