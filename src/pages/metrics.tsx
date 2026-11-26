@@ -530,7 +530,7 @@ export default function MetricsPage() {
   }));
 
   // Taller charts on mobile so bars aren't squashed; angled labels when many S/Ns on narrow screen
-  const CHART_H = isMobile ? 200 : 220;
+  const CHART_H = isMobile ? 220 : 260;
   const manyBars = aircraft.length > 5;
   const xAxisProps = manyBars
     ? { angle: -40, textAnchor: 'end' as const, interval: 0, height: 44 }
@@ -759,7 +759,7 @@ export default function MetricsPage() {
                   </div>
                 ) : (
                   <ResponsiveContainer width="100%" height={CHART_H}>
-                    <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: xAxisProps.height + 28 }}>
+                    <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: xAxisProps.height }}>
                       <defs>
                         <linearGradient id="gradActualM" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="5%"  stopColor={chartBlue}  stopOpacity={0.35} />
@@ -860,7 +860,7 @@ export default function MetricsPage() {
             {/* ── Row 4: Total Hours + Productivity overlay (combo chart) ── */}
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisProps.height + 28 }}>
+                <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis yAxisId="hrs" tick={tickStyleDim} unit=" h" />
@@ -917,7 +917,7 @@ export default function MetricsPage() {
                 })}
               </div>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height + 28 }}>
+                <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} allowDecimals={false} />
