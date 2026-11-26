@@ -471,7 +471,8 @@ export default function GDashPage() {
   const techLogRows     = data?.techLog      ?? [];
   const qaActivityRows  = data?.qaActivities ?? [];
   const recNcrRows      = data?.recNcr       ?? [];
-  const toolingCertRows = data?.toolingCerts ?? [];
+  const toolingCertRows  = data?.toolingCerts    ?? [];
+  const teamTaskRows    = data?.teamTaskStatus ?? [];
 
   // ── Chart data: WO Timesheet — hours per Work Order (top 10) ────────────
   const woHoursData = (() => {
@@ -962,7 +963,103 @@ export default function GDashPage() {
               </Panel>
             </div>
 
-            {/* ── Row 8: WO Hours + Team Hours — side by side ── */}
+            {/* ── Row 8: Team Task Progress (5) + Team Hours Actual vs Planned (6) ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {/* Chart 5 — Team Task Progress */}
+              <Panel titleNode={<span>Team Task Progress</span>}>
+                {teamTaskRows.length === 0 ? (
+                  <EmptyState message="No team task data" icon={Activity} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={teamTaskRows.map((r) => ({
+                          team:          /^d+$/.test(r.team.trim()) ? `Team ${r.team.trim()}` : r.team,
+                          Planned:       r.planned,
+                          'In Progress': r.inProgress,
+                          Completed:     r.completed,
+                        }))}
+                        margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                        <XAxis dataKey="team" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <YAxis tick={tickStyleDim} allowDecimals={false} />
+                        <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} formatter={(v: unknown, name: unknown) => [`${v} tasks`, name as string]} />
+                        <Legend content={() => null} />
+                        <Bar dataKey="Planned"     fill={chartSlate} maxBarSize={10} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="Planned"     position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartSlate }} />
+                        </Bar>
+                        <Bar dataKey="In Progress" fill={chartAmber} maxBarSize={10} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="In Progress" position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartAmber }} />
+                        </Bar>
+                        <Bar dataKey="Completed"   fill={chartGreen} maxBarSize={10} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="Completed"   position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartGreen }} />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 px-1">
+                      {([
+                        { label: 'Planned',     color: chartSlate },
+                        { label: 'In Progress', color: chartAmber },
+                        { label: 'Completed',   color: chartGreen },
+                      ] as { label: string; color: string }[]).map(({ label, color }) => (
+                        <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                          <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </Panel>
+
+              {/* Chart 6 — Team Hours Actual vs Planned */}
+              <Panel titleNode={<span>Team Hours — Actual vs Planned</span>}>
+                {teamHoursData.length === 0 ? (
+                  <EmptyState message="No team hours data" icon={Activity} />
+                ) : (
+                  <div style={{ width: '100%', height: CHART_H }}>
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={teamHoursData}
+                        margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}
+                      >
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                        <XAxis dataKey="label" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <YAxis tick={tickStyleDim} unit=" h" />
+                        <Tooltip
+                          contentStyle={makeTooltipStyle()}
+                          cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }}
+                          formatter={(v: unknown, name: unknown) => [`${(v as number).toFixed(1)} hrs`, name as string]}
+                        />
+                        <Legend content={() => null} />
+                        <Bar dataKey="Planned" fill={chartTeal}  maxBarSize={10} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="Planned" position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartTeal }} />
+                        </Bar>
+                        <Bar dataKey="Actual"  fill={chartBlue}  maxBarSize={10} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="Actual"  position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartBlue }} />
+                        </Bar>
+                        <Bar dataKey="Rework"  fill={chartRed}   maxBarSize={10} radius={[3, 3, 0, 0]}>
+                          <LabelList dataKey="Rework"  position="top" style={{ fontSize: '9px', fontFamily: 'monospace', fill: chartRed }} />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-2 px-1">
+                      {([
+                        { label: 'Planned', color: chartTeal },
+                        { label: 'Actual',  color: chartBlue },
+                        { label: 'Rework',  color: chartRed  },
+                      ] as { label: string; color: string }[]).map(({ label, color }) => (
+                        <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                          <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </Panel>
+            </div>
+
+            {/* ── Row 9: WO Hours + Team Hours — side by side ── */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
               <Panel titleNode={<span>{gdash.panels.woLog}</span>}>
                 {woHoursData.length === 0 ? (

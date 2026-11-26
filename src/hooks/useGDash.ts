@@ -81,6 +81,13 @@ export interface RecNcrRow {
   createdAt: string;
 }
 
+export interface TeamTaskStatusRow {
+  team:       string;
+  planned:    number;
+  inProgress: number;
+  completed:  number;
+}
+
 export interface ToolingCertRow {
   id: number;
   toolId: string;
@@ -91,13 +98,14 @@ export interface ToolingCertRow {
 }
 
 export interface GDashData {
-  metrics:      MetricsSummary;
-  techLog:      TechLogRow[];
-  ncrLog:       NcrLogRow[];
-  qaNcr:        QaNcrRow[];
-  qaActivities: QaActivityRow[];
-  recNcr:       RecNcrRow[];
-  toolingCerts: ToolingCertRow[];
+  metrics:        MetricsSummary;
+  techLog:        TechLogRow[];
+  ncrLog:         NcrLogRow[];
+  qaNcr:          QaNcrRow[];
+  qaActivities:   QaActivityRow[];
+  recNcr:         RecNcrRow[];
+  toolingCerts:   ToolingCertRow[];
+  teamTaskStatus: TeamTaskStatusRow[];
 }
 
 // ── Hook ─────────────────────────────────────────────────────────────────────
@@ -157,6 +165,7 @@ export function useGDash(enabled: boolean, line?: string) {
         qaActivitiesResult,
         recNcrResult,
         toolingCertsResult,
+        teamTaskStatusResult,
       ] = await Promise.allSettled([
         fetchJson<MetricsSummary>('/api/metrics/summary' + (lq ? '?' + lq.slice(1) : '')),
         fetchJson<TechLogRow[]>('/api/timesheet/tech-log?period=daily' + lq),
@@ -165,6 +174,7 @@ export function useGDash(enabled: boolean, line?: string) {
         fetchJson<QaActivityRow[]>('/api/reports/qa-activities?period=daily' + lq),
         fetchJson<RecNcrRow[]>('/api/reports/rec-ncr?period=daily' + lq),
         fetchJson<ToolingCertRow[]>('/api/admin/tooling-certs'),
+        fetchJson<{ teams: TeamTaskStatusRow[] }>('/api/reports/team-task-status' + (lq ? '?' + lq.slice(1) : '')),
       ]);
 
       setLastPolled(new Date());
@@ -181,6 +191,7 @@ export function useGDash(enabled: boolean, line?: string) {
       label('/api/reports/qa-activities',        qaActivitiesResult);
       label('/api/reports/rec-ncr',              recNcrResult);
       label('/api/admin/tooling-certs',          toolingCertsResult);
+      label('/api/reports/team-task-status',     teamTaskStatusResult);
 
       // Only update state for endpoints that succeeded; keep previous values for failed ones
       setData((prev) => {
@@ -192,7 +203,8 @@ export function useGDash(enabled: boolean, line?: string) {
           qaNcr:        qaNcrResult.status        === 'fulfilled' ? qaNcrResult.value        : (base.qaNcr        ?? []),
           qaActivities: qaActivitiesResult.status === 'fulfilled' ? qaActivitiesResult.value : (base.qaActivities ?? []),
           recNcr:       recNcrResult.status       === 'fulfilled' ? recNcrResult.value       : (base.recNcr       ?? []),
-          toolingCerts: toolingCertsResult.status === 'fulfilled' ? toolingCertsResult.value : (base.toolingCerts ?? []),
+          toolingCerts:   toolingCertsResult.status   === 'fulfilled' ? toolingCertsResult.value                       : (base.toolingCerts   ?? []),
+          teamTaskStatus: teamTaskStatusResult.status === 'fulfilled' ? (teamTaskStatusResult.value as { teams: TeamTaskStatusRow[] }).teams : (base.teamTaskStatus ?? []),
         };
 
         // Only trigger re-render + flash when data actually changed

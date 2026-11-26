@@ -217,6 +217,7 @@ import reports__receiving_inspection__get from "./api/reports/receiving-inspecti
 import reports__sn_list__get from "./api/reports/sn-list/GET";
 import reports__stockroom_movement__get from "./api/reports/stockroom-movement/GET";
 import reports__team_hours_rollup__get from "./api/reports/team-hours-rollup/GET";
+import reports__team_task_status__get from "./api/reports/team-task-status/GET";
 import stockroom__adjust__post from "./api/stockroom/adjust/POST";
 import stockroom__count__post from "./api/stockroom/count/POST";
 import stockroom__inventory__get from "./api/stockroom/inventory/GET";
@@ -536,6 +537,7 @@ app.get("/api/reports/receiving-inspection", reports__receiving_inspection__get)
 app.get("/api/reports/sn-list", reports__sn_list__get);
 app.get("/api/reports/stockroom-movement", reports__stockroom_movement__get);
 app.get("/api/reports/team-hours-rollup", reports__team_hours_rollup__get);
+app.get("/api/reports/team-task-status", reports__team_task_status__get);
 app.post("/api/stockroom/adjust", stockroom__adjust__post);
 app.post("/api/stockroom/count", stockroom__count__post);
 app.get("/api/stockroom/inventory", stockroom__inventory__get);
