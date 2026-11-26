@@ -759,7 +759,7 @@ export default function MetricsPage() {
                   </div>
                 ) : (
                   <ResponsiveContainer width="100%" height={CHART_H}>
-                    <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: xAxisProps.height }}>
+                    <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: xAxisProps.height + 28 }}>
                       <defs>
                         <linearGradient id="gradActualM" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="5%"  stopColor={chartBlue}  stopOpacity={0.35} />
@@ -782,7 +782,7 @@ export default function MetricsPage() {
                           return `S/N ${label} — ${pct}% attainment`;
                         }}
                       />
-                      <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))', marginTop: '52px' }} />
+                      <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                       <Area type="monotone" dataKey="Actual"  stroke={chartBlue}  strokeWidth={2} fill="url(#gradActualM)"  dot={{ r: 3, fill: chartBlue,  strokeWidth: 0 }} activeDot={{ r: 5 }}>
                         <LabelList dataKey="Actual"  position="top" style={{ fontSize: '10px', fontFamily: 'monospace', fill: chartBlue,  fontWeight: 600 }} formatter={(v: number) => `${v}h`} />
                       </Area>
@@ -860,7 +860,7 @@ export default function MetricsPage() {
             {/* ── Row 4: Total Hours + Productivity overlay (combo chart) ── */}
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisProps.height }}>
+                <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisProps.height + 28 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis yAxisId="hrs" tick={tickStyleDim} unit=" h" />
@@ -879,7 +879,7 @@ export default function MetricsPage() {
                       return [`${num.toFixed(decimals)} hrs`, n];
                     }}
                   />
-                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))', marginTop: '52px' }} />
+                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar yAxisId="hrs" dataKey="Actual"  fill={chartBlue}  maxBarSize={8} radius={[3, 3, 0, 0]} />
                   <Bar yAxisId="hrs" dataKey="Rework"  fill={chartRed}   maxBarSize={8} radius={[3, 3, 0, 0]} />
                   <Bar yAxisId="hrs" dataKey="Planned" fill={chartTeal}  maxBarSize={8} radius={[3, 3, 0, 0]} />
@@ -917,12 +917,12 @@ export default function MetricsPage() {
                 })}
               </div>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
+                <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height + 28 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} allowDecimals={false} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} />
-                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))', marginTop: '52px' }} />
+                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}     maxBarSize={12} />
                   <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}      maxBarSize={12} />
                   <Bar dataKey="Staging"    stackId="c" fill={chartTeal}      maxBarSize={12} />
