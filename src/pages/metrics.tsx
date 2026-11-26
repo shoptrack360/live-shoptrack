@@ -870,9 +870,13 @@ export default function MetricsPage() {
                     cursor={{ fill: 'hsl(var(--metrics-border) / 0.15)' }}
                     formatter={(v: unknown, name: unknown) => {
                       const n = name as string;
-                      return n.includes('%') || n.includes('Prod')
-                        ? [`${(v as number).toFixed(1)}%`, n]
-                        : [`${(v as number).toFixed(1)} hrs`, n];
+                      if (n.includes('%') || n.includes('Prod')) {
+                        return [`${(v as number).toFixed(1)}%`, n];
+                      }
+                      const num = v as number;
+                      // Use enough decimal places so sub-0.1h values don't round to "0.0"
+                      const decimals = num < 0.1 ? 3 : num < 1 ? 2 : 1;
+                      return [`${num.toFixed(decimals)} hrs`, n];
                     }}
                   />
                   <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />

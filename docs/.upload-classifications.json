@@ -12988,6 +12988,22 @@
       "classifiedAt": 1795646104315,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795646036018_file_4w_QuRZWzz.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a dashboard chart (Pulse Dash) showing a data visualization issue with bars displaying incorrect values and tooltips showing 0 hours across all categories.",
+      "fileName": "screenshot-2026-11-26T02-00-57.jpg",
+      "classifiedAt": 1795658562108,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795658457548_file_G6fMiOobIo.jpg"
     }
   ]
 }
