@@ -16,7 +16,7 @@
     "delivery": "Delivery Status",
     "productivity": "Productivity",
     "taskDonut": "Task Status",
-    "taskPerSn": "Tasks per S/N",
+    "taskPerSn": "Task Status by S/N",
     "ncrWorkflow": "NCR Workflow",
     "hours": "Hours — Actual vs Rework vs Planned",
     "inventory": "Inventory",
