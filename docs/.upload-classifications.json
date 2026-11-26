@@ -13068,6 +13068,22 @@
       "classifiedAt": 1795659541833,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795659465522_file_5lprFNJlfr.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an inventory management dashboard showing status categories and a time-series chart. User is sharing this as evidence of an issue for support troubleshooting, not for site display.",
+      "fileName": "screenshot-2026-11-26T02-21-27.jpg",
+      "classifiedAt": 1795659711845,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795659687740_file_ePdu5wo6F_.jpg"
     }
   ]
 }

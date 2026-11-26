@@ -530,7 +530,7 @@ export default function MetricsPage() {
   }));
 
   // Taller charts on mobile so bars aren't squashed; angled labels when many S/Ns on narrow screen
-  const CHART_H = isMobile ? 240 : 300;
+  const CHART_H = isMobile ? 260 : 320;
   const manyBars = aircraft.length > 5;
   const xAxisProps = manyBars
     ? { angle: -40, textAnchor: 'end' as const, interval: 0, height: 44 }
@@ -782,7 +782,7 @@ export default function MetricsPage() {
                           return `S/N ${label} — ${pct}% attainment`;
                         }}
                       />
-                      <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                      <Legend iconType="square" iconSize={8} margin={{ top: 16 }} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                       <Area type="monotone" dataKey="Actual"  stroke={chartBlue}  strokeWidth={2} fill="url(#gradActualM)"  dot={{ r: 3, fill: chartBlue,  strokeWidth: 0 }} activeDot={{ r: 5 }}>
                         <LabelList dataKey="Actual"  position="top" style={{ fontSize: '10px', fontFamily: 'monospace', fill: chartBlue,  fontWeight: 600 }} formatter={(v: number) => `${v}h`} />
                       </Area>
@@ -879,7 +879,7 @@ export default function MetricsPage() {
                       return [`${num.toFixed(decimals)} hrs`, n];
                     }}
                   />
-                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  <Legend iconType="square" iconSize={8} margin={{ top: 16 }} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar yAxisId="hrs" dataKey="Actual"  fill={chartBlue}  maxBarSize={8} radius={[3, 3, 0, 0]} />
                   <Bar yAxisId="hrs" dataKey="Rework"  fill={chartRed}   maxBarSize={8} radius={[3, 3, 0, 0]} />
                   <Bar yAxisId="hrs" dataKey="Planned" fill={chartTeal}  maxBarSize={8} radius={[3, 3, 0, 0]} />
@@ -922,7 +922,7 @@ export default function MetricsPage() {
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} allowDecimals={false} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} />
-                  <Legend iconType="square" iconSize={8} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  <Legend iconType="square" iconSize={8} margin={{ top: 16 }} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                   <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}     maxBarSize={12} />
                   <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}      maxBarSize={12} />
                   <Bar dataKey="Staging"    stackId="c" fill={chartTeal}      maxBarSize={12} />
