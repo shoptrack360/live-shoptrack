@@ -546,13 +546,35 @@ export default function MetricsPage() {
       .map(([name, value]) => ({ name, value, fill: colorMap[name] ?? chartPurple }));
   })();
 
-  // Schedule Attainment — Actual vs Planned hours per S/N
-  const scheduleAttainmentData = aircraft.map((a) => ({
-    sn:      a.sn,
-    Actual:  parseFloat(a.actualHours.toFixed(1)),
-    Planned: parseFloat(a.plannedHours.toFixed(1)),
-    pct:     a.plannedHours > 0 ? parseFloat(((a.actualHours / a.plannedHours) * 100).toFixed(1)) : 0,
-  }));
+  // Schedule Attainment — Actual vs Planned hours aggregated by TEAM across all
+  // visible S/Ns. Sorted in production flow order: Team 2 → … → Team N → Team 1.
+  const scheduleAttainmentData = (() => {
+    const map = new Map<string, { actual: number; planned: number }>();
+    for (const a of aircraft) {
+      for (const th of a.teamHours) {
+        const existing = map.get(th.team) ?? { actual: 0, planned: 0 };
+        map.set(th.team, {
+          actual:  existing.actual  + th.actual,
+          planned: existing.planned + th.planned,
+        });
+      }
+    }
+    const rows = Array.from(map.entries()).map(([team, { actual, planned }]) => ({
+      team,
+      Actual:  parseFloat(actual.toFixed(1)),
+      Planned: parseFloat(planned.toFixed(1)),
+      pct:     planned > 0 ? parseFloat(((actual / planned) * 100).toFixed(1)) : 0,
+    }));
+    // Sort: non-Team-1 entries ascending by number, Team 1 last (finish line)
+    rows.sort((a, b) => {
+      const numA = parseInt(a.team.replace(/\D/g, ''), 10) || 0;
+      const numB = parseInt(b.team.replace(/\D/g, ''), 10) || 0;
+      if (numA === 1 && numB !== 1) return 1;
+      if (numB === 1 && numA !== 1) return -1;
+      return numA - numB;
+    });
+    return rows;
+  })();
 
   // Taller charts on mobile so bars aren't squashed; angled labels when many S/Ns on narrow screen
   const CHART_H = isMobile ? 180 : 280;
@@ -797,7 +819,7 @@ export default function MetricsPage() {
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <XAxis dataKey="team" tick={tickStyle} angle={0} textAnchor="middle" interval={0} height={20} />
                         <YAxis tick={tickStyleDim} unit=" hrs" />
                         <Tooltip
                           contentStyle={makeTooltipStyle()}
@@ -805,7 +827,7 @@ export default function MetricsPage() {
                           formatter={(v: unknown, name: unknown) => [`${v} hrs`, name as string]}
                           labelFormatter={(label: unknown, payload: unknown) => {
                             const pct = (payload as { payload?: { pct?: number } }[])?.[0]?.payload?.pct ?? 0;
-                            return `S/N ${label} — ${pct}% attainment`;
+                            return `${label} — ${pct}% attainment`;
                           }}
                         />
                         <Legend content={() => null} />
