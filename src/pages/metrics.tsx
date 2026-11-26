@@ -530,7 +530,7 @@ export default function MetricsPage() {
   }));
 
   // Taller charts on mobile so bars aren't squashed; angled labels when many S/Ns on narrow screen
-  const CHART_H = isMobile ? 260 : 320;
+  const CHART_H = isMobile ? 200 : 220;
   const manyBars = aircraft.length > 5;
   const xAxisProps = manyBars
     ? { angle: -40, textAnchor: 'end' as const, interval: 0, height: 44 }
@@ -758,39 +758,48 @@ export default function MetricsPage() {
                     No hours data
                   </div>
                 ) : (
-                  <ResponsiveContainer width="100%" height={CHART_H}>
-                    <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: xAxisProps.height + 48 }}>
-                      <defs>
-                        <linearGradient id="gradActualM" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%"  stopColor={chartBlue}  stopOpacity={0.35} />
-                          <stop offset="95%" stopColor={chartBlue}  stopOpacity={0.04} />
-                        </linearGradient>
-                        <linearGradient id="gradPlannedM" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%"  stopColor={chartSlate} stopOpacity={0.25} />
-                          <stop offset="95%" stopColor={chartSlate} stopOpacity={0.02} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
-                      <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
-                      <YAxis tick={tickStyleDim} unit=" hrs" />
-                      <Tooltip
-                        contentStyle={makeTooltipStyle()}
-                        cursor={{ stroke: 'hsl(var(--metrics-border))', strokeWidth: 1 }}
-                        formatter={(v: unknown, name: unknown) => [`${v} hrs`, name as string]}
-                        labelFormatter={(label: unknown, payload: unknown) => {
-                          const pct = (payload as { payload?: { pct?: number } }[])?.[0]?.payload?.pct ?? 0;
-                          return `S/N ${label} — ${pct}% attainment`;
-                        }}
-                      />
-                      <Legend iconType="square" iconSize={8} margin={{ top: 16 }} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
-                      <Area type="monotone" dataKey="Actual"  stroke={chartBlue}  strokeWidth={2} fill="url(#gradActualM)"  dot={{ r: 3, fill: chartBlue,  strokeWidth: 0 }} activeDot={{ r: 5 }}>
-                        <LabelList dataKey="Actual"  position="top" style={{ fontSize: '10px', fontFamily: 'monospace', fill: chartBlue,  fontWeight: 600 }} formatter={(v: number) => `${v}h`} />
-                      </Area>
-                      <Area type="monotone" dataKey="Planned" stroke={chartSlate} strokeWidth={2} fill="url(#gradPlannedM)" dot={{ r: 3, fill: chartSlate, strokeWidth: 0 }} activeDot={{ r: 5 }}>
-                        <LabelList dataKey="Planned" position="top" style={{ fontSize: '10px', fontFamily: 'monospace', fill: chartSlate, fontWeight: 400 }} formatter={(v: number) => `${v}h`} />
-                      </Area>
-                    </AreaChart>
-                  </ResponsiveContainer>
+                  <>
+                    <ResponsiveContainer width="100%" height={CHART_H}>
+                      <AreaChart data={scheduleAttainmentData} margin={{ left: 0, right: 8, top: 22, bottom: xAxisProps.height }}>
+                        <defs>
+                          <linearGradient id="gradActualM" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%"  stopColor={chartBlue}  stopOpacity={0.35} />
+                            <stop offset="95%" stopColor={chartBlue}  stopOpacity={0.04} />
+                          </linearGradient>
+                          <linearGradient id="gradPlannedM" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%"  stopColor={chartSlate} stopOpacity={0.25} />
+                            <stop offset="95%" stopColor={chartSlate} stopOpacity={0.02} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
+                        <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
+                        <YAxis tick={tickStyleDim} unit=" hrs" />
+                        <Tooltip
+                          contentStyle={makeTooltipStyle()}
+                          cursor={{ stroke: 'hsl(var(--metrics-border))', strokeWidth: 1 }}
+                          formatter={(v: unknown, name: unknown) => [`${v} hrs`, name as string]}
+                          labelFormatter={(label: unknown, payload: unknown) => {
+                            const pct = (payload as { payload?: { pct?: number } }[])?.[0]?.payload?.pct ?? 0;
+                            return `S/N ${label} — ${pct}% attainment`;
+                          }}
+                        />
+                        <Legend content={() => null} />
+                        <Area type="monotone" dataKey="Actual"  stroke={chartBlue}  strokeWidth={2} fill="url(#gradActualM)"  dot={{ r: 3, fill: chartBlue,  strokeWidth: 0 }} activeDot={{ r: 5 }}>
+                          <LabelList dataKey="Actual"  position="top" style={{ fontSize: '10px', fontFamily: 'monospace', fill: chartBlue,  fontWeight: 600 }} formatter={(v: number) => `${v}h`} />
+                        </Area>
+                        <Area type="monotone" dataKey="Planned" stroke={chartSlate} strokeWidth={2} fill="url(#gradPlannedM)" dot={{ r: 3, fill: chartSlate, strokeWidth: 0 }} activeDot={{ r: 5 }}>
+                          <LabelList dataKey="Planned" position="top" style={{ fontSize: '10px', fontFamily: 'monospace', fill: chartSlate, fontWeight: 400 }} formatter={(v: number) => `${v}h`} />
+                        </Area>
+                      </AreaChart>
+                    </ResponsiveContainer>
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 px-1">
+                      {([{ label: 'Actual', color: chartBlue }, { label: 'Planned', color: chartSlate }] as { label: string; color: string }[]).map(({ label, color }) => (
+                        <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                          <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
+                        </span>
+                      ))}
+                    </div>
+                  </>
                 )}
               </ChartCard>
             </div>
@@ -860,7 +869,7 @@ export default function MetricsPage() {
             {/* ── Row 4: Total Hours + Productivity overlay (combo chart) ── */}
             <ChartCard titleNode={<span>{metrics.charts.hours}</span>}>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisProps.height + 48 }}>
+                <ComposedChart data={hoursData} margin={{ left: 0, right: 36, top: 4, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis yAxisId="hrs" tick={tickStyleDim} unit=" h" />
@@ -879,7 +888,7 @@ export default function MetricsPage() {
                       return [`${num.toFixed(decimals)} hrs`, n];
                     }}
                   />
-                  <Legend iconType="square" iconSize={8} margin={{ top: 16 }} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  <Legend content={() => null} />
                   <Bar yAxisId="hrs" dataKey="Actual"  fill={chartBlue}  maxBarSize={8} radius={[3, 3, 0, 0]} />
                   <Bar yAxisId="hrs" dataKey="Rework"  fill={chartRed}   maxBarSize={8} radius={[3, 3, 0, 0]} />
                   <Bar yAxisId="hrs" dataKey="Planned" fill={chartTeal}  maxBarSize={8} radius={[3, 3, 0, 0]} />
@@ -887,6 +896,19 @@ export default function MetricsPage() {
                   <Line yAxisId="pct" type="monotone" dataKey="Plan Productivity" stroke="hsl(var(--portal-status-amber))" strokeWidth={2} strokeDasharray="5 3" dot={{ r: 3, fill: 'hsl(var(--portal-status-amber))', strokeWidth: 0 }} activeDot={{ r: 5 }} />
                 </ComposedChart>
               </ResponsiveContainer>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 px-1">
+                {([
+                  { label: 'Actual',           color: chartBlue },
+                  { label: 'Rework',           color: chartRed },
+                  { label: 'Planned',          color: chartTeal },
+                  { label: 'Productivity %',   color: chartGreen },
+                  { label: 'Plan Productivity',color: 'hsl(var(--portal-status-amber))' },
+                ] as { label: string; color: string }[]).map(({ label, color }) => (
+                  <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                    <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
+                  </span>
+                ))}
+              </div>
             </ChartCard>
 
             {/* ── Row 5: Inventory — all 8 buckets ── */}
@@ -917,12 +939,12 @@ export default function MetricsPage() {
                 })}
               </div>
               <ResponsiveContainer width="100%" height={CHART_H}>
-                <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height + 48 }}>
+                <BarChart data={invData} margin={{ left: 0, right: 8, top: 4, bottom: xAxisProps.height }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={gridColor} vertical={false} />
                   <XAxis dataKey="sn" tick={tickStyle} angle={xAxisProps.angle} textAnchor={xAxisProps.textAnchor} interval={xAxisProps.interval} height={xAxisProps.height} />
                   <YAxis tick={tickStyleDim} allowDecimals={false} />
                   <Tooltip contentStyle={makeTooltipStyle()} cursor={{ fill: 'hsl(var(--metrics-border) / 0.2)' }} />
-                  <Legend iconType="square" iconSize={8} margin={{ top: 16 }} wrapperStyle={{ fontSize: '10px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
+                  <Legend content={() => null} />
                   <Bar dataKey="On Shelf"   stackId="c" fill={chartGreen}     maxBarSize={12} />
                   <Bar dataKey="In Shop"    stackId="c" fill={chartBlue}      maxBarSize={12} />
                   <Bar dataKey="Staging"    stackId="c" fill={chartTeal}      maxBarSize={12} />
@@ -933,6 +955,22 @@ export default function MetricsPage() {
                   <Bar dataKey="Quarantine" stackId="c" fill={chartRed}       maxBarSize={12} radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
+              <div className="flex flex-wrap gap-x-4 gap-y-1 mt-3 px-1">
+                {([
+                  { label: 'On Shelf',   color: chartGreen },
+                  { label: 'In Shop',    color: chartBlue },
+                  { label: 'Staging',    color: chartTeal },
+                  { label: 'Moved',      color: chartLightBlue },
+                  { label: 'In Stock',   color: chartPurple },
+                  { label: 'Temp N/A',   color: chartAmber },
+                  { label: 'Repurchase', color: chartOrange },
+                  { label: 'Quarantine', color: chartRed },
+                ] as { label: string; color: string }[]).map(({ label, color }) => (
+                  <span key={label} className="flex items-center gap-1.5 text-[10px] font-mono" style={{ color: 'hsl(var(--metrics-text-mid))' }}>
+                    <span className="inline-block w-2 h-2 rounded-sm" style={{ background: color }} />{label}
+                  </span>
+                ))}
+              </div>
             </ChartCard>
 
             {/* Row 7: Delivery cards */}
