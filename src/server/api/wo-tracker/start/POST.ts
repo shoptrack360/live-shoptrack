@@ -53,6 +53,30 @@ export default async function handler(req: Request, res: Response) {
     // Step is optional — WOs may have no defined steps. Use 'N/A' when omitted.
     const resolvedStep = stepNumber ? String(stepNumber).trim() : 'N/A';
 
+    // ── WO step role gate ─────────────────────────────────────────────────────
+    // admin/system/owner bypass all step gates (role-access.md).
+    // 'N/A' step (WO with no defined steps) is unrestricted.
+    // Keep in sync with WO_STEP_ROLE_GATES in the client.
+    const WO_STEP_ROLE_GATES: Record<string, string[]> = {
+      '1': ['inspector', 'manufacturing_engineer', 'admin', 'system', 'owner'],
+      '2': ['manufacturing_engineer', 'admin', 'system', 'owner'],
+      '3': ['manufacturing_engineer', 'admin', 'system', 'owner'],
+      '4': ['tech', 'manufacturing_engineer', 'admin', 'system', 'owner'],
+      '5': ['qa', 'admin', 'system', 'owner'],
+      '6': ['qa', 'admin', 'system', 'owner'],
+      '7': ['qa', 'admin', 'system', 'owner'],
+    };
+
+    if (resolvedStep !== 'N/A' && WO_STEP_ROLE_GATES[resolvedStep]) {
+      const sessionRoleForGate = session?.role?.toLowerCase() ?? '';
+      if (!WO_STEP_ROLE_GATES[resolvedStep].includes(sessionRoleForGate)) {
+        return res.status(403).json({
+          error: `Role '${sessionRoleForGate}' is not permitted to start step ${resolvedStep}`,
+          code: 'STEP_ROLE_DENIED',
+        });
+      }
+    }
+
     // ── One active session rule ───────────────────────────────────────────────
     // Admin/system/owner have no stamp — guard by name instead
     const conflict = isAdminRole

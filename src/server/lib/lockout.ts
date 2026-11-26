@@ -25,7 +25,7 @@
 import { db } from '../db/index.js';
 import { sql } from 'drizzle-orm';
 
-const MAX_ATTEMPTS   = 5;
+const MAX_ATTEMPTS    = 5;
 const LOCKOUT_MINUTES = 15;
 
 interface LockoutStatus {
@@ -39,13 +39,13 @@ interface LockoutStatus {
  */
 export async function checkLockout(tenantId: number, username: string): Promise<LockoutStatus> {
   try {
-    const rows = await db.execute(sql.raw(
-      `SELECT failed_attempts, locked_until
-       FROM users
-       WHERE tenant_id = ${tenantId}
-         AND username  = '${username.replace(/'/g, "''")}'
-       LIMIT 1`
-    )) as unknown as Array<{ failed_attempts: number; locked_until: string | null }>;
+    const rows = await db.execute(
+      sql`SELECT failed_attempts, locked_until
+           FROM users
+           WHERE tenant_id = ${tenantId}
+             AND username  = ${username}
+           LIMIT 1`
+    ) as unknown as Array<{ failed_attempts: number; locked_until: string | null }>;
 
     const row = Array.isArray(rows)
       ? rows[0]
@@ -76,18 +76,17 @@ export async function checkLockout(tenantId: number, username: string): Promise<
  */
 export async function recordFailedAttempt(tenantId: number, username: string): Promise<void> {
   try {
-    const lockedUntilExpr = `DATE_ADD(NOW(), INTERVAL ${LOCKOUT_MINUTES} MINUTE)`;
-
-    await db.execute(sql.raw(
-      `UPDATE users
-       SET failed_attempts = failed_attempts + 1,
-           locked_until    = CASE
-             WHEN failed_attempts + 1 >= ${MAX_ATTEMPTS} THEN ${lockedUntilExpr}
-             ELSE locked_until
-           END
-       WHERE tenant_id = ${tenantId}
-         AND username  = '${username.replace(/'/g, "''")}'`
-    ));
+    await db.execute(
+      sql`UPDATE users
+           SET failed_attempts = failed_attempts + 1,
+               locked_until    = CASE
+                 WHEN failed_attempts + 1 >= ${MAX_ATTEMPTS}
+                   THEN DATE_ADD(NOW(), INTERVAL ${LOCKOUT_MINUTES} MINUTE)
+                 ELSE locked_until
+               END
+           WHERE tenant_id = ${tenantId}
+             AND username  = ${username}`
+    );
   } catch (err) {
     console.error('[lockout] recordFailedAttempt error:', String(err));
   }
@@ -98,13 +97,13 @@ export async function recordFailedAttempt(tenantId: number, username: string): P
  */
 export async function clearLockout(tenantId: number, username: string): Promise<void> {
   try {
-    await db.execute(sql.raw(
-      `UPDATE users
-       SET failed_attempts = 0,
-           locked_until    = NULL
-       WHERE tenant_id = ${tenantId}
-         AND username  = '${username.replace(/'/g, "''")}'`
-    ));
+    await db.execute(
+      sql`UPDATE users
+           SET failed_attempts = 0,
+               locked_until    = NULL
+           WHERE tenant_id = ${tenantId}
+             AND username  = ${username}`
+    );
   } catch (err) {
     console.error('[lockout] clearLockout error:', String(err));
   }
