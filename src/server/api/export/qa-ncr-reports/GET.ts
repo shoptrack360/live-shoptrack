@@ -1,16 +1,14 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { qaNcrReports, datastreamSyncLog } from '../../../db/schema.js';
-import { gte, eq, and } from 'drizzle-orm';
-import { getTenant } from '../../../middleware/tenant.js';
+import { gte } from 'drizzle-orm';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
-    const tenant = getTenant(res);
     const since = req.query.since as string | undefined;
     const rows = since
-      ? await db.select().from(qaNcrReports).where(and(eq(qaNcrReports.tenantId, tenant.id), gte(qaNcrReports.createdAt, new Date(since))))
-      : await db.select().from(qaNcrReports).where(eq(qaNcrReports.tenantId, tenant.id));
+      ? await db.select().from(qaNcrReports).where(gte(qaNcrReports.createdAt, new Date(since)))
+      : await db.select().from(qaNcrReports);
 
     await db.insert(datastreamSyncLog).values({
       tableName: 'qa_ncr_reports',

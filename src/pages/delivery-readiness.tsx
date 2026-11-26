@@ -361,7 +361,6 @@ export default function DeliveryReadinessPage() {
   const openCount     = items.filter(i => i.totalOpen > 0).length;
   const missedCount   = items.filter(i => i.missedDelivery).length;
   const criticalCount = items.filter(i => { const d = daysUntil(i.scheduledDate); return i.totalOpen > 0 && d !== null && d <= 2; }).length;
-  const rose = 'hsl(var(--portal-status-rose))';
 
   return (
     <div className="min-h-screen" style={{ background: 'hsl(var(--background))' }}>

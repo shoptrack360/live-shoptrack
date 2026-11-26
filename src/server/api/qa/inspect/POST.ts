@@ -307,9 +307,10 @@ export default async function handler(req: Request, res: Response) {
     // ── NCR closure email — fires only after the transaction has committed ────
     // Using void so the async email send does not block the HTTP response.
     if (pendingClosureEmail) {
+      const closure = pendingClosureEmail as { type: 'NCR' | 'REC_NCR'; id: number };
       void sendNcrClosureEmail(
-        pendingClosureEmail.type,
-        pendingClosureEmail.id,
+        closure.type,
+        closure.id,
         inspectorName,
         inspectorStamp,
         now,

@@ -1,16 +1,14 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { inventoryTracker, datastreamSyncLog } from '../../../db/schema.js';
-import { gte, eq, and } from 'drizzle-orm';
-import { getTenant } from '../../../middleware/tenant.js';
+import { gte } from 'drizzle-orm';
 
 export default async function handler(req: Request, res: Response): Promise<void> {
   try {
-    const tenant = getTenant(res);
     const since = req.query.since as string | undefined;
     const rows = since
-      ? await db.select().from(inventoryTracker).where(and(eq(inventoryTracker.tenantId, tenant.id), gte(inventoryTracker.createdAt, new Date(since))))
-      : await db.select().from(inventoryTracker).where(eq(inventoryTracker.tenantId, tenant.id));
+      ? await db.select().from(inventoryTracker).where(gte(inventoryTracker.createdAt, new Date(since)))
+      : await db.select().from(inventoryTracker);
 
     await db.insert(datastreamSyncLog).values({
       tableName: 'inventory_tracker',

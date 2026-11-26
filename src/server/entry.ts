@@ -53,8 +53,7 @@ import { migratePerformanceIndexes } from "./db/migrate-performance-indexes.js";
 import { migrateWoRevToTeamHours } from "./db/migrations/add-wo-rev-to-team-hours.js";
 import { tenantMiddleware } from "./middleware/tenant.js";
 import { authLimiter, apiLimiter, signVerifyLimiter } from "./middleware/rate-limit.js";
-import { requireSuperAdmin } from "./middleware/super-admin-auth.js";
-import { datastreamAuth } from "./middleware/datastream-auth.js";
+// requireSuperAdmin and datastreamAuth are applied inline in their respective route files
 
 // <api-imports>
 import admin__access__get from "./api/admin/access/GET";

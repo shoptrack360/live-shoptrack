@@ -812,10 +812,10 @@ export default function GDashPage() {
                         />
                         <Legend iconType="square" iconSize={10} wrapperStyle={{ fontSize: '12px', fontFamily: 'monospace', color: 'hsl(var(--metrics-text-mid))' }} />
                         <Area type="monotone" dataKey="Actual"  stroke={chartBlue}  strokeWidth={2} fill="url(#gradActual)"  dot={{ r: 3, fill: chartBlue,  strokeWidth: 0 }} activeDot={{ r: 5 }}>
-                          <LabelList dataKey="Actual"  position="top" style={{ fontSize: '11px', fontFamily: 'monospace', fill: chartBlue,  fontWeight: 600 }} formatter={(v: number) => `${v}h`} />
+                          <LabelList dataKey="Actual"  position="top" style={{ fontSize: '11px', fontFamily: 'monospace', fill: chartBlue,  fontWeight: 600 }} formatter={(v: unknown) => `${v}h`} />
                         </Area>
                         <Area type="monotone" dataKey="Planned" stroke={chartSlate} strokeWidth={2} fill="url(#gradPlanned)" dot={{ r: 3, fill: chartSlate, strokeWidth: 0 }} activeDot={{ r: 5 }}>
-                          <LabelList dataKey="Planned" position="top" style={{ fontSize: '11px', fontFamily: 'monospace', fill: chartSlate, fontWeight: 400 }} formatter={(v: number) => `${v}h`} />
+                          <LabelList dataKey="Planned" position="top" style={{ fontSize: '11px', fontFamily: 'monospace', fill: chartSlate, fontWeight: 400 }} formatter={(v: unknown) => `${v}h`} />
                         </Area>
                       </AreaChart>
                     </ResponsiveContainer>
