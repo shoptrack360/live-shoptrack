@@ -13004,6 +13004,54 @@
       "classifiedAt": 1795658562108,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795658457548_file_G6fMiOobIo.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a schedule attainment chart showing actual vs planned hours per serial number over time. User is providing this as a reference for a layout adjustment (legend repositioning) to be applied across multiple charts.",
+      "fileName": "screenshot-2026-11-26T02-06-34.jpg",
+      "classifiedAt": 1795658837731,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795658794190_file_lIR9V5y9Qf.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a data visualization chart showing hours (actual vs rework vs planned) with a legend that the user wants repositioned. This is a reference image for a UI adjustment, not a file to be displayed on the site.",
+      "fileName": "screenshot-2026-11-26T02-04-31.jpg",
+      "classifiedAt": 1795658837759,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795658671519_file_HEv0ZUoeMg.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an inventory dashboard chart with a legend showing multiple status categories (On Shelf, In Shop, Staging, Moved, In Stock, Temp N/A, Repurchase, Quarantine). User is providing this as a reference for a UI adjustment task.",
+      "fileName": "screenshot-2026-11-26T02-05-48.jpg",
+      "classifiedAt": 1795658838230,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795658748152_file__iCqZxBzPA.jpg"
     }
   ]
 }
