@@ -13458,6 +13458,26 @@
       "classifiedAt": 1795745688583,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795745660117_file_8I0GK087Ov.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#000000",
+        "#FFFFFF",
+        "#F5D547"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a 'Manage Secrets' interface showing a form for storing API keys and environment variables, with input fields and a save button. No user instruction provided.",
+      "fileName": "screenshot-2026-11-27T02-16-58.jpg",
+      "classifiedAt": 1795745868350,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795745818156_file_XG-3LXAKhR.jpg"
     }
   ]
 }
