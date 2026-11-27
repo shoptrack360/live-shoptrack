@@ -13892,6 +13892,22 @@
       "classifiedAt": 1795755824478,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795755820021_file_kFMPZcCCJJ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Secret Manager interface showing a list of secrets and their properties. No accompanying prompt or instruction provided.",
+      "fileName": "screenshot-2026-11-27T05-07-36.jpg",
+      "classifiedAt": 1795756069529,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795756056723_file_1STgP8FIYp.jpg"
     }
   ]
 }
