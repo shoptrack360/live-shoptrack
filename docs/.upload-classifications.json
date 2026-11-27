@@ -13622,6 +13622,27 @@
       "classifiedAt": 1795748885638,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795748880438_file_ZYG8TNgHlO.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#6C5CE7",
+        "#FFFFFF",
+        "#F5F6FA",
+        "#2D3436"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a cloud SQL service landing page showing pricing tiers, features, and getting started options. Provides visual reference for layout, color scheme, and content organization but no explicit build directive.",
+      "fileName": "screenshot-2026-11-27T03-09-37.jpg",
+      "classifiedAt": 1795748982320,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795748978031_file_P1h6W_Ubyw.jpg"
     }
   ]
 }
