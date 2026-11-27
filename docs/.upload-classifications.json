@@ -13908,6 +13908,49 @@
       "classifiedAt": 1795756069529,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795756056723_file_1STgP8FIYp.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#4285F4",
+        "#34A853",
+        "#FBBC04",
+        "#EA4335"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Platform dashboard showing the Welcome page with quick access tiles, API options, and project information. Provides a reference for layout and UI structure but lacks explicit placement or generation instructions.",
+      "fileName": "screenshot-2026-11-27T05-15-54.jpg",
+      "classifiedAt": 1795756575273,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795754927616_file_7uEkI1EDKa.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#1f2937",
+        "#3b82f6",
+        "#ffffff",
+        "#fbbf24",
+        "#10b981"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Google developer/learning platform page showing various programs, tools, and resources organized in sections (Build, Learn, Projects, Events, Discover). Provides visual reference for layout, card-based design, and content organization.",
+      "fileName": "screenshot-2026-11-27T05-15-10.jpg",
+      "classifiedAt": 1795756576522,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795756510398_file_u6hBPyuyEk.jpg"
     }
   ]
 }
