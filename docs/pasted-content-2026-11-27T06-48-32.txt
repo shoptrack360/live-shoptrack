@@ -1,0 +1,107 @@
+Creating temporary archive of 704 file(s) totalling 13.9 MiB before compression.
+Some files were not included in the source upload.
+
+Check the gcloud log [/tmp/tmp.zxaMQfyoXU/logs/2026.11.27/06.47.24.661032.log] to see which files and the contents of the
+default gcloudignore file used (see `$ gcloud topic gcloudignore` to learn
+more).
+
+Uploading tarball of [.] to [gs://live-shoptrack-bq_cloudbuild/source/1795762044.945128-b31f54e0333b44189f109b3ec0c5500f.tgz]
+Created [https://cloudbuild.googleapis.com/v1/projects/live-shoptrack-bq/locations/us-west1/builds/7cac6b5c-d6c6-48a6-8000-16f97b92967f].
+Logs are available at [ https://console.cloud.google.com/cloud-build/builds;region=us-west1/7cac6b5c-d6c6-48a6-8000-16f97b92967f?project=349596706451 ].
+Waiting for build to complete. Polling interval: 1 second(s).
+--------------------------------------------------------------------- REMOTE BUILD OUTPUT ----------------------------------------------------------------------
+starting build "7cac6b5c-d6c6-48a6-8000-16f97b92967f" using release legacy
+
+FETCHSOURCE
+Fetching storage object: gs://live-shoptrack-bq_cloudbuild/source/1795762044.945128-b31f54e0333b44189f109b3ec0c5500f.tgz#1795762061935676
+BUILD
+Already have image (with digest): gcr.io/cloud-builders/gcb-internal
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon   15.2MB
+Step 1/16 : FROM node:20-alpine AS builder
+20-alpine: Pulling from library/node
+6a0ac1617861: Pulling fs layer
+4feea04c1543: Pulling fs layer
+b2cbbfe903b0: Pulling fs layer
+fff4e2c1b189: Pulling fs layer
+fff4e2c1b189: Download complete
+6a0ac1617861: Verifying Checksum
+6a0ac1617861: Download complete
+b2cbbfe903b0: Verifying Checksum
+b2cbbfe903b0: Download complete
+6a0ac1617861: Pull complete
+4feea04c1543: Verifying Checksum
+4feea04c1543: Download complete
+4feea04c1543: Pull complete
+b2cbbfe903b0: Pull complete
+fff4e2c1b189: Pull complete
+Digest: sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+Status: Downloaded newer image for node:20-alpine
+ 11cedc39e663
+Step 2/16 : WORKDIR /app
+ Running in 5919882cb52b
+Removing intermediate container 5919882cb52b
+ 31a8a2f19cc8
+Step 3/16 : COPY package.json package-lock.json* ./
+ e5a79f0c1812
+Step 4/16 : RUN npm ci
+ Running in d6ef7947e04f
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'v8-app-template@1.0.0',
+npm warn EBADENGINE   required: { node: '>=22.22.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'react-router@8.3.0',
+npm warn EBADENGINE   required: { node: '>=22.22.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm warn EBADENGINE Unsupported engine {
+npm warn EBADENGINE   package: 'undici@8.11.2',
+npm warn EBADENGINE   required: { node: '>=22.19.0' },
+npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+npm warn EBADENGINE }
+npm error code EUSAGE
+npm error
+npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with 
+`npm install` before continuing.
+npm error
+npm error Missing: yjs@13.6.33 from lock file
+npm error Missing: lib0@0.2.120 from lock file
+npm error Missing: isomorphic.js@0.2.5 from lock file
+npm error
+npm error Clean install a project
+npm error
+npm error Usage:
+npm error npm ci
+npm error
+npm error Options:
+npm error [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]
+npm error [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]
+npm error [--include <prod|dev|optional|peer> [--include <prod|dev|optional|peer> ...]]
+npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]
+npm error [--no-bin-links] [--no-fund] [--dry-run]
+npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]
+npm error [-ws|--workspaces] [--include-workspace-root] [--install-links]
+npm error
+npm error aliases: clean-install, ic, install-clean, isntall-clean
+npm error
+npm error Run "npm help ci" for more info
+npm notice
+npm notice New major version of npm available! 10.8.2 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm error A complete log of this run can be found in: /root/.npm/_logs/2026-11-27T06_47_54_862Z-debug-0.log
+The command '/bin/sh -c npm ci' returned a non-zero code: 1
+ERROR
+ERROR: build step 0 "gcr.io/cloud-builders/gcb-internal" failed: step exited with non-zero status: 1
+
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+BUILD FAILURE: Build step failure: build step 0 "gcr.io/cloud-builders/gcb-internal" failed: step exited with non-zero status: 1
+ERROR: (gcloud.builds.submit) build 7cac6b5c-d6c6-48a6-8000-16f97b92967f completed with status "FAILURE"
+admin_@cloudshell:~/Live_ShopTrack (live-shoptrack-bq)$ 
