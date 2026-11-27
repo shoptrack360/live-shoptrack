@@ -13839,6 +13839,22 @@
       "classifiedAt": 1795753748509,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795753744297_file_uML2nsdOjw.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a repository management interface showing Docker repository details, upload operations, and status messages. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-11-27T04-34-47.jpg",
+      "classifiedAt": 1795754093149,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795754088294_file_gI-sq-76nH.jpg"
     }
   ]
 }
