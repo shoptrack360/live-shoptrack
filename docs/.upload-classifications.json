@@ -13999,6 +13999,22 @@
       "classifiedAt": 1795796699234,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795796693111_file_1nCPBRg471.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A Google Cloud Error Reporting dashboard screenshot showing open error groups and their resolution status. This is a reference image for discussion/feedback, not a design or content asset for the website build.",
+      "fileName": "screenshot-2026-11-27T16-33-14.jpg",
+      "classifiedAt": 1795797227078,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795797194911_file_3Be8fl0JpD.jpg"
     }
   ]
 }
