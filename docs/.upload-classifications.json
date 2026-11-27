@@ -13362,6 +13362,38 @@
       "classifiedAt": 1795740626223,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795740621520_file_jOJx2r5jXg.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Secret Manager API product page showing overview, pricing, and related products. User is referencing this as a comparison or validation point for their own site build.",
+      "fileName": "screenshot-2026-11-27T00-54-50.jpg",
+      "classifiedAt": 1795741060636,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795740891085_file_cPlp0_SinE.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Platform project dashboard showing APIs, billing, monitoring, and getting started resources. User is referencing this as a confirmation point in conversation, not requesting it be placed on a website.",
+      "fileName": "screenshot-2026-11-27T00-57-02.jpg",
+      "classifiedAt": 1795741060780,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795741022573_file_GzQzJSC-hV.jpg"
     }
   ]
 }
