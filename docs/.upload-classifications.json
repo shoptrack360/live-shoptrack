@@ -13410,6 +13410,22 @@
       "classifiedAt": 1795741445055,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795741390067_file_SXtNhyfehx.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A Google Cloud Secret Manager configuration interface showing fields for secret details, type, value, replication policy, encryption, rotation, notifications, expiration, and other metadata management options. This is a technical specification/documentation screenshot for managing secrets in a backend system.",
+      "fileName": "screenshot-2026-11-27T01-06-47.jpg",
+      "classifiedAt": 1795741638660,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795741607948_file_nlibm67uwe.jpg"
     }
   ]
 }
