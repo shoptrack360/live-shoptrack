@@ -13855,6 +13855,27 @@
       "classifiedAt": 1795754093149,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795754088294_file_gI-sq-76nH.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": [
+        "#4285F4",
+        "#34A853",
+        "#FBBC04",
+        "#EA4335"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Platform dashboard showing the Welcome page with quick access tiles, API options, and project information. Provides a reference for layout and UI structure but lacks explicit placement or generation instructions.",
+      "fileName": "screenshot-2026-11-27T04-48-47.jpg",
+      "classifiedAt": 1795754933243,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795754927616_file_7uEkI1EDKa.jpg"
     }
   ]
 }
