@@ -13298,6 +13298,22 @@
       "classifiedAt": 1795712363141,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795712283423_file_awEAnWJu1F.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Google Cloud dashboard showing the Welcome page for a project named 'live-shoptrack-bq', shared as a reference point to note the old project name.",
+      "fileName": "screenshot-2026-11-27T00-15-00.jpg",
+      "classifiedAt": 1795738544461,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795738500798_file_cmoo4rk4c0.jpg"
     }
   ]
 }
