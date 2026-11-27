@@ -13314,6 +13314,22 @@
       "classifiedAt": 1795738544461,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795738500798_file_cmoo4rk4c0.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A cloud service configuration form showing deployment options, service settings, authentication, billing, and scaling parameters. This is a technical infrastructure/backend specification screenshot, not a visual design or content asset for a website.",
+      "fileName": "screenshot-2026-11-27T00-21-58.jpg",
+      "classifiedAt": 1795738924231,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795738919110_file_qgbaDo-q8b.jpg"
     }
   ]
 }
