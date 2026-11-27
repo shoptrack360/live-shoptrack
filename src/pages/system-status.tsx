@@ -726,7 +726,30 @@ export default function SystemStatusPage() {
         {/* Page footer */}
         <div className="border-t py-1 text-center text-[10px] shrink-0 whitespace-nowrap overflow-hidden text-ellipsis"
           style={{ borderColor: 'hsl(var(--border))', color: 'hsl(var(--muted-foreground))' }}>
-          All actions are audit-logged &nbsp;·&nbsp; <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> v3.3.0 &nbsp;·&nbsp; Nov 8, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
+          All actions are audit-logged &nbsp;·&nbsp; <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span> <span style={{ color: 'hsl(var(--accent))' }}>360</span> v3.3.0 &nbsp;·&nbsp; Nov 8, 2026 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential &nbsp;·&nbsp;{' '}
+          <a
+            href="https://cloud.google.com/security"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ color: 'hsl(var(--muted-foreground))', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '3px', opacity: 1 }}
+            onMouseEnter={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '0.75'; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLAnchorElement).style.opacity = '1'; }}
+          >
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }}>
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="#4285F4"/>
+              <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="url(#gcp-grad-ss)" opacity="0.6"/>
+              <path d="M12 6.5l1.5 3h3l-2.5 2 1 3L12 13l-3 1.5 1-3L7.5 9.5h3z" fill="white" opacity="0.9"/>
+              <defs>
+                <linearGradient id="gcp-grad-ss" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stopColor="#4285F4"/>
+                  <stop offset="33%" stopColor="#34A853"/>
+                  <stop offset="66%" stopColor="#FBBC04"/>
+                  <stop offset="100%" stopColor="#EA4335"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <span style={{ fontSize: '10px', fontFamily: 'monospace', letterSpacing: '0.12em', textTransform: 'uppercase' }}>Secured by Google Cloud</span>
+          </a>
         </div>
       </main>
     </>

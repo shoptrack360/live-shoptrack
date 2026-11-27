@@ -1539,9 +1539,33 @@ export default function HomePage() {
                 <div
                   className="flex items-center justify-between px-4 py-2 rounded mt-1"
                   style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.1)' }}>
-                  <span className="text-[10px] font-mono font-bold tracking-[0.18em] uppercase shrink-0">
-                    <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>
-                    <span style={{ color: 'hsl(var(--accent))' }}> 360</span>
+                  <span className="flex items-center gap-2 shrink-0">
+                    <span className="text-[10px] font-mono font-bold tracking-[0.18em] uppercase">
+                      <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>
+                      <span style={{ color: 'hsl(var(--accent))' }}> 360</span>
+                    </span>
+                    <a
+                      href="https://cloud.google.com/security"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-[3px] opacity-60 hover:opacity-100 transition-opacity duration-200"
+                      style={{ textDecoration: 'none', color: 'hsl(var(--muted-foreground))' }}
+                    >
+                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }}>
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="#4285F4"/>
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="url(#gcp-grad-idx)" opacity="0.6"/>
+                        <path d="M12 6.5l1.5 3h3l-2.5 2 1 3L12 13l-3 1.5 1-3L7.5 9.5h3z" fill="white" opacity="0.9"/>
+                        <defs>
+                          <linearGradient id="gcp-grad-idx" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stopColor="#4285F4"/>
+                            <stop offset="33%" stopColor="#34A853"/>
+                            <stop offset="66%" stopColor="#FBBC04"/>
+                            <stop offset="100%" stopColor="#EA4335"/>
+                          </linearGradient>
+                        </defs>
+                      </svg>
+                      <span className="text-[8px] font-mono tracking-[0.1em] uppercase hidden sm:inline">Secured by Google Cloud</span>
+                    </a>
                   </span>
                   <span className="text-[8px] font-mono tracking-[0.1em] uppercase hidden sm:block" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
                     All actions are audit-logged · Confidential
