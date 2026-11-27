@@ -10,7 +10,7 @@
  * Uses INSERT … ON DUPLICATE KEY UPDATE to atomically increment and return the
  * new sequence value in a single round-trip.
  */
-import { db } from '../db/client.js';
+import { db } from '../db/index.js';
 import { sql } from 'drizzle-orm';
 
 /**
