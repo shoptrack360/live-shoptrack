@@ -13759,6 +13759,22 @@
       "classifiedAt": 1795750875308,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795750870066_file_s--ZVxxYMQ.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL instance management dashboard showing health issues, instance details, and operational status. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-27T03-53-24.jpg",
+      "classifiedAt": 1795751609274,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795751604707_file_I2kVOJ_8ia.jpg"
     }
   ]
 }
