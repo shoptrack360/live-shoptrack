@@ -13775,6 +13775,22 @@
       "classifiedAt": 1795751609274,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795751604707_file_I2kVOJ_8ia.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a database backup management interface (MySQL 8.4 instance 'shoptrack360-db'). No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-27T03-59-55.jpg",
+      "classifiedAt": 1795752000143,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795751995621_file_CYI77H1sxR.jpg"
     }
   ]
 }
