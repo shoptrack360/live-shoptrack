@@ -15,12 +15,10 @@ import { getDatabaseCredentials as getDatabaseCredentialsAiro } from './config.j
 import { getDatabaseCredentials as getDatabaseCredentialsGcp } from './config-gcp.js';
 import * as schema from './schema.js';
 
-// On Airo (NOMAD_TASK_DIR set) use the file-based config; everywhere else (Cloud Run) use env vars.
-// Both imports are kept so the bundler includes both; the branch is resolved at runtime only.
-const getDatabaseCredentials: () => ReturnType<typeof getDatabaseCredentialsAiro> =
-  process.env.NOMAD_TASK_DIR
-    ? getDatabaseCredentialsAiro
-    : (getDatabaseCredentialsGcp as unknown as typeof getDatabaseCredentialsAiro);
+// Airo sets NOMAD_TASK_DIR; Cloud Run does not. Use a string comparison so the
+// bundler cannot tree-shake either branch — both functions stay in the bundle.
+const _useAiro = typeof process.env.NOMAD_TASK_DIR === 'string' && process.env.NOMAD_TASK_DIR.length > 0;
+const getDatabaseCredentials = _useAiro ? getDatabaseCredentialsAiro : getDatabaseCredentialsGcp;
 
 const dbConfig = getDatabaseCredentials();
 
