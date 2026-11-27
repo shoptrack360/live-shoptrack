@@ -13951,6 +13951,22 @@
       "classifiedAt": 1795756576522,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795756510398_file_u6hBPyuyEk.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an admin/service account management interface showing user roles and permissions. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-11-27T06-42-19.jpg",
+      "classifiedAt": 1795761744866,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795761740196_file_rRoAisiUJf.jpg"
     }
   ]
 }
