@@ -393,17 +393,11 @@ export default defineConfig(({ mode, isSsrBuild }) => ({
 
   resolve: {
     dedupe: ["react", "react-dom", "react-router"],
-    alias: [
-      { find: "nothing", replacement: "/src/fallbacks/missingModule.ts" },
-      { find: "@/api", replacement: path.resolve(__dirname, "./src/server/api") },
-      { find: "@", replacement: path.resolve(__dirname, "./src") },
-      // Redirect the Airo-platform DB config (reads /local/config.json) to the
-      // GCP env-var config so Cloud Run builds never try to open that file.
-      {
-        find: path.resolve(__dirname, "./src/server/db/config.ts"),
-        replacement: path.resolve(__dirname, "./src/server/db/config-gcp.ts"),
-      },
-    ]
+    alias: {
+      nothing: "/src/fallbacks/missingModule.ts",
+      "@/api": path.resolve(__dirname, "./src/server/api"),
+      "@": path.resolve(__dirname, "./src")
+    }
   },
 
   optimizeDeps: {
