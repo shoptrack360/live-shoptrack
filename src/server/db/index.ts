@@ -15,10 +15,12 @@ import { getDatabaseCredentials as getDatabaseCredentialsAiro } from './config.j
 import { getDatabaseCredentials as getDatabaseCredentialsGcp } from './config-gcp.js';
 import * as schema from './schema.js';
 
-// Use GCP env-var config when not running on Airo (no NOMAD_TASK_DIR)
-const getDatabaseCredentials = process.env.NOMAD_TASK_DIR
-  ? getDatabaseCredentialsAiro
-  : getDatabaseCredentialsGcp;
+// On Airo (NOMAD_TASK_DIR set) use the file-based config; everywhere else (Cloud Run) use env vars.
+// Both imports are kept so the bundler includes both; the branch is resolved at runtime only.
+const getDatabaseCredentials: () => ReturnType<typeof getDatabaseCredentialsAiro> =
+  process.env.NOMAD_TASK_DIR
+    ? getDatabaseCredentialsAiro
+    : (getDatabaseCredentialsGcp as unknown as typeof getDatabaseCredentialsAiro);
 
 const dbConfig = getDatabaseCredentials();
 
