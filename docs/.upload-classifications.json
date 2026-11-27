@@ -13791,6 +13791,22 @@
       "classifiedAt": 1795752000143,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795751995621_file_CYI77H1sxR.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Google Cloud SQL Instances dashboard showing health issues and instance management. The user is referencing this to report a missing UI element (DB tab).",
+      "fileName": "screenshot-2026-11-27T04-02-12.jpg",
+      "classifiedAt": 1795752161336,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795752132355_file__JpHSw-PNB.jpg"
     }
   ]
 }
