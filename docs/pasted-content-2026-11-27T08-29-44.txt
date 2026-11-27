@@ -1,0 +1,82 @@
+
+    throw new Error(
+file:///app/dist/server.bundle.mjs:40878
+Starting new instance. Reason: DEPLOYMENT_ROLLOUT - Instance started due to traffic shifting between revisions due to deployment, traffic split adjustment, or d
+eployment health check.
+
+admin_@cloudshell:~/Live_ShopTrack (live-shoptrack-bq)$ head -4 src/server/db/index.ts
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
+import * as schema from "./schema.js";
+import { getDatabaseCredentials } from "./config-gcp.js";
+admin_@cloudshell:~/Live_ShopTrack (live-shoptrack-bq)$ python3 - << 'PYEOF'
+import os, re
+
+files = [
+    "src/server/db/migrate-wo-steps.ts",
+    "src/server/bigquery-sync/scheduler.ts",
+    "src/server/db/migrate-stockroom.ts",
+    "src/server/db/migrate-receiving.ts",
+    "src/server/db/migrate-rec-ncr-enabled.ts",
+    "src/server/db/migrate-qa-tracker.ts",
+    "src/server/db/migrate-product-lines.ts",
+    "src/server/db/migrate-portal-config.ts",
+    "src/server/db/migrate-kpi-events.ts",
+    "src/server/db/migrate-inventory-wo-imported.ts",
+    "src/server/db/migrate-inventory-stages.ts",
+    "src/server/db/migrate-employee-training.ts",
+    "src/server/db/migrate-delivery-workforce.ts",
+    "src/server/db/migrate-datastream.ts",
+    "src/server/db/migrate-counter-seeds.ts",
+    "src/server/db/migrate-bq-watermarks.ts",
+]
+
+fixed = 0
+for f in files:
+    if not os.path.exists(f):
+        print(f"SKIP (not found): {f}")
+        continue
+    with open(f, 'r') as fh:
+        content = fh.read()
+    new_content = re.sub(
+        r"from\s+['\"](\.\./db/config|\.\/config)['\"]",
+        lambda m: "from '../db/config-gcp.js'" if '../db/config' in m.group(0) else "from './config-gcp.js'",
+        content
+    )
+    if new_content != content:
+PYEOF(f"\nTotal fixed: {fixed}"))
+NO CHANGE: src/server/db/migrate-wo-steps.ts
+NO CHANGE: src/server/bigquery-sync/scheduler.ts
+NO CHANGE: src/server/db/migrate-stockroom.ts
+NO CHANGE: src/server/db/migrate-receiving.ts
+NO CHANGE: src/server/db/migrate-rec-ncr-enabled.ts
+NO CHANGE: src/server/db/migrate-qa-tracker.ts
+NO CHANGE: src/server/db/migrate-product-lines.ts
+NO CHANGE: src/server/db/migrate-portal-config.ts
+NO CHANGE: src/server/db/migrate-kpi-events.ts
+NO CHANGE: src/server/db/migrate-inventory-wo-imported.ts
+NO CHANGE: src/server/db/migrate-inventory-stages.ts
+NO CHANGE: src/server/db/migrate-employee-training.ts
+NO CHANGE: src/server/db/migrate-delivery-workforce.ts
+NO CHANGE: src/server/db/migrate-datastream.ts
+NO CHANGE: src/server/db/migrate-counter-seeds.ts
+NO CHANGE: src/server/db/migrate-bq-watermarks.ts
+
+Total fixed: 0
+admin_@cloudshell:~/Live_ShopTrack (live-shoptrack-bq)$ grep -r "from './config.js'\|from '../db/config.js'" src/server/ --include="*.ts" | grep -v "config-gcp"src/server/bigquery-sync/scheduler.ts:import { getDatabaseCredentials } from '../db/config.js';
+src/server/db/migrate-wo-steps.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-counter-seeds.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-employee-training.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-receiving.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-stockroom.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-product-lines.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-kpi-events.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-qa-tracker.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-delivery-workforce.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-datastream.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-portal-config.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-inventory-stages.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-rec-ncr-enabled.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-bq-watermarks.ts:import { getDatabaseCredentials } from './config.js';
+src/server/db/migrate-inventory-wo-imported.ts:import { getDatabaseCredentials } from './config.js';
+admin_@cloudshell:~/Live_ShopTrack (live-shoptrack-bq)$ 
