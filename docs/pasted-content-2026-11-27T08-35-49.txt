@@ -1,0 +1,84 @@
+
+fixed = 0
+admin_@cloudshell:~/Live_ShopTrack (live-shoptrack-bq)$ getDatabaseCredentials } from './config.js';fig.js'" src/server/ --include="*.ts" | grep -v "config-gcp"
+-bash: syntax error near unexpected token `('
+-bash: file:///app/dist/server.bundle.mjs:40878: No such file or directory
+-bash: Starting: command not found
+-bash: eployment: command not found
+-bash: syntax error near unexpected token `live-shoptrack-bq'
+-bash: import: command not found
+-bash: import: command not found
+-bash: import: command not found
+-bash: import: command not found
+-bash: syntax error near unexpected token `live-shoptrack-bq'
+-bash: import: command not found
+-bash: files: command not found
+-bash: src/server/db/migrate-wo-steps.ts,: No such file or directory
+-bash: src/server/bigquery-sync/scheduler.ts,: No such file or directory
+-bash: src/server/db/migrate-stockroom.ts,: No such file or directory
+-bash: src/server/db/migrate-receiving.ts,: No such file or directory
+-bash: src/server/db/migrate-rec-ncr-enabled.ts,: No such file or directory
+-bash: src/server/db/migrate-qa-tracker.ts,: No such file or directory
+-bash: src/server/db/migrate-product-lines.ts,: No such file or directory
+-bash: src/server/db/migrate-portal-config.ts,: No such file or directory
+-bash: src/server/db/migrate-kpi-events.ts,: No such file or directory
+-bash: src/server/db/migrate-inventory-wo-imported.ts,: No such file or directory
+-bash: src/server/db/migrate-inventory-stages.ts,: No such file or directory
+-bash: src/server/db/migrate-employee-training.ts,: No such file or directory
+-bash: src/server/db/migrate-delivery-workforce.ts,: No such file or directory
+-bash: src/server/db/migrate-datastream.ts,: No such file or directory
+-bash: src/server/db/migrate-counter-seeds.ts,: No such file or directory
+-bash: src/server/db/migrate-bq-watermarks.ts,: No such file or directory
+-bash: ]: command not found
+-bash: fixed: command not found
+-bash: syntax error near unexpected token `if'
+-bash: syntax error near unexpected token `f"SKIP (not found): {f}"'
+-bash: continue: only meaningful in a `for', `while', or `until' loop
+-bash: syntax error near unexpected token `('
+-bash: syntax error near unexpected token `('
+-bash: syntax error near unexpected token `('
+-bash: rfrom\s+['"](\.\./db/config|\.\/config)['"],: No such file or directory
+-bash: syntax error near unexpected token `('
+-bash: content: command not found
+-bash: syntax error near unexpected token `)'
+-bash: syntax error near unexpected token `f"\nTotal fixed: {fixed}"'
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: NO: command not found
+-bash: Total: command not found
+-bash: syntax error near unexpected token `live-shoptrack-bq'
+-bash: src/server/db/migrate-wo-steps.ts:import: No such file or directory
+-bash: src/server/db/migrate-counter-seeds.ts:import: No such file or directory
+-bash: src/server/db/migrate-employee-training.ts:import: No such file or directory
+-bash: src/server/db/migrate-receiving.ts:import: No such file or directory
+-bash: src/server/db/migrate-stockroom.ts:import: No such file or directory
+-bash: src/server/db/migrate-product-lines.ts:import: No such file or directory
+-bash: src/server/db/migrate-kpi-events.ts:import: No such file or directory
+-bash: src/server/db/migrate-qa-tracker.ts:import: No such file or directory
+-bash: src/server/db/migrate-delivery-workforce.ts:import: No such file or directory
+-bash: src/server/db/migrate-datastream.ts:import: No such file or directory
+-bash: src/server/db/migrate-portal-config.ts:import: No such file or directory
+-bash: src/server/db/migrate-inventory-stages.ts:import: No such file or directory
+-bash: src/server/db/migrate-rec-ncr-enabled.ts:import: No such file or directory
+-bash: src/server/db/migrate-bq-watermarks.ts:import: No such file or directory
+-bash: src/server/db/migrate-inventory-wo-imported.ts:import: No such file or directory
+-bash: syntax error near unexpected token `live-shoptrack-bq'
+admin_@cloudshell:~/Live_ShopTrack (live-shoptrack-bq)$ grep -n "import" src/server/db/index.ts | head -10
+1:import { drizzle } from "drizzle-orm/mysql2";
+2:import mysql from "mysql2/promise";
+3:import * as schema from "./schema.js";
+4:import { getDatabaseCredentials } from "./config-gcp.js";
+admin_@cloudshell:~/Live_ShopTrack (live-shoptrack-bq)$ 

@@ -14,7 +14,7 @@
  *   7. delivery_events table           (CREATE IF NOT EXISTS)
  */
 
-import { getDatabaseCredentials } from './config.js';
+import { getDatabaseCredentials } from './config-gcp.js';
 import mysql from 'mysql2/promise';
 
 export async function migrateDeliveryWorkforce(): Promise<void> {

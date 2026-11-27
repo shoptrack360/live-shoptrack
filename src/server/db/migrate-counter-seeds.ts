@@ -6,7 +6,7 @@
  * Run automatically on server startup via entry.ts, or manually:
  *   npx tsx src/server/db/migrate-counter-seeds.ts
  */
-import { getDatabaseCredentials } from './config.js';
+import { getDatabaseCredentials } from './config-gcp.js';
 import mysql from 'mysql2/promise';
 
 export async function migrateCounterSeeds() {

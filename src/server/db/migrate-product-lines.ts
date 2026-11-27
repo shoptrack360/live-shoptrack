@@ -11,7 +11,7 @@
  *
  * Safe to re-run — all DDL uses IF NOT EXISTS / column-existence checks.
  */
-import { getDatabaseCredentials } from './config.js';
+import { getDatabaseCredentials } from './config-gcp.js';
 import mysql from 'mysql2/promise';
 
 export async function migrateProductLines(): Promise<void> {

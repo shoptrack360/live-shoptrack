@@ -3,7 +3,7 @@
  * and adds stocked_at column to receiving_log.
  * Safe to re-run — uses IF NOT EXISTS / ADD COLUMN IF NOT EXISTS.
  */
-import { getDatabaseCredentials } from './config.js';
+import { getDatabaseCredentials } from './config-gcp.js';
 import mysql from 'mysql2/promise';
 
 export async function migrateStockroom(): Promise<void> {

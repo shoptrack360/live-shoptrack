@@ -14,7 +14,7 @@
  */
 
 import mysql from 'mysql2/promise';
-import { getDatabaseCredentials } from '../db/config.js';
+import { getDatabaseCredentials } from '../db/config-gcp.js';
 import { bqInsertAll, ensureTable, dropAndRecreateTable } from './bq-client.js';
 import { TABLE_DEFS } from './tables.js';
 

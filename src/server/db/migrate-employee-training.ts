@@ -3,7 +3,7 @@
  * for the standalone Employee Training Tracker.
  * Safe to re-run — uses IF NOT EXISTS column checks.
  */
-import { getDatabaseCredentials } from './config.js';
+import { getDatabaseCredentials } from './config-gcp.js';
 import mysql from 'mysql2/promise';
 
 export async function migrateEmployeeTraining(): Promise<void> {

@@ -8,7 +8,7 @@
  *
  * Safe to run multiple times — catches duplicate-column errors silently.
  */
-import { getDatabaseCredentials } from './config.js';
+import { getDatabaseCredentials } from './config-gcp.js';
 import mysql from 'mysql2/promise';
 
 export async function migrateRecNcrEnabled(): Promise<void> {
