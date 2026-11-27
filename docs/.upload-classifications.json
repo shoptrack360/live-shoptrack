@@ -13330,6 +13330,22 @@
       "classifiedAt": 1795738924231,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795738919110_file_qgbaDo-q8b.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a web page or documentation about a secret manager API/service. The user is asking for feedback or validation about the tool shown, not requesting any site build or asset placement.",
+      "fileName": "screenshot-2026-11-27T00-42-51.jpg",
+      "classifiedAt": 1795740197429,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795740171610_file_ID8FG5ssbR.jpg"
     }
   ]
 }
