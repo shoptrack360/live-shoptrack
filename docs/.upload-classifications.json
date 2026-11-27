@@ -13478,6 +13478,22 @@
       "classifiedAt": 1795745868350,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795745818156_file_XG-3LXAKhR.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an AWS Secrets Manager interface showing a list of stored secrets and configuration options. The prompt provides no context for how this relates to the website build.",
+      "fileName": "screenshot-2026-11-27T02-35-22.jpg",
+      "classifiedAt": 1795746936189,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795746923254_file_o8UiyARaZ0.jpg"
     }
   ]
 }
