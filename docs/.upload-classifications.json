@@ -13590,6 +13590,22 @@
       "classifiedAt": 1795748369014,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795748332154_file_vYIIwnm5W5.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google search results page for 'Artifact Registry API' showing product listings, documentation, and marketplace entries. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-27T03-01-41.jpg",
+      "classifiedAt": 1795748505604,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795748501344_file_G0QyAnjYtC.jpg"
     }
   ]
 }
