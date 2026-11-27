@@ -13526,6 +13526,22 @@
       "classifiedAt": 1795747737928,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795747665041_file_cGirvIergo.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of Google Cloud Run admin interface showing deployment options and service setup workflows. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-27T02-50-03.jpg",
+      "classifiedAt": 1795747807664,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795747803427_file_Mk6rggg3eS.jpg"
     }
   ]
 }
