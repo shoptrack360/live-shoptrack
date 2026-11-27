@@ -13983,6 +13983,22 @@
       "classifiedAt": 1795794122639,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795794066125_file_apyqujBq7_.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Error Reporting dashboard showing error groups, occurrences, and resolution status. No accompanying prompt or instruction provided.",
+      "fileName": "screenshot-2026-11-27T16-24-52.jpg",
+      "classifiedAt": 1795796699234,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795796693111_file_1nCPBRg471.jpg"
     }
   ]
 }
