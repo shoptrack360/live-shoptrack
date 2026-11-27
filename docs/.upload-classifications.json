@@ -13643,6 +13643,22 @@
       "classifiedAt": 1795748982320,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795748978031_file_P1h6W_Ubyw.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL instance configuration dashboard showing database settings, operations logs, and maintenance information. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-27T03-13-42.jpg",
+      "classifiedAt": 1795749227023,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795749222409_file_BYamytSp2l.jpg"
     }
   ]
 }
