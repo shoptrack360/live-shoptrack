@@ -11,13 +11,19 @@
 import { drizzle } from 'drizzle-orm/mysql2';
 import mysql from 'mysql2/promise';
 import { getSecret } from '#airo/secrets';
-import { getDatabaseCredentials } from './config.js';
+import { getDatabaseCredentials as getDatabaseCredentialsAiro } from './config.js';
+import { getDatabaseCredentials as getDatabaseCredentialsGcp } from './config-gcp.js';
 import * as schema from './schema.js';
+
+// Use GCP env-var config when not running on Airo (no NOMAD_TASK_DIR)
+const getDatabaseCredentials = process.env.NOMAD_TASK_DIR
+  ? getDatabaseCredentialsAiro
+  : getDatabaseCredentialsGcp;
 
 const dbConfig = getDatabaseCredentials();
 
-// Read pool size from secret; fall back to 25 if not set or not a valid number.
-const rawPoolSize = getSecret('DB_POOL_SIZE');
+// Read pool size from secret or env var; fall back to 25 if not set or not a valid number.
+const rawPoolSize = getSecret('DB_POOL_SIZE') ?? process.env.DB_POOL_SIZE;
 const parsedPoolSize = rawPoolSize ? parseInt(String(rawPoolSize), 10) : NaN;
 const connectionLimit = Number.isFinite(parsedPoolSize) && parsedPoolSize > 0 ? parsedPoolSize : 25;
 
