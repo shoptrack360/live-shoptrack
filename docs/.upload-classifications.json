@@ -13542,6 +13542,22 @@
       "classifiedAt": 1795747807664,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795747803427_file_Mk6rggg3eS.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A detailed design specification document with mathematical formulas, layout rules, spacing guidelines, and component definitions. Provides comprehensive visual and structural direction for a website build.",
+      "fileName": "screenshot-2026-11-27T02-54-27.jpg",
+      "classifiedAt": 1795748088773,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795748068041_file_TJpLkPhQGP.jpg"
     }
   ]
 }
