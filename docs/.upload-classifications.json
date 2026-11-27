@@ -13675,6 +13675,22 @@
       "classifiedAt": 1795749284357,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795749279773_file_MYA-2XALqT.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL database configuration panel showing connection settings and Private IP assignment options. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-27T03-18-39.jpg",
+      "classifiedAt": 1795749524190,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795749520117_file_iXP6iCjGud.jpg"
     }
   ]
 }
