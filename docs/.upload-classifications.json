@@ -13743,6 +13743,22 @@
       "classifiedAt": 1795750771555,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795750742914_file_sojsDyBBld.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Database connection configuration details for a Cloud SQL instance (live-shoptrack-bqus-west1:shoptrack360-db). This is infrastructure/backend documentation, not a website design or content asset.",
+      "fileName": "screenshot-2026-11-27T03-41-09.jpg",
+      "classifiedAt": 1795750875308,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795750870066_file_s--ZVxxYMQ.jpg"
     }
   ]
 }
