@@ -11,14 +11,8 @@
 import { drizzle } from 'drizzle-orm/mysql2';
 import mysql from 'mysql2/promise';
 import { getSecret } from '#airo/secrets';
-import { getDatabaseCredentials as getDatabaseCredentialsAiro } from './config.js';
-import { getDatabaseCredentials as getDatabaseCredentialsGcp } from './config-gcp.js';
 import * as schema from './schema.js';
-
-// Airo sets NOMAD_TASK_DIR; Cloud Run does not. Use a string comparison so the
-// bundler cannot tree-shake either branch — both functions stay in the bundle.
-const _useAiro = typeof process.env.NOMAD_TASK_DIR === 'string' && process.env.NOMAD_TASK_DIR.length > 0;
-const getDatabaseCredentials = _useAiro ? getDatabaseCredentialsAiro : getDatabaseCredentialsGcp;
+import { getDatabaseCredentials } from './config-gcp.js';
 
 const dbConfig = getDatabaseCredentials();
 
