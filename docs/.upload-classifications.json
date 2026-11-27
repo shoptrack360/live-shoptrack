@@ -13727,6 +13727,22 @@
       "classifiedAt": 1795750093504,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795750088024_file_7WZ4XDaBuA.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a database connection configuration panel showing network, IP, and connectivity settings for a ShopTrack360 instance. This is infrastructure/backend documentation, not a website design asset.",
+      "fileName": "screenshot-2026-11-27T03-39-02.jpg",
+      "classifiedAt": 1795750771555,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795750742914_file_sojsDyBBld.jpg"
     }
   ]
 }
