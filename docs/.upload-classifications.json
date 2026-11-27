@@ -13426,6 +13426,22 @@
       "classifiedAt": 1795741638660,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795741607948_file_nlibm67uwe.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Secret Manager interface showing a GCP service account JSON secret and its version history. This is a technical/operational reference image with no design or content structure guidance.",
+      "fileName": "screenshot-2026-11-27T01-45-48.jpg",
+      "classifiedAt": 1795743953583,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795743948924_file_TrmlrQQBmO.jpg"
     }
   ]
 }
