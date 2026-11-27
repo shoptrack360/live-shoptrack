@@ -13659,6 +13659,22 @@
       "classifiedAt": 1795749227023,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795749222409_file_BYamytSp2l.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A database configuration specification showing MySQL 8.4.13 instance details (Cloud SQL Enterprise Plus, 8 vCPU, 64 GB, us-west1 region, single zone). This is infrastructure/backend documentation, not a website design asset.",
+      "fileName": "screenshot-2026-11-27T03-14-39.jpg",
+      "classifiedAt": 1795749284357,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795749279773_file_MYA-2XALqT.jpg"
     }
   ]
 }
