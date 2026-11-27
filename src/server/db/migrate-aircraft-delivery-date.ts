@@ -8,7 +8,7 @@
  * Format: MM-DD-YYYY (varchar 16) — nullable, no default.
  */
 
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 function extractRows(result: unknown): Array<Record<string, unknown>> {

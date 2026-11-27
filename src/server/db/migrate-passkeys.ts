@@ -5,7 +5,7 @@
  * Stores one WebAuthn credential per user (single-device passkey).
  * Runs on server startup.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migratePasskeys(): Promise<void> {

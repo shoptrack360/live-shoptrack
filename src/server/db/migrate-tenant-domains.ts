@@ -15,7 +15,7 @@
  *   UNIQUE on domain — the middleware does exact-match lookups
  *   INDEX on tenant_id — for listing all domains per tenant
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateTenantDomains(): Promise<void> {

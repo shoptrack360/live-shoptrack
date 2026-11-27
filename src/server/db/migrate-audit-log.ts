@@ -18,7 +18,7 @@
  *
  * Called once at server startup (see src/server/entry.ts).
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateAuditLog(): Promise<void> {

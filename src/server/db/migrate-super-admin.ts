@@ -3,7 +3,7 @@
  * Creates the super_admins table and seeds the OWNER_USERNAME as the first
  * super_admin if the table is empty. Idempotent — safe to run every startup.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { getSecret } from '#airo/secrets';

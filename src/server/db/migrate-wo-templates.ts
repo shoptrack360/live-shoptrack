@@ -5,7 +5,7 @@
  * then adds any missing columns introduced in later revisions.
  * Called once at server startup from entry.ts.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateWoTemplates(): Promise<void> {

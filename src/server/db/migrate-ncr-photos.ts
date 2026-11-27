@@ -3,7 +3,7 @@
  * Stores a JSON array of photo URLs captured at Step 1.
  * Safe to run multiple times.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 function extractRows(result: unknown): Array<Record<string, unknown>> {

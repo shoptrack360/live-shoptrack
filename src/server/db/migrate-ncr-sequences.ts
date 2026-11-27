@@ -9,7 +9,7 @@
  *
  * Called at server startup from entry.ts. Safe to re-run.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateNcrSequences(): Promise<void> {

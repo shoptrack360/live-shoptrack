@@ -4,7 +4,7 @@
  * Supports per-aircraft rev tracking (e.g. S/N 1077 on Rev B while others stay Rev A).
  * Called once at server startup.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateTaskPlanningRevLevel(): Promise<void> {

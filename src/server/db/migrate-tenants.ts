@@ -13,7 +13,7 @@
  *
  * All steps are fully idempotent — safe to run on every startup.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 // Tables that need tenant isolation — in dependency order (no FK constraints

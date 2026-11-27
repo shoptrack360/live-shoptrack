@@ -2,7 +2,7 @@
  * Adds inv_shop and inv_staging columns to aircraft_summary if missing.
  * Safe to run multiple times (information_schema pre-check).
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateInventorySummaryCols(): Promise<void> {

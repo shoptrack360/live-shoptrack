@@ -16,7 +16,7 @@
  * handled by those migrations via ALTER TABLE — this file only guarantees the
  * base table exists so those ALTERs never fail on a fresh DB.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateCoreTables(): Promise<void> {

@@ -4,7 +4,7 @@
  * Idempotent migration: creates qa_ncr_reports, ncr_log, and rec_ncr_log
  * tables if they do not exist. Called once at server startup from entry.ts.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateNcr(): Promise<void> {

@@ -2,7 +2,7 @@
  * Migration: add photo_url column to qa_inspections.
  * Safe to run multiple times.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 function extractRows(result: unknown): Array<Record<string, unknown>> {

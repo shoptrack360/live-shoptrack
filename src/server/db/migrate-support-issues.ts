@@ -4,7 +4,7 @@
  * Adds the support_issues table for the help desk issue log.
  * Uses information_schema pre-check so it is safe to run on every startup.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateSupportIssues(): Promise<void> {

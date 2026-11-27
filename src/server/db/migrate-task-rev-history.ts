@@ -8,7 +8,7 @@
  * This preserves the existing rev data while establishing the history chain.
  * Future rev changes are appended via POST /api/admin/tasks/:taskNumber/rev-change.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateTaskRevHistory(): Promise<void> {

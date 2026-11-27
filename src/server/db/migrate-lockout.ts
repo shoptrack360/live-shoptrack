@@ -5,7 +5,7 @@
  * users table for account-level brute-force lockout.
  * Called once at server startup from entry.ts.
  */
-import { db } from './client.js';
+import { db } from './index.js';
 import { sql } from 'drizzle-orm';
 
 export async function migrateLockout(): Promise<void> {

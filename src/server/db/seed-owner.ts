@@ -13,7 +13,7 @@
  * bypass (which lives in the auth handlers and never touches the DB).
  */
 
-import { db } from './client.js';
+import { db } from './index.js';
 import { users } from './schema.js';
 import { getSecret } from '#airo/secrets';
 import { sql } from 'drizzle-orm';
