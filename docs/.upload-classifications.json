@@ -14180,6 +14180,22 @@
       "classifiedAt": 1795884944119,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795884901240_file_h0xXNC8nPt.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud service account configuration dialog showing a permissions warning and Create/Cancel buttons. Provided as a reference option without explicit placement or generation intent.",
+      "fileName": "screenshot-2026-11-28T16-57-55.jpg",
+      "classifiedAt": 1795885098720,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795885076074_file_Z7uvmbVRLG.jpg"
     }
   ]
 }
