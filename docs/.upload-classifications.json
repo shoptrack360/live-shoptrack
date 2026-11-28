@@ -14052,6 +14052,22 @@
       "classifiedAt": 1795838762071,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795838630120_file_X5VmqyvwrS.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a compliance status bar showing FAA Part 21, FAA Part 145, AS9100, and TLS encryption badges. User is asking for feedback on text issues and badge redundancy, not requesting placement or generation.",
+      "fileName": "screenshot-2026-11-28T04-08-17.jpg",
+      "classifiedAt": 1795838967607,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795838897663_file_Y9UT6UZweN.jpg"
     }
   ]
 }
