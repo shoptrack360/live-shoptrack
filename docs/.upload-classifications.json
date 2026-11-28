@@ -14132,6 +14132,22 @@
       "classifiedAt": 1795882730906,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795882725860_file_y7YJHTbe7x.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Build trigger creation interface. The prompt provides no context or instruction for how this file relates to the website build.",
+      "fileName": "screenshot-2026-11-28T16-37-52.jpg",
+      "classifiedAt": 1795883877149,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795883872931_file_QJ14HmZeBy.jpg"
     }
   ]
 }
