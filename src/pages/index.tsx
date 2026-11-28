@@ -751,12 +751,12 @@ export default function HomePage() {
 
                 {/* Bottom: metadata */}
                 <div className="relative z-10 flex flex-col gap-1.5">
-                  <p className="text-[9px] font-mono tracking-[0.15em] uppercase" style={{ color: 'hsl(var(--gateway-panel-text-meta))' }}>
+                  <p className="text-[11px] font-mono tracking-[0.12em] uppercase" style={{ color: 'hsl(var(--muted-foreground) / 0.85)' }}>
                     Authorized personnel only &nbsp;·&nbsp; All actions audit-logged
                   </p>
-                  <p className="text-[9px] font-mono" style={{ color: 'hsl(var(--gateway-panel-text-dim))' }}>
-                    <span style={{ color: 'hsl(var(--primary) / 0.6)' }}>ShopTrack</span>{' '}
-                    <span style={{ color: 'hsl(var(--accent) / 0.6)' }}>360</span>{' '}
+                  <p className="text-[11px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.7)' }}>
+                    <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>{' '}
+                    <span style={{ color: 'hsl(var(--accent))' }}>360</span>{' '}
                     v3.3.0 &nbsp;·&nbsp; Engineered by ShopTrack Soft &nbsp;·&nbsp; Confidential
                   </p>
                 </div>
@@ -973,17 +973,17 @@ export default function HomePage() {
 
                 {/* Bottom footer — restricted system notice */}
                 <div className="flex flex-col items-center gap-0.5 pt-4">
-                  <p className="text-[8px] font-mono tracking-[0.15em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                  <p className="text-[11px] font-mono tracking-[0.12em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.85)' }}>
                     Restricted System &nbsp;·&nbsp; Authorized Use Only
                   </p>
-                  <p className="text-[8px] font-mono tracking-[0.12em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.4)' }}>
+                  <p className="text-[11px] font-mono tracking-[0.1em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.7)' }}>
                     FAA &nbsp;·&nbsp; AS9100 &nbsp;·&nbsp; ITAR Compliant
                   </p>
                   <button
                     type="button"
                     onClick={() => setContactOpen(true)}
-                    className="mt-0.5 text-[8px] font-mono underline underline-offset-2 transition-colors duration-150"
-                    style={{ color: 'hsl(var(--muted-foreground) / 0.4)', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
+                    className="mt-0.5 text-[11px] font-mono underline underline-offset-2 transition-colors duration-150"
+                    style={{ color: 'hsl(var(--primary) / 0.8)', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}>
                     Contact Support
                   </button>
                 </div>
@@ -1564,7 +1564,7 @@ export default function HomePage() {
                           </linearGradient>
                         </defs>
                       </svg>
-                      <span className="text-[8px] font-mono tracking-[0.1em] uppercase hidden sm:inline">Secured by Google Cloud</span>
+                      <span className="text-[11px] font-mono tracking-[0.08em] uppercase hidden sm:inline">Secured by Google Cloud</span>
                     </a>
                     {/* SSL/TLS badge — visible trust signal for clients and users */}
                     <span
@@ -1577,18 +1577,18 @@ export default function HomePage() {
                         <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
                         <circle cx="12" cy="16" r="1.5" fill="hsl(var(--gateway-panel-bg))"/>
                       </svg>
-                      <span className="text-[8px] font-mono font-semibold tracking-[0.1em] uppercase">256-bit SSL</span>
+                      <span className="text-[11px] font-mono font-semibold tracking-[0.08em] uppercase">256-bit SSL</span>
                     </span>
                   </span>
-                  <span className="text-[8px] font-mono tracking-[0.1em] uppercase hidden sm:block" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
+                  <span className="text-[11px] font-mono tracking-[0.08em] uppercase hidden sm:block" style={{ color: 'hsl(var(--muted-foreground) / 0.75)' }}>
                     All actions are audit-logged · Confidential
                   </span>
                   <a
                     href="/platform-guide"
-                    className="text-[8px] font-mono tracking-[0.12em] uppercase shrink-0 ml-4 transition-colors duration-150"
-                    style={{ color: 'hsl(var(--muted-foreground) / 0.5)', textDecoration: 'none' }}
+                    className="text-[11px] font-mono tracking-[0.08em] uppercase shrink-0 ml-4 transition-colors duration-150"
+                    style={{ color: 'hsl(var(--muted-foreground) / 0.7)', textDecoration: 'none' }}
                     onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--primary))'; }}
-                    onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground) / 0.5)'; }}>
+                    onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.color = 'hsl(var(--muted-foreground) / 0.7)'; }}>
                     Platform Guide →
                   </a>
                 </div>
