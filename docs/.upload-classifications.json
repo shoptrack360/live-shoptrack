@@ -14311,6 +14311,27 @@
       "classifiedAt": 1795903942907,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795903937249_file_yoKapQp8FN.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0066CC",
+        "#FFFFFF",
+        "#F5F5F5",
+        "#333333"
+      ],
+      "extractedPages": null,
+      "summary": "A detailed technical design specification document for a cloud SQL database interface, including configuration options, memory settings, backup schedules, and operational parameters. Provides comprehensive visual and structural direction for a database management dashboard or admin panel.",
+      "fileName": "screenshot-2026-11-28T22-30-43.jpg",
+      "classifiedAt": 1795905049609,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795905043561_file_oyKNGbf7Zt.jpg"
     }
   ]
 }
