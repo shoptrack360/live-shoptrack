@@ -1548,7 +1548,7 @@ export default function HomePage() {
                       href="https://cloud.google.com/security"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-[3px] opacity-60 hover:opacity-100 transition-opacity duration-200"
+                      className="inline-flex items-center gap-[3px] opacity-80 hover:opacity-100 transition-opacity duration-200"
                       style={{ textDecoration: 'none', color: 'hsl(var(--muted-foreground))' }}
                     >
                       <svg width="8" height="8" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }}>
@@ -1566,6 +1566,19 @@ export default function HomePage() {
                       </svg>
                       <span className="text-[8px] font-mono tracking-[0.1em] uppercase hidden sm:inline">Secured by Google Cloud</span>
                     </a>
+                    {/* SSL/TLS badge — visible trust signal for clients and users */}
+                    <span
+                      className="inline-flex items-center gap-[3px]"
+                      style={{ color: 'hsl(var(--portal-status-green))' }}
+                      title="256-bit TLS encryption — all data in transit is encrypted"
+                    >
+                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }}>
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" fill="currentColor" opacity="0.9"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+                        <circle cx="12" cy="16" r="1.5" fill="hsl(var(--gateway-panel-bg))"/>
+                      </svg>
+                      <span className="text-[8px] font-mono font-semibold tracking-[0.1em] uppercase">256-bit SSL</span>
+                    </span>
                   </span>
                   <span className="text-[8px] font-mono tracking-[0.1em] uppercase hidden sm:block" style={{ color: 'hsl(var(--muted-foreground) / 0.5)' }}>
                     All actions are audit-logged · Confidential
