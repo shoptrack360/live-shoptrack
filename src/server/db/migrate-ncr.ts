@@ -79,6 +79,8 @@ export async function migrateNcr(): Promise<void> {
       `ALTER TABLE qa_ncr_reports ADD COLUMN sent_by_email TINYINT(1) NOT NULL DEFAULT 0`,
       `ALTER TABLE qa_ncr_reports ADD COLUMN email_count INT NOT NULL DEFAULT 0`,
       `ALTER TABLE qa_ncr_reports ADD COLUMN status VARCHAR(32) NOT NULL DEFAULT 'Open'`,
+      // N-01/D-07 fix: add tenant_id for multi-tenant isolation
+      `ALTER TABLE qa_ncr_reports ADD COLUMN tenant_id INT NOT NULL DEFAULT 1`,
     ];
     for (const stmt of addCols) {
       try { await db.execute(sql.raw(stmt)); } catch { /* already exists */ }

@@ -270,7 +270,7 @@ export const TABLE_DEFS: TableDef[] = [
       { name: 'status',           type: 'STRING' },
       { name: 'created_at',       type: 'TIMESTAMP', mode: 'NULLABLE' },
     ]},
-    mysqlQuery: `SELECT * FROM qa_ncr_reports WHERE created_at > ? ORDER BY created_at ASC LIMIT 500`,
+    mysqlQuery: `SELECT * FROM qa_ncr_reports WHERE created_at > ? AND tenant_id = 1 ORDER BY created_at ASC LIMIT 500`,
     toRow: (r) => ({
       insertId: `qancr-${r.id}`,
       json: {

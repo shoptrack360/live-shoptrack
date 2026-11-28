@@ -232,6 +232,7 @@ export const qaNcrReports = mysqlTable('qa_ncr_reports', {
   sentByEmail:      boolean('sent_by_email').notNull().default(false),
   emailCount:       int('email_count').notNull().default(0),
   status:           varchar('status', { length: 32 }).notNull().default('Open'),
+  tenantId:         int('tenant_id').notNull().default(1),
   createdAt:        timestamp('created_at').defaultNow(),
 });
 
