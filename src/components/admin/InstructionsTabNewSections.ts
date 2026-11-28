@@ -281,4 +281,72 @@ export const NEW_SECTIONS: InstructionSection[] = [
     ],
     footer: 'The product line layer is additive — it does not change how any module works for users with no line restriction. Admin, system, and owner roles always see all aircraft regardless of line assignment. The filter is enforced at the session level: if lst_portal_product_lines is absent or null, the user sees everything.',
   },
+  {
+    id: 'deployment-guide',
+    title: 'Deployment Guide — IT Tech Reference',
+    subtitle: 'Everything the IT tech needs to deploy, maintain, and eventually migrate ShopTrack 360. The live code lives in ~/Live_ShopTrack on Cloud Shell. GCP services: Cloud Run (app), Cloud SQL (MySQL), Secret Manager (credentials), Cloud Build (optional CI). No Load Balancer — Cloud Run handles TLS automatically.',
+    steps: [
+      {
+        label: 'Where the code lives',
+        detail: 'All source code is in ~/Live_ShopTrack on Google Cloud Shell. Open Cloud Shell from the GCP Console (top-right terminal icon). The project is a Node.js/React app. The main server entry point is src/server/entry.ts. The frontend is src/pages/ and src/components/. Database migrations run automatically at server startup — no manual migration step is ever needed.',
+      },
+      {
+        label: 'Standard deploy — how to push a code change live',
+        detail: 'Step 1: Open Cloud Shell. Step 2: cd ~/Live_ShopTrack. Step 3: git pull (get the latest code). Step 4: npm run build (compiles frontend + backend into dist/). Step 5: gcloud run deploy shoptrack360 --source . --region us-central1 --project YOUR_PROJECT_ID (replace YOUR_PROJECT_ID with the actual GCP project ID). Cloud Run builds a container, deploys it, and shifts traffic automatically. The old version stays running until the new one is healthy. Total time: 3–5 minutes. The site stays live the entire time — there is no downtime window.',
+      },
+      {
+        label: 'How to verify the deploy succeeded',
+        detail: 'After the gcloud run deploy command finishes, it prints the live URL. Open https://shoptrack360.com in a browser and confirm the site loads. In GCP Console → Cloud Run → shoptrack360 → Revisions, the new revision should show status ACTIVE and traffic 100%. If the new revision shows FAILED, click it to read the startup logs — the error will be there. The previous revision is still serving traffic until you manually shift it or the new one becomes healthy.',
+      },
+      {
+        label: 'How to check production logs',
+        detail: 'GCP Console → Cloud Run → shoptrack360 → Logs tab. Filter by severity (Error, Warning, Info). Logs stream in real time. For a specific time window, use the time picker. To search for a specific error: type the error text in the filter bar. Logs are retained for 30 days by default. For longer retention, configure a log sink to Cloud Storage in GCP Console → Logging → Log Router.',
+      },
+      {
+        label: 'How secrets work — Secret Manager',
+        detail: 'All credentials (database password, API keys, owner passcode, etc.) are stored in GCP Secret Manager, not in the code. The app reads them at runtime via getSecret(). To view current secrets: GCP Console → Secret Manager. To add a new secret: click Create Secret, give it a name (e.g. MY_NEW_KEY), paste the value, click Create. To update an existing secret: click the secret name → New Version → paste the new value → Add Version. The app picks up the new version on the next deploy — no code change needed. Never put secret values in the code or in git.',
+      },
+      {
+        label: 'The 14 active secrets — what each one does',
+        detail: 'DB_HOST: Cloud SQL private IP address. DB_NAME: database name (shoptrack). DB_USER: database username. DB_PASSWORD: database password. DB_POOL_SIZE: connection pool size (default 10). GCP_SERVICE_ACCOUNT_JSON: service account key for BigQuery/Datastream writes. DATASTREAM_BEARER_TOKEN: auth token for the Datastream webhook endpoint. DATASTREAM_WEBHOOK_SECRET: HMAC secret for verifying Datastream webhook payloads. OWNER_USERNAME: the owner-role login username. OWNER_PASSCODE: the owner-role login passcode (bcrypt-hashed at runtime). OWNER_STAMP: the owner-role stamp number. COMPLIANCE_RECIPIENTS_1: email address(es) for the nightly compliance export (comma-separated). PLANNING_REPORT_EMAIL: email address for planning reports. _PLACEHOLDER: reserved — do not delete.',
+      },
+      {
+        label: 'How the database works — Cloud SQL',
+        detail: 'The database is MySQL 8 running on Cloud SQL. The instance name is in GCP Console → Cloud SQL. The app connects via private IP (DB_HOST secret). Schema migrations run automatically every time the server starts — they use IF NOT EXISTS guards so they are safe to re-run. You never need to run a migration manually. To inspect the database directly: in Cloud Shell, run: gcloud sql connect INSTANCE_NAME --user=DB_USER --database=DB_NAME (replace with actual values from Secret Manager). This opens a MySQL shell. Use standard SQL: SHOW TABLES; SELECT COUNT(*) FROM task_timesheets; etc.',
+      },
+      {
+        label: 'How the nightly compliance export works',
+        detail: 'A scheduler fires every night at midnight UTC (4 PM PST). It exports all 13 operational tables for every active tenant as individual CSV files plus a single multi-sheet Excel file. Files are written to /private/exports/{tenantId}/YYYY-MM-DD/ on the Cloud Run instance. The Excel file is emailed to COMPLIANCE_RECIPIENTS_1 and PLANNING_REPORT_EMAIL. Files older than 90 days are deleted automatically. If an export fails, check Cloud Run logs for that night around 00:00 UTC.',
+      },
+      {
+        label: 'How BigQuery / Datastream works',
+        detail: 'GCP Datastream replicates the MySQL database to BigQuery in near-real-time using CDC (change data capture). 18 tables stream to the live_shoptrack dataset in BigQuery. The app also has a webhook endpoint (POST /api/datastream/notify) that Datastream calls after each sync cycle. Phase 7 (adding workforce_events and safety_events to the stream) requires a one-time manual step in the GCP Console: go to Datastream → Streams → your stream → Edit → add workforce_events and safety_events to the included tables list → Save.',
+      },
+      {
+        label: 'How to roll back a bad deploy',
+        detail: 'In GCP Console → Cloud Run → shoptrack360 → Revisions: find the last known-good revision (the one before the bad deploy). Click the three-dot menu on that revision → Manage Traffic → set it to 100%. The site immediately reverts to the old version. The bad revision stays in the list but receives no traffic. Fix the code, run npm run build, and deploy again when ready.',
+      },
+      {
+        label: 'How to restart the server without a code change',
+        detail: 'Cloud Run containers are stateless — there is no traditional restart command. To force a fresh container: in Cloud Shell, run: gcloud run deploy shoptrack360 --region us-central1 --project YOUR_PROJECT_ID with no code changes. This redeploys the same image and starts fresh containers. Use this if the server becomes unresponsive or you need to pick up a new secret version without a code change.',
+      },
+      {
+        label: 'How to add a new admin user',
+        detail: 'Log in to the 360 as owner or admin. Go to Admin Panel → Users tab → Add User. Set role to admin. Assign a username, passcode, and stamp number. The user can log in immediately — no server restart needed. To give them access to specific modules, use the module approval checkboxes on their user row. Admin, system, and owner roles bypass all module gates automatically.',
+      },
+      {
+        label: 'How to add a new tenant',
+        detail: 'Log in as owner. Go to Admin Panel → Tenants tab. Click Add Tenant. Fill in the tenant name and subdomain. The new tenant is immediately active. Each tenant has its own isolated data — users, aircraft, timesheets, NCRs, and all other records are tenant-scoped. The nightly compliance export runs separately for each active tenant.',
+      },
+      {
+        label: 'GCP account migration — when the client is ready',
+        detail: 'When the client is ready to own the GCP infrastructure themselves, the migration involves: (1) Create a new GCP project in the client account. (2) Enable the same APIs: Cloud Run, Cloud SQL, Secret Manager, Datastream, BigQuery, Cloud Build. (3) Create a new Cloud SQL instance and restore the database from a Cloud SQL export. (4) Re-create all 14 secrets in the new project Secret Manager. (5) Deploy the app to Cloud Run in the new project using the same gcloud run deploy command. (6) Update the shoptrack360.com DNS A record to point to the new Cloud Run URL. (7) Verify the site loads and all modules work. (8) Decommission the old GCP project. This is a planned future step — no timeline is set. The IT tech should be comfortable with all the steps above before attempting the migration.',
+      },
+      {
+        label: 'Quick reference — most common commands',
+        detail: 'Open Cloud Shell: GCP Console → top-right terminal icon. Navigate to code: cd ~/Live_ShopTrack. Pull latest code: git pull. Build: npm run build. Deploy: gcloud run deploy shoptrack360 --source . --region us-central1 --project YOUR_PROJECT_ID. View logs: GCP Console → Cloud Run → shoptrack360 → Logs. Connect to database: gcloud sql connect INSTANCE_NAME --user=DB_USER --database=DB_NAME. View secrets: GCP Console → Secret Manager.',
+      },
+    ],
+    footer: 'This guide covers the full IT tech lifecycle: daily deploys, secret management, database access, log monitoring, rollback, and eventual GCP account migration. A copy of this guide also lives as DEPLOY.md in ~/Live_ShopTrack for offline reference in Cloud Shell.',
+  },
 ];
