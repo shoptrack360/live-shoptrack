@@ -14164,6 +14164,22 @@
       "classifiedAt": 1795884693476,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795884670767_file_6QhkmquvU2.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Cloud Build trigger configuration interface showing service account selection and build approval settings. User is referencing this to explain a technical issue with account selection.",
+      "fileName": "screenshot-2026-11-28T16-55-01.jpg",
+      "classifiedAt": 1795884944119,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795884901240_file_h0xXNC8nPt.jpg"
     }
   ]
 }
