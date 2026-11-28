@@ -14148,6 +14148,22 @@
       "classifiedAt": 1795883877149,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795883872931_file_QJ14HmZeBy.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A detailed configuration form or specification document for an event management system, showing fields for event setup, source selection, triggers, and advanced settings. Provides structural guidance for building event-driven functionality.",
+      "fileName": "screenshot-2026-11-28T16-51-10.jpg",
+      "classifiedAt": 1795884693476,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795884670767_file_6QhkmquvU2.jpg"
     }
   ]
 }
