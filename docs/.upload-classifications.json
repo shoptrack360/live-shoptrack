@@ -14068,6 +14068,22 @@
       "classifiedAt": 1795838967607,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795838897663_file_Y9UT6UZweN.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a UI element showing 'COMPLIANCE READY' text, used as a reference to demonstrate a styling issue the user is reporting.",
+      "fileName": "screenshot-2026-11-28T04-10-48.jpg",
+      "classifiedAt": 1795839404902,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795839048786_file_KGLP5qqBsr.jpg"
     }
   ]
 }

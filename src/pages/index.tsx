@@ -705,7 +705,7 @@ export default function HomePage() {
 
                 {/* Compliance chips — horizontal row above footer */}
                 <div className="relative z-10 flex flex-col gap-2 mt-6">
-                  <p className="text-[11px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--gateway-panel-text-label))' }}>
+                  <p className="text-[11px] tracking-[0.2em] uppercase font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.85)' }}>
                     Compliance Ready
                   </p>
                   <div className="flex flex-wrap gap-1.5">
@@ -1547,10 +1547,10 @@ export default function HomePage() {
                       href="https://cloud.google.com/security"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-[3px] opacity-80 hover:opacity-100 transition-opacity duration-200"
-                      style={{ textDecoration: 'none', color: 'hsl(var(--muted-foreground))' }}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded hover:opacity-90 transition-opacity duration-200"
+                      style={{ textDecoration: 'none', color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.3)' }}
                     >
-                      <svg width="8" height="8" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }}>
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle', flexShrink: 0 }}>
                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="#4285F4"/>
                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="url(#gcp-grad-idx)" opacity="0.6"/>
                         <path d="M12 6.5l1.5 3h3l-2.5 2 1 3L12 13l-3 1.5 1-3L7.5 9.5h3z" fill="white" opacity="0.9"/>
@@ -1563,20 +1563,20 @@ export default function HomePage() {
                           </linearGradient>
                         </defs>
                       </svg>
-                      <span className="text-[11px] font-mono tracking-[0.08em] uppercase hidden sm:inline">Secured by Google Cloud</span>
+                      <span className="text-[11px] font-mono tracking-[0.06em] uppercase">Secured by Google Cloud</span>
                     </a>
                     {/* SSL/TLS badge — visible trust signal for clients and users */}
                     <span
-                      className="inline-flex items-center gap-[3px]"
-                      style={{ color: 'hsl(var(--portal-status-green))' }}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded"
+                      style={{ color: 'hsl(var(--portal-status-green))', background: 'hsl(var(--portal-status-green) / 0.1)', border: '1px solid hsl(var(--portal-status-green) / 0.3)' }}
                       title="256-bit TLS encryption — all data in transit is encrypted"
                     >
-                      <svg width="9" height="9" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle' }}>
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle', flexShrink: 0 }}>
                         <rect x="3" y="11" width="18" height="11" rx="2" ry="2" fill="currentColor" opacity="0.9"/>
                         <path d="M7 11V7a5 5 0 0 1 10 0v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-                        <circle cx="12" cy="16" r="1.5" fill="hsl(var(--gateway-panel-bg))"/>
+                        <circle cx="12" cy="16" r="1.5" fill="hsl(var(--m1-shell))"/>
                       </svg>
-                      <span className="text-[11px] font-mono font-semibold tracking-[0.08em] uppercase">256-bit SSL</span>
+                      <span className="text-[11px] font-mono font-semibold tracking-[0.06em] uppercase">256-bit SSL</span>
                     </span>
                   </span>
                   <span className="text-[11px] font-mono tracking-[0.08em] uppercase hidden sm:block" style={{ color: 'hsl(var(--muted-foreground) / 0.75)' }}>
