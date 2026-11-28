@@ -1537,9 +1537,9 @@ export default function HomePage() {
                 {/* Footer — concept style: badge left · audit note center · back link right */}
                 <div
                   className="flex items-center justify-between px-4 py-2 rounded mt-1"
-                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.1)' }}>
+                  style={{ background: 'hsl(var(--card))', border: '1px solid hsl(var(--primary) / 0.35)' }}>
                   <span className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] font-mono font-bold tracking-[0.18em] uppercase">
+                    <span className="text-[11px] font-mono font-bold tracking-[0.15em] uppercase">
                       <span style={{ color: 'hsl(var(--primary))' }}>ShopTrack</span>
                       <span style={{ color: 'hsl(var(--accent))' }}> 360</span>
                     </span>
@@ -1548,7 +1548,7 @@ export default function HomePage() {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded hover:opacity-90 transition-opacity duration-200"
-                      style={{ textDecoration: 'none', color: 'hsl(var(--muted-foreground))', background: 'hsl(var(--muted) / 0.5)', border: '1px solid hsl(var(--border) / 0.3)' }}
+                      style={{ textDecoration: 'none', color: 'hsl(var(--foreground))', background: 'hsl(var(--muted))', border: '1px solid hsl(var(--primary) / 0.4)' }}
                     >
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle', flexShrink: 0 }}>
                         <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" fill="#4285F4"/>
@@ -1568,7 +1568,7 @@ export default function HomePage() {
                     {/* SSL/TLS badge — visible trust signal for clients and users */}
                     <span
                       className="inline-flex items-center gap-1 px-2 py-0.5 rounded"
-                      style={{ color: 'hsl(var(--portal-status-green))', background: 'hsl(var(--portal-status-green) / 0.1)', border: '1px solid hsl(var(--portal-status-green) / 0.3)' }}
+                      style={{ color: 'hsl(var(--portal-status-green))', background: 'hsl(var(--portal-status-green) / 0.15)', border: '1px solid hsl(var(--portal-status-green) / 0.5)' }}
                       title="256-bit TLS encryption — all data in transit is encrypted"
                     >
                       <svg width="11" height="11" viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ display: 'inline', verticalAlign: 'middle', flexShrink: 0 }}>
