@@ -14100,6 +14100,22 @@
       "classifiedAt": 1795851174376,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795851168865_file_TuastAf70Q.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a GitHub repository upload interface showing a ZIP file commit dialog. This is a reference image documenting a technical issue or workflow state, not a design or content asset for the website build.",
+      "fileName": "screenshot-2026-11-28T07-51-16.jpg",
+      "classifiedAt": 1795852306952,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795852276884_file_Z2rLM1X5fC.jpg"
     }
   ]
 }
