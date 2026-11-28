@@ -736,14 +736,14 @@ export default function HomePage() {
 
                 {/* Not a client — exit ramp to marketing site */}
                 <div className="relative z-10">
-                  <p className="text-[10px] font-mono" style={{ color: 'hsl(var(--gateway-panel-text-dim))' }}>
+                  <p className="text-[12px] font-mono" style={{ color: 'hsl(var(--muted-foreground) / 0.75)' }}>
                     Not a current client?{' '}
                     <a
                       href="https://www.shoptrackapps.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline underline-offset-2 transition-opacity hover:opacity-80"
-                      style={{ color: 'hsl(var(--primary) / 0.75)' }}>
+                      className="underline underline-offset-2 transition-opacity hover:opacity-100"
+                      style={{ color: 'hsl(var(--primary))' }}>
                       Learn more at shoptrackapps.com →
                     </a>
                   </p>
@@ -977,7 +977,7 @@ export default function HomePage() {
                     Restricted System &nbsp;·&nbsp; Authorized Use Only
                   </p>
                   <p className="text-[11px] font-mono tracking-[0.1em] uppercase text-center" style={{ color: 'hsl(var(--muted-foreground) / 0.7)' }}>
-                    FAA &nbsp;·&nbsp; AS9100 &nbsp;·&nbsp; ITAR Compliant
+                    FAA Part 21/145 Ready &nbsp;·&nbsp; AS9100 Ready &nbsp;·&nbsp; ITAR Compliant
                   </p>
                   <button
                     type="button"

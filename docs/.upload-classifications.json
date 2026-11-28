@@ -14036,6 +14036,22 @@
       "classifiedAt": 1795838484522,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795838386193_file_VVaYxNV5kd.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a website footer or banner showing a call-to-action link ('Learn more at shoptrackapps.com') and text about client status. The user is providing feedback on existing site content, not requesting this image be placed on the site.",
+      "fileName": "screenshot-2026-11-28T04-03-49.jpg",
+      "classifiedAt": 1795838762071,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795838630120_file_X5VmqyvwrS.jpg"
     }
   ]
 }
