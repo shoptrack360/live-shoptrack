@@ -14288,6 +14288,29 @@
       "classifiedAt": 1795903700305,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795903679031_file_KgfLkq8pEV.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "Learn the basics of Cloud SQL",
+        "CPU utilization",
+        "Health issues",
+        "Suggested actions",
+        "Service accounts",
+        "Operations and logs"
+      ],
+      "summary": "A technical documentation or dashboard screenshot showing Cloud SQL configuration, monitoring, and troubleshooting interface with multiple sections for database setup, health diagnostics, and operational guidance.",
+      "fileName": "screenshot-2026-11-28T22-12-16.jpg",
+      "classifiedAt": 1795903942907,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795903937249_file_yoKapQp8FN.jpg"
     }
   ]
 }
