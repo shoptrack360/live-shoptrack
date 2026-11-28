@@ -14116,6 +14116,22 @@
       "classifiedAt": 1795852306952,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795852276884_file_Z2rLM1X5fC.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google search results page for 'cloud build' showing product listings, documentation, and tutorials. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-28T16-18-45.jpg",
+      "classifiedAt": 1795882730906,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795882725860_file_y7YJHTbe7x.jpg"
     }
   ]
 }
