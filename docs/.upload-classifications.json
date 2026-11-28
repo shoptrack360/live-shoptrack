@@ -14212,6 +14212,22 @@
       "classifiedAt": 1795885180163,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795885144494_file_wvQHtMGh2w.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL search results page showing products, documentation, and marketplace listings. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-28T21-45-15.jpg",
+      "classifiedAt": 1795902320815,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795902316025_file_DzfYLp0Yei.jpg"
     }
   ]
 }
