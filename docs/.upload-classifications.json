@@ -14084,6 +14084,22 @@
       "classifiedAt": 1795839404902,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795839048786_file_KGLP5qqBsr.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a GitHub repository dashboard showing the welcome page, getting started guides, and documentation links. No explicit instruction provided on how to use this file.",
+      "fileName": "screenshot-2026-11-28T07-32-48.jpg",
+      "classifiedAt": 1795851174376,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795851168865_file_TuastAf70Q.jpg"
     }
   ]
 }
