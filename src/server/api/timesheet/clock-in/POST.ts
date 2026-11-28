@@ -112,6 +112,30 @@ export default async function handler(req: Request, res: Response) {
       }
     }
 
+    // ── T-01/W-02 server-side 2-card limit ───────────────────────────────────
+    // After the auto-pause above, count how many open cards this stamp still has.
+    // "Open" = IN PROGRESS with no dateTimeOut (actively running or paused-but-open).
+    // If already at 2, reject — the UI limit is now enforced server-side as well.
+    // Admin/system/owner are exempt (they clock in by name, not stamp, and are
+    // typically doing oversight work rather than holding multiple open tasks).
+    if (rawStamp && !isAdminRole) {
+      const [{ openCount }] = await db
+        .select({ openCount: sql<number>`COUNT(*)` })
+        .from(taskTimesheets)
+        .where(and(
+          eq(taskTimesheets.tenantId, tenant.id),
+          eq(taskTimesheets.stampNumber, rawStamp),
+          eq(taskTimesheets.status, 'IN PROGRESS'),
+          isNull(taskTimesheets.dateTimeOut),
+        ));
+      if (Number(openCount) >= 2) {
+        return res.status(409).json({
+          error: 'Maximum of 2 active cards reached. Clock out or close an existing task before starting a new one.',
+          code: 'MAX_CARDS_REACHED',
+        });
+      }
+    }
+
     // ── SHOP NCR clock-in ─────────────────────────────────────────────────────
     if (mode === 'shop-ncr') {
       const { name, stampNumber, ncrNumber } = req.body;
