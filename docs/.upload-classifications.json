@@ -14260,6 +14260,34 @@
       "classifiedAt": 1795902849390,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795902812135_file_Byg_yNtUIK.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "Learn the basics of Cloud SQL",
+        "Import data",
+        "Create a Cloud SQL instance",
+        "Connect application",
+        "Health checks",
+        "Configuration",
+        "Backups",
+        "Replication",
+        "High availability",
+        "Monitoring",
+        "Operations and logs"
+      ],
+      "summary": "A Cloud SQL documentation or configuration interface showing setup steps, health checks, configuration options, backups, replication, and monitoring features. The user's prompt ('I think it is updating') suggests they are observing a process in progress rather than providing a directive for the file's use.",
+      "fileName": "screenshot-2026-11-28T22-07-58.jpg",
+      "classifiedAt": 1795903700305,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795903679031_file_KgfLkq8pEV.jpg"
     }
   ]
 }
