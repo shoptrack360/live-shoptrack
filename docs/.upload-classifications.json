@@ -14244,6 +14244,22 @@
       "classifiedAt": 1795902410871,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795902405396_file_jHeNOsl5ot.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a form or configuration interface showing multiple sections (Choose a Chart/SFO, set up, Choose alignment and availability, Customize your numbers, etc.) with form fields, dropdowns, and options. The user is reporting a technical issue with saving functionality and error messaging.",
+      "fileName": "screenshot-2026-11-28T21-53-31.jpg",
+      "classifiedAt": 1795902849390,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795902812135_file_Byg_yNtUIK.jpg"
     }
   ]
 }
