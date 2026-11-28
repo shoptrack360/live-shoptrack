@@ -14196,6 +14196,22 @@
       "classifiedAt": 1795885098720,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1795885076074_file_Z7uvmbVRLG.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Build Triggers configuration page showing deployment pipeline setup. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-11-28T16-59-04.jpg",
+      "classifiedAt": 1795885180163,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1795885144494_file_wvQHtMGh2w.jpg"
     }
   ]
 }
