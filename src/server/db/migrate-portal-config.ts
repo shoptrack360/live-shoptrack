@@ -31,7 +31,7 @@ async function migrate() {
       id           INT AUTO_INCREMENT PRIMARY KEY,
       tenant_id    INT          NOT NULL DEFAULT 1,
       config_key   VARCHAR(64)  NOT NULL,
-      config_value TEXT         NOT NULL DEFAULT '{}',
+      config_value TEXT         NOT NULL,
       updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
       UNIQUE KEY uq_portal_config (tenant_id, config_key),
       KEY idx_portal_config_tenant (tenant_id)
