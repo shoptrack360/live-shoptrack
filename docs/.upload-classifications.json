@@ -14651,6 +14651,54 @@
       "classifiedAt": 1796063211996,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796063206556_file_CGo5Njucq7.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run services dashboard showing a deployed container service. No accompanying prompt provided, so intent is ambiguous.",
+      "fileName": "screenshot-2026-11-30T18-33-19.jpg",
+      "classifiedAt": 1796063604948,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796063599651_file_CFVoWyxU99.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL instances dashboard showing health status, configuration details, and database instance information. No accompanying prompt or instruction provided.",
+      "fileName": "screenshot-2026-11-30T18-32-22.jpg",
+      "classifiedAt": 1796063605074,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796063542816_file_oqOUqf_KBO.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run domain mappings configuration interface showing a live-shoptrack-bq project with one domain mapping (shoptrack360.co) routed to a Cloud Run service.",
+      "fileName": "screenshot-2026-11-30T18-31-12.jpg",
+      "classifiedAt": 1796063605582,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796063472524_file_xWpePwXhwK.jpg"
     }
   ]
 }
