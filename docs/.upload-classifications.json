@@ -14603,6 +14603,22 @@
       "classifiedAt": 1796061883123,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796061874651_file__MbTnKGnfk.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL backup restore interface showing configuration options and form fields. User is asking a question about the Instance ID field shown in the interface.",
+      "fileName": "screenshot-2026-11-30T18-10-49.jpg",
+      "classifiedAt": 1796062280277,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796062249529_file_oJOW1EpIve.jpg"
     }
   ]
 }
