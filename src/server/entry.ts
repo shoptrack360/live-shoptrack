@@ -606,52 +606,53 @@ void migratePasscodes();
 void migrateAuditLog();
 
 // ── Wave 2: Secondary tables — staggered to avoid DB connection exhaustion ──
-const W2 = 3000;
-setTimeout(() => void migrateNcr(),                   W2 + 0);
-setTimeout(() => void migrateReceiving(),              W2 + 200);
-setTimeout(() => void migrateStockroom(),              W2 + 400);
-setTimeout(() => void migrateWoTemplates(),            W2 + 600);
-setTimeout(() => void migrateWoSteps(),                W2 + 800);
-setTimeout(() => void migrateQaTracker(),              W2 + 1000);
-setTimeout(() => void migrateEmployeeTraining(),       W2 + 1200);
-setTimeout(() => void migrateNcrSequences(),           W2 + 1400);
-setTimeout(() => void migrateNcrHoursColumns(),        W2 + 1600);
-setTimeout(() => void migrateNcrOrigin(),              W2 + 1800);
-setTimeout(() => void migrateRecNcrEnabled(),          W2 + 2000);
-setTimeout(() => void migrateRecNcrPath(),             W2 + 2200);
+// Each is wrapped so an uncaught error in one cannot crash the process.
+const W2 = 5000;
+setTimeout(() => void migrateNcr().catch((e: unknown) => console.warn('[entry] migrateNcr skipped:', String(e))),                         W2 + 0);
+setTimeout(() => void migrateReceiving().catch((e: unknown) => console.warn('[entry] migrateReceiving skipped:', String(e))),               W2 + 300);
+setTimeout(() => void migrateStockroom().catch((e: unknown) => console.warn('[entry] migrateStockroom skipped:', String(e))),               W2 + 600);
+setTimeout(() => void migrateWoTemplates().catch((e: unknown) => console.warn('[entry] migrateWoTemplates skipped:', String(e))),           W2 + 900);
+setTimeout(() => void migrateWoSteps().catch((e: unknown) => console.warn('[entry] migrateWoSteps skipped:', String(e))),                   W2 + 1200);
+setTimeout(() => void migrateQaTracker().catch((e: unknown) => console.warn('[entry] migrateQaTracker skipped:', String(e))),               W2 + 1500);
+setTimeout(() => void migrateEmployeeTraining().catch((e: unknown) => console.warn('[entry] migrateEmployeeTraining skipped:', String(e))), W2 + 1800);
+setTimeout(() => void migrateNcrSequences().catch((e: unknown) => console.warn('[entry] migrateNcrSequences skipped:', String(e))),         W2 + 2100);
+setTimeout(() => void migrateNcrHoursColumns().catch((e: unknown) => console.warn('[entry] migrateNcrHoursColumns skipped:', String(e))),   W2 + 2400);
+setTimeout(() => void migrateNcrOrigin().catch((e: unknown) => console.warn('[entry] migrateNcrOrigin skipped:', String(e))),               W2 + 2700);
+setTimeout(() => void migrateRecNcrEnabled().catch((e: unknown) => console.warn('[entry] migrateRecNcrEnabled skipped:', String(e))),       W2 + 3000);
+setTimeout(() => void migrateRecNcrPath().catch((e: unknown) => console.warn('[entry] migrateRecNcrPath skipped:', String(e))),             W2 + 3300);
 
 // ── Wave 3: Column additions — staggered further ──
-const W3 = 8000;
-setTimeout(() => void migrateAircraftDeliveryDate(),   W3 + 0);
-setTimeout(() => void migrateAircraftSummaryUpdatedAt(), W3 + 200);
-setTimeout(() => void migrateAircraftSummaryHours(),   W3 + 400);
-setTimeout(() => void migrateTasksPlannedProductivity(), W3 + 600);
-setTimeout(() => void migrateTaskRevHistory(),         W3 + 800);
-setTimeout(() => void migrateDatastream(),             W3 + 1000);
-setTimeout(() => void migrateTenantsContact(),         W3 + 1200);
-setTimeout(() => void migrateSupportIssues(),          W3 + 1400);
-setTimeout(() => void migrateInventoryStages(),        W3 + 1600);
-setTimeout(() => void migrateInventorySummaryCols(),   W3 + 1800);
-setTimeout(() => void migrateInventoryWoImported(),    W3 + 2000);
-setTimeout(() => void migrateQaPhoto(),                W3 + 2200);
-setTimeout(() => void migratePasskeys(),               W3 + 2400);
-setTimeout(() => void migrateTaskPlanningRevLevel(),   W3 + 2600);
-setTimeout(() => void migrateWorkOrdersRevLevel(),     W3 + 2800);
-setTimeout(() => void migrateCounterSeeds(),           W3 + 3000);
-setTimeout(() => void migrateBqWatermarks(),           W3 + 3200);
-setTimeout(() => void migrateNcrPhotos(),              W3 + 3400);
+const W3 = 12000;
+setTimeout(() => void migrateAircraftDeliveryDate().catch((e: unknown) => console.warn('[entry] migrateAircraftDeliveryDate skipped:', String(e))),         W3 + 0);
+setTimeout(() => void migrateAircraftSummaryUpdatedAt().catch((e: unknown) => console.warn('[entry] migrateAircraftSummaryUpdatedAt skipped:', String(e))), W3 + 300);
+setTimeout(() => void migrateAircraftSummaryHours().catch((e: unknown) => console.warn('[entry] migrateAircraftSummaryHours skipped:', String(e))),         W3 + 600);
+setTimeout(() => void migrateTasksPlannedProductivity().catch((e: unknown) => console.warn('[entry] migrateTasksPlannedProductivity skipped:', String(e))), W3 + 900);
+setTimeout(() => void migrateTaskRevHistory().catch((e: unknown) => console.warn('[entry] migrateTaskRevHistory skipped:', String(e))),                     W3 + 1200);
+setTimeout(() => void migrateDatastream().catch((e: unknown) => console.warn('[entry] migrateDatastream skipped:', String(e))),                             W3 + 1500);
+setTimeout(() => void migrateTenantsContact().catch((e: unknown) => console.warn('[entry] migrateTenantsContact skipped:', String(e))),                     W3 + 1800);
+setTimeout(() => void migrateSupportIssues().catch((e: unknown) => console.warn('[entry] migrateSupportIssues skipped:', String(e))),                       W3 + 2100);
+setTimeout(() => void migrateInventoryStages().catch((e: unknown) => console.warn('[entry] migrateInventoryStages skipped:', String(e))),                   W3 + 2400);
+setTimeout(() => void migrateInventorySummaryCols().catch((e: unknown) => console.warn('[entry] migrateInventorySummaryCols skipped:', String(e))),         W3 + 2700);
+setTimeout(() => void migrateInventoryWoImported().catch((e: unknown) => console.warn('[entry] migrateInventoryWoImported skipped:', String(e))),           W3 + 3000);
+setTimeout(() => void migrateQaPhoto().catch((e: unknown) => console.warn('[entry] migrateQaPhoto skipped:', String(e))),                                   W3 + 3300);
+setTimeout(() => void migratePasskeys().catch((e: unknown) => console.warn('[entry] migratePasskeys skipped:', String(e))),                                 W3 + 3600);
+setTimeout(() => void migrateTaskPlanningRevLevel().catch((e: unknown) => console.warn('[entry] migrateTaskPlanningRevLevel skipped:', String(e))),         W3 + 3900);
+setTimeout(() => void migrateWorkOrdersRevLevel().catch((e: unknown) => console.warn('[entry] migrateWorkOrdersRevLevel skipped:', String(e))),             W3 + 4200);
+setTimeout(() => void migrateCounterSeeds().catch((e: unknown) => console.warn('[entry] migrateCounterSeeds skipped:', String(e))),                         W3 + 4500);
+setTimeout(() => void migrateBqWatermarks().catch((e: unknown) => console.warn('[entry] migrateBqWatermarks skipped:', String(e))),                         W3 + 4800);
+setTimeout(() => void migrateNcrPhotos().catch((e: unknown) => console.warn('[entry] migrateNcrPhotos skipped:', String(e))),                               W3 + 5100);
 
 // ── Wave 4: Raw-connection migrations — run last ──
-const W4 = 18000;
-setTimeout(() => void migrateBaselineSnapshots(),      W4 + 0);
-setTimeout(() => void migrateKpiEvents(),              W4 + 500);
-setTimeout(() => void migrateProductStructures(),      W4 + 1000);
-setTimeout(() => void migrateWoRevToTeamHours(),       W4 + 1500);
-setTimeout(() => void migrateWorkOrdersColumns(),      W4 + 2000);
-setTimeout(() => void migrateProductLines(),           W4 + 3000);
-setTimeout(() => void migratePortalConfig(),           W4 + 4000);
-setTimeout(() => void migrateDeliveryWorkforce(),      W4 + 5000);
-setTimeout(() => void migratePerformanceIndexes(),     W4 + 6000);
+const W4 = 25000;
+setTimeout(() => void migrateBaselineSnapshots().catch((e: unknown) => console.warn('[entry] migrateBaselineSnapshots skipped:', String(e))),   W4 + 0);
+setTimeout(() => void migrateKpiEvents().catch((e: unknown) => console.warn('[entry] migrateKpiEvents skipped:', String(e))),                   W4 + 1000);
+setTimeout(() => void migrateProductStructures().catch((e: unknown) => console.warn('[entry] migrateProductStructures skipped:', String(e))),   W4 + 2000);
+setTimeout(() => void migrateWoRevToTeamHours().catch((e: unknown) => console.warn('[entry] migrateWoRevToTeamHours skipped:', String(e))),     W4 + 3000);
+setTimeout(() => void migrateWorkOrdersColumns().catch((e: unknown) => console.warn('[entry] migrateWorkOrdersColumns skipped:', String(e))),   W4 + 4000);
+setTimeout(() => void migrateProductLines().catch((e: unknown) => console.warn('[entry] migrateProductLines skipped:', String(e))),             W4 + 5000);
+setTimeout(() => void migratePortalConfig().catch((e: unknown) => console.warn('[entry] migratePortalConfig skipped:', String(e))),             W4 + 6000);
+setTimeout(() => void migrateDeliveryWorkforce().catch((e: unknown) => console.warn('[entry] migrateDeliveryWorkforce skipped:', String(e))),   W4 + 7000);
+setTimeout(() => void migratePerformanceIndexes().catch((e: unknown) => console.warn('[entry] migratePerformanceIndexes skipped:', String(e))), W4 + 8000);
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";
