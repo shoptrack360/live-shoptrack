@@ -14587,6 +14587,22 @@
       "classifiedAt": 1796049672781,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796049666217_file_7z2OcC-pQ0.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL Backups management interface showing backup tiers, instance status, and backup history. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-30T18-04-34.jpg",
+      "classifiedAt": 1796061883123,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796061874651_file__MbTnKGnfk.jpg"
     }
   ]
 }
