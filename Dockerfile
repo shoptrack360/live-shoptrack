@@ -1,3 +1,4 @@
+# ShopTrack 360 — GCP Cloud Run deployment
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
 FROM node:20-alpine AS builder
 
