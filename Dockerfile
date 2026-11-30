@@ -1,39 +1,44 @@
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
-FROM node:22-alpine AS builder
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
-# Copy package files
-COPY package.json package-lock.json* ./
+# Copy dependency manifests first for layer caching
+COPY package.json package-lock.json* yarn.lock* ./
 
-# Install all dependencies (including dev for build)
-RUN npm install
+# Install all dependencies (including devDependencies needed for build)
+RUN npm install --frozen-lockfile 2>/dev/null || npm install
 
-# Copy source
+# Copy source code
 COPY . .
 
-# Build client + server bundles
+# Build the app (client + SSR server bundle)
 RUN npm run build
 
 # ─── Stage 2: Production ──────────────────────────────────────────────────────
-FROM node:22-alpine AS runner
+FROM node:20-alpine AS production
 
 WORKDIR /app
 
-# Install only production dependencies
-COPY package.json package-lock.json* ./
-RUN npm install --omit=dev
+# Copy dependency manifests
+COPY package.json package-lock.json* yarn.lock* ./
 
-# Copy built artifacts from builder
+# Install production dependencies only
+RUN npm install --omit=dev --frozen-lockfile 2>/dev/null || npm install --omit=dev
+
+# Copy built output from builder stage
 COPY --from=builder /app/dist ./dist
 
-# Create upload directory
-RUN mkdir -p /tmp/uploads
+# Copy secrets adapter (needed at runtime)
+COPY --from=builder /app/airo-secrets ./airo-secrets
+COPY --from=builder /app/gcp-secrets ./gcp-secrets
 
-# Cloud Run sets PORT env var; default to 8080
+# Cloud Run sets PORT env var — default to 8080
 ENV PORT=8080
+ENV HOST=0.0.0.0
 ENV NODE_ENV=production
 
 EXPOSE 8080
 
+# Run the SSR server bundle
 CMD ["node", "dist/server.bundle.mjs"]
