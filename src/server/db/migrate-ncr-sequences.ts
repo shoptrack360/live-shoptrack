@@ -34,7 +34,7 @@ export async function migrateNcrSequences(): Promise<void> {
       `);
       console.log('[migrate-ncr-sequences] ncr_workflow.source column added');
     } catch {
-      // already exists
+      // already exists or table not yet created — skip
     }
 
     // 3. ncr_workflow.linked_ri_id
@@ -45,7 +45,7 @@ export async function migrateNcrSequences(): Promise<void> {
       `);
       console.log('[migrate-ncr-sequences] ncr_workflow.linked_ri_id column added');
     } catch {
-      // already exists
+      // already exists or table not yet created — skip
     }
 
     // 4. receiving_log.ri_number
