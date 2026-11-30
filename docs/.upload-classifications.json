@@ -14555,6 +14555,22 @@
       "classifiedAt": 1796008581721,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796008575887_file_8lN9PhKXSA.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of Google Cloud Console showing the Load Balancing interface. No accompanying prompt provided, so intent is ambiguous.",
+      "fileName": "screenshot-2026-11-30T03-22-16.jpg",
+      "classifiedAt": 1796008954416,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796008936390_file_jCvcyCA7Il.jpg"
     }
   ]
 }
