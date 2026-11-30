@@ -14757,6 +14757,22 @@
       "classifiedAt": 1796071453910,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796070906436_file_6aNX80gEh4.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a server error log or database monitoring dashboard showing timeout and connection errors across multiple modules, with timestamps and error codes. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-11-30T21-04-10.jpg",
+      "classifiedAt": 1796072656630,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796072651228_file_znC5mhLdhg.jpg"
     }
   ]
 }

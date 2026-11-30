@@ -631,7 +631,7 @@ setTimeout(() => void migrateTaskRevHistory().catch((e: unknown) => console.warn
 setTimeout(() => void migrateDatastream().catch((e: unknown) => console.warn('[entry] migrateDatastream skipped:', String(e))),                             W3 + 1500);
 setTimeout(() => void migrateTenantsContact().catch((e: unknown) => console.warn('[entry] migrateTenantsContact skipped:', String(e))),                     W3 + 1800);
 setTimeout(() => void migrateSupportIssues().catch((e: unknown) => console.warn('[entry] migrateSupportIssues skipped:', String(e))),                       W3 + 2100);
-setTimeout(() => void migrateInventoryStages().catch((e: unknown) => console.warn('[entry] migrateInventoryStages skipped:', String(e))),                   W3 + 2400);
+setTimeout(() => void migrateInventoryStages().catch((e: unknown) => console.warn('[entry] migrateInventoryStages skipped:', String(e))),                   W3 + 5400);
 setTimeout(() => void migrateInventorySummaryCols().catch((e: unknown) => console.warn('[entry] migrateInventorySummaryCols skipped:', String(e))),         W3 + 2700);
 setTimeout(() => void migrateInventoryWoImported().catch((e: unknown) => console.warn('[entry] migrateInventoryWoImported skipped:', String(e))),           W3 + 3000);
 setTimeout(() => void migrateQaPhoto().catch((e: unknown) => console.warn('[entry] migrateQaPhoto skipped:', String(e))),                                   W3 + 3300);
