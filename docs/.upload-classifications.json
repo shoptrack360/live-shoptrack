@@ -14412,6 +14412,22 @@
       "classifiedAt": 1796005562266,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796005528630_file__M1n0U3Rtg.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a DNS propagation checker tool interface showing a world map with server status indicators. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-11-30T02-31-29.jpg",
+      "classifiedAt": 1796005895071,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796005889897_file_ZIE2SlFJeS.jpg"
     }
   ]
 }
