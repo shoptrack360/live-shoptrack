@@ -14364,6 +14364,22 @@
       "classifiedAt": 1796003324823,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796003318870_file_F4F9QxdbfV.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run domain mappings configuration interface showing a domain (shoptrack360.com) mapped to a Cloud Run service. This is a technical infrastructure/deployment reference with no visual design or content structure guidance.",
+      "fileName": "screenshot-2026-11-30T01-52-00.jpg",
+      "classifiedAt": 1796003525698,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796003520651_file_Zw5Fc7FBhx.jpg"
     }
   ]
 }
