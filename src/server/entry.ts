@@ -596,52 +596,62 @@ app.get("/api/wo-tracker/wo-steps", wo_tracker__wo_steps__get);
 
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
-void migrateCoreTables(); // MUST run first — creates base tables for all subsequent ALTERs
+// ── Wave 1: Core tables — must run immediately (server cannot function without these) ──
+void migrateCoreTables();
 void migrateTenants();
 void migrateTenantDomains();
 void migrateLockout();
-void migrateAuditLog();
 void migrateSuperAdmin();
 void migratePasscodes();
-void migrateCounterSeeds();
-void migrateRecNcrEnabled();
-void migrateReceiving();
-void migrateStockroom();
-void migrateEmployeeTraining();
-void migrateWoTemplates();
-void migrateWoSteps();
-void migrateNcr();
-void migrateAircraftDeliveryDate();
-void migrateAircraftSummaryUpdatedAt();
-void migrateAircraftSummaryHours();
-void migrateTasksPlannedProductivity();
-void migrateNcrHoursColumns();
-void migrateTaskRevHistory();
-void migrateDatastream();
-void migrateTenantsContact();
-void migrateQaTracker();
-void migrateSupportIssues();
-void migrateInventoryStages();
-void migrateInventorySummaryCols();
-void migrateInventoryWoImported();
-void migrateQaPhoto();
-void migratePasskeys();
-void migrateTaskPlanningRevLevel();
-void migrateNcrSequences();
-void migrateWorkOrdersRevLevel();
-void migrateWorkOrdersColumns();
-void migrateBaselineSnapshots();
-void migrateKpiEvents();
-void migrateProductStructures();
-void migratePerformanceIndexes();
-void migrateProductLines();
-void migratePortalConfig();
-void migrateDeliveryWorkforce();
-void migrateWoRevToTeamHours();
-void migrateNcrOrigin();
-void migrateRecNcrPath();
-void migrateNcrPhotos();
-void migrateBqWatermarks();
+void migrateAuditLog();
+
+// ── Wave 2: Secondary tables — staggered to avoid DB connection exhaustion ──
+const W2 = 3000;
+setTimeout(() => void migrateNcr(),                   W2 + 0);
+setTimeout(() => void migrateReceiving(),              W2 + 200);
+setTimeout(() => void migrateStockroom(),              W2 + 400);
+setTimeout(() => void migrateWoTemplates(),            W2 + 600);
+setTimeout(() => void migrateWoSteps(),                W2 + 800);
+setTimeout(() => void migrateQaTracker(),              W2 + 1000);
+setTimeout(() => void migrateEmployeeTraining(),       W2 + 1200);
+setTimeout(() => void migrateNcrSequences(),           W2 + 1400);
+setTimeout(() => void migrateNcrHoursColumns(),        W2 + 1600);
+setTimeout(() => void migrateNcrOrigin(),              W2 + 1800);
+setTimeout(() => void migrateRecNcrEnabled(),          W2 + 2000);
+setTimeout(() => void migrateRecNcrPath(),             W2 + 2200);
+
+// ── Wave 3: Column additions — staggered further ──
+const W3 = 8000;
+setTimeout(() => void migrateAircraftDeliveryDate(),   W3 + 0);
+setTimeout(() => void migrateAircraftSummaryUpdatedAt(), W3 + 200);
+setTimeout(() => void migrateAircraftSummaryHours(),   W3 + 400);
+setTimeout(() => void migrateTasksPlannedProductivity(), W3 + 600);
+setTimeout(() => void migrateTaskRevHistory(),         W3 + 800);
+setTimeout(() => void migrateDatastream(),             W3 + 1000);
+setTimeout(() => void migrateTenantsContact(),         W3 + 1200);
+setTimeout(() => void migrateSupportIssues(),          W3 + 1400);
+setTimeout(() => void migrateInventoryStages(),        W3 + 1600);
+setTimeout(() => void migrateInventorySummaryCols(),   W3 + 1800);
+setTimeout(() => void migrateInventoryWoImported(),    W3 + 2000);
+setTimeout(() => void migrateQaPhoto(),                W3 + 2200);
+setTimeout(() => void migratePasskeys(),               W3 + 2400);
+setTimeout(() => void migrateTaskPlanningRevLevel(),   W3 + 2600);
+setTimeout(() => void migrateWorkOrdersRevLevel(),     W3 + 2800);
+setTimeout(() => void migrateCounterSeeds(),           W3 + 3000);
+setTimeout(() => void migrateBqWatermarks(),           W3 + 3200);
+setTimeout(() => void migrateNcrPhotos(),              W3 + 3400);
+
+// ── Wave 4: Raw-connection migrations — run last ──
+const W4 = 18000;
+setTimeout(() => void migrateBaselineSnapshots(),      W4 + 0);
+setTimeout(() => void migrateKpiEvents(),              W4 + 500);
+setTimeout(() => void migrateProductStructures(),      W4 + 1000);
+setTimeout(() => void migrateWoRevToTeamHours(),       W4 + 1500);
+setTimeout(() => void migrateWorkOrdersColumns(),      W4 + 2000);
+setTimeout(() => void migrateProductLines(),           W4 + 3000);
+setTimeout(() => void migratePortalConfig(),           W4 + 4000);
+setTimeout(() => void migrateDeliveryWorkforce(),      W4 + 5000);
+setTimeout(() => void migratePerformanceIndexes(),     W4 + 6000);
 
 // ── Schedulers ────────────────────────────────────────────────────────────────
 import { startDailyReportScheduler } from "./api/admin/planning-report/scheduler";

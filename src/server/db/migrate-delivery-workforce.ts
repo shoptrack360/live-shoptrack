@@ -18,20 +18,21 @@ import { getDatabaseCredentials } from './config-gcp.js';
 import mysql from 'mysql2/promise';
 
 export async function migrateDeliveryWorkforce(): Promise<void> {
-  const creds = getDatabaseCredentials();
-  const conn = await mysql.createConnection({
-    host: creds.host,
-    port: creds.port,
-    user: creds.user,
-    password: creds.password,
-    database: creds.database,
-    ssl: { rejectUnauthorized: false },
-  });
-
+  let conn: mysql.Connection | null = null;
   try {
+    const creds = getDatabaseCredentials();
+    conn = await mysql.createConnection({
+      host: creds.host,
+      port: creds.port,
+      user: creds.user,
+      password: creds.password,
+      database: creds.database,
+      ssl: { rejectUnauthorized: false },
+    });
+
     // ── Helper ────────────────────────────────────────────────────────────────
     async function colExists(table: string, col: string): Promise<boolean> {
-      const [rows] = await conn.execute(
+      const [rows] = await conn!.execute(
         `SELECT COUNT(*) AS cnt
          FROM information_schema.COLUMNS
          WHERE TABLE_SCHEMA = DATABASE()
@@ -106,8 +107,8 @@ export async function migrateDeliveryWorkforce(): Promise<void> {
 
     console.log('[migrate-delivery-workforce] All Phase 1 migrations complete');
   } catch (err) {
-    console.error('[migrate-delivery-workforce] Migration failed:', String(err));
+    console.warn('[migrate-delivery-workforce] skipped (non-fatal):', String(err));
   } finally {
-    await conn.end();
+    if (conn) { try { await conn.end(); } catch { /* ignore */ } }
   }
 }
