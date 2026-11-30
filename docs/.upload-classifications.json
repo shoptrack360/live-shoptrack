@@ -14396,6 +14396,22 @@
       "classifiedAt": 1796004825076,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796004798665_file_oNnINpXftK.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a domain management interface showing a DNS records form with AAAA record entries. User is reporting a technical issue with saving AAAA records.",
+      "fileName": "screenshot-2026-11-30T02-25-28.jpg",
+      "classifiedAt": 1796005562266,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796005528630_file__M1n0U3Rtg.jpg"
     }
   ]
 }
