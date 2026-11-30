@@ -14539,6 +14539,22 @@
       "classifiedAt": 1796008149728,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796008026510_file_lctNrxWvEk.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Network Services load balancing dashboard showing load balancer configurations and status. No accompanying prompt provided to indicate intended use.",
+      "fileName": "screenshot-2026-11-30T03-16-15.jpg",
+      "classifiedAt": 1796008581721,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796008575887_file_8lN9PhKXSA.jpg"
     }
   ]
 }
