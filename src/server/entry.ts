@@ -596,14 +596,15 @@ app.get("/api/wo-tracker/wo-steps", wo_tracker__wo_steps__get);
 
 // Seed a default admin account if the users table is empty (fresh deployment)
 seedOwnerIfEmpty();
-// ── Wave 1: Core tables — must run immediately (server cannot function without these) ──
-void migrateCoreTables();
-void migrateTenants();
-void migrateTenantDomains();
-void migrateLockout();
-void migrateSuperAdmin();
-void migratePasscodes();
-void migrateAuditLog();
+// ── Wave 1: Core tables — deferred 1s so server listens first (Cloud Run health check) ──
+const W1 = 1000;
+setTimeout(() => void migrateCoreTables().catch((e: unknown) => console.warn('[entry] migrateCoreTables skipped:', String(e))),     W1 + 0);
+setTimeout(() => void migrateTenants().catch((e: unknown) => console.warn('[entry] migrateTenants skipped:', String(e))),           W1 + 200);
+setTimeout(() => void migrateTenantDomains().catch((e: unknown) => console.warn('[entry] migrateTenantDomains skipped:', String(e))), W1 + 400);
+setTimeout(() => void migrateLockout().catch((e: unknown) => console.warn('[entry] migrateLockout skipped:', String(e))),           W1 + 600);
+setTimeout(() => void migrateSuperAdmin().catch((e: unknown) => console.warn('[entry] migrateSuperAdmin skipped:', String(e))),     W1 + 800);
+setTimeout(() => void migratePasscodes().catch((e: unknown) => console.warn('[entry] migratePasscodes skipped:', String(e))),       W1 + 1000);
+setTimeout(() => void migrateAuditLog().catch((e: unknown) => console.warn('[entry] migrateAuditLog skipped:', String(e))),         W1 + 1200);
 
 // ── Wave 2: Secondary tables — staggered to avoid DB connection exhaustion ──
 // Each is wrapped so an uncaught error in one cannot crash the process.
@@ -1035,6 +1036,8 @@ if (import.meta.env.PROD) {
 		process.exit(1);
 	}
 	const host = process.env.HOST || "0.0.0.0";
+	// Start listening IMMEDIATELY so Cloud Run health checks pass before
+	// background migrations finish. All migrations run after the server is up.
 	const server = app.listen(port, host, () => {
 		console.log(`Server listening on http://${host}:${port}`);
 	});
