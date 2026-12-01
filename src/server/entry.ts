@@ -375,6 +375,9 @@ app.use('/api/admin/planner-auth', authLimiter);
 app.use('/api/tenant-admin/auth', authLimiter);
 app.use('/api', apiLimiter);
 
+// Health check — must respond instantly for Cloud Run startup probe
+app.get('/healthz', (_req, res) => { res.status(200).json({ ok: true }); });
+
 // <api-registrations>
 app.get("/api/admin/access", admin__access__get);
 app.post("/api/admin/access", admin__access__post);
