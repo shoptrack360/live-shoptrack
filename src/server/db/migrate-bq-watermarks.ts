@@ -15,6 +15,7 @@ export async function migrateBqWatermarks(): Promise<void> {
     host: creds.host, port: creds.port, user: creds.user,
     password: creds.password, database: creds.database,
     ssl: { rejectUnauthorized: false },
+    connectTimeout: 10000,
   });
   try {
     await conn.execute(`
