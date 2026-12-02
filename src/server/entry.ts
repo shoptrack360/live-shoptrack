@@ -131,6 +131,7 @@ import admin__work_orders__id__delete from "./api/admin/work-orders/[id]/DELETE"
 import admin__work_orders__id__put from "./api/admin/work-orders/[id]/PUT";
 import contact__post from "./api/contact/POST";
 import datastream__notify__post from "./api/datastream/notify/POST";
+import diag__ncr_schema__get from "./api/diag/ncr-schema/GET";
 import export__aircraft__get from "./api/export/aircraft/GET";
 import export__inventory_tracker__get from "./api/export/inventory-tracker/GET";
 import export__ncr_log__get from "./api/export/ncr-log/GET";
@@ -454,6 +455,7 @@ app.delete("/api/admin/work-orders/:id", admin__work_orders__id__delete);
 app.put("/api/admin/work-orders/:id", admin__work_orders__id__put);
 app.post("/api/contact", contact__post);
 app.post("/api/datastream/notify", datastream__notify__post);
+app.get("/api/diag/ncr-schema", diag__ncr_schema__get);
 app.get("/api/export/aircraft", export__aircraft__get);
 app.get("/api/export/inventory-tracker", export__inventory_tracker__get);
 app.get("/api/export/ncr-log", export__ncr_log__get);
