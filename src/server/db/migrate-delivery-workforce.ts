@@ -28,6 +28,7 @@ export async function migrateDeliveryWorkforce(): Promise<void> {
       password: creds.password,
       database: creds.database,
       ssl: { rejectUnauthorized: false },
+      connectTimeout: 10000,
     });
 
     // ── Helper ────────────────────────────────────────────────────────────────
