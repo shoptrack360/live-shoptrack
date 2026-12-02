@@ -14821,6 +14821,22 @@
       "classifiedAt": 1796180223915,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796180218814_file_f8ns4a60xt.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run service deployment dashboard showing traffic migration status and revision history for a live application. This is a technical infrastructure/deployment reference with no design or content implications for a website build.",
+      "fileName": "screenshot-2026-12-02T02-59-43.jpg",
+      "classifiedAt": 1796180389064,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796180383711_file_eVkPMEro_u.jpg"
     }
   ]
 }
