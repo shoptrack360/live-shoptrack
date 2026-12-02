@@ -14837,6 +14837,22 @@
       "classifiedAt": 1796180389064,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796180383711_file_eVkPMEro_u.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run service deployment dashboard showing multiple failed container revisions. This is a technical troubleshooting reference, not a website design asset.",
+      "fileName": "screenshot-2026-12-02T03-01-19.jpg",
+      "classifiedAt": 1796180518081,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796180479723_file_oVV8zcKAUG.jpg"
     }
   ]
 }
