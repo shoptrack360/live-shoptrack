@@ -20,6 +20,7 @@ export async function migrateInventoryWoImported(): Promise<void> {
     password: creds.password,
     database: creds.database,
     ssl: { rejectUnauthorized: false },
+      connectTimeout: 10000,
   });
 
   const [rows] = await conn.execute<mysql.RowDataPacket[]>(
