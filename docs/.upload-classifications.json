@@ -14789,6 +14789,22 @@
       "classifiedAt": 1796076337474,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796076331668_file_wg0wLHFsan.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a deployment/traffic management dashboard showing revision history and traffic distribution. User is sharing this as a reference to document a configuration change they made.",
+      "fileName": "screenshot-2026-12-02T02-52-07.jpg",
+      "classifiedAt": 1796179974504,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796179927564_file_BQjkr6KLvM.jpg"
     }
   ]
 }
