@@ -14853,6 +14853,22 @@
       "classifiedAt": 1796180518081,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796180479723_file_oVV8zcKAUG.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A Google Cloud Run service deployment screenshot showing a failed traffic routing status for the shoptrack360 service. This is a technical infrastructure/debugging reference, not a website design asset.",
+      "fileName": "screenshot-2026-12-02T03-03-29.jpg",
+      "classifiedAt": 1796180646709,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796180479723_file_oVV8zcKAUG.jpg"
     }
   ]
 }
