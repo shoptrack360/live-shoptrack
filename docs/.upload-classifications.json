@@ -14805,6 +14805,22 @@
       "classifiedAt": 1796179974504,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796179927564_file_BQjkr6KLvM.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run service dashboard showing deployment status, error logs, and revision history for a service called 'shoptrack360'. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-02T02-56-58.jpg",
+      "classifiedAt": 1796180223915,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796180218814_file_f8ns4a60xt.jpg"
     }
   ]
 }
