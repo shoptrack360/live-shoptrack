@@ -15429,6 +15429,22 @@
       "classifiedAt": 1796318716865,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796318608057_file_DEIIoAl5F6.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Cloud Workstations management dashboard showing workstation status, configuration details, and a list of all workstations. User is referencing this to discuss a storage/technical issue.",
+      "fileName": "screenshot-2026-12-03T19-46-45.jpg",
+      "classifiedAt": 1796327212437,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796327099765_file_EpxtadIn2n.jpg"
     }
   ]
 }
