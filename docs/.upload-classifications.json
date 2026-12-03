@@ -15733,6 +15733,22 @@
       "classifiedAt": 1796341242745,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796341219955_file_mS9_oNAOLF.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud IDE (likely Cloud Shell or similar development environment) showing a welcome page with file explorer, start options, and walkthroughs. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-03T23-44-37.jpg",
+      "classifiedAt": 1796341483721,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796341478186_file_3yq8o7j_1Y.jpg"
     }
   ]
 }
