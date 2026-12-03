@@ -15797,6 +15797,22 @@
       "classifiedAt": 1796341881258,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796341873291_file_dTF0x0mHo9.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of Google Cloud Code IDE welcome page showing file explorer, start options, and walkthroughs. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-03T23-53-40.jpg",
+      "classifiedAt": 1796342028568,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796342020992_file_1lZUK4dI2u.jpg"
     }
   ]
 }
