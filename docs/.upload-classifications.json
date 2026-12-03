@@ -15509,6 +15509,22 @@
       "classifiedAt": 1796329810004,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796329805135_file_C9J2BY7YBr.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Workstations API management console showing quotas and system limits. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-12-03T20-32-47.jpg",
+      "classifiedAt": 1796329973229,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796329967838_file_ok3lsPQNtb.jpg"
     }
   ]
 }
