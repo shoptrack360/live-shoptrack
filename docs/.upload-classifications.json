@@ -14869,6 +14869,22 @@
       "classifiedAt": 1796180646709,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796180479723_file_oVV8zcKAUG.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of Google Cloud Artifact Registry showing two Docker repositories. The user is asking a question about why there are two entries, suggesting a potential configuration issue.",
+      "fileName": "screenshot-2026-12-03T01-58-54.jpg",
+      "classifiedAt": 1796263158523,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796263134512_file_jb9Dez71bG.jpg"
     }
   ]
 }
