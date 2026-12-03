@@ -15461,6 +15461,22 @@
       "classifiedAt": 1796328040753,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796328023828_file__KepEg6L4A.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Console quotas and system limits dashboard for a project, showing API usage metrics and resource allocation. This is a technical reference document with no direct website-building application.",
+      "fileName": "screenshot-2026-12-03T20-13-13.jpg",
+      "classifiedAt": 1796328798911,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796328793421_file_t7EDAwtqjI.jpg"
     }
   ]
 }
