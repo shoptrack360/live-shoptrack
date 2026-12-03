@@ -15701,6 +15701,22 @@
       "classifiedAt": 1796340858141,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796340852403_file_JJdPIXx8hM.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a code editor (Google Cloud Code/IDE) showing a welcome page with file explorer, start options, and walkthroughs. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-03T23-39-15.jpg",
+      "classifiedAt": 1796341161012,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796341155662_file_QbvSVQ3re0.jpg"
     }
   ]
 }
