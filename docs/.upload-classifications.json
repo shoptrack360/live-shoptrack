@@ -15589,6 +15589,22 @@
       "classifiedAt": 1796338818056,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796338811253_file_eKlYjDC1qj.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of Google Cloud DNS management interface showing zone configuration and DNS settings. No accompanying prompt provided to indicate intended use.",
+      "fileName": "screenshot-2026-12-03T23-03-12.jpg",
+      "classifiedAt": 1796339001035,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796338993922_file_Q4W1Jvkurm.jpg"
     }
   ]
 }
