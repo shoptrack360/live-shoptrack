@@ -15525,6 +15525,22 @@
       "classifiedAt": 1796329973229,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796329967838_file_ok3lsPQNtb.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud BigQuery interface showing dataset configuration and table organization. User is seeking clarification on data structure, not requesting any website build or asset placement.",
+      "fileName": "screenshot-2026-12-03T22-37-45.jpg",
+      "classifiedAt": 1796337557671,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796337465644_file_voj-xlSbwj.jpg"
     }
   ]
 }
