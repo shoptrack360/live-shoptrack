@@ -15349,6 +15349,22 @@
       "classifiedAt": 1796316702345,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796316695690_file_RjHfDcxem6.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Secret Manager interface showing database host secret versions and their management status. This is a technical infrastructure/backend configuration image with no web design or content relevance.",
+      "fileName": "screenshot-2026-12-03T16-53-52.jpg",
+      "classifiedAt": 1796316837799,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796316832366_file_whXJ2g9GW3.jpg"
     }
   ]
 }
