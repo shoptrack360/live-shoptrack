@@ -15269,6 +15269,22 @@
       "classifiedAt": 1796300878929,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796300873264_file_YsuWStNcIs.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A detailed design specification or form/interface documentation showing multiple sections, fields, buttons, and configuration options. The user is referencing specific steps or UI elements within this spec to clarify a discrepancy.",
+      "fileName": "screenshot-2026-12-03T16-23-26.jpg",
+      "classifiedAt": 1796315016296,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796315006463_file_6vzwzvM-jX.jpg"
     }
   ]
 }
