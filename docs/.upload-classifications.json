@@ -15093,6 +15093,22 @@
       "classifiedAt": 1796266829411,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796266824517_file_f5VMMOR1wh.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL management console showing instance monitoring, health issues, and maintenance alerts. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-03T03-07-00.jpg",
+      "classifiedAt": 1796267225317,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796267159008_file_JdiI-jVk_u.jpg"
     }
   ]
 }
