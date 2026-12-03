@@ -15141,6 +15141,22 @@
       "classifiedAt": 1796267947256,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796267942478_file_JRB2-wEe3P.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A detailed technical configuration and specification document for a ShopTrack instance, covering instance info, region availability, machine configuration, storage, connections, security, data protection, maintenance, and query insights. The user is requesting a review of the information's accuracy rather than asking for site generation or asset placement.",
+      "fileName": "screenshot-2026-12-03T11-24-00.jpg",
+      "classifiedAt": 1796297052005,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796297040904_file_h7MpTX8gGZ.jpg"
     }
   ]
 }
