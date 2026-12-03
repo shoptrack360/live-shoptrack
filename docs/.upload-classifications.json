@@ -14949,6 +14949,22 @@
       "classifiedAt": 1796264318590,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796264312789_file__prCpspNi8.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Console dashboard showing a project selection dialog for 'live-shoptrack-bq'. The user's prompt is fragmented and provides no clear directive for how this image should be used in a website build.",
+      "fileName": "screenshot-2026-12-03T02-22-48.jpg",
+      "classifiedAt": 1796264575591,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796264568478_file_7shmhAZL9V.jpg"
     }
   ]
 }
