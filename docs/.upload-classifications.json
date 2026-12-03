@@ -14981,6 +14981,22 @@
       "classifiedAt": 1796264729492,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796264722281_file_8b54I-o-Vd.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run services dashboard showing a deployed container service. No accompanying prompt provided, so intent is ambiguous.",
+      "fileName": "screenshot-2026-12-03T02-26-40.jpg",
+      "classifiedAt": 1796264872662,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796264801271_file_MUkd3-3ugE.jpg"
     }
   ]
 }
