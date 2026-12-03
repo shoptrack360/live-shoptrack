@@ -14901,6 +14901,22 @@
       "classifiedAt": 1796263322663,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796263316693_file_gVicdm20re.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run Services dashboard showing an empty state with no deployed services. The user's prompt indicates this is documentation of a current state rather than a directive for site building.",
+      "fileName": "screenshot-2026-12-03T02-07-25.jpg",
+      "classifiedAt": 1796263662509,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796263646160_file_WSjxmzjkTq.jpg"
     }
   ]
 }
