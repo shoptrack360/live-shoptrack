@@ -15621,6 +15621,22 @@
       "classifiedAt": 1796339194108,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796339187449_file_KgUcJ-1xAI.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of Google Cloud Workstations interface showing workspace management dashboard. No accompanying prompt provided to indicate intended use.",
+      "fileName": "screenshot-2026-12-03T23-12-32.jpg",
+      "classifiedAt": 1796339559426,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796339553435_file_Tibcuke4no.jpg"
     }
   ]
 }
