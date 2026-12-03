@@ -15013,6 +15013,22 @@
       "classifiedAt": 1796264983233,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796264976678_file_HrZp03PBow.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Logs Explorer interface showing application error logs and system events. This is a technical reference document, not a design or content asset for website building.",
+      "fileName": "screenshot-2026-12-03T02-35-30.jpg",
+      "classifiedAt": 1796265338874,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796265331182_file_E8F4P0cPY8.jpg"
     }
   ]
 }
