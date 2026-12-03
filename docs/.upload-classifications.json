@@ -15653,6 +15653,22 @@
       "classifiedAt": 1796339669169,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796339662450_file_jRdRAEgN27.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of Google Cloud Code IDE welcome page showing the development environment interface, file explorer, and onboarding walkthroughs. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-12-03T23-29-41.jpg",
+      "classifiedAt": 1796340588326,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796340581714_file_jc43kcM_2B.jpg"
     }
   ]
 }
