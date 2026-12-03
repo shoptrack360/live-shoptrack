@@ -15301,6 +15301,22 @@
       "classifiedAt": 1796315404995,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796315396986_file_K7FR1IQ16E.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A design specification or documentation screenshot showing form fields, validation rules, warnings, and UI component guidelines with highlighted alert/warning states for reference.",
+      "fileName": "screenshot-2026-12-03T16-34-14.jpg",
+      "classifiedAt": 1796315659036,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796315654473_file_cYwT8ZQ4NB.jpg"
     }
   ]
 }
