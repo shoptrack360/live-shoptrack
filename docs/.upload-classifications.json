@@ -15061,6 +15061,22 @@
       "classifiedAt": 1796266462018,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796266416058_file_AG8VzHr1Ac.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Google Cloud Run service configuration and deployment status for a live application (shoptrack360). Shows YAML service definition, deployment details, and error logs indicating a container startup failure.",
+      "fileName": "screenshot-2026-12-03T02-56-31.jpg",
+      "classifiedAt": 1796266613711,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796266592019_file_oVtRDL6b4a.jpg"
     }
   ]
 }
