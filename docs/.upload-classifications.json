@@ -15445,6 +15445,22 @@
       "classifiedAt": 1796327212437,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796327099765_file_EpxtadIn2n.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Quotas & System Limits page showing an empty quota increase requests table. User is referencing this as a problem to be addressed or resolved.",
+      "fileName": "screenshot-2026-12-03T20-00-23.jpg",
+      "classifiedAt": 1796328040753,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796328023828_file__KepEg6L4A.jpg"
     }
   ]
 }
