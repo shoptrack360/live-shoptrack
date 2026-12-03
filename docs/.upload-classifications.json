@@ -14965,6 +14965,22 @@
       "classifiedAt": 1796264575591,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796264568478_file_7shmhAZL9V.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Platform dashboard showing project info, resources, SQL storage, APIs, billing, monitoring, error reporting, news, and documentation sections. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-12-03T02-25-21.jpg",
+      "classifiedAt": 1796264729492,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796264722281_file_8b54I-o-Vd.jpg"
     }
   ]
 }
