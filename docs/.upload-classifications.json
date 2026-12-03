@@ -15109,6 +15109,22 @@
       "classifiedAt": 1796267225317,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796267159008_file_JdiI-jVk_u.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A detailed technical specification document for a database or backend system, showing configuration metrics, health status, performance graphs, and operational logs. This is a system/infrastructure spec, not a visual design or site structure document.",
+      "fileName": "screenshot-2026-12-03T03-14-13.jpg",
+      "classifiedAt": 1796267658916,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796267653581_file_PYzpYPeuRe.jpg"
     }
   ]
 }
