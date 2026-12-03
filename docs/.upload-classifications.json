@@ -14917,6 +14917,22 @@
       "classifiedAt": 1796263662509,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796263646160_file_WSjxmzjkTq.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a cloud service configuration panel showing endpoint URL, authentication options, and billing settings. This is a technical reference document, not a website design asset.",
+      "fileName": "screenshot-2026-12-03T02-12-13.jpg",
+      "classifiedAt": 1796263939634,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796263933934_file_YgEsm8gerR.jpg"
     }
   ]
 }
