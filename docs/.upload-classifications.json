@@ -15669,6 +15669,22 @@
       "classifiedAt": 1796340588326,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796340581714_file_jc43kcM_2B.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a terminal/console window showing a Google Cloud deployment command for a Shoptrack360 project. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-03T23-32-04.jpg",
+      "classifiedAt": 1796340731179,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796340724773_file_SkEPy_HYEU.jpg"
     }
   ]
 }
