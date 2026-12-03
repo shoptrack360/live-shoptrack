@@ -15317,6 +15317,22 @@
       "classifiedAt": 1796315659036,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796315654473_file_cYwT8ZQ4NB.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL database configuration panel showing networking, security, and connection settings for a MySQL instance. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-12-03T16-40-50.jpg",
+      "classifiedAt": 1796316059321,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796316054391_file_-fspovDZd9.jpg"
     }
   ]
 }
