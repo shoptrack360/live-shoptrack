@@ -15237,6 +15237,22 @@
       "classifiedAt": 1796300550693,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796300544913_file_Ixg6HcMwFW.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a cloud workstations management interface showing a list of workstations with status, ID, configuration, and quick actions. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-12-03T12-24-51.jpg",
+      "classifiedAt": 1796300697655,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796300691931_file_CMYND_HvBl.jpg"
     }
   ]
 }
