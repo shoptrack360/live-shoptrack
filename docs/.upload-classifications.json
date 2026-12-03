@@ -15077,6 +15077,22 @@
       "classifiedAt": 1796266613711,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796266592019_file_oVtRDL6b4a.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Environment configuration file showing database and application settings (NODE_ENV, DB credentials, pool size, owner credentials). This is a backend/infrastructure specification, not a design or content asset.",
+      "fileName": "screenshot-2026-12-03T03-00-24.jpg",
+      "classifiedAt": 1796266829411,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796266824517_file_f5VMMOR1wh.jpg"
     }
   ]
 }
