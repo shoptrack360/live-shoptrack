@@ -15253,6 +15253,22 @@
       "classifiedAt": 1796300697655,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796300691931_file_CMYND_HvBl.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A technical configuration screenshot for a cloud workstation cluster (config-mx7i4y3d) showing machine settings, environment configuration, storage, and permissions. This is a system/infrastructure spec document, not a website design asset.",
+      "fileName": "screenshot-2026-12-03T12-27-53.jpg",
+      "classifiedAt": 1796300878929,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796300873264_file_YsuWStNcIs.jpg"
     }
   ]
 }
