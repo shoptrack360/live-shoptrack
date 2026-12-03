@@ -15557,6 +15557,22 @@
       "classifiedAt": 1796337888643,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796337773659_file_FajSK5bW2d.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud BigQuery interface showing a live_shopstrack dataset with multiple tables (aircraft, employee_training, inventory_tracker, etc.). Provides a reference view of the data structure and available tables.",
+      "fileName": "screenshot-2026-12-03T22-57-05.jpg",
+      "classifiedAt": 1796338633483,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796338626364_file_FRv4q4hF9I.jpg"
     }
   ]
 }
