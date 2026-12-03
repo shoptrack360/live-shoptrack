@@ -15685,6 +15685,22 @@
       "classifiedAt": 1796340731179,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796340724773_file_SkEPy_HYEU.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud IDE/development environment welcome page showing file explorer, start options, and walkthroughs. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-03T23-34-12.jpg",
+      "classifiedAt": 1796340858141,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796340852403_file_JJdPIXx8hM.jpg"
     }
   ]
 }
