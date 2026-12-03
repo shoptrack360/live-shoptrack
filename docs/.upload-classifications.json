@@ -15781,6 +15781,22 @@
       "classifiedAt": 1796341713842,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796341687483_file__mjxt6CnDM.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud IDE/development environment showing the Welcome tab with file explorer, start options, and walkthroughs. No accompanying user instruction provided.",
+      "fileName": "screenshot-2026-12-03T23-51-13.jpg",
+      "classifiedAt": 1796341881258,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796341873291_file_dTF0x0mHo9.jpg"
     }
   ]
 }
