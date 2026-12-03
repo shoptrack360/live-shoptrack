@@ -15493,6 +15493,22 @@
       "classifiedAt": 1796329643451,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796329613223_file_43UB83bLu9.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud product details page for Cloud Workstations, showing service overview, pricing, and API information. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-12-03T20-30-04.jpg",
+      "classifiedAt": 1796329810004,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796329805135_file_C9J2BY7YBr.jpg"
     }
   ]
 }
