@@ -15285,6 +15285,22 @@
       "classifiedAt": 1796315016296,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796315006463_file_6vzwzvM-jX.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a website or application showing a form/page layout with multiple sections and fields. The user is referencing this image to point out a missing or misplaced element (Item #6 under Fix #2) that should appear on the page.",
+      "fileName": "screenshot-2026-12-03T16-29-56.jpg",
+      "classifiedAt": 1796315404995,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796315396986_file_K7FR1IQ16E.jpg"
     }
   ]
 }
