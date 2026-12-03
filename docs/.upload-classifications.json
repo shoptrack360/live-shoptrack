@@ -15333,6 +15333,22 @@
       "classifiedAt": 1796316059321,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796316054391_file_-fspovDZd9.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Secret Manager interface showing a DB_HOST secret configuration. The user is asking for verification of a database host value and does not intend this image to be displayed on the website.",
+      "fileName": "screenshot-2026-12-03T16-51-35.jpg",
+      "classifiedAt": 1796316702345,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796316695690_file_RjHfDcxem6.jpg"
     }
   ]
 }
