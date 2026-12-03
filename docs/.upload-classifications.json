@@ -14933,6 +14933,22 @@
       "classifiedAt": 1796263939634,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796263933934_file_YgEsm8gerR.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run service management interface showing project selection and deployment details. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-12-03T02-18-32.jpg",
+      "classifiedAt": 1796264318590,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796264312789_file__prCpspNi8.jpg"
     }
   ]
 }
