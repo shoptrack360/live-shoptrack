@@ -15045,6 +15045,22 @@
       "classifiedAt": 1796265957244,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796265913851_file_PPjELk82cd.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Google Cloud Run service details page showing deployment status, metrics, and observability data. The user is asking a support/troubleshooting question about a missing UI element.",
+      "fileName": "screenshot-2026-12-03T02-53-35.jpg",
+      "classifiedAt": 1796266462018,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796266416058_file_AG8VzHr1Ac.jpg"
     }
   ]
 }
