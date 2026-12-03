@@ -15189,6 +15189,22 @@
       "classifiedAt": 1796299721246,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796299716528_file_GNyeZIlPej.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a cloud workstation configuration interface showing environment settings, machine type, storage options, and authentication controls. This is a technical infrastructure/deployment specification, not a website design asset.",
+      "fileName": "screenshot-2026-12-03T12-11-09.jpg",
+      "classifiedAt": 1796299875258,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796299869695_file_LBhJY_7CCu.jpg"
     }
   ]
 }
