@@ -15205,6 +15205,22 @@
       "classifiedAt": 1796299875258,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796299869695_file_LBhJY_7CCu.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud workstation configuration interface showing users, permissions, and machine settings. No accompanying prompt provided to clarify intent.",
+      "fileName": "screenshot-2026-12-03T12-14-21.jpg",
+      "classifiedAt": 1796300069634,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796300061792_file_1l7CxYttFz.jpg"
     }
   ]
 }
