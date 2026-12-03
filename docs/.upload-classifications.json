@@ -15157,6 +15157,22 @@
       "classifiedAt": 1796297052005,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796297040904_file_h7MpTX8gGZ.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a cloud workstation configuration interface showing cluster setup, machine type, and code editor settings. The user is seeking guidance on completing this configuration process.",
+      "fileName": "screenshot-2026-12-03T12-01-38.jpg",
+      "classifiedAt": 1796299427512,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796299299148_file__hpHKsdLQj.jpg"
     }
   ]
 }
