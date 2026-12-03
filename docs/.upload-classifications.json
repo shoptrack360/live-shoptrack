@@ -15477,6 +15477,22 @@
       "classifiedAt": 1796328798911,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796328793421_file_t7EDAwtqjI.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of Google Cloud API Library interface showing a Cloud Workstations API search result. No accompanying prompt provided to indicate intended use.",
+      "fileName": "screenshot-2026-12-03T20-26-53.jpg",
+      "classifiedAt": 1796329643451,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796329613223_file_43UB83bLu9.jpg"
     }
   ]
 }
