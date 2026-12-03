@@ -15381,6 +15381,22 @@
       "classifiedAt": 1796317588001,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796317583764_file_9CkBG2xxr9.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Secret Manager configuration interface showing encryption, rotation, notifications, expiration, and version management settings. This is a technical/infrastructure documentation image, not a website design asset.",
+      "fileName": "screenshot-2026-12-03T17-09-33.jpg",
+      "classifiedAt": 1796317778809,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796317773530_file_BVHPbpILoq.jpg"
     }
   ]
 }
