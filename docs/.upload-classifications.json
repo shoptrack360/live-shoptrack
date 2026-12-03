@@ -15397,6 +15397,22 @@
       "classifiedAt": 1796317778809,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796317773530_file_BVHPbpILoq.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A technical configuration panel or workstation settings document showing system properties, environment variables, and machine specifications. This appears to be a backend/infrastructure configuration file rather than a design or content asset for a website.",
+      "fileName": "screenshot-2026-12-03T17-16-10.jpg",
+      "classifiedAt": 1796318176025,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796318170627_file_v8zbtRW2Ag.jpg"
     }
   ]
 }
