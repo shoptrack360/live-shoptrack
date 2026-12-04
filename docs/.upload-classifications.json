@@ -16005,6 +16005,22 @@
       "classifiedAt": 1796344278525,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796344213380_file_67G7iSofJ_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Google Cloud Data Agent Kit IDE interface showing an authentication error and terminal output. The user is sharing this as a reference to troubleshoot or document a failed setup/deployment.",
+      "fileName": "screenshot-2026-12-04T00-34-06.jpg",
+      "classifiedAt": 1796344470979,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796344446497_file_1KG1XFKOti.jpg"
     }
   ]
 }
