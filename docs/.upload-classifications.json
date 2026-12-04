@@ -16037,6 +16037,26 @@
       "classifiedAt": 1796344737274,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796344730283_file__DRRi32F33.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#0088CC",
+        "#FFFFFF",
+        "#1A1A1A"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an authorize-access button UI component showing styling, color, and layout for replication on another site.",
+      "fileName": "screenshot-2026-12-04T01-02-17.jpg",
+      "classifiedAt": 1796346209028,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796346137596_file_rQPmZxONs1.jpg"
     }
   ]
 }
