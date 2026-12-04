@@ -15973,6 +15973,38 @@
       "classifiedAt": 1796344155730,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796344110416_file_JGFFbDPTkB.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Data Agent Kit IDE/extension page showing installation details, documentation, and a terminal with authentication error messages. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-04T00-31-11.jpg",
+      "classifiedAt": 1796344278503,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796344271689_file_FdYKj-5ec2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Data Agent Kit IDE/extension page showing installation details, documentation, and a terminal with authentication error messages. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-04T00-30-12.jpg",
+      "classifiedAt": 1796344278525,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796344213380_file_67G7iSofJ_.jpg"
     }
   ]
 }
