@@ -16021,6 +16021,22 @@
       "classifiedAt": 1796344470979,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796344446497_file_1KG1XFKOti.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud IAM & Admin service accounts management interface showing project configuration and service account details.",
+      "fileName": "screenshot-2026-12-04T00-38-49.jpg",
+      "classifiedAt": 1796344737274,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796344730283_file__DRRi32F33.jpg"
     }
   ]
 }
