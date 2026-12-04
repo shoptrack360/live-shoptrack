@@ -15957,6 +15957,22 @@
       "classifiedAt": 1796343945421,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796343919872_file_8k2xYOqZPd.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Data Agent Kit IDE/development environment showing configuration panels and terminal output. User's prompt expresses frustration with the project and contains no directive to use this file for website building.",
+      "fileName": "screenshot-2026-12-04T00-28-30.jpg",
+      "classifiedAt": 1796344155730,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796344110416_file_JGFFbDPTkB.jpg"
     }
   ]
 }
