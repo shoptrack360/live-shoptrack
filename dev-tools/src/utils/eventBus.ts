@@ -78,6 +78,8 @@ export interface BusMediaSlotForkContext {
     currentUrl: string | null;
     /** img alt — matches name/label/title in data collections for per-item forks */
     alt?: string | null;
+    /** How many distinct source places render this slot, keyed on the chain of source stamps; more than one means separate places share it. Hidden and unstamped images are not counted. */
+    slotRenderSites?: number;
   };
 }
 

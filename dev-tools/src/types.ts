@@ -156,6 +156,8 @@ export interface OpenMediaSlotDialogMessage {
       currentUrl: string | null
       /** img alt — matches name/label/title in data collections for per-item forks */
       alt?: string | null
+      /** How many distinct places render this slot; more than one means the slot is shared. Hidden and unstamped images are not counted. */
+      slotRenderSites?: number
     }
   }
   occurrenceIndex?: number | null

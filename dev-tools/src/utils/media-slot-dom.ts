@@ -187,7 +187,7 @@ export function collectMediaSlotDomMatches(slotPath: string): HTMLElement[] {
       // one occurrence via the picture, so it isn't a separate slot occurrence.
       return;
     }
-    const src: string = img.src || img.getAttribute("src") || "";
+    const src: string = img.currentSrc || img.src || img.getAttribute("src") || "";
     if (getMediaSlotPath(src) === slotPath) {
       matches.push(img);
     }
@@ -241,18 +241,11 @@ export function collectMediaSlotDomMatches(slotPath: string): HTMLElement[] {
   return matches.sort(compareDocumentOrder);
 }
 
-/** Create a <video> for a slot, insert it after `host`, and hide `host`. Removes any
- *  existing sibling video for this slot first to prevent orphans. `host` may be an
- *  <img> or a <picture> — this upgrades whichever renderer currently matches the slot.
- *  `styleSource` supplies the className/style/size to copy onto the video; it defaults
- *  to `host`, but callers should pass the fallback <img> for a <picture> host, since
- *  sizing/positioning classes usually live on the img rather than the bare <picture>. */
 /** Remove an injected video for `slotPath` left orphaned elsewhere in `host`'s parent —
  *  a remount leftover whose previous sibling is no longer a patched host. A video still
  *  owned by its own (still-patched) host is left alone, so two poster-only hosts sharing
- *  one parent and one slot don't clobber each other. Scoped to the video poster-only
- *  upgrade path; insertVideoSiblingForSlot's own dedup (host's direct next sibling only)
- *  is what img/picture upgrades rely on and is left as-is. */
+ *  one parent and one slot don't clobber each other. `host` is the poster-only video being
+ *  upgraded, or a source-rendered video that replaced an img/picture host. */
 export function removeOrphanedVideoSiblingForSlot(host: HTMLElement, slotPath: string): void {
   const parent: (Node & ParentNode) | null = host.parentNode;
   if (!parent) return;
@@ -274,6 +267,38 @@ export function removeOrphanedVideoSiblingForSlot(host: HTMLElement, slotPath: s
   }
 }
 
+/** Marks provisional preview nodes so MutationObserver media patching ignores them. */
+export const MEDIA_PREVIEW_ATTR: string = "data-airo-media-preview";
+
+/** Remove injected videos for the slot a rendered video now shows, once no patched host directly precedes them. */
+export function removeOrphanedInjectedVideosForRenderedVideo(rendered: HTMLVideoElement): void {
+  if (
+    rendered.hasAttribute("data-airo-video") ||
+    rendered.hasAttribute("data-airo-bg-video") ||
+    rendered.hasAttribute(MEDIA_PREVIEW_ATTR)
+  ) {
+    return;
+  }
+  const slotPath: string | null = renderedVideoSlotPath(rendered);
+  if (slotPath !== null) removeOrphanedVideoSiblingForSlot(rendered, slotPath);
+}
+
+function renderedVideoSlotPath(video: HTMLVideoElement): string | null {
+  const own: string | null = getMediaSlotPath(video.src || video.getAttribute("src") || "");
+  if (own !== null) return own;
+  for (const source of video.querySelectorAll("source")) {
+    const fromSource: string | null = getMediaSlotPath(source.src || source.getAttribute("src") || "");
+    if (fromSource !== null) return fromSource;
+  }
+  return null;
+}
+
+/** Create a <video> for a slot, insert it after `host`, and hide `host`. Removes any
+ *  existing sibling video for this slot first to prevent orphans. `host` may be an
+ *  <img> or a <picture> — this upgrades whichever renderer currently matches the slot.
+ *  `styleSource` supplies the className/style/size to copy onto the video; it defaults
+ *  to `host`, but callers should pass the fallback <img> for a <picture> host, since
+ *  sizing/positioning classes usually live on the img rather than the bare <picture>. */
 export function insertVideoSiblingForSlot(
   host: HTMLElement,
   videoSrc: string,
@@ -667,9 +692,57 @@ export function reconcileMediaSlotElement(
   }
 }
 
+/** Every `<file>:<line>:<id>` stamp on the element and its ancestors, outermost first, or null when none is stamped. */
+function sourceSiteOf(element: HTMLElement): string | null {
+  const stamps: string[] = [];
+  let current: HTMLElement | null = element;
+  while (current && current !== document.body) {
+    const file: string | null = current.getAttribute("data-dev-file");
+    const line: string | null = current.getAttribute("data-dev-line");
+    const id: string | null = current.getAttribute("data-dev-id");
+    if (file && line) stamps.unshift(`${file}:${line}:${id ?? ""}`);
+    current = current.parentElement;
+  }
+  return stamps.length > 0 ? stamps.join(">") : null;
+}
+
+/** True when the element or an ancestor has `display: none`, as the unused half of a responsive pair does. */
+function isHiddenByDisplay(element: HTMLElement): boolean {
+  let current: HTMLElement | null = element;
+  while (current && current !== document.body) {
+    if (window.getComputedStyle(current).display === "none") return true;
+    current = current.parentElement;
+  }
+  return false;
+}
+
+/**
+ * How many distinct source places render the slot. A carousel that clones slides, a duplicated marquee,
+ * or a responsive pair share the same chain of source stamps and count once. The same photo read by a
+ * carousel and by a card has different chains and counts twice, and so do same-line siblings, which
+ * differ by `data-dev-id`. A `display: none` image, such as the unused half of a responsive pair, is not
+ * counted. An element with no stamp is not counted, so a page without stamps reports 0 and keeps the
+ * in-place write.
+ */
+export function countMediaSlotRenderSites(
+  slotPath: string,
+  matches: HTMLElement[] = collectMediaSlotDomMatches(slotPath),
+): number {
+  const sites: Set<string> = new Set();
+  for (const element of matches) {
+    if (isHiddenByDisplay(element)) continue;
+    const site: string | null = sourceSiteOf(element);
+    if (site !== null) sites.add(site);
+  }
+  return sites.size;
+}
+
 /** 0-based index of an element among all DOM instances of a media slot. */
-export function findMediaSlotDomIndex(element: HTMLElement, slotPath: string): number | null {
-  const matches: HTMLElement[] = collectMediaSlotDomMatches(slotPath);
+export function findMediaSlotDomIndex(
+  element: HTMLElement,
+  slotPath: string,
+  matches: HTMLElement[] = collectMediaSlotDomMatches(slotPath),
+): number | null {
   let current: HTMLElement | null = element;
   while (current) {
     const index: number = matches.indexOf(current);

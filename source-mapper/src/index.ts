@@ -63,6 +63,7 @@ type PluginState = PluginPass & {
   genericMapDepth: number;
   genericMapFrames: WeakSet<AnyCallExpression>;
   ancestorStack: AncestorFrame[];
+  fragmentChildCounts: WeakMap<object, Map<string, number>>;
   programPath: NodePath<Program> | null;
   formatBoundTextRuntimeAvailable: boolean;
 };
@@ -1273,6 +1274,7 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
           state.genericMapDepth = 0;
           state.genericMapFrames = new WeakSet();
           state.ancestorStack = [];
+          state.fragmentChildCounts = new WeakMap();
           state.programPath = _path;
           state.formatBoundTextRuntimeAvailable = isFormatBoundTextRuntimeAvailable(
             state.filename || state.file.opts.filename || undefined,
@@ -1363,6 +1365,11 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
           if (parentFrame) {
             siblingIndex = parentFrame.sameTagChildCount.get(rawTagName) || 0;
             parentFrame.sameTagChildCount.set(rawTagName, siblingIndex + 1);
+          } else if (t.isJSXFragment(path.parent)) {
+            const fragmentCounts: Map<string, number> = state.fragmentChildCounts.get(path.parent) ?? new Map<string, number>();
+            state.fragmentChildCounts.set(path.parent, fragmentCounts);
+            siblingIndex = fragmentCounts.get(rawTagName) || 0;
+            fragmentCounts.set(rawTagName, siblingIndex + 1);
           }
 
           // Push frame for this element's children

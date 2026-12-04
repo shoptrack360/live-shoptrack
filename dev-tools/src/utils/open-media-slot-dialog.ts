@@ -6,7 +6,11 @@ import {
   parseCollectionOccurrenceIndex,
 } from "./element-helpers";
 import { send } from "./eventBus";
-import { findMediaSlotDomIndex } from "./media-slot-dom";
+import {
+  collectMediaSlotDomMatches,
+  countMediaSlotRenderSites,
+  findMediaSlotDomIndex,
+} from "./media-slot-dom";
 
 export function openMediaSlotDialogForElement(
   targetEl: HTMLElement,
@@ -25,7 +29,8 @@ export function openMediaSlotDialogForElement(
   const devContext = extractDevContext(targetEl);
   const preciseSelector = generatePreciseSelector(targetEl);
   const imgEl = targetEl.tagName.toLowerCase() === "img" ? (targetEl as HTMLImageElement) : null;
-  const occurrenceIndex = findMediaSlotDomIndex(targetEl, slotPath)
+  const slotMatches = collectMediaSlotDomMatches(slotPath);
+  const occurrenceIndex = findMediaSlotDomIndex(targetEl, slotPath, slotMatches)
     ?? parseCollectionOccurrenceIndex(preciseSelector);
   const fallbackDevContext = devContext ?? {
     fileName: "unknown",
@@ -54,6 +59,7 @@ export function openMediaSlotDialogForElement(
         type: imgEl ? "img" : "background",
         currentUrl: detected.imageUrl,
         alt: imgEl?.alt || undefined,
+        slotRenderSites: countMediaSlotRenderSites(slotPath, slotMatches),
       },
     },
   });

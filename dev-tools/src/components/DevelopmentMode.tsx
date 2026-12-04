@@ -52,6 +52,7 @@ import {
   holdPosterPlayback,
   releasePosterPlayback,
   removeOrphanedVideoSiblingForSlot,
+  removeOrphanedInjectedVideosForRenderedVideo,
   setVersionedMediaSlotImageSource,
 } from '../utils/media-slot-dom';
 import { discardMediaSlotPreviewStash, revertMediaSlotPreview } from '../utils/media-slot-preview';
@@ -589,6 +590,7 @@ export default function DevelopmentMode() {
               // A <source> inserted, removed, or replaced under this video changes
               // what videoOwnSrcMatchesSlot sees — reconcile the host, not just its
               // own src/poster attributes.
+              removeOrphanedInjectedVideosForRenderedVideo(mutation.target);
               patchVideoPosterHost(mutation.target);
               holdImagePosterHost(mutation.target);
             }
@@ -598,6 +600,7 @@ export default function DevelopmentMode() {
             if (node instanceof HTMLImageElement) {
               patchImageElement(node);
             } else if (node instanceof HTMLVideoElement) {
+              removeOrphanedInjectedVideosForRenderedVideo(node);
               patchVideoPosterHost(node);
               holdImagePosterHost(node);
             }
@@ -635,6 +638,7 @@ export default function DevelopmentMode() {
             } else {
               const video: HTMLVideoElement | null = target.closest('video');
               if (video) {
+                removeOrphanedInjectedVideosForRenderedVideo(video);
                 patchVideoPosterHost(video);
                 holdImagePosterHost(video);
               }
@@ -646,6 +650,7 @@ export default function DevelopmentMode() {
           } else if (target instanceof HTMLVideoElement && mutation.attributeName === 'src') {
             // The video's own content, not just its poster, decides whether it's a
             // poster-only match — re-evaluate when that content's src changes too.
+            removeOrphanedInjectedVideosForRenderedVideo(target);
             patchVideoPosterHost(target);
             holdImagePosterHost(target);
           }

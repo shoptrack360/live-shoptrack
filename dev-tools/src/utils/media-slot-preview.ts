@@ -5,11 +5,8 @@ import {
   restoreBackgroundVideoHost,
 } from "./autoplay-video";
 import { setMediaReplaceLockedElement } from "./media-replace-session";
-import { collectMediaSlotDomMatches, extractSlotPath, holdPosterPlayback, releasePosterPlayback, SLOT_URL_PREFIX_IMAGES, videoOwnSrcMatchesSlot } from "./media-slot-dom";
+import { collectMediaSlotDomMatches, extractSlotPath, holdPosterPlayback, MEDIA_PREVIEW_ATTR as PREVIEW_ATTR, releasePosterPlayback, SLOT_URL_PREFIX_IMAGES, videoOwnSrcMatchesSlot } from "./media-slot-dom";
 import { showSelectionOverlay, updateSelectionOverlay } from "./selection-overlay";
-
-/** Marks provisional preview nodes so MutationObserver media patching ignores them. */
-const PREVIEW_ATTR = "data-airo-media-preview";
 
 interface PreviewStashBase {
   slotPath: string
