@@ -15893,6 +15893,22 @@
       "classifiedAt": 1796343381742,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796343369775_file_vUGUGOKY7_.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Data Agent Kit extension page in an IDE, showing installation details, terms, and terminal output. No accompanying prompt provided.",
+      "fileName": "screenshot-2026-12-04T00-18-52.jpg",
+      "classifiedAt": 1796343538988,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796343533112_file_r6iQl_2rQa.jpg"
     }
   ]
 }
