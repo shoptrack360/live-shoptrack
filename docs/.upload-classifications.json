@@ -15861,6 +15861,22 @@
       "classifiedAt": 1796342987390,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796342980447_file_woh5wj58Dl.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Google Cloud Data Agent Kit IDE interface showing a terminal with login instructions. The user is asking for an alternative login method, indicating this is a reference image for troubleshooting, not a design asset for the website.",
+      "fileName": "screenshot-2026-12-04T00-12-52.jpg",
+      "classifiedAt": 1796343211422,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796343173326_file_7Lqu4U5WhZ.jpg"
     }
   ]
 }
