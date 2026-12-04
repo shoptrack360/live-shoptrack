@@ -15941,6 +15941,22 @@
       "classifiedAt": 1796343795334,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796343787210_file_6AgrS2ftv3.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Google Cloud IDE showing a terminal error related to authentication credentials for the Google Cloud Data Agent Kit. The user is documenting a login/authentication issue they are experiencing.",
+      "fileName": "screenshot-2026-12-04T00-25-19.jpg",
+      "classifiedAt": 1796343945421,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796343919872_file_8k2xYOqZPd.jpg"
     }
   ]
 }
