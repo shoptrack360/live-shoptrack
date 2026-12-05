@@ -1,0 +1,194 @@
+$ unzip shoptrack360.zip -d shoptrack360
+cd shoptrack360
+
+# Confirm bootstrap.mjs is present
+ls bootstrap.mjs   # must exist
+
+# Auth Docker
+gcloud auth configure-docker us-west1-docker.pkg.dev
+
+# Build + push
+TAG=$(date +%Y%m%d%H%M%S)
+IMAGE="us-west1-docker.pkg.dev/live-shoptrack-bq/shoptrack360/app:$TAG"
+docker build -t "$IMAGE" .
+docker push "$IMAGE"
+
+# Deploy
+gcloud run deploy shoptrack360 \
+  --image "$IMAGE" \
+  --region us-west1 \
+  --project live-shoptrack-bq
+
+# Verify
+curl https://shoptrack360-349596706451.us-west1.run.app/healthz
+unzip:  cannot find or open shoptrack360.zip, shoptrack360.zip.zip or shoptrack360.zip.ZIP.
+ls: cannot access 'bootstrap.mjs': No such file or directory
+WARNING: Your config file at [/home/admin_/.docker/config.json] contains these credential helper entries:
+
+{
+  "credHelpers": {
+    "gcr.io": "gcloud",
+    "us.gcr.io": "gcloud",
+    "eu.gcr.io": "gcloud",
+    "asia.gcr.io": "gcloud",
+    "staging-k8s.gcr.io": "gcloud",
+    "marketplace.gcr.io": "gcloud",
+    "africa-south1-docker.pkg.dev": "gcloud",
+    "asia-docker.pkg.dev": "gcloud",
+    "asia-east1-docker.pkg.dev": "gcloud",
+    "asia-east2-docker.pkg.dev": "gcloud",
+    "asia-northeast1-docker.pkg.dev": "gcloud",
+    "asia-northeast2-docker.pkg.dev": "gcloud",
+    "asia-northeast3-docker.pkg.dev": "gcloud",
+    "asia-south1-docker.pkg.dev": "gcloud",
+    "asia-south2-docker.pkg.dev": "gcloud",
+    "asia-southeast1-docker.pkg.dev": "gcloud",
+    "asia-southeast2-docker.pkg.dev": "gcloud",
+    "asia-southeast3-docker.pkg.dev": "gcloud",
+    "australia-southeast1-docker.pkg.dev": "gcloud",
+    "australia-southeast2-docker.pkg.dev": "gcloud",
+    "docker.africa-south1.rep.pkg.dev": "gcloud",
+    "docker.asia-east1.rep.pkg.dev": "gcloud",
+    "docker.asia-east2.rep.pkg.dev": "gcloud",
+    "docker.asia-northeast1.rep.pkg.dev": "gcloud",
+    "docker.asia-northeast2.rep.pkg.dev": "gcloud",
+    "docker.asia-northeast3.rep.pkg.dev": "gcloud",
+    "docker.asia-south1.rep.pkg.dev": "gcloud",
+    "docker.asia-south2.rep.pkg.dev": "gcloud",
+    "docker.asia-southeast1.rep.pkg.dev": "gcloud",
+    "docker.asia-southeast2.rep.pkg.dev": "gcloud",
+    "docker.australia-southeast1.rep.pkg.dev": "gcloud",
+    "docker.australia-southeast2.rep.pkg.dev": "gcloud",
+    "docker.europe-central2.rep.pkg.dev": "gcloud",
+    "docker.europe-north1.rep.pkg.dev": "gcloud",
+    "docker.europe-southwest1.rep.pkg.dev": "gcloud",
+    "docker.europe-west1.rep.pkg.dev": "gcloud",
+    "docker.europe-west10.rep.pkg.dev": "gcloud",
+    "docker.europe-west12.rep.pkg.dev": "gcloud",
+    "docker.europe-west2.rep.pkg.dev": "gcloud",
+    "docker.europe-west3.rep.pkg.dev": "gcloud",
+    "docker.europe-west4.rep.pkg.dev": "gcloud",
+    "docker.europe-west6.rep.pkg.dev": "gcloud",
+    "docker.europe-west8.rep.pkg.dev": "gcloud",
+    "docker.europe-west9.rep.pkg.dev": "gcloud",
+    "docker.me-central1.rep.pkg.dev": "gcloud",
+    "docker.me-central2.rep.pkg.dev": "gcloud",
+    "docker.me-west1.rep.pkg.dev": "gcloud",
+    "docker.northamerica-northeast1.rep.pkg.dev": "gcloud",
+    "docker.northamerica-northeast2.rep.pkg.dev": "gcloud",
+    "docker.southamerica-east1.rep.pkg.dev": "gcloud",
+    "docker.southamerica-west1.rep.pkg.dev": "gcloud",
+    "docker.us-central1.rep.pkg.dev": "gcloud",
+    "docker.us-central2.rep.pkg.dev": "gcloud",
+    "docker.us-east1.rep.pkg.dev": "gcloud",
+    "docker.us-east4.rep.pkg.dev": "gcloud",
+    "docker.us-east5.rep.pkg.dev": "gcloud",
+    "docker.us-east7.rep.pkg.dev": "gcloud",
+    "docker.us-south1.rep.pkg.dev": "gcloud",
+    "docker.us-west1.rep.pkg.dev": "gcloud",
+    "docker.us-west2.rep.pkg.dev": "gcloud",
+    "docker.us-west3.rep.pkg.dev": "gcloud",
+    "docker.us-west4.rep.pkg.dev": "gcloud",
+    "europe-central2-docker.pkg.dev": "gcloud",
+    "europe-docker.pkg.dev": "gcloud",
+    "europe-north1-docker.pkg.dev": "gcloud",
+    "europe-north2-docker.pkg.dev": "gcloud",
+    "europe-southwest1-docker.pkg.dev": "gcloud",
+    "europe-west1-docker.pkg.dev": "gcloud",
+    "europe-west10-docker.pkg.dev": "gcloud",
+    "europe-west12-docker.pkg.dev": "gcloud",
+    "europe-west2-docker.pkg.dev": "gcloud",
+    "europe-west3-docker.pkg.dev": "gcloud",
+    "europe-west4-docker.pkg.dev": "gcloud",
+    "europe-west6-docker.pkg.dev": "gcloud",
+    "europe-west8-docker.pkg.dev": "gcloud",
+    "europe-west9-docker.pkg.dev": "gcloud",
+    "me-central1-docker.pkg.dev": "gcloud",
+    "me-central2-docker.pkg.dev": "gcloud",
+    "me-west1-docker.pkg.dev": "gcloud",
+    "northamerica-northeast1-docker.pkg.dev": "gcloud",
+    "northamerica-northeast2-docker.pkg.dev": "gcloud",
+    "northamerica-south1-docker.pkg.dev": "gcloud",
+    "southamerica-east1-docker.pkg.dev": "gcloud",
+    "southamerica-west1-docker.pkg.dev": "gcloud",
+    "us-central1-docker.pkg.dev": "gcloud",
+    "us-central2-docker.pkg.dev": "gcloud",
+    "us-docker.pkg.dev": "gcloud",
+    "us-east1-docker.pkg.dev": "gcloud",
+    "us-east4-docker.pkg.dev": "gcloud",
+    "us-east5-docker.pkg.dev": "gcloud",
+    "us-east7-docker.pkg.dev": "gcloud",
+    "us-south1-docker.pkg.dev": "gcloud",
+    "us-west1-docker.pkg.dev": "gcloud",
+    "us-west2-docker.pkg.dev": "gcloud",
+    "us-west3-docker.pkg.dev": "gcloud",
+    "us-west4-docker.pkg.dev": "gcloud",
+    "us-west8-docker.pkg.dev": "gcloud"
+  }
+}
+Adding credentials for: us-west1-docker.pkg.dev
+gcloud credential helpers already registered correctly.
+[+] Building 3.3s (7/14)                                                                                                                         docker:default
+ => [internal] load build definition from Dockerfile                                                                                                       0.1s
+ => => transferring dockerfile: 735B                                                                                                                       0.0s
+ => [internal] load metadata for docker.io/library/node:20-alpine                                                                                          2.3s
+ => [internal] load .dockerignore                                                                                                                          0.0s
+ => => transferring context: 2B                                                                                                                            0.0s
+ => [builder 1/6] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293                            0.8s
+ => => resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293                                    0.0s
+ => => sha256:fff4e2c1b189bf87d63ad8bd07f7f4eb288d6f2b6a07a8bb44c60e8c075d2096 445B / 445B                                                                 0.4s
+ => => sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 0B / 43.23MB                                                                0.6s
+ => => sha256:b2cbbfe903b0821005780971ddc5892edcc4ce74c5a48d82e1d2b382edac3122 0B / 1.26MB                                                                 0.6s
+ => => sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb 7.43kB / 3.86MB                                                             0.6s
+ => [internal] load build context                                                                                                                          0.8s
+ => => transferring context: 14.61MB                                                                                                                       0.7s
+ => CANCELED [builder 2/6] WORKDIR /app                                                                                                                    0.0s
+ => ERROR [builder 3/6] COPY package.json package-lock.json* yarn.lock* ./                                                                                 0.0s
+------
+ > [builder 3/6] COPY package.json package-lock.json* yarn.lock* ./:
+------
+Dockerfile:5
+--------------------
+   3 |     FROM node:20-alpine AS builder
+   4 |     WORKDIR /app
+   5 | >>> COPY package.json package-lock.json* yarn.lock* ./
+   6 |     RUN npm install --frozen-lockfile 2>/dev/null || npm install
+   7 |     COPY . .
+--------------------
+Dockerfile:13
+--------------------
+  11 |     FROM node:20-alpine AS production
+  12 |     WORKDIR /app
+  13 | >>> COPY package.json package-lock.json* yarn.lock* ./
+  14 |     RUN npm install --omit=dev --frozen-lockfile 2>/dev/null || npm install --omit=dev
+  15 |     COPY --from=builder /app/dist ./dist
+--------------------
+ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref dqgnhorgn4ccz8gqb6xkgqfx0::vi25k2um3x28ezsrubipkupu1: 
+"/package.json": not found
+The push refers to repository [us-west1-docker.pkg.dev/live-shoptrack-bq/shoptrack360/app]
+tag does not exist: us-west1-docker.pkg.dev/live-shoptrack-bq/shoptrack360/app:20261205020430
+Deploying container to Cloud Run service [shoptrack360] in project [live-shoptrack-bq] region [us-west1]
+X  Deploying...                                                                                                                                                
+  -  Creating Revision...                                                                                                                                      
+  .  Routing traffic...                                                                                                                                        
+Deployment failed                                                                                                                                              
+ERROR: (gcloud.run.deploy) Image 'us-west1-docker.pkg.dev/live-shoptrack-bq/shoptrack360/app:20261205020430' not found.
+<!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 404 (Not Found)!!1</title>
+  <style>
+    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height
+:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 22px;overflo
+w:hidden}ins{color:#777;text-decoration:none}a img{border:0}@media screen and (max-width:772px){body{background:none;margin-top:0;max-width:none;padding-right:0
+}}#logo{background:url(//www.google.com/images/branding/googlelogo/1x/googlelogo_color_150x54dp.png) no-repeat;margin-left:-5px}@media only screen and (min-reso
+lution:192dpi){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat 0% 0%/100% 100%;-moz-border-image:ur
+l(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) 0}}@media only screen and (-webkit-min-device-pixel-ratio:2){#logo{background:ur
+l(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat;-webkit-background-size:100% 100%}}#logo{display:inline-block;height:5
+4px;width:150px}
+  </style>
+  <a href=//www.google.com/><span id=logo aria-label=Google></span></a>
+  <p><b>404.</b> <ins>That’s an error.</ins>
+  <p>The requested URL <code>/healthz</code> was not found on this server.  <ins>That’s all we know.</ins>
+admin_@cloudshell:~/shoptrack360 (live-shoptrack-bq)$
