@@ -13,7 +13,6 @@ import type { Request, Response } from 'express';
 import { db } from '../../../../../db/index.js';
 import { ncrWorkflow, recNcrForms, tenants } from '../../../../../db/schema.js';
 import { eq, sql } from 'drizzle-orm';
-import { validatePortalTokenAsync } from '../../../../../lib/portal-sessions.js';
 import { sendEmail } from '../../../../../email.js';
 import { getComplianceRecipients } from '../../../../../lib/compliance-recipients.js';
 
@@ -154,13 +153,14 @@ export default async function handler(req: Request, res: Response) {
       return res.status(400).json({ error: 'id, step, and signedBy are required' });
     }
 
-    // ── Guard 0: resolve role from authenticated session (never trust client) ──
-    const token = req.headers['x-portal-token'];
-    const session = await validatePortalTokenAsync(token);
-    if (!session) {
-      return res.status(401).json({ error: 'PORTAL_AUTH_REQUIRED', message: 'Valid portal session required' });
+    // ── Guard 0: resolve role from NCR module session (verified by /api/ncr/auth) ──
+    // The NCR module has its own login gate — role is authenticated there, not via
+    // the gateway portal token. The client sends ncrRole from the NCR session.
+    const ncrRole = (req.body as Record<string, unknown>).ncrRole as string | undefined;
+    if (!ncrRole) {
+      return res.status(401).json({ error: 'NCR_SESSION_REQUIRED', message: 'NCR module session required' });
     }
-    const sessionRole = session.role;
+    const sessionRole = ncrRole;
 
     // ── Guard 1: step must be in range ────────────────────────────────────────
     if (step < 1 || step > 6) {

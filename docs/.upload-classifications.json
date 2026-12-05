@@ -16159,6 +16159,22 @@
       "classifiedAt": 1796505510794,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796505464877_file_77VWDEDXTx.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance/quality control form interface showing a non-conformance report (NCR) with fields for task details, severity, and defect documentation. The prompt provides no actionable instruction.",
+      "fileName": "screenshot-2026-12-05T21-21-09.jpg",
+      "classifiedAt": 1796505684703,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796505464877_file_77VWDEDXTx.jpg"
     }
   ]
 }

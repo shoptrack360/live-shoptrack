@@ -35,19 +35,13 @@ export default function NcrPage() {
   const [view, setView] = useState<ViewState>('log');
   const [activeNcr, setActiveNcr] = useState<AnyNcr | null>(null);
 
-  // ── SSR-safe session restore ──────────────────────────────────────────────────
+  // ── Session gate ─────────────────────────────────────────────────────────────
   // All roles — including owner, system, and admin — must authenticate through
   // NcrLogin with username + stamp number. No gateway pre-fill. No bypasses.
+  // Any previously stored session is cleared on mount so stale gateway-username
+  // sessions (e.g. 'admin') cannot be restored from sessionStorage.
   useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(SESSION_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as NcrSession;
-        setSession(parsed);
-      }
-    } catch {
-      // ignore
-    }
+    sessionStorage.removeItem(SESSION_KEY);
     setSessionLoaded(true);
   }, []);
 
