@@ -16264,6 +16264,38 @@
       "classifiedAt": 1796508797521,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796508705200_file_Y6aiTJt759.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google security product landing page showing hero, feature sections, and footer. User is referencing this page's structure and navigation flow to explain a current interaction pattern they want to modify.",
+      "fileName": "screenshot-2026-12-05T22-15-03.jpg",
+      "classifiedAt": 1796509089261,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796508903958_file_baYZo9YXgG.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a web interface showing a header with navigation buttons (Docs, Support, Console), a Contact Us button, and an Incident Response Assistance button, used as a reference to illustrate a navigation/badge behavior issue.",
+      "fileName": "screenshot-2026-12-05T22-15-38.jpg",
+      "classifiedAt": 1796509089375,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796508939695_file_fw0paIjMuM.jpg"
     }
   ]
 }

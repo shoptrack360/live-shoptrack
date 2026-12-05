@@ -26,7 +26,7 @@ export default function Footer() {
           </a>
           &nbsp;·&nbsp; Confidential &nbsp;·&nbsp;{' '}
           <a
-            href="https://cloud.google.com/security"
+            href="https://cloud.google.com/security/products/ssl-certificates"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-[3px] transition-opacity duration-200 hover:opacity-80"
