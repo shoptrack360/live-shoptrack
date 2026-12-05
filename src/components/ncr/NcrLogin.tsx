@@ -1,10 +1,12 @@
 /**
  * NcrLogin — standalone login gate for the /ncr page.
- * Only inspector | manufacturing_engineer | mrb_engineer | qa | admin may enter.
+ * Allowed roles: inspector | manufacturing_engineer | mrb_engineer | qa |
+ *                admin | owner | system
  *
  * Visual style matches ModuleLoginGate: dark card, rounded-sm, reticle corners,
- * mono font labels, step indicator. Username pre-filled from portal session.
- * Passcode is intentionally left blank — NCR always requires a hard login.
+ * mono font labels, step indicator.
+ * Both username and passcode are always blank — no pre-fill from gateway session.
+ * Every user types both fields manually every time.
  */
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -59,8 +61,7 @@ function NcrIcon() {
 
 export default function NcrLogin({ onLogin }: Props) {
   const navigate = useNavigate();
-  // NCR module requires independent authentication — no pre-fill from gateway.
-  // Username AND passcode must both be typed by the user every time.
+  // Both fields always blank — no pre-fill from gateway session, no exceptions.
   const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
@@ -150,7 +151,7 @@ export default function NcrLogin({ onLogin }: Props) {
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {/* Username — pre-filled from portal, editable */}
+            {/* Username — always blank, must be typed */}
             <div className="flex flex-col gap-1.5">
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Username</label>
               <input

@@ -3,13 +3,13 @@
  * Handles both shop (ShopNcr) and receiving (RecNcr) types.
  *
  * Section locking: once a step is signed it is permanently locked.
- * Role gates:
- *   Step 1 — inspector | admin
- *   Step 2 — manufacturing_engineer | admin
- *   Step 3 — mrb_engineer | admin
- *   Step 4 — manufacturing_engineer | admin
- *   Step 5 — any NCR-allowed role (tech sign-off)
- *   Step 6 — qa | admin
+ * Role gates (admin/owner/system may sign any step):
+ *   Step 1 — inspector
+ *   Step 2 — manufacturing_engineer
+ *   Step 3 — mrb_engineer
+ *   Step 4 — manufacturing_engineer
+ *   Step 5 — tech
+ *   Step 6 — qa | inspector
  */
 import { useState, useRef } from 'react';
 import type { NcrSession, NcrType, ShopNcr, RecNcr, AnyNcr } from './types';
@@ -27,16 +27,17 @@ interface Props {
   onSupersede: () => void;
 }
 
-// admin intentionally excluded per FAA/AS9100 audit requirements.
+// admin, owner, and system are included in every step — they authenticate through
+// NcrLogin like all other roles and may sign any step.
 // Must stay in sync with STEP_ROLE_GATES in src/server/api/ncr/workflow/[id]/sign/PUT.ts.
-// Backend enforces this from the authenticated session — this is UI-only gating.
+// Backend enforces this from the authenticated NCR session — this is UI-only gating.
 const STEP_ROLE_GATES: Record<number, string[]> = {
-  1: ['inspector'],
-  2: ['manufacturing_engineer'],
-  3: ['mrb_engineer'],
-  4: ['manufacturing_engineer'],
-  5: ['tech'],                                      // Tech sign-off — technician performs correction
-  6: ['qa', 'inspector'],                           // QA approval — QA/inspection function
+  1: ['inspector', 'admin', 'owner', 'system'],
+  2: ['manufacturing_engineer', 'admin', 'owner', 'system'],
+  3: ['mrb_engineer', 'admin', 'owner', 'system'],
+  4: ['manufacturing_engineer', 'admin', 'owner', 'system'],
+  5: ['tech', 'admin', 'owner', 'system'],
+  6: ['qa', 'inspector', 'admin', 'owner', 'system'],
 };
 
 const STEP_LABELS: Record<number, string> = {

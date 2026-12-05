@@ -126,16 +126,18 @@ async function sendNcrClosureEmail(
   }
 }
 
-// Role gates — admin intentionally excluded per FAA/AS9100 audit requirements.
-// Role is pulled from the authenticated portal session, never from the client body.
+// Role gates — each step requires the specific qualified role.
+// admin, owner, and system are included in every step: they authenticate through
+// NcrLogin like all other roles and may sign any step.
+// Role is pulled from the authenticated NCR module session (ncrRole in body).
 // Keep in sync with STEP_ROLE_GATES in NcrWorkflow.tsx.
 const STEP_ROLE_GATES: Record<number, string[]> = {
-  1: ['inspector'],
-  2: ['manufacturing_engineer'],
-  3: ['mrb_engineer'],
-  4: ['manufacturing_engineer'],
-  5: ['tech'],
-  6: ['qa', 'inspector'],
+  1: ['inspector', 'admin', 'owner', 'system'],
+  2: ['manufacturing_engineer', 'admin', 'owner', 'system'],
+  3: ['mrb_engineer', 'admin', 'owner', 'system'],
+  4: ['manufacturing_engineer', 'admin', 'owner', 'system'],
+  5: ['tech', 'admin', 'owner', 'system'],
+  6: ['qa', 'inspector', 'admin', 'owner', 'system'],
 };
 
 export default async function handler(req: Request, res: Response) {
@@ -189,7 +191,7 @@ export default async function handler(req: Request, res: Response) {
     }
 
     // ── Guard 3: role from session must be permitted for this step ────────────
-    // admin is intentionally excluded — NCR steps require the specific qualified role.
+    // admin, owner, and system are included in every step's gate.
     const allowedRoles = STEP_ROLE_GATES[step] ?? [];
     if (!allowedRoles.includes(sessionRole)) {
       return res.status(403).json({
