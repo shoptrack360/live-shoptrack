@@ -16095,6 +16095,22 @@
       "classifiedAt": 1796472437602,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796472397998_file_kDOHinyCvZ.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a DNS CNAME record configuration interface showing a validation error. User is providing this as evidence of a technical issue for feedback/complaint.",
+      "fileName": "screenshot-2026-12-05T12-17-29.jpg",
+      "classifiedAt": 1796473107527,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796473049405_file_ZqhgZ88bGj.jpg"
     }
   ]
 }
