@@ -16127,6 +16127,22 @@
       "classifiedAt": 1796504662270,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796504650392_file_JjZpLeV4NE.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order/defect management system interface showing Step 1 description form with aircraft details and a confirmation dialog. User is asking for feedback on whether an issue was resolved.",
+      "fileName": "screenshot-2026-12-05T21-14-56.jpg",
+      "classifiedAt": 1796505338682,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796505296367_file_mG1aD2dC2Y.jpg"
     }
   ]
 }
