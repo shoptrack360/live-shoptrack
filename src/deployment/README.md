@@ -1,4 +1,5 @@
 # ShopTrack 360 — Deployment Assets
+<!-- v2 -->
 
 This directory contains all files needed to deploy to GCP Cloud Run.
 These files are **included in the Airo export ZIP** under `src/deployment/`.
