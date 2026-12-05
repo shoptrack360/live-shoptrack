@@ -151,12 +151,23 @@ export default function NcrLogin({ onLogin }: Props) {
           </div>
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            {/*
+              Dummy fields: browsers autofill the first username+password pair they find.
+              These invisible decoys absorb the autofill so the real fields stay blank.
+              aria-hidden + tabIndex=-1 keeps them out of keyboard/screen-reader flow.
+            */}
+            <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px', width: 0, height: 0, overflow: 'hidden' }}>
+              <input type="text" name="username" tabIndex={-1} autoComplete="username" readOnly />
+              <input type="password" name="password" tabIndex={-1} autoComplete="current-password" readOnly />
+            </div>
+
             {/* Username — always blank, must be typed */}
             <div className="flex flex-col gap-1.5">
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Username</label>
               <input
                 type="text"
-                autoComplete="username"
+                autoComplete="off"
+                name="ncr-module-id"
                 value={username}
                 onChange={e => setUsername(e.target.value)}
                 required
@@ -172,7 +183,8 @@ export default function NcrLogin({ onLogin }: Props) {
               <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>Passcode</label>
               <input
                 type="password"
-                autoComplete="current-password"
+                autoComplete="off"
+                name="ncr-module-code"
                 value={passcode}
                 onChange={e => setPasscode(e.target.value)}
                 required
