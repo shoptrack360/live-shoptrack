@@ -1,0 +1,66 @@
+ gcloud run services logs read shoptrack360 \
+  --region us-west1 \
+  --project live-shoptrack-bq \
+  --limit 50
+2026-12-05 03:01:00     '        log_id          VARCHAR(64) NOT NULL UNIQUE,\n' +
+2026-12-05 03:01:00     '        name            VARCHAR(128) NOT NULL,\n' +
+2026-12-05 03:01:00     '        stamp_number    VARCHAR(32) NOT NULL,\n' +
+2026-12-05 03:01:00     '        aircraft_number VARCHAR(64) NOT NULL,\n' +
+2026-12-05 03:01:00     '        task_number     VARCHAR(64) NOT NULL,\n' +
+2026-12-05 03:01:00     '        work_order      VARCHAR(64) NULL,\n' +
+2026-12-05 03:01:00     '        task_rev_level  VARCHAR(32) NULL,\n' +
+2026-12-05 03:01:00     '        product_line    VARCHAR(50) NULL,\n' +
+2026-12-05 03:01:00     '        rework          TINYINT(1) NOT NULL DEFAULT 0,\n' +
+2026-12-05 03:01:00     '        ncr_number      VARCHAR(32) NULL,\n' +
+2026-12-05 03:01:00     '        po_number       VARCHAR(64) NULL,\n' +
+2026-12-05 03:01:00     '        kit_number      VARCHAR(64) NULL,\n' +
+2026-12-05 03:01:00     '        part_number     VARCHAR(64) NULL,\n' +
+2026-12-05 03:01:00     '        date_time_in    TIMESTAMP NOT NULL,\n' +
+2026-12-05 03:01:00     '        date_time_out   TIMESTAMP NULL,\n' +
+2026-12-05 03:01:00     '        prior_seconds   INT NOT NULL DEFAULT 0,\n' +
+2026-12-05 03:01:00     '        total_hours     DECIMAL(6,2) NULL,\n' +
+2026-12-05 03:01:00     "        status          VARCHAR(32) NOT NULL DEFAULT 'IN PROGRESS',\n" +
+2026-12-05 03:01:00     "        qa_status       VARCHAR(16) NOT NULL DEFAULT 'PENDING_QA',\n" +
+2026-12-05 03:01:00     '        created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n' +
+2026-12-05 03:01:00     '        INDEX idx_task_timesheets_tenant (tenant_id)\n' +
+2026-12-05 03:01:00     '      )\n' +
+2026-12-05 03:01:00     '    ',
+2026-12-05 03:01:00   params: [],
+2026-12-05 03:01:00   cause: Error: connect ETIMEDOUT
+2026-12-05 03:01:00       at file:///app/dist/server.bundle.mjs:40591:30
+2026-12-05 03:01:00       at MySql2PreparedQuery.queryWithCache (file:///app/dist/server.bundle.mjs:40441:22)
+2026-12-05 03:01:00       at MySql2PreparedQuery.execute (file:///app/dist/server.bundle.mjs:40590:30)
+2026-12-05 03:01:00       at _MySql2Session.execute (file:///app/dist/server.bundle.mjs:40514:7)
+2026-12-05 03:01:00       at MySql2Database.execute (file:///app/dist/server.bundle.mjs:40388:25)
+2026-12-05 03:01:00       at migrateCoreTables (file:///app/dist/server.bundle.mjs:45621:16)
+2026-12-05 03:01:00       at Timeout._onTimeout (file:///app/dist/server.bundle.mjs:104669:8)
+2026-12-05 03:01:00       at listOnTimeout (node:internal/timers:581:17)
+2026-12-05 03:01:00       at process.processTimers (node:internal/timers:519:7) {
+2026-12-05 03:01:00     errorno: 'ETIMEDOUT',
+2026-12-05 03:01:00     code: 'ETIMEDOUT',
+2026-12-05 03:01:00     syscall: 'connect',
+2026-12-05 03:01:00     fatal: true
+2026-12-05 03:01:00   }
+2026-12-05 03:01:00 }
+2026-12-05 03:01:00 Node.js v20.20.2
+2026-12-05 03:01:06 [bootstrap] Wrote /local/config.json
+2026-12-05 03:01:07 [planning-report/daily] Scheduler started — next run at 2026-12-06T00:00:00.000Z (in 1259 min)
+2026-12-05 03:01:07 [nightly-export/scheduler] Started — next run at 2026-12-06T00:00:00.000Z (in 1259 min)
+2026-12-05 03:01:07 [delivery-cron] Scheduled — next run in 11h (6:00 AM Pacific)
+2026-12-05 03:01:07 [bq-sync] GCP_SERVICE_ACCOUNT_JSON not set — BigQuery sync disabled
+2026-12-05 03:01:07 Server listening on http://0.0.0.0:8080
+admin_@cloudshell:~/shoptrack360/Live_ShopTrack (live-shoptrack-bq)$ gcloud run services describe shoptrack360 \
+  --region us-west1 \
+  --project live-shoptrack-bq \
+  --format="value(spec.template.spec.containerConcurrency,status.url,spec.traffic)"
+80      https://shoptrack360-6b4vxh7saq-uw.a.run.app    {'latestRevision': True, 'percent': 100}
+admin_@cloudshell:~/shoptrack360/Live_ShopTrack (live-shoptrack-bq)$ gcloud run services get-iam-policy shoptrack360 \
+  --region us-west1 \
+  --project live-shoptrack-bq
+bindings:
+- members:
+  - allUsers
+  role: roles/run.invoker
+etag: BwZhqs39nlI=
+version: 1
+admin_@cloudshell:~/shoptrack360/Live_ShopTrack (live-shoptrack-bq)$
