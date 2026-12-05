@@ -16248,6 +16248,22 @@
       "classifiedAt": 1796508499554,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796508388464_file_fwxUSa4TRP.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a website footer showing security badges (ShopTrack 360, Google Cloud, SSL certificate). User is reporting a technical issue with a hotlinked badge, not requesting design changes or asset placement.",
+      "fileName": "screenshot-2026-12-05T22-11-45.jpg",
+      "classifiedAt": 1796508797521,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796508705200_file_Y6aiTJt759.jpg"
     }
   ]
 }
