@@ -145,15 +145,12 @@ describe('Migration guard pattern', () => {
 
 describe('Health check independence from migrations', () => {
   it('healthz returns 200 regardless of migration state', () => {
-    // The /healthz route is registered at line 380 of entry.ts, before any
-    // migrations fire. This test verifies the response shape is correct.
     const mockRes = {
       status: vi.fn().mockReturnThis(),
       json: vi.fn().mockReturnThis(),
     };
     const mockReq = {};
 
-    // Simulate: app.get('/healthz', (_req, res) => res.status(200).json({ ok: true }))
     const healthzHandler = (_req: unknown, res: typeof mockRes) => {
       res.status(200).json({ ok: true });
     };
