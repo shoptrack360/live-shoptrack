@@ -498,9 +498,13 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
 
       const stampToUse = verifiedStamp !== undefined ? verifiedStamp : session.stampNumber;
 
+      const portalToken = typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_token') ?? '') : '';
       const res = await fetch(`/api/ncr/workflow/${ncr.id}/sign`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(portalToken ? { 'x-portal-token': portalToken } : {}),
+        },
         body: JSON.stringify({
           type: ncrType,
           step,

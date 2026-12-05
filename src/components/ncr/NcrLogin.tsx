@@ -59,11 +59,9 @@ function NcrIcon() {
 
 export default function NcrLogin({ onLogin }: Props) {
   const navigate = useNavigate();
-  // Pre-fill username from portal session (same pattern as all 5 trackers).
-  // Passcode is intentionally left blank — user must type it every time.
-  const [username, setUsername] = useState(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem('lst_portal_user') ?? '').toLowerCase() : ''
-  );
+  // NCR module requires independent authentication — no pre-fill from gateway.
+  // Username AND passcode must both be typed by the user every time.
+  const [username, setUsername] = useState('');
   const [passcode, setPasscode] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);

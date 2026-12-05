@@ -16143,6 +16143,22 @@
       "classifiedAt": 1796505338682,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796505296367_file_mG1aD2dC2Y.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an aircraft maintenance/quality control form showing a non-conformance report (NCR) with step 1 description fields. User is referencing this as an example of a recurring issue to be corrected.",
+      "fileName": "screenshot-2026-12-05T21-17-44.jpg",
+      "classifiedAt": 1796505510794,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796505464877_file_77VWDEDXTx.jpg"
     }
   ]
 }
