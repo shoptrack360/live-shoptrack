@@ -1,6 +1,6 @@
 # ShopTrack 360 — GCP Cloud Run deployment
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 WORKDIR /app
 
@@ -16,8 +16,12 @@ COPY . .
 # Build the app (client + SSR server bundle)
 RUN npm run build
 
+# Write a non-secret build fingerprint so a tested image can be matched to a release
+RUN echo "BUILD_SHA=$(date -u +%Y%m%dT%H%M%SZ)-shoptrack360" > /app/dist/build-fingerprint.txt && \
+    cat /app/dist/build-fingerprint.txt
+
 # ─── Stage 2: Production ──────────────────────────────────────────────────────
-FROM node:20-alpine AS production
+FROM node:22-alpine AS production
 
 WORKDIR /app
 
@@ -30,8 +34,7 @@ RUN npm install --omit=dev --frozen-lockfile 2>/dev/null || npm install --omit=d
 # Copy built output from builder stage
 COPY --from=builder /app/dist ./dist
 
-# Copy secrets adapter (needed at runtime)
-COPY --from=builder /app/airo-secrets ./airo-secrets
+# Copy secrets adapter (gcp-secrets reads from process.env — no airo-secrets dir needed)
 COPY --from=builder /app/gcp-secrets ./gcp-secrets
 
 # Copy bootstrap script (creates /local/config.json from env vars before bundle loads)
