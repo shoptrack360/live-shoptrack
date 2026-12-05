@@ -1,4 +1,5 @@
 # ShopTrack 360 — GCP Cloud Run deployment
+# Node 22 required: package.json engines >= 22.22.0
 # ─── Stage 1: Build ───────────────────────────────────────────────────────────
 FROM node:22-alpine AS builder
 
@@ -16,9 +17,10 @@ COPY . .
 # Build the app (client + SSR server bundle)
 RUN npm run build
 
-# Write a non-secret build fingerprint into the static root (served at /build-fingerprint.txt)
+# Write a non-secret build fingerprint into the static root so it is
+# reachable at /build-fingerprint.txt after deploy
 RUN echo "BUILD_SHA=$(date -u +%Y%m%dT%H%M%SZ)-shoptrack360" > /app/dist/client/build-fingerprint.txt && \
-    cat /app/dist/build-fingerprint.txt
+    cat /app/dist/client/build-fingerprint.txt
 
 # ─── Stage 2: Production ──────────────────────────────────────────────────────
 FROM node:22-alpine AS production
@@ -34,7 +36,7 @@ RUN npm install --omit=dev --frozen-lockfile 2>/dev/null || npm install --omit=d
 # Copy built output from builder stage
 COPY --from=builder /app/dist ./dist
 
-# Copy secrets adapter (gcp-secrets reads from process.env — no airo-secrets dir needed)
+# Copy secrets adapter (reads from process.env — no airo-secrets dir needed)
 COPY --from=builder /app/gcp-secrets ./gcp-secrets
 
 # Copy bootstrap script (creates /local/config.json from env vars before bundle loads)

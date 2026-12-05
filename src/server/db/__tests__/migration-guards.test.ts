@@ -73,12 +73,10 @@ async function runMigrationGuard(opts: GuardOpts): Promise<{ survived: boolean; 
       executeThrows: opts.executeThrows,
       endThrows: opts.endThrows,
     });
-    // Register the error handler — the pattern all migrations use
     conn.on('error', (err: Error) => {
       warnings.push('[migrate] connection error (non-fatal): ' + err.message);
     });
     if (opts.fireConnectionError) {
-      // Simulate ER_NET_READ_INTERRUPTED arriving asynchronously
       conn._fireError(new Error('ER_NET_READ_INTERRUPTED'));
     }
     await conn.execute('CREATE TABLE IF NOT EXISTS test_table (id INT PRIMARY KEY)');
