@@ -10,12 +10,18 @@ import { getDatabaseCredentials } from './config-gcp.js';
 import mysql from 'mysql2/promise';
 
 export async function migrateBqWatermarks(): Promise<void> {
+  // Non-fatal: wrapped so a DB timeout never crashes the process
   const creds = getDatabaseCredentials();
   const conn = await mysql.createConnection({
     host: creds.host, port: creds.port, user: creds.user,
     password: creds.password, database: creds.database,
     ssl: { rejectUnauthorized: false },
     connectTimeout: 10000,
+  });
+  // Absorb MySQL2 connection-level errors (e.g. ER_NET_READ_INTERRUPTED)
+  // that bypass the promise chain and would otherwise crash the process.
+  conn.on('error', (err: Error) => {
+    console.warn('[migrate] bq_watermarks connection error (non-fatal):', err.message);
   });
   try {
     await conn.execute(`
