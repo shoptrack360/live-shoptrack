@@ -16,8 +16,8 @@ COPY . .
 # Build the app (client + SSR server bundle)
 RUN npm run build
 
-# Write a non-secret build fingerprint so a tested image can be matched to a release
-RUN echo "BUILD_SHA=$(date -u +%Y%m%dT%H%M%SZ)-shoptrack360" > /app/dist/build-fingerprint.txt && \
+# Write a non-secret build fingerprint into the static root (served at /build-fingerprint.txt)
+RUN echo "BUILD_SHA=$(date -u +%Y%m%dT%H%M%SZ)-shoptrack360" > /app/dist/client/build-fingerprint.txt && \
     cat /app/dist/build-fingerprint.txt
 
 # ─── Stage 2: Production ──────────────────────────────────────────────────────
