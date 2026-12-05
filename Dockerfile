@@ -18,7 +18,7 @@ RUN npm run build
 
 # Write a non-secret build fingerprint into the static root (served at /build-fingerprint.txt)
 RUN echo "BUILD_SHA=$(date -u +%Y%m%dT%H%M%SZ)-shoptrack360" > /app/dist/client/build-fingerprint.txt && \
-    cat /app/dist/client/build-fingerprint.txt
+    cat /app/dist/build-fingerprint.txt
 
 # ─── Stage 2: Production ──────────────────────────────────────────────────────
 FROM node:22-alpine AS production
