@@ -1,0 +1,66 @@
+
+Adding credentials for: us-west1-docker.pkg.dev
+gcloud credential helpers already registered correctly.
+[+] Building 0.9s (7/14)                                                                                                                         docker:default
+ => [internal] load build definition from Dockerfile                                                                                                       0.0s
+ => => transferring dockerfile: 735B                                                                                                                       0.0s
+ => [internal] load metadata for docker.io/library/node:20-alpine                                                                                          0.7s
+ => [internal] load .dockerignore                                                                                                                          0.0s
+ => => transferring context: 2B                                                                                                                            0.0s
+ => [builder 1/6] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293                            0.1s
+ => => resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293                                    0.0s
+ => => sha256:4feea04c154301db6f4a496efa397b3db96603b1c009c797cfdde77bea8b3287 0B / 43.23MB                                                                0.1s
+ => => sha256:b2cbbfe903b0821005780971ddc5892edcc4ce74c5a48d82e1d2b382edac3122 0B / 1.26MB                                                                 0.1s
+ => => sha256:6a0ac1617861a677b045b7ff88545213ec31c0ff08763195a70a4a5adda577bb 0B / 3.86MB                                                                 0.1s
+ => [internal] load build context                                                                                                                          0.1s
+ => => transferring context: 68.92kB                                                                                                                       0.1s
+ => CANCELED [builder 2/6] WORKDIR /app                                                                                                                    0.0s
+ => ERROR [builder 3/6] COPY package.json package-lock.json* yarn.lock* ./                                                                                 0.0s
+------
+ > [builder 3/6] COPY package.json package-lock.json* yarn.lock* ./:
+------
+Dockerfile:5
+--------------------
+   3 |     FROM node:20-alpine AS builder
+   4 |     WORKDIR /app
+   5 | >>> COPY package.json package-lock.json* yarn.lock* ./
+   6 |     RUN npm install --frozen-lockfile 2>/dev/null || npm install
+   7 |     COPY . .
+--------------------
+Dockerfile:13
+--------------------
+  11 |     FROM node:20-alpine AS production
+  12 |     WORKDIR /app
+  13 | >>> COPY package.json package-lock.json* yarn.lock* ./
+  14 |     RUN npm install --omit=dev --frozen-lockfile 2>/dev/null || npm install --omit=dev
+  15 |     COPY --from=builder /app/dist ./dist
+--------------------
+ERROR: failed to build: failed to solve: failed to compute cache key: failed to calculate checksum of ref dqgnhorgn4ccz8gqb6xkgqfx0::vm34elcqvqfw8tgvpx6igwuaz: 
+"/package.json": not found
+The push refers to repository [us-west1-docker.pkg.dev/live-shoptrack-bq/shoptrack360/app]
+tag does not exist: us-west1-docker.pkg.dev/live-shoptrack-bq/shoptrack360/app:20261205020811
+Deploying container to Cloud Run service [shoptrack360] in project [live-shoptrack-bq] region [us-west1]
+X  Deploying...                                                                                                                                                
+  -  Creating Revision...                                                                                                                                      
+  .  Routing traffic...                                                                                                                                        
+Deployment failed                                                                                                                                              
+ERROR: (gcloud.run.deploy) Image 'us-west1-docker.pkg.dev/live-shoptrack-bq/shoptrack360/app:20261205020811' not found.
+<!DOCTYPE html>
+<html lang=en>
+  <meta charset=utf-8>
+  <meta name=viewport content="initial-scale=1, minimum-scale=1, width=device-width">
+  <title>Error 404 (Not Found)!!1</title>
+  <style>
+    *{margin:0;padding:0}html,code{font:15px/22px arial,sans-serif}html{background:#fff;color:#222;padding:15px}body{margin:7% auto 0;max-width:390px;min-height
+:180px;padding:30px 0 15px}* > body{background:url(//www.google.com/images/errors/robot.png) 100% 5px no-repeat;padding-right:205px}p{margin:11px 0 22px;overflo
+w:hidden}ins{color:#777;text-decoration:none}a img{border:0}@media screen and (max-width:772px){body{background:none;margin-top:0;max-width:none;padding-right:0
+}}#logo{background:url(//www.google.com/images/branding/googlelogo/1x/googlelogo_color_150x54dp.png) no-repeat;margin-left:-5px}@media only screen and (min-reso
+lution:192dpi){#logo{background:url(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat 0% 0%/100% 100%;-moz-border-image:ur
+l(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) 0}}@media only screen and (-webkit-min-device-pixel-ratio:2){#logo{background:ur
+l(//www.google.com/images/branding/googlelogo/2x/googlelogo_color_150x54dp.png) no-repeat;-webkit-background-size:100% 100%}}#logo{display:inline-block;height:5
+4px;width:150px}
+  </style>
+  <a href=//www.google.com/><span id=logo aria-label=Google></span></a>
+  <p><b>404.</b> <ins>That’s an error.</ins>
+  <p>The requested URL <code>/healthz</code> was not found on this server.  <ins>That’s all we know.</ins>
+admin_@cloudshell:~/shoptrack360 (live-shoptrack-bq)$
