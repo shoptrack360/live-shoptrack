@@ -209,6 +209,9 @@ export default async function handler(req: Request, res: Response) {
       case 1:
         update.step1SignedBy = signedBy;
         update.step1SignedAt = now;
+        // Step 1 signer IS the inspector who initiated the NCR — correct any
+        // gateway-username placeholder that was stored at creation time.
+        update.initiatedBy = signedBy;
         // Serialize photoUrls array to JSON string for TEXT column storage
         if (Array.isArray(update.photoUrls)) {
           update.photoUrls = JSON.stringify(update.photoUrls);

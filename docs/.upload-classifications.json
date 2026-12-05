@@ -16111,6 +16111,22 @@
       "classifiedAt": 1796473107527,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796473049405_file_ZqhgZ88bGj.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR (Non-Conformance Report) Module interface showing a multi-step form workflow. User is reporting a bug or discrepancy in the login/user assignment logic where the displayed user differs from the logged-in user.",
+      "fileName": "screenshot-2026-12-05T21-04-10.jpg",
+      "classifiedAt": 1796504662270,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796504650392_file_JjZpLeV4NE.jpg"
     }
   ]
 }
