@@ -16191,6 +16191,22 @@
       "classifiedAt": 1796506908594,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796506846326_file_f8o7jH1SsY.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of an NCR Module interface showing a form with fields like NCR #, Aircraft S/N, Task #, and other metadata. User's prompt appears to be feedback or observation about the current state (\"still said admin\"), indicating this is a reference for comparison or discussion, not for placement on a site.",
+      "fileName": "screenshot-2026-12-05T21-45-34.jpg",
+      "classifiedAt": 1796507152000,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796507135705_file_pI_kjL5ILP.jpg"
     }
   ]
 }
