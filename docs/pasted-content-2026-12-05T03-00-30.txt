@@ -1,0 +1,63 @@
+gcloud run services logs read shoptrack360 \
+  --region us-west1 \
+  --project live-shoptrack-bq \
+  --limit 50
+2026-12-05 02:59:36     '        log_id          VARCHAR(64) NOT NULL UNIQUE,\n' +
+2026-12-05 02:59:36     '        name            VARCHAR(128) NOT NULL,\n' +
+2026-12-05 02:59:36     '        stamp_number    VARCHAR(32) NOT NULL,\n' +
+2026-12-05 02:59:36     '        aircraft_number VARCHAR(64) NOT NULL,\n' +
+2026-12-05 02:59:36     '        task_number     VARCHAR(64) NOT NULL,\n' +
+2026-12-05 02:59:36     '        work_order      VARCHAR(64) NULL,\n' +
+2026-12-05 02:59:36     '        task_rev_level  VARCHAR(32) NULL,\n' +
+2026-12-05 02:59:36     '        product_line    VARCHAR(50) NULL,\n' +
+2026-12-05 02:59:36     '        rework          TINYINT(1) NOT NULL DEFAULT 0,\n' +
+2026-12-05 02:59:36     '        ncr_number      VARCHAR(32) NULL,\n' +
+2026-12-05 02:59:36     '        po_number       VARCHAR(64) NULL,\n' +
+2026-12-05 02:59:36     '        kit_number      VARCHAR(64) NULL,\n' +
+2026-12-05 02:59:36     '        part_number     VARCHAR(64) NULL,\n' +
+2026-12-05 02:59:36     '        date_time_in    TIMESTAMP NOT NULL,\n' +
+2026-12-05 02:59:36     '        date_time_out   TIMESTAMP NULL,\n' +
+2026-12-05 02:59:36     '        prior_seconds   INT NOT NULL DEFAULT 0,\n' +
+2026-12-05 02:59:36     '        total_hours     DECIMAL(6,2) NULL,\n' +
+2026-12-05 02:59:36     "        status          VARCHAR(32) NOT NULL DEFAULT 'IN PROGRESS',\n" +
+2026-12-05 02:59:36     "        qa_status       VARCHAR(16) NOT NULL DEFAULT 'PENDING_QA',\n" +
+2026-12-05 02:59:36     '        created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n' +
+2026-12-05 02:59:36     '        INDEX idx_task_timesheets_tenant (tenant_id)\n' +
+2026-12-05 02:59:36     '      )\n' +
+2026-12-05 02:59:36     '    ',
+2026-12-05 02:59:36   params: [],
+2026-12-05 02:59:36   cause: Error: connect ETIMEDOUT
+2026-12-05 02:59:36       at file:///app/dist/server.bundle.mjs:40591:30
+2026-12-05 02:59:36       at MySql2PreparedQuery.queryWithCache (file:///app/dist/server.bundle.mjs:40441:22)
+2026-12-05 02:59:36       at MySql2PreparedQuery.execute (file:///app/dist/server.bundle.mjs:40590:30)
+2026-12-05 02:59:36       at _MySql2Session.execute (file:///app/dist/server.bundle.mjs:40514:7)
+2026-12-05 02:59:36       at MySql2Database.execute (file:///app/dist/server.bundle.mjs:40388:25)
+2026-12-05 02:59:36       at migrateCoreTables (file:///app/dist/server.bundle.mjs:45621:16)
+2026-12-05 02:59:36       at Timeout._onTimeout (file:///app/dist/server.bundle.mjs:104669:8)
+2026-12-05 02:59:36       at listOnTimeout (node:internal/timers:581:17)
+2026-12-05 02:59:36       at process.processTimers (node:internal/timers:519:7) {
+2026-12-05 02:59:36     errorno: 'ETIMEDOUT',
+2026-12-05 02:59:36     code: 'ETIMEDOUT',
+2026-12-05 02:59:36     syscall: 'connect',
+2026-12-05 02:59:36     fatal: true
+2026-12-05 02:59:36   }
+2026-12-05 02:59:36 }
+2026-12-05 02:59:36 Node.js v20.20.2
+2026-12-05 02:59:40 [bootstrap] Wrote /local/config.json
+2026-12-05 02:59:41 [planning-report/daily] Scheduler started — next run at 2026-12-06T00:00:00.000Z (in 1260 min)
+2026-12-05 02:59:41 [nightly-export/scheduler] Started — next run at 2026-12-06T00:00:00.000Z (in 1260 min)
+2026-12-05 02:59:41 [delivery-cron] Scheduled — next run in 11h (6:00 AM Pacific)
+2026-12-05 02:59:41 [bq-sync] GCP_SERVICE_ACCOUNT_JSON not set — BigQuery sync disabled
+2026-12-05 02:59:41 Server listening on http://0.0.0.0:8080
+admin_@cloudshell:~/shoptrack360/Live_ShopTrack (live-shoptrack-bq)$ gcloud run revisions describe shoptrack360-00013-t5s \
+  --region us-west1 \
+  --project live-shoptrack-bq \
+  --format="value(status.conditions)"
+{'lastTransitionTime': '2026-12-05T02:57:09.430854Z', 'message': 'Updating revision scaling succeeded in 4.41s.', 'status': 'True', 'type': 'Ready'};{'lastTrans
+itionTime': '2026-12-05T02:57:08.140218Z', 'severity': 'Info', 'status': 'True', 'type': 'Active'};{'lastTransitionTime': '2026-12-05T02:57:07.828162Z', 'messag
+e': 'Containers became healthy in 1.28s.', 'status': 'True', 'type': 'ContainerHealthy'};{'lastTransitionTime': '2026-12-05T02:57:04.872499Z', 'message': 'Conta
+iner image import completed in 17.73s.', 'status': 'True', 'type': 'ContainerReady'};{'lastTransitionTime': '2026-12-05T02:57:09.388518Z', 'message': 'Min insta
+nces provisioned successfully  in 4.37s.', 'status': 'True', 'type': 'MinInstancesProvisioned'};{'lastTransitionTime': '2026-12-05T02:57:06.242023Z', 'message':
+ 'Provisioning imported containers completed in 1.37s. Checking container health. This will wait for up to 4m for the configured startup probe, including an ini
+tial delay of 0s.', 'status': 'True', 'type': 'ResourcesAvailable'}
+admin_@cloudshell:~/shoptrack360/Live_ShopTrack (live-shoptrack-bq)$
