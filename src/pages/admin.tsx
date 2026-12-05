@@ -1051,10 +1051,8 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
   const [addErr, setAddErr] = useState('');
   const [resetTarget, setResetTarget] = useState<UserRow | null>(null);
 
-  const [showAddForm, setShowAddForm] = useState(false);
-  const [showUserTable, setShowUserTable] = useState(false);
-  const [showMatrix, setShowMatrix] = useState(false);
-  const [showRolePerms, setShowRolePerms] = useState(false);
+  // Users sub-tab: 'users' | 'access'
+  const [usersSubTab, setUsersSubTab] = useState<'users' | 'access'>('users');
   const [rolePerms, setRolePerms] = useState<Record<string, Record<string, boolean>>>({});
   const [rolePermsLoading, setRolePermsLoading] = useState(false);
   const [rolePermsSaving, setRolePermsSaving] = useState(false);
@@ -1258,37 +1256,29 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
 
       }
 
-      {/* ── User Registry ── */}
-      <div>
-        {/* Section header with toggle controls */}
-        <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-          <p className="text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
-            👤 User Registry
-          </p>
-          <div className="flex items-center gap-2">
-            <span className="text-[10px] font-mono" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {loadingUsers ? '…' : `${rows.length} user${rows.length !== 1 ? 's' : ''}`}
-            </span>
-            <button
-              onClick={() => setShowAddForm((s) => !s)}
-              className="px-3 py-1 rounded text-[10px] font-mono tracking-wider transition-all"
-              style={{ border: '1px solid hsl(var(--portal-status-green) / 0.4)', color: 'hsl(var(--portal-status-green))', background: showAddForm ? 'hsl(var(--portal-status-green) / 0.1)' : 'transparent' }}>
-              
-              {showAddForm ? '▲ Close Form' : '+ Add User'}
-            </button>
-            <button
-              onClick={() => setShowUserTable((s) => !s)}
-              className="px-3 py-1 rounded text-[10px] font-mono tracking-wider transition-all"
-              style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: showUserTable ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}>
-              
-              {showUserTable ? '▲ Hide List' : '▼ Show List'}
-            </button>
-          </div>
-        </div>
+      {/* Sub-tab bar: Users / Access */}
+      <div className="flex items-center gap-0 mb-6 border-b" style={{ borderColor: 'hsl(var(--primary) / 0.15)' }}>
+        <button
+          onClick={() => setUsersSubTab('users')}
+          className="px-4 py-2 text-[11px] font-mono tracking-wider uppercase transition-all"
+          style={{ borderBottom: usersSubTab === 'users' ? '2px solid hsl(var(--primary))' : '2px solid transparent', color: usersSubTab === 'users' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', background: 'none', marginBottom: '-1px' }}
+        >
+          {loadingUsers ? '👤 Users' : '👤 Users (' + rows.length + ')'}
+        </button>
+        <button
+          onClick={() => { setUsersSubTab('access'); if (Object.keys(rolePerms).length === 0 && !rolePermsLoading) loadRolePerms(); }}
+          className="px-4 py-2 text-[11px] font-mono tracking-wider uppercase transition-all"
+          style={{ borderBottom: usersSubTab === 'access' ? '2px solid hsl(var(--primary))' : '2px solid transparent', color: usersSubTab === 'access' ? 'hsl(var(--primary))' : 'hsl(var(--muted-foreground))', background: 'none', marginBottom: '-1px' }}
+        >
+          🔐 Access
+        </button>
+      </div>
 
-        {/* Add User form — collapsible */}
-        {showAddForm &&
-        <div className="rounded border p-4 mb-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
+      {usersSubTab === 'users' && (
+      <div className="flex flex-col gap-6">
+
+      {/* Add User form — always visible */}
+      <div className="rounded border p-4" style={{ borderColor: 'hsl(var(--primary) / 0.2)', background: 'hsl(var(--primary) / 0.04)' }}>
             <p className="text-xs font-bold mb-3" style={{ color: 'hsl(var(--primary))' }}>New User</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-3">
               <input placeholder="Username *" value={uUsername} onChange={(e) => setUUsername(e.target.value)} className={fieldClass} style={inputStyle()} autoComplete="off" />
@@ -1308,11 +1298,9 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
             {addErr && <p className="text-xs mb-2" style={{ color: 'hsl(var(--destructive))' }}>{addErr}</p>}
             <PrimaryBtn onClick={handleAddUser} disabled={adding}>{adding ? 'Adding…' : '+ Add User'}</PrimaryBtn>
           </div>
-        }
 
-        {/* User table — collapsible, newest first */}
-        {showUserTable &&
-        <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '600px' }}>
+      {/* User table — always visible, newest first */}
+      <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '600px' }}>
             <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
               <thead>
                 <tr style={{ background: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' }}>
@@ -1393,33 +1381,23 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
               </tbody>
             </table>
           </div>
-        }
       </div>
 
-      {/* ── Module Access Matrix ── */}
+      )}
+
+      {usersSubTab === 'access' && (
+      <div className="flex flex-col gap-8">
+
+      {/* Module Access Matrix — always visible */}
       <div>
-        <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-          <p className="text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
-            🔐 Module Access Matrix
-          </p>
-          <button
-            onClick={() => setShowMatrix((s) => !s)}
-            className="px-3 py-1 rounded text-[10px] font-mono tracking-wider transition-all"
-            style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: showMatrix ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}>
-            
-            {showMatrix ? '▲ Hide Matrix' : '▼ Show Matrix'}
-          </button>
-        </div>
-        {showMatrix && (
-        loadingAccess ?
+        <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>Module Access Matrix</p>
+        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>Toggle module access per user. <span style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Approved</span> · <span style={{ color: 'hsl(var(--destructive))' }}>✗ Denied</span>. Changes save instantly.</p>
+        {loadingAccess ?
         <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading access matrix…</p> :
         !accessData || accessData.users.length === 0 ?
         <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>No users yet — add users above, then configure module access here.</p> :
 
         <>
-              <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Toggle module access per user. <span style={{ color: 'hsl(var(--portal-status-green))' }}>✓ Approved</span> · <span style={{ color: 'hsl(var(--destructive))' }}>✗ Denied</span>. Changes save instantly.
-              </p>
               <div className="overflow-auto rounded border" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '400px' }}>
                 <table className="text-xs w-full border-collapse" style={{ minWidth: '600px' }}>
                   <thead>
@@ -1467,35 +1445,19 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
                   </tbody>
                 </table>
               </div>
-            </>)
-
+            </>
         }
       </div>
 
-      {/* ── Role → Module Permissions ── */}
+      {/* Role Permissions — always visible */}
       <div>
-        <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
-          <p className="text-[10px] tracking-widest uppercase font-mono" style={{ color: 'hsl(var(--primary))' }}>
-            🛡 Role → Module Permissions
-          </p>
-          <button
-            onClick={() => {
-              const next = !showRolePerms;
-              setShowRolePerms(next);
-              if (next && Object.keys(rolePerms).length === 0 && !rolePermsLoading) loadRolePerms();
-            }}
-            className="px-3 py-1 rounded text-[10px] font-mono tracking-wider transition-all"
-            style={{ border: '1px solid hsl(var(--primary) / 0.3)', color: 'hsl(var(--primary))', background: showRolePerms ? 'hsl(var(--primary) / 0.1)' : 'transparent' }}>
-            {showRolePerms ? '▲ Hide' : '▼ Show'}
-          </button>
-        </div>
-        {showRolePerms && (
-          rolePermsLoading
+        <p className="text-[10px] tracking-widest uppercase font-mono mb-1" style={{ color: 'hsl(var(--primary))' }}>Role Permissions</p>
+        <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
+          Grant or restrict module access by role. <span style={{ color: 'hsl(var(--muted-foreground))' }}>Gray = hardcoded default (cannot be changed here).</span> Changes apply to all users with that role at next login.
+        </p>
+        {rolePermsLoading
             ? <p className="text-xs py-4" style={{ color: 'hsl(var(--muted-foreground))' }}>Loading permissions…</p>
             : <>
-              <p className="text-xs mb-3" style={{ color: 'hsl(var(--muted-foreground))' }}>
-                Grant or restrict module access by role. <span style={{ color: 'hsl(var(--muted-foreground))' }}>Gray = hardcoded default (cannot be changed here).</span> Changes apply to all users with that role at next login.
-              </p>
               <div className="overflow-auto rounded border mb-3" style={{ borderColor: 'hsl(var(--primary) / 0.2)', maxHeight: '420px' }}>
                 <table className="text-xs w-full border-collapse" style={{ minWidth: '700px' }}>
                   <thead>
@@ -1572,10 +1534,12 @@ function UsersTab({ adminRole }: {adminRole: string;}) {
                 )}
               </div>
             </>
-        )}
+        }
       </div>
 
-      {/* ── Owner Credentials (owner only) ── */}
+      </div>)}
+
+      {/* Owner Credentials (owner only) */}
       {adminRole === 'owner' && <OwnerCredentialsPanel />}
     </div>);
 
