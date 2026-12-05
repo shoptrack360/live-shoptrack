@@ -34,6 +34,9 @@ COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/airo-secrets ./airo-secrets
 COPY --from=builder /app/gcp-secrets ./gcp-secrets
 
+# Copy bootstrap script (creates /local/config.json from env vars before bundle loads)
+COPY --from=builder /app/bootstrap.mjs ./bootstrap.mjs
+
 # Cloud Run sets PORT env var — default to 8080
 ENV PORT=8080
 ENV HOST=0.0.0.0
@@ -41,5 +44,5 @@ ENV NODE_ENV=production
 
 EXPOSE 8080
 
-# Run the SSR server bundle
-CMD ["node", "dist/server.bundle.mjs"]
+# Bootstrap writes /local/config.json from env vars, then starts the server bundle
+CMD ["node", "bootstrap.mjs"]

@@ -1,0 +1,86 @@
+ gcloud logging read "resource.type=cloud_run_revision AND resource.labels.service_name=shoptrack360" --project live-shoptrack-bq --limit=50 --order=asc --format="value(timestamp,textPayload,jsonPayload.message)"
+2026-11-27T07:05:25.512184Z
+2026-11-27T07:05:53.305863Z     Starting new instance. Reason: DEPLOYMENT_ROLLOUT - Instance started due to traffic shifting between revisions due to deployment
+, traffic split adjustment, or deployment health check.
+2026-11-27T07:05:54.702937Z     file:///app/dist/server.bundle.mjs:40878
+2026-11-27T07:05:54.703010Z         throw new Error(
+2026-11-27T07:05:54.703018Z               ^
+2026-11-27T07:05:54.703058Z     Error: Database configuration file not found at /local/config.json
+    at getDatabaseCredentials$2 (file:///app/dist/server.bundle.mjs:40878:11)
+    at file:///app/dist/server.bundle.mjs:41830:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2026-11-27T07:05:54.703064Z     Node.js v22.23.5
+2026-11-27T07:05:55.677590573Z  Container called exit(1).
+2026-11-27T07:05:55.756015Z     Default STARTUP TCP probe failed 1 time consecutively for container "app-1" on port 8080. The instance was not started.
+Connection failed with status CANCELLED.
+2026-11-27T07:05:55.766828Z
+2026-11-27T07:05:55.845309Z
+2026-11-27T07:15:04.337167Z
+2026-11-27T07:15:23.535667Z     Starting new instance. Reason: DEPLOYMENT_ROLLOUT - Instance started due to traffic shifting between revisions due to deployment
+, traffic split adjustment, or deployment health check.
+2026-11-27T07:15:24.710235Z     file:///app/dist/server.bundle.mjs:40878
+2026-11-27T07:15:24.710244Z         throw new Error(
+2026-11-27T07:15:24.710246Z               ^
+2026-11-27T07:15:24.710248Z     Error: Database configuration file not found at /local/config.json
+    at getDatabaseCredentials$2 (file:///app/dist/server.bundle.mjs:40878:11)
+    at file:///app/dist/server.bundle.mjs:41830:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2026-11-27T07:15:24.710249Z     Node.js v22.23.5
+2026-11-27T07:15:25.678164945Z  Container called exit(1).
+2026-11-27T07:15:25.822107Z     Default STARTUP TCP probe failed 1 time consecutively for container "app-1" on port 8080. The instance was not started.
+Connection failed with status CANCELLED.
+2026-11-27T07:15:25.828220Z
+2026-11-27T07:15:25.901736Z
+2026-11-27T07:19:57.678077Z
+2026-11-27T07:20:14.183482Z     Starting new instance. Reason: DEPLOYMENT_ROLLOUT - Instance started due to traffic shifting between revisions due to deployment
+, traffic split adjustment, or deployment health check.
+2026-11-27T07:20:16.022341Z     file:///app/dist/server.bundle.mjs:40878
+2026-11-27T07:20:16.022361Z         throw new Error(
+2026-11-27T07:20:16.022365Z               ^
+2026-11-27T07:20:16.022589Z     Error: Database configuration file not found at /local/config.json
+    at getDatabaseCredentials$2 (file:///app/dist/server.bundle.mjs:40878:11)
+    at file:///app/dist/server.bundle.mjs:41830:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2026-11-27T07:20:16.022592Z     Node.js v22.23.5
+2026-11-27T07:20:16.464970042Z  Container called exit(1).
+2026-11-27T07:20:16.567152Z     Default STARTUP TCP probe failed 1 time consecutively for container "app-1" on port 8080. The instance was not started.
+Connection failed with status CANCELLED.
+2026-11-27T07:20:16.579174Z
+2026-11-27T07:20:16.652642Z
+2026-11-27T07:34:24.850315Z
+2026-11-27T07:34:27.305393Z     Starting new instance. Reason: DEPLOYMENT_ROLLOUT - Instance started due to traffic shifting between revisions due to deployment
+, traffic split adjustment, or deployment health check.
+2026-11-27T07:34:28.579862Z     file:///app/dist/server.bundle.mjs:40878
+2026-11-27T07:34:28.579865Z         throw new Error(
+2026-11-27T07:34:28.579866Z               ^
+2026-11-27T07:34:28.579914Z     Error: Database configuration file not found at /local/config.json
+    at getDatabaseCredentials$2 (file:///app/dist/server.bundle.mjs:40878:11)
+    at file:///app/dist/server.bundle.mjs:41830:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+2026-11-27T07:34:28.579915Z     Node.js v22.23.5
+2026-11-27T07:34:28.664222793Z  Container called exit(1).
+2026-11-27T07:34:29.029666Z     Default STARTUP TCP probe failed 1 time consecutively for container "app-1" on port 8080. The instance was not started.
+Connection failed with status CANCELLED.
+2026-11-27T07:34:29.043020Z
+2026-11-27T07:34:29.105677Z
+2026-11-27T07:45:21.643132Z
+2026-11-27T07:45:48.192690Z     Starting new instance. Reason: DEPLOYMENT_ROLLOUT - Instance started due to traffic shifting between revisions due to deployment
+, traffic split adjustment, or deployment health check.
+2026-11-27T07:45:49.592604Z     file:///app/dist/server.bundle.mjs:40878
+2026-11-27T07:45:49.592613Z         throw new Error(
+2026-11-27T07:45:49.592616Z               ^
+2026-11-27T07:45:49.592780Z     Error: Database configuration file not found at /local/config.json
+    at getDatabaseCredentials$2 (file:///app/dist/server.bundle.mjs:40878:11)
+    at file:///app/dist/server.bundle.mjs:41830:20
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:681:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+admin_@cloudshell:~ (live-shoptrack-bq)$
