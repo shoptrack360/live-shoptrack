@@ -191,6 +191,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
 
   function handleAdmin() {
     if (canAdmin) {
+      sessionStorage.setItem('lst_returning_from_module', '1');
       navigate('/admin');
     } else {
       showDenied('admin', 'admin');
@@ -345,7 +346,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
                 icon={<BookOpen size={13} strokeWidth={1.8} />}
                 label="Platform Guide"
                 accentVar="--portal-status-green"
-                onClick={() => navigate('/platform-guide')}
+                onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/platform-guide'); }}
                 borderRight />
               </div>
 

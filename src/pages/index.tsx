@@ -374,16 +374,15 @@ export default function HomePage() {
 
   // On mount: clear any stale session from sessionStorage so a browser refresh
   // always shows the login gate. Also pre-fill username from ?user= query param.
-  // Exception: back/forward navigation (navigate(-1) from a module) must NOT clear
-  // the session — the user is returning to the workspace, not starting a new session.
+  // Exception: when the user navigates back from a module via navigate(-1), a flag
+  // 'lst_returning_from_module' is set in sessionStorage before the navigation fires.
+  // In that case, restore the existing session instead of clearing it.
   useEffect(() => {
-    const navType = (
-      performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
-    )?.type;
-    const isBackForward = navType === 'back_forward';
+    const returning = sessionStorage.getItem('lst_returning_from_module') === '1';
+    sessionStorage.removeItem('lst_returning_from_module');
 
-    if (isBackForward) {
-      // Restore session into React state without clearing — user pressed back from a module
+    if (returning) {
+      // User pressed back from a module — restore session without clearing
       const storedUser = sessionStorage.getItem(SESSION_KEY) ?? '';
       const storedRole = sessionStorage.getItem(SESSION_ROLE_KEY) ?? '';
       if (storedUser && storedRole) {
@@ -1420,22 +1419,22 @@ export default function HomePage() {
                   {/* ── Manufacturing — mobile + desktop ── */}
                   <SectionBand label="Manufacturing" moduleCount={5} accent={accentMfg}>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1">
-                      <SectionTile Icon={Zap}           label="Task Timesheet"    desc="Log task hours by S/N"         accent={accentMfg} onClick={() => navigate('/timesheet')} />
-                      <SectionTile Icon={FilePen}       label="WO Timesheet"      desc="Track hours per work order"    accent={accentMfg} onClick={() => navigate('/wo-tracker')} />
-                      <SectionTile Icon={Coffee}        label="Indirect Hours"    desc="Log non-task labor time"       accent={accentMfg} onClick={() => navigate('/timesheet', { state: { tab: 'indirect' } })} />
-                      <SectionTile Icon={Wrench}        label="Tooling Database"  desc="Certifications & tool records" accent={accentMfg} onClick={() => navigate('/tooling-cert')} />
-                      <SectionTile Icon={GraduationCap} label="Training Database" desc="Employee training & certs"     accent={accentMfg} onClick={() => navigate('/employee-training')} />
+                      <SectionTile Icon={Zap}           label="Task Timesheet"    desc="Log task hours by S/N"         accent={accentMfg} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/timesheet'); }} />
+                      <SectionTile Icon={FilePen}       label="WO Timesheet"      desc="Track hours per work order"    accent={accentMfg} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/wo-tracker'); }} />
+                      <SectionTile Icon={Coffee}        label="Indirect Hours"    desc="Log non-task labor time"       accent={accentMfg} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/timesheet', { state: { tab: 'indirect' } }); }} />
+                      <SectionTile Icon={Wrench}        label="Tooling Database"  desc="Certifications & tool records" accent={accentMfg} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/tooling-cert'); }} />
+                      <SectionTile Icon={GraduationCap} label="Training Database" desc="Employee training & certs"     accent={accentMfg} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/employee-training'); }} />
                     </div>
                   </SectionBand>
 
                   {/* ── Quality Assurance — mobile + desktop ── */}
                   <SectionBand label="Quality Assurance" moduleCount={5} accent={accentQa}>
                     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-1">
-                      <SectionTile Icon={ShieldCheck}    label="QA Tracker"        desc="Inspection records & results" accent={accentQa} onClick={() => navigate('/qa-tracker')} />
-                      <SectionTile Icon={AlertTriangle}  label="NCR Process"       desc="Non-conformance workflow"     accent={accentQa} onClick={() => navigate('/ncr')} />
-                      <SectionTile Icon={ClipboardCheck} label="Rec Inspection"    desc="Incoming parts & materials"   accent={accentQa} onClick={() => navigate('/receiving')} />
-                      <SectionTile Icon={Warehouse}      label="Stockroom"         desc="Stockroom inventory access"   accent={accentQa} onClick={() => navigate('/stockroom')} />
-                      <SectionTile Icon={Package}        label="Inventory Tracker" desc="Parts & materials inventory"  accent={accentQa} onClick={() => navigate('/inventory')} />
+                      <SectionTile Icon={ShieldCheck}    label="QA Tracker"        desc="Inspection records & results" accent={accentQa} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/qa-tracker'); }} />
+                      <SectionTile Icon={AlertTriangle}  label="NCR Process"       desc="Non-conformance workflow"     accent={accentQa} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/ncr'); }} />
+                      <SectionTile Icon={ClipboardCheck} label="Rec Inspection"    desc="Incoming parts & materials"   accent={accentQa} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/receiving'); }} />
+                      <SectionTile Icon={Warehouse}      label="Stockroom"         desc="Stockroom inventory access"   accent={accentQa} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/stockroom'); }} />
+                      <SectionTile Icon={Package}        label="Inventory Tracker" desc="Parts & materials inventory"  accent={accentQa} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/inventory'); }} />
                     </div>
                   </SectionBand>
 
@@ -1443,7 +1442,7 @@ export default function HomePage() {
                   <div className="md:hidden">
                     <SectionBand label="Dashboard" moduleCount={1} accent={accentDash}>
                       <div className="grid grid-cols-1 gap-1">
-                        <SectionTile Icon={Activity} label="Pulse Dash" desc="Hours & schedule attainment" accent={accentDash} onClick={() => navigate('/metrics')} />
+                        <SectionTile Icon={Activity} label="Pulse Dash" desc="Hours & schedule attainment" accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/metrics'); }} />
                       </div>
                     </SectionBand>
                   </div>
@@ -1455,18 +1454,18 @@ export default function HomePage() {
                     <div className="grid grid-cols-2 gap-2">
                       <SectionBand label="Dashboards" moduleCount={3} accent={accentDash}>
                         <div className="grid grid-cols-3 gap-1">
-                          <SectionTile Icon={MonitorDot} label="G-Dash"     accent={accentDash} onClick={() => navigate('/gdash')} />
-                          <SectionTile Icon={Activity}   label="Pulse Dash" accent={accentDash} onClick={() => navigate('/metrics')} />
-                          <SectionTile Icon={TrendingUp} label="KPIs Dash"  accent={accentDash} onClick={() => navigate('/kpis-dash')} />
+                          <SectionTile Icon={MonitorDot} label="G-Dash"     accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/gdash'); }} />
+                          <SectionTile Icon={Activity}   label="Pulse Dash" accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/metrics'); }} />
+                          <SectionTile Icon={TrendingUp} label="KPIs Dash"  accent={accentDash} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/kpis-dash'); }} />
                         </div>
                       </SectionBand>
 
                       <SectionBand label="Planning" moduleCount={4} accent={accentPlan}>
                         <div className="grid grid-cols-2 gap-1">
-                          <SectionTile Icon={ClipboardList} label="Product Planning"    accent={accentPlan} onClick={() => navigate('/planning')} />
-                          <SectionTile Icon={FilePen}       label="WO Planning"         accent={accentPlan} onClick={() => navigate('/wo-template')} />
-                          <SectionTile Icon={Layers}        label="TF-200 Prod. Struct." accent={accentPlan} onClick={() => navigate('/planning/tf-product-structure')} />
-                          <SectionTile Icon={Layers}        label="QD-400 Prod. Struct." accent={accentPlan} onClick={() => navigate('/planning/qd-product-structure')} />
+                          <SectionTile Icon={ClipboardList} label="Product Planning"    accent={accentPlan} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/planning'); }} />
+                          <SectionTile Icon={FilePen}       label="WO Planning"         accent={accentPlan} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/wo-template'); }} />
+                          <SectionTile Icon={Layers}        label="TF-200 Prod. Struct." accent={accentPlan} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/planning/tf-product-structure'); }} />
+                          <SectionTile Icon={Layers}        label="QD-400 Prod. Struct." accent={accentPlan} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/planning/qd-product-structure'); }} />
                         </div>
                       </SectionBand>
                     </div>
@@ -1475,17 +1474,17 @@ export default function HomePage() {
                     <div className="grid grid-cols-2 gap-2">
                       <SectionBand label="Admin" moduleCount={3} accent={accentAdmin}>
                         <div className="grid grid-cols-3 gap-1">
-                          <SectionTile Icon={UserCog}   label="User Management" accent={accentAdmin} onClick={() => navigate('/admin?tab=users')} />
-                          <SectionTile Icon={Settings2} label="KPI Data"         accent={accentAdmin} onClick={() => navigate('/admin?tab=kpi-data')} />
-                          <SectionTile Icon={BarChart2} label="Audit Log"        accent={accentAdmin} onClick={() => navigate('/admin?tab=audit')} />
+                          <SectionTile Icon={UserCog}   label="User Management" accent={accentAdmin} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/admin?tab=users'); }} />
+                          <SectionTile Icon={Settings2} label="KPI Data"         accent={accentAdmin} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/admin?tab=kpi-data'); }} />
+                          <SectionTile Icon={BarChart2} label="Audit Log"        accent={accentAdmin} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/admin?tab=audit'); }} />
                         </div>
                       </SectionBand>
 
                       <SectionBand label="Instructions" moduleCount={3} accent={accentInst}>
                         <div className="grid grid-cols-3 gap-1">
-                          <SectionTile Icon={BookOpen}   label="Instructions"    accent={accentInst} onClick={() => navigate('/instructions')} />
-                          <SectionTile Icon={BookMarked} label="Platform Guide"  accent={accentInst} onClick={() => navigate('/platform-guide')} />
-                          <SectionTile Icon={Share2}     label="System Overview" accent={accentInst} onClick={() => navigate('/system-overview')} />
+                          <SectionTile Icon={BookOpen}   label="Instructions"    accent={accentInst} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/instructions'); }} />
+                          <SectionTile Icon={BookMarked} label="Platform Guide"  accent={accentInst} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/platform-guide'); }} />
+                          <SectionTile Icon={Share2}     label="System Overview" accent={accentInst} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/system-overview'); }} />
                         </div>
                       </SectionBand>
                     </div>
@@ -1535,10 +1534,10 @@ export default function HomePage() {
 
                       <SectionBand label="Reports" moduleCount={4} accent={accentRep}>
                         <div className="grid grid-cols-4 gap-1">
-                          <SectionTile Icon={BarChart2}    label="All Reports"    desc="Full report library & filters"  accent={accentRep} onClick={() => navigate('/reports')} />
-                          <SectionTile Icon={Zap}          label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} onClick={() => navigate('/reports?report=task-timesheet')} />
-                          <SectionTile Icon={Clock}        label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} onClick={() => navigate('/reports?report=actual-hours')} />
-                          <SectionTile Icon={CheckSquare}  label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} onClick={() => navigate('/reports?report=qa-activities')} />
+                          <SectionTile Icon={BarChart2}    label="All Reports"    desc="Full report library & filters"  accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports'); }} />
+                          <SectionTile Icon={Zap}          label="Task Timesheet" desc="Hours logged by task & S/N"     accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=task-timesheet'); }} />
+                          <SectionTile Icon={Clock}        label="Actual Hours"   desc="Labor hours by period & team"   accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=actual-hours'); }} />
+                          <SectionTile Icon={CheckSquare}  label="QA Live Data"   desc="Today's inspection activity"    accent={accentRep} onClick={() => { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/reports?report=qa-activities'); }} />
                         </div>
                       </SectionBand>
 
