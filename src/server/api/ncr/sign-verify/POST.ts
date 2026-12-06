@@ -17,14 +17,14 @@ import { eq, and } from 'drizzle-orm';
 import { getSecret } from '#airo/secrets';
 import { getTenant } from '../../../middleware/tenant.js';
 
-// admin intentionally excluded — NCR steps require the specific qualified role
-// per FAA/AS9100 audit requirements. owner/system retain access for emergency override.
+// admin/owner/system may sign any step per role-access rules.
 const NCR_ALLOWED_ROLES = new Set([
   'inspector',
   'manufacturing_engineer',
   'mrb_engineer',
   'qa',
   'tech',
+  'admin',
   'owner',
   'system',
 ]);
@@ -61,6 +61,14 @@ export default async function handler(req: Request, res: Response) {
 
     if (!NCR_ALLOWED_ROLES.has(user.role)) {
       return res.status(403).json({ error: 'ACCESS_DENIED', message: 'Your role does not have access to sign NCR steps' });
+    }
+
+    // admin/system roles have no stamp requirement — allow sign without stamp check
+    if (user.role === 'admin' || user.role === 'system') {
+      if (user.tenantId !== tenant.id) {
+        return res.status(401).json({ error: 'INVALID_CREDENTIALS', message: 'Invalid credentials' });
+      }
+      return res.json({ ok: true, stampNumber: user.stampNumber ?? null });
     }
 
     // Stamp number comparison — case-insensitive

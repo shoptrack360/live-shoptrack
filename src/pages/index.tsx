@@ -349,19 +349,11 @@ export default function HomePage() {
   // component mounts already in the correct authorized/username state. This eliminates
   // the false→true flip that was causing the login card to flash and jump on every
   // page load for users who already had a valid session.
-  const [username, setUsername] = useState<string>(() => {
-    if (typeof window === 'undefined') return '';
-    const stored = sessionStorage.getItem(SESSION_KEY);
-    const storedToken = sessionStorage.getItem(SESSION_TOKEN_KEY);
-    return (stored && storedToken) ? stored : '';
-  });
+  // Always start unauthorized on every page load (including browser refresh).
+  // sessionStorage is cleared on mount so a refresh always shows the login gate.
+  const [username, setUsername] = useState<string>('');
   const [passcode, setPasscode] = useState('');
-  const [authorized, setAuthorized] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    const stored = sessionStorage.getItem(SESSION_KEY);
-    const storedToken = sessionStorage.getItem(SESSION_TOKEN_KEY);
-    return !!(stored && storedToken);
-  });
+  const [authorized, setAuthorized] = useState<boolean>(false);
   const [loginTab, setLoginTab] = useState<'passcode' | 'qr'>('passcode');
   const [helpOpen, setHelpOpen] = useState(false);
   const [visitorEnabled, setVisitorEnabled] = useState(false);
@@ -379,19 +371,19 @@ export default function HomePage() {
     return uaMobile || narrowScreen;
   });
 
-  // On mount: fire the session-change event if already authorized (so the header
-  // updates), and pre-fill username from ?user= query param if not already set.
+  // On mount: clear any stale session from sessionStorage so a browser refresh
+  // always shows the login gate. Also pre-fill username from ?user= query param.
   useEffect(() => {
-    // ── Normal session restore ────────────────────────────────────────────────
-    if (authorized) {
-      window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
-      return;
-    }
+    // Clear stale session — every page load requires fresh login
+    sessionStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_ROLE_KEY);
+    sessionStorage.removeItem(SESSION_TOKEN_KEY);
+    sessionStorage.removeItem('lst_portal_stamp');
+    sessionStorage.removeItem('lst_portal_product_lines');
     // Pre-fill username from ?user= query param (e.g. from a username-only QR code)
     const userParam = searchParams.get('user');
     if (userParam) setUsername(userParam);
-
-  }, [searchParams]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Visitor access status — always fetch on mount, independent of auth state ──
   useEffect(() => {

@@ -307,7 +307,7 @@ function ReAuthModal({
 
 function SignButton({
   step, canSign, confirmStep, signing, signError,
-  onRequestConfirm, onConfirm, onCancel, username,
+  onRequestConfirm, onConfirm, onCancel, username, role,
 }: {
   step: number;
   canSign: boolean;
@@ -318,6 +318,7 @@ function SignButton({
   onConfirm: (step: number, verifiedStamp?: string | null) => void;
   onCancel: () => void;
   username: string;
+  role: string;
 }) {
   // Steps 5 & 6 require re-authentication before signing.
   if (!canSign) return null;
@@ -326,8 +327,10 @@ function SignButton({
   const requiresReAuth = step === 5 || step === 6;
 
   if (confirmStep === step) {
-    // Steps 5 & 6: show re-auth modal — user must re-enter passcode to sign
-    if (requiresReAuth) {
+    // Steps 5 & 6: show re-auth modal — user must re-enter stamp to sign.
+    // admin/system have no stamp requirement — skip directly to confirm.
+    const noStampRole = role === 'admin' || role === 'system';
+    if (requiresReAuth && !noStampRole) {
       return (
         <ReAuthModal
           username={username}
@@ -548,6 +551,7 @@ export default function NcrWorkflow({ ncr, ncrType, session, onRefresh, onSupers
       onConfirm: (s: number, verifiedStamp?: string | null) => { void handleSign(s, verifiedStamp); },
       onCancel: () => { setConfirmStep(null); setSignError(''); },
       username: session.username,
+      role: session.role,
     };
   }
 
