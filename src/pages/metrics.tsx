@@ -587,7 +587,7 @@ export default function MetricsPage() {
         {/* Left group: back + eyebrow/title + clock */}
         <div className="flex items-center justify-between gap-3 min-w-0">
           <button
-            onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+            onClick={() => { if (window.opener) { window.close(); } else { navigate(-1); } }}
             className="flex items-center gap-1.5 text-[12px] font-mono transition-colors shrink-0"
             style={{ color: 'hsl(var(--muted-foreground))' }}
             onMouseEnter={(e) => (e.currentTarget.style.color = 'hsl(var(--foreground))')}

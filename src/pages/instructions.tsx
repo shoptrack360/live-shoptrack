@@ -123,7 +123,7 @@ export default function InstructionsPage() {
               <div className="flex items-center gap-2 mb-5">
                 <button
                   type="button"
-                  onClick={() => navigate('/')}
+                  onClick={() => navigate(-1)}
                   className="text-[11px] font-mono px-2 py-1 rounded transition-colors"
                   style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
                   onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--border))'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}

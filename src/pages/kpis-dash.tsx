@@ -861,7 +861,7 @@ export default function KpisDashPage() {
             </button>
             <LiveClock />
             <button
-              onClick={() => { if (window.opener) { window.close(); } else { navigate('/'); } }}
+              onClick={() => { if (window.opener) { window.close(); } else { navigate(-1); } }}
               className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full transition-colors"
               style={{ background: COLORS.surf, border: `1px solid ${COLORS.border}`, color: COLORS.muted }}
               onMouseEnter={(e) => (e.currentTarget.style.color = COLORS.fg)}

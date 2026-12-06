@@ -1289,7 +1289,7 @@ export default function QaTrackerPage() {
                 style={{ color: 'hsl(var(--primary))', border: '1px solid hsl(var(--primary) / 0.3)' }}>
                 ↻ Refresh
               </button>
-              <button onClick={() => { clearModuleSession('qa'); navigate('/'); }}
+              <button onClick={() => { clearModuleSession('qa'); navigate(-1); }}
                 className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
                 style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
                 ← Workspace

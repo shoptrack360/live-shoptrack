@@ -133,7 +133,7 @@ export default function QrLoginPage() {
             {status === 'error' && (
               <button
                 type="button"
-                onClick={() => navigate('/')}
+                onClick={() => navigate(-1)}
                 className="text-xs font-mono px-4 py-2 rounded-sm"
                 style={{
                   background: 'hsl(var(--primary))',

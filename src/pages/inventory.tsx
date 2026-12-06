@@ -441,7 +441,7 @@ function InventoryContent() {
           </button>
           <button
             type="button"
-            onClick={() => { clearModuleSession('inventory'); navigate('/'); }}
+            onClick={() => { clearModuleSession('inventory'); navigate(-1); }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-[10px] font-mono transition-colors duration-150"
             style={{ background: 'hsl(var(--metrics-surface))', border: '1px solid hsl(var(--metrics-border))', color: 'hsl(var(--muted-foreground))' }}
           >

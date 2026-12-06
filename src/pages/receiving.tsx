@@ -999,7 +999,7 @@ export default function ReceivingPage() {
                 <span style={{ color: 'hsl(var(--primary))' }}>{inspectorName}</span>
               </p>
             </div>
-            <button onClick={() => { clearModuleSession('receiving'); navigate('/'); }} className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
+            <button onClick={() => { clearModuleSession('receiving'); navigate(-1); }} className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150" style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
               ← Workspace
             </button>
           </motion.div>

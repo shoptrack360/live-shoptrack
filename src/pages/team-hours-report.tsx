@@ -187,7 +187,7 @@ export default function TeamHoursReportPage() {
           </button>
           <LiveClock />
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate(-1)}
             className="flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-full transition-colors"
             style={{ background: CG.surf, border: `1px solid ${CG.border}`, color: CG.muted }}
             onMouseEnter={(e) => (e.currentTarget.style.color = CG.fg)}

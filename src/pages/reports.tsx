@@ -51,7 +51,7 @@ export default function ReportsPage() {
 
       <ReportsPanelContent
         initialReport={initialReport}
-        onClose={() => navigate('/')}
+        onClose={() => navigate(-1)}
       />
     </>
   );

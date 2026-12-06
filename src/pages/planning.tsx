@@ -1884,7 +1884,7 @@ function PlannerGate({ onUnlock }: { onUnlock: (username: string) => void }) {
           {/* Back to workspace */}
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(-1)}
             className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
             onMouseEnter={(e) => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
@@ -2015,7 +2015,7 @@ function PlanningWorkspace({ planner, onLock }: { planner: string; onLock: () =>
           </button>
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(-1)}
             className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
             onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}

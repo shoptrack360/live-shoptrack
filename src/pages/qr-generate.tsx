@@ -247,7 +247,7 @@ export default function QrGeneratePage() {
             {/* Back link */}
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={() => navigate(-1)}
               className="text-[9px] font-mono tracking-[0.15em] uppercase text-center"
               style={{ color: 'hsl(var(--muted-foreground))' }}>
               {qr_generate.backLink}

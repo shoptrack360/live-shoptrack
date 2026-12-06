@@ -128,7 +128,7 @@ function LoginGate({ onAuth }: { onAuth: (user: string) => void }) {
           placeholder="Enter passcode" className={fieldClass + ' mb-3'} style={{ ...inputStyle(), padding: '10px 12px' }} />
         {err && <p className="text-xs mb-3 px-3 py-1.5 rounded" style={{ background: 'hsl(var(--destructive) / 0.1)', color: 'hsl(var(--destructive))' }}>{err}</p>}
         <PrimaryBtn onClick={handleSubmit} disabled={loading}>{loading ? 'Verifying…' : 'Enter Module'}</PrimaryBtn>
-        <button onClick={() => navigate('/')} className="mt-4 text-xs block" style={{ color: 'hsl(var(--muted-foreground))' }}>← Workspace</button>
+        <button onClick={() => navigate(-1)} className="mt-4 text-xs block" style={{ color: 'hsl(var(--muted-foreground))' }}>← Workspace</button>
       </motion.div>
     </div>
   );

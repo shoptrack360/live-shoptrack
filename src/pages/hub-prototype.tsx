@@ -575,7 +575,7 @@ export default function HubPrototype() {
         style={{ borderBottom: '1px solid hsl(var(--border) / 0.4)', background: 'hsl(var(--card))' }}>
         <button
           type="button"
-          onClick={() => navigate('/')}
+          onClick={() => navigate(-1)}
           className="flex items-center gap-1.5 text-xs font-mono tracking-widest uppercase"
           style={{ color: 'hsl(var(--muted-foreground))' }}>
           <ArrowLeft size={12} />

@@ -514,7 +514,7 @@ function TrackerContent({ authUser, authRole, onLock, isReadOnly = false }: Trac
             {tooling_cert.lockButtonLabel}
           </button>
           <button
-            onClick={() => navigate('/')}
+            onClick={() => navigate(-1)}
             className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}
             onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; e.currentTarget.style.borderColor = 'hsl(var(--primary) / 0.5)'; }}
@@ -670,7 +670,7 @@ export default function ToolingCertPage() {
 
   function handleLock() {
     clearModuleSession('tooling-cert');
-    navigate('/');
+    navigate(-1);
   }
 
   return (

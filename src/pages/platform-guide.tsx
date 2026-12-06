@@ -88,7 +88,7 @@ export default function PlatformGuidePage() {
                 <div className="flex items-center gap-2 mb-4">
                   <button
                     type="button"
-                    onClick={() => navigate('/')}
+                    onClick={() => navigate(-1)}
                     className="text-[11px] font-mono px-2 py-1 rounded transition-colors"
                     style={{ background: 'hsl(var(--muted))', color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--border))' }}
                     onMouseEnter={e => { e.currentTarget.style.background = 'hsl(var(--border))'; e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
@@ -356,7 +356,7 @@ export default function PlatformGuidePage() {
             </p>
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={() => navigate(-1)}
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold font-mono tracking-widest uppercase transition-all"
               style={{
                 background: 'hsl(var(--primary))',

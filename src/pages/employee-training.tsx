@@ -477,7 +477,7 @@ export default function EmployeeTrainingPage() {
                   {employee_training.pageSubtitle}
                 </p>
               </div>
-              <button onClick={() => navigate('/')}
+              <button onClick={() => navigate(-1)}
                 className="px-3 py-1.5 rounded-sm text-xs font-mono transition-all duration-150"
                 style={{ color: 'hsl(var(--muted-foreground))', border: '1px solid hsl(var(--primary) / 0.2)' }}>
                 ← Workspace

@@ -1609,7 +1609,7 @@ function PinGate({ onUnlock }: { onUnlock: (username: string, role: string, toke
           {/* Back to workspace */}
           <button
             type="button"
-            onClick={() => navigate('/')}
+            onClick={() => navigate(-1)}
             className="flex items-center gap-1.5 mb-5 text-[10px] font-mono tracking-[0.15em] uppercase transition-all duration-150"
             style={{ color: 'hsl(var(--muted-foreground))', background: 'none', border: 'none', padding: 0, cursor: 'pointer' }}
             onMouseEnter={e => { e.currentTarget.style.color = 'hsl(var(--foreground))'; }}
