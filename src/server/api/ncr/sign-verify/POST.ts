@@ -42,8 +42,9 @@ export default async function handler(req: Request, res: Response) {
     // ── Master key bypass (owner) ─────────────────────────────────────────────
     const ownerUsername = (getSecret('OWNER_USERNAME') as string | undefined)?.trim();
     if (ownerUsername && u === ownerUsername.toLowerCase()) {
-      // Owner has no stamp — return null stamp, still allow sign
-      return res.json({ ok: true, stampNumber: null });
+      // Owner stamp comes from the OWNER_STAMP secret (same as portal auth)
+      const ownerStamp = (getSecret('OWNER_STAMP') as string | undefined)?.trim() ?? null;
+      return res.json({ ok: true, stampNumber: ownerStamp });
     }
 
     const tenant = getTenant(res);
