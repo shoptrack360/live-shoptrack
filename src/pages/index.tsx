@@ -374,16 +374,34 @@ export default function HomePage() {
 
   // On mount: clear any stale session from sessionStorage so a browser refresh
   // always shows the login gate. Also pre-fill username from ?user= query param.
+  // Exception: back/forward navigation (navigate(-1) from a module) must NOT clear
+  // the session — the user is returning to the workspace, not starting a new session.
   useEffect(() => {
-    // Clear stale session — every page load requires fresh login
-    sessionStorage.removeItem(SESSION_KEY);
-    sessionStorage.removeItem(SESSION_ROLE_KEY);
-    sessionStorage.removeItem(SESSION_TOKEN_KEY);
-    sessionStorage.removeItem('lst_portal_stamp');
-    sessionStorage.removeItem('lst_portal_product_lines');
-    // Pre-fill username from ?user= query param (e.g. from a username-only QR code)
-    const userParam = searchParams.get('user');
-    if (userParam) setUsername(userParam);
+    const navType = (
+      performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    )?.type;
+    const isBackForward = navType === 'back_forward';
+
+    if (isBackForward) {
+      // Restore session into React state without clearing — user pressed back from a module
+      const storedUser = sessionStorage.getItem(SESSION_KEY) ?? '';
+      const storedRole = sessionStorage.getItem(SESSION_ROLE_KEY) ?? '';
+      if (storedUser && storedRole) {
+        setUsername(storedUser);
+        setSessionRole(storedRole);
+        setAuthorized(true);
+      }
+    } else {
+      // Fresh load or refresh — require login
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_ROLE_KEY);
+      sessionStorage.removeItem(SESSION_TOKEN_KEY);
+      sessionStorage.removeItem('lst_portal_stamp');
+      sessionStorage.removeItem('lst_portal_product_lines');
+      // Pre-fill username from ?user= query param (e.g. from a username-only QR code)
+      const userParam = searchParams.get('user');
+      if (userParam) setUsername(userParam);
+    }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Visitor access status — always fetch on mount, independent of auth state ──
