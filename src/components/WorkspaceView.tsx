@@ -140,9 +140,6 @@ function ModuleButton({ icon, label, description, accentVar, onClick, locked, bo
 
 }
 
-const SESSION_KEY = 'lst_portal_user';
-const SESSION_ROLE_KEY = 'lst_portal_role';
-
 const ADMIN_ROLES = ['admin', 'owner'];
 
 const CONTACT_ROLES = ['visitor'];
@@ -154,9 +151,11 @@ interface WorkspaceViewProps {
   leftRail?: ReactNode;
   children: ReactNode;
   liveUpdatedAt?: Date;
+  /** Authoritative session state passed from the gateway — avoids re-reading sessionStorage */
+  sessionRole?: string;
 }
 
-export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, children, liveUpdatedAt }: WorkspaceViewProps) {
+export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, children, liveUpdatedAt, sessionRole }: WorkspaceViewProps) {
   const navigate = useNavigate();
   const [passkeyStatus, setPasskeyStatus] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
   const [passkeyMsg, setPasskeyMsg] = useState('');
@@ -177,15 +176,10 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
   }
   const [deniedMsg, setDeniedMsg] = useState<string | null>(null);
 
-  // Lazy initializers — read sessionStorage synchronously on first render so role-gated
-  // module buttons render in their correct state immediately, with no useEffect flip that
-  // causes the workspace layout to jump/flash after mount.
-  const [isLoggedIn] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? !!sessionStorage.getItem(SESSION_KEY) : false
-  );
-  const [role] = useState<string>(() =>
-    typeof window !== 'undefined' ? (sessionStorage.getItem(SESSION_ROLE_KEY) ?? '') : ''
-  );
+  // Role comes from the gateway's authoritative React state (passed as sessionRole prop).
+  // Never re-read sessionStorage here — the gateway clears it on mount, so a lazy
+  // initializer would race and always read empty on back-button navigation.
+  const role = sessionRole ?? '';
 
   const canAdmin = ADMIN_ROLES.includes(role);
   const canContact = CONTACT_ROLES.includes(role);
@@ -333,7 +327,7 @@ export default function WorkspaceView({ onLock, onContact, kpiSlot, leftRail, ch
           </div>
 
           {/* Module nav row */}
-          {isLoggedIn &&
+          {!!role &&
           <div className="flex items-stretch justify-between" style={{ borderBottom: '1px solid hsl(var(--primary) / 0.12)' }}>
 
             <div className="flex items-stretch">

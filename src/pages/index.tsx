@@ -354,6 +354,7 @@ export default function HomePage() {
   const [username, setUsername] = useState<string>('');
   const [passcode, setPasscode] = useState('');
   const [authorized, setAuthorized] = useState<boolean>(false);
+  const [sessionRole, setSessionRole] = useState<string>('');
   const [loginTab, setLoginTab] = useState<'passcode' | 'qr'>('passcode');
   const [helpOpen, setHelpOpen] = useState(false);
   const [visitorEnabled, setVisitorEnabled] = useState(false);
@@ -458,6 +459,7 @@ export default function HomePage() {
       // Clear passcode before flipping authorized so the field is empty when
       // the login form unmounts — prevents Chrome's save-password prompt.
       setPasscode('');
+      setSessionRole((data.role ?? '').toLowerCase());
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
       // Return-URL: if the user was redirected here from a protected page, send them back
@@ -500,6 +502,7 @@ export default function HomePage() {
         sessionStorage.setItem(SESSION_TOKEN_KEY, data.token);
         localStorage.setItem(SESSION_TOKEN_KEY, data.token);
       }
+      setSessionRole((data.role ?? '').toLowerCase());
       setAuthorized(true);
       window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
     } catch {
@@ -514,6 +517,7 @@ export default function HomePage() {
     setUsername('');
     setPasscode('');
     setAuthError('');
+    setSessionRole('');
     window.dispatchEvent(new Event(EVT_SESSION_CHANGE));
   }
 
@@ -1301,7 +1305,7 @@ export default function HomePage() {
               </div>
             )}
             
-              <WorkspaceView onLock={handleLock} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined}
+              <WorkspaceView onLock={handleLock} onContact={() => setContactOpen(true)} liveUpdatedAt={kpiUpdatedAt ?? undefined} sessionRole={sessionRole}
               leftRail={<LeftRailWrapper liveKpis={liveKpis} onLock={handleLock} navigate={navigate} />}
               kpiSlot={
             /* KPI strip / Filter summary — crossfade when reports panel opens */
