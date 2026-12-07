@@ -16296,6 +16296,26 @@
       "classifiedAt": 1796509089375,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796508939695_file_fw0paIjMuM.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "System Status",
+        "System Overview",
+        "Tenants"
+      ],
+      "summary": "Admin panel screenshot showing navigation buttons and menu structure. User is referencing this to discuss content gaps and button naming/placement issues, not requesting visual changes or asset placement.",
+      "fileName": "screenshot-2026-12-07T23-46-12.jpg",
+      "classifiedAt": 1796687684837,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796687172283_file_K4jzkfBwQv.jpg"
     }
   ]
 }

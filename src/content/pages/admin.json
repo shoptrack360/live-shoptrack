@@ -33,16 +33,6 @@
       "icon": "📖"
     },
     {
-      "id": "system-status",
-      "label": "System Status",
-      "icon": "⚙️"
-    },
-    {
-      "id": "tenants",
-      "label": "Tenants",
-      "icon": "🏢"
-    },
-    {
       "id": "kpi-data",
       "label": "KPI Data",
       "icon": "📊"
