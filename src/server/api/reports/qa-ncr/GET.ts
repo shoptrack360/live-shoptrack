@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { db } from '../../../db/index.js';
 import { ncrWorkflow, aircraft } from '../../../db/schema.js';
-import { desc, and, gte, eq, sql, SQL } from 'drizzle-orm';
+import { desc, and, eq, sql, SQL } from 'drizzle-orm';
 import { getPeriodRange } from '../../../lib/periodRange.js';
 import { getTenant } from '../../../middleware/tenant.js';
 
@@ -62,7 +62,12 @@ export default async function handler(req: Request, res: Response) {
       const taskPh = sql.join(taskList.map((t) => sql`${t}`), sql`, `);
       conditions.push(sql`TRIM(${ncrWorkflow.taskNumber}) IN (${taskPh})` as unknown as SQL);
     }
-    if (range) conditions.push(gte(ncrWorkflow.createdAt, range.from) as SQL);
+    // Period filter gates on approval date (step6SignedAt) so recently closed NCRs
+    // appear under Daily/Last 7 Days even when they were created earlier.
+    if (range) conditions.push(
+      sql`(${ncrWorkflow.step6SignedAt} IS NOT NULL AND ${ncrWorkflow.step6SignedAt} >= ${range.from})
+          OR (${ncrWorkflow.step6SignedAt} IS NULL AND ${ncrWorkflow.createdAt} >= ${range.from})` as unknown as SQL,
+    );
 
     const rows = await db
       .select({

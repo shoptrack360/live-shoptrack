@@ -16441,6 +16441,38 @@
       "classifiedAt": 1796706179652,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796706128287_file_VHqQs9fTbU.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a QA reporting dashboard showing an aircraft S/N report interface with filters and an empty data table. User is sharing this as a reference point for discussion about closed NCRs and data filtering.",
+      "fileName": "screenshot-2026-12-08T05-10-04.jpg",
+      "classifiedAt": 1796706672124,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796706604142_file_2A8dXnGxEN.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a reporting dashboard (Stratus 360) showing NCR logs and task management interface. User is sharing this as a reference point for discussion about data filtering and NCR closure status.",
+      "fileName": "screenshot-2026-12-08T05-09-30.jpg",
+      "classifiedAt": 1796706672198,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796706570773_file_pznrhG-Gcq.jpg"
     }
   ]
 }
