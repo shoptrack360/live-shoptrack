@@ -866,7 +866,7 @@ async function walkSourceFiles(
     entries = await fs.readdir(dir, { withFileTypes: true });
   } catch (err: unknown) {
     // An absent scan root is legitimate; anything else means the measurement is incomplete.
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
+    if ((err as { code?: string }).code !== 'ENOENT') {
       scanErrors.push(`${dir}: ${String(err)}`);
     }
     return;

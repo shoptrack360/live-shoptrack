@@ -1,4 +1,4 @@
-/// <reference path="./virtual-content-runtime.d.ts" />
+/// <reference types="./virtual-content-runtime" />
 import content, { collectionRoots } from 'virtual:content-runtime';
 
 import {

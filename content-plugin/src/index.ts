@@ -711,7 +711,7 @@ async function exists(p: string): Promise<boolean> {
     await fs.access(p);
     return true;
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') throw err;
+    if ((err as { code?: string }).code !== 'ENOENT') throw err;
     return false;
   }
 }
