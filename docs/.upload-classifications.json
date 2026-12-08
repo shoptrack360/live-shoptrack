@@ -16332,6 +16332,42 @@
       "classifiedAt": 1796687950740,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796687887991_file_Y4Z-1sNl4I.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#FF9500",
+        "#00D4FF",
+        "#9D4EDD",
+        "#3A86FF",
+        "#FB5607",
+        "#06FFA5"
+      ],
+      "extractedPages": [
+        "Admin",
+        "Trading DB",
+        "Inventory",
+        "WD Planning",
+        "Task Timesheet",
+        "WD Tracker",
+        "Indirect Hours",
+        "Stockroom",
+        "QA Tracker",
+        "RCH Process",
+        "Reports",
+        "KPI Dash"
+      ],
+      "summary": "A system architecture diagram showing module flow and data dependencies across 13 modules and 6 tiers, with color-coded categories (Foundation, Databases, Planning, Operations, Quality, Reporting). The user is referencing this existing system structure for comparison or feedback on updates.",
+      "fileName": "screenshot-2026-12-08T00-25-56.jpg",
+      "classifiedAt": 1796689602593,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796689556571_file__bR5l34daq.jpg"
     }
   ]
 }

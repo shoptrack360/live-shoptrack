@@ -13,142 +13,200 @@ interface Module {
 }
 
 // ── Module definitions ─────────────────────────────────────────────────────────
+// Tiers: 0=Foundation  1=Product Planning  2=Operations  3=Quality  4=Reporting
 const MODULES: Module[] = [
+  // ── Foundation ──────────────────────────────────────────────────────────────
   {
-    id: 'admin',
-    label: 'Admin',
+    id: 'gateway',
+    label: 'Gateway',
     sublabel: 'Foundation',
     tier: 0,
     color: '--portal-status-amber',
-    desc: 'User accounts, bulk data import, tenant configuration. Must be set up first — all other modules depend on the data loaded here.',
-    feeds: ['tooling', 'training', 'inventory', 'planning'],
-  },
-  {
-    id: 'tooling',
-    label: 'Tooling DB',
-    sublabel: 'Database',
-    tier: 1,
-    color: '--primary',
-    desc: 'Certifications and tool records. Populated via Admin import. Referenced by QA and Planning when tool compliance is required.',
-    feeds: ['qa'],
-  },
-  {
-    id: 'training',
-    label: 'Training DB',
-    sublabel: 'Database',
-    tier: 1,
-    color: '--primary',
-    desc: 'Employee training records and certifications. Populated via Admin import. Used by Planning to verify workforce qualifications.',
-    feeds: ['planning'],
-  },
-  {
-    id: 'inventory',
-    label: 'Inventory',
-    sublabel: 'Database',
-    tier: 1,
-    color: '--primary',
-    desc: 'Parts and materials inventory. Populated via Admin import. Referenced by Stockroom and Receiving Inspection for stock verification.',
-    feeds: ['stockroom'],
-  },
-  {
-    id: 'planning',
-    label: 'WO Planning',
-    sublabel: 'Planning',
-    tier: 2,
-    color: '--portal-status-purple',
-    desc: 'Work order and task planning. Depends on aircraft, tasks, and users being imported first. Drives task assignment and scheduled hours. Includes Product Structure pages (TF-200 & QD-400) for S/N assignment, Rev control, and baseline records.',
-    feeds: ['timesheet', 'wo'],
+    desc: 'Authentication and session management. All roles authenticate here before accessing any module. Drives role-based access control across the platform.',
+    feeds: ['timesheet', 'wo', 'planning', 'product-structure', 'wo-template', 'receiving', 'inventory', 'stockroom', 'training', 'tooling', 'qa', 'ncr', 'delivery'],
   },
   {
     id: 'timesheet',
-    label: 'Task Timesheet',
-    sublabel: 'Operations',
-    tier: 3,
-    color: '--portal-status-green',
-    desc: 'Floor workers clock in and out by aircraft serial number and task. Primary source of labor hours data for reports and KPIs.',
-    feeds: ['qa', 'reports', 'kpis'],
+    label: 'Timesheet',
+    sublabel: 'Foundation',
+    tier: 0,
+    color: '--portal-status-amber',
+    desc: 'Floor workers clock in and out by aircraft serial number and task. Primary source of labor hours data for all reports and KPIs.',
+    feeds: ['qa', 'gdash', 'pulse', 'reports', 'kpis', 'team-hours'],
   },
   {
     id: 'wo',
     label: 'WO Tracker',
-    sublabel: 'Operations',
-    tier: 3,
-    color: '--portal-status-green',
-    desc: 'Work order hour tracking. Parallel to Task Timesheet — captures hours at the work order level rather than individual task level.',
-    feeds: ['reports', 'kpis'],
+    sublabel: 'Foundation',
+    tier: 0,
+    color: '--portal-status-amber',
+    desc: 'Work order hour tracking at the WO level. Parallel to Timesheet — captures hours by work order and step rather than individual task.',
+    feeds: ['gdash', 'reports', 'kpis'],
+  },
+  // ── Product Planning ────────────────────────────────────────────────────────
+  {
+    id: 'planning',
+    label: 'Product Planning',
+    sublabel: 'Product Planning',
+    tier: 1,
+    color: '--portal-status-purple',
+    desc: 'Aircraft, task, and work order master data. Manages the Aircraft registry, Task catalog, WO definitions, and Records. Must be populated before any operational module can run.',
+    feeds: ['timesheet', 'wo', 'qa', 'ncr', 'delivery', 'gdash', 'reports', 'kpis'],
   },
   {
-    id: 'indirect',
-    label: 'Indirect Hours',
+    id: 'product-structure',
+    label: 'Product Structure',
+    sublabel: 'Product Planning',
+    tier: 1,
+    color: '--portal-status-purple',
+    desc: 'S/N assignment, Rev control, and baseline records per product line (TF-200, QD-400). Client-dependent — only provisioned for product lines in scope.',
+    feeds: ['planning'],
+  },
+  {
+    id: 'wo-template',
+    label: 'WO Planning',
+    sublabel: 'Product Planning',
+    tier: 1,
+    color: '--portal-status-purple',
+    desc: 'Work order template builder. Defines planned hours, team assignments, and step sequences. Templates drive WO Tracker baselines.',
+    feeds: ['wo'],
+  },
+  // ── Operations ──────────────────────────────────────────────────────────────
+  {
+    id: 'receiving',
+    label: 'Receiving',
     sublabel: 'Operations',
-    tier: 3,
+    tier: 2,
     color: '--portal-status-green',
-    desc: 'Non-task labor time — meetings, training, facility work. Logged separately from task hours and rolled into labor distribution reports.',
-    feeds: ['reports', 'kpis'],
+    desc: 'Incoming parts inspection and receiving log. Verified parts feed into Inventory. Discrepant parts trigger Receiving NCRs.',
+    feeds: ['inventory', 'ncr', 'reports'],
+  },
+  {
+    id: 'inventory',
+    label: 'Inventory',
+    sublabel: 'Operations',
+    tier: 2,
+    color: '--portal-status-green',
+    desc: 'Parts and materials inventory tracker. Populated by Admin import and Receiving. Referenced by Stockroom for parts issuance.',
+    feeds: ['stockroom', 'reports'],
   },
   {
     id: 'stockroom',
     label: 'Stockroom',
     sublabel: 'Operations',
-    tier: 3,
+    tier: 2,
     color: '--portal-status-green',
-    desc: 'Stockroom inventory access and parts issuance. Reads from Inventory DB. Receiving Inspection feeds verified parts back into stock.',
+    desc: 'Stockroom parts issuance and movement log. Reads from Inventory. Issues parts to open work orders on the floor.',
+    feeds: ['reports'],
+  },
+  {
+    id: 'training',
+    label: 'Employee Training',
+    sublabel: 'Operations',
+    tier: 2,
+    color: '--portal-status-green',
+    desc: 'Employee training records and certifications. Populated via Admin import. Used by Planning to verify workforce qualifications before task assignment.',
+    feeds: ['planning', 'reports'],
+  },
+  {
+    id: 'tooling',
+    label: 'Tooling Cert',
+    sublabel: 'Operations',
+    tier: 2,
+    color: '--portal-status-green',
+    desc: 'Tool certifications and calibration records. Populated via Admin import. Referenced by QA Tracker when tool compliance is required for an inspection.',
     feeds: ['qa'],
   },
+  // ── Quality ─────────────────────────────────────────────────────────────────
   {
     id: 'qa',
     label: 'QA Tracker',
     sublabel: 'Quality',
-    tier: 4,
+    tier: 3,
     color: '--portal-status-rose',
-    desc: 'Inspection records and results. Reads from Task Timesheet and Tooling DB. Approved inspections close tasks; rejections trigger rework or NCR.',
-    feeds: ['ncr', 'reports', 'kpis'],
+    desc: 'Inspection records and results. Reads from Timesheet and Tooling Cert. Approved inspections close tasks; rejections trigger rework or NCR.',
+    feeds: ['ncr', 'gdash', 'pulse', 'reports', 'kpis'],
   },
   {
     id: 'ncr',
-    label: 'NCR Process',
+    label: 'NCR Workflow',
     sublabel: 'Quality',
-    tier: 4,
+    tier: 3,
     color: '--portal-status-rose',
-    desc: 'Non-conformance workflow. Triggered by QA rejections. Tracks disposition, corrective action, and closure. NCR data feeds compliance reports.',
-    feeds: ['reports', 'kpis'],
+    desc: '7-step non-conformance workflow. Triggered by QA rejections or Receiving discrepancies. Tracks disposition, corrective action, MRB review, and closure. NCR data feeds compliance reports.',
+    feeds: ['gdash', 'pulse', 'reports', 'kpis'],
   },
   {
+    id: 'delivery',
+    label: 'Delivery Readiness',
+    sublabel: 'Quality',
+    tier: 3,
+    color: '--portal-status-rose',
+    desc: 'Contracted delivery date tracking per aircraft S/N. Compares planned vs actual delivery status. Feeds delivery readiness reports.',
+    feeds: ['reports'],
+  },
+  // ── Reporting ───────────────────────────────────────────────────────────────
+  {
     id: 'reports',
-    label: 'Reports',
+    label: 'Reports Hub',
     sublabel: 'Reporting',
-    tier: 5,
+    tier: 4,
     color: '--portal-status-neon-green',
-    desc: 'Aggregated operational reports — labor distribution, QA activity, NCR log, delivery dates. Auto-refreshes every 30 seconds.',
+    desc: 'Aggregated operational reports — labor distribution, QA activity, NCR log, Receiving inspection, Stockroom movement, Inventory, and Delivery dates. Auto-refreshes every 30 seconds.',
+    feeds: [],
+  },
+  {
+    id: 'gdash',
+    label: 'G-Dash',
+    sublabel: 'Reporting',
+    tier: 4,
+    color: '--portal-status-neon-green',
+    desc: 'Overhead operations dashboard. Displays Productivity, Schedule Attainment, Task Status by S/N, QA Status by S/N, Team Hours Actual vs Planned, and NCR Workflow charts.',
+    feeds: [],
+  },
+  {
+    id: 'pulse',
+    label: 'Pulse Dash',
+    sublabel: 'Reporting',
+    tier: 4,
+    color: '--portal-status-neon-green',
+    desc: 'Live KPI pulse dashboard — Rework %, NCR count, Productivity, and QA Pass Rate KPI blocks with grouped bar charts and Hours per S/N with IQR outlier exclusion.',
     feeds: [],
   },
   {
     id: 'kpis',
     label: 'KPIs Dash',
     sublabel: 'Reporting',
-    tier: 5,
+    tier: 4,
     color: '--portal-status-neon-green',
-    desc: 'Live KPI dashboard — productivity, first-pass yield, rework hours, open NCRs, workforce attrition (from workforce_events), and safety & OSHA metrics (from safety_events). Workforce and Safety tabs are fed by Admin → KPI Data tab entries and optional baseline imports.',
+    desc: 'Strategic KPI dashboard — first-pass yield, rework hours, open NCRs, workforce attrition (workforce_events), and safety & OSHA metrics (safety_events). Workforce and Safety tabs fed by Admin KPI Data imports.',
+    feeds: [],
+  },
+  {
+    id: 'team-hours',
+    label: 'Team Hours',
+    sublabel: 'Reporting',
+    tier: 4,
+    color: '--portal-status-neon-green',
+    desc: 'Team-level hours report. Breaks down actual vs planned hours by team across all active work orders. Sourced from Timesheet data.',
     feeds: [],
   },
 ];
 
 const TIER_LABELS: Record<number, string> = {
   0: 'Foundation',
-  1: 'Databases',
-  2: 'Planning',
-  3: 'Operations',
-  4: 'Quality',
-  5: 'Reporting',
+  1: 'Product Planning',
+  2: 'Operations',
+  3: 'Quality',
+  4: 'Reporting',
 };
 
 const TIER_COLORS: Record<number, string> = {
   0: '--portal-status-amber',
-  1: '--primary',
-  2: '--portal-status-purple',
-  3: '--portal-status-green',
-  4: '--portal-status-rose',
-  5: '--portal-status-neon-green',
+  1: '--portal-status-purple',
+  2: '--portal-status-green',
+  3: '--portal-status-rose',
+  4: '--portal-status-neon-green',
 };
 
 // ── Connector SVG lines ────────────────────────────────────────────────────────
@@ -178,7 +236,7 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
     : [];
 
   // Group modules by tier
-  const tiers = [0, 1, 2, 3, 4, 5];
+  const tiers = [0, 1, 2, 3, 4];
   const byTier = (t: number) => MODULES.filter(m => m.tier === t);
 
   function nodeState(id: string): 'active' | 'feeds' | 'source' | 'dim' | 'idle' {
@@ -207,7 +265,7 @@ export default function SystemOverviewDiagram({ defaultOpen = false }: { default
             System Overview — Module Flow &amp; Data Dependencies
           </p>
           <p className="text-[10px] font-mono mt-0.5" style={{ color: 'hsl(var(--muted-foreground))' }}>
-            13 modules · 6 tiers · click any node to trace data flow
+            19 modules · 5 tiers · v3.3.0 · click any node to trace data flow
           </p>
         </div>
         <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-sm mr-1 flex-shrink-0"
