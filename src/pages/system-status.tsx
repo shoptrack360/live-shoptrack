@@ -135,10 +135,10 @@ export default function SystemStatusPage() {
               <motion.div variants={fadeUp}
                 className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-8">
                 {[
-                  { value: '36',    label: 'Database Tables',      sub: 'MySQL source of truth' },
-                  { value: '190+',  label: 'API Endpoints',        sub: 'Fully typed & validated' },
-                  { value: '25+',   label: 'Reports & Exports',    sub: 'On-demand & scheduled' },
-                  { value: '13',    label: 'Tables Exported Nightly', sub: 'Compliance archive' },
+                  { value: '46',    label: 'Database Tables',      sub: 'MySQL source of truth' },
+                  { value: '257',   label: 'API Endpoints',        sub: 'Fully typed & validated' },
+                  { value: '29',    label: 'Reports & Exports',    sub: 'On-demand & scheduled' },
+                  { value: '20',    label: 'Tables Synced to BigQuery', sub: 'Compliance archive' },
                   { value: '60s',   label: 'BigQuery Sync Cadence', sub: 'Delta-only pipeline' },
                 ].map(s => (
                   <div key={s.label} className="rounded-xl px-4 py-4 flex flex-col gap-0.5"
@@ -272,7 +272,7 @@ export default function SystemStatusPage() {
               <div>
                 <SectionLabel>Operational Modules</SectionLabel>
                 <h2 className="text-2xl font-bold mb-2" style={{ color: 'hsl(var(--foreground))' }}>
-                  11 integrated modules, one portal
+                  19 integrated modules, one portal
                 </h2>
                 <p className="text-sm" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   Each module is role-gated, fully audited, and feeds data into the BigQuery analytics pipeline.
