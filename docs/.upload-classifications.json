@@ -16404,6 +16404,27 @@
       "classifiedAt": 1796704882784,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796704867768_file_Qi_k738uJy.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": [
+        "QA Task Report by S/N",
+        "NCR Report",
+        "QA Live Data",
+        "NCR Log by S/N"
+      ],
+      "summary": "Screenshot of a QA reporting system interface showing multiple report pages and data tables. User is referencing this to troubleshoot missing data across QA reports and inquire about recent NCR process changes.",
+      "fileName": "screenshot-2026-12-08T04-52-39.jpg",
+      "classifiedAt": 1796705565805,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796705559880_file_uPGmkFdlkm.jpg"
     }
   ]
 }
