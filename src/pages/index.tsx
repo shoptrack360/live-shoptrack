@@ -314,11 +314,12 @@ function LeftRailWrapper({
   }
 
   function handleAdmin() {
-    if (canAdmin) { navigate('/admin'); }
+    if (canAdmin) { sessionStorage.setItem('lst_returning_from_module', '1'); navigate('/admin'); }
     else { window.dispatchEvent(new CustomEvent('portal:denied', { detail: 'Admin requires admin authorization.' })); }
   }
 
   function handleDelivery() {
+    sessionStorage.setItem('lst_returning_from_module', '1');
     navigate('/delivery-readiness');
   }
 

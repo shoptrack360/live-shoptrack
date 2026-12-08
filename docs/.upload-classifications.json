@@ -16473,6 +16473,22 @@
       "classifiedAt": 1796706672198,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796706570773_file_pznrhG-Gcq.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Delivery Readiness dashboard page showing a back button navigation issue. The user is providing this as evidence of a bug to be fixed, not as a file to be displayed on the site.",
+      "fileName": "screenshot-2026-12-08T16-02-46.jpg",
+      "classifiedAt": 1796746003304,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796745766497_file_dBYDuRuTKB.jpg"
     }
   ]
 }
