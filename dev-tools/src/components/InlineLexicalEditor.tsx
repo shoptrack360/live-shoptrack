@@ -1,5 +1,5 @@
 import { Component, useEffect, useState, useCallback, useRef, useMemo, forwardRef } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, MutableRefObject, ReactNode } from 'react';
 import { AlignLeft, AlignCenter, AlignRight, List, ListOrdered } from 'lucide-react';
 import { useTrackElement } from '../hooks/useTrackElement';
 import { LexicalComposer } from '@lexical/react/LexicalComposer';
@@ -42,7 +42,7 @@ export interface InlineLexicalEditorProps {
   onCommit: (newText: string, newHtml: string | null) => void;
   onCancel: () => void;
   targetElement: HTMLElement;
-  externalCommitRef?: React.MutableRefObject<(() => void) | null>;
+  externalCommitRef?: MutableRefObject<(() => void) | null>;
 }
 
 // --- Error boundary ---
@@ -112,8 +112,8 @@ function InitPlugin({ html, onReady }: { html: string; onReady: () => void }) {
 }
 
 function DirtyPlugin({ dirtyRef, readyRef }: {
-  dirtyRef: React.MutableRefObject<boolean>;
-  readyRef: React.MutableRefObject<boolean>;
+  dirtyRef: MutableRefObject<boolean>;
+  readyRef: MutableRefObject<boolean>;
 }) {
   const [editor] = useLexicalComposerContext();
   useEffect(() => {
@@ -129,8 +129,8 @@ function DirtyPlugin({ dirtyRef, readyRef }: {
 function CommitPlugin({ onCommit, onCancel, commitRef, externalCommitRef }: {
   onCommit: (html: string) => void;
   onCancel: () => void;
-  commitRef: React.MutableRefObject<(() => void) | null>;
-  externalCommitRef?: React.MutableRefObject<(() => void) | null>;
+  commitRef: MutableRefObject<(() => void) | null>;
+  externalCommitRef?: MutableRefObject<(() => void) | null>;
 }) {
   const [editor] = useLexicalComposerContext();
   const committedRef = useRef(false);
@@ -235,7 +235,7 @@ function FormatToolbar({ disableBold, allowBlockFormatting }, ref) {
     });
   }, [editor, allowBlockFormatting]);
 
-  const btnStyle = (active: boolean): React.CSSProperties => ({
+  const btnStyle = (active: boolean): CSSProperties => ({
     padding: '4px 8px',
     border: '1px solid ' + (active ? '#3b82f6' : '#d1d5db'),
     borderRadius: '4px',
@@ -314,7 +314,7 @@ function AlignButton({ label, value, active, editor, current, btnStyle, children
   active: boolean;
   editor: ReturnType<typeof useLexicalComposerContext>[0];
   current: ElementFormatType;
-  btnStyle: (active: boolean) => React.CSSProperties;
+  btnStyle: (active: boolean) => CSSProperties;
   children: ReactNode;
 }) {
   return (

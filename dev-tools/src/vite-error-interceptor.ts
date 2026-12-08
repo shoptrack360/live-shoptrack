@@ -1,16 +1,5 @@
 import { Plugin } from 'vite';
 
-interface ErrorData {
-  message: string;
-  stack?: string;
-  loc?: {
-    file: string;
-    line?: number;
-    column?: number;
-  };
-  frame?: string;
-}
-
 const REACT_ROUTER_DEFAULT_EXPORT = /module ['"]react-router['"] does not provide an export named ['"]default['"]/;
 
 /**
@@ -40,32 +29,6 @@ export function errorInterceptorPlugin(): Plugin {
     buildStart() {
       if (this.meta.watchMode) {
         this.addWatchFile('virtual:error-state');
-      }
-    },
-
-    transform(_code: string, id: string) {
-      try {
-        return null;
-      } catch (error: any) {
-        const errorData: ErrorData = {
-          message: error.message || 'Transform failed',
-          stack: error.stack,
-          loc: {
-            file: id,
-            line: error.loc?.line,
-            column: error.loc?.column
-          }
-        };
-
-        if (this.meta.watchMode) {
-          this.emitFile({
-            type: 'asset',
-            fileName: 'compile-error.json',
-            source: JSON.stringify(errorData)
-          });
-        }
-
-        throw error; // Re-throw to maintain normal error flow
       }
     },
 

@@ -1,12 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { nativeCancelAnimationFrame, nativeRequestAnimationFrame } from "../utils/raf-gate";
 
 const EDGE_MARGIN = 0.1;
 
 export function useTrackElement(
   element: HTMLElement,
-  toolbarEl: React.RefObject<HTMLDivElement | null>,
-  editorEl: React.RefObject<HTMLDivElement | null>,
+  toolbarEl: RefObject<HTMLDivElement | null>,
+  editorEl: RefObject<HTMLDivElement | null>,
   onOffScreen: () => void,
 ): void {
   const rafRef = useRef<number>(0);

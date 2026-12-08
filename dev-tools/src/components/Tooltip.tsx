@@ -5,6 +5,8 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type AnimationEvent as ReactAnimationEvent,
+  type FocusEvent as ReactFocusEvent,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -169,7 +171,7 @@ export function Tooltip({
     }
   };
 
-  const handleBubbleAnimationEnd = function handleBubbleAnimationEnd(e: React.AnimationEvent<HTMLDivElement>) {
+  const handleBubbleAnimationEnd = function handleBubbleAnimationEnd(e: ReactAnimationEvent<HTMLDivElement>) {
     if (e.target !== e.currentTarget) return;
     clearExitFallback();
     setExiting(false);
@@ -232,7 +234,7 @@ export function Tooltip({
     handleTriggerShow();
   };
 
-  const handleContainerBlur = function handleContainerBlur(e: React.FocusEvent<HTMLDivElement>) {
+  const handleContainerBlur = function handleContainerBlur(e: ReactFocusEvent<HTMLDivElement>) {
     const related = e.relatedTarget as Node | null;
     if (related && e.currentTarget.contains(related)) return;
     handleTriggerHide();

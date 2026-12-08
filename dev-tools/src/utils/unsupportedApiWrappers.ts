@@ -55,7 +55,7 @@ function emitWarning(feature: BusUnsupportedFeature): void {
 export function installUnsupportedApiWrappers(): void {
   // @ts-expect-error — Symbol used as an installation marker
   if (window[INSTALLED]) return;
-  // @ts-expect-error
+  // @ts-expect-error — Symbol used as an installation marker
   window[INSTALLED] = true;
 
   // ── Payment SDK script detection ──────────────────────────────────────

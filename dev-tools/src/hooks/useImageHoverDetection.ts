@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useCallback, useRef, type RefObject } from "react";
 import { flushSync } from "react-dom";
 import { isContainerSelectEnabled, isSelectableContainer } from "../utils/container-selection";
 import {
@@ -367,7 +367,7 @@ function pointerLeftDocument(relatedTarget: EventTarget | null): boolean {
  */
 export function useImageHoverDetection(
   isEditModeActive: boolean,
-  editingStateRef: React.RefObject<{ editingElement: HTMLElement | null; saveStatus?: string }>,
+  editingStateRef: RefObject<{ editingElement: HTMLElement | null; saveStatus?: string }>,
 ) {
   const [hoveredImage, setHoveredImage] = useState<HoveredImage | null>(null);
   const [hoveredElement, setHoveredElement] = useState<HoveredElement | null>(null);

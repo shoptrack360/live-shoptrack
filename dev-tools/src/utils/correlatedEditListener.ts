@@ -1,4 +1,4 @@
-/* global MessageEvent, clearTimeout, setTimeout */
+/* global MessageEvent */
 import { generateUniqueId } from "./crypto-utils";
 
 interface CorrelatedEditListenerOptions {
@@ -31,12 +31,12 @@ export function addCorrelatedEditListener({
   delegatedTimeoutMs,
 }: CorrelatedEditListenerOptions): string {
   const commitId: string = providedCommitId ?? generateUniqueId();
-  let timeoutId: ReturnType<typeof setTimeout> | null = null;
+  let timeoutId: ReturnType<typeof globalThis.setTimeout> | null = null;
   let delegated: boolean = false;
 
   const resetTimeout = (ms: number): void => {
-    if (timeoutId !== null) clearTimeout(timeoutId);
-    timeoutId = setTimeout(() => {
+    if (timeoutId !== null) globalThis.clearTimeout(timeoutId);
+    timeoutId = globalThis.setTimeout(() => {
       window.removeEventListener("message", handleResult);
       console.warn(timeoutWarning, { commitId, delegated });
       onTimeout?.({ commitId });
@@ -65,7 +65,7 @@ export function addCorrelatedEditListener({
     if (delegated && eventCommit != null) return;
     if (eventType !== successType && eventType !== failureType) return;
 
-    if (timeoutId !== null) clearTimeout(timeoutId);
+    if (timeoutId !== null) globalThis.clearTimeout(timeoutId);
     window.removeEventListener("message", handleResult);
     handler(event);
   };

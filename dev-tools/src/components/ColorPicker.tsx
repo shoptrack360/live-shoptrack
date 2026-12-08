@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import type { ReactNode } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { hsvToHex, hexToHsv, hsvToRgb, normalizeHex } from '../utils/color';
 
 export interface ColorPickerProps {
@@ -62,7 +62,7 @@ function SatValCanvas({ hue, sat, val, onChangeSV, onChangeEnd }: {
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
   }, [hue]);
 
-  const svFromEvent = (e: React.PointerEvent<HTMLCanvasElement>): { s: number; v: number } | null => {
+  const svFromEvent = (e: ReactPointerEvent<HTMLCanvasElement>): { s: number; v: number } | null => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
     const rect = canvas.getBoundingClientRect();
@@ -71,7 +71,7 @@ function SatValCanvas({ hue, sat, val, onChangeSV, onChangeEnd }: {
     return { s: x / WIDTH, v: 1 - y / HEIGHT };
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>): void => {
+  const handlePointerDown = (e: ReactPointerEvent<HTMLCanvasElement>): void => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     dragging.current = true;
@@ -80,7 +80,7 @@ function SatValCanvas({ hue, sat, val, onChangeSV, onChangeEnd }: {
     if (sv) onChangeSV(sv.s, sv.v);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>): void => {
+  const handlePointerMove = (e: ReactPointerEvent<HTMLCanvasElement>): void => {
     if (!dragging.current) return;
     const sv = svFromEvent(e);
     if (sv) onChangeSV(sv.s, sv.v);
@@ -135,7 +135,7 @@ function HueSlider({ hue, onChangeHue, onChangeEnd }: {
   const WIDTH = 220;
   const HEIGHT = 18;
 
-  const hueFromEvent = (e: React.PointerEvent<HTMLDivElement>): number | null => {
+  const hueFromEvent = (e: ReactPointerEvent<HTMLDivElement>): number | null => {
     const track = trackRef.current;
     if (!track) return null;
     const rect = track.getBoundingClientRect();
@@ -143,7 +143,7 @@ function HueSlider({ hue, onChangeHue, onChangeEnd }: {
     return (x / WIDTH) * 360;
   };
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>): void => {
+  const handlePointerDown = (e: ReactPointerEvent<HTMLDivElement>): void => {
     const track = trackRef.current;
     if (!track) return;
     dragging.current = true;
@@ -152,7 +152,7 @@ function HueSlider({ hue, onChangeHue, onChangeEnd }: {
     if (h !== null) onChangeHue(h);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>): void => {
+  const handlePointerMove = (e: ReactPointerEvent<HTMLDivElement>): void => {
     if (!dragging.current) return;
     const h = hueFromEvent(e);
     if (h !== null) onChangeHue(h);
@@ -224,7 +224,7 @@ function HexInput({ hex, onCommitHex }: {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>): void => {
+  const handleKeyDown = (e: ReactKeyboardEvent<HTMLInputElement>): void => {
     if (e.key === 'Enter') {
       e.preventDefault();
       commit(true);

@@ -43,7 +43,11 @@ export function injectFullStory() {
       return
     }
     g = m[e] = function(a: any, b: any, s: any) {
-      g.q ? g.q.push([a, b, s]) : g._api(a, b, s)
+      if (g.q) {
+        g.q.push([a, b, s])
+      } else {
+        g._api(a, b, s)
+      }
     }
     g.q = []
     o = n.createElement(t)
