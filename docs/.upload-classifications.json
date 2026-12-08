@@ -16316,6 +16316,22 @@
       "classifiedAt": 1796687684837,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796687172283_file_K4jzkfBwQv.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a system architecture diagram showing module flow and data dependencies across 13 modules organized by functional tier (Foundation, Databases, Planning, Operations, Quality, Reporting). The user is asking for feedback/validation on the content accuracy rather than requesting any generation or placement.",
+      "fileName": "screenshot-2026-12-07T23-58-08.jpg",
+      "classifiedAt": 1796687950740,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796687887991_file_Y4Z-1sNl4I.jpg"
     }
   ]
 }
