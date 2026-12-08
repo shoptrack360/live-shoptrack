@@ -16368,6 +16368,26 @@
       "classifiedAt": 1796689602593,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796689556571_file__bR5l34daq.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0066cc",
+        "#1a1a2e",
+        "#ffffff"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of an admin panel interface showing a button belt with navigation tabs (Records, Users, Audit Log, Import, Support, Instructions, KPI Data, Product Lines). User is referencing this to indicate a missing 'System Overview' button that should be added to this interface.",
+      "fileName": "screenshot-2026-12-08T00-29-35.jpg",
+      "classifiedAt": 1796689827229,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796689775693_file_8xrnSMxErj.jpg"
     }
   ]
 }

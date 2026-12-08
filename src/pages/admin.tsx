@@ -8,6 +8,7 @@ import AuditLogTab from '../components/admin/AuditLogTab';
 import InstructionsTab from '../components/admin/InstructionsTab';
 import KpiDataTab from '../components/admin/KpiDataTab';
 import DeveloperTab from '../components/admin/DeveloperTab';
+import SystemOverviewDiagram from '../components/admin/SystemOverviewDiagram';
 
 
 // ── Types ──────────────────────────────────────────────────────────────────────
@@ -15,7 +16,7 @@ interface ModuleAccess {key: string;label: string;approved: boolean;}
 interface UserAccess {id: number;username: string;stampNumber: string;role: string;active: boolean;modules: ModuleAccess[];}
 interface UserRow {id: number;username: string;badgeNumber: string;stampNumber: string | null;hasPasscode: boolean;role: string;active: boolean;productLines: string | null;}
 
-type AdminTab = 'records' | 'users' | 'audit' | 'import' | 'support' | 'instructions' | 'kpi-data' | 'product-lines' | 'developer';
+type AdminTab = 'records' | 'users' | 'audit' | 'import' | 'support' | 'instructions' | 'kpi-data' | 'product-lines' | 'system-overview' | 'developer';
 
 // Roles that require a stamp number
 const STAMP_ROLES = ['tech', 'inspector'];
@@ -4911,7 +4912,7 @@ export default function AdminPage() {
   const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<AdminTab>(() => {
     const qTab = searchParams.get('tab') as AdminTab | null;
-    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'import', 'support', 'instructions', 'kpi-data', 'product-lines', 'developer'];
+    const validTabs: AdminTab[] = ['records', 'users', 'audit', 'import', 'support', 'instructions', 'kpi-data', 'product-lines', 'system-overview', 'developer'];
     if (qTab && validTabs.includes(qTab)) return qTab;
     return (sessionStorage.getItem(ADMIN_TAB_KEY) as AdminTab) ?? 'records';
   });
@@ -5034,6 +5035,7 @@ export default function AdminPage() {
 
             {effectiveTab === 'kpi-data' && <KpiDataTab adminRole={adminRole} />}
             {effectiveTab === 'product-lines' && <ProductLinesPanel />}
+            {effectiveTab === 'system-overview' && <SystemOverviewDiagram defaultOpen={true} />}
             {effectiveTab === 'developer' && <DeveloperTab />}
 
 

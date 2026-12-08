@@ -43,6 +43,11 @@
       "icon": "🏭"
     },
     {
+      "id": "system-overview",
+      "label": "System Overview",
+      "icon": "🗺️"
+    },
+    {
       "id": "developer",
       "label": "Developer",
       "icon": "🛠️"
