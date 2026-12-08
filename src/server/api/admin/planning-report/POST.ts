@@ -216,7 +216,7 @@ export async function buildPlanningCSV(
   };
 }
 
-// POST /api/admin/planning-report — manual trigger (returns CSV download)
+// POST /api/admin/planning-report — manual trigger (returns CSV download) v2
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
