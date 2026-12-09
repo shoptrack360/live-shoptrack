@@ -16489,6 +16489,27 @@
       "classifiedAt": 1796746003304,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796745766497_file_dBYDuRuTKB.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#003d5c",
+        "#0099d8",
+        "#00a651",
+        "#6b2fb5"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a QA Approval Record dashboard (ShopTrack 360) showing the current empty state. User is referencing this to request a populated version with historical data and downloadable format for archival purposes.",
+      "fileName": "screenshot-2026-12-09T15-45-59.jpg",
+      "classifiedAt": 1796831277981,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796831158574_file_nl-Gfkfe1O.jpg"
     }
   ]
 }
