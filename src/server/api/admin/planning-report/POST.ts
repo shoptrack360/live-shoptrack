@@ -510,6 +510,7 @@ export default async function handler(req: Request, res: Response) {
       const reportHtml = buildHtmlReport({ dateLabel, tenantName: tenant.name, taskCount, ncrCount, rncrCount, total, taskRows, shopNcrRows, recNcrRows });
 
       await sendEmail({
+        fromName: 'ShopTrack 360',
         to: overrideTo,
         subject,
         html: emailHtml,
@@ -517,7 +518,7 @@ export default async function handler(req: Request, res: Response) {
           {
             filename: filename.replace('.csv', '.html'),
             content: Buffer.from(reportHtml, 'utf-8'),
-            contentType: 'text/html',
+            contentType: 'application/octet-stream',
           },
           {
             filename,

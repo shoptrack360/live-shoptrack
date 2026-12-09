@@ -102,7 +102,7 @@ async function runDailyReport(targetDate?: string) {
             {
               filename: filename.replace('.csv', '.html'),
               content: Buffer.from(reportHtml, 'utf-8'),
-              contentType: 'text/html',
+              contentType: 'application/octet-stream',
             },
             {
               filename,
