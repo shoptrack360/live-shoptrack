@@ -16510,6 +16510,42 @@
       "classifiedAt": 1796831277981,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796831158574_file_nl-Gfkfe1O.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a WO (Work Order) timesheet dashboard showing task tracking, work orders, and time metrics. The user is providing this as a reference to identify UI issues and clarify data entry requirements for serial numbers.",
+      "fileName": "screenshot-2026-12-09T23-04-50.jpg",
+      "classifiedAt": 1796857715309,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796857490897_file_6wvvgpbYmR.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "partial",
+      "contentStructure": "partial",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": [
+        "#0099FF",
+        "#1a1a1a",
+        "#333333"
+      ],
+      "extractedPages": null,
+      "summary": "Screenshot of a WO Timesheet admin interface showing a clock-in form with fields for username, stamp number, work order, and aircraft S/N, plus a timesheet log table. The user is providing this as a reference to debug wiring issues and clarify data entry requirements.",
+      "fileName": "screenshot-2026-12-09T23-03-55.jpg",
+      "classifiedAt": 1796857715683,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796857435424_file_58D9gSK7Wa.jpg"
     }
   ]
 }

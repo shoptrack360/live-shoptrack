@@ -108,7 +108,7 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [woOptions, setWoOptions] = useState<string[]>([]);
-  const [aircraftOptions, setAircraftOptions] = useState<string[]>([]);
+
   const [stepOptions, setStepOptions] = useState<{ value: string; label: string }[]>([]);
   const [dropdownsLoading, setDropdownsLoading] = useState(true);
   const [stepsLoading, setStepsLoading] = useState(false);
@@ -130,7 +130,6 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
     setDropdownsLoading(true);
     setWorkOrderNumber('');
     setAircraftSN('');
-    setAircraftOptions([]);
     setStepOptions([]);
     setStepNumber('');
     const url = lineParam
@@ -138,9 +137,8 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
       : '/api/wo-tracker/dropdowns?type=' + woMode;
     fetch(url)
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then((data: { workOrders: string[]; aircraft: string[] }) => {
+      .then((data: { workOrders: string[]; aircraft?: string[] }) => {
         setWoOptions(data.workOrders);
-        setAircraftOptions(data.aircraft);
       })
       .catch(() => { /* keep empty */ })
       .finally(() => setDropdownsLoading(false));
@@ -294,29 +292,16 @@ function StartForm({ onSuccess, isReadOnly = false, sessionRole = '' }: StartFor
           <label className={labelClass} style={{ color: 'hsl(var(--primary))' }}>
             <span>{woMode === 'mro' ? 'A/C N Number' : wo_tracker.form.fields.aircraftLabel}</span>
           </label>
-          <select
+          <input
+            type="text"
             value={aircraftSN}
             onChange={e => setAircraftSN(e.target.value)}
             className={fieldClass}
-            style={selectStyle()}
-            onFocus={onSelectFocus}
-            onBlur={onSelectBlur}
-            disabled={dropdownsLoading}
-          >
-            <option value="" style={{ color: 'hsl(var(--muted-foreground))' }}>
-              {dropdownsLoading ? 'Loading…' : wo_tracker.form.fields.aircraftPlaceholder}
-            </option>
-            {woMode === 'mro' && (
-              <option value="N/A" style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
-                N/A
-              </option>
-            )}
-            {aircraftOptions.map(opt => (
-              <option key={opt} value={opt} style={{ background: 'hsl(var(--background))', color: 'hsl(var(--foreground))' }}>
-                {opt}
-              </option>
-            ))}
-          </select>
+            placeholder={woMode === 'mro' ? 'Enter A/C N Number (or N/A)' : wo_tracker.form.fields.aircraftPlaceholder}
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+          />
         </div>
 
         {/* Step — full width; loads after WO is selected; admin can proceed without a step */}
