@@ -509,11 +509,20 @@ export default async function handler(req: Request, res: Response) {
       // ── Formal HTML report attachment ─────────────────────────────────────
       const reportHtml = buildHtmlReport({ dateLabel, tenantName: tenant.name, taskCount, ncrCount, rncrCount, total, taskRows, shopNcrRows, recNcrRows });
 
+      const htmlFilename = filename.replace('.csv', '.html');
+
       await sendEmail({
         fromName: 'ShopTrack 360',
         to: overrideTo,
         subject,
         html: reportHtml,
+        attachments: [
+          {
+            filename: htmlFilename,
+            content: Buffer.from(reportHtml, 'utf-8'),
+            contentType: 'application/octet-stream',
+          },
+        ],
       });
 
       return res.json({
