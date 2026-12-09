@@ -8,6 +8,7 @@ import {
 } from '../../../db/schema.js';
 import { and, eq, gte, lt, sql, SQL } from 'drizzle-orm';
 import { getTenant } from '../../../middleware/tenant.js';
+import { sendEmail } from '../../../email.js';
 
 function escapeCell(value: unknown): string {
   if (value === null || value === undefined) return '';
@@ -216,17 +217,61 @@ export async function buildPlanningCSV(
   };
 }
 
-// POST /api/admin/planning-report — manual trigger (returns CSV download) v2
+// POST /api/admin/planning-report — manual trigger v3 (CSV download or email via ?email=)
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
     const targetDate = typeof req.query['date'] === 'string' ? req.query['date'] : undefined;
-    const { csv, filename, taskCount, ncrCount, rncrCount } = await buildPlanningCSV(tenant.id, targetDate);
+    const overrideTo  = typeof req.query['email'] === 'string' ? req.query['email'] : undefined;
+
+    const result = await buildPlanningCSV(tenant.id, targetDate);
+    const { csv, filename, taskCount, ncrCount, rncrCount, dateLabel } = result;
 
     console.log(
       '[planning-report] Manual trigger | tasks: ' + taskCount +
-      ' | NCRs: ' + ncrCount + ' | RNCRs: ' + rncrCount,
+      ' | NCRs: ' + ncrCount + ' | RNCRs: ' + rncrCount +
+      (overrideTo ? ' | email override: ' + overrideTo : ''),
     );
+
+    if (overrideTo) {
+      const subject = 'ShopTrack QA Approval Record ' + String.fromCharCode(8212) + ' ' + dateLabel + ' [' + tenant.name + ']';
+      const total = taskCount + ncrCount + rncrCount;
+      const bodyLines = [
+        '<p><strong>ShopTrack QA Approval Record</strong> ' + String.fromCharCode(8212) + ' ' + dateLabel + '</p>',
+        '<table border="1" cellpadding="4" cellspacing="0" style="border-collapse:collapse;font-family:monospace;font-size:12px">',
+        '<tr><th>Section</th><th>Count</th></tr>',
+        '<tr><td>Task Approvals</td><td>' + String(taskCount) + '</td></tr>',
+        '<tr><td>Shop NCRs Closed</td><td>' + String(ncrCount) + '</td></tr>',
+        '<tr><td>Receiving NCRs Closed</td><td>' + String(rncrCount) + '</td></tr>',
+        '<tr><td><strong>Total Records</strong></td><td><strong>' + String(total) + '</strong></td></tr>',
+        '</table>',
+        '<p>CSV attachment: ' + filename + '</p>',
+      ];
+      const html = bodyLines.join('\n');
+
+      await sendEmail({
+        to: overrideTo,
+        subject,
+        html,
+        attachments: [
+          {
+            filename,
+            content: Buffer.from(csv, 'utf-8'),
+            contentType: 'text/csv',
+          },
+        ],
+      });
+
+      return res.json({
+        ok: true,
+        message: 'Report emailed to ' + overrideTo,
+        taskCount,
+        ncrCount,
+        rncrCount,
+        total,
+        dateLabel,
+      });
+    }
 
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', 'attachment; filename="' + filename + '"');
