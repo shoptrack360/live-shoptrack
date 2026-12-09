@@ -7,21 +7,23 @@ import { getTenant } from '../../../middleware/tenant.js';
 export default async function handler(req: Request, res: Response) {
   try {
     const tenant = getTenant(res);
-    const { serialNumber, model, description, changedBy } = req.body as {
+    const { serialNumber, model, description, productLine, changedBy } = req.body as {
       serialNumber: string;
       model?: string;
       description?: string;
+      productLine?: string;
       changedBy?: string;
     };
     if (!serialNumber?.trim()) {
       return res.status(400).json({ error: 'Serial number is required' });
     }
     const [row] = await db.insert(aircraft).values({
-      tenantId:    tenant.id,
+      tenantId:     tenant.id,
       serialNumber: serialNumber.trim(),
-      model: model?.trim() || null,
-      description: description?.trim() || null,
-      active: 1 as unknown as boolean,
+      model:        model?.trim() || null,
+      description:  description?.trim() || null,
+      productLine:  productLine?.trim() || null,
+      active:       1 as unknown as boolean,
     }).$returningId();
 
     const { eq } = await import('drizzle-orm');

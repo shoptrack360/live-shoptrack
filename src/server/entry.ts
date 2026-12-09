@@ -13,6 +13,7 @@ import { migrateWoSteps } from "./db/migrate-wo-steps.js";
 import { migrateWoTemplates } from "./db/migrate-wo-templates.js";
 import { migrateNcr } from "./db/migrate-ncr.js";
 import { migrateAircraftDeliveryDate } from "./db/migrate-aircraft-delivery-date.js";
+import { migrateAircraftQf2004Qf2005 } from "./db/migrate-aircraft-qf2004-qf2005.js";
 import { migrateAircraftSummaryUpdatedAt } from "./db/migrate-aircraft-summary-updated-at.js";
 import { migrateAircraftSummaryHours } from "./db/migrate-aircraft-summary-hours.js";
 import { migrateTenants } from "./db/migrate-tenants.js";
@@ -423,6 +424,8 @@ app.post("/api/admin/planner-auth", admin__planner_auth__post);
 app.get("/api/admin/planning-history", admin__planning_history__get);
 app.post("/api/admin/planning-report", admin__planning_report__post);
 app.post("/api/admin/records-request", admin__records_request__post);
+import admin__aircraft_upsert_sn__post from "./api/admin/aircraft-upsert-sn/POST.js";
+app.post("/api/admin/aircraft-upsert-sn", admin__aircraft_upsert_sn__post);
 app.get("/api/admin/portal-config", admin__portal_config__get);
 app.put("/api/admin/portal-config", admin__portal_config__put);
 app.get("/api/admin/product-lines", admin__product_lines__get);
@@ -649,6 +652,7 @@ setTimeout(() => void migrateWorkOrdersRevLevel().catch((e: unknown) => console.
 setTimeout(() => void migrateCounterSeeds().catch((e: unknown) => console.warn('[entry] migrateCounterSeeds skipped:', String(e))),                         W3 + 4500);
 setTimeout(() => void migrateBqWatermarks().catch((e: unknown) => console.warn('[entry] migrateBqWatermarks skipped:', String(e))),                         W3 + 4800);
 setTimeout(() => void migrateNcrPhotos().catch((e: unknown) => console.warn('[entry] migrateNcrPhotos skipped:', String(e))),                               W3 + 5100);
+setTimeout(() => void migrateAircraftQf2004Qf2005().catch((e: unknown) => console.warn('[entry] migrateAircraftQf2004Qf2005 skipped:', String(e))),               W3 + 5700);
 
 // ── Wave 4: Raw-connection migrations — run last ──
 const W4 = 25000;
