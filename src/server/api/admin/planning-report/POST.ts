@@ -36,6 +36,9 @@ export interface PlanningReportResult {
   ncrCount: number;
   rncrCount: number;
   dateLabel: string;
+  taskRows: Record<string, unknown>[];
+  shopNcrRows: Record<string, unknown>[];
+  recNcrRows: Record<string, unknown>[];
 }
 
 /**
@@ -214,11 +217,14 @@ export async function buildPlanningCSV(
     ncrCount:   shopNcrCsvRows.length,
     rncrCount:  recNcrCsvRows.length,
     dateLabel,
+    taskRows:     taskCsvRows,
+    shopNcrRows:  shopNcrCsvRows,
+    recNcrRows:   recNcrCsvRows,
   };
 }
 
 // ── Email body builder ──────────────────────────────────────────────────────
-function buildEmailBody(opts: {
+export function buildEmailBody(opts: {
   dateLabel: string;
   tenantName: string;
   taskCount: number;
@@ -319,7 +325,7 @@ function buildEmailBody(opts: {
 }
 
 // ── Formal HTML report builder ───────────────────────────────────────────────
-function buildHtmlReport(opts: {
+export function buildHtmlReport(opts: {
   dateLabel: string;
   tenantName: string;
   taskCount: number;
@@ -485,7 +491,7 @@ export default async function handler(req: Request, res: Response) {
     const overrideTo  = typeof req.query['email'] === 'string' ? req.query['email'] : undefined;
 
     const result = await buildPlanningCSV(tenant.id, targetDate);
-    const { csv, filename, taskCount, ncrCount, rncrCount, dateLabel } = result;
+      const { csv, filename, taskCount, ncrCount, rncrCount, dateLabel, taskRows, shopNcrRows, recNcrRows } = result;
 
     console.log(
       '[planning-report] Manual trigger | tasks: ' + taskCount +
@@ -501,7 +507,7 @@ export default async function handler(req: Request, res: Response) {
       const emailHtml = buildEmailBody({ dateLabel, tenantName: tenant.name, taskCount, ncrCount, rncrCount, total, htmlFilename: filename.replace('.csv', '.html') });
 
       // ── Formal HTML report attachment ─────────────────────────────────────
-      const reportHtml = buildHtmlReport({ dateLabel, tenantName: tenant.name, taskCount, ncrCount, rncrCount, total, taskRows: taskCsvRows, shopNcrRows: shopNcrCsvRows, recNcrRows: recNcrCsvRows });
+      const reportHtml = buildHtmlReport({ dateLabel, tenantName: tenant.name, taskCount, ncrCount, rncrCount, total, taskRows, shopNcrRows, recNcrRows });
 
       await sendEmail({
         to: overrideTo,
