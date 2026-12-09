@@ -393,22 +393,30 @@ export function buildHtmlReport(opts: {
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=1400,initial-scale=1">
   <title>QA Approval Record — ${dateLabel}</title>
   <style>
-    @page { size: landscape; margin: 15mm 12mm; }
+    @page { size: landscape; margin: 12mm 10mm; }
     @media print {
       body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .no-print { display: none !important; }
       .page-break { page-break-before: always; }
     }
     * { box-sizing: border-box; }
-    body { margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f6f9; color: #1e293b; }
-    .page { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    body { margin: 0; padding: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f6f9; color: #1e293b; min-width: 1400px; }
+    .page { max-width: 1400px; margin: 0 auto; padding: 24px; }
+    .print-btn { display:inline-flex;align-items:center;gap:8px;background:#0c1a2e;color:#38bdf8;border:1px solid #38bdf8;padding:8px 20px;border-radius:5px;font-size:13px;font-weight:600;cursor:pointer;font-family:Arial,Helvetica,sans-serif;letter-spacing:0.3px; }
+    .print-btn:hover { background:#1e3a5f; }
   </style>
 </head>
 <body>
 <div class="page">
+
+  <!-- Print bar -->
+  <div class="no-print" style="margin-bottom:16px;display:flex;align-items:center;gap:16px">
+    <button class="print-btn" onclick="window.print()">&#128438; Print / Save as PDF</button>
+    <span style="font-size:11px;color:#64748b">Use your browser&rsquo;s print dialog &rarr; select <strong>Landscape</strong> orientation &rarr; Save as PDF for the QA book.</span>
+  </div>
 
   <!-- Document header -->
   <table width="100%" cellpadding="0" cellspacing="0" style="background:#0c1a2e;border-radius:6px;margin-bottom:4px;overflow:hidden">
