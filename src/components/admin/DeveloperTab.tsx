@@ -6,10 +6,11 @@
  */
 import { useState } from 'react';
 import Owner360Embed from './Owner360Embed';
+import RecordsRequestSection from './RecordsRequestSection';
 
 // ── Section registry ──────────────────────────────────────────────────────────
 
-type DevSection = 'overview' | 'schema' | 'routes' | 'secrets' | 'owner-portal';
+type DevSection = 'overview' | 'schema' | 'routes' | 'secrets' | 'owner-portal' | 'records-request';
 
 interface DevSectionMeta {
   id: DevSection;
@@ -23,7 +24,8 @@ const SECTIONS: DevSectionMeta[] = [
   { id: 'schema',        icon: '🗄️', label: 'Schema Reference',  description: 'Live database table and column reference for all tenant tables.' },
   { id: 'routes',        icon: '🔌', label: 'API Routes',         description: 'Registered API endpoints and their expected request shapes.' },
   { id: 'secrets',       icon: '🔑', label: 'Secrets Checklist',  description: 'Required secrets and their current configured state.' },
-  { id: 'owner-portal',  icon: '🏢', label: 'Owner 360 Portal',   description: 'Tenant management — create, edit, and audit tenants and domains.' },
+  { id: 'owner-portal',     icon: '🏢', label: 'Owner 360 Portal',    description: 'Tenant management — create, edit, and audit tenants and domains.' },
+  { id: 'records-request',  icon: '📋', label: 'Records Request',     description: 'Generate a per-S/N build records export (.xlsx) for delivered aircraft.' },
 ];
 
 // ── Overview ──────────────────────────────────────────────────────────────────
@@ -287,7 +289,8 @@ export default function DeveloperTab() {
       {activeSection === 'schema'        && <SchemaSection />}
       {activeSection === 'routes'        && <RoutesSection />}
       {activeSection === 'secrets'       && <SecretsSection />}
-      {activeSection === 'owner-portal'  && <Owner360Embed />}
+      {activeSection === 'owner-portal'     && <Owner360Embed />}
+      {activeSection === 'records-request'  && <RecordsRequestSection />}
     </div>
   );
 }
