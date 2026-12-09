@@ -16546,6 +16546,22 @@
       "classifiedAt": 1796857715683,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796857435424_file_58D9gSK7Wa.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a work order and timesheet logging system interface showing aircraft maintenance records with timestamps and work details. User is asking for clarification/explanation of the system, not requesting any website build or design work.",
+      "fileName": "screenshot-2026-12-09T23-17-21.jpg",
+      "classifiedAt": 1796858285997,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796858241300_file_Cr5vwiHE4b.jpg"
     }
   ]
 }
