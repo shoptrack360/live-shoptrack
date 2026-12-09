@@ -513,19 +513,7 @@ export default async function handler(req: Request, res: Response) {
         fromName: 'ShopTrack 360',
         to: overrideTo,
         subject,
-        html: emailHtml,
-        attachments: [
-          {
-            filename: filename.replace('.csv', '.html'),
-            content: Buffer.from(reportHtml, 'utf-8'),
-            contentType: 'application/octet-stream',
-          },
-          {
-            filename,
-            content: Buffer.from(csv, 'utf-8'),
-            contentType: 'text/csv',
-          },
-        ],
+        html: reportHtml,
       });
 
       return res.json({
