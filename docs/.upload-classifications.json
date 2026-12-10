@@ -16642,6 +16642,22 @@
       "classifiedAt": 1796933456872,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796933451877_file_97k7StxAgm.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run service dashboard showing observability metrics, request counts, latencies, and performance data for a deployed service. No accompanying instruction provided.",
+      "fileName": "screenshot-2026-12-10T20-11-40.jpg",
+      "classifiedAt": 1796933536358,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796933500221_file_rJA6B0VZNC.jpg"
     }
   ]
 }
