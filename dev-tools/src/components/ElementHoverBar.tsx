@@ -70,6 +70,12 @@ import {
 } from "../hooks/useMediaReposition";
 import { findFormatOverrideElement, isLoopRenderedElement } from "../utils/formatOverrideMessages";
 import { isCommerceManagedContent } from "../utils/commerce-managed-content";
+import {
+  type MediaEditLock,
+  MEDIA_EDIT_UNLOCKED,
+  mediaEditLockedTitle,
+  parseMediaEditLock,
+} from "../utils/media-edit-lock";
 
 /**
  * Determine popover placement given available space.
@@ -231,19 +237,22 @@ export default function ElementHoverBar({
   const focusPropertiesOnSwitchRef = useRef<boolean>(false);
   const [clickActionMode, setClickActionMode] = useState(false);
   const [repositionMode, setRepositionMode] = useState(false);
-  const [mediaEditLocked, setMediaEditLocked] = useState(false);
+  const [mediaEditLock, setMediaEditLock] = useState<MediaEditLock>(MEDIA_EDIT_UNLOCKED);
   useEffect(() => {
     const handler = (event: MessageEvent): void => {
       if (!isOriginAllowed(event)) return;
       if (event.data?.type === "MEDIA_EDIT_LOCKED") {
-        setMediaEditLocked(Boolean(event.data.locked));
+        setMediaEditLock(parseMediaEditLock(event.data));
       }
     };
     window.addEventListener("message", handler);
     send({ type: "request-media-edit-lock" });
     return () => window.removeEventListener("message", handler);
   }, []);
-  const mediaEditLockedTitle = t("devtools_media_edit_locked_title", "Available when Airo finishes the current change");
+  const mediaEditLocked: boolean = mediaEditLock.locked;
+  const mediaEditLockedHint: string = mediaEditLockedTitle(
+    mediaEditLock.locked ? mediaEditLock.reason : undefined,
+  );
   // Single source of truth for which Hover Bar popover is open (Color Picker /
   // Size Stepper / Text Align). Children are controlled — opening one
   // implicitly closes any other so they never stack on screen.
@@ -1351,7 +1360,7 @@ export default function ElementHoverBar({
                   testId="element-replace-media"
                   onClick={handleReplace}
                   disabled={mediaEditLocked}
-                  title={mediaEditLocked ? mediaEditLockedTitle : t("devtools_image_replace_title", "Replace image")}
+                  title={mediaEditLocked ? mediaEditLockedHint : t("devtools_image_replace_title", "Replace image")}
                   icon={<Image width={15} height={15} />}
                   label={t("devtools_image_replace", "Replace")}
                 />
@@ -1359,7 +1368,7 @@ export default function ElementHoverBar({
                   <HoverBarButton
                     onClick={handleModify}
                     disabled={mediaEditLocked}
-                    title={mediaEditLocked ? mediaEditLockedTitle : t("devtools_image_modify_title", "Modify image")}
+                    title={mediaEditLocked ? mediaEditLockedHint : t("devtools_image_modify_title", "Modify image")}
                     icon={<Pencil width={15} height={15} />}
                     label={t("devtools_image_modify", "Modify")}
                   />
@@ -1380,13 +1389,18 @@ export default function ElementHoverBar({
               </>
             )}
             {deleteButton}
+            {(elementIsText || isBoundTextFormatEligible) && (
+              <>
+                {/* Font styles belong to the source element, including when its text is bound. */}
+                <FontFamilyButton selectedElement={isBoundTextFormatEligible ? boundFormatElement : targetEl} {...menuController("font")} popoverPlacement={fontPickerPlacement} />
+                <HoverBarDivider />
+              </>
+            )}
             {isBoundTextFormatEligible && (
               <FormatOverrideControls selectedElement={boundFormatElement} colorMenu={menuController("color")} popoverPlacement={colorPickerPlacement} />
             )}
             {elementIsText && (
               <>
-                <FontFamilyButton selectedElement={targetEl} {...menuController("font")} popoverPlacement={fontPickerPlacement} />
-                <HoverBarDivider />
                 <BoldButton selectedElement={targetEl} />
                 <ItalicButton selectedElement={targetEl} />
                 <TextColorButton selectedElement={targetEl} {...menuController("color")} popoverPlacement={colorPickerPlacement} />

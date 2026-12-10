@@ -78,6 +78,7 @@ export default function FontFamilyButton({ selectedElement, isOpen, onOpenChange
       return;
     }
 
+    trackEventBus.click("devtools.toolbar.font_family_open");
     // Open: snapshot current inline font-family, detect active font, and load font list.
     if (selectedElement) {
       originalFontRef.current = selectedElement.style.getPropertyValue("font-family");
