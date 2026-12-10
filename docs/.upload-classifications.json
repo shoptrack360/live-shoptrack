@@ -16674,6 +16674,22 @@
       "classifiedAt": 1796933639182,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796933634680_file_V4L3Qn0NAV.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A technical configuration specification comparing current and new service scaling settings, with minimum and maximum instance parameters. This is infrastructure/deployment documentation, not a visual or content asset for website building.",
+      "fileName": "screenshot-2026-12-10T20-15-14.jpg",
+      "classifiedAt": 1796933722963,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796933714955_file_FXajrDakyH.jpg"
     }
   ]
 }
