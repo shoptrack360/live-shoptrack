@@ -16594,6 +16594,22 @@
       "classifiedAt": 1796862561884,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796862473638_file_h0pf3d1gEQ.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a deployment configuration interface showing an email variable (PLANNING_REPORT_EMAIL) and its associated admin email address, with a DEPLOYED status indicator. User is asking for guidance on how to proceed with this configuration.",
+      "fileName": "screenshot-2026-12-10T19-47-09.jpg",
+      "classifiedAt": 1796932085582,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796932029462_file_T7Liyqkv0p.jpg"
     }
   ]
 }
