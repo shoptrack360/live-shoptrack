@@ -108,6 +108,7 @@ import admin__product_lines__id__patch from "./api/admin/product-lines/[id]/PATC
 import admin__purge_today__post from "./api/admin/purge-today/POST";
 import admin__records_archive__get from "./api/admin/records-archive/GET";
 import admin__records_request__post from "./api/admin/records-request/POST";
+import admin__project_export__post from "./api/admin/project-export/POST";
 import admin__report__post from "./api/admin/report/POST";
 import admin__task_teams__get from "./api/admin/task-teams/GET";
 import admin__tasks__get from "./api/admin/tasks/GET";
@@ -434,6 +435,7 @@ app.patch("/api/admin/product-lines/:id", admin__product_lines__id__patch);
 app.post("/api/admin/purge-today", admin__purge_today__post);
 app.get("/api/admin/records-archive", admin__records_archive__get);
 app.post("/api/admin/records-request", admin__records_request__post);
+app.post("/api/admin/project-export", admin__project_export__post);
 app.post("/api/admin/report", admin__report__post);
 app.get("/api/admin/task-teams", admin__task_teams__get);
 app.get("/api/admin/tasks", admin__tasks__get);
