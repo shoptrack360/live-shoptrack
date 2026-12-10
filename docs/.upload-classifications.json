@@ -16706,6 +16706,22 @@
       "classifiedAt": 1796933955478,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796933950792_file_hhZGV6SKbb.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Load Balancing console interface showing the load balancers dashboard with empty state and UI controls.",
+      "fileName": "screenshot-2026-12-10T20-24-22.jpg",
+      "classifiedAt": 1796934284163,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796934262534_file_4WRdn0gSC2.jpg"
     }
   ]
 }
