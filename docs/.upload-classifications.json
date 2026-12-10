@@ -16658,6 +16658,22 @@
       "classifiedAt": 1796933536358,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796933500221_file_rJA6B0VZNC.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud Run service configuration dashboard showing auto-scaling settings, billing options, and request parameters for a deployed service.",
+      "fileName": "screenshot-2026-12-10T20-13-54.jpg",
+      "classifiedAt": 1796933639182,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796933634680_file_V4L3Qn0NAV.jpg"
     }
   ]
 }
