@@ -16610,6 +16610,22 @@
       "classifiedAt": 1796932085582,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796932029462_file_T7Liyqkv0p.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "A screenshot of a Google Cloud Run dashboard showing service deployment and scaling metrics. The user is providing this as evidence of a discrepancy between instructions and what they see on screen.",
+      "fileName": "screenshot-2026-12-10T20-06-49.jpg",
+      "classifiedAt": 1796933277794,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796933209760_file_H-CkhGNyPe.jpg"
     }
   ]
 }
