@@ -16562,6 +16562,22 @@
       "classifiedAt": 1796858285997,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796858241300_file_Cr5vwiHE4b.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "unclear",
+      "generationIntent": "unclear",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a Google Cloud SQL management console showing instance health and status information. The prompt 'We are the plus' provides no clear directive for how this image relates to the website build.",
+      "fileName": "screenshot-2026-12-09T23-59-31.jpg",
+      "classifiedAt": 1796860796067,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "storedUploadFilename": "e8miftci25_1796860771707_file_vr6OodGajC.jpg"
     }
   ]
 }
