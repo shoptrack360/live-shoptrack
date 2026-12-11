@@ -13,6 +13,15 @@ import { parse } from '@babel/parser';
 import type { Binding, NodePath, Scope } from '@babel/traverse';
 import * as t from '@babel/types';
 import { appRootFor } from './link-rewrite.js';
+import {
+  forgetProjectCopyImporter,
+  normalizeProjectCopyPath,
+  projectCopyDependenciesByImporter,
+  projectCopyDependents,
+  resetProjectCopyDependencies,
+} from './project-copy-registry.js';
+
+export { forgetProjectCopyImporter, projectCopyDependents, resetProjectCopyDependencies };
 
 /**
  * Where one literal list record's text lives: the file-private array `list`, the record whose `id`
@@ -143,37 +152,8 @@ function descend(node: t.Node, keys: Key[]): t.Node | null {
 
 // A new map per transformed file: nothing is kept between transforms, so an edit to an imported
 // file can never leave a stale positive. Held weakly by the transformed file's Program node.
-function normalizeSlashes(file: string): string {
-  return file.replace(/\\/g, '/');
-}
-
-// Importer file → files its last transform read (or tried to read). Shared on globalThis via
-// Symbol.for so the Babel mapper loaded from customer vite.config and the dev-tools invalidator
-// loaded from dev-tools/vite.preview.config.mjs use the same registry even when Vite bundles each
-// config file separately. One entry per transformed importer: a transform replaces its entry,
-// `forgetProjectCopyImporter` prunes a deleted importer, and `resetProjectCopyDependencies` empties
-// it when a dev server starts or closes.
-const PROJECT_COPY_DEPS_KEY: unique symbol = Symbol.for(
-  'airo.jsx-source-mapper.projectCopyDependenciesByImporter',
-) as never;
-const globalProjectCopyRegistry = globalThis as Record<symbol, Map<string, Set<string>> | undefined>;
-const dependenciesByImporter: Map<string, Set<string>> =
-  globalProjectCopyRegistry[PROJECT_COPY_DEPS_KEY] ??
-  (globalProjectCopyRegistry[PROJECT_COPY_DEPS_KEY] = new Map());
-
-/** Importers whose last transform read `changed` (or tried to): their markers may now be stale. */
-export function projectCopyDependents(changed: string): string[] {
-  const file: string = normalizeSlashes(changed);
-  return [...dependenciesByImporter].filter(([, deps]) => deps.has(file)).map(([importer]) => importer);
-}
-
-export function forgetProjectCopyImporter(importer: string): void {
-  dependenciesByImporter.delete(normalizeSlashes(importer));
-}
-
-export function resetProjectCopyDependencies(): void {
-  dependenciesByImporter.clear();
-}
+const normalizeSlashes = normalizeProjectCopyPath;
+const dependenciesByImporter: Map<string, Set<string>> = projectCopyDependenciesByImporter;
 
 const transformDeps: WeakMap<t.Node, Set<string>> = new WeakMap();
 const transformModules: WeakMap<t.Node, Ctx['modules']> = new WeakMap();

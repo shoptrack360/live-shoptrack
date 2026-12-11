@@ -20,8 +20,8 @@ import {
   type BoundTextCandidate,
 } from './format-bound-text.js';
 import { arrayDeclaratorLocId } from './loc-id.js';
-import { copyKind, forgetProjectCopyImporter, projectCopyDependents, resetProjectCopyDependencies, traceProjectCopy, type CopyTrace } from './project-copy.js';
-import type { Plugin } from 'vite';
+import { copyKind, traceProjectCopy, type CopyTrace } from './project-copy.js';
+export { projectCopyInvalidation } from './project-copy-registry.js';
 import { createHmac, randomBytes } from 'node:crypto';
 import {
   appRootFor,
@@ -108,37 +108,6 @@ const MUTATING_ARRAY_METHODS = new Set([
 
 function isDevBuild(): boolean {
   return process.env.NODE_ENV !== 'production';
-}
-
-/**
- * Dev-server companion of the project-copy markers. The Babel plugin reads imported copy files itself, outside
- * Vite's module graph, so Vite would reuse an importer's cached transform (and its markers) after such a file
- * changes, appears or disappears. This hard-invalidates every importer that read, or tried to read, that file
- * and returns it with the update. Dependency records are emptied when the server starts or closes, and an
- * importer's record is dropped when the importer is deleted.
- */
-export function projectCopyInvalidation(): Plugin {
-  return {
-    name: 'jsx-source-mapper:project-copy-invalidation',
-    apply: 'serve',
-    configureServer(server) {
-      resetProjectCopyDependencies();
-      server.httpServer?.once('close', resetProjectCopyDependencies);
-    },
-    closeBundle: resetProjectCopyDependencies,
-    hotUpdate(options) {
-      if (options.type === 'delete') forgetProjectCopyImporter(options.file);
-      const { moduleGraph } = this.environment;
-      const modules = new Set(options.modules);
-      for (const importer of projectCopyDependents(options.file)) {
-        for (const mod of moduleGraph.getModulesByFile(importer) ?? []) {
-          moduleGraph.invalidateModule(mod, new Set(), options.timestamp, true);
-          modules.add(mod);
-        }
-      }
-      return modules.size === options.modules.length ? undefined : [...modules];
-    },
-  };
 }
 
 export function hashStructuralKey(key: string): string {

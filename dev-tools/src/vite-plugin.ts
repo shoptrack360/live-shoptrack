@@ -3,7 +3,7 @@ export { renderReceiptPlugin } from './visual-edit/receipt-transform'
 import type { HtmlTagDescriptor, Plugin } from 'vite'
 import { V7_CONFIG } from '../v7-config'
 import { createSourceRevisionTracker } from './visual-edit/source-revision'
-import { projectCopyInvalidation } from '../../source-mapper/src/index'
+import { projectCopyInvalidation } from '../../source-mapper/src/project-copy-registry'
 
 const STATIC_MAIN_ENTRY_RE =
   /<script\b(?=[^>]*\btype=["']module["'])(?=[^>]*\bsrc=["']\/src\/main\.tsx["'])[^>]*>\s*<\/script>/i;
