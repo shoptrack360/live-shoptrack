@@ -1084,7 +1084,7 @@ export default function ElementHoverBar({
   }, [setToolbarMode, onDismiss, askAiroToolbarEnabled, isNonTextBarMode]);
 
   const handleClickActionSubmit = useCallback(
-    (prompt: string, source?: string, action?: BusManualEditActionPayload) => {
+    (prompt: string, source?: string, action?: BusManualEditActionPayload, embedsPageDetails?: boolean) => {
       trackEventBus.click("devtools.toolbar.image_click_action_submit");
       if (pendingContextRef.current) {
         send({ type: "EDIT_WITH_AI", data: pendingContextRef.current });
@@ -1096,6 +1096,7 @@ export default function ElementHoverBar({
           prompt,
           ...(source ? { source } : {}),
           ...(action ? { action } : {}),
+          ...(embedsPageDetails ? { embedsPageDetails: true } : {}),
         },
       });
       setClickActionMode(false);

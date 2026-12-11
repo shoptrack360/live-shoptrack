@@ -20,7 +20,12 @@ interface ImageActionPopoverProps {
    * server-issued authorization; the agent-service regenerates the canonical
    * prompt from the action shape at that point, so the two stay equivalent.
    */
-  onSubmit: (prompt: string, source?: string, action?: BusManualEditActionPayload) => void;
+  onSubmit: (
+    prompt: string,
+    source?: string,
+    action?: BusManualEditActionPayload,
+    embedsPageDetails?: boolean,
+  ) => void;
   onDismiss: () => void;
   style?: React.CSSProperties;
   onMouseEnter?: () => void;
@@ -364,7 +369,8 @@ export function ImageActionPopover({
   const submitFreeform = (): void => {
     const value = freeform.trim();
     if (!value) return;
-    onSubmit(buildFreeformPrompt(value, isLoopRendered, targetAlt, targetSrc));
+    // The prompt embeds the image's alt text and src, which come from the page, not from the customer.
+    onSubmit(buildFreeformPrompt(value, isLoopRendered, targetAlt, targetSrc), undefined, undefined, true);
   };
 
   const stop = (e: React.SyntheticEvent): void => {

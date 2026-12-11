@@ -357,6 +357,10 @@ export interface BusEventMap {
       // Kept as an unrestricted object at the bus layer; the builder and the
       // agents service validate the discriminated shape independently.
       action?: BusManualEditActionPayload;
+      // True when `prompt` embeds details taken from the page, such as the selected image's alt text
+      // and source, and not only what the customer typed. The builder marks such a message as
+      // generated text. An older builder ignores the field.
+      embedsPageDetails?: boolean;
     };
   };
   REPLACE_IMAGE: { data?: BusAiEditContextPayload };
