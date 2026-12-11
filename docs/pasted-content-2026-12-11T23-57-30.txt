@@ -1,0 +1,82 @@
+Deployment failed                                                                                                                                              
+ERROR: (gcloud.run.deploy) Build failed; check build logs for details
+mike81132@cloudshell:~/Live_ShopTrack_v2 (live-shoptrack-bq)$ curl -s -o /dev/null -w "%{http_code}\n" \
+  https://shoptrack360-349596706451.us-west1.run.app/healthz
+404
+mike81132@cloudshell:~/Live_ShopTrack_v2 (live-shoptrack-bq)$ curl -s -X POST \
+  "https://shoptrack360-349596706451.us-west1.run.app/api/admin/planning-report?email=admin@shoptracksoft.com" \
+  -H "Content-Type: application/json"
+mike81132@cloudshell:~/Live_ShopTrack_v2 (live-shoptrack-bq)$ curl -s -X POST \$ curl -s -X POST \
+  "https://shoptrack360-349596706451.us-west1.run.app/api/admin/planning-report?email=admin@shoptracksoft.com" \
+  -H "Content-Type: application/json"gcloud builds list --region us-west1 --limit 1 --format="value(id)"
+curl: option --region: is unknown
+curl: try 'curl --help' or 'curl --manual' for more information
+mike81132@cloudshell:~/Live_ShopTrack_v2 (live-shoptrack-bq)$ gcloud builds log <BUILD_ID> --region us-west1 2>&1 | tail -50
+-bash: BUILD_ID: No such file or directory
+mike81132@cloudshell:~/Live_ShopTrack_v2 (live-shoptrack-bq)$ https://console.cloud.google.com/cloud-build/builds;region=us-west1/fbb019b7-7be7-4966-8788-82846ef2c5e5?project=349596706451
+-bash: https://console.cloud.google.com/cloud-build/builds: No such file or directory
+mike81132@cloudshell:~/Live_ShopTrack_v2 (live-shoptrack-bq)$ gcloud builds list --region us-west1 --limit 1 --format="value(id)"
+fbb019b7-7be7-4966-8788-82846ef2c5e5
+mike81132@cloudshell:~/Live_ShopTrack_v2 (live-shoptrack-bq)$ BUILD_ID=$(gcloud builds list --region us-west1 --limit 1 --format="value(id)") && gcloud builds log $BUILD_ID --region us-west1 2>&1 | tail -60
+fail: google.python.runtime@0.9.1
+pass: google.python.webserver@0.9.1
+pass: google.python.uv@0.1.0
+fail: google.python.missing-entrypoint@0.9.0
+skip: google.utils.devsync@0.0.1
+pass: google.utils.label-image@0.0.2
+pass: google.python.link-runtime@0.0.1
+======== Output: google.python.runtime@0.9.1 ========
+Opting out: no .py files found
+======== Output: google.python.webserver@0.9.1 ========
+Opting in: requirements.txt with gunicorn not found
+======== Output: google.python.pip@0.9.2 ========
+Opting in: always enabled
+======== Output: google.python.missing-entrypoint@0.9.0 ========
+Opting out: no .py files found
+======== Output: google.utils.devsync@0.0.1 ========
+Opting out: not a devsync build
+======== Output: google.utils.label-image@0.0.2 ========
+Opting in: always enabled
+======== Output: google.python.link-runtime@0.0.1 ========
+Opting in: python link-runtime checks whether to link the runtime during build
+======== Results ========
+fail: google.python.runtime@0.9.1
+pass: google.python.webserver@0.9.1
+pass: google.python.pip@0.9.2
+fail: google.python.missing-entrypoint@0.9.0
+skip: google.utils.devsync@0.0.1
+pass: google.utils.label-image@0.0.2
+pass: google.python.link-runtime@0.0.1
+======== Output: google.static.firebase@0.0.1 ========
+Opting out: Static runtimes feature is supported only on ALPHA release track.
+======== Output: google.utils.nginx@0.0.1 ========
+Opting in: always enabled
+======== Output: google.utils.label-image@0.0.2 ========
+Opting in: always enabled
+======== Results ========
+fail: google.static.firebase@0.0.1
+pass: google.utils.nginx@0.0.1
+pass: google.utils.label-image@0.0.2
+======== Output: google.static.serve@0.9.0 ========
+Opting out: Static runtimes feature is supported only on ALPHA release track.
+======== Output: google.utils.nginx@0.0.1 ========
+Opting in: always enabled
+======== Output: google.utils.label-image@0.0.2 ========
+Opting in: always enabled
+======== Results ========
+fail: google.static.serve@0.9.0
+pass: google.utils.nginx@0.0.1
+pass: google.utils.label-image@0.0.2
+======== Output: google.ruby.missing-entrypoint@0.0.1 ========
+Opting out: no .rb files found
+======== Results ========
+fail: google.ruby.missing-entrypoint@0.0.1
+ERROR: No buildpack groups passed detection.
+ERROR: Please check that you are running against the correct path.
+ERROR: failed to detect: no buildpacks participating
+Failure: detector failed: exit status 20
+ERROR
+ERROR: build step 0 "us-west1-docker.pkg.dev/serverless-runtimes/google-24-full/builder/universal:universal_builder_20261202b_RC00" failed: step exited with non
+-zero status: 20
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+mike81132@cloudshell:~/Live_ShopTrack_v2 (live-shoptrack-bq)$
