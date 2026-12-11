@@ -147,12 +147,17 @@ export function startDailyReportScheduler() {
     yesterday.setUTCDate(yesterday.getUTCDate() - 1);
     const yesterdayStr = yesterday.toISOString().slice(0, 10);
 
+    // Delay catch-up by 15 seconds to allow the email gateway sidecar to
+    // finish initializing before the first send attempt. Firing at startup
+    // races the gateway and produces "request invalid" (HTTP 400) even when
+    // the recipient address is valid.
+    const GATEWAY_WARMUP_MS = 15_000;
     console.log(
       '[planning-report/daily] CATCH-UP: Server started after scheduled window. ' +
-      'Firing immediately for missed date: ' + yesterdayStr,
+      'Firing in ' + (GATEWAY_WARMUP_MS / 1000) + 's for missed date: ' + yesterdayStr,
     );
 
-    void runDailyReport(yesterdayStr);
+    schedulerTimer = setTimeout(() => { void runDailyReport(yesterdayStr); }, GATEWAY_WARMUP_MS);
     return;
   }
 

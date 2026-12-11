@@ -16722,6 +16722,23 @@
       "classifiedAt": 1796934284163,
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "storedUploadFilename": "e8miftci25_1796934262534_file_4WRdn0gSC2.jpg"
+    },
+    {
+      "variant": "adaptive",
+      "classification": "screenshot",
+      "designDirection": "none",
+      "contentStructure": "none",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "none",
+      "extractedColors": null,
+      "extractedPages": null,
+      "summary": "Screenshot of a deployment configuration interface showing an email field and deployment status. User is asking for troubleshooting help, not requesting any site build or asset placement.",
+      "fileName": "screenshot-2026-12-11T19-35-23.jpg",
+      "classifiedAt": 1797017760608,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "161660d2-7651-4db3-838f-23498d9d3f6e",
+      "storedUploadFilename": "e8miftci25_1797017723906_file_DClao-tlwa.jpg"
     }
   ]
 }
