@@ -20,6 +20,9 @@ import {
   type BoundTextCandidate,
 } from './format-bound-text.js';
 import { arrayDeclaratorLocId } from './loc-id.js';
+import { copyKind, forgetProjectCopyImporter, projectCopyDependents, resetProjectCopyDependencies, traceProjectCopy, type CopyTrace } from './project-copy.js';
+import type { Plugin } from 'vite';
+import { createHmac, randomBytes } from 'node:crypto';
 import {
   appRootFor,
   isLinkBearingFile,
@@ -27,6 +30,9 @@ import {
   rewriteLinkLiterals,
   type PublishedRouteRegistry,
 } from './link-rewrite.js';
+
+// Per-process: record witnesses die with the process, so a stale draft fails closed.
+const RECORD_WITNESS_SALT: Buffer = randomBytes(32);
 
 interface PluginOptions {
   excludePaths?: string[];
@@ -102,6 +108,37 @@ const MUTATING_ARRAY_METHODS = new Set([
 
 function isDevBuild(): boolean {
   return process.env.NODE_ENV !== 'production';
+}
+
+/**
+ * Dev-server companion of the project-copy markers. The Babel plugin reads imported copy files itself, outside
+ * Vite's module graph, so Vite would reuse an importer's cached transform (and its markers) after such a file
+ * changes, appears or disappears. This hard-invalidates every importer that read, or tried to read, that file
+ * and returns it with the update. Dependency records are emptied when the server starts or closes, and an
+ * importer's record is dropped when the importer is deleted.
+ */
+export function projectCopyInvalidation(): Plugin {
+  return {
+    name: 'jsx-source-mapper:project-copy-invalidation',
+    apply: 'serve',
+    configureServer(server) {
+      resetProjectCopyDependencies();
+      server.httpServer?.once('close', resetProjectCopyDependencies);
+    },
+    closeBundle: resetProjectCopyDependencies,
+    hotUpdate(options) {
+      if (options.type === 'delete') forgetProjectCopyImporter(options.file);
+      const { moduleGraph } = this.environment;
+      const modules = new Set(options.modules);
+      for (const importer of projectCopyDependents(options.file)) {
+        for (const mod of moduleGraph.getModulesByFile(importer) ?? []) {
+          moduleGraph.invalidateModule(mod, new Set(), options.timestamp, true);
+          modules.add(mod);
+        }
+      }
+      return modules.size === options.modules.length ? undefined : [...modules];
+    },
+  };
 }
 
 export function hashStructuralKey(key: string): string {
@@ -1135,6 +1172,69 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
     });
   }
 
+  // Folds every child of one editable-looking element into `trace`; false when any child is not provably project copy.
+  function collectProjectCopy(jsxElement: JSXElement, scope: NodePath['scope'], filename: string, trace: CopyTrace): boolean {
+    const { name, attributes } = jsxElement.openingElement;
+    if (!t.isJSXIdentifier(name) || !/^[a-z][a-z0-9]*$/.test(name.name) ||
+      attributes.some(attr => t.isJSXSpreadAttribute(attr)) ||
+      hasAttr(attributes, 'dangerouslySetInnerHTML') || hasAttr(attributes, 'children') || hasAttr(attributes, 'is')) return false;
+
+    return jsxElement.children.every(child => {
+      if (t.isJSXText(child)) {
+        if (child.value.trim()) trace.shared = true;
+        return true;
+      }
+      if (t.isJSXElement(child)) {
+        const tag = inlineChildTagName(child.openingElement);
+        if (tag === 'br') return true;
+        return (tag !== null && INLINE_FORMAT_TAGS.has(tag) ||
+          ((name.name === 'ul' || name.name === 'ol') && tag === 'li')) && collectProjectCopy(child, scope, filename, trace);
+      }
+      if (!t.isJSXExpressionContainer(child)) return false;
+      return t.isJSXEmptyExpression(child.expression) || traceProjectCopy(child.expression, scope, filename, trace);
+    });
+  }
+
+  // Replay can capture DOM attributes. Keep the authored IDs in code and expose only session-scoped tokens.
+  const recordTables: WeakMap<object, Map<string, string>> = new WeakMap();
+  function recordWitness(scope: NodePath['scope'], record: NonNullable<CopyTrace['record']>): Expression {
+    const program = scope.getProgramParent();
+    let tables = recordTables.get(record.literal);
+    if (!tables) recordTables.set(record.literal, (tables = new Map()));
+    let table = tables.get(record.list);
+    if (!table) {
+      table = program.generateUid('airoRecordIds');
+      tables.set(record.list, table);
+      const entries = record.ids.map(id => {
+        const token = createHmac('sha256', RECORD_WITNESS_SALT).update(`${record.list}\0${id}`).digest('hex').slice(0, 16);
+        return t.objectProperty(t.stringLiteral(id), t.stringLiteral(token), true);
+      });
+      program.push({
+        id: t.identifier(table),
+        kind: 'const',
+        init: t.objectExpression([t.objectProperty(t.identifier('__proto__'), t.nullLiteral()), ...entries]),
+      });
+    }
+    return t.memberExpression(t.identifier(table), record.id, true);
+  }
+
+  // The `data-dev-project-copy` attributes (see project-copy.ts `copyKind`), or none when the element's text is not provably project copy.
+  // A `record` also names its source: the literal list, the field, and an opaque witness of the record's `id` — never an index or the id itself.
+  function projectCopyAttributes(jsxElement: JSXElement, scope: NodePath['scope'], filename: string): JSXAttribute[] {
+    const trace: CopyTrace = { shared: false, record: null };
+    const kind = collectProjectCopy(jsxElement, scope, filename, trace) ? copyKind(trace) : null;
+    if (!kind) return [];
+    const attrs: JSXAttribute[] = [t.jsxAttribute(t.jsxIdentifier('data-dev-project-copy'), t.stringLiteral(kind))];
+    if (trace.record) {
+      attrs.push(
+        t.jsxAttribute(t.jsxIdentifier('data-dev-record-list'), t.stringLiteral(trace.record.list)),
+        t.jsxAttribute(t.jsxIdentifier('data-dev-record-field'), t.stringLiteral(trace.record.field)),
+        t.jsxAttribute(t.jsxIdentifier('data-dev-record-id'), t.jsxExpressionContainer(recordWitness(scope, trace.record))),
+      );
+    }
+    return attrs;
+  }
+
   // Shared `CallExpression` / `OptionalCallExpression` enter handler — see the
   // visitor registration below for why both node types share this logic.
   function handleCallExpressionEnter(path: NodePath<AnyCallExpression>, state: PluginState): void {
@@ -1457,6 +1557,11 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
               ? resolveDerivedContentKey(expression, path, state)
               : null;
           const hasDynamic = hasDynamicChildExpression(path.node);
+          const copyMarkers: JSXAttribute[] = isDevBuild() ? projectCopyAttributes(path.node, path.scope, fileName) : [];
+          // A record has one editing surface: its outermost marked element. A formatting child repeating the witness would make the runtime see two matches. Only a record marker pays for the ancestor search.
+          const isRecordMarker = (attrs: JSXElement['openingElement']['attributes']): boolean => hasAttr(attrs, 'data-dev-record-id');
+          const projectCopy: JSXAttribute[] = isRecordMarker(copyMarkers) &&
+            path.findParent((p) => p.isJSXElement() && isRecordMarker(p.node.openingElement.attributes)) !== null ? [] : copyMarkers;
           const lineNumber = openingElement.loc ? openingElement.loc.start.line : 0;
 
           // Compute structural ID from ancestor chain
@@ -1506,6 +1611,10 @@ export default function jsxSourceMapper(babel: { types: typeof types }): PluginO
           }
 
           if (!isDevBuild()) return;
+
+          if (projectCopy.length > 0 && !hasAttr(openingElement.attributes, 'data-dev-project-copy')) {
+            openingElement.attributes.push(...projectCopy);
+          }
 
           if (contentKey) {
             const isTemplate: boolean = contentKey.includes('[]');

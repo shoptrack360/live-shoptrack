@@ -21,9 +21,30 @@ import { type ContentUpdatePayload } from "./content-edit-payload";
 
 export const TextEditErrorCode = {
   UnsupportedDynamicTextContent: "UNSUPPORTED_DYNAMIC_TEXT_CONTENT",
+  NoElementFound: "NO_ELEMENT_FOUND",
+  TextEditConflict: "TEXT_EDIT_CONFLICT",
+  AgentTextEditFailed: "AGENT_TEXT_EDIT_FAILED",
+  AgentTextEditPartial: "AGENT_TEXT_EDIT_PARTIAL",
+  AgentTextEditUnavailable: "AGENT_TEXT_EDIT_UNAVAILABLE",
+  TextEditQueueFull: "TEXT_EDIT_QUEUE_FULL",
+  TextEditQueueTimeout: "TEXT_EDIT_QUEUE_TIMEOUT",
+  TextEditRateLimited: "TEXT_EDIT_RATE_LIMITED",
+  TextEditTooLong: "TEXT_EDIT_TOO_LONG",
+  TextEditOutcomeUnconfirmed: "TEXT_EDIT_OUTCOME_UNCONFIRMED",
 } as const;
 
 export type TextEditErrorCodeValue = (typeof TextEditErrorCode)[keyof typeof TextEditErrorCode];
+
+export interface BusTextEditLifecycle {
+  editId: string;
+  cohort: 'on' | 'off';
+}
+
+export interface BusTextEditDecision {
+  assignedCohort: 'on' | 'off' | undefined
+  capability: 'pending' | 'supported' | 'unsupported'
+  effectiveCohort: 'on' | 'off'
+}
 
 export interface BusDevContext {
   fileName: string;
@@ -95,6 +116,9 @@ export interface BusRuntimeErrorPayload {
 }
 
 export interface BusTextUpdatePayload {
+  commitId?: string;
+  inlineEditRequestOrigin?: 'agent_primary';
+  textEdit?: BusTextEditLifecycle;
   selector?: string;
   preciseSelector: string;
   oldText: string;
@@ -297,6 +321,10 @@ export const REPAIR_ITEM_ID_REPLY = {
 export type RepairItemIdReply = (typeof REPAIR_ITEM_ID_REPLY)[keyof typeof REPAIR_ITEM_ID_REPLY];
 
 export interface BusEventMap {
+  IFRAME_READY: { agentPrimaryTextEditSupported?: boolean; textEditSessionId?: string };
+  TEXT_EDIT_DECISION_REQUEST: { requestId: string; clickedAt: number };
+  TEXT_EDIT_DECISION_RESULT: { requestId: string; decision: BusTextEditDecision };
+  TEXT_EDIT_CAPABILITY_STATE: BusTextEditDecision;
   TRACK_EVENT: {
     kind: "click" | "impression";
     eid: string;

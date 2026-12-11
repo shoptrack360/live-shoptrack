@@ -35,7 +35,7 @@ interface RouteRegistry {
   dispose(): void;
 }
 
-function createRouteRegistry(onChange: (authority: RouteAuthority | null) => void): RouteRegistry {
+function createRouteRegistry(onChange: () => void): RouteRegistry {
   const state: { authority: RouteAuthority | null; generation: number } = {
     authority: null,
     generation: 0,
@@ -51,12 +51,12 @@ function createRouteRegistry(onChange: (authority: RouteAuthority | null) => voi
         routeMatcher: mountedRegistry.matches,
         routePathMatcher: mountedRegistry.matchesRoutePath,
       };
-      onChange(state.authority);
+      onChange();
       return;
     }
 
     state.authority = null;
-    onChange(state.authority);
+    onChange();
     if (!canUseLegacyRouteRegistry()) return;
 
     void loadRoutesSource()
@@ -73,13 +73,13 @@ function createRouteRegistry(onChange: (authority: RouteAuthority | null) => voi
             routeMatcher: latestMountedRegistry.matches,
             routePathMatcher: latestMountedRegistry.matchesRoutePath,
           };
-          onChange(state.authority);
+          onChange();
           return;
         }
         if (!canUseLegacyRouteRegistry()) return;
 
         state.authority = { kind: 'legacy', routePaths };
-        onChange(state.authority);
+        onChange();
       });
   }
 
@@ -131,26 +131,10 @@ function hasScrollTarget(fragment: string): boolean {
   return document.getElementById(id) !== null || document.getElementsByName(id).length > 0;
 }
 
-/** The feature routes that are still unbuilt, so their links get the icon. */
-function unbuiltFeatureRoutes(
-  features: ReadonlyMap<string, FeaturePrompt>,
-  authority: RouteAuthority | null,
-): string[] {
-  if (authority === null) return [];
-  return [...features.keys()].filter((route: string): boolean =>
-    unbuiltPathForHref(route, {
-      routeAuthority: authority,
-      currentPathname: window.location.pathname,
-      hasAnchor: (): boolean => false,
-      inSiteNavigation: false,
-    }) !== null);
-}
-
 /**
  * Builder preview only. A click on a link to a page that is not built yet
  * offers to build it. When `docs/feature-prompts.json` names that route, the
- * click shows the feature's prompt instead, and every link to the route is
- * marked with a small icon.
+ * click shows the feature's prompt instead.
  */
 export function registerUnbuiltLinkInterceptListener(): () => void {
   if (!isFramedByBuilder()) return NOOP_CLEANUP;
@@ -158,12 +142,8 @@ export function registerUnbuiltLinkInterceptListener(): () => void {
   const host: FeaturePromptHost = createFeaturePromptHost();
   const features: {
     current: ReadonlyMap<string, FeaturePrompt>;
-    authority: RouteAuthority | null;
     generation: number;
-  } = { current: new Map(), authority: null, generation: 0 };
-  const refreshBadges = (): void => {
-    host.setBadgedRoutes(unbuiltFeatureRoutes(features.current, features.authority));
-  };
+  } = { current: new Map(), generation: 0 };
   // The planner can rewrite the features file at any time, so each route
   // refresh reads it again.
   const reloadFeatures = (): void => {
@@ -172,14 +152,9 @@ export function registerUnbuiltLinkInterceptListener(): () => void {
     void loadFeaturePrompts().then((loaded: Map<string, FeaturePrompt>): void => {
       if (capturedGeneration !== features.generation) return;
       features.current = loaded;
-      refreshBadges();
     });
   };
-  const registry: RouteRegistry = createRouteRegistry((authority: RouteAuthority | null): void => {
-    features.authority = authority;
-    refreshBadges();
-    reloadFeatures();
-  });
+  const registry: RouteRegistry = createRouteRegistry(reloadFeatures);
 
   const handleClick = (event: MouseEvent): void => {
     if (event.button !== 0 || isModifiedClick(event)) return;

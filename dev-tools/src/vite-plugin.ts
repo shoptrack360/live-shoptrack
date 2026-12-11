@@ -3,6 +3,7 @@ export { renderReceiptPlugin } from './visual-edit/receipt-transform'
 import type { HtmlTagDescriptor, Plugin } from 'vite'
 import { V7_CONFIG } from '../v7-config'
 import { createSourceRevisionTracker } from './visual-edit/source-revision'
+import { projectCopyInvalidation } from '../../source-mapper/src/index'
 
 const STATIC_MAIN_ENTRY_RE =
   /<script\b(?=[^>]*\btype=["']module["'])(?=[^>]*\bsrc=["']\/src\/main\.tsx["'])[^>]*>\s*<\/script>/i;
@@ -206,9 +207,27 @@ const RAF_GATE_INSTALLER_TAG: HtmlTagDescriptor = {
  */
 export function devToolsInjectorPlugin(): Plugin {
   const visualSource: ReturnType<typeof createSourceRevisionTracker> = createSourceRevisionTracker()
+  const projectCopy: Plugin = projectCopyInvalidation()
   const runtime = { root: '' }
   return {
-    configureServer(server) { runtime.root = server.config.root; visualSource.configure(server) },
+    configureServer(server) {
+      runtime.root = server.config.root
+      visualSource.configure(server)
+      if (typeof projectCopy.configureServer === 'function') {
+        projectCopy.configureServer(server)
+      }
+    },
+    closeBundle() {
+      if (typeof projectCopy.closeBundle === 'function') {
+        projectCopy.closeBundle.call(this)
+      }
+    },
+    hotUpdate(options) {
+      if (typeof projectCopy.hotUpdate === 'function') {
+        return projectCopy.hotUpdate.call(this, options)
+      }
+      return undefined
+    },
     name: 'dev-tools-injector',
     apply: 'serve', // Only apply in development mode
     enforce: 'pre', // Run before other plugins

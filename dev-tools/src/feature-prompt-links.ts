@@ -14,7 +14,6 @@ export const MAX_FEATURE_NAME_LENGTH: number = 80;
 export const MAX_FEATURE_PROMPT_LENGTH: number = 2000;
 
 const CONTAINER_ID = 'airo-feature-prompt-dialog';
-const BADGE_STYLE_ID = 'airo-feature-prompt-badge-styles';
 
 export interface FeaturePrompt {
   route: string;
@@ -88,49 +87,13 @@ export async function loadFeaturePrompts(
   }
 }
 
-// A small sparkle drawn in the link's own text colour, so it reads on any surface.
-const BADGE_ICON: string =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z'/%3E%3C/svg%3E\")";
-
-function routeSelectors(route: string): string[] {
-  // A page route holds only letters, digits, `_`, `-` and `/`, so it needs no escaping.
-  return [
-    `a[href="${route}"]`,
-    `a[href="${route}/"]`,
-    `a[href^="${route}?"]`,
-    `a[href^="${route}#"]`,
-  ];
-}
-
-/** Marks every link to the given routes with a small icon. Empty when there are none. */
-export function featureBadgeCss(routes: readonly string[]): string {
-  if (routes.length === 0) return '';
-  const selector: string = routes
-    .flatMap((route: string): string[] => routeSelectors(route).map((link: string): string => `${link}::after`))
-    .join(',\n');
-  return `${selector} {
-  content: '';
-  display: inline-block;
-  width: 0.75em;
-  height: 0.75em;
-  margin-inline-start: 0.35em;
-  vertical-align: 0.1em;
-  background-color: currentColor;
-  opacity: 0.75;
-  -webkit-mask: ${BADGE_ICON} center / contain no-repeat;
-  mask: ${BADGE_ICON} center / contain no-repeat;
-  pointer-events: none;
-}`;
-}
-
 export interface FeaturePromptHost {
-  setBadgedRoutes(routes: readonly string[]): void;
   open(feature: FeaturePrompt): void;
   dispose(): void;
 }
 
 /**
- * Owns badges and per-route delivery state for one preview registration.
+ * Owns per-route delivery state for one preview registration.
  * Closing removes the dialog; only disposal cancels pending reply listeners.
  */
 export function createFeaturePromptHost(): FeaturePromptHost {
@@ -146,18 +109,6 @@ export function createFeaturePromptHost(): FeaturePromptHost {
     state.mounted = null;
     dialog.root.unmount();
     dialog.container.remove();
-  }
-
-  function setBadgedRoutes(routes: readonly string[]): void {
-    const css: string = featureBadgeCss(routes);
-    const existing: HTMLElement | null = document.getElementById(BADGE_STYLE_ID);
-    if (css === '') {
-      existing?.remove();
-      return;
-    }
-    const style: HTMLElement = existing ?? document.head.appendChild(document.createElement('style'));
-    style.id = BADGE_STYLE_ID;
-    if (style.textContent !== css) style.textContent = css;
   }
 
   function open(feature: FeaturePrompt): void {
@@ -198,8 +149,7 @@ export function createFeaturePromptHost(): FeaturePromptHost {
     unmount();
     submissions.forEach((submission): void => submission.dispose());
     submissions.clear();
-    document.getElementById(BADGE_STYLE_ID)?.remove();
   }
 
-  return { setBadgedRoutes, open, dispose };
+  return { open, dispose };
 }

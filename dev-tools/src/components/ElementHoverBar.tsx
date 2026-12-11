@@ -341,7 +341,7 @@ export default function ElementHoverBar({
     };
   }, [element]);
 
-  // Reset auxiliary modes when the hovered element changes. toolbarMode is
+  // Reset auxiliary modes when the toolbar anchor changes. toolbarMode is
   // owned by useImageHoverDetection so resetting it here would race click
   // commits and close the bar on first click.
   useEffect(() => {
@@ -351,13 +351,13 @@ export default function ElementHoverBar({
     setRepositionMode(false);
     setOpenMenu(null);
     pendingContextRef.current = null;
-    // Cancel any in-flight fix request — the captured toolbarElementRef is
-    // about to point at a different element, so a pending result would be stale.
+    // Cancel any in-flight fix request — the selected anchor is changing,
+    // so a pending result would be stale.
     fix.reset();
     // Dep on `fix.reset` (a stable useCallback), NOT `fix` — the hook returns
     // a fresh object every render, so depending on `fix` would re-run this
     // effect every render and close the toolbar before it's visible.
-  }, [element, fix.reset, askAiroToolbarEnabled, isCommerceMutationBlocked]);
+  }, [element, hoveredElement.type, isVideo, fix.reset, askAiroToolbarEnabled, isCommerceMutationBlocked]);
 
   useEffect((): void => {
     if (askAiroToolbarEnabled && toolbarMode) setQuickEditMode(!isCommerceMutationBlocked);
@@ -476,6 +476,43 @@ export default function ElementHoverBar({
   const hasEditingControls: boolean = elementIsText || isBoundTextFormatEligible || showImageActions || showListControl;
 
   const isNonTextBarMode: boolean = !askAiroToolbarEnabled && nonTextBarEnabled && !hasEditingControls && !isCommerceMutationBlocked;
+
+  // Per-variant impression: fires on open, mode changes, and anchor retargets when the variant changes.
+  // Additive to `devtools.toolbar.view` above.
+  const lastToolbarVariantRef = useRef<string | null>(null);
+  const lastToolbarAnchorRef = useRef<{ element: HTMLElement; type: HoveredElement["type"]; isVideo: boolean } | null>(null);
+  useEffect(() => {
+    if (!toolbarMode) {
+      lastToolbarVariantRef.current = null;
+      lastToolbarAnchorRef.current = null;
+      return;
+    }
+    const lastAnchor = lastToolbarAnchorRef.current;
+    const anchorChanged = lastAnchor?.element !== element || lastAnchor?.type !== hoveredElement.type || lastAnchor?.isVideo !== isVideo;
+    lastToolbarAnchorRef.current = { element, type: hoveredElement.type, isVideo };
+    // The mode-reset effect lands a render after an open or retarget. Track the new anchor's
+    // default mode so its stale Properties or reposition state cannot log a phantom variant.
+    const askAiro: boolean = anchorChanged || lastToolbarVariantRef.current === null
+      ? askAiroToolbarEnabled && !isCommerceMutationBlocked
+      : askAiroToolbarEnabled && quickEditMode;
+    const variant: string = repositionMode && !anchorChanged ? "reposition"
+      : askAiro ? "ask_airo"
+      : isNonTextBarMode ? "non_text"
+      : isCommerceMutationBlocked ? "element"
+      : isVideo ? "video"
+      : isImage ? "image"
+      : elementIsText || isBoundTextFormatEligible ? "text"
+      : "element";
+    if (variant === lastToolbarVariantRef.current) return;
+    lastToolbarVariantRef.current = variant;
+    trackEventBus.impression(`devtools.${variant}.toolbar`);
+  }, [toolbarMode, quickEditMode, repositionMode, element, hoveredElement.type, isVideo]);
+
+  // Legacy (flag-off) Sparkles input: toolbarMode is false while it shows, so it needs its own trigger.
+  const isLegacySparklesInput: boolean = !askAiroToolbarEnabled && quickEditMode;
+  useEffect(() => {
+    if (isLegacySparklesInput) trackEventBus.impression("devtools.sparkles.toolbar");
+  }, [isLegacySparklesInput]);
 
   // Track toolbar/popover position, updating on scroll/resize so it follows
   // the element. Both surfaces share the same computed style so the popover
@@ -768,6 +805,7 @@ export default function ElementHoverBar({
     const el = toolbarElementRef.current;
     if (!el) return;
     trackEventBus.click("devtools.toolbar.multi_select_add");
+    trackEventBus.click("devtools.toolbar.add_as_reference");
 
     let selectionNumber: number | undefined;
     if (isMultiSelectActive) {

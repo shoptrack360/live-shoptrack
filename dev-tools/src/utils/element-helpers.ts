@@ -19,12 +19,13 @@ export function getElementClassName(element: Element): string {
 }
 
 /** Generate a precise nth-child CSS selector for an element */
-export function generatePreciseSelector(element: HTMLElement): string {
+export function generatePreciseSelector(element: HTMLElement, stopAt?: HTMLElement): string {
   const path: string[] = [];
   let current: HTMLElement | null = element;
 
   while (
     current &&
+    current !== stopAt &&
     current !== document.body &&
     current !== document.documentElement
   ) {

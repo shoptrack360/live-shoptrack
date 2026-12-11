@@ -18,8 +18,9 @@ import {
   KEY_ENTER_COMMAND,
   KEY_ESCAPE_COMMAND,
   COMMAND_PRIORITY_HIGH,
+  getStaticNodeConfig,
 } from 'lexical';
-import type { ElementFormatType } from 'lexical';
+import type { DOMConversionProp, ElementFormatType } from 'lexical';
 import { ListPlugin } from '@lexical/react/LexicalListPlugin';
 import {
   ListNode,
@@ -30,7 +31,7 @@ import {
   INSERT_ORDERED_LIST_COMMAND,
   REMOVE_LIST_COMMAND,
 } from '@lexical/list';
-import { formattingSignature, showIndicator, extractEditableText } from '../utils/text-editing-helpers';
+import { changesFormatting, formattingSignature, showIndicator, extractEditableText } from '../utils/text-editing-helpers';
 // --- Types ---
 
 export interface InlineLexicalEditorProps {
@@ -39,7 +40,9 @@ export interface InlineLexicalEditorProps {
   singleLine?: boolean;
   /** When true, show alignment + list buttons and allow <p> → <ul>/<ol> root changes. */
   allowBlockFormatting?: boolean;
-  onCommit: (newText: string, newHtml: string | null) => void;
+  /** False hides the alignment/list buttons only; root changes made by other means are still detected and reported. */
+  showBlockTools?: boolean;
+  onCommit: (newText: string, newHtml: string | null, rootChanged: boolean, draftHtml?: string) => void | false;
   onCancel: () => void;
   targetElement: HTMLElement;
   externalCommitRef?: MutableRefObject<(() => void) | null>;
@@ -59,16 +62,35 @@ class EditorErrorBoundary extends Component<
 
 // --- Plugins ---
 
+const BLOCK_HTML_START = /^\s*<(ul|ol|div|blockquote)\b/i;
+
+const defaultListItemImport = getStaticNodeConfig(ListItemNode).ownNodeConfig?.importDOM?.li;
+const importAlignedListItem: DOMConversionProp<HTMLElement> = (element) => {
+  const align = element.style.textAlign;
+  if (align !== 'left' && align !== 'right' && align !== 'center' && align !== 'start' && align !== 'end' && align !== 'justify') return null;
+  const rule = defaultListItemImport?.(element);
+  if (!rule) return null;
+  return {
+    ...rule,
+    conversion: (source) => {
+      const output = rule.conversion(source);
+      const node = output?.node;
+      if (!Array.isArray(node) && $isListItemNode(node)) node.setFormat(align);
+      return output;
+    },
+  };
+};
+
 function InitPlugin({ html, onReady }: { html: string; onReady: () => void }) {
   const [editor] = useLexicalComposerContext();
   useEffect(() => {
-    let cancelled = false;
     editor.update(() => {
       const root = $getRoot();
       root.clear();
       const parser = new DOMParser();
-      const isBlockHtml = /^\s*<(ul|ol|div|blockquote)\b/i.test(html);
-      const doc = parser.parseFromString(isBlockHtml ? html : '<p>' + html + '</p>', 'text/html');
+      const doc = parser.parseFromString(BLOCK_HTML_START.test(html) ? html : '<p>' + html + '</p>', 'text/html');
+      // The editor container already inherits the list's alignment. Import only item overrides.
+      doc.body.querySelector<HTMLElement>(':scope > ul, :scope > ol')?.style.removeProperty('text-align');
 
       const styledOffsets: Array<{ start: number; style: string }> = [];
       let charPos = 0;
@@ -104,9 +126,7 @@ function InitPlugin({ html, onReady }: { html: string; onReady: () => void }) {
         }
         lexCharPos += len;
       }
-    });
-    const timer = setTimeout(() => { if (!cancelled) onReady(); }, 50);
-    return () => { cancelled = true; clearTimeout(timer); };
+    }, { discrete: true, onUpdate: onReady });
   }, [editor, html, onReady]);
   return null;
 }
@@ -127,21 +147,21 @@ function DirtyPlugin({ dirtyRef, readyRef }: {
 }
 
 function CommitPlugin({ onCommit, onCancel, commitRef, externalCommitRef }: {
-  onCommit: (html: string) => void;
+  onCommit: (html: string) => void | false;
   onCancel: () => void;
-  commitRef: MutableRefObject<(() => void) | null>;
+  commitRef: MutableRefObject<(() => boolean) | null>;
   externalCommitRef?: MutableRefObject<(() => void) | null>;
 }) {
   const [editor] = useLexicalComposerContext();
   const committedRef = useRef(false);
 
-  const doCommit = useCallback(() => {
-    if (committedRef.current) return;
+  // Returns false only when onCommit refused the draft, so callers may keep their trigger armed.
+  const doCommit = useCallback((): boolean => {
+    if (committedRef.current) return true;
     committedRef.current = true;
-    editor.read(() => {
-      const html = $generateHtmlFromNodes(editor);
-      onCommit(html);
-    });
+    const accepted = editor.read(() => onCommit($generateHtmlFromNodes(editor)) !== false);
+    if (!accepted) committedRef.current = false;
+    return accepted;
   }, [editor, onCommit]);
 
   useEffect(() => {
@@ -196,8 +216,8 @@ function CommitPlugin({ onCommit, onCancel, commitRef, externalCommitRef }: {
 
 // --- Toolbar ---
 
-const FormatToolbar = forwardRef<HTMLDivElement, { disableBold?: boolean; allowBlockFormatting?: boolean }>(
-function FormatToolbar({ disableBold, allowBlockFormatting }, ref) {
+const FormatToolbar = forwardRef<HTMLDivElement, { disableBold?: boolean; allowBlockFormatting?: boolean; showBlockTools?: boolean }>(
+function FormatToolbar({ disableBold, allowBlockFormatting, showBlockTools = true }, ref) {
   const [editor] = useLexicalComposerContext();
   const [isBold, setIsBold] = useState(false);
   const [isItalic, setIsItalic] = useState(false);
@@ -273,7 +293,7 @@ function FormatToolbar({ disableBold, allowBlockFormatting }, ref) {
         style={{...btnStyle(isItalic), fontStyle: 'italic'}}
         onMouseDown={(e) => { e.preventDefault(); editor.dispatchCommand(FORMAT_TEXT_COMMAND, 'italic'); }}
       >I</button>
-      {allowBlockFormatting && <>
+      {allowBlockFormatting && showBlockTools && <>
         <div style={{ width: '1px', background: '#e5e7eb', margin: '2px 0' }} />
         <AlignButton label="Align left" value="left" active={align === 'left' || align === 'start' || align === ''} editor={editor} current={align} btnStyle={btnStyle}><AlignLeft size={14} /></AlignButton>
         <AlignButton label="Align center" value="center" active={align === 'center'} editor={editor} current={align} btnStyle={btnStyle}><AlignCenter size={14} /></AlignButton>
@@ -333,11 +353,12 @@ function AlignButton({ label, value, active, editor, current, btnStyle, children
 
 // --- Helpers ---
 
-function hasRootChange(container: Element, initialRootTag: string | null): boolean {
+function hasRootChange(container: HTMLElement, initialRoot: HTMLElement | null): boolean {
   const tag = container.tagName.toLowerCase();
-  if (tag !== 'p') return true;
-  if (initialRootTag && initialRootTag !== 'p') return true;
-  return container.attributes.length > 0;
+  return tag !== (initialRoot?.tagName.toLowerCase() ?? 'p')
+    // Lexical edits alignment on list items, not on the list root.
+    || ((tag !== 'ul' && tag !== 'ol') && container.style.textAlign !== (initialRoot?.style.textAlign ?? ''))
+    || (tag === 'ol' && (container.getAttribute('start') ?? '1') !== (initialRoot?.getAttribute('start') ?? '1'));
 }
 
 // Strip Lexical-specific attributes that leak into exported HTML for lists.
@@ -356,6 +377,7 @@ export default function InlineLexicalEditor({
   computedStyles,
   singleLine,
   allowBlockFormatting,
+  showBlockTools = true,
   onCommit,
   onCancel,
   targetElement,
@@ -374,6 +396,7 @@ export default function InlineLexicalEditor({
       },
     },
     nodes: allowBlockFormatting ? [ListNode, ListItemNode] : [],
+    html: allowBlockFormatting ? { import: { li: importAlignedListItem } } : undefined,
     onError: (error: Error) => {
       console.error('[InlineLexicalEditor]', error);
       showIndicator(targetElement, 'error');
@@ -383,7 +406,7 @@ export default function InlineLexicalEditor({
   const containerRef = useRef<HTMLDivElement>(null);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
-  const commitRef = useRef<(() => void) | null>(null);
+  const commitRef = useRef<(() => boolean) | null>(null);
   const dirtyRef = useRef(false);
   const readyRef = useRef(false);
 
@@ -394,12 +417,14 @@ export default function InlineLexicalEditor({
 
   useTrackElement(targetElement, toolbarRef, editorRef, handleOffScreen);
 
-  // One outside-mousedown per editor instance. `settledRef` makes the listener inert the moment
-  // it has fired once (or the effect cleaned up) so a deferred `root.unmount()` can't let a
-  // stale listener commit/cancel again on the click that opens the NEXT editing session.
+  // One accepted outside-mousedown per editor instance. `settledRef` makes the listener inert the
+  // moment it has fired (or the effect cleaned up) so a deferred `root.unmount()` can't let a
+  // stale listener commit/cancel again on the click that opens the NEXT editing session. A refused
+  // commit re-arms it so the user can retry from the same mounted editor.
   const settledRef = useRef(false);
   useEffect(() => {
     settledRef.current = false;
+    const lifecycle = { disposed: false };
     const handleMouseDown = (e: MouseEvent) => {
       if (settledRef.current) return;
       const root = containerRef.current;
@@ -410,12 +435,18 @@ export default function InlineLexicalEditor({
         // Don't show the original element here — the commit callback handles it
         // synchronously (silentCleanup or overlay creation).
         if (editorRef.current) editorRef.current.style.visibility = 'hidden';
-        if (commitRef.current) commitRef.current();
-        else onCancel();
+        if (commitRef.current) {
+          if (commitRef.current() === false && !lifecycle.disposed) {
+            if (editorRef.current) editorRef.current.style.visibility = 'visible';
+            settledRef.current = false;
+            document.addEventListener('mousedown', handleMouseDown);
+          }
+        } else onCancel();
       }
     };
     document.addEventListener('mousedown', handleMouseDown);
     return () => {
+      lifecycle.disposed = true;
       settledRef.current = true;
       document.removeEventListener('mousedown', handleMouseDown);
     };
@@ -423,12 +454,11 @@ export default function InlineLexicalEditor({
 
   const handleCommit = useCallback((html: string) => {
     const parsed = new DOMParser().parseFromString(html, 'text/html');
-    const container = parsed.body.firstElementChild || parsed.body;
-    const plainText = extractEditableText(container as HTMLElement);
+    const container = (parsed.body.firstElementChild || parsed.body) as HTMLElement;
+    const plainText = extractEditableText(container);
 
     if (!dirtyRef.current) {
-      onCommit(plainText, null);
-      return;
+      return onCommit(plainText, null, false, initialHtml);
     }
 
     // Clean Lexical artifacts from all elements including the container itself
@@ -447,28 +477,30 @@ export default function InlineLexicalEditor({
     }
     stripListArtifacts(container);
 
-    // Tailwind resets list-style on ul/ol — inject utility classes so markers render.
-    const rootTag = container.tagName?.toLowerCase();
-    if (rootTag === 'ul') container.classList.add('list-disc', 'pl-6');
-    if (rootTag === 'ol') container.classList.add('list-decimal', 'pl-6');
-
     // Check rootChanged AFTER cleanup so Lexical classes don't trigger false positives.
     // When block formatting is disabled, the <p> wrapper is Lexical's artifact — skip.
-    const initialDoc = new DOMParser().parseFromString(initialHtml, 'text/html');
-    const initialRoot = initialDoc.body.firstElementChild;
-    const initialRootTag = initialRoot?.tagName.toLowerCase() ?? null;
-    const rootChanged = allowBlockFormatting && hasRootChange(container, initialRootTag);
+    const firstElement = new DOMParser().parseFromString(initialHtml, 'text/html').body.firstElementChild as HTMLElement | null;
+    const initialRoot = BLOCK_HTML_START.test(initialHtml) ? firstElement : null;
+    // Control compares against the first element as before, so a draft opening with <strong>/<a> saves as markup; treatment stays words-only.
+    const rootChanged: boolean = allowBlockFormatting === true && hasRootChange(container, showBlockTools ? firstElement : initialRoot);
 
-    const outputSig = formattingSignature(container.innerHTML);
-    const initialSig = formattingSignature(initialHtml);
-    const formattingChanged = outputSig !== initialSig;
+    // Tag-only signatures miss same-tag emphasis moving between words; the run comparison catches it.
+    // Root tag changes are `rootChanged`'s job, so compare inner runs against the container's own tag.
+    const initialInner = initialRoot?.innerHTML ?? initialHtml;
+    const draftHtml = container.innerHTML;
+    const formattingChanged = formattingSignature(draftHtml) !== formattingSignature(initialInner)
+      || changesFormatting(initialInner, container.outerHTML, container.tagName);
 
+    const rootTag: string = container.tagName.toLowerCase();
     if (formattingChanged || rootChanged) {
-      onCommit(plainText, container.outerHTML);
-    } else {
-      onCommit(plainText, null);
+      // Tailwind resets list markers; add these classes only to the markup save.
+      if (rootTag === 'ul') container.classList.add('list-disc', 'pl-6');
+      if (rootTag === 'ol') container.classList.add('list-decimal', 'pl-6');
+      const markup = container.outerHTML;
+      return onCommit(plainText, markup, rootChanged, rootTag === 'ul' || rootTag === 'ol' ? markup : draftHtml);
     }
-  }, [onCommit, initialHtml, allowBlockFormatting]);
+    return onCommit(plainText, null, false, rootTag === 'ul' || rootTag === 'ol' ? container.outerHTML : draftHtml);
+  }, [onCommit, initialHtml, allowBlockFormatting, showBlockTools]);
 
   return (
     <div ref={containerRef} style={{ position: 'fixed', inset: '0', zIndex: 99999, pointerEvents: 'none' }}>
@@ -477,6 +509,7 @@ export default function InlineLexicalEditor({
           ref={toolbarRef}
           disableBold={parseInt(computedStyles.fontWeight || '400', 10) >= 600}
           allowBlockFormatting={allowBlockFormatting}
+          showBlockTools={showBlockTools}
         />
         <div ref={editorRef} data-airo-editor-content style={{
           ...computedStyles,

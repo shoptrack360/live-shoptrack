@@ -175,14 +175,117 @@ export function hasDynamicContent(element: HTMLElement): boolean {
   return element.hasAttribute("data-dev-dynamic") || element.querySelector("[data-dev-dynamic]") !== null;
 }
 
+const EXCLUDED_TEXT_SELECTOR: string = '[data-dev-content-readonly], [data-dev-source-origin="external"], [data-dev-readonly], [data-dev-source-origin="commerce"], [aria-readonly="true"], [readonly], [hidden], [data-field][data-editable], [data-section][data-section-when]';
+
+/** Protected text the agent-primary treatment must never select; checks the element, its ancestors and its descendants. */
+export function isExcludedTextTarget(element: HTMLElement): boolean {
+  return isDevToolsElement(element) || isCommerceManagedContent(element) ||
+    element.closest(EXCLUDED_TEXT_SELECTOR) !== null || element.querySelector(EXCLUDED_TEXT_SELECTOR) !== null ||
+    (isManagedPath(window.location.pathname) && hasManagedDocMarkup());
+}
+
+const NON_TEXT_TAGS: ReadonlySet<string> = new Set(["option", "script", "style", "noscript", "template", "iframe"]);
+const INTERACTIVE_SELECTOR: string = "a, button, [role='button']";
+
+/**
+ * A link or button inside the site's navigation chrome (nav surface, header, footer). It must keep navigating
+ * in Edit mode; plain header/footer copy that is not a control stays editable.
+ */
+export function isSiteNavigationLink(element: Element): boolean {
+  return element.closest(INTERACTIVE_SELECTOR) !== null && isInsideSiteNavigation(element);
+}
+
+/**
+ * The source identity of one field of one literal record the mapper proved safe: the list and field in the element's
+ * own file, and the record's own `id` value. The id travels with the row, so a reorder keeps it and a reused row
+ * shows a different one; the row index is never the witness. Ids are customer data: keep them out of telemetry.
+ */
+export interface RecordWitness {
+  file: string;
+  list: string;
+  field: string;
+  id: string;
+}
+
+const RECORD_ID_PATTERN: RegExp = /^[\w.:-]+$/;
+
+function cssString(value: string): string {
+  return `"${value.replace(/["\\]/g, "\\$&")}"`;
+}
+
+/** The selector naming exactly one rendered copy of the record field, built from the witness alone. The optimistic overlay clones the attributes, so it is excluded. */
+export function recordSelector(witness: RecordWitness): string {
+  return `[data-dev-project-copy="record"]:not([data-airo-overlay])[data-dev-file=${cssString(witness.file)}][data-dev-record-list=${cssString(witness.list)}]` +
+    `[data-dev-record-field=${cssString(witness.field)}][data-dev-record-id=${cssString(witness.id)}]`;
+}
+
+function readRecordWitness(marked: HTMLElement): RecordWitness | null {
+  const file: string | null = marked.getAttribute("data-dev-file");
+  const list: string | null = marked.getAttribute("data-dev-record-list");
+  const field: string | null = marked.getAttribute("data-dev-record-field");
+  const id: string | null = marked.getAttribute("data-dev-record-id");
+  return file && list && field && id && RECORD_ID_PATTERN.test(id) ? { file, list, field, id } : null;
+}
+
+function recordMarker(element: HTMLElement): HTMLElement | null {
+  const marked: HTMLElement | null = element.closest<HTMLElement>("[data-dev-project-copy]");
+  return marked?.getAttribute("data-dev-project-copy") === "record" && !isExcludedTextTarget(element) && resolveContentKey(element) === null
+    ? marked : null;
+}
+
+/** The witness of `element`'s record field, or null when it has no verifiable identity, so eligibility refuses before the customer types. */
+export function captureRecordWitness(element: HTMLElement): RecordWitness | null {
+  const marked: HTMLElement | null = recordMarker(element);
+  const witness: RecordWitness | null = marked && readRecordWitness(marked);
+  return marked && witness && document.querySelectorAll(recordSelector(witness)).length === 1 ? witness : null;
+}
+
+/** True while `element` is still the one rendered copy of the captured record field (same list, field and record id). */
+export function recordWitnessHolds(element: HTMLElement, original: RecordWitness): boolean {
+  const marked: HTMLElement | null = recordMarker(element);
+  const now: RecordWitness | null = marked && readRecordWitness(marked);
+  return marked !== null && now !== null && now.file === original.file && now.list === original.list && now.field === original.field &&
+    now.id === original.id && document.querySelector(recordSelector(original)) === marked && document.querySelectorAll(recordSelector(original)).length === 1;
+}
+
+/**
+ * Whether the agent-primary treatment may treat `element`'s words as project-owned copy. Evidence, any one of:
+ * a project-copy marker on it or an ancestor (the mapper emits it for literals and local props whose every render
+ * passes a literal), a verifiable `record` field of a mapped literal list (see {@link captureRecordWitness}), a resolved
+ * CMS key, or bound Markdown under a content file. Protected data never qualifies.
+ * A mapped file alone is not evidence. A marked collection row passes here; the save refuses a row it cannot address.
+ */
+export function isProjectOwnedText(element: HTMLElement): boolean {
+  if (isExcludedTextTarget(element)) return false;
+  if (resolveContentKey(element) !== null) return true;
+  if (element.getAttribute("data-dev-bound-text") === "true" && element.closest("[data-dev-content-file]") !== null) return true;
+  if (isUnresolvableContentOwned(element)) return false;
+  // Only the source mapper's positive marker proves owned words: it withholds it for spread props, `children=`,
+  // raw HTML and runtime expressions, so a mapped file without it (`<p {...props}/>`) must stay on the control editor.
+  const kind: string | null | undefined = element.closest("[data-dev-project-copy]")?.getAttribute("data-dev-project-copy");
+  return kind === "true" || (kind === "record" && captureRecordWitness(element) !== null);
+}
+
 /** Check if an element is suitable for inline text editing */
-export function isTextEditable(element: HTMLElement, cmsInlineEditEnabled: boolean): boolean {
-  return getTextEditRejectionReason(element, cmsInlineEditEnabled) === null;
+export function isTextEditable(element: HTMLElement, cmsInlineEditEnabled: boolean, agentPrimary: boolean = false): boolean {
+  return getTextEditRejectionReason(element, cmsInlineEditEnabled, agentPrimary) === null;
 }
 
 export type TextEditRejectionReason = "commerce_managed" | "content_readonly" | "unresolvable_content" | "dynamic_content" | "not_source_mapped" | "unsupported_structure" | "other";
 
-export function getTextEditRejectionReason(element: HTMLElement, cmsInlineEditEnabled: boolean): TextEditRejectionReason | null {
+export function getTextEditRejectionReason(element: HTMLElement, cmsInlineEditEnabled: boolean, agentPrimary: boolean = false): TextEditRejectionReason | null {
+  if (agentPrimary) {
+    // Control keeps every path it already edits. The treatment only adds project-owned copy it would refuse.
+    const controlReason: TextEditRejectionReason | null = getTextEditRejectionReason(element, cmsInlineEditEnabled);
+    if (controlReason === null || isSiteNavigationLink(element) || !isProjectOwnedText(element)) return controlReason;
+    const tag: string = element.tagName.toLowerCase();
+    if (MEDIA_TAGS.has(tag) || FORM_TAGS.has(tag) || NON_TEXT_TAGS.has(tag) || !element.textContent?.trim()) return controlReason;
+    const style: CSSStyleDeclaration = getComputedStyle(element);
+    if (style.display === "none" || style.visibility === "hidden") return controlReason;
+    const structured: boolean = Array.from(element.children).every((child: Element): boolean =>
+      INLINE_CHILD_TAGS.has(child.tagName.toLowerCase()) || (LIST_TAGS.has(tag) && child.tagName === "LI"));
+    return structured ? null : "unsupported_structure";
+  }
   if (isCommerceManagedContent(element)) return "commerce_managed";
   if (MEDIA_TAGS.has(element.tagName.toLowerCase())) return "unsupported_structure";
 
@@ -628,7 +731,7 @@ export function generateSelector(element: HTMLElement): string {
   if (element.className && typeof element.className === "string") {
     const classes = element.className
       .split(" ")
-      .filter((c) => c.trim() && !c.includes(":"))
+      .filter((c) => c.trim() && !c.includes(":") && !(c === 'fs-mask' && element.hasAttribute('data-dev-fs-mask')))
       .map((c) => c.replace(/[^\w-]/g, ""))
       .filter((c) => c.length > 0);
     if (classes.length > 0) {

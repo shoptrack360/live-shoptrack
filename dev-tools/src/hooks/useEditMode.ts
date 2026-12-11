@@ -1,4 +1,4 @@
-import { useTextEditing } from "./useTextEditing";
+import { useTextEditing, type TextEditingOptions } from "./useTextEditing";
 import { useHoverHint } from "./useHoverHint";
 import { useImageHoverDetection } from "./useImageHoverDetection";
 
@@ -13,9 +13,10 @@ export function useEditMode(
   isEditModeActive: boolean,
   cmsInlineEditEnabled: boolean,
   isMultiSelectActive: boolean = false,
+  textOptions: TextEditingOptions = {},
 ) {
   const { editingElement, saveStatus, stateRef, stopEditing, startEditing } =
-    useTextEditing(isEditModeActive, cmsInlineEditEnabled);
+    useTextEditing(isEditModeActive, cmsInlineEditEnabled, textOptions);
 
   useHoverHint(isEditModeActive, isMultiSelectActive);
 

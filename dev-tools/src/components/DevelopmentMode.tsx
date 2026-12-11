@@ -6,7 +6,8 @@ import {
   revealRouteAfterCheckpoint,
 } from '../visual-edit/checkpoint-client';
 import { getMountedRouteRegistry } from '../router-contract';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, type Dispatch, type SetStateAction } from 'react';
+import { getTextEditSessionId, receiveTextEditCapabilityState } from '../utils/text-edit-decision';
 import { safePostMessage, isOriginAllowed } from '../utils/postMessage';
 import { send } from '../utils/eventBus';
 import { captureAndResizeScreenshot, captureViewportScreenshot } from '../utils/screenshot';
@@ -98,6 +99,7 @@ type RouteRevealStatus = (typeof ROUTE_REVEAL_STATUS)[keyof typeof ROUTE_REVEAL_
 
 export default function DevelopmentMode() {
   const [isEditModeActive, setIsEditModeActive] = useState(false); // off by default, parent enables via EDIT_MODE_ENABLED message
+  const [queuedTextSaves, setQueuedTextSaves]: [boolean, Dispatch<SetStateAction<boolean>>] = useState<boolean>(false);
   const [cmsInlineEditEnabled, setCmsInlineEditEnabled] = useState(false); // off by default, parent sets via EDIT_MODE_ENABLED message payload
   const [isMultiSelectActive, setIsMultiSelectActive] = useState(false); // off by default, parent enables via MULTI_SELECT_ENABLED message
   const [isContainerSelectActive, setIsContainerSelectActive] = useState(false); // off by default, parent sets via EDIT_MODE_ENABLED message payload
@@ -132,7 +134,7 @@ export default function DevelopmentMode() {
     saveStatus,
     pointerPosition,
     clearToolbarAnchor,
-  } = useEditMode(isEditModeActive && !isManagedDoc, cmsInlineEditEnabled, isMultiSelectActive);
+  } = useEditMode(isEditModeActive && !isManagedDoc, cmsInlineEditEnabled, isMultiSelectActive, { queuedSaves: queuedTextSaves })
 
   const { affordance } = usePreviewEditInteraction({
     previewActive: !isEditModeActive,
@@ -1516,6 +1518,14 @@ export default function DevelopmentMode() {
           return;
         }
 
+        if (event.source === window.parent && event.data?.type === 'TEXT_EDIT_CAPABILITY_STATE') {
+          receiveTextEditCapabilityState(event.data)
+          return
+        }
+        if (event.source === window.parent && event.data?.type === 'TEXT_EDIT_STATE') {
+          setQueuedTextSaves(event.data.queuedSaves === true);
+          return;
+        }
         if (event.data && event.data.type === 'DEVTOOLS_TRANSLATIONS') {
           // Receive devtools_* translations from parent window (AAB app)
           if (event.data.translations && typeof event.data.translations === 'object') {
@@ -1950,7 +1960,9 @@ export default function DevelopmentMode() {
     if (window.parent !== window) {
       safePostMessage(window.parent, {
         type: 'IFRAME_READY',
-      });
+        agentPrimaryTextEditSupported: true,
+        textEditSessionId: getTextEditSessionId()
+      })
     }
 
     return () => {

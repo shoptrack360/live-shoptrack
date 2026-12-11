@@ -1,15 +1,19 @@
 /**
  * Security utility for postMessage operations
  *
- * Gets the target origin for postMessage calls. Prefers a GoDaddy-owned origin
- * derived from document.referrer, then environment variable VITE_PARENT_ORIGIN
- * if set, otherwise falls back to '*' (not recommended for production).
+ * Gets the target origin for postMessage calls. Prefers a GoDaddy-owned parent
+ * origin (location.ancestorOrigins, then document.referrer), then environment
+ * variable VITE_PARENT_ORIGIN if set, otherwise falls back to '*' (not
+ * recommended for production).
  *
  * This function centralizes origin handling to make security auditing easier.
  */
 const GODADDY_ORIGIN_PATTERN = /^https:\/\/[a-zA-Z0-9][a-zA-Z0-9.-]*\.(dev-|test-)?godaddy\.com(:\d+)?$/
 
-function getGodaddyReferrerOrigin(): string | undefined {
+function getGodaddyParentOrigin(): string | undefined {
+  // ancestorOrigins names the embedding parent even after an in-iframe reload replaced the referrer; Firefox lacks it.
+  const ancestorOrigin: string | undefined = typeof window === 'undefined' ? undefined : window.location.ancestorOrigins?.[0]
+  if (ancestorOrigin && GODADDY_ORIGIN_PATTERN.test(ancestorOrigin)) return ancestorOrigin
   if (typeof document === 'undefined' || !document.referrer) return undefined
   try {
     const origin = new URL(document.referrer).origin
@@ -23,11 +27,11 @@ function getGodaddyReferrerOrigin(): string | undefined {
   }
 }
 
-/** Target origin for postMessage calls: a GoDaddy-owned referrer origin, then VITE_PARENT_ORIGIN, then '*'. */
+/** Target origin for postMessage calls: a GoDaddy-owned parent origin (ancestor, then referrer), then VITE_PARENT_ORIGIN, then '*'. */
 export function getTargetOrigin(): string {
-  const referrerOrigin = getGodaddyReferrerOrigin()
-  if (referrerOrigin) {
-    return referrerOrigin
+  const godaddyParentOrigin = getGodaddyParentOrigin()
+  if (godaddyParentOrigin) {
+    return godaddyParentOrigin
   }
 
   // Use configured parent origin from environment if available

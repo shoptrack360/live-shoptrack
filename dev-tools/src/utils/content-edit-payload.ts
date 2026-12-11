@@ -5,6 +5,7 @@ export interface ContentEditTarget {
 }
 
 export interface ContentUpdatePayload {
+  textEdit?: { editId: string; cohort: 'on' | 'off' };
   contentKey: string;
   kind: "copy" | "richText";
   oldText: string;

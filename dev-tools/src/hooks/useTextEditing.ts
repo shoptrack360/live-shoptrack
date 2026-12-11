@@ -1,7 +1,8 @@
-import { type MutableRefObject, useEffect, useState, useCallback, useRef, type RefObject } from "react";
+import { useEffect, useState, useCallback, useRef, type RefObject } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { isOriginAllowed } from "../utils/postMessage";
-import { type BusTextUpdatePayload, REPAIR_ITEM_ID_OP, REPAIR_ITEM_ID_REPLY, send, TextEditErrorCode, trackEventBus } from "../utils/eventBus";
+import { type BusTextEditDecision, type BusTextEditLifecycle, type BusTextUpdatePayload, REPAIR_ITEM_ID_OP, REPAIR_ITEM_ID_REPLY, send, TextEditErrorCode, trackEventBus } from "../utils/eventBus";
+import { getTextEditDecision, mayUseTreatment, requestTextEditDecision } from "../utils/text-edit-decision";
 import { t } from "../utils/translations";
 import { trackInlineEdit, trackNonEditableTextAttempt } from "../utils/inline-edit-tracking";
 import {
@@ -12,11 +13,17 @@ import {
   isDevToolsElement,
   generateSelector,
   isBodyTextElement,
+  isTextEditable,
   resolveContentKey,
   resolveConformTarget,
   resolveRepairTarget,
   isWithinItem,
   isInsideNavSurface,
+  isProjectOwnedText,
+  isSiteNavigationLink,
+  captureRecordWitness,
+  recordSelector,
+  recordWitnessHolds,
   type ConformTarget,
   type ItemAddress,
 } from "../utils/element-detection";
@@ -31,9 +38,12 @@ import { insertPlainTextOnPaste, insertLineBreakOnEnter } from "../utils/content
 import { createElement } from "react";
 import {
   INDICATOR_MS,
+  findEditableContainer,
   resolveEditableContainer,
   type TextEditTargetResolution,
   findBrSegment,
+  findBrSegmentTarget,
+  wrapBrSegment,
   unwrapAiroSpans,
   unwrapAiroSegments,
   unwrapOrReveal,
@@ -51,21 +61,29 @@ import {
   mergeRootAttrsOntoOverlay,
   mergeOriginalClasses,
   injectEditorCss,
+  clearSaveIndicator,
+  clearSaveIndicators,
   ensureBoldFontLoaded,
   extractEditableText,
+  changesFormatting,
   shouldNotifyDroppedEdit,
   showEditDiscardedNotice,
+  showHeldDraftDiscardNotice,
+  resolveClickTarget,
+  SAVE_INDICATOR_CLASS,
 } from "../utils/text-editing-helpers";
 
 // After TEXT_EDIT_DELEGATED the Builder watches the Develop turn and answers TEXT_EDIT_SUCCEEDED or
 // TEXT_EDIT_FAILED (its own watcher gives up at 120 s). This is the backstop for a Builder that never
 // answers; it marks the save failed without reverting the canvas.
 const DELEGATED_NO_RESULT_TIMEOUT_MS: number = 150_000;
+const AGENT_PRIMARY_NO_RESULT_TIMEOUT_MS: number = 300_000;
+const AGENT_PRIMARY_TEXT_LIMIT = 8_000;
 const STALL_WINDOW_MS = 2000;
 const RECOVERY_WATCH_MS = 2000;
 
 // doReveal()'s indicator/overlay writes land on document.body; excluded so a save whose edited element's parent IS document.body doesn't mistake them for HMR.
-const SELF_INFLICTED_UI_SELECTOR = "#edit-mode-save-indicator, [data-airo-overlay]";
+const SELF_INFLICTED_UI_SELECTOR = `.${SAVE_INDICATOR_CLASS}, [data-airo-overlay]`;
 
 function isOwnUiMutation(record: MutationRecord): boolean {
   if (record.type !== "childList") return false;
@@ -81,6 +99,88 @@ function mutationTouchesElement(record: MutationRecord, element: HTMLElement): b
   return record.type === "childList" && Array.from(record.removedNodes).includes(element);
 }
 
+function hasMappedSource(element: HTMLElement, devContext: BusTextUpdatePayload['devContext'] = extractDevContext(element)): boolean {
+  return !!devContext?.fileName && Number.isInteger(devContext.lineNumber) && devContext.lineNumber > 0;
+}
+
+function textEditSourceContext(element: HTMLElement, mapped = extractDevContext(element)): BusTextUpdatePayload['devContext'] {
+  const contentFile = element.getAttribute('data-dev-bound-text') === 'true'
+    ? element.closest('[data-dev-content-file]')?.getAttribute('data-dev-content-file')
+    : undefined;
+  return contentFile ? { fileName: contentFile, componentName: 'content', lineNumber: 1 } : mapped;
+}
+
+function textEditItemOwners(element: HTMLElement): { element: HTMLElement; id: string }[] {
+  const owners: { element: HTMLElement; id: string }[] = [];
+  for (let item = element.closest<HTMLElement>('[data-dev-item-id]'); item;
+    item = item.parentElement?.closest<HTMLElement>('[data-dev-item-id]') ?? null) {
+    const id = item.getAttribute('data-dev-item-id');
+    if (id) owners.push({ element: item, id });
+  }
+  return owners;
+}
+
+function captureTextEditTarget(element: HTMLElement) {
+  const owners = textEditItemOwners(element);
+  const context = textEditSourceContext(element);
+  return {
+    owners,
+    record: captureRecordWitness(element),
+    contentKey: resolveContentKey(element)?.key,
+    position: owners.length ? undefined : generatePreciseSelector(element),
+    devContext: context?.fileName && context.lineNumber ? context : undefined,
+  };
+}
+
+type TextEditTarget = ReturnType<typeof captureTextEditTarget>;
+
+function resolveTextEditTarget(element: HTMLElement, original: TextEditTarget): Pick<BusTextUpdatePayload, 'selector' | 'preciseSelector' | 'devContext'> | null {
+  // A record field is proven by its own record id, re-read now. The id travels with the row, so a reorder keeps it and a reused row fails.
+  const proven: boolean = original.record ? recordWitnessHolds(element, original.record) : isProjectOwnedText(element);
+  if (!element.isConnected || !proven) return null;
+  const { owners, contentKey, position, devContext } = captureTextEditTarget(element);
+  if (contentKey !== original.contentKey || owners.length !== original.owners.length ||
+    owners.some((owner, i) => owner.element !== original.owners[i]?.element || owner.id !== original.owners[i]?.id) ||
+    devContext?.fileName !== original.devContext?.fileName || devContext?.devId !== original.devContext?.devId) return null;
+
+  if (original.record) {
+    const preciseSelector: string = recordSelector(original.record);
+    return { selector: preciseSelector, preciseSelector, devContext };
+  }
+  let preciseSelector: string;
+  const innermost = owners[0];
+  if (innermost) {
+    if (owners.some(({ id }) => !/^[\w.:-]+$/.test(id))) return null;
+    const anchors = owners.reverse().map(({ id }) => `[data-dev-item-id="${id}"]`).join(' ');
+    const field = generatePreciseSelector(element, innermost.element);
+    preciseSelector = field ? `${anchors} > ${field}` : anchors;
+    const matches = document.querySelectorAll(preciseSelector);
+    if (matches.length !== 1 || matches[0] !== element) return null;
+  } else {
+    if (!position || element.closest('[data-dev-content-list-index], [data-dev-map-index]') ||
+      (position !== original.position && (!contentKey || /\[\d+\]/.test(contentKey)))) return null;
+    preciseSelector = `body > ${position}`;
+    if (document.querySelector(preciseSelector) !== element) return null;
+  }
+  return { selector: innermost ? preciseSelector : generateSelector(element), preciseSelector, devContext };
+}
+
+function refuseChangedTextTarget(element: HTMLElement): false {
+  // Existing translated 'Edit failed' covers a refused draft; the draft itself stays open.
+  showIndicator(element, 'error', undefined, { persistent: true });
+  return false;
+}
+
+function textEditLimitMessage(originalText: string): string {
+  return originalText.length > AGENT_PRIMARY_TEXT_LIMIT
+    ? t('devtools_text_edit_source_too_long', 'The original text exceeds 8,000 characters. Edit it in Code view.')
+    : t('devtools_text_edit_draft_too_long', 'Shorten the draft to 8,000 characters or edit it in Code view.');
+}
+
+function unconfirmedSaveMessage(): string {
+  return t("devtools_save_unconfirmed", "Save could not be confirmed.");
+}
+
 export interface PendingConform extends ConformTarget {
   selector: string;
   requestId: string;
@@ -91,6 +191,11 @@ export interface PendingRepair extends ItemAddress {
   selector: string;
   requestId: string;
 }
+
+type BrSegmentTarget = NonNullable<ReturnType<typeof findBrSegmentTarget>>;
+
+/** A click selection: the editable node plus its BR-segment parent, if any. */
+type EditSelection = { element: HTMLElement; brParent?: HTMLElement };
 
 /**
  * Whether an in-flight request already covers this click. Compared by address, not by selector,
@@ -262,12 +367,20 @@ export function shouldIgnoreContentAck(
   return isContentAck && eventCommitId !== pendingCommitId;
 }
 
+function reportTextEditFailure(lifecycle: BusTextEditLifecycle | undefined, reason: 'timeout' | 'capability_lost'): void {
+  if (lifecycle) send({ type: 'TRACK_EVENT', kind: 'impression', eid: 'devtools.text_edit.lifecycle', properties: { ...lifecycle, stage: 'failed', reason } });
+}
+
 export type SaveStatus = "idle" | "saving" | "saved";
 
 interface TextEditingState {
   editingElement: HTMLElement | null;
   originalText: string | null;
   saveStatus: SaveStatus;
+}
+
+export interface TextEditingOptions {
+  queuedSaves?: boolean;
 }
 
 /** Deep-clone an element's children into a fragment for cancel/empty restore (no innerHTML). */
@@ -328,10 +441,44 @@ function syncAttributesInPlace(live: HTMLElement, baseline: HTMLElement): void {
   }
 }
 
+function blockConflictingSave(element: HTMLElement, pendingSaves: ReadonlyMap<string, PendingSave>, queued: boolean, retry?: () => void): boolean {
+  for (const pending of pendingSaves.values()) {
+    if (queued && pending.queued && pending.element !== element) continue;
+    showIndicator(element, "warning", t("devtools_wait_for_pending_save", "Wait for the pending save, then try again."), { persistent: retry !== undefined, onClick: retry });
+    return true;
+  }
+  return false;
+}
+
+function showRefusedDraft(element: HTMLElement, retry: () => void): void {
+  showIndicator(element, "error", undefined, { persistent: true, onClick: retry });
+}
+
+interface LexicalDraft {
+  html: string;
+  segmentAnchor?: Node;
+}
+
+// BR selection can recreate the wrapper; its first source node keeps its identity.
+function getSegmentAnchor(segment: HTMLElement | undefined): Node | undefined {
+  return segment?.matches('[data-airo-wrapped], [data-airo-segment]') ? segment.firstChild ?? segment : segment;
+}
+
 interface PendingSave {
+  queued: boolean;
+  treatment: boolean;
+  textEdit?: BusTextEditLifecycle;
   element: HTMLElement;
   originalText: string;
+  originalChildren: DocumentFragment | null;
   commitId: string;
+  timeout: ReturnType<typeof setTimeout> | null;
+  earlyMutationAt: number | null;
+  cancelEarlyObserver: (() => void) | null;
+  lexicalDraft?: LexicalDraft;
+  legacyDraftAtTimeout?: string;
+  submittedText?: string;
+  sizeRefused?: true;
   /** Set on TEXT_EDIT_DELEGATED: a Develop turn is applying this edit, so a later failure keeps the customer's text. */
   delegated?: boolean;
   /** The agents server's id for that Develop turn, when the Builder forwarded one on TEXT_EDIT_DELEGATED. */
@@ -340,7 +487,25 @@ interface PendingSave {
   retry?: () => void;
 }
 
-export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: boolean) {
+interface SaveWatch {
+  doReveal: () => void;
+  finish: () => void;
+}
+
+interface SaveOverlay {
+  element: HTMLElement;
+  overlay: HTMLElement;
+  cancelWatcher?: () => void;
+  sourceFilter?: string;
+}
+
+export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: boolean, options: TextEditingOptions = {}): {
+  editingElement: HTMLElement | null;
+  saveStatus: SaveStatus;
+  stateRef: RefObject<TextEditingState>;
+  stopEditing: (save: boolean) => void;
+  startEditing: (element: HTMLElement, brParent?: HTMLElement) => void;
+} {
   const [state, setState] = useState<TextEditingState>({
     editingElement: null,
     originalText: null,
@@ -359,31 +524,37 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
   stateRef.current = state;
   const isEditModeActiveRef: RefObject<boolean> = useRef<boolean>(isEditModeActive);
   isEditModeActiveRef.current = isEditModeActive;
+  const queuedSavesRef: RefObject<boolean> = useRef<boolean>(options.queuedSaves === true);
+  queuedSavesRef.current = options.queuedSaves === true;
   const updateState = useCallback((patch: Partial<TextEditingState>) => {
     stateRef.current = { ...stateRef.current, ...patch };
     setState((prev) => ({ ...prev, ...patch }));
   }, []);
-  // Mirror whether an edit is in flight to error-client, so it can defer an HMR
-  // full-reload that would otherwise discard the edit (AIROBUILD-7781). This
-  // stays true through the save-pending window ("saving"), not just while the
-  // editor is open: committing nulls `editingElement` synchronously, but the
-  // save is a parent→agents→file round trip, so flushing the held reload on
-  // commit would reload stale disk text and drop the pending ack. `saveStatus`
-  // returns to "idle"/"saved" on the ack (or the 30s timeout), releasing it.
-  useEffect(() => {
-    setInlineEditActive(state.editingElement !== null || state.saveStatus === "saving");
-  }, [state.editingElement, state.saveStatus]);
-  useEffect(() => (): void => setInlineEditActive(false), []);
-
   const pendingConformRef = useRef<PendingConform | null>(null);
   const pendingRepairRef: RefObject<PendingRepair | null> = useRef<PendingRepair | null>(null);
-  const pendingSaveRef = useRef<PendingSave | null>(null);
-  // A delegated save this hook settled as failed (Builder's TEXT_EDIT_FAILED at its 120 s watcher, or
-  // the 150 s backstop) while its text and the persistent failure indicator stay up. Kept for the
-  // retry button, whose save inherits `delegated` and the turn id from it; cleared by the next save
-  // (the retry included) or with the hook. No result is adopted from it — see the message handler.
-  const settledDelegatedRef: MutableRefObject<PendingSave | null> = useRef<PendingSave | null>(null);
-  const saveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingSavesRef = useRef<Map<string, PendingSave>>(new Map());
+  const unconfirmedSavesRef = useRef<Map<string, PendingSave>>(new Map());
+  const refusedDraftsRef = useRef<Map<HTMLElement, () => void>>(new Map());
+  const [hasHeldDrafts, setHasHeldDrafts] = useState(false);
+  // Mirror whether the customer's text can still be lost to a reload to error-client, so it can
+  // defer an HMR full-reload (AIROBUILD-7781) and the builder can hold its preview refresh. That is
+  // true while an editor is open, a save is in flight, or a draft is only recoverable in this
+  // frame: a queued save that went unanswered, or a pre-start refusal waiting on its retry. A
+  // commit nulls `editingElement` synchronously and the save is a parent→agents→file round trip,
+  // so releasing on commit would reload stale disk text and drop the pending ack. The unanswered
+  // and refused drafts stay out of `saveStatus` so other targets remain editable, which is why this
+  // reads the refs too. The hold ends on a late settle, a superseding save, or an explicit discard.
+  const syncInlineEditActive = useCallback((): void => {
+    const held = unconfirmedSavesRef.current.size > 0 || refusedDraftsRef.current.size > 0;
+    setHasHeldDrafts(held);
+    setInlineEditActive(stateRef.current.editingElement !== null || stateRef.current.saveStatus === "saving" || held);
+  }, []);
+  useEffect(() => {
+    syncInlineEditActive();
+  }, [state.editingElement, state.saveStatus, syncInlineEditActive]);
+  useEffect(() => (): void => setInlineEditActive(false), []);
+  const editRef = useRef<{ decision: BusTextEditDecision; controlEligible: boolean; originalHtml: string; originalChildren: DocumentFragment | null; originalParentText?: string; reopenedSourceText?: string; reopenedDraftText?: string; reopenedOverlay?: Node; reopenedSaveId?: string; lifecycle?: BusTextEditLifecycle; target?: TextEditTarget } | null>(null);
+  const clickSequenceRef = useRef<number>(0);
   const conformWaitCancelRef = useRef<(() => void) | null>(null);
   // Its own ref rather than sharing the conform one: the two waits can overlap
   // across clicks, and overwriting a live cancel leaks its MutationObserver.
@@ -407,6 +578,8 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
    * - The unanswered-request timer belonging to the abandoned request.
    */
   const cancelPendingReopenWaits: () => void = useCallback((): void => {
+    // A newer selection or cancel supersedes any deferred text-edit decision still in flight.
+    clickSequenceRef.current += 1;
     conformWaitCancelRef.current?.();
     conformWaitCancelRef.current = null;
     repairWaitCancelRef.current?.();
@@ -460,13 +633,10 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       stateRef.current.saveStatus !== "saving",
     [],
   );
-  const currentSaveTokenRef = useRef<string>("");
-  const earlyMutationRef = useRef<{ commitId: string; at: number } | null>(null);
-  const earlyObserverCancelRef = useRef<(() => void) | null>(null);
   // Suppresses content-HMR telemetry once unmounted; timers/observers still run untouched.
   const isMountedRef = useRef(true);
-  // The still-pending save's own reveal/finish pair, so unmount can reveal and tear it down immediately.
-  const activeWatchRef = useRef<{ doReveal: () => void; finish: () => void } | null>(null);
+  const latestSaveRef = useRef<WeakMap<HTMLElement, string>>(new WeakMap());
+  const saveWatchesRef = useRef<Set<SaveWatch>>(new Set());
 
   // Lexical overlay management
   const editorContainerRef = useRef<HTMLDivElement | null>(null);
@@ -477,13 +647,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
   // stale and must not touch the session that replaced them.
   const editSessionRef = useRef(0);
 
-  // Optimistic preview overlay — shows new content without mutating React DOM
-  const overlayRef = useRef<HTMLElement | null>(null);
-  // The element hidden under the overlay; whoever removes the overlay reveals it again.
-  const overlayHiddenRef: MutableRefObject<HTMLElement | null> = useRef<HTMLElement | null>(null);
-  // Disconnects the MutationObserver that retires the overlay once the real
-  // element reflects the saved value (see watchTextReflected).
-  const overlayWatcherRef = useRef<(() => void) | null>(null);
+  const overlaysRef = useRef<Map<HTMLElement, SaveOverlay>>(new Map());
 
   // ── Cleanup Lexical overlay ──
 
@@ -502,21 +666,32 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       .forEach((el) => el.remove());
   }, []);
 
-  const cleanupOverlay = useCallback((element?: HTMLElement) => {
-    if (overlayWatcherRef.current) {
-      overlayWatcherRef.current();
-      overlayWatcherRef.current = null;
-    }
-    if (overlayRef.current) {
-      overlayRef.current.remove();
-      overlayRef.current = null;
-    }
-    if (overlayHiddenRef.current) {
-      overlayHiddenRef.current.style.visibility = "";
-      overlayHiddenRef.current = null;
-    }
-    if (element) element.style.visibility = "";
+  const cleanupOverlay = useCallback((element: HTMLElement) => {
+    const saved: SaveOverlay | undefined = overlaysRef.current.get(element);
+    saved?.cancelWatcher?.();
+    saved?.overlay.remove();
+    overlaysRef.current.delete(element);
+    if (saved?.sourceFilter !== undefined) element.style.filter = saved.sourceFilter;
+    element.style.visibility = "";
   }, []);
+
+  const discardUnconfirmedDraft = useCallback((pending: PendingSave): void => {
+    pending.cancelEarlyObserver?.();
+    const { element, originalChildren, legacyDraftAtTimeout } = pending;
+    if (element.isConnected && originalChildren && pending.earlyMutationAt === null &&
+      legacyDraftAtTimeout !== undefined && extractEditableText(element) === legacyDraftAtTimeout) {
+      if (!restoreChildrenInPlace(element, originalChildren)) restoreElementChildren(element, originalChildren);
+    }
+    cleanupOverlay(element);
+    clearSaveIndicator(element);
+  }, [cleanupOverlay]);
+
+  const dropUnconfirmed = useCallback((commitId: string, discard = false): void => {
+    const pending = unconfirmedSavesRef.current.get(commitId);
+    if (discard && pending) discardUnconfirmedDraft(pending);
+    unconfirmedSavesRef.current.delete(commitId);
+    syncInlineEditActive();
+  }, [discardUnconfirmedDraft, syncInlineEditActive]);
 
   const commitCleanup = useCallback(
     (onReveal?: () => void) => {
@@ -529,23 +704,39 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     [cleanupEditor, updateState],
   );
 
+  const failSave = useCallback(
+    (pending: PendingSave, reason: 'timeout' | 'failed' | 'partial', message?: string, retry?: () => void): void => {
+      pending.cancelEarlyObserver?.();
+      if (reason === 'timeout') reportTextEditFailure(pending.textEdit, reason);
+      // A partial save already committed source, so restoring the old text would hide it.
+      if (reason !== 'partial' && (pending.earlyMutationAt === null || (!pending.queued && !retry)) && pending.originalChildren !== null) {
+        if (!restoreChildrenInPlace(pending.element, pending.originalChildren)) {
+          restoreElementChildren(pending.element, pending.originalChildren);
+        }
+      }
+      cleanupOverlay(pending.element);
+      if (isEditModeActiveRef.current) {
+        if (retry) showRefusedDraft(pending.element, retry);
+        else showIndicator(pending.element, reason === 'partial' ? "warning" : "error", message, { persistent: pending.treatment });
+      }
+      updateState({ saveStatus: pendingSavesRef.current.size ? "saving" : "idle" });
+    },
+    [cleanupOverlay, updateState],
+  );
+
   // A delegated turn that failed, or never answered: the customer's text stays on the canvas (the
   // optimistic overlay is kept, nothing is reverted) and the indicator says so and offers a retry.
   // Reverting here would show the customer their edit disappearing while an agent turn they could
-  // not see might still land it, or land something else. Shared by the message handler and the
-  // pre-answer timer, so a retry that inherited `delegated` settles the same way.
-  const settleDelegatedFailure: (pend: PendingSave) => void = useCallback(
+  // not see might still land it, or land something else. The caller has already removed `pend` from
+  // pendingSavesRef; the retry closure keeps the record, so a late result for it finds nothing to settle.
+  const settleDelegatedFailure = useCallback(
     (pend: PendingSave): void => {
-      if (saveTimeoutRef.current) {
-        clearTimeout(saveTimeoutRef.current);
-        saveTimeoutRef.current = null;
-      }
-      earlyObserverCancelRef.current?.();
-      earlyObserverCancelRef.current = null;
-      // Kept for the retry button: a retry of this save inherits `delegated` and the turn id.
-      settledDelegatedRef.current = pend;
+      if (pend.timeout) clearTimeout(pend.timeout);
+      pend.timeout = null;
+      pend.cancelEarlyObserver?.();
+      pend.cancelEarlyObserver = null;
       const retry: (() => void) | undefined = pend.retry;
-      showIndicator(
+      if (isEditModeActiveRef.current) showIndicator(
         pend.element,
         "error",
         retry
@@ -553,91 +744,158 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
           : t("devtools_agent_edit_not_applied", "Airo couldn't apply this edit."),
         { persistent: retry !== undefined, onClick: retry },
       );
-      pendingSaveRef.current = null;
-      updateState({ saveStatus: "idle", originalText: pend.originalText });
+      updateState({ saveStatus: pendingSavesRef.current.size ? "saving" : "idle" });
     },
     [updateState],
   );
+
+  const holdDraft = useCallback((pending: PendingSave, message: string): void => {
+    const { element, commitId } = pending;
+    unconfirmedSavesRef.current.set(commitId, pending);
+    if (!import.meta.env.VITE_ENABLE_LEXICAL_EDITOR && pending.earlyMutationAt === null) {
+      pending.legacyDraftAtTimeout = extractEditableText(element);
+    }
+    const saved = overlaysRef.current.get(element);
+    if (saved && saved.sourceFilter === undefined) {
+      // Hide the source without removing it from hit testing or text eligibility.
+      saved.sourceFilter = element.style.filter;
+      element.style.filter = "opacity(0)";
+      element.style.visibility = "";
+    }
+    if (isEditModeActiveRef.current) showIndicator(element, "warning", message, { persistent: true });
+    updateState({ saveStatus: pendingSavesRef.current.size ? "saving" : "idle" });
+    syncInlineEditActive();
+  }, [updateState, syncInlineEditActive]);
 
   const beginSave = useCallback(
     (
       element: HTMLElement,
       originalText: string,
       commitId: string,
+      agentPrimary: boolean = false,
       // A retry of a settled delegated save carries the delegation forward: whatever the retry's
       // own outcome (the server answers `skipped` while the first turn still runs, a plain failure,
       // or no answer), the customer's text is kept and the button re-offered instead of reverting.
-      inherit?: Pick<PendingSave, "delegated" | "fallbackTurnId">,
+      inherit?: Pick<PendingSave, "delegated" | "fallbackTurnId" | "originalChildren" | "textEdit">,
     ): void => {
-      currentSaveTokenRef.current = commitId;
-      earlyMutationRef.current = null;
-      settledDelegatedRef.current = null;
-      pendingSaveRef.current = { element, originalText, commitId, ...inherit };
+      const queued: boolean = queuedSavesRef.current && agentPrimary;
+      const pending: PendingSave = { queued, treatment: agentPrimary || editRef.current?.decision.effectiveCohort === 'on', textEdit: editRef.current?.lifecycle, element, originalText, originalChildren: editRef.current?.originalChildren ?? null, commitId, timeout: null, earlyMutationAt: null, cancelEarlyObserver: null, ...inherit };
+      if (!queued) {
+        for (const watch of saveWatchesRef.current) { watch.doReveal(); watch.finish(); }
+      }
+      const previous: string | undefined = latestSaveRef.current.get(element);
+      if (previous !== undefined) {
+        unconfirmedSavesRef.current.get(previous)?.cancelEarlyObserver?.();
+        unconfirmedSavesRef.current.delete(previous);
+      }
+      latestSaveRef.current.set(element, commitId);
+      refusedDraftsRef.current.delete(element);
+      pendingSavesRef.current.set(commitId, pending);
       updateState({ saveStatus: "saving" });
+      syncInlineEditActive();
       showIndicator(element, "saving");
 
-      earlyObserverCancelRef.current?.();
       const earlyTarget: HTMLElement = element.parentElement ?? element;
-      const earlyObserver = new MutationObserver((mutations: MutationRecord[]) => {
+      const earlyObserver: MutationObserver = new MutationObserver((mutations: MutationRecord[]) => {
         const isRelevant: boolean = mutations.some(
           (record: MutationRecord): boolean => !isOwnUiMutation(record) && mutationTouchesElement(record, element),
         );
         if (!isRelevant) return;
-        earlyMutationRef.current = { commitId, at: Date.now() };
+        pending.earlyMutationAt = Date.now();
         earlyObserver.disconnect();
       });
       earlyObserver.observe(earlyTarget, { childList: true, characterData: true, subtree: true });
-      earlyObserverCancelRef.current = (): void => earlyObserver.disconnect();
-
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-      saveTimeoutRef.current = setTimeout(() => {
-        const pend: PendingSave | null = pendingSaveRef.current;
-        if (!pend) return;
-        if (pend.delegated) {
-          settleDelegatedFailure(pend);
-          return;
-        }
-        pend.element.textContent = pend.originalText;
-        cleanupOverlay(pend.element);
-        showIndicator(pend.element, "error");
-        pendingSaveRef.current = null;
-        updateState({ saveStatus: "idle" });
-      }, 30_000);
+      pending.cancelEarlyObserver = (): void => earlyObserver.disconnect();
+      pending.timeout = setTimeout((): void => {
+        if (!pendingSavesRef.current.delete(commitId)) return;
+        pending.timeout = null;
+        if (queued) {
+          holdDraft(pending, unconfirmedSaveMessage());
+        } else if (pending.delegated) settleDelegatedFailure(pending);
+        else failSave(pending, "timeout");
+      }, agentPrimary ? AGENT_PRIMARY_NO_RESULT_TIMEOUT_MS : 30_000);
     },
-    [cleanupOverlay, settleDelegatedFailure, updateState],
+    [failSave, settleDelegatedFailure, updateState, syncInlineEditActive, holdDraft],
   );
 
-  // Offered when a delegated Develop turn fails: the same payload goes out again under the same
-  // commitId while the customer's text stays on the canvas.
+  // A pre-start refusal can retry only through treatment, under a new commit ID.
+  // Delegated control retries keep their original ID.
   const armRetry = useCallback(
-    (element: HTMLElement, originalText: string, commitId: string, payload: BusTextUpdatePayload): void => {
-      const retrySave: () => void = (): void => {
-        // Read before beginSave clears it: the retry stays a delegated save (same turn id), so a
-        // `skipped`/failed/unanswered retry re-settles with the text kept instead of reverting.
-        const settled: PendingSave | null = settledDelegatedRef.current;
-        const inherit: Pick<PendingSave, "delegated" | "fallbackTurnId"> | undefined =
-          settled?.commitId === commitId && settled.delegated
-            ? { delegated: true, fallbackTurnId: settled.fallbackTurnId }
-            : undefined;
-        beginSave(element, originalText, commitId, inherit);
-        if (pendingSaveRef.current?.commitId === commitId) pendingSaveRef.current.retry = retrySave;
-        send({ type: "TEXT_UPDATED", data: payload });
+    (element: HTMLElement, originalText: string, commitId: string, payload: BusTextUpdatePayload, lexicalDraft?: LexicalDraft): void => {
+      const agentPrimary = payload.inlineEditRequestOrigin === "agent_primary";
+      const selectedTarget = editRef.current?.target;
+      const arm = (pending: PendingSave): void => {
+        pending.lexicalDraft = lexicalDraft;
+        if (agentPrimary) pending.submittedText = payload.newText;
+        const retry = (): void => {
+          if (latestSaveRef.current.get(element) !== pending.commitId) return;
+          if (agentPrimary && (!isEditModeActiveRef.current || !element.isConnected
+            || stateRef.current.editingElement || getTextEditDecision().effectiveCohort !== 'on')) return;
+          let retryPayload = payload;
+          if (agentPrimary) {
+            const target = selectedTarget && resolveTextEditTarget(element, selectedTarget);
+            if (!target || extractEditableText(element) !== originalText) {
+              // The target no longer proves to be this text, so the retry can never run: the draft is not recoverable, and keeping its hold would block reloads forever.
+              refusedDraftsRef.current.delete(element);
+              syncInlineEditActive();
+              refuseChangedTextTarget(element);
+              return;
+            }
+            retryPayload = { ...payload, ...target };
+          }
+          if (blockConflictingSave(element, pendingSavesRef.current, agentPrimary && queuedSavesRef.current, retry)) return;
+          const nextId: string = agentPrimary ? generateUniqueId() : pending.commitId;
+          beginSave(
+            element,
+            originalText,
+            nextId,
+            agentPrimary,
+            { originalChildren: agentPrimary ? null : pending.originalChildren, textEdit: pending.textEdit, ...(pending.delegated ? { delegated: true, fallbackTurnId: pending.fallbackTurnId } : {}) },
+          );
+          const next: PendingSave | undefined = pendingSavesRef.current.get(nextId);
+          if (next) arm(next);
+          send({ type: "TEXT_UPDATED", data: agentPrimary ? { ...retryPayload, commitId: nextId } : retryPayload });
+        };
+        pending.retry = retry;
       };
-      if (pendingSaveRef.current?.commitId === commitId) pendingSaveRef.current.retry = retrySave;
+      const pending: PendingSave | undefined = pendingSavesRef.current.get(commitId);
+      if (pending) arm(pending);
     },
-    [beginSave],
+    [beginSave, syncInlineEditActive],
   );
 
   const silentCleanup = useCallback(
     (element: HTMLElement) => {
+      // A reopened unanswered draft closed without a new save is discarded; nothing is left to hold for.
+      const reopenedSaveId: string | undefined = editRef.current?.reopenedSaveId;
+      if (reopenedSaveId !== undefined) dropUnconfirmed(reopenedSaveId, true);
       cleanupOverlay(element);
       cleanupEditor();
       originalChildrenSnapshotRef.current = null;
       originalMarkupSnapshotRef.current = null;
       updateState({ editingElement: null, originalText: null });
     },
-    [cleanupEditor, cleanupOverlay, updateState],
+    [cleanupEditor, cleanupOverlay, updateState, dropUnconfirmed],
   );
+
+  // Closing a reopened, still-unanswered draft untouched keeps the original save: no second write, same commit ID,
+  // and the held display (the whole element, siblings included) comes back as it was.
+  const closeUnchangedReopened = useCallback((element: HTMLElement, newText: string, changedMarkup: boolean, segment?: HTMLElement): boolean => {
+    const edit = editRef.current;
+    const heldDraft: PendingSave | undefined = edit?.reopenedSaveId === undefined ? undefined : unconfirmedSavesRef.current.get(edit.reopenedSaveId);
+    if (!heldDraft || changedMarkup || newText !== edit?.reopenedDraftText) return false;
+    if (segment) unwrapOrReveal(segment);
+    commitCleanup();
+    cleanupOverlay(element);
+    const overlay: HTMLElement | null = createFixedOverlay(element);
+    if (overlay) {
+      if (edit.reopenedOverlay) overlay.replaceChildren(...Array.from(edit.reopenedOverlay.childNodes));
+      else overlay.textContent = newText;
+      overlaysRef.current.set(element, { element, overlay });
+    }
+    holdDraft(heldDraft, heldDraft.sizeRefused ? textEditLimitMessage(heldDraft.originalText) : unconfirmedSaveMessage());
+    return true;
+  }, [commitCleanup, cleanupOverlay, holdDraft]);
 
   const handleCommit = useCallback(
     (
@@ -645,17 +903,54 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       originalText: string,
       newText: string,
       newHtml: string | null,
+      segment?: HTMLElement,
+      rootChanged: boolean = false,
+      draftHtml?: string,
+      // Display only: the whole parent's markup, so a words-only segment save keeps its line breaks and siblings until the source lands.
+      overlayHtml?: string,
     ) => {
+      const edit: typeof editRef.current = editRef.current;
+      if (closeUnchangedReopened(element, newText, !!newHtml || rootChanged, segment)) return;
+      originalText = edit?.reopenedSourceText ?? originalText;
       if (newText === originalText && !newHtml) {
+        if (segment) unwrapOrReveal(segment);
         silentCleanup(element);
         return;
       }
+
+      const currentCohort: 'on' | 'off' = getTextEditDecision().effectiveCohort;
+      const target = edit?.target && resolveTextEditTarget(element, edit.target);
+      if (edit?.target && !target) return refuseChangedTextTarget(element);
+      // The text writer replaces children only: root alignment/list/tag never reach the file. Refuse it on an
+      // effective-treatment target (keyboard shortcuts included), keep the draft, and send nothing.
+      if (rootChanged && newText.trim() && edit?.decision.effectiveCohort === 'on') {
+        showIndicator(element, "error", undefined, { persistent: true });
+        return false;
+      }
+      const formattingChanged: boolean = edit?.decision.effectiveCohort === 'on' && !!newText.trim()
+        && changesFormatting(edit.originalHtml, newHtml, element.tagName);
+      const agentPrimary: boolean = edit?.decision.effectiveCohort === 'on' && newText !== originalText && !formattingChanged;
+      if (edit?.decision.effectiveCohort === 'on' && currentCohort !== 'on' && !edit.controlEligible) {
+        showIndicator(element, "error", undefined, { persistent: true });
+        reportTextEditFailure(edit.lifecycle, "capability_lost");
+        return false;
+      }
+      const useAgentPrimary: boolean = agentPrimary && currentCohort === 'on';
+      if (useAgentPrimary && (originalText.length > AGENT_PRIMARY_TEXT_LIMIT || newText.length > AGENT_PRIMARY_TEXT_LIMIT)) {
+        showIndicator(element, 'error', textEditLimitMessage(originalText), { persistent: true });
+        return false;
+      }
+      if (blockConflictingSave(element, pendingSavesRef.current, useAgentPrimary && queuedSavesRef.current)) return false;
 
       // Clearing all text expresses intent to remove the element, not to keep an
       // empty box. Route to the existing delete pipeline (direct for leaf/container,
       // agent-fallback otherwise). If the element can't be classified for deletion,
       // restore rather than commit an empty edit.
-      if (!newText.trim()) {
+      if (!newText.trim() && !useAgentPrimary) {
+        const snapshot: DocumentFragment | null = originalChildrenSnapshotRef.current;
+        if (snapshot !== null && !restoreChildrenInPlace(element, snapshot)) {
+          restoreElementChildren(element, snapshot);
+        }
         const deleteStrategy = classifyDeleteStrategy(element);
         if (dispatchElementDelete(element, deleteStrategy) === DELETE_DISPATCH_RESULT.Refused) {
           send({ type: "MEDIA_DELETE_UNSUPPORTED" });
@@ -664,22 +959,31 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         return;
       }
 
-      let devContext = extractDevContext(element);
-      const selector = generateSelector(element);
-      const preciseSelector = generatePreciseSelector(element);
+      const devContext = useAgentPrimary ? target?.devContext : extractDevContext(element);
+      if (edit?.decision.effectiveCohort === 'on' && !useAgentPrimary
+        && (!edit.controlEligible || (resolveContentKey(element) ? formattingChanged : !hasMappedSource(element, devContext)))) {
+        showIndicator(element, "error", undefined, { persistent: true });
+        return false;
+      }
+      const lexicalDraft: LexicalDraft | undefined = useAgentPrimary && draftHtml !== undefined
+        ? { html: draftHtml, segmentAnchor: getSegmentAnchor(segment) }
+        : undefined;
+      if (segment) unwrapOrReveal(segment);
+      const selector = useAgentPrimary && target ? target.selector : generateSelector(element);
+      const preciseSelector = useAgentPrimary && target ? target.preciseSelector : generatePreciseSelector(element);
 
       // commitId is minted up front, before either save path, so a concurrent
       // save's ack can never settle this one (see shouldIgnoreContentAck).
       const commitId = generateUniqueId();
-      beginSave(element, originalText, commitId);
+      beginSave(element, originalText, commitId, useAgentPrimary);
 
       // Prefer the content-layer path when the element is attributed to a
       // CMS field. Falls back to the JSX-literal AST-edit path otherwise.
-      const contentSave = trySaveContentEdit(element, originalText, newText, commitId);
+      const contentSave: ReturnType<typeof trySaveContentEdit> = useAgentPrimary ? null : trySaveContentEdit(element, originalText, newText, commitId, undefined, edit?.lifecycle);
       if (contentSave) {
         trackInlineEdit("save", contentSave.contentTarget);
 
-        cleanupOverlay();
+        cleanupOverlay(element);
         // The content edit triggers an HMR re-render that updates this element
         // to newText, usually before the save-success ACK. Only show the
         // optimistic overlay if the element doesn't already reflect newText,
@@ -689,36 +993,40 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
           const overlay = createFixedOverlay(element);
           if (overlay) {
             overlay.textContent = newText;
-            overlayRef.current = overlay;
-            if (element.style.visibility === "hidden") overlayHiddenRef.current = element;
-            overlayWatcherRef.current = watchTextReflected(element, newText, () =>
-              cleanupOverlay(element),
-            );
+            overlaysRef.current.set(element, { element, overlay, cancelWatcher: watchTextReflected(element, newText, () => cleanupOverlay(element)) });
           }
         }
         commitCleanup();
         return;
       }
 
-      // For bound-text elements backed by a markdown content file (e.g. ReactMarkdown
-      // blog paragraphs), redirect the save to that file so the AST editor performs
-      // plain-text replacement in the markdown body rather than failing on {children}.
-      if (element.getAttribute("data-dev-bound-text") === "true") {
-        const contentFile = element.closest("[data-dev-content-file]")?.getAttribute("data-dev-content-file");
-        if (contentFile) {
-          devContext = { fileName: contentFile, componentName: "content", lineNumber: 1 };
-        }
-      }
-
       const payload: BusTextUpdatePayload = {
+        commitId,
+        textEdit: edit?.lifecycle,
+        ...(useAgentPrimary ? { inlineEditRequestOrigin: 'agent_primary' as const } : {}),
         selector,
         preciseSelector,
         oldText: originalText,
         newText,
-        devContext,
+        devContext: useAgentPrimary ? devContext : textEditSourceContext(element, devContext),
       };
-      if (newHtml) {
-        const mergedHtml = mergeOriginalClasses(newHtml, element.getAttribute("class") || "");
+      // A control list save still needs JSX children even when only its words changed.
+      const markup = newHtml ?? (element.tagName === 'UL' || element.tagName === 'OL' ? draftHtml : undefined);
+      if (markup && !useAgentPrimary) {
+        const originalClasses: string = element.hasAttribute('data-dev-fs-mask')
+          ? Array.from(element.classList).filter((name: string): boolean => name !== 'fs-mask').join(' ')
+          : element.className;
+        let mergedHtml = mergeOriginalClasses(markup, originalClasses);
+        if (element.hasAttribute('data-dev-fs-mask')) {
+          // Our draft mask lives on the live element's outerHTML; it must not reach saved JSX.
+          const doc = new DOMParser().parseFromString(mergedHtml, 'text/html');
+          const root = doc.body.firstElementChild;
+          if (root && !originalClasses.split(/\s+/).includes('fs-mask')) {
+            root.classList.remove('fs-mask');
+            if (!root.getAttribute('class')) root.removeAttribute('class');
+            mergedHtml = root.outerHTML;
+          }
+        }
         const structured = htmlToJsxStructured(mergedHtml);
         payload.newHtml = structured.childrenJsx;
         const elementTag = element.tagName.toLowerCase();
@@ -733,11 +1041,11 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         type: "TEXT_UPDATED",
         data: payload,
       });
-      armRetry(element, originalText, commitId, payload);
+      armRetry(element, originalText, commitId, payload, lexicalDraft);
 
       // Overlay with new content — avoids mutating React-managed DOM which
       // causes removeChild crashes when HMR reconciles the fiber tree.
-      cleanupOverlay();
+      cleanupOverlay(element);
 
       if (payload.newTag) {
         // Tag change: visually morph the old element toward the target tag's
@@ -758,8 +1066,9 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         element.style.visibility = "";
         commitCleanup();
       } else {
-        const parsed = newHtml
-          ? new DOMParser().parseFromString(newHtml, "text/html")
+        const displayMarkup: string | undefined = markup ?? overlayHtml;
+        const parsed = displayMarkup
+          ? new DOMParser().parseFromString(displayMarkup, "text/html")
           : null;
         const source = parsed?.body.firstElementChild as HTMLElement | null;
         const overlay = createFixedOverlay(element);
@@ -770,13 +1079,12 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
           } else {
             overlay.textContent = newText;
           }
-          overlayRef.current = overlay;
-          if (element.style.visibility === "hidden") overlayHiddenRef.current = element;
+          overlaysRef.current.set(element, { element, overlay });
         }
         commitCleanup();
       }
     },
-    [silentCleanup, beginSave, armRetry, cleanupOverlay, commitCleanup],
+    [silentCleanup, beginSave, armRetry, cleanupOverlay, commitCleanup, closeUnchangedReopened],
   );
 
   // ── Segment commit (text segment inside element with <br>) ──
@@ -788,12 +1096,19 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       parentOriginalText: string,
       newSegmentText: string,
       newSegmentHtml: string | null,
+      draftHtml?: string,
     ) => {
+      const edit: typeof editRef.current = editRef.current;
+      if (edit?.decision.effectiveCohort === 'on' && !isProjectOwnedText(parent)) {
+        showIndicator(parent, "error", undefined, { persistent: true });
+        return false;
+      }
+      parentOriginalText = edit?.reopenedSourceText ?? parentOriginalText;
       // Clone parent to compute new HTML without mutating React-managed DOM
       const clone = parent.cloneNode(true) as HTMLElement;
       const segmentIdx = Array.from(parent.childNodes).indexOf(segment);
       if (segmentIdx === -1) {
-        showIndicator(parent, "error");
+        showIndicator(parent, "error", undefined, { persistent: editRef.current?.decision.effectiveCohort === 'on' });
         unwrapOrReveal(segment);
         silentCleanup(parent);
         return;
@@ -802,13 +1117,16 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
       if (newSegmentHtml) {
         const parsed = new DOMParser().parseFromString(newSegmentHtml, "text/html");
-        // ILE passes outerHTML which includes Lexical's <p> wrapper — unwrap it
-        const source = parsed.body.firstElementChild?.tagName === "P"
-          ? parsed.body.firstElementChild
-          : parsed.body;
-        const ref = clonedSegment.parentNode!;
-        while (source.firstChild) ref.insertBefore(source.firstChild, clonedSegment);
-        clonedSegment.remove();
+        const wrapper = parsed.body.firstElementChild;
+        const source = wrapper?.tagName === "P" ? wrapper : parsed.body;
+        if (source === wrapper && edit?.decision.effectiveCohort === 'on') {
+          // Lexical edits the segment's contents, not its authored inline wrapper.
+          clonedSegment.replaceChildren();
+          while (source.firstChild) clonedSegment.appendChild(source.firstChild);
+        } else {
+          while (source.firstChild) clonedSegment.before(source.firstChild);
+          clonedSegment.remove();
+        }
       } else if (segment.hasAttribute("data-airo-wrapped")) {
         const text = clone.ownerDocument.createTextNode(newSegmentText);
         clonedSegment.parentNode!.replaceChild(text, clonedSegment);
@@ -820,18 +1138,43 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       unwrapAiroSegments(clone);
       wrapBareChildTextNodes(clone);
 
-      const newParentText = clone.textContent?.trim() || "";
+      const treatmentEdit = edit?.decision.effectiveCohort === 'on';
+      const currentCohort: 'on' | 'off' = getTextEditDecision().effectiveCohort;
+      const replacementParentHtml: string | null = newSegmentHtml ? clone.outerHTML : null;
+      const replacementParentText = extractEditableText(clone);
+      const sourceParentText = edit?.reopenedSourceText ?? edit?.originalParentText ?? parentOriginalText;
+      if (closeUnchangedReopened(parent, replacementParentText, !!replacementParentHtml, segment)) return;
+      if (treatmentEdit && currentCohort === 'on') {
+        if (replacementParentText !== sourceParentText &&
+          !changesFormatting(edit.originalHtml, replacementParentHtml, parent.tagName)) {
+          return handleCommit(parent, sourceParentText, replacementParentText, replacementParentHtml, segment, false, draftHtml, clone.outerHTML);
+        }
+      }
 
-      if (newParentText === parentOriginalText && !newSegmentHtml) {
+      const newParentText: string = clone.textContent?.trim() || "";
+
+      if (!newSegmentHtml && (treatmentEdit ? replacementParentText === sourceParentText : newParentText === parentOriginalText)) {
         unwrapOrReveal(segment);
         silentCleanup(parent);
         return;
       }
+      if (treatmentEdit && currentCohort !== 'on' && !editRef.current?.controlEligible) {
+        showIndicator(parent, "error", undefined, { persistent: true });
+        reportTextEditFailure(edit.lifecycle, "capability_lost");
+        return false;
+      }
+
+      if (edit?.target && !resolveTextEditTarget(parent, edit.target)) return refuseChangedTextTarget(parent);
+      if (blockConflictingSave(parent, pendingSavesRef.current, false)) return false;
 
       const parentInnerHtml = normalizeHtml(clone.innerHTML);
       const structured = htmlToJsxStructured("<p>" + parentInnerHtml + "</p>", !!newSegmentHtml);
 
       const devContext = extractDevContext(parent);
+      if (treatmentEdit && (!editRef.current?.controlEligible || !devContext?.fileName || !Number.isInteger(devContext.lineNumber) || devContext.lineNumber <= 0)) {
+        showIndicator(parent, "error", undefined, { persistent: true });
+        return false;
+      }
       const selector = generateSelector(parent);
       const preciseSelector = generatePreciseSelector(parent);
 
@@ -839,11 +1182,13 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       unwrapOrReveal(segment);
 
       // This path always goes to TEXT_UPDATED, but a commitId is still minted
-      // so pendingSaveRef is never left without one (see shouldIgnoreContentAck).
+      // so every save has a correlated result (see shouldIgnoreContentAck).
       const commitId: string = generateUniqueId();
       beginSave(parent, parentOriginalText, commitId);
 
       const payload: BusTextUpdatePayload = {
+        commitId,
+        textEdit: editRef.current?.lifecycle,
         selector,
         preciseSelector,
         oldText: parentOriginalText,
@@ -854,26 +1199,28 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       send({ type: "TEXT_UPDATED", data: payload });
       armRetry(parent, parentOriginalText, commitId, payload);
 
-      cleanupOverlay();
+      cleanupOverlay(parent);
       const overlay = createFixedOverlay(parent);
       if (overlay) {
         safeSetInnerHtml(overlay, parentInnerHtml);
-        overlayRef.current = overlay;
-        overlayHiddenRef.current = parent;
-        parent.style.visibility = "hidden";
+        overlaysRef.current.set(parent, { element: parent, overlay });
       }
 
       commitCleanup();
     },
-    [silentCleanup, beginSave, armRetry, cleanupOverlay, commitCleanup],
+    [silentCleanup, beginSave, armRetry, cleanupOverlay, commitCleanup, handleCommit, closeUnchangedReopened],
   );
 
   // ── Cancel handler ──
 
   const handleCancel = useCallback(
     (element: HTMLElement) => {
-      trackInlineEdit("cancel", resolveContentKey(element));
-      cleanupOverlay();
+      // Escape on a reopened unconfirmed draft discards it; nothing recoverable is left to hold for.
+      const reopenedSaveId: string | undefined = editRef.current?.reopenedSaveId;
+      // CMS keys stay out of analytics for treatment edits when CMS inline edit is off.
+      trackInlineEdit("cancel", editRef.current?.decision.effectiveCohort === "on" && !cmsInlineEditEnabled ? null : resolveContentKey(element));
+      editRef.current = null;
+      cleanupOverlay(element);
       // Legacy contentEditable mutates the live DOM — restore cloned children so
       // Escape/cancel shows the prior version without assigning innerHTML
       // (Semgrep XSS). Lexical never sets the snapshot (overlay-only edits).
@@ -895,10 +1242,11 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       originalChildrenSnapshotRef.current = null;
       originalMarkupSnapshotRef.current = null;
       unwrapOrReveal(element);
+      if (reopenedSaveId !== undefined) dropUnconfirmed(reopenedSaveId, true);
       cleanupEditor();
       updateState({ editingElement: null, originalText: null });
     },
-    [cleanupEditor, cleanupOverlay, updateState],
+    [cleanupEditor, cleanupOverlay, updateState, dropUnconfirmed],
   );
 
   // ── Start editing (legacy contentEditable fallback) ──
@@ -919,7 +1267,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         } else if (blurHandlerRef.current) {
           editingElement.blur();
         } else {
-          showIndicator(editingElement, "error");
+          showIndicator(editingElement, "error", undefined, { persistent: editRef.current?.decision.effectiveCohort === 'on' });
           handleCancel(editingElement);
         }
       } else {
@@ -948,13 +1296,13 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
       const originalText = extractEditableText(element);
       // Snapshot for Escape/empty restore (DOM clone — not an HTML string).
-      const baselineChildren: DocumentFragment = snapshotElementChildren(element);
+      const baselineChildren: DocumentFragment = brParent ? snapshotElementChildren(element) : editRef.current?.originalChildren ?? snapshotElementChildren(element);
       originalChildrenSnapshotRef.current = baselineChildren;
       // String compare only for "did markup change" — never assigned back via innerHTML.
       const originalMarkup: string = element.innerHTML;
       originalMarkupSnapshotRef.current = originalMarkup;
       const originalHasStructure = element.querySelector("a, span, em, strong, b, i, code, br") !== null;
-      const parentOriginalText = brParent?.textContent?.trim() || "";
+      const parentOriginalText: string = brParent?.textContent?.trim() || "";
       element.contentEditable = "true";
       element.style.outline = "none";
       element.addEventListener("paste", insertPlainTextOnPaste);
@@ -986,23 +1334,24 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         const hasStructureNow = element.querySelector("a, span, em, strong, b, i, code, br") !== null;
         const htmlChanged = element.innerHTML !== originalMarkup;
         const newHtml = (originalHasStructure || hasStructureNow) && htmlChanged ? element.outerHTML : null;
-        if (!newText.trim()) {
-          // The browser already emptied the live DOM. handleCommit's/handleSegmentCommit's
-          // empty branch only opens the delete-confirmation flow — it never restores text —
-          // so a cancelled or unclassifiable delete would otherwise leave the element blank.
-          // Restore before routing so cancel leaves content intact; a confirmed delete still
-          // removes the element via HMR regardless of what its children currently hold.
-          // Prefer the in-place revert (keeps React's node identities) when the
-          // structure survived the clear; only clone-rebuild when it didn't — the
-          // same orphaning-avoidance as the cancel path (#1/#2).
+        if (brParent && !newText.trim() && editRef.current?.decision.effectiveCohort !== 'on') {
           if (!restoreChildrenInPlace(element, baselineChildren)) {
             restoreElementChildren(element, baselineChildren);
           }
         }
-        if (brParent) {
-          handleSegmentCommit(element, brParent, parentOriginalText, newText, newHtml);
-        } else {
-          handleCommit(element, originalText, newText, newHtml);
+        const saved: void | false = brParent
+          ? handleSegmentCommit(element, brParent, parentOriginalText, newText, newHtml)
+          : handleCommit(element, originalText, newText, newHtml);
+        if (saved === false) {
+          element.contentEditable = "true";
+          element.style.outline = "none";
+          blurHandlerRef.current = onBlur;
+          escapeKeyHandlerRef.current = onEscapeKeyDown;
+          element.addEventListener("blur", onBlur);
+          element.addEventListener("paste", insertPlainTextOnPaste);
+          element.addEventListener("keydown", insertLineBreakOnEnter);
+          element.addEventListener("keydown", onEscapeKeyDown);
+          element.focus();
         }
       };
 
@@ -1036,10 +1385,10 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
   // ── Start editing (Lexical) ──
 
-  const startEditing = useCallback(
-    (element: HTMLElement, brParent?: HTMLElement) => {
+  const openEditor = useCallback(
+    (element: HTMLElement, brParent?: HTMLElement, draftHtml?: string) => {
       if (isInlineEditLockedForViewport()) return;
-      trackInlineEdit("field", resolveContentKey(element));
+      trackInlineEdit("field", editRef.current?.decision.effectiveCohort === "on" && !cmsInlineEditEnabled ? null : resolveContentKey(element));
       if (!import.meta.env.VITE_ENABLE_LEXICAL_EDITOR) {
         startEditingLegacy(element, brParent);
         return;
@@ -1055,19 +1404,18 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       injectEditorCss();
       ensureBoldFontLoaded(element);
 
-      const parentOriginalText = brParent?.textContent?.trim() || "";
+      const parentOriginalText: string = brParent?.textContent?.trim() || "";
       const originalText = extractEditableText(element);
       const elementTag = element.tagName.toLowerCase();
       const isListRoot = elementTag === "ul" || elementTag === "ol";
-      const initialHtml = isListRoot
-        ? normalizeHtml(element.outerHTML)
-        : normalizeHtml(element.innerHTML);
+      const initialHtml = draftHtml ?? normalizeHtml(isListRoot ? element.outerHTML : element.innerHTML);
       const computedStyles = getComputedStyleMap(element);
 
       element.style.visibility = "hidden";
 
       const container = document.createElement("div");
       container.id = "__airo-lexical-editor";
+      container.classList.add('fs-mask');
       container.setAttribute("data-dev-tools", "true");
       document.body.appendChild(container);
       editorContainerRef.current = container;
@@ -1075,7 +1423,9 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       const root = createRoot(container);
       editorRootRef.current = root;
 
-      const allowBlockFormatting = !brParent && isBodyTextElement(element);
+      // Detection stays on for every body-text target; only the buttons are hidden where no writer persists root changes.
+      const allowBlockFormatting: boolean = !brParent && isBodyTextElement(element);
+      const showBlockTools: boolean = editRef.current?.decision.effectiveCohort !== 'on';
 
       // Token for THIS session. `cleanupEditor` bumps `editSessionRef` on every teardown, so a
       // callback fired by an outgoing editor instance (deferred unmount, late outside-mousedown,
@@ -1090,14 +1440,18 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
           computedStyles,
           singleLine: isSingleLine(element),
           allowBlockFormatting,
+          showBlockTools,
           targetElement: element,
-          onCommit: (newText: string, newHtml: string | null) => {
+          onCommit: (newText: string, newHtml: string | null, rootChanged: boolean, submittedHtml?: string) => {
             if (!isCurrentSession()) return;
-            if (brParent) {
-              handleSegmentCommit(element, brParent, parentOriginalText, newText, newHtml);
-            } else {
-              handleCommit(element, originalText, newText, newHtml);
+            const saved: void | false = brParent
+              ? handleSegmentCommit(element, brParent, parentOriginalText, newText, newHtml, submittedHtml)
+              : handleCommit(element, originalText, newText, newHtml, undefined, rootChanged, submittedHtml);
+            if (saved === false && editorContainerRef.current) {
+              const editor: HTMLElement | null = editorContainerRef.current.querySelector('[data-airo-editor-content]');
+              if (editor) editor.style.visibility = '';
             }
+            return saved;
           },
           onCancel: () => {
             if (!isCurrentSession()) return;
@@ -1114,6 +1468,82 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     },
     [stopEditing, startEditingLegacy, handleCommit, handleSegmentCommit, handleCancel, updateState],
   );
+
+  const startEditing = useCallback((provisional: HTMLElement, provisionalParent?: HTMLElement, decisionRequest?: Promise<BusTextEditDecision>, selectForControl?: () => EditSelection | null, brTarget?: BrSegmentTarget): void => {
+    const open: (decision: BusTextEditDecision, deferred: boolean) => void = (decision: BusTextEditDecision, deferred: boolean): void => {
+      if (!isMountedRef.current || !provisional.isConnected) return;
+      // Guards that need no wrapper run first, so a refused click never touches the live DOM. A treatment BR target stays unwrapped until the decision is accepted.
+      if (isInlineEditLockedForViewport()) return;
+      if (stateRef.current.saveStatus === "saving" && (!queuedSavesRef.current || decision.effectiveCohort !== "on")) return;
+      const guardTarget: HTMLElement | undefined = deferred && decision.effectiveCohort !== 'on' && selectForControl ? undefined : brTarget?.parent ?? provisionalParent ?? provisional;
+      if (guardTarget && Array.from(pendingSavesRef.current.values()).some((pending: PendingSave): boolean => pending.element === guardTarget)) return;
+      if (stateRef.current.editingElement && stateRef.current.editingElement !== provisional) {
+        stopEditing(true);
+        if (stateRef.current.editingElement) return;
+      }
+      let selected: EditSelection | null;
+      if (deferred && decision.effectiveCohort !== 'on' && selectForControl) selected = selectForControl();
+      else if (brTarget) {
+        const wrapped = brTarget.nodes.every((node: Node): boolean => node.parentNode === brTarget.parent) ? wrapBrSegment(brTarget) : null;
+        selected = wrapped ? { element: wrapped.segment, brParent: wrapped.parent } : null;
+      } else selected = { element: provisional, brParent: provisionalParent };
+      if (!selected?.element.isConnected) return;
+      const { element, brParent } = selected;
+      // Only a wrapper made by this click may be undone; an existing live editor's own wrapper stays.
+      const refuse = (): void => { if (brParent && stateRef.current.editingElement !== element) unwrapOrReveal(element); };
+      if (stateRef.current.editingElement === element) return;
+      if (Array.from(pendingSavesRef.current.values()).some((pending: PendingSave): boolean => pending.element === (brParent ?? element))) return refuse();
+      const draftTarget: HTMLElement = brParent ?? element;
+      // A BR segment saves through its parent; anything else needs control to select this very node, not an ancestor, so a treatment draft never falls back to different text.
+      const controlEligible: boolean = brParent ? isTextEditable(brParent, cmsInlineEditEnabled) : findEditableContainer(element, cmsInlineEditEnabled) === element;
+      if (decision.effectiveCohort === 'on' && (!isProjectOwnedText(draftTarget) || !findEditableContainer(draftTarget, cmsInlineEditEnabled, true))) {
+        decision = { ...decision, effectiveCohort: 'off' };
+      }
+      if (decision.effectiveCohort !== 'on' && !controlEligible) {
+        refuse();
+        return;
+      }
+      const previousSaveId = latestSaveRef.current.get(draftTarget);
+      const priorSave = previousSaveId === undefined ? undefined : unconfirmedSavesRef.current.get(previousSaveId);
+      const draft = priorSave?.lexicalDraft;
+      const liveText = priorSave || brParent ? extractEditableText(draftTarget) : undefined;
+      const reopen = priorSave && draft && draft.segmentAnchor === getSegmentAnchor(brParent ? element : undefined)
+        && (liveText === priorSave.originalText || liveText === priorSave.submittedText) ? draft : undefined;
+      const reopenLegacy = priorSave?.legacyDraftAtTimeout !== undefined && priorSave.legacyDraftAtTimeout === liveText;
+      const reopenedOverlay = reopen || reopenLegacy ? overlaysRef.current.get(draftTarget)?.overlay : undefined;
+      if (overlaysRef.current.get(draftTarget)?.sourceFilter !== undefined) cleanupOverlay(draftTarget);
+      const reopenedSourceText = reopen ? liveText : reopenLegacy ? priorSave.originalText : undefined;
+      const lifecycle: BusTextEditLifecycle | undefined = decision.assignedCohort ? { editId: generateUniqueId(), cohort: decision.assignedCohort } : undefined;
+      const originalChildren: DocumentFragment | null = import.meta.env.VITE_ENABLE_LEXICAL_EDITOR ? null : snapshotElementChildren(draftTarget);
+      if (originalChildren) {
+        // Editor wrappers must not force replacement of React-owned nodes on rollback.
+        unwrapAiroSpans(originalChildren);
+        unwrapAiroSegments(originalChildren);
+      }
+      editRef.current = { decision, controlEligible, lifecycle, originalHtml: draftTarget.innerHTML, originalChildren, originalParentText: brParent ? liveText : undefined, reopenedSourceText, reopenedOverlay, reopenedDraftText: reopen ? priorSave?.submittedText : reopenLegacy ? liveText : undefined, reopenedSaveId: reopen || reopenLegacy ? previousSaveId : undefined, target: decision.effectiveCohort === 'on' ? captureTextEditTarget(draftTarget) : undefined };
+      // Keep drafts masked until source remount; the marker excludes our mask from selectors and saved JSX.
+      if (!draftTarget.classList.contains('fs-mask')) {
+        draftTarget.setAttribute('data-dev-fs-mask', 'true');
+        draftTarget.classList.add('fs-mask');
+      }
+      if (!import.meta.env.VITE_ENABLE_LEXICAL_EDITOR) {
+        // React can replace the draft target's class. The preview mount node is outside its tree.
+        const previewRoot = document.getElementById("app");
+        (previewRoot?.contains(draftTarget) ? previewRoot : document.body).classList.add("fs-mask");
+      }
+      openEditor(element, brParent, reopen?.html);
+      if (lifecycle) send({ type: 'TRACK_EVENT', kind: 'impression', eid: 'devtools.text_edit.lifecycle', properties: { ...lifecycle, stage: 'initiated', executionPath: decision.effectiveCohort === 'on' ? 'lightweight_agent_primary' : 'deterministic' } });
+    };
+    const decision: BusTextEditDecision = getTextEditDecision();
+    if (!mayUseTreatment(decision)) {
+      open(decision, false);
+      return;
+    }
+    const sequence: number = ++clickSequenceRef.current;
+    void (decisionRequest ?? requestTextEditDecision()).then((resolved: BusTextEditDecision): void => {
+      if (sequence === clickSequenceRef.current) open(resolved, true);
+    });
+  }, [cmsInlineEditEnabled, openEditor, stopEditing, cleanupOverlay]);
 
   // Close an open edit WITHOUT committing it, and tell the customer if they had
   // typed unsaved changes. Used when the edit cannot be preserved and must not
@@ -1174,6 +1604,19 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     return (): void => observer.disconnect();
   }, [state.editingElement, dropEditSessionWithDetachedTarget]);
 
+  const discardHeldDrafts = useCallback((): void => {
+    for (const pending of unconfirmedSavesRef.current.values()) discardUnconfirmedDraft(pending);
+    unconfirmedSavesRef.current.clear();
+    for (const element of refusedDraftsRef.current.keys()) clearSaveIndicator(element);
+    refusedDraftsRef.current.clear();
+    syncInlineEditActive();
+  }, [discardUnconfirmedDraft, syncInlineEditActive]);
+
+  useEffect(() => {
+    if (!hasHeldDrafts || state.editingElement !== null) return;
+    return showHeldDraftDiscardNotice(discardHeldDrafts);
+  }, [discardHeldDrafts, hasHeldDrafts, state.editingElement]);
+
   // The builder asks us to discard an open inline edit before it reloads the
   // preview for a destructive action — chiefly a Restore, which rewrites every
   // file. Discarding (rather than letting the edit blur-commit) stops stale
@@ -1182,13 +1625,16 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
   // sends this, so there is nothing to ignore on the version-skew path.
   useEffect(() => {
     const handleDiscardRequest = (event: MessageEvent): void => {
-      if (!isOriginAllowed(event)) return;
+      if (event.source !== window.parent || !isOriginAllowed(event)) return;
       if (event.data?.type !== "DISCARD_INLINE_EDIT") return;
+      const heldDrafts = unconfirmedSavesRef.current.size > 0 || refusedDraftsRef.current.size > 0;
       discardEditSession();
+      discardHeldDrafts();
+      if (heldDrafts) showEditDiscardedNotice();
     };
     window.addEventListener("message", handleDiscardRequest);
     return (): void => window.removeEventListener("message", handleDiscardRequest);
-  }, [discardEditSession]);
+  }, [discardEditSession, discardHeldDrafts]);
 
   // ── Click handler ──
 
@@ -1197,32 +1643,43 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
 
     const handleClick = (e: MouseEvent) => {
       if (!e.isTrusted) return;
-      const rawTarget = e.target as HTMLElement;
-      if (!rawTarget || isDevToolsElement(rawTarget)) return;
+      if (!(e.target instanceof Element)) return;
+      const rawTarget: HTMLElement = resolveClickTarget(e);
+      if (isDevToolsElement(rawTarget)) return;
 
       // Nav links pass through to native navigation in Edit mode. Bail out
       // before we preventDefault or open the inline editor so the SPA router
       // handles the click cleanly.
-      if (isInsideNavSurface(rawTarget)) return;
+      if (isInsideNavSurface(rawTarget) || (mayUseTreatment(getTextEditDecision()) && isSiteNavigationLink(rawTarget))) return;
 
       // Always block navigation on clickable elements (links, buttons) in edit mode
       if (rawTarget.closest("a, button, [role='button']")) {
         e.preventDefault();
       }
 
+      if (stateRef.current.saveStatus === "saving" && (!queuedSavesRef.current || getTextEditDecision().effectiveCohort !== "on")) return;
       dropEditSessionWithDetachedTarget();
       if (stateRef.current.editingElement) return;
-      if (stateRef.current.saveStatus === "saving") return;
+
 
       let target: HTMLElement | null = null;
       let brParent: HTMLElement | undefined;
 
+      const decision: BusTextEditDecision = getTextEditDecision();
+      const treatment: boolean = mayUseTreatment(decision);
+      const brTarget: BrSegmentTarget | null = treatment ? findBrSegmentTarget(rawTarget, e.clientX, e.clientY, cmsInlineEditEnabled, true) : null;
+      const needsDecision: boolean = decision.assignedCohort !== undefined && decision.capability !== 'unsupported'
+        && (brTarget !== null || findEditableContainer(rawTarget, cmsInlineEditEnabled, true) !== null);
+      const decisionRequest: Promise<BusTextEditDecision> = needsDecision
+        ? requestTextEditDecision() : Promise.resolve(decision);
       // Check for br-segment first — inline children of br-containing blocks
       // must be handled as segments, not standalone editable containers
-      const brResult = findBrSegment(rawTarget, e.clientX, e.clientY, cmsInlineEditEnabled);
-      const resolution: TextEditTargetResolution | undefined = brResult
-        ? undefined : resolveEditableContainer(rawTarget, cmsInlineEditEnabled);
-      if (brResult) {
+      const brResult: ReturnType<typeof findBrSegment> = treatment ? null : findBrSegment(rawTarget, e.clientX, e.clientY, cmsInlineEditEnabled);
+      const resolution: TextEditTargetResolution | undefined = brResult || brTarget
+        ? undefined : resolveEditableContainer(rawTarget, cmsInlineEditEnabled, treatment);
+      if (brTarget) {
+        target = brTarget.parent;
+      } else if (brResult) {
         target = brResult.segment;
         brParent = brResult.parent;
       } else {
@@ -1233,6 +1690,7 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         if (resolveHoverableAnchorAtPoint(rawTarget, e.clientX, e.clientY)?.type === "image") {
           e.preventDefault();
           e.stopPropagation();
+          clickSequenceRef.current += 1;
           return;
         }
         // A collection item whose id cannot anchor a content key is permanently uneditable until
@@ -1285,7 +1743,16 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       // armed here, and `canReopenAfterReply` only declines while an editor is open — so once
       // the customer closes this one, that wait would open an item they have left.
       cancelPendingReopenWaits();
-      startEditing(target, brParent);
+      // Control takes over only after the bounded decision resolves, so it reselects from the original click rather than keeping the provisional treatment target.
+      const { clientX, clientY } = e;
+      const clicked: HTMLElement = e.target as HTMLElement;
+      const selectForControl: () => EditSelection | null = function selectControl(): EditSelection | null {
+        const segment: { segment: HTMLElement; parent: HTMLElement } | null = findBrSegment(clicked, clientX, clientY, cmsInlineEditEnabled);
+        if (segment) return { element: segment.segment, brParent: segment.parent };
+        const control: TextEditTargetResolution = resolveEditableContainer(clicked, cmsInlineEditEnabled);
+        return control.reason === null ? { element: control.element } : null;
+      };
+      startEditing(target, brParent, decisionRequest, selectForControl, brTarget ?? undefined);
     };
 
     document.addEventListener("click", handleClick, true);
@@ -1372,19 +1839,39 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         return;
       }
 
-      // A result for a save this hook has already settled (the Builder gave the delegated turn up, or
-      // the 150 s backstop fired) is ignored: the Builder never reports on a turn again after its
-      // timeout, so there is no genuine late success to adopt, and adopting a TEXT_EDIT_SUCCEEDED
-      // for an already-settled save would let an unrelated result discard the kept text. A settled
-      // failure is cleared by the retry button, a new edit on the element, or a reload.
-      const pending: PendingSave | null = pendingSaveRef.current;
-      if (!pending) return;
-      if (shouldIgnoreContentAck(event.data.type, event.data.commitId as string | undefined, pending.commitId)) return;
+      const replyId: string | undefined = typeof event.data.commitId === "string" ? event.data.commitId : undefined;
+      const unconfirmed: PendingSave | undefined = replyId ? unconfirmedSavesRef.current.get(replyId) : undefined;
+      const pending: PendingSave | undefined = replyId
+        ? pendingSavesRef.current.get(replyId) ?? unconfirmed
+        : pendingSavesRef.current.size === 1 ? pendingSavesRef.current.values().next().value : undefined;
+      if (!pending || pending.sizeRefused || shouldIgnoreContentAck(event.data.type, replyId, pending.commitId)) return;
+      const outcomeUnconfirmed = event.data.type === 'TEXT_EDIT_FAILED' &&
+        event.data.code === TextEditErrorCode.TextEditOutcomeUnconfirmed;
+      if (unconfirmed && outcomeUnconfirmed) return;
+
+      const editing = stateRef.current.editingElement;
+      const edit = editRef.current;
+      const editingTarget = edit?.originalParentText === undefined ? editing : editing?.parentElement;
+      if (unconfirmed && editingTarget === pending.element &&
+        (event.data.type === 'TEXT_EDIT_SUCCEEDED' || event.data.type === 'TEXT_EDIT_FAILED')) {
+        const saved = event.data.type === 'TEXT_EDIT_SUCCEEDED';
+        dropUnconfirmed(pending.commitId);
+        pending.cancelEarlyObserver?.();
+        if (saved && edit?.reopenedSaveId === pending.commitId) {
+          edit.reopenedSourceText = unconfirmed.submittedText;
+        }
+        // Settle the previous save without revealing or replacing the source under the reopened editor.
+        if (isEditModeActiveRef.current) {
+          showIndicator(pending.element, saved ? 'success' : event.data.code === TextEditErrorCode.AgentTextEditPartial ? 'warning' : 'error');
+        }
+        return;
+      }
 
       if (event.data.type === "TEXT_EDIT_SUCCEEDED" || event.data.type === "CONTENT_EDIT_SUCCEEDED") {
-        if (saveTimeoutRef.current) {
-          clearTimeout(saveTimeoutRef.current);
-          saveTimeoutRef.current = null;
+        if (unconfirmed) dropUnconfirmed(pending.commitId);
+        if (pending.timeout) {
+          clearTimeout(pending.timeout);
+          pending.timeout = null;
         }
         if (event.data.formattingDropped) {
           console.warn("[useTextEditing] formatting was dropped during save — plain text committed");
@@ -1395,9 +1882,9 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         const indicator = event.data.formattingDropped ? "error" : "success";
         const eventType: "TEXT_EDIT_SUCCEEDED" | "CONTENT_EDIT_SUCCEEDED" = event.data.type;
         const myCommitId: string = pending.commitId;
-        const isCurrentSave = (): boolean => currentSaveTokenRef.current === myCommitId;
+        const isCurrentSave = (): boolean => latestSaveRef.current.get(el) === myCommitId;
 
-        const reveal = overlayRef.current
+        const reveal = overlaysRef.current.has(el)
           ? () => cleanupOverlay(el)
           : () => { el.style.visibility = ""; };
 
@@ -1405,16 +1892,17 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
         const doReveal = (): void => {
           if (revealed) return;
           revealed = true;
-          reveal();
-          showIndicator(el, indicator);
+          if (isCurrentSave()) reveal();
+          if (isEditModeActiveRef.current && isCurrentSave()) showIndicator(el, indicator, undefined, { persistent: pending.treatment });
         };
 
-        earlyObserverCancelRef.current?.();
-        earlyObserverCancelRef.current = null;
+        pending.cancelEarlyObserver?.();
+        pending.cancelEarlyObserver = null;
 
-        const earlyMutation: { commitId: string; at: number } | null = earlyMutationRef.current;
-        if (earlyMutation && earlyMutation.commitId === myCommitId) {
-          earlyMutationRef.current = null;
+        // Wrapping or unwrapping a BR segment moves source nodes without applying the saved text.
+        const sourceCanReveal = (): boolean => !pending.lexicalDraft?.segmentAnchor || !el.isConnected ||
+          extractEditableText(el) !== pending.originalText;
+        if (pending.earlyMutationAt !== null && sourceCanReveal()) {
           doReveal();
         } else {
           const observeTarget = el.parentElement || el;
@@ -1437,16 +1925,16 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
               clearTimeout(recoveryTimeoutId);
               recoveryTimeoutId = null;
             }
-            if (activeWatchRef.current?.finish === finish) activeWatchRef.current = null;
+            saveWatchesRef.current.delete(watch);
           };
 
           const observer = new MutationObserver((mutations: MutationRecord[]) => {
-            doReveal();
             if (finished) return;
             const isRelevant: boolean = mutations.some(
               (record: MutationRecord): boolean => !isOwnUiMutation(record) && mutationTouchesElement(record, el),
             );
-            if (!isRelevant) return; // self-inflicted or unrelated to `el` — keep watching
+            if (!isRelevant || !sourceCanReveal()) return;
+            doReveal();
             finish();
             if (!stalledLogged) return; // resolved before ever stalling — nothing to report
             if (!isMountedRef.current || !isCurrentSave()) return;
@@ -1461,7 +1949,8 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
             }
           });
           observer.observe(observeTarget, { childList: true, characterData: true, subtree: true });
-          activeWatchRef.current = { doReveal, finish };
+          const watch: SaveWatch = { doReveal, finish };
+          saveWatchesRef.current.add(watch);
 
           stallTimeoutId = setTimeout(() => {
             stallTimeoutId = null;
@@ -1494,41 +1983,68 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
             }, RECOVERY_WATCH_MS);
           }, STALL_WINDOW_MS);
         }
-        updateState({ saveStatus: "saved" });
-        pendingSaveRef.current = null;
+        if (unconfirmed) return;
+        pendingSavesRef.current.delete(pending.commitId);
+        updateState({ saveStatus: pendingSavesRef.current.size ? "saving" : "saved" });
         setTimeout(() => {
           if (stateRef.current.saveStatus === "saved") {
             updateState({ saveStatus: "idle" });
           }
         }, INDICATOR_MS);
       } else if (event.data.type === "TEXT_EDIT_DELEGATED") {
-        if (saveTimeoutRef.current) {
-          clearTimeout(saveTimeoutRef.current);
-        }
+        if (pending.queued) return;
+        if (pending.timeout) clearTimeout(pending.timeout);
         pending.delegated = true;
         pending.fallbackTurnId = typeof event.data.fallbackTurnId === "string" ? event.data.fallbackTurnId : undefined;
-        showIndicator(pending.element, "saving", t("devtools_agent_applying_edit", "Airo is applying your edit…"));
-        saveTimeoutRef.current = setTimeout(() => {
-          const pend: PendingSave | null = pendingSaveRef.current;
-          if (pend && pend.commitId === pending.commitId) settleDelegatedFailure(pend);
+        if (isEditModeActiveRef.current) showIndicator(pending.element, "saving", t("devtools_agent_applying_edit", "Airo is applying your edit…"));
+        pending.timeout = setTimeout((): void => {
+          if (pendingSavesRef.current.delete(pending.commitId)) settleDelegatedFailure(pending);
         }, DELEGATED_NO_RESULT_TIMEOUT_MS);
       } else if (event.data.type === "TEXT_EDIT_FAILED" || event.data.type === "CONTENT_EDIT_FAILED") {
+        if (unconfirmed) unconfirmedSavesRef.current.delete(pending.commitId);
         if (pending.delegated) {
+          pendingSavesRef.current.delete(pending.commitId);
           settleDelegatedFailure(pending);
           return;
         }
-        if (saveTimeoutRef.current) {
-          clearTimeout(saveTimeoutRef.current);
-          saveTimeoutRef.current = null;
+        if (pending.timeout) {
+          clearTimeout(pending.timeout);
+          pending.timeout = null;
         }
-        pending.element.textContent = pending.originalText;
-        cleanupOverlay(pending.element);
-        const message = event.data.code === TextEditErrorCode.UnsupportedDynamicTextContent
-          ? t("devtools_unsupported_dynamic_text_edit", "This text is generated by code. Ask Airo to change it instead.")
-          : undefined;
-        showIndicator(pending.element, "error", message);
-        updateState({ saveStatus: "idle", originalText: pending.originalText });
-        pendingSaveRef.current = null;
+        pendingSavesRef.current.delete(pending.commitId);
+        if (latestSaveRef.current.get(pending.element) !== pending.commitId) {
+          pending.cancelEarlyObserver?.();
+          if (unconfirmed) syncInlineEditActive();
+          return;
+        }
+        if (pending.treatment && outcomeUnconfirmed) {
+          holdDraft(pending, unconfirmedSaveMessage());
+          return;
+        }
+        if (pending.treatment && event.data.code === TextEditErrorCode.TextEditTooLong) {
+          pending.sizeRefused = true;
+          holdDraft(pending, textEditLimitMessage(pending.originalText));
+          return;
+        }
+        if (pending.treatment && pending.retry && (
+          event.data.code === TextEditErrorCode.AgentTextEditUnavailable ||
+          event.data.code === TextEditErrorCode.TextEditQueueFull ||
+          event.data.code === TextEditErrorCode.TextEditQueueTimeout ||
+          event.data.code === TextEditErrorCode.TextEditRateLimited
+        )) {
+          refusedDraftsRef.current.set(pending.element, pending.retry);
+          failSave(pending, "failed", undefined, pending.retry);
+          syncInlineEditActive();
+          return;
+        }
+        if (event.data.code === TextEditErrorCode.AgentTextEditPartial) {
+          failSave(pending, "partial");
+        } else {
+          failSave(pending, "failed", event.data.code === TextEditErrorCode.UnsupportedDynamicTextContent
+            ? t("devtools_unsupported_dynamic_text_edit", "This text is generated by code. Ask Airo to change it instead.")
+            : undefined);
+        }
+        if (unconfirmed) syncInlineEditActive();
       }
     };
 
@@ -1536,22 +2052,34 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
     return () => window.removeEventListener("message", handleEditResult);
   }, [
     cleanupOverlay,
+    failSave,
+    holdDraft,
     settleDelegatedFailure,
     updateState,
     startEditing,
     reportRepairFailure,
     canReopenAfterReply,
+    dropUnconfirmed,
+    syncInlineEditActive,
   ]);
 
   // ── Cleanup on deactivation ──
 
   useEffect(() => {
     if (!isEditModeActive) {
+      clearSaveIndicators();
       cancelPendingReopenWaits();
       pendingConformRef.current = null;
       pendingRepairRef.current = null;
       if (stateRef.current.editingElement) {
         stopEditing(false);
+      }
+    } else {
+      for (const [element, retry] of refusedDraftsRef.current) {
+        if (element.isConnected) showRefusedDraft(element, retry);
+      }
+      for (const pending of unconfirmedSavesRef.current.values()) {
+        if (pending.element.isConnected) showIndicator(pending.element, "warning", pending.sizeRefused ? textEditLimitMessage(pending.originalText) : unconfirmedSaveMessage(), { persistent: true });
       }
     }
   }, [isEditModeActive, stopEditing, cancelPendingReopenWaits]);
@@ -1578,18 +2106,23 @@ export function useTextEditing(isEditModeActive: boolean, cmsInlineEditEnabled: 
       isMountedRef.current = false;
       cancelPendingReopenWaits();
       cleanupEditor();
-      cleanupOverlay();
-      // A persistent failure indicator (delegated turn failed) outlives its save; it goes with the hook.
-      document.getElementById("edit-mode-save-indicator")?.remove();
-      settledDelegatedRef.current = null;
-      if (saveTimeoutRef.current) clearTimeout(saveTimeoutRef.current);
-      earlyObserverCancelRef.current?.();
-      earlyObserverCancelRef.current = null;
-      const activeWatch: { doReveal: () => void; finish: () => void } | null = activeWatchRef.current;
-      if (activeWatch) {
-        activeWatch.doReveal();
-        activeWatch.finish();
+      for (const pending of pendingSavesRef.current.values()) {
+        if (pending.timeout) clearTimeout(pending.timeout);
+        pending.cancelEarlyObserver?.();
+        cleanupOverlay(pending.element);
       }
+      pendingSavesRef.current.clear();
+      for (const pending of unconfirmedSavesRef.current.values()) pending.cancelEarlyObserver?.();
+      unconfirmedSavesRef.current.clear();
+      refusedDraftsRef.current.clear();
+      if (stateRef.current.editingElement) cleanupOverlay(stateRef.current.editingElement);
+      for (const watch of saveWatchesRef.current) {
+        watch.doReveal();
+        watch.finish();
+      }
+      for (const element of overlaysRef.current.keys()) cleanupOverlay(element);
+      // Persistent retry and warning indicators outlive their settled saves; they go with the hook.
+      clearSaveIndicators();
     };
   }, [cleanupEditor, cleanupOverlay, cancelPendingReopenWaits]);
 

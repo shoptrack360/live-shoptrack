@@ -2,7 +2,7 @@ import { trackEventBus } from "./eventBus";
 import { generatePreciseSelector } from "./element-helpers";
 import { isCommerceManagedContent } from "./commerce-managed-content";
 import { hasDynamicContent } from "./element-detection";
-import { getTextNodeAtPoint, INLINE_TAGS, type TextEditTargetResolution } from "./text-editing-helpers";
+import { getTextNodeAtPoint, hasVisibleText, INLINE_TAGS, type TextEditTargetResolution } from "./text-editing-helpers";
 
 type InlineEditAction = "field" | "save" | "cancel";
 type ContentTarget = { key: string; kind: "copy" | "richText" };
@@ -18,18 +18,6 @@ function isWithinOrContains(element: HTMLElement, selector: string): boolean {
 
 function hasDynamicText(element: HTMLElement): boolean {
   return element.closest("[data-dev-dynamic]") !== null || hasDynamicContent(element);
-}
-
-function hasVisibleText(element: HTMLElement): boolean {
-  if (!element.textContent?.trim()) return false;
-
-  let current: HTMLElement | null = element;
-  while (current) {
-    const style: CSSStyleDeclaration = window.getComputedStyle(current);
-    if (style.display === "none" || style.opacity === "0" || (current === element && style.visibility === "hidden")) return false;
-    current = current.parentElement;
-  }
-  return true;
 }
 
 function visibleTextTargetAtPoint(target: HTMLElement, x: number, y: number): HTMLElement | null {

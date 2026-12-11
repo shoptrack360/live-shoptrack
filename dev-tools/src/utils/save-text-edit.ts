@@ -1,6 +1,6 @@
 import { buildContentUpdatePayload, type ContentEditTarget } from "./content-edit-payload";
 import { resolveContentKeyWithElement, type ContentKeyResolutionWithElement } from "./element-detection";
-import { send } from "./eventBus";
+import { type BusTextEditLifecycle, send } from "./eventBus";
 
 /** Non-null ⇒ `CONTENT_UPDATED` already posted; null ⇒ caller falls through to `TEXT_UPDATED`. */
 export interface ContentEditSaveResult {
@@ -14,6 +14,7 @@ export function trySaveContentEdit(
   newText: string,
   commitId?: string,
   refreshOnSuccess?: boolean,
+  textEdit?: BusTextEditLifecycle,
 ): ContentEditSaveResult | null {
   const contentTarget: ContentKeyResolutionWithElement | null = resolveContentKeyWithElement(element);
   if (!contentTarget) return null;
@@ -23,7 +24,7 @@ export function trySaveContentEdit(
   // fall through to a covering keyed descendant found via last-resort search.
   send({
     type: "CONTENT_UPDATED",
-    data: buildContentUpdatePayload(contentTarget.element, contentTarget, originalText, newText, commitId, refreshOnSuccess),
+    data: { ...buildContentUpdatePayload(contentTarget.element, contentTarget, originalText, newText, commitId, refreshOnSuccess), ...(textEdit ? { textEdit } : {}) },
   });
 
   return { contentTarget };

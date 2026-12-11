@@ -1,7 +1,10 @@
 import {
   getTextEditRejectionReason,
+  hasDirectTextContent,
   hasDynamicContent,
   isDevToolsElement,
+  isExcludedTextTarget,
+  isProjectOwnedText,
   isTextEditable,
   isUnresolvableContentOwned,
   resolveContentKey,
@@ -12,8 +15,10 @@ import { isCommerceManagedContent } from "./commerce-managed-content";
 import { t } from "./translations";
 import { rgbToHex } from "./color";
 import { nativeRequestAnimationFrame } from "./raf-gate";
+import { getTextEditDecision, mayUseTreatment } from "./text-edit-decision";
 
 export const INDICATOR_MS = 1500;
+export const SAVE_INDICATOR_CLASS = "airo-save-indicator";
 
 export const INLINE_TAGS = new Set(["em", "strong", "b", "i", "span", "br", "a"]);
 
@@ -63,17 +68,104 @@ const COPY_STYLES = [
 
 // ── Element finding ──
 
-export function findEditableContainer(el: HTMLElement, cmsInlineEditEnabled: boolean): HTMLElement | null {
-  const resolution: TextEditTargetResolution = resolveEditableContainer(el, cmsInlineEditEnabled);
+export function findEditableContainer(el: HTMLElement, cmsInlineEditEnabled: boolean, agentPrimary: boolean = false): HTMLElement | null {
+  const resolution: TextEditTargetResolution = resolveEditableContainer(el, cmsInlineEditEnabled, agentPrimary);
   return resolution.reason === null ? resolution.element : null;
 }
 
 export type TextEditTargetResolution = { element: HTMLElement; reason: TextEditRejectionReason | null };
 
-export function resolveEditableContainer(el: HTMLElement, cmsInlineEditEnabled: boolean): TextEditTargetResolution {
+export function hasVisibleText(element: HTMLElement): boolean {
+  if (!element.textContent?.trim()) return false;
+  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+    const style: CSSStyleDeclaration = getComputedStyle(node);
+    if (style.display === "none" || style.opacity === "0" || (node === element && style.visibility === "hidden")) return false;
+  }
+  return true;
+}
+
+/**
+ * Visible project-owned text at (x, y) that hit testing skips because it is `pointer-events: none`
+ * (e.g. a caption overlay on an image card), unless something painted above it (an image, a modal) owns the point.
+ * The browser's own paint order decides; no tag list or source-file ancestor is required.
+ */
+export function findPointerTransparentTextAt(x: number, y: number): HTMLElement | null {
+  // Style-only pass: only pointer-events:none text can be skipped by hit testing, so ordinary targets never pay for range geometry.
+  // Ownership is checked last: a record-copy check scans the whole document, so only a caption over the point may pay for it.
+  const transparent = new Map<HTMLElement, Text[]>();
+  const ordinary = new Set<HTMLElement>();
+  const walker: TreeWalker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node: Node | null = walker.nextNode(); node; node = walker.nextNode()) {
+    const parent: HTMLElement | null = node.parentElement;
+    if (!parent || ordinary.has(parent) || !node.textContent?.trim() || isDevToolsElement(parent)) continue;
+    const texts: Text[] | undefined = transparent.get(parent);
+    if (texts) texts.push(node as Text);
+    else if (getComputedStyle(parent).pointerEvents === "none") transparent.set(parent, [node as Text]);
+    else ordinary.add(parent);
+  }
+  if (transparent.size === 0) return null;
+  // Native narrowing: with every transparent text hittable, a caption that can own the point is an ancestor-or-self of something in the
+  // browser's hit stack (so display:contents and overflow behave as the browser decides). Anything else is offscreen/unrelated: no geometry.
+  const stack: Element[] = hitTestWithHittable(transparent.keys(), (): Element[] => document.elementsFromPoint(x, y));
+  const onStack = new Set<Element>();
+  for (const el of stack) for (let n: Element | null = el; n && !onStack.has(n); n = n.parentElement) onStack.add(n);
+  const range: Range = document.createRange();
+  const candidates: HTMLElement[] = [];
+  for (const [parent, texts] of transparent) {
+    if (!onStack.has(parent)) continue;
+    const overGlyph: boolean = texts.some((text: Text): boolean => {
+      range.selectNodeContents(text);
+      return Array.from(range.getClientRects()).some((r: DOMRect): boolean => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+    });
+    if (overGlyph && hasVisibleText(parent) && isProjectOwnedText(parent)) candidates.push(parent);
+  }
+  if (candidates.length === 0) return null;
+  // The browser's own paint-order hit test decides: make every candidate hittable at once so the topmost owner of the point wins.
+  const hit: Element | null = hitTestWithHittable(candidates, (): Element | null => document.elementFromPoint(x, y));
+  for (let el: Element | null = hit; el; el = el.parentElement) if (el instanceof HTMLElement && candidates.includes(el)) return el;
+  return null;
+}
+
+/** Runs `test` with `elements` forced hittable, then restores their inline pointer-events (value, priority, absent style attribute) even if `test` throws. */
+function hitTestWithHittable<T>(elements: Iterable<HTMLElement>, test: () => T): T {
+  const saved = Array.from(elements, (el: HTMLElement) => ({
+    el,
+    value: el.style.getPropertyValue("pointer-events"),
+    priority: el.style.getPropertyPriority("pointer-events"),
+    hadStyleAttr: el.hasAttribute("style"),
+  }));
+  try {
+    for (const { el } of saved) el.style.setProperty("pointer-events", "auto", "important");
+    return test();
+  } finally {
+    for (const { el, value, priority, hadStyleAttr } of saved) {
+      if (value) el.style.setProperty("pointer-events", value, priority);
+      else el.style.removeProperty("pointer-events");
+      if (!hadStyleAttr && el.style.length === 0) el.removeAttribute("style");
+    }
+  }
+}
+
+const resolvedClickTargets: WeakMap<MouseEvent, HTMLElement> = new WeakMap();
+
+/** Treatment only: retarget a click on a textless element (e.g. a card image) to pointer-transparent text the hit test skipped. Resolved once per event. */
+export function resolveClickTarget(e: MouseEvent): HTMLElement {
+  const cached: HTMLElement | undefined = resolvedClickTargets.get(e);
+  if (cached) return cached;
+  // SVG targets are not HTMLElements but carry the same DOM API the click handlers use.
+  const target: HTMLElement = e.target as HTMLElement;
+  const resolved: HTMLElement = !mayUseTreatment(getTextEditDecision()) || hasDirectTextContent(target)
+    ? target : findPointerTransparentTextAt(e.clientX, e.clientY) ?? target;
+  resolvedClickTargets.set(e, resolved);
+  return resolved;
+}
+
+export function resolveEditableContainer(el: HTMLElement, cmsInlineEditEnabled: boolean, agentPrimary: boolean = false): TextEditTargetResolution {
   // Hard-stop: isTextEditable rejects Commerce content, but the outermost-inline
   // fallback below bypasses it, so re-apply the check here.
   if (isCommerceManagedContent(el)) return { element: el, reason: "commerce_managed" };
+  // Protected data takes the control path's own answer, never the treatment's.
+  if (agentPrimary && isExcludedTextTarget(el)) return resolveEditableContainer(el, cmsInlineEditEnabled);
 
   let current: HTMLElement | null = el;
   let best: HTMLElement | null = null;
@@ -84,16 +176,20 @@ export function resolveEditableContainer(el: HTMLElement, cmsInlineEditEnabled: 
     // editable-container or outermostInline fallback below can return — prevents
     // the walk from landing on a non-content ancestor and opening the JSX editor
     // on it, which would hardcode the value and corrupt the CMS binding.
-    if (!cmsInlineEditEnabled && resolveContentKey(current) !== null) return { element: current, reason: "other" };
+    if (!agentPrimary && !cmsInlineEditEnabled && resolveContentKey(current) !== null) return { element: current, reason: "other" };
 
     const isInline: boolean = INLINE_TAGS.has(current.tagName.toLowerCase());
-    const reason: TextEditRejectionReason | null = getTextEditRejectionReason(current, cmsInlineEditEnabled);
+    let reason: TextEditRejectionReason | null = getTextEditRejectionReason(current, cmsInlineEditEnabled, agentPrimary);
+    // A treatment-only inline child that merely inherits its block's marker is part of that block's formatting: keep walking to the
+    // block. A child carrying its own marker stays its own target; control-editable inlines keep control's answer.
+    if (reason === null && isInline && agentPrimary && !current.hasAttribute("data-dev-project-copy") &&
+      getTextEditRejectionReason(current, cmsInlineEditEnabled) !== null) reason = "other";
     if (reason === null) {
       if (isInline) {
         best = current;
       } else {
         const result: HTMLElement = best || current;
-        return { element: liftToParentList(result, cmsInlineEditEnabled), reason: null };
+        return { element: liftToParentList(result, cmsInlineEditEnabled, agentPrimary), reason: null };
       }
     }
     if (isInline) {
@@ -132,39 +228,50 @@ function hasOnlyInlineChildren(el: HTMLElement): boolean {
     });
 }
 
-function liftToParentList(el: HTMLElement, cmsInlineEditEnabled: boolean): HTMLElement {
+function liftToParentList(el: HTMLElement, cmsInlineEditEnabled: boolean, agentPrimary: boolean = false): HTMLElement {
   if (el.tagName.toLowerCase() !== "li") return el;
   const parent = el.parentElement;
   if (!parent) return el;
   const parentTag = parent.tagName.toLowerCase();
-  if ((parentTag === "ul" || parentTag === "ol") && isTextEditable(parent, cmsInlineEditEnabled)) {
+  if ((parentTag === "ul" || parentTag === "ol") && isTextEditable(parent, cmsInlineEditEnabled, agentPrimary)) {
     return parent;
   }
   return el;
 }
 
-export function findBrSegment(
+/** Where a BR-separated segment starts and ends: the sibling nodes between two `<br>`s of `parent`. Looking one up changes nothing. */
+export interface BrSegmentTarget {
+  parent: HTMLElement;
+  nodes: Node[];
+}
+
+function locateBrSegment(
   el: HTMLElement,
   x: number,
   y: number,
   cmsInlineEditEnabled: boolean,
-): { segment: HTMLElement; parent: HTMLElement } | null {
+  agentPrimary: boolean,
+  unwrapStale: boolean,
+): BrSegmentTarget | null {
+  // Protected data takes the control path's own answer.
+  if (agentPrimary && isExcludedTextTarget(el)) return locateBrSegment(el, x, y, cmsInlineEditEnabled, false, unwrapStale);
   let brParent: HTMLElement | null = el;
   while (brParent) {
     // Hard-stop: same as findEditableContainer — don't walk past a content-keyed
     // element when the flag is off.
-    if (!cmsInlineEditEnabled && resolveContentKey(brParent) !== null) return null;
+    if (!agentPrimary && !cmsInlineEditEnabled && resolveContentKey(brParent) !== null) return null;
 
     const isInline = INLINE_TAGS.has(brParent.tagName.toLowerCase());
-    if (!isInline && isTextEditable(brParent, cmsInlineEditEnabled) && brParent.querySelector("br")) break;
+    if (!isInline && isTextEditable(brParent, cmsInlineEditEnabled, agentPrimary) && brParent.querySelector("br")) break;
     if (!isInline) return null;
     brParent = brParent.parentElement;
   }
   if (!brParent) return null;
 
   if (el === brParent) {
-    const wrapped = wrapBareTextNode(brParent, x, y);
-    return wrapped ? { segment: wrapped, parent: brParent } : null;
+    if (unwrapStale) unwrapAiroSpans(brParent);
+    const node: Text | null = bareTextNodeAt(brParent, x, y);
+    return node ? { parent: brParent, nodes: [node] } : null;
   }
 
   let directChild: HTMLElement | null = el;
@@ -180,14 +287,51 @@ export function findBrSegment(
     return null;
   }
 
-  const segment = wrapSegmentIfNeeded(directChild, brParent);
-  return { segment, parent: brParent };
+  return { parent: brParent, nodes: segmentSiblings(directChild, brParent) };
 }
 
-function wrapSegmentIfNeeded(
-  child: HTMLElement,
-  parent: HTMLElement,
-): HTMLElement {
+/** Side-effect-free lookup of the BR segment a click selects. Wrap it with {@link wrapBrSegment} once the click is accepted. */
+export function findBrSegmentTarget(
+  el: HTMLElement,
+  x: number,
+  y: number,
+  cmsInlineEditEnabled: boolean,
+  agentPrimary: boolean = false,
+): BrSegmentTarget | null {
+  return locateBrSegment(el, x, y, cmsInlineEditEnabled, agentPrimary, false);
+}
+
+/**
+ * Wraps a looked-up segment so it can be edited on its own. Returns null when the nodes no longer sit
+ * under the same parent (a re-render superseded the lookup); the DOM is then left as it is.
+ */
+export function wrapBrSegment(target: BrSegmentTarget): { segment: HTMLElement; parent: HTMLElement } | null {
+  const { parent, nodes } = target;
+  if (nodes.length === 0 || !nodes.every((node: Node): boolean => node.parentNode === parent)) return null;
+  if (nodes.length === 1) {
+    const only: Node = nodes[0];
+    if (only instanceof HTMLElement) return { segment: only, parent };
+    return { segment: wrapTextNode(parent, only as Text), parent };
+  }
+  const span = document.createElement("span");
+  span.setAttribute("data-airo-segment", "true");
+  parent.insertBefore(span, nodes[0]);
+  for (const node of nodes) span.appendChild(node);
+  return { segment: span, parent };
+}
+
+export function findBrSegment(
+  el: HTMLElement,
+  x: number,
+  y: number,
+  cmsInlineEditEnabled: boolean,
+  agentPrimary: boolean = false,
+): { segment: HTMLElement; parent: HTMLElement } | null {
+  const target: BrSegmentTarget | null = locateBrSegment(el, x, y, cmsInlineEditEnabled, agentPrimary, true);
+  return target ? wrapBrSegment(target) : null;
+}
+
+function segmentSiblings(child: HTMLElement, parent: HTMLElement): Node[] {
   const children = Array.from(parent.childNodes);
   const idx = children.indexOf(child);
 
@@ -205,14 +349,7 @@ function wrapSegmentIfNeeded(
     end++;
   }
 
-  const siblings = children.slice(start, end + 1);
-  if (siblings.length <= 1) return child;
-
-  const span = document.createElement("span");
-  span.setAttribute("data-airo-segment", "true");
-  parent.insertBefore(span, siblings[0]);
-  for (const node of siblings) span.appendChild(node);
-  return span;
+  return children.slice(start, end + 1);
 }
 
 // ── DOM manipulation ──
@@ -224,7 +361,7 @@ export function safeSetInnerHtml(element: HTMLElement, html: string) {
   while (container.firstChild) element.appendChild(element.ownerDocument.adoptNode(container.firstChild));
 }
 
-function unwrapBySelector(root: HTMLElement, selector: string) {
+function unwrapBySelector(root: HTMLElement | DocumentFragment, selector: string) {
   for (const span of root.querySelectorAll(selector)) {
     const parent = span.parentNode!;
     while (span.firstChild) parent.insertBefore(span.firstChild, span);
@@ -232,11 +369,11 @@ function unwrapBySelector(root: HTMLElement, selector: string) {
   }
 }
 
-export function unwrapAiroSpans(root: HTMLElement) {
+export function unwrapAiroSpans(root: HTMLElement | DocumentFragment) {
   unwrapBySelector(root, "[data-airo-wrapped]");
 }
 
-export function unwrapAiroSegments(root: HTMLElement) {
+export function unwrapAiroSegments(root: HTMLElement | DocumentFragment) {
   unwrapBySelector(root, "[data-airo-segment]");
 }
 
@@ -313,13 +450,7 @@ function pickFallbackTextNode(candidates: Text[], y: number): Text {
   return best;
 }
 
-function wrapBareTextNode(
-  parent: HTMLElement,
-  x: number,
-  y: number,
-): HTMLElement | null {
-  unwrapAiroSpans(parent);
-
+function bareTextNodeAt(parent: HTMLElement, x: number, y: number): Text | null {
   const range: Range | null = caretRangeAt(x, y);
   const node: Node | null = range ? range.startContainer : null;
   if (
@@ -328,12 +459,11 @@ function wrapBareTextNode(
     node.textContent?.trim() &&
     node.parentElement === parent
   ) {
-    return wrapTextNode(parent, node as Text);
+    return node as Text;
   }
 
   const candidates: Text[] = bareChildTextNodes(parent);
-  if (candidates.length === 0) return null;
-  return wrapTextNode(parent, pickFallbackTextNode(candidates, y));
+  return candidates.length === 0 ? null : pickFallbackTextNode(candidates, y);
 }
 
 export function wrapBareChildTextNodes(parent: HTMLElement) {
@@ -390,6 +520,88 @@ export function formattingSignature(html: string): string {
   }
 
   return walk(root, null);
+}
+
+/**
+ * Ordered text runs of an HTML fragment: each run is the text under one formatting
+ * path (same normalization as `formattingSignature`: b/i→strong/em, nested duplicates
+ * collapsed, attribute-less spans transparent). Adjacent runs with the same path merge,
+ * so Lexical's span wrappers never split a run. Bare text has the empty path.
+ */
+function textRuns(html: string): { path: string; text: string }[] {
+  const root: Element = new DOMParser().parseFromString("<div>" + html + "</div>", "text/html").body.querySelector("div")!;
+  const runs: { path: string; text: string }[] = [];
+
+  function walk(el: Element, path: string, parentTag: string | null): void {
+    for (const child of el.childNodes) {
+      if (child instanceof Element) {
+        const tag: string = SIGNATURE_SEMANTIC[child.tagName.toLowerCase()] || child.tagName.toLowerCase();
+        const transparent: boolean = tag === "span" && !child.hasAttribute("style") && !child.hasAttribute("class");
+        const alignment = tag === 'li' && child instanceof HTMLElement ? child.style.textAlign : '';
+        const token = alignment ? `${tag}[${alignment}]` : tag;
+        walk(child, transparent || token === parentTag ? path : path ? `${path}>${token}` : token, transparent ? parentTag : token);
+        continue;
+      }
+      if (child.nodeType !== Node.TEXT_NODE) continue;
+      const text: string = child.textContent ?? "";
+      if (!text) continue;
+      const last: { path: string; text: string } | undefined = runs[runs.length - 1];
+      if (last?.path === path) last.text += text;
+      else runs.push({ path, text });
+    }
+  }
+
+  walk(root, "", null);
+  return runs;
+}
+
+/**
+ * Whether an edit changed presentation (bold, italic, links, block tags) rather
+ * than only words. Line breaks count as text: `extractEditableText` already
+ * carries them in the plain text as `\n`.
+ *
+ * Compares ordered text runs by formatting path. A different run structure or
+ * a retained word moving to another formatting path is a formatting change.
+ * Replacing words in several runs does not by itself change formatting.
+ */
+export function changesFormatting(originalInnerHtml: string, newHtml: string | null, elementTag: string): boolean {
+  if (!newHtml) return false;
+  const root: Element | null = new DOMParser().parseFromString(newHtml, "text/html").body.firstElementChild;
+  if (!root) return false;
+  const rootTag: string = root.tagName.toLowerCase();
+  if (rootTag !== "p" && rootTag !== elementTag.toLowerCase()) return true;
+  const breaks: RegExp = /<br\s*\/?>/gi;
+  const before: { path: string; text: string }[] = textRuns(originalInnerHtml.replace(breaks, ""));
+  const after: { path: string; text: string }[] = textRuns(root.innerHTML.replace(breaks, ""));
+  if (before.length !== after.length) return true;
+  for (let i = 0; i < before.length; i++) {
+    if (before[i].path !== after[i].path) return true;
+  }
+  // Formatting paths owning each token occurrence, in document order, so a repeated word keeps
+  // per-occurrence ownership ("<strong>Go Go</strong> Go" ≠ "<strong>Go</strong> Go Go").
+  function tokenPaths(runs: { path: string; text: string }[]): Map<string, string[]> {
+    const paths = new Map<string, string[]>();
+    for (const run of runs) {
+      for (const token of run.text.match(/[\p{L}\p{N}]+|[^\s\p{L}\p{N}]/gu) ?? []) {
+        const owners = paths.get(token) ?? [];
+        owners.push(run.path);
+        paths.set(token, owners);
+      }
+    }
+    return paths;
+  }
+  const originalPaths = tokenPaths(before);
+  for (const [token, paths] of tokenPaths(after)) {
+    const previous = originalPaths.get(token);
+    if (!previous) continue;
+    // A retained word keeps its owners. When occurrence counts changed, alignment is only
+    // unambiguous if every occurrence sat under one path; otherwise keep the HTML.
+    const sameOwners: boolean = paths.length === previous.length
+      ? paths.every((path, i) => path === previous[i])
+      : paths.every(path => path === paths[0]) && previous.every(path => path === paths[0]);
+    if (!sameOwners) return true;
+  }
+  return false;
 }
 
 // ── HTML normalization ──
@@ -602,7 +814,11 @@ export function getComputedStyleMap(element: HTMLElement): Record<string, string
 export function createFixedOverlay(source: HTMLElement): HTMLElement | null {
   const overlay = source.cloneNode(false) as HTMLElement;
   if (!positionOverlay(overlay, source)) return null;
+  // Customer text must not reach session replay through the optimistic copy.
+  overlay.classList.add("fs-mask");
   document.body.appendChild(overlay);
+  // The overlay shows the pending words; the stale source underneath must not paint beside it.
+  source.style.visibility = "hidden";
   return overlay;
 }
 
@@ -611,15 +827,18 @@ function positionOverlay(overlay: HTMLElement, target: HTMLElement): boolean {
   // at the page origin. Bail out instead so the caller can skip overlaying.
   if (!target.isConnected) return false;
   const rect = target.getBoundingClientRect();
+  const computed: CSSStyleDeclaration = window.getComputedStyle(target);
+  for (const prop of COPY_STYLES) overlay.style[prop] = computed[prop];
   overlay.style.position = "absolute";
   overlay.style.top = (rect.top + window.scrollY) + "px";
   overlay.style.left = (rect.left + window.scrollX) + "px";
   overlay.style.width = rect.width + "px";
   overlay.style.minHeight = rect.height + "px";
+  overlay.style.margin = "0";
+  overlay.style.boxSizing = "border-box";
   overlay.style.zIndex = "99998";
   overlay.style.pointerEvents = "none";
   overlay.style.visibility = "";
-  overlay.style.textAlign = window.getComputedStyle(target).textAlign;
   overlay.setAttribute("data-dev-tools", "true");
   overlay.setAttribute("data-airo-overlay", "true");
   return true;
@@ -924,18 +1143,44 @@ export function mergeOriginalClasses(newHtml: string, originalClasses: string): 
 export interface IndicatorOptions {
   /** Keep a terminal indicator until the next one replaces it (an indicator that offers an action must not vanish). */
   persistent?: boolean;
-  /** Makes the indicator clickable and runs this on click or Enter. */
+  /** Makes the indicator clickable and runs this on click or Enter/Space. */
   onClick?: () => void;
 }
 
-export function showIndicator(element: HTMLElement, type: "success" | "error" | "saving", message?: string, options?: IndicatorOptions): void {
+type SaveIndicator = { node: HTMLElement; dismiss: ReturnType<typeof setTimeout> | null };
+
+const saveIndicators = new Map<HTMLElement, SaveIndicator>();
+
+export function clearSaveIndicator(element: HTMLElement): void {
+  const indicator = saveIndicators.get(element);
+  if (!indicator) return;
+  if (indicator.dismiss) clearTimeout(indicator.dismiss);
+  indicator.node.remove();
+  saveIndicators.delete(element);
+}
+
+export function clearSaveIndicators(): void {
+  for (const anchor of Array.from(saveIndicators.keys())) clearSaveIndicator(anchor);
+}
+
+/**
+ * Shows the save bubble anchored above the edited element's right edge, one per
+ * element: concurrent saves keep their own bubble, and the same element's bubble
+ * is reused so "Saving…" turns into its terminal state in place.
+ */
+export function showIndicator(element: HTMLElement, type: "success" | "error" | "warning" | "saving", message?: string, options?: IndicatorOptions): void {
   injectEditorCss();
-  const existing = document.getElementById("edit-mode-save-indicator");
-  if (existing) existing.remove();
+  for (const anchor of Array.from(saveIndicators.keys())) if (!anchor.isConnected) clearSaveIndicator(anchor);
+  const existing: SaveIndicator | undefined = saveIndicators.get(element);
+  if (existing?.dismiss) clearTimeout(existing.dismiss);
 
   const rect = element.getBoundingClientRect();
-  const indicator = document.createElement("div");
-  indicator.id = "edit-mode-save-indicator";
+  const indicator: HTMLElement = existing?.node ?? document.createElement("div");
+  indicator.className = SAVE_INDICATOR_CLASS;
+  indicator.setAttribute("data-dev-tools", "true");
+  indicator.setAttribute("role", "status");
+  indicator.setAttribute("aria-live", "polite");
+  indicator.replaceChildren();
 
   let color: string;
   let bg: string;
@@ -945,6 +1190,11 @@ export function showIndicator(element: HTMLElement, type: "success" | "error" | 
     bg = "#fef2f2";
     border = "#fecaca";
     indicator.textContent = message || t("devtools_edit_failed", "Edit failed");
+  } else if (type === "warning") {
+    color = "#b45309";
+    bg = "#fffbeb";
+    border = "#fde68a";
+    indicator.textContent = message || t("devtools_edit_partial", "Saved, but the change may be incomplete");
   } else if (type === "saving") {
     color = "#6b7280";
     bg = "#f9fafb";
@@ -954,16 +1204,19 @@ export function showIndicator(element: HTMLElement, type: "success" | "error" | 
     indicator.appendChild(spinner);
     indicator.appendChild(document.createTextNode(message || t("devtools_saving", "Saving…")));
   } else {
-    color = "var(--color-success)";
-    bg = "var(--color-success-bg)";
-    border = "var(--color-success-border)";
+    color = "var(--color-success, #047857)";
+    bg = "var(--color-success-bg, #ecfdf5)";
+    border = "var(--color-success-border, #a7f3d0)";
     indicator.textContent = t("devtools_saved", "Saved");
   }
 
   indicator.style.cssText = `
-    position: fixed;
-    top: ${rect.top - 24}px;
-    right: ${window.innerWidth - rect.right}px;
+    position: absolute;
+    top: ${rect.top + window.scrollY - 24}px;
+    left: ${rect.right + window.scrollX}px;
+    transform: translateX(-100%);
+    width: max-content;
+    max-width: 320px;
     font-size: 11px;
     font-weight: 500;
     color: ${color};
@@ -973,43 +1226,73 @@ export function showIndicator(element: HTMLElement, type: "success" | "error" | 
     border-radius: 4px;
     z-index: 10001;
     pointer-events: none;
-    opacity: 0;
+    opacity: ${existing ? 1 : 0};
     transition: opacity 0.2s ease-in;
     font-family: system-ui, sans-serif;
   `;
-  // Our own chrome: the edit-mode click handler must not treat a click on it as a canvas click.
-  indicator.setAttribute("data-dev-tools", "true");
+  // A reused node must not keep the previous status's action: property handlers replace, never stack.
+  indicator.onclick = null;
+  indicator.onkeydown = null;
+  indicator.removeAttribute("tabindex");
+  indicator.setAttribute("role", "status");
   const onClick: (() => void) | undefined = options?.onClick;
   if (onClick) {
     indicator.style.pointerEvents = "auto";
     indicator.style.cursor = "pointer";
     indicator.setAttribute("role", "button");
     indicator.tabIndex = 0;
-    indicator.addEventListener("click", (event: MouseEvent): void => {
+    indicator.onclick = (event: MouseEvent): void => {
       event.preventDefault();
       event.stopPropagation();
       onClick();
-    });
-    indicator.addEventListener("keydown", (event: KeyboardEvent): void => {
+    };
+    indicator.onkeydown = (event: KeyboardEvent): void => {
       if (event.key !== "Enter" && event.key !== " ") return;
       event.preventDefault();
       onClick();
-    });
+    };
   }
-  document.body.appendChild(indicator);
+  if (!existing) document.body.appendChild(indicator);
+  const record: SaveIndicator = { node: indicator, dismiss: null };
+  saveIndicators.set(element, record);
 
   nativeRequestAnimationFrame(() => {
     indicator.style.opacity = "1";
   });
 
-  // "saving" persists until a terminal state (success/error) replaces it; only
-  // the terminal indicators auto-dismiss, and not one that offers an action.
-  if (type !== "saving" && !options?.persistent) {
-    setTimeout(() => {
+  // "saving" persists until a terminal state replaces it. Persistent errors and warnings
+  // stay until the next save of that element or edit-mode exit.
+  if (type === "success" || (type === "error" && !options?.persistent)) {
+    record.dismiss = setTimeout(() => {
       indicator.style.opacity = "0";
-      setTimeout(() => indicator.remove(), 200);
+      record.dismiss = setTimeout(() => {
+        indicator.remove();
+        if (saveIndicators.get(element)?.node === indicator) saveIndicators.delete(element);
+      }, 200);
     }, INDICATOR_MS);
   }
+}
+
+export function showHeldDraftDiscardNotice(onDiscard: () => void): () => void {
+  const notice = document.createElement("div");
+  notice.setAttribute("data-dev-tools", "true");
+  notice.style.cssText = `
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 10002; box-sizing: border-box; width: max-content; max-width: calc(100% - 32px);
+    padding: 8px 14px; border: 1px solid #fde68a; border-radius: 6px;
+    background: #fffbeb; color: #78350f; font: 500 13px system-ui, sans-serif;
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  `;
+  const message = document.createElement("span");
+  message.setAttribute("role", "status");
+  message.textContent = t("devtools_drafts_hold_preview", "Held drafts are pausing preview updates.");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = t("devtools_discard_held_drafts", "Discard held drafts");
+  button.addEventListener("click", onDiscard);
+  notice.append(message, button);
+  document.body.appendChild(notice);
+  return (): void => notice.remove();
 }
 
 /**

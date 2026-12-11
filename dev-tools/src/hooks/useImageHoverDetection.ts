@@ -12,6 +12,7 @@ import {
   resolveConformTarget,
   resolveOwnContentKey,
 } from "../utils/element-detection";
+import { resolveClickTarget } from "../utils/text-editing-helpers";
 import { isTouchDevice } from "../utils/device";
 import { trackEventBus } from "../utils/eventBus";
 import { isOriginAllowed } from "../utils/postMessage";
@@ -699,8 +700,9 @@ export function useImageHoverDetection(
     // useTextEditing's capture handler so text edit claims the event first;
     // bail during in-flight save to preserve the optimistic overlay.
     const handleClick = (e: MouseEvent) => {
-      const rawTarget = e.target as HTMLElement | null;
-      if (!rawTarget) return;
+      if (!(e.target instanceof Element)) return;
+      // Same retarget as the text click handler, so a caption over an image never opens the image toolbar.
+      const rawTarget: HTMLElement = resolveClickTarget(e);
       if (isDevToolsElement(rawTarget)) return;
       if (editingStateRef.current?.saveStatus === "saving") return;
       // Nav links pass through to native navigation — mirror the hover and
