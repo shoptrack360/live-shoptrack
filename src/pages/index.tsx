@@ -248,6 +248,14 @@ function LeftRail({
           <Truck size={11} strokeWidth={1.8} />
           Delivery
         </button>
+        <button type="button" onClick={() => window.dispatchEvent(new CustomEvent(EVT_GUIDE_TOGGLE))}
+          className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
+          style={{ border: '1px solid hsl(var(--portal-status-cyan) / 0.4)', color: 'hsl(var(--portal-status-cyan))', background: 'transparent' }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'hsl(var(--portal-status-cyan) / 0.08)'; }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent'; }}>
+          <BookOpen size={11} strokeWidth={1.8} />
+          Visitor Guide
+        </button>
 
         <button type="button" onClick={onAdmin}
           className="flex items-center gap-2 px-3 py-2 rounded text-left text-[9px] font-mono tracking-[0.12em] uppercase font-semibold transition-all duration-150"
