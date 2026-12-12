@@ -16810,6 +16810,31 @@
       "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
       "attachmentTurnId": "3025859a-3b65-450f-9d64-caadb87a2d9e",
       "storedUploadFilename": "e8miftci25_1797109215399_file_s_nvN3aZ_P.jpg"
+    },
+    {
+      "variant": "spec-driven",
+      "classification": "design_spec",
+      "designDirection": "full",
+      "contentStructure": "full",
+      "assetRole": null,
+      "placementIntent": "reference_only",
+      "generationIntent": "reference",
+      "extractedColors": [
+        "#00ff00",
+        "#00ccff",
+        "#ff6600",
+        "#9933ff",
+        "#ffcc00"
+      ],
+      "extractedPages": [
+        "Platform Instructions"
+      ],
+      "summary": "A detailed design specification document showing platform instructions with color-coded sections, border styling, and hierarchical subsection organization. The user is asking to apply the visual logic (colors and borders) consistently across all sections.",
+      "fileName": "screenshot-2026-12-12T21-05-03.jpg",
+      "classifiedAt": 1797109599720,
+      "conversationId": "cf0d7098-6824-4864-b435-7ec5095ce050",
+      "attachmentTurnId": "c88d1186-019b-4f44-ba24-b3842ce6834a",
+      "storedUploadFilename": "e8miftci25_1797109503242_file_lKQvBL_TLH.jpg"
     }
   ]
 }
